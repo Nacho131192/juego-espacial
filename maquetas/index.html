@@ -76,7 +76,7 @@ footer{color:var(--dim);font-size:14px}
 .mech{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}.mech div{background:var(--pan2);border:3px solid var(--ln);padding:8px 12px;display:flex;flex-direction:column}.mech span{font-size:14px}
 .yard{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:12px}
 .ycard{background:var(--pan2);border:3px solid var(--ln);padding:12px;display:flex;flex-direction:column;gap:6px}.ycard.on{border-color:var(--au);background:#262a5c}
-.ycard canvas{width:100%;max-width:180px;aspect-ratio:1;height:auto;image-rendering:pixelated;background:radial-gradient(#1c2350,#05061a);border:2px solid #000;align-self:center}
+.ycard canvas{width:100%;max-width:180px;aspect-ratio:3/4;height:auto;image-rendering:pixelated;background:radial-gradient(#1c2350,#05061a);border:2px solid #000;align-self:center}
 .ystats{display:grid;grid-template-columns:auto auto;gap:2px 8px;font-size:14px;margin-top:auto}
 .ycard button,.fcard button,.ev button,.crew .mini{font:600 14px "Pixelify Sans",sans-serif;min-height:40px;border:3px solid #000;background:var(--au);color:#1a1000;cursor:pointer;box-shadow:0 3px 0 #7a5a00;padding:0 10px}
 .ycard button[disabled],.fcard button[disabled]{background:#3a4070;color:var(--dim);box-shadow:none;cursor:default}
@@ -93,6 +93,8 @@ footer{color:var(--dim);font-size:14px}
 .caps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.capc{display:flex;flex-direction:column;gap:2px;background:var(--pan2);border:3px solid var(--ln);padding:8px}.capc canvas{width:84px;height:84px;image-rendering:pixelated;background:radial-gradient(#2a3270,#0a0c1c);border:2px solid #000}
 @media(max-width:1000px){.yard{grid-template-columns:repeat(3,minmax(0,1fr))}.fleet,.ftypes{grid-template-columns:repeat(2,minmax(0,1fr))}.events{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.yard{grid-template-columns:repeat(2,minmax(0,1fr))}#recruit{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.nav a{font:600 15px "Pixelify Sans",sans-serif;color:var(--tx,#e8ecff);text-decoration:none;border:3px solid var(--ln);background:var(--pan2);padding:6px 12px}.nav a:hover{border-color:var(--au)}.nav a.hot{background:var(--au);color:#1a1000;border-color:#000}
+html{scroll-behavior:smooth}section[id]{scroll-margin-top:8px}
 @media(max-width:900px){.stk .panel{grid-template-columns:minmax(0,1fr)}.cols,.two{grid-template-columns:minmax(0,1fr)}.shop,.crews{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.hint{display:none}.hud .tl{width:40%}}
 </style>
@@ -101,9 +103,10 @@ footer{color:var(--dim);font-size:14px}
 <header class="band">
   <h1>Capitán del vacío: maquetas</h1>
   <p class="dim">Cuarta versión: tripulación pirata con piezas cibernéticas, cinco cargueros para elegir, cazas a bordo y las doce mecánicas nuevas. Haz clic en la pantalla y muévete con WASD o flechas; si no tocas nada, juega sola. Lo que mejores en el hangar se ve en la nave del duelo B.</p>
+  <nav class="nav"><a href="#combate">Combate</a><a href="#ciclo">Ciclo de partida</a><a href="#mapa">Mapa</a><a href="#astillero" class="hot">Astillero</a><a href="#mejoras">Mejoras</a><a href="#cazas">Cazas</a><a href="#tripulacion">Tripulación</a><a href="#progreso">Progreso</a></nav>
 </header>
 
-<section class="band" style="padding-top:0">
+<section id="combate" class="band" style="padding-top:0">
   <div class="tabs" role="tablist" id="mtabs">
     <button class="tab" role="tab" data-m="A" aria-selected="true">A. Abordaje a pie</button>
     <button class="tab" role="tab" data-m="B" aria-selected="false">B. Duelo de naves</button>
@@ -133,7 +136,7 @@ footer{color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<section class="band">
+<section id="ciclo" class="band">
   <h2>El ciclo de una partida</h2>
   <div class="loop">
     <div class="step"><b>Mapa de sector</b>Eliges destino</div><span class="arrow">&#9658;</span>
@@ -145,7 +148,7 @@ footer{color:var(--dim);font-size:14px}
 <h3 style="margin-top:22px">Mecánicas incluidas y dónde verlas</h3><div class="mech"><div><b>Combinaciones de tripulación</b><span class="dim">Fichas de tripulación</span></div><div><b>Moral</b><span class="dim">Fichas de tripulación</span></div><div><b>Peligros del escenario</b><span class="dim">Combate A (brecha) y C (géiseres)</span></div><div><b>Objetivo en el abordaje</b><span class="dim">Combate A: hackea la consola</span></div><div><b>Combustible y raciones</b><span class="dim">Mapa de sector</span></div><div><b>Persecución</b><span class="dim">Mapa y eventos</span></div><div><b>Abordajes contra ti</b><span class="dim">Eventos</span></div><div><b>Reclutar prisioneros</b><span class="dim">Contratar y eventos</span></div><div><b>Heridas permanentes</b><span class="dim">Fichas de tripulación</span></div><div><b>Experiencia y ramas</b><span class="dim">Fichas de tripulación</span></div><div><b>Reputación por facción</b><span class="dim">Progreso</span></div><div><b>Legado del capitán</b><span class="dim">Progreso</span></div><div><b>Cazas a bordo</b><span class="dim">Combate B y hangar de cazas</span></div><div><b>Astillero de cargueros</b><span class="dim">Astillero</span></div></div>
 </section>
 
-<section class="band">
+<section id="mapa" class="band">
   <h2>Mapa de sector</h2>
   <p class="dim">Cada salto consume combustible. Toca un destino para ver qué ofrece.</p>
   <div class="two">
@@ -154,13 +157,13 @@ footer{color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<section class="band">
+<section id="astillero" class="band">
   <h2>Astillero: elige tu nave</h2>
   <p class="dim">Cinco cargueros con estilos distintos. El que elijas se usa en el duelo B, en el hangar y en el mapa, y marca cuántos cazas caben a bordo.</p>
   <div class="yard" id="yard"></div>
 </section>
 
-<section class="band">
+<section id="mejoras" class="band">
   <div class="head"><h2>Tu nave: mejoras</h2><span class="wallet" id="wallet1">900 CR</span></div>
   <p class="dim">Dos formas de presentarlo, que pueden convivir: el plano interior para los sistemas y la tripulación asignada a cada sala, y el hangar para el armamento exterior.</p>
   <div class="tabs" role="tablist" id="stabs">
@@ -173,14 +176,14 @@ footer{color:var(--dim);font-size:14px}
   </div>
 </section>
 
-<section class="band">
+<section id="cazas" class="band">
   <div class="head"><h2>Hangar de cazas</h2><span class="wallet" id="mats"></span></div>
   <p class="dim">Los cazas despegan de tu nave en el duelo B y pelean solos. Los enemigos van a por ellos: se dañan y pueden caer. Repáralos, mejóralos o construye otros con la chatarra y las piezas que recoges.</p>
   <div class="fleet" id="fleet"></div>
   <h3>Tipos de caza</h3><div class="ftypes" id="ftypes"></div>
 </section>
 
-<section class="band">
+<section id="tripulacion" class="band">
   <div class="head"><h2>Taller y tripulación</h2><span class="wallet" id="wallet2">900 CR</span></div>
   <h3 style="margin-top:12px">Taller</h3>
   <div class="shop" id="shop"></div>
@@ -190,7 +193,7 @@ footer{color:var(--dim);font-size:14px}
   <div class="crews" id="recruit" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
 </section>
 
-<section class="band">
+<section id="progreso" class="band">
   <h2>Eventos y progreso</h2>
   <p class="dim">Lo que pasa entre combates. Prueba las opciones de cada evento.</p>
   <div class="events" id="events"></div>
@@ -648,7 +651,7 @@ SHOP.forEach((s,i)=>{const[w,h,P]=ICON[s.i];document.querySelector(`[data-ic="${
 const pip5=n=>'■'.repeat(n)+'□'.repeat(5-n);
 function renderYard(){$('yard').innerHTML=SHIPS.map(s=>`<div class="ycard${s.id===SHIPID?' on':''}"><div data-ys="${s.id}"></div><b>${s.n}</b><span class="stat">${s.cls.toUpperCase()}</span><span class="dim" style="font-size:14px">${s.d}</span>
  <div class="ystats">${Object.entries(s.st).map(([k2,v])=>`<span>${k2}</span><span class="pips">${pip5(v)}</span>`).join('')}</div><button data-pick="${s.id}" ${s.id===SHIPID?'disabled':''}>${s.id===SHIPID?'Tu nave':'Elegir'}</button></div>`).join('');
- SHIPS.forEach(s=>{const c=raster(s.w,s.h+20,shipP({canon:1,torretas:0,blindaje:0,garfio:0},s)),[b,x]=cv2(180,180),q=1;x.drawImage(c,(180-c.width*q)/2|0,(180-c.height*q)/2|0,c.width*q,c.height*q);document.querySelector(`[data-ys="${s.id}"]`).replaceWith(b)})}
+ SHIPS.forEach(s=>{const c=raster(s.w,s.h+20,shipP({canon:1,torretas:0,blindaje:0,garfio:0},s)),[b,x]=cv2(180,240),q=2;x.drawImage(c,(180-c.width*q)/2|0,(240-c.height*q)/2|0,c.width*q,c.height*q);document.querySelector(`[data-ys="${s.id}"]`).replaceWith(b)})}
 $('yard').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;SHIPID=b.dataset.pick;buildShip();if(st.m==='B')reset('B');renderYard();renderFleet()});
 
 /* ---------- hangar de cazas ---------- */
