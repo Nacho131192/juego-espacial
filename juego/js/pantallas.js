@@ -20,10 +20,10 @@ function barraSup(){const r=P.rec;return`<div class="top"><b class="au">${SECTOR
 /* ================= TÍTULO ================= */
 function irTitulo(){escena='titulo';C=null;
  render(`<div id="titulo"><span class="sub">PIRATAS · ABORDAJES · BOTÍN</span><h1>CAPITÁN<br>DEL VACÍO</h1>
-  <div class="menu">${hayPartida()?'<button data-a="cont">Continuar</button>':''}<button data-a="nueva" class="${hayPartida()?'sec':''}">Nueva partida</button><button class="sec" data-a="legado">Legado del capitán</button><button class="sec" data-a="ayuda">Cómo se juega</button><button class="sec" data-a="opc">Opciones</button></div>
+  <div class="menu">${hayPartida()?'<button data-a="cont">Continuar</button>':''}<button data-a="nueva" class="${hayPartida()?'sec':''}">Nueva partida</button><button class="sec" data-a="legado">Legado del capitán</button><button class="sec" data-a="ayuda">Cómo se juega</button><button class="sec" data-a="opc">Opciones</button><button class="sec solo-tactil" data-a="full">Pantalla completa</button></div>
   <div class="pie">Renombre: ${LEG.renombre} · Partidas: ${LEG.rec.partidas} · Victorias: ${LEG.rec.victorias}</div></div>`,
  {cont:()=>{cargar();prepararPartida();continuarPartida()},nueva:()=>{if(hayPartida()){modal(`<h3>¿Empezar de cero?</h3><p class="dim">Hay una partida en curso. Si empiezas otra, se pierde.</p><div class="fila"><button class="mal" data-a="si">Sí, empezar otra</button><button class="sec" data-a="no">Cancelar</button></div>`,{si:()=>{borrarPartida();irNueva()},no:cerrarModales})}else irNueva()},
-  legado:irLegado,ayuda:irAyuda,opc:()=>irOpciones(irTitulo)})}
+  legado:irLegado,ayuda:irAyuda,opc:()=>irOpciones(irTitulo),full:pantallaCompleta})}
 
 /* ================= NUEVA PARTIDA ================= */
 let selCap='varo',selNave='mula';
@@ -87,7 +87,7 @@ function hudCombate(init){if(!C)return;const p=C.pl;
  if(init){render(`<div class="hud"><div class="tl"><span id="hvl">${C.ship?'CASCO':'VIDA'}</span>${barra(1,1,C.ship?'#5ce1ff':'#ff4d6d').replace('class="bar"','class="bar" id="hhp"')}<div style="height:.4cqw"></div>${C.ship?'<span>ESCUDO</span>'+barra(0,1,'#2a6a88').replace('class="bar"','class="bar" id="hsh"'):'<span id="hniv">NIVEL</span>'+barra(0,1,'#5ce1ff').replace('class="bar"','class="bar" id="hxp"')}</div>
   <div class="tc"><div id="hola"></div><div id="htim" class="au" style="font-size:2.2cqw"></div><div id="hobj" class="cy"></div></div>
   <div class="tr" id="hbot"></div><div class="jefe" id="hjefe" style="display:none"><span id="hjn"></span>${barra(1,1,'#ff4d6d').replace('class="bar"','class="bar" id="hjb"')}</div>
-  <div class="bl" id="hgrupo"></div><div class="br">WASD / FLECHAS · ESC PAUSA</div><div class="banner" id="hban" style="display:none"></div>
+  <div class="bl" id="hgrupo"></div><div class="br"><span class="solo-pc">WASD / FLECHAS · ESC PAUSA</span><span class="solo-tactil">ARRASTRA EL DEDO PARA MOVERTE</span></div><div class="banner" id="hban" style="display:none"></div>
   <button class="pausa sec" data-a="pausa">Pausa</button></div>`,{pausa:pausaCombate},pausaCombate)}
  const set=(id,v)=>{const e=document.getElementById(id);if(e&&e.textContent!==v)e.textContent=v},w=(id,v)=>{const e=document.querySelector('#'+id+' i');if(e)e.style.width=Math.max(0,Math.min(100,v*100))+'%'};
  w('hhp',p.hp/p.max);set('hvl',(C.ship?'CASCO ':'VIDA ')+Math.ceil(p.hp)+'/'+Math.round(p.max));
@@ -234,16 +234,21 @@ function irOpciones(volver){const esc0=escena;
   <button class="sec" data-a="t" data-v="escaneo">Líneas de pantalla antigua: ${OPC.escaneo?'sí':'no'}</button>
   <button class="sec" data-a="full">Pantalla completa</button>
   <button class="mal" data-a="borrar">Borrar todo el progreso</button><button data-a="ok">Listo</button></div>`;
- const acc={t:(v,b)=>{OPC[v]=!OPC[v];guardarOpc();b.textContent=b.textContent.split(':')[0]+': '+(OPC[v]?'sí':'no')},full:()=>{const j=document.getElementById('juego');document.fullscreenElement?document.exitFullscreen():j.requestFullscreen&&j.requestFullscreen()},
+ const acc={t:(v,b)=>{OPC[v]=!OPC[v];guardarOpc();b.textContent=b.textContent.split(':')[0]+': '+(OPC[v]?'sí':'no')},full:pantallaCompleta,
   borrar:()=>{modal(`<h3>¿Borrar todo?</h3><p class="dim">Se pierden la partida en curso, el renombre y los desbloqueos.</p><div class="fila"><button class="mal" data-a="si">Borrar</button><button class="sec" data-a="no2">Cancelar</button></div>`,{si:()=>{localStorage.removeItem(K_PARTIDA);localStorage.removeItem(K_LEGADO);location.reload()},no2:()=>{UI.querySelector('.capa:last-child').remove()}})},
   ok:()=>{cerrarModales();if(volver===irTitulo)irTitulo();else if(esc0==='mapa')irMapa();else volver&&volver()}};
  const d=modal(html,acc);d.querySelector('#vol').addEventListener('input',e=>{OPC.sonido=+e.target.value;guardarOpc();audio();sfx('moneda')});alEsc=acc.ok}
 function irAyuda(volver=irTitulo){modal(`<h3>Cómo se juega</h3><div class="col nota" style="color:var(--ink)">
  <span><b class="au">Objetivo.</b> Cruza tres sectores y derrota a sus jefes: Ojo Rojo, la Reina del Enjambre y el Acorazado del Almirante.</span>
  <span><b class="au">Mapa.</b> Cada salto gasta combustible, raciones y sueldos. La banda de Ojo Rojo te persigue: si la barra llega al 100%, te embosca.</span>
- <span><b class="au">Combate.</b> Muévete con WASD o las flechas (o mantén pulsado el ratón o el dedo sobre la pantalla). Tus armas disparan solas al enemigo más cercano. Recoge el botín y sobrevive a las oleadas.</span>
+ <span><b class="au">Combate.</b> Muévete con WASD o las flechas, o manteniendo pulsado el ratón. En el móvil, pon el dedo en cualquier parte y arrástralo: aparece un mando virtual. Tus armas disparan solas al enemigo más cercano. Recoge el botín y sobrevive a las oleadas.</span>
  <span><b class="au">Tres tipos.</b> Abordaje a pie (créditos), duelo de naves con tus cazas (chatarra) y desembarco en planetas (mineral).</span>
  <span><b class="au">Subir de nivel.</b> El botín da experiencia. Al subir de nivel eliges una mejora para el resto de la partida.</span>
  <span><b class="au">Nave.</b> Mejora ranuras y salas con créditos y piezas. Repara el casco con chatarra y reconstruye los cazas derribados.</span>
  <span><b class="au">Tripulación.</b> Te acompaña en los abordajes. Cuida su moral (raciones y sueldos) o desertará. Algunas parejas activan combinaciones.</span>
  <span><b class="au">Muerte.</b> Si caes, la partida termina, pero ganas renombre para desbloquear capitanes y ventajas.</span></div><button data-a="ok">Entendido</button>`,{ok:()=>{cerrarModales();if(escena==='mapa')irMapa();else if(volver===irTitulo)irTitulo()}})}
+
+function pantallaCompleta(){const d=document,j=d.documentElement;
+ if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}
+ const f=j.requestFullscreen||j.webkitRequestFullscreen;if(!f){toast('Este navegador no permite pantalla completa. En iPhone: Compartir > Añadir a pantalla de inicio.');return}
+ Promise.resolve(f.call(j)).then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}

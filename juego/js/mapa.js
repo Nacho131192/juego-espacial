@@ -1,7 +1,7 @@
 /* Capitán del vacío: generación y dibujo del mapa de sector */
 function generarSector(s){
  const nodos=[],enl=[],COLS=8;
- const add=(col,y,tipo)=>{const n={id:nodos.length,col,x:28+col*60+(col>0&&col<COLS-1?(Math.random()-.5)*12:0),y,tipo,hecho:0,visto:0};nodos.push(n);return n};
+ const add=(col,y,tipo)=>{const n={id:nodos.length,col,x:26+col*57+(col>0&&col<COLS-1?(Math.random()-.5)*12:0),y,tipo,hecho:0,visto:0};nodos.push(n);return n};
  const ini=add(0,190,'estacion');ini.hecho=1;
  const tienda=3+rnd(2);
  for(let c=1;c<COLS-1;c++){const n=c===1?2:2+rnd(2);const ys=[...Array(n)].map((_,k)=>70+(k+.5)*(250/n)+(Math.random()-.5)*26);

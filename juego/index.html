@@ -2,7 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05060f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Capitán del vacío</title>
 <link rel="stylesheet" href="css/juego.css">
 </head>
@@ -11,6 +15,7 @@
  <canvas id="lienzo"></canvas>
  <div id="ui"><div id="carga">CARGANDO…</div></div>
 </div>
+<div id="girar"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="8" width="24" height="44" rx="3" fill="none" stroke="#5ce1ff" stroke-width="3"/><rect x="27" y="45" width="10" height="3" fill="#5ce1ff"/><path d="M50 40 a20 20 0 0 1 -14 16" fill="none" stroke="#ffd34d" stroke-width="3"/><path d="M34 52 l3 5 l4 -4" fill="none" stroke="#ffd34d" stroke-width="3"/></svg><b>Gira el móvil</b><span>El juego está pensado para jugar en horizontal.</span><button class="sec">Seguir en vertical</button></div>
 <script src="js/gfx.js"></script>
 <script src="js/arte.js"></script>
 <script src="js/fondos.js"></script>

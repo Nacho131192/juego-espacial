@@ -6,7 +6,8 @@ Juego de piratas espaciales en pixel art. Combate por oleadas con disparo autom�
 
 Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 
-- Mover: WASD o flechas (o mantener pulsado el ratón o el dedo).
+- Mover: WASD o flechas, o mantener pulsado el ratón.
+- En móvil: juega en horizontal; pon el dedo en cualquier parte y arrástralo (mando virtual). Botón de pausa abajo a la derecha. En el título hay «Pantalla completa».
 - Pausa: Esc.
 - La partida se guarda sola en el navegador (localStorage).
 

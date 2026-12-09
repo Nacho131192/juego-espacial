@@ -80,3 +80,45 @@ button:focus-visible{outline:.25cqw solid var(--cy);outline-offset:.2cqw}
 .vista{background:linear-gradient(#05060fe8,#05060fd0)}
 .tag.vd{color:var(--vd)}.tag.rd{color:var(--rd)}.tag.au{color:var(--au)}.tag.cy{color:var(--cy)}.tag.vi{color:var(--vi)}
 .top{z-index:2}.hud .tc{background:#05060fb0;padding:.3cqw 1.2cqw;border:.15cqw solid var(--ln)}
+/* ---------- móvil y pantallas táctiles ---------- */
+html,body{height:100%;height:100dvh;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
+#juego{width:min(100vw - env(safe-area-inset-left) - env(safe-area-inset-right),(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*1.7778);height:min((100vw - env(safe-area-inset-left) - env(safe-area-inset-right))*.5625,100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));touch-action:none}
+#ui{touch-action:manipulation}
+#ui .cuerpo,#ui .modal,#ui .lado .scroll{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.solo-tactil{display:none!important}
+body.tactil .solo-tactil{display:revert!important}
+body.tactil .solo-pc{display:none!important}
+/* mando virtual */
+#mando{position:absolute;width:13cqw;height:13cqw;margin:-6.5cqw 0 0 -6.5cqw;border-radius:50%;border:.35cqw solid #5ce1ff88;background:radial-gradient(#5ce1ff22,#05060f55 70%);pointer-events:none;display:none;z-index:5}
+#mando.on{display:block}
+#mando i{position:absolute;left:50%;top:50%;width:5.6cqw;height:5.6cqw;margin:-2.8cqw 0 0 -2.8cqw;border-radius:50%;background:#ffd34dcc;border:.3cqw solid #000;box-shadow:0 0 1.2cqw #ffd34d88}
+/* aviso de girar */
+#girar{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#05060ff2;color:var(--ink);font-family:"Jersey 10",sans-serif;text-align:center;padding:24px}
+#girar.on{display:flex}
+#girar svg{width:96px;height:96px;animation:girar 2.4s ease-in-out infinite}
+#girar b{font-size:32px;font-weight:400;color:var(--au)}
+#girar span{font-size:20px;color:var(--dim);max-width:280px}
+#girar button{font-size:20px;margin-top:12px;min-height:44px;padding:6px 18px}
+@keyframes girar{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+/* en modo táctil: pausa grande y botones con más área */
+body.tactil .hud .pausa{display:block;right:1.2cqw;transform:none;top:auto;bottom:1.2cqw;font-size:2.2cqw;padding:.8cqw 2.2cqw;min-height:5.5cqw}
+body.tactil .hud .br{bottom:8cqw}
+body.tactil button{min-height:4.6cqw}
+/* pantallas pequeñas (móvil en horizontal): textos menudos más grandes */
+@container (max-width:1000px){
+ .tag{font-size:1.45cqw}
+ .nota{font-size:1.75cqw}
+ .stats{font-size:1.8cqw}
+ .hud{font-size:1.6cqw}
+ .top{font-size:1.45cqw;gap:.9cqw;padding:.4cqw .8cqw}
+ .top b{font-size:2cqw}
+ .lado{width:27cqw;top:5.2cqw}
+ #ui{font-size:2.1cqw}
+ button{font-size:2cqw}
+ .modal{width:min(84cqw,100%)}
+ .pausa{font-size:1.6cqw}
+ #titulo .pie{font-size:1.5cqw}
+ .toast{font-size:2cqw}
+ .hud .tl{width:30cqw}
+}
