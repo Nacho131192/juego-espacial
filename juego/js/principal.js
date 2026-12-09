@@ -20,7 +20,7 @@ function dibujaTitulo(g,t){g.drawImage(fondo('nebulosa'),0,0);
  for(const s of STARS){const x=((s.x-t*6*s.z)%W+W)%W;g.fillStyle=s.z===3?'#fff':s.z===2?'#9aa3d4':'#4a5080';g.fillRect(x,s.y,s.z===3?1:.5,s.z===3?1:.5)}
  if(!tituloNave){const d=SHIPS[2];tituloNave=raster(d.w,d.h+20,shipP({canon:2,torretas:1,motor:2,escudo:0,blindaje:1,garfio:1},d))}
  const s=tituloNave,x=430+Math.sin(t*.4)*14,y=150+Math.sin(t*.7)*6;g.save();g.translate(x,y);g.rotate(Math.PI/2);g.drawImage(s,-s.width,-s.height,s.width*2,s.height*2);g.restore();
- for(let i=0;i<3;i++){g.fillStyle=['#ff9a3c','#ffd34d','#fff3a0'][i];g.fillRect(x-s.height*2+28-((t*30+i*7)%14),y-3+i*2-2,4,2)}
+ for(let i=0;i<3;i++){g.fillStyle=['#ff9a3c','#ffd34d','#fff3a0'][i];g.fillRect(Math.round(x-s.height*.62-10-((t*30+i*7)%16)),Math.round(y-5+i*2),5,2)}
  g.fillStyle='#0000000e';if(OPC.escaneo)for(let j=0;j<H;j+=2)g.fillRect(0,j,W,1)}
 
 let tPrev=performance.now(),tGlob=0,hudAcc=0;
