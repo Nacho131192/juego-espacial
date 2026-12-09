@@ -63,6 +63,7 @@ function bucle(ahora){const dt=Math.min(.05,(ahora-tPrev)/1000);tPrev=ahora;tGlo
  requestAnimationFrame(bucle)}
 
 function arrancar(){crearProps();registrarBase();
- const ok=()=>{document.getElementById('carga')?.remove();irTitulo();revisaOrientacion();requestAnimationFrame(bucle)};
+ const ok=()=>{document.getElementById('carga')?.remove();irTitulo();revisaOrientacion();
+  nubeAlArrancar().then(c=>{if(c){toast('Cargado tu progreso más reciente de la nube.');if(escena==='titulo'&&!UI.querySelector('.capa'))irTitulo()}});requestAnimationFrame(bucle)};
  (document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(ok)}
 arrancar();

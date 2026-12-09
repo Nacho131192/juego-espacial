@@ -21,9 +21,10 @@ function barraSup(){const r=P.rec;return`<div class="top"><b class="au">${SECTOR
 function irTitulo(){escena='titulo';C=null;
  render(`<div id="titulo"><span class="sub">PIRATAS · ABORDAJES · BOTÍN</span><h1>CAPITÁN<br>DEL VACÍO</h1>
   <div class="menu">${hayPartida()?'<button data-a="cont">Continuar</button>':''}<button data-a="nueva" class="${hayPartida()?'sec':''}">Nueva partida</button><button class="sec" data-a="legado">Legado del capitán</button><button class="sec" data-a="ayuda">Cómo se juega</button><button class="sec" data-a="opc">Opciones</button><button class="sec solo-tactil" data-a="full">Pantalla completa</button></div>
-  <div class="pie">Renombre: ${LEG.renombre} · Partidas: ${LEG.rec.partidas} · Victorias: ${LEG.rec.victorias}</div></div>`,
+  <button class="sec cuenta" data-a="cuenta">${SES?'Cuenta: '+SES.usuario:'Entrar o crear cuenta'}</button>
+  <div class="pie">Renombre: ${LEG.renombre} · Partidas: ${LEG.rec.partidas} · Victorias: ${LEG.rec.victorias}<br><span id="nubeEst">${textoNube()}</span></div></div>`,
  {cont:()=>{cargar();prepararPartida();continuarPartida()},nueva:()=>{if(hayPartida()){modal(`<h3>¿Empezar de cero?</h3><p class="dim">Hay una partida en curso. Si empiezas otra, se pierde.</p><div class="fila"><button class="mal" data-a="si">Sí, empezar otra</button><button class="sec" data-a="no">Cancelar</button></div>`,{si:()=>{borrarPartida();irNueva()},no:cerrarModales})}else irNueva()},
-  legado:irLegado,ayuda:irAyuda,opc:()=>irOpciones(irTitulo),full:pantallaCompleta})}
+  legado:irLegado,ayuda:irAyuda,opc:()=>irOpciones(irTitulo),full:pantallaCompleta,cuenta:irCuenta})}
 
 /* ================= NUEVA PARTIDA ================= */
 let selCap='varo',selNave='mula';
@@ -235,7 +236,7 @@ function irOpciones(volver){const esc0=escena;
   <button class="sec" data-a="full">Pantalla completa</button>
   <button class="mal" data-a="borrar">Borrar todo el progreso</button><button data-a="ok">Listo</button></div>`;
  const acc={t:(v,b)=>{OPC[v]=!OPC[v];guardarOpc();b.textContent=b.textContent.split(':')[0]+': '+(OPC[v]?'sí':'no')},full:pantallaCompleta,
-  borrar:()=>{modal(`<h3>¿Borrar todo?</h3><p class="dim">Se pierden la partida en curso, el renombre y los desbloqueos.</p><div class="fila"><button class="mal" data-a="si">Borrar</button><button class="sec" data-a="no2">Cancelar</button></div>`,{si:()=>{localStorage.removeItem(K_PARTIDA);localStorage.removeItem(K_LEGADO);location.reload()},no2:()=>{UI.querySelector('.capa:last-child').remove()}})},
+  borrar:()=>{modal(`<h3>¿Borrar todo?</h3><p class="dim">Se pierden en este dispositivo la partida en curso, el renombre y los desbloqueos, y se cierra la sesión. La copia de la nube no se borra.</p><div class="fila"><button class="mal" data-a="si">Borrar</button><button class="sec" data-a="no2">Cancelar</button></div>`,{si:()=>{[K_PARTIDA,K_LEGADO,K_MARCA,K_SES].forEach(k=>localStorage.removeItem(k));location.reload()},no2:()=>{UI.querySelector('.capa:last-child').remove()}})},
   ok:()=>{cerrarModales();if(volver===irTitulo)irTitulo();else if(esc0==='mapa')irMapa();else volver&&volver()}};
  const d=modal(html,acc);d.querySelector('#vol').addEventListener('input',e=>{OPC.sonido=+e.target.value;guardarOpc();audio();sfx('moneda')});alEsc=acc.ok}
 function irAyuda(volver=irTitulo){modal(`<h3>Cómo se juega</h3><div class="col nota" style="color:var(--ink)">
@@ -252,3 +253,29 @@ function pantallaCompleta(){const d=document,j=d.documentElement;
  if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}
  const f=j.requestFullscreen||j.webkitRequestFullscreen;if(!f){toast('Este navegador no permite pantalla completa. En iPhone: Compartir > Añadir a pantalla de inicio.');return}
  Promise.resolve(f.call(j)).then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}
+
+/* ================= CUENTA (guardado en la nube) ================= */
+function irCuenta(){cerrarModales();
+ if(SES){modal(`<span class="tag cy">GUARDADO EN LA NUBE</span><h3>Cuenta: ${SES.usuario}</h3><p class="dim">Tu partida, tu legado y tus opciones se guardan también en la nube. Entra con este usuario en otro dispositivo para seguir donde lo dejaste.</p>
+  <span class="nota" id="nubeEst">${textoNube()}</span><div class="fila"><button data-a="sinc">Sincronizar ahora</button><button class="sec" data-a="salir">Cerrar sesión</button><button class="sec" data-a="vol">Volver</button></div>`,
+  {sinc:async(v,b)=>{b.disabled=true;const cambio=await nubeAlArrancar();b.disabled=false;toast(cambio?'Cargada la partida más reciente de la nube.':NUBE_EST==='ok'?'Todo sincronizado.':'No hay conexión con el servidor.');if(cambio)irTitulo()},
+   salir:async()=>{await nubeSalir();toast('Sesión cerrada. Tu progreso sigue en este dispositivo y en la nube.');irTitulo()},vol:cerrarModales});alEsc=cerrarModales;return}
+ const d=modal(`<span class="tag cy">GUARDADO EN LA NUBE</span><h3>Entrar o crear cuenta</h3><p class="dim">Con una cuenta puedes jugar la misma partida en el portátil, el ordenador y el móvil. Sin cuenta se guarda solo en este dispositivo.</p>
+  <form class="col" id="fcuenta" autocomplete="on"><label class="campo">Usuario<input name="usuario" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false" required></label>
+  <label class="campo">Contraseña<input name="clave" type="password" autocomplete="current-password" maxlength="72" required></label>
+  <span class="nota">Usuario: de 3 a 20 letras sin tilde, números o «_». Contraseña: al menos 6 caracteres. No hay forma de recuperarla: apúntala.</span>
+  <span class="nota rd" id="cerr"></span>
+  <div class="fila"><button type="submit" data-v="entrar">Entrar</button><button type="submit" class="sec" data-v="crear">Crear cuenta</button><button type="button" class="sec" data-a="vol">Cancelar</button></div></form>`,{vol:cerrarModales});
+ alEsc=cerrarModales;const f=d.querySelector('form'),err=d.querySelector('#cerr');f.usuario.focus();
+ f.addEventListener('submit',async e=>{e.preventDefault();const crear=(e.submitter&&e.submitter.dataset.v)==='crear',bts=f.querySelectorAll('button');
+  bts.forEach(b=>b.disabled=true);err.textContent=crear?'Creando cuenta…':'Entrando…';err.className='nota cy';
+  try{const r=await nubeEntrar(f.usuario.value,f.clave.value,crear);cerrarModales();
+   if(r.conflicto){elegirCopia(r.nube);return}
+   toast(crear?'Cuenta creada. Tu progreso ya está en la nube.':r.cargada?'Progreso cargado de la nube.':'Sesión iniciada.');irTitulo()}
+  catch(x){err.className='nota rd';err.textContent=textoError(x);bts.forEach(b=>b.disabled=false)}})}
+function elegirCopia(d){const fch=new Date(d.marca).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),loc=marcaLocal()?new Date(marcaLocal()).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+ const res=(p,l)=>`${p?'Partida en curso: sector '+p.sector+', nivel '+p.cap.nivel:'Sin partida en curso'} · Renombre ${(l&&l.renombre)||0}`;
+ modal(`<span class="tag au">DOS COPIAS DISTINTAS</span><h3>¿Con qué progreso te quedas?</h3><p class="dim">Este dispositivo y tu cuenta tienen progreso diferente. La copia que no elijas se sustituye.</p>
+  <div class="grid g2"><div class="carta"><b class="cy">En la nube</b><span class="nota">${res(d.partida,d.legado)}</span><span class="tag">GUARDADA ${fch.toUpperCase()}</span><button data-a="nube">Usar la de la nube</button></div>
+  <div class="carta"><b class="au">En este dispositivo</b><span class="nota">${res(leer(K_PARTIDA,null),LEG)}</span><span class="tag">GUARDADA ${loc.toUpperCase()}</span><button class="sec" data-a="local">Usar la de este dispositivo</button></div></div>`,
+  {nube:()=>{aplicarNube(d);estadoNube('ok');toast('Progreso cargado de la nube.');irTitulo()},local:async()=>{ponMarca(Date.now());await nubeSubir();toast('Tu progreso de este dispositivo se ha subido a la nube.');irTitulo()}});alEsc=null}

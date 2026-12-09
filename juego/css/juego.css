@@ -122,3 +122,10 @@ body.tactil button{min-height:4.6cqw}
  .toast{font-size:2cqw}
  .hud .tl{width:30cqw}
 }
+/* cuenta y formulario */
+#titulo .cuenta{position:absolute;right:2cqw;top:2cqw;font-size:1.7cqw}
+.campo{display:flex;flex-direction:column;gap:.3cqw;font-size:1.7cqw;color:var(--dim)}
+.campo input{font:400 2cqw "Jersey 10",sans-serif;color:var(--ink);background:#0b0e26;border:.25cqw solid var(--ln);padding:.5cqw .8cqw;outline:none;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+.campo input:focus{border-color:var(--cy)}
+@media (pointer:coarse){.campo input{font-size:16px}}
+.nota.rd{color:var(--rd)}.nota.cy{color:var(--cy)}.nota.vd{color:var(--vd)}.nota.au{color:var(--au)}.nota.vi{color:var(--vi)}

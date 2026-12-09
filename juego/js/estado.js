@@ -3,14 +3,17 @@ const K_PARTIDA='cv_partida_v1',K_LEGADO='cv_legado_v1',K_OPC='cv_opciones_v1';
 let P=null;
 const leer=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??def}catch(e){return def}};
 const escribir=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let LEG=leer(K_LEGADO,null)||{renombre:0,total:0,caps:['varo','nera'],mej:[],rec:{partidas:0,victorias:0,sector:0,combates:0}};
+const LEG_NUEVO=()=>({renombre:0,total:0,caps:['varo','nera'],mej:[],rec:{partidas:0,victorias:0,sector:0,combates:0}});
+let LEG=leer(K_LEGADO,null)||LEG_NUEVO();
 let OPC=Object.assign({sonido:.6,sacudida:true,numeros:true,escaneo:true},leer(K_OPC,{}));
-const guardarLegado=()=>escribir(K_LEGADO,LEG);
-const guardarOpc=()=>escribir(K_OPC,OPC);
-const guardar=()=>{if(P&&!P.fin)escribir(K_PARTIDA,P)};
+/* cada guardado local avisa a la nube (js/nube.js) para que suba una copia */
+const avisaNube=()=>{if(typeof nubeCambio==='function')nubeCambio()};
+const guardarLegado=()=>{escribir(K_LEGADO,LEG);avisaNube()};
+const guardarOpc=()=>{escribir(K_OPC,OPC);avisaNube()};
+const guardar=()=>{if(P&&!P.fin){escribir(K_PARTIDA,P);avisaNube()}};
 const hayPartida=()=>!!leer(K_PARTIDA,null);
 const cargar=()=>{P=leer(K_PARTIDA,null);return P};
-const borrarPartida=()=>{try{localStorage.removeItem(K_PARTIDA)}catch(e){}};
+const borrarPartida=()=>{try{localStorage.removeItem(K_PARTIDA)}catch(e){}avisaNube()};
 
 /* mejoras de legado: se compran con renombre y se aplican al empezar */
 const LEGADO_MEJ=[

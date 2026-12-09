@@ -10,6 +10,7 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 - En móvil: juega en horizontal; pon el dedo en cualquier parte y arrástralo (mando virtual). Botón de pausa abajo a la derecha. En el título hay «Pantalla completa».
 - Pausa: Esc.
 - La partida se guarda sola en el navegador (localStorage).
+- Con una cuenta (botón «Entrar o crear cuenta» en el título) también se guarda en Supabase y se sincroniza entre dispositivos. Ver `../supabase/README.md`.
 
 ## Archivos
 
@@ -20,6 +21,7 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/fondos.js` | Fondos de combate y mapa |
 | `js/datos.js` | Todos los números de equilibrio: capitanes, armas, objetos, tripulación, nave, enemigos, sectores, eventos |
 | `js/estado.js` | Partida, guardado automático y legado |
+| `js/nube.js` | Cuentas y guardado en la nube (Supabase) |
 | `js/registro.js` | Registro de sprites e iconos |
 | `js/sonido.js` | Efectos sintetizados con WebAudio |
 | `js/mapa.js` | Generación y dibujo del mapa de sector, saltos |
