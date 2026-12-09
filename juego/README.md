@@ -27,3 +27,5 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/principal.js` | Arranque, bucle y controles |
 
 Para retocar el equilibrio, casi todo está en `js/datos.js`.
+
+Fuentes incluidas: Jersey 10 y Silkscreen (licencia SIL Open Font License, uso libre).

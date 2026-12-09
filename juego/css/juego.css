@@ -1,4 +1,6 @@
 /* Capitán del vacío: interfaz. Todas las medidas dependen del ancho de la pantalla de juego (cqw). */
+@font-face{font-family:"Jersey 10";src:url(../fuentes/jersey10.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Silkscreen;src:url(../fuentes/silkscreen.woff2) format("woff2");font-display:swap}
 :root{color-scheme:dark;--bg:#05060f;--pan:#121735;--pan2:#1b2150;--ink:#e8ecff;--dim:#9aa3d4;--cy:#5ce1ff;--or:#ff9a3c;--au:#ffd34d;--rd:#ff4d6d;--vi:#b07bff;--vd:#5cff9a;--ln:#2c3470;--sh:#05060f}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden}
