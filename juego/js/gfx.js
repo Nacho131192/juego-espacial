@@ -1,0 +1,64 @@
+/* Capitán del vacío: motor gráfico (rasterizado de pixel art por código) */
+/* ---------- color y rasterizado ---------- */
+const OUT='#140c1f';
+const hex=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
+const sh=(h,f)=>{const c=hex(h).map(v=>Math.round(f>0?v+(255-v)*f:v*(1+f)));return'rgb('+c.join(',')+')'};
+const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];const dith=(x,y,v)=>v*16>BY[((y&3)<<2)|(x&3)];
+function rgb2hsl([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0,l=(mx+mn)/2;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
+function hsl2hex(h,s,l){h=((h%360)+360)%360;s=Math.max(0,Math.min(1,s));l=Math.max(0,Math.min(1,l));const f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return'#'+[f(0),f(8),f(4)].map(v=>v.toString(16).padStart(2,'0')).join('')}
+const toward=(h,t,a)=>{const d=((t-h+540)%360)-180;return h+Math.sign(d)*Math.min(Math.abs(d),a)};
+const RC={};function ramp(c){if(RC[c])return RC[c];const[h,s,l]=rgb2hsl(hex(c));return RC[c]=[-.3,-.15,0,.13,.25].map(d=>hsl2hex(d<0?toward(h,250,-d*70):toward(h,55,d*50),s*(d<0?1.05:.92),l+d)).map(hex)}
+const R=2;/* densidad: cada pixel logico son RxR pixeles reales */
+function cv2(w,h){const c=document.createElement('canvas');c.width=w*R;c.height=h*R;Object.defineProperty(c,'width',{value:w});Object.defineProperty(c,'height',{value:h});c._r=R;const x=c.getContext('2d');x.setTransform(R,0,0,R,0,0);x.imageSmoothingEnabled=false;return[c,x]}
+const _di=CanvasRenderingContext2D.prototype.drawImage;
+CanvasRenderingContext2D.prototype.drawImage=function(im,...a){const r=im&&im._r;if(r){if(a.length===2)return _di.call(this,im,a[0],a[1],im.width,im.height);if(a.length===8)return _di.call(this,im,a[0]*r,a[1]*r,a[2]*r,a[3]*r,a[4],a[5],a[6],a[7])}return _di.apply(this,[im,...a])};
+function hiCanvas(c){const w=c.width,h=c.height;c.width=w*R;c.height=h*R;const x=c.getContext('2d');x.setTransform(R,0,0,R,0,0);x.imageSmoothingEnabled=false;return x}
+const HX={};const hx=c=>HX[c]||(HX[c]=c[0]==='#'?hex(c):c.match(/\d+/g).slice(0,3).map(Number));
+/* pinta pixel a pixel real: fn(X,Y logicos, i,j reales) devuelve color o null */
+function pixR(x,X0,Y0,w,h,fn){const r=x.canvas._r||1,BW=x.canvas.width*r,BH=x.canvas.height*r,i0=Math.max(0,Math.floor(X0*r)),j0=Math.max(0,Math.floor(Y0*r)),i1=Math.min(BW,Math.ceil((X0+w)*r)),j1=Math.min(BH,Math.ceil((Y0+h)*r));if(i1<=i0||j1<=j0)return;
+ const IW=i1-i0,im=x.getImageData(i0,j0,IW,j1-j0),d=im.data;
+ for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){const c=fn((i+.5)/r,(j+.5)/r,i,j);if(c){const v=hx(c),a=((j-j0)*IW+i-i0)*4;d[a]=v[0];d[a+1]=v[1];d[a+2]=v[2];d[a+3]=255}}
+ x.putImageData(im,i0,j0)}
+const pip=(X,Y,a)=>{let n=false;for(let i=0,j=a.length-2;i<a.length;j=i,i+=2){const xi=a[i],yi=a[i+1],xj=a[j],yj=a[j+1];if((yi>Y)!==(yj>Y)&&X<(xj-xi)*(Y-yi)/(yj-yi)+xi)n=!n}return n};
+function segd(X,Y,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((X-x1)*dx+(Y-y1)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(X-x1-dx*t,Y-y1-dy*t)}
+/* primitivas: ['r',x,y,w,h,col,o] ['e',cx,cy,rx,ry,col,o] ['p',[pts],col,o] ['l',x1,y1,x2,y2,ancho,col,o]
+   o: {g:grupo, t:tono fijo 0..1, glow:1} */
+function raster(w,h,P,flash=false){const W2=(w+2)*R,H2=(h+2)*R,N=W2*H2,id=new Int16Array(N).fill(-1),tv=new Float32Array(N);
+ P.forEach((p,k)=>{const o=typeof p[p.length-1]==='object'&&!Array.isArray(p[p.length-1])?p[p.length-1]:{};p.o=o;p.c=o===p[p.length-1]?p[p.length-2]:p[p.length-1];
+  let x0,y0,x1,y1;const t=p[0];
+  if(t==='r'){x0=p[1];y0=p[2];x1=x0+p[3];y1=y0+p[4]}else if(t==='e'){x0=p[1]-p[3];x1=p[1]+p[3];y0=p[2]-p[4];y1=p[2]+p[4]}
+  else if(t==='p'){const a=p[1];x0=1e9;y0=1e9;x1=-1e9;y1=-1e9;for(let i=0;i<a.length;i+=2){x0=Math.min(x0,a[i]);x1=Math.max(x1,a[i]);y0=Math.min(y0,a[i+1]);y1=Math.max(y1,a[i+1])}}
+  else{const r=p[5]/2+1;x0=Math.min(p[1],p[3])-r;x1=Math.max(p[1],p[3])+r;y0=Math.min(p[2],p[4])-r;y1=Math.max(p[2],p[4])+r}
+  p.sm=(x1-x0)*(y1-y0)<=4.5;
+  for(let j=Math.max(0,Math.floor(y0*R));j<Math.min(h*R,Math.ceil(y1*R));j++)for(let i=Math.max(0,Math.floor(x0*R));i<Math.min(w*R,Math.ceil(x1*R));i++){const X=(i+.5)/R,Y=(j+.5)/R;let ins=false,l=.5;
+   const u=(X-x0)/(x1-x0||1),v=(Y-y0)/(y1-y0||1);
+   if(t==='r'){ins=X>=x0&&X<x1&&Y>=y0&&Y<y1;l=.72-.42*v-.14*u;if(j===Math.floor(y0*R))l+=.22;if(j===Math.ceil(y1*R)-1)l-=.18;if(i===Math.ceil(x1*R)-1)l-=.1}
+   else if(t==='e'){const nx=(X-p[1])/p[3],ny=(Y-p[2])/p[4],d=nx*nx+ny*ny;ins=d<=1;const nz=Math.sqrt(Math.max(0,1-d));l=.5+.5*(-.45*nx-.6*ny+.66*nz)}
+   else if(t==='p'){ins=pip(X,Y,p[1]);l=.74-.46*v-.14*u}
+   else{ins=segd(X,Y,p[1],p[2],p[3],p[4])<=p[5]/2;l=.62}
+   if(ins){const n=(j+R)*W2+i+R;id[n]=k;tv[n]=o.t!=null?o.t:l}}});
+ const[c,x]=cv2(w+2,h+2),im=x.createImageData(W2,H2),d=im.data,G=k=>P[k].o.g??k,O=hex(OUT);
+ for(let j=0;j<H2;j++)for(let i=0;i<W2;i++){const n=j*W2+i,k=id[n];let col=null;
+  if(k<0){if((i>0&&id[n-1]>=0)||(i<W2-1&&id[n+1]>=0)||(j>0&&id[n-W2]>=0)||(j<H2-1&&id[n+W2]>=0))col=O}
+  else{const p=P[k],R=ramp(p.c);let ti;if(p.o.glow)ti=4;else{const v=tv[n]*4;ti=Math.floor(v);const fr=v-ti;if(fr>.64||(fr>.36&&((i+j)&1)))ti++;ti=Math.max(1,Math.min(4,ti))}
+   if(!p.o.glow){if(ti<4&&(id[n-1]<0||id[n-W2]<0))ti++;else if(ti>1&&(id[n+1]<0||id[n+W2]<0))ti--;
+    for(const m of[n-1,n+1,n-W2,n+W2]){const q=id[m];if(q>k&&G(q)!==G(k)&&!P[q].o.glow&&!P[q].o.n&&!P[q].sm){ti=0;break}}}
+   col=R[ti]}
+  if(col){const a=n*4;if(flash){d[a]=d[a+1]=d[a+2]=255}else{d[a]=col[0];d[a+1]=col[1];d[a+2]=col[2]}d[a+3]=255}}
+ x.putImageData(im,0,0);return c}
+const T=(P,dx,dy)=>P.map(p=>{const q=[...p];if(q[0]==='p')q[1]=q[1].map((v,i)=>v+(i%2?dy:dx));else{q[1]+=dx;q[2]+=dy;if(q[0]==='l'){q[3]+=dx;q[4]+=dy}}return q});
+const RE=(P,map)=>P.map(p=>p.map(v=>typeof v==='string'&&map[v]?map[v]:v));
+function light(x,W0,H0,pools0,vign=.35){const r=x.canvas._r||1,W=W0*r,H=H0*r,pools=pools0.map(([a,b,c,d,e])=>[a*r,b*r,c*r,d,e]),im=x.getImageData(0,0,W,H),d=im.data;
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=(j*W+i)*4;
+  for(const[px,py,r,col,s]of pools){const dd=Math.hypot(i-px,(j-py)*1.3);if(dd<r&&dith(i>>1,j>>1,(1-dd/r)*s)){const c=hex(col);d[k]=(d[k]*1.2+c[0])/2.2;d[k+1]=(d[k+1]*1.2+c[1])/2.2;d[k+2]=(d[k+2]*1.2+c[2])/2.2}}
+  const v=Math.hypot((i-W/2)/(W/2),(j-H/2)/(H/2));if(v>.8&&dith(i>>1,j>>1,(v-.8)*vign*2.5)){d[k]*=.6;d[k+1]*=.6;d[k+2]*=.7}}
+ x.putImageData(im,0,0)}
+
+
+const W=640,H=360;
+const DG={0:'111101101101111',1:'010110010010111',2:'111001111100111',3:'111001111001111',4:'101101111001001',5:'111100111001111',6:'111100111101111',7:'111001001001001',8:'111101111101111',9:'111101111001111'};
+function num(g,n,x,y,col){String(n).split('').forEach((d,k)=>{const m=DG[d];if(!m)return;for(let i=0;i<15;i++)if(m[i]==='1'){g.fillStyle=OUT;g.fillRect(x+k*8+(i%3)*2+1,y+(i/3|0)*2+1,2,2);g.fillStyle=col;g.fillRect(x+k*8+(i%3)*2,y+(i/3|0)*2,2,2)}})}
+/* escala entera de un sprite dentro de un lienzo cuadrado (para la interfaz) */
+function big(s,size,hh){const[c,x]=cv2(size,hh||size);const q=Math.max(1,Math.floor(Math.min(size/s.width,(hh||size)/s.height)));x.drawImage(s,(size-s.width*q)/2|0,((hh||size)-s.height*q)/2|0,s.width*q,s.height*q);return c}
+/* escala de primitivas */
+const SC=(P,k)=>P.map(p=>{const q=[...p];if(q[0]==='p')q[1]=q[1].map(v=>v*k);else{const n=q[0]==='l'?6:5;for(let i=1;i<n;i++)q[i]*=k}return q});

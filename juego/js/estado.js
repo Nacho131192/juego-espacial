@@ -1,0 +1,69 @@
+/* Capitán del vacío: estado de la partida, guardado automático y legado */
+const K_PARTIDA='cv_partida_v1',K_LEGADO='cv_legado_v1',K_OPC='cv_opciones_v1';
+let P=null;
+const leer=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??def}catch(e){return def}};
+const escribir=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let LEG=leer(K_LEGADO,null)||{renombre:0,total:0,caps:['varo','nera'],mej:[],rec:{partidas:0,victorias:0,sector:0,combates:0}};
+let OPC=Object.assign({sonido:.6,sacudida:true,numeros:true,escaneo:true},leer(K_OPC,{}));
+const guardarLegado=()=>escribir(K_LEGADO,LEG);
+const guardarOpc=()=>escribir(K_OPC,OPC);
+const guardar=()=>{if(P&&!P.fin)escribir(K_PARTIDA,P)};
+const hayPartida=()=>!!leer(K_PARTIDA,null);
+const cargar=()=>{P=leer(K_PARTIDA,null);return P};
+const borrarPartida=()=>{try{localStorage.removeItem(K_PARTIDA)}catch(e){}};
+
+/* mejoras de legado: se compran con renombre y se aplican al empezar */
+const LEGADO_MEJ=[
+ {id:'contactos',n:'Contactos',d:'Empiezas con +60 créditos.',coste:15},
+ {id:'despensa',n:'Despensa llena',d:'Empiezas con +6 raciones y +2 combustible.',coste:15},
+ {id:'chatarrero',n:'Chatarrero',d:'Empiezas con +30 chatarra y +10 piezas.',coste:20},
+ {id:'escuadrilla',n:'Escuadrilla',d:'Empiezas con un Escarabajo extra.',coste:35},
+ {id:'veterano',n:'Veterano',d:'El capitán empieza con +6 vida máxima y +10% daño.',coste:40},
+ {id:'leales',n:'Tripulación leal',d:'La moral de la tripulación inicial empieza al 100%.',coste:25}
+];
+
+function nuevaPartida(capId,naveId){
+ const C=CAPITANES[capId],has=id=>LEG.mej.includes(id);
+ P={v:1,sector:1,fin:0,
+  cap:{id:capId,vidaMax:C.vida+(has('veterano')?6:0),vida:0,nivel:1,xp:0,
+   st:{dano:1+(C.bonus.dano||0)+(has('veterano')?.1:0),cadencia:1,velP:0,alcance:1,crit:.05,iman:55,regen:C.bonus.regen||0,armadura:0,suerte:C.bonus.suerte||0},
+   armas:[{id:C.arma,t:1}],objetos:[]},
+  nave:{id:naveId,casco:0,up:{canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},salas:{camarotes:1,esclusa:1,armeria:1,bodega:1,enfermeria:0,puente:1}},
+  flota:[{t:'avispa',nv:1,hp:6}],trip:[],
+  rec:{cr:120+(C.bonus.cr||0)+(has('contactos')?60:0),chatarra:40+(has('chatarrero')?30:0),piezas:15+(has('chatarrero')?10:0),mineral:0,combustible:8+(has('despensa')?2:0),raciones:12+(has('despensa')?6:0),artefactos:0},
+  rep:{piratas:0,mercantes:0,armada:0},amenaza:10,mapa:null,nodo:0,pendiente:null,
+  stats:{combates:0,kills:0,saltos:0,jefes:0},diario:[]};
+ if(SHIPS.find(s=>s.id===naveId).st.Hangar>=2)P.flota.push({t:'escarabajo',nv:1,hp:14});
+ if(has('escuadrilla'))P.flota.push({t:'escarabajo',nv:1,hp:14});
+ P.cap.vida=P.cap.vidaMax;P.nave.casco=cascoMax(P);
+ const pool=['rook','ondo','ixa','brask'];
+ for(const id of pool.sort(()=>Math.random()-.5).slice(0,2))nuevoTrip(P,id,has('leales')?100:70);
+ P.mapa=generarSector(1);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;
+ guardar();return P}
+
+/* ---------- utilidades de estado ---------- */
+function dar(P,o){for(const k in o){if(k==='cr'&&o[k]>0)o[k]=Math.round(o[k]*(1+P.cap.st.suerte*.5));P.rec[k]=Math.max(0,(P.rec[k]||0)+o[k])}}
+function cambiaRep(P,f,v){P.rep[f]=Math.max(-100,Math.min(100,P.rep[f]+v))}
+function moral(P,v){P.trip.forEach(c=>c.moral=Math.max(0,Math.min(100,c.moral+v)))}
+const moralMedia=P=>P.trip.length?P.trip.reduce((a,c)=>a+c.moral,0)/P.trip.length:100;
+let _uid=1;
+function nuevoTrip(P,id,mor=60){
+ if(!id){const usados=P.trip.map(c=>c.id);const libres=Object.keys(TRIPS).filter(k=>!usados.includes(k));id=pick(libres.length?libres:Object.keys(TRIPS))}
+ const T=TRIPS[id],c={uid:Date.now()%1e6+(_uid++),id,n:T.n,rol:T.rol,nv:1,xp:0,moral:mor,herida:0,rama:null,sueldo:T.sueldo,ko:0};
+ P.trip.push(c);registrarTrip(c);return c}
+const tripHpMax=c=>18+c.nv*4+(c.rama==='muro'?25:0);
+const xpNivel=n=>n*3;
+function statsCap(P){const s={...P.cap.st};for(const o of P.cap.objetos){const ef=OBJETOS[o].ef;for(const k in ef)s[k]=(s[k]||0)+ef[k]}
+ s.vidaMax=P.cap.vidaMax+(P.cap.objetos.reduce((a,o)=>a+(OBJETOS[o].ef.vidaMax||0),0));
+ s.vel=CAPITANES[P.cap.id].vel*(1+s.velP);
+ if(P.trip.some(c=>c.rama==='armero'&&!c.herida))s.dano+=.1;
+ return s}
+const precioMod=P=>1-P.rep.mercantes/250;
+function pagarPrecio(P,cr){cr=Math.round(cr*precioMod(P));if(P.rec.cr<cr)return false;P.rec.cr-=cr;return true}
+function nota(t){if(!P)return;P.diario.unshift(t);P.diario=P.diario.slice(0,30)}
+
+/* ---------- final de partida y renombre ---------- */
+function finPartida(victoria){
+ const ren=(P.sector-1)*20+P.stats.combates*2+P.stats.jefes*15+(victoria?40:0);
+ LEG.renombre+=ren;LEG.total+=ren;LEG.rec.partidas++;if(victoria)LEG.rec.victorias++;LEG.rec.sector=Math.max(LEG.rec.sector,P.sector);LEG.rec.combates+=P.stats.combates;
+ guardarLegado();P.fin=1;borrarPartida();return ren}
