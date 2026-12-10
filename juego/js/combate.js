@@ -28,6 +28,7 @@ function iniciarCombate(cfg,fin){
  C.combos=COMBOS.filter(k=>{const roles=ship?P.trip.map(c=>c.rol):C.al.map(a=>a.rol);return roles.includes(k.a)&&roles.includes(k.b)});
  if(cfg.jefe){const J=ENEM[cfg.jefe];const e=spawnEn(cfg.jefe,W/2,-30);C.jefe=e;e.y=J.nave&&!J.lug?-40:-30;e.entra=1;banner(J.n,3)}
  else if(!C.salas)banner(cfg.titulo.toUpperCase(),2);
+ if(cfg.blanco){const[x,y]=puntoSpawn(),e=spawnEn({A:'bruto',B:'fragata',C:'nodriza'}[cfg.modo],x,y,true);e.hp*=1.3;e.max*=1.3;banner('OBJETIVO: '+cfg.blanco.toUpperCase(),2.6)}
  hudCombate(true)}
 
 function banner(t,d=1.8){C.ban=d;C.banTxt=t}

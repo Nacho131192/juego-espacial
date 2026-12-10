@@ -1,0 +1,190 @@
+/* Capitán del vacío: campaña (historia con diálogos, contratos, nodos especiales y eventos encadenados) */
+
+/* ---------- retratos (recortes de los sprites, hechos a mano en código) ---------- */
+const ALMIRANTE=f=>[...RE(CAPT(f),{'#a8323e':'#e6e8f0','#8f2a36':'#a8b0cc','#2b3a7a':'#1a2a5a','#1a2350':'#0e1a3a','#6b3d2a':'#e6e0d0'}),
+ ...DT([['r',9,15,10,1,'#e6e0d0'],['r',8,16,12,2,'#e6e0d0'],['r',10,18,8,1,'#c8c0b0'],['r',5,1,18,1,AU,1]]),['r',11,3,7,5,'#1a2a5a'],['e',14.5,5.5,2,2,AU],['e',14.5,5.5,1,1,'#fff3a0']];
+const RETR={
+ cap:()=>raster(28,22,RE(CAPT(0),CAPITANES[P.cap.id].map)),
+ ojo:()=>raster(48,40,T(OJO(0),-5,0)),
+ brasa:()=>raster(40,34,T(BRASA(0),-4,0)),
+ reina:()=>raster(64,44,T(REINA(0),-8,0)),
+ escarcha:()=>raster(66,46,T(ESCARCHA(0),0,6)),
+ almirante:()=>raster(28,22,ALMIRANTE(0)),
+ trip:id=>raster(31,22,artTrip(id,0)),
+ voz:()=>raster(...ICN.evento)};
+const NOMBRE={ojo:'Ojo Rojo',brasa:'Madre Brasa',reina:'La Reina del Enjambre',escarcha:'Escarcha',almirante:'Almirante Hask',voz:'Diario de a bordo'};
+
+/* ---------- escenas de historia ---------- */
+/* q: quién habla (cap, trip = primer tripulante, o una clave de RETR); r: solo si hay alguien con ese rol */
+const ESCENAS={
+ inicio:[{q:'voz',t:'Hace tres noches eras el contramaestre de Ojo Rojo. Esta noche eres capitán: le robaste un carguero y la Carta del Vacío, un cristal que marca la ruta al tesoro del Leviatán.'},
+  {q:'ojo',t:'¿Me oyes, contramaestre? Me has robado una nave y mi carta. Te voy a colgar del mástil por las dos cosas.'},
+  {q:'cap',t:'Ven a buscarla, Ojo Rojo. El vacío es muy grande.'},
+  {q:'trip',t:'Capitán, la carta marca tres sectores. Si la banda nos alcanza, nos emboscará. No perdamos el tiempo.'}],
+ lug1:[{q:'brasa',t:'¿El traidor que le robó la carta a Ojo Rojo? Mi lanzallamas lleva días sin cenar.'},{q:'cap',t:'Pues que se ponga a dieta.'}],
+ jefe1:[{q:'ojo',t:'Por fin. Mi carta, mi nave y tu cabeza. Por ese orden.'},{q:'cap',t:'La carta ya no es tuya. Y dentro de un rato, el Cinturón tampoco.'}],
+ vence1:[{q:'voz',t:'Ojo Rojo cae entre chispas. En su camarote encuentras un diario: la carta sigue por la Nebulosa del Velo, donde anida algo muy antiguo.'},
+  {q:'trip',r:'artillera',t:'Sin jefe, su banda se desbandará. ¡Una ronda por el capitán!'},{q:'trip',r:'medica',t:'Nadie del Velo vuelve igual. Llevaré vendas de sobra.'},
+  {q:'trip',t:'El Cinturón es nuestro, capitán. Rumbo al Velo.'}],
+ lug2:[{q:'voz',t:'El hielo cruje bajo tus botas. Una cría de la Reina, enorme y helada, te cierra el paso.'},{q:'escarcha',t:'Zzzk… calor… comida…'}],
+ jefe2:[{q:'reina',t:'Zzz… pequeños cálidos… La luz que lleváis nos pertenece. La carta canta en nuestro nido.'},{q:'cap',t:'Pues que cante en otro sitio.'}],
+ vence2:[{q:'voz',t:'El nido se apaga y el cristal de la carta brilla más que nunca. Ahora marca la Frontera de la Armada.'},
+  {q:'almirante',t:'Aquí el Almirante Hask. Sé lo que llevas, pirata. Entrégame la Carta del Vacío y te concederé una celda cómoda.'},
+  {q:'cap',t:'Muy amable, Almirante. Prefiero el vacío.'},{q:'trip',r:'piloto',t:'La Frontera está llena de minas. Déjame los mandos y pasaremos.'}],
+ lug3:[{q:'almirante',t:'Corbeta Centinela: detened a ese carguero. Lo quiero entero; a la tripulación, no tanto.'}],
+ jefe3:[{q:'almirante',t:'Tres sectores de saqueo terminan aquí. Mi Acorazado no se ha rendido jamás.'},{q:'cap',t:'Nadie te ha pedido que te rindas.'}],
+ final:[{q:'voz',t:'El Acorazado se parte en dos. Más allá de la Frontera, la Carta del Vacío se ilumina entera y señala un punto en la oscuridad.'},
+  {q:'trip',t:'¿Y ahora, capitán?'},{q:'cap',t:'Ahora, el tesoro. Y después, lo que venga.'}]};
+
+let CHARLA=null;
+function charla(id,cb=()=>{}){const lin=(ESCENAS[id]||[]).filter(l=>{if(l.q!=='trip')return true;const c=l.r?P.trip.find(x=>x.rol===l.r&&!x.ko):P.trip[0];return !!c});
+ if(!lin.length||OPC.dialogos===false){cb();return}
+ if(P){P.flags=P.flags||{};P.flags['vis_'+id]=1}
+ let i=0,tim=null;const d=document.createElement('div');d.className='capa charla';UI.appendChild(d);const esc0=alEsc;
+ const fin=()=>{clearInterval(tim);d.remove();CHARLA=null;alEsc=esc0;cb()};
+ const pinta=()=>{const l=lin[i];let ret,nom;
+  if(l.q==='cap'){ret=RETR.cap();nom=CAPITANES[P.cap.id].n}
+  else if(l.q==='trip'){const c=l.r?P.trip.find(x=>x.rol===l.r):P.trip[0];ret=RETR.trip(c.id);nom=c.n+' · '+ROLES[c.rol].n}
+  else{ret=RETR[l.q]();nom=NOMBRE[l.q]}
+  d.innerHTML=`<div class="consola dialogo"><div class="marco-ret">${im(big(ret,96),11)}</div><div class="col" style="flex:1;gap:.4cqw"><span class="tag ${l.q==='cap'||l.q==='trip'?'cy':l.q==='voz'?'au':'rd'}">${nom.toUpperCase()}</span><p class="txt"></p>
+   <div class="fila" style="justify-content:flex-end"><span class="nota">${i+1}/${lin.length}</span><button class="sec" data-c="saltar">Saltar escena</button><button data-c="seguir">${i<lin.length-1?'Seguir':'Cerrar'}</button></div></div></div>`;
+  ponerImgs(d);IMGS=[];const p=d.querySelector('.txt');let k=0;clearInterval(tim);tim=setInterval(()=>{k+=2;p.textContent=l.t.slice(0,k);if(k>=l.t.length)clearInterval(tim)},18);
+  d.querySelector('[data-c=seguir]').focus()};
+ const avanza=()=>{const p=d.querySelector('.txt');if(p&&p.textContent.length<lin[i].t.length){clearInterval(tim);p.textContent=lin[i].t;return}if(++i>=lin.length)fin();else{sfx('click');pinta()}};
+ d.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-c]');if(b&&b.dataset.c==='saltar'){fin();return}avanza()});
+ CHARLA={avanza,fin};alEsc=fin;pinta()}
+/* la escena solo se ve una vez por partida */
+const charlaUna=(id,cb)=>{if(P.flags&&P.flags['vis_'+id]){cb();return}charla(id,cb)};
+
+/* ---------- contratos de las estaciones ---------- */
+const FACN={mercantes:'Gremio de mercantes',armada:'Armada',piratas:'Hermandad pirata'};
+const PIRNOM=['Garra Negra','el Tuerto Vell','Sal Mortimer','la Viuda Zinc','Ronco Pask','Dientes de Lata'];
+function ofertasContrato(n){if(n.ofertas)return n.ofertas;const s=P.sector,o=[];
+ const destinos=P.mapa.nodos.filter(m=>!m.hecho&&m.col>P.mapa.nodos[P.nodo].col);
+ const est=destinos.filter(m=>m.tipo==='estacion'),comb=destinos.filter(m=>['mercante','base','pecio','planeta'].includes(m.tipo)&&!m.objetivo),ref=destinos.find(m=>m.tipo==='refugio');
+ if(est.length)o.push({tipo:'escolta',fac:'mercantes',n:'Escolta',d:'Acompaña a un carguero del gremio hasta otra estación de este sector. Puede atraer emboscadas.',nodo:pick(est).id,cr:70+35*s,piezas:5});
+ if(comb.length){const m=pick(comb),q=pick(PIRNOM);o.push({tipo:'caza',fac:'armada',n:'Recompensa: '+q,d:`${q} se esconde en un nodo marcado del mapa. Gana ese combate.`,nodo:m.id,cr:90+40*s,piezas:8,blanco:q})}
+ o.push({tipo:'entrega',fac:'mercantes',n:'Entrega de mineral',d:'Trae mineral a cualquier estación de este sector.',cant:8+4*s,cr:40+30*s,piezas:4});
+ if(ref)o.push({tipo:'contrabando',fac:'piratas',n:'Carga sin preguntas',d:'Lleva un paquete sellado al refugio pirata del sector. A la Armada no le gustará.',nodo:ref.id,cr:80+40*s,piezas:6});
+ n.ofertas=o.sort(()=>Math.random()-.5).slice(0,3);guardar();return n.ofertas}
+function aceptarContrato(c){P.contratos=P.contratos||[];c.acept=1;P.contratos.push({...c,uid:Date.now()%1e7});if(c.nodo!=null)P.mapa.nodos[c.nodo].objetivo=1;nota('Contrato aceptado: '+c.n+'.')}
+function cumplirContrato(c){P.contratos=P.contratos.filter(x=>x!==c);dar(P,{cr:c.cr,piezas:c.piezas});cambiaRep(P,c.fac,12);if(c.fac==='piratas')cambiaRep(P,'armada',-6);if(c.tipo==='caza')cambiaRep(P,'piratas',-6);
+ if(c.nodo!=null&&!P.contratos.some(x=>x.nodo===c.nodo))delete P.mapa.nodos[c.nodo].objetivo;sfx('victoria');const t=`Contrato cumplido: ${c.n}. +${c.cr} CR, +${c.piezas} piezas, +12 reputación con ${FACN[c.fac].toLowerCase()}.`;nota(t);return t}
+function revisaContratos(n,cuando){const hechos=[];for(const c of[...(P.contratos||[])]){
+ if(cuando==='llegar'&&(c.tipo==='escolta'||c.tipo==='contrabando')&&c.nodo===n.id)hechos.push(cumplirContrato(c));
+ if(cuando==='ganar'&&c.tipo==='caza'&&c.nodo===n.id)hechos.push(cumplirContrato(c))}return hechos}
+function fallanContratos(){for(const c of P.contratos||[]){cambiaRep(P,c.fac,-5);nota('Contrato incumplido: '+c.n+'.')}P.contratos=[]}
+function htmlContratos(n){const of=ofertasContrato(n),act=P.contratos||[];
+ return`<h3>Contratos activos (${act.length}/3)</h3>${act.map(c=>`<div class="item"><span class="tag" style="color:${FC[c.fac]}">${FACN[c.fac].toUpperCase()}</span><div class="col"><b>${c.n}</b><span class="nota">${c.d}${c.tipo==='entrega'?` Llevas ${P.rec.mineral}/${c.cant} mineral.`:''}</span></div>${c.tipo==='entrega'?`<button data-a="entregar" data-v="${c.uid}" ${P.rec.mineral<c.cant?'disabled':''}>Entregar</button>`:'<span class="tag">EN CURSO</span>'}</div>`).join('')||'<span class="nota">Ninguno.</span>'}
+ <h3 style="margin-top:.6cqw">Tablón de la estación</h3><div class="grid g3">${of.map((c,i)=>`<div class="carta${c.acept?' bloq':''}"><span class="tag" style="color:${FC[c.fac]}">${FACN[c.fac].toUpperCase()}</span><b class="au">${c.n}</b><span class="nota">${c.d}</span><span class="nota vd">+${c.cr} CR · +${c.piezas} piezas · +reputación</span>
+  <button data-a="aceptar" data-v="${i}" ${c.acept||act.length>=3?'disabled':''}>${c.acept?'Aceptado':'Aceptar'}</button></div>`).join('')}</div><span class="nota">Los contratos caducan al dejar el sector. Si no los cumples, pierdes reputación.</span>`}
+const FC={mercantes:'#ffd34d',armada:'#5ce1ff',piratas:'#ff4d6d'};
+
+/* ---------- nodos especiales del mapa ---------- */
+function cerrarNodo(n,txt,tit){n.hecho=1;P.pendiente=null;if(txt)nota((tit?tit+': ':'')+txt);guardar();cerrarModales();pintarMapa();
+ if(txt)modal(`<h3>${tit||'Hecho'}</h3><p>${txt}</p><button data-a="ok">Continuar</button>`,{ok:()=>{cerrarModales();irMapa()}});else irMapa()}
+const opciones=ops=>`<div class="col">${ops.map((o,i)=>`<button class="${i?'sec':''}" data-a="op" data-v="${i}" ${o.ok===false?'disabled':''}>${o.t}</button>`).join('')}</div>`;
+function nodoOpciones(n,avisos,tag,col,tit,desc,ops,img){
+ modal(`${avisos}<div class="fila" style="align-items:flex-start">${img?im(big(img,60),7):''}<div class="col" style="flex:1"><span class="tag" style="color:${col}">${tag}</span><h3>${tit}</h3><p class="dim">${desc}</p></div></div>${opciones(ops)}`,
+  {op:v=>{const r=ops[+v].ef();if(r&&r.combate){cerrarModales();toast(r.txt);combatir(r.combate,res=>{if(r.trasGanar)r.trasGanar(res);cerrarNodo(n,r.txtFin,tit)});return}if(r!==undefined)cerrarNodo(n,r,tit)}})}
+let DESCUENTO=1;
+const LLEGADAS={
+ tormenta:(n,av)=>nodoOpciones(n,av,'PELIGRO','#ffd34d','Tormenta iónica','Rayos violetas recorren una nube de polvo cargado. Dentro brillan restos de naves antiguas.',[
+  {t:'Atravesar el ojo de la tormenta',ef:()=>{if(Math.random()<.55){dar(P,{artefactos:1,mineral:6+rnd(8)});return'Sales chamuscado pero con un artefacto antiguo y mineral.'}const d=Math.round(cascoMax(P)*.15);P.nave.casco=Math.max(1,P.nave.casco-d);return'Un rayo atraviesa el casco: −'+d+' casco.'}},
+  {t:'Cargar el escudo con la tormenta (+2 combustible)',ok:P.nave.up.escudo>0,ef:()=>{dar(P,{combustible:2});return'El escudo absorbe la energía y la conviertes en combustible.'}},
+  {t:'Esperar a que amaine (−2 raciones)',ef:()=>{dar(P,{raciones:-2});P.amenaza+=8;return'Esperas a cubierto. La banda de Ojo Rojo gana terreno.'}}],raster(...ICN.tormenta)),
+ refugio:(n,av)=>{if(P.rep.piratas<-25){nodoOpciones(n,av,'HOSTIL','#ff4d6d','Refugio pirata','Los vigías te reconocen: has hundido demasiados barcos de la Hermandad. Las torretas te apuntan.',[
+   {t:'Asaltar el refugio',ef:()=>({combate:combateDe('base',P.sector,{titulo:'Asalto al refugio'}),txt:'¡Al asalto!',txtFin:'El refugio queda en tus manos.'})},
+   {t:'Retirarse (−1 combustible)',ok:P.rec.combustible>=1,ef:()=>{dar(P,{combustible:-1});return'Te retiras antes de que abran fuego.'}}],raster(...ICN.refugio));return}
+  const usado=n.usado=n.usado||[];const done=revisaContratos(n,'llegar');
+  const ops=[{t:'Descansar en la taberna (30 CR): curas al capitán, las heridas y +moral',ok:P.rec.cr>=30&&!usado.includes(0),ef:()=>{usado.push(0);dar(P,{cr:-30});P.cap.vida=statsCap(P).vidaMax;P.trip.forEach(c=>c.herida=0);moral(P,15);guardar();LLEGADAS.refugio(n,'');}},
+   {t:'Sobornar a los vigías de Ojo Rojo (40 CR): −30% persecución',ok:P.rec.cr>=40&&!usado.includes(1),ef:()=>{usado.push(1);dar(P,{cr:-40});P.amenaza=Math.max(0,P.amenaza-30);guardar();LLEGADAS.refugio(n,'')}},
+   {t:'Reclutar a un bucanero (50 CR)',ok:P.rec.cr>=50&&P.trip.length<capTrip(P)&&!usado.includes(2),ef:()=>{usado.push(2);dar(P,{cr:-50});const c=nuevoTrip(P,null,55);toast(c.n+' se une a ti.');guardar();LLEGADAS.refugio(n,'')}},
+   {t:'Zarpar',ef:()=>{cambiaRep(P,'piratas',2);return'La Hermandad te despide con un brindis.'}}];
+  cerrarModales();nodoOpciones(n,av+(done.length?`<div class="panel" style="padding:.6cqw">${done.map(t=>`<span class="nota vd">${t}</span>`).join('<br>')}</div>`:''),'REFUGIO','#ff9a3c','Refugio pirata','Un asteroide hueco lleno de tabernas, apuestas y gente que no hace preguntas. Aquí la reputación pirata vale más que el dinero.',ops,raster(...ICN.refugio))},
+ negro:(n,av)=>{n.hecho=1;P.pendiente=null;guardar();irNegro(n)},
+ astillero:(n,av)=>{n.hecho=1;P.pendiente=null;guardar();irAstillero(n)},
+ patrulla:(n,av)=>{const s=P.sector,img=raster(36,34,CAZA('#2a4a8a','#1a2a5a'));
+  if(P.rep.armada>=25){nodoOpciones(n,av,'AMISTOSA','#5ce1ff','Patrulla de la Armada','El oficial de guardia te reconoce: has hecho buenos servicios a la Armada.',[{t:'Aceptar suministros',ef:()=>{dar(P,{combustible:2,raciones:4});P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.2));return'+2 combustible, +4 raciones y reparan el 20% del casco.'}}],img);return}
+  const peaje=30*s;nodoOpciones(n,av,'CONTROL','#5ce1ff','Patrulla de la Armada','Dos cazas y una corbeta bloquean la ruta. «Carguero, prepárese para la inspección».',[
+   {t:`Pagar el peaje (${peaje} CR)`,ok:P.rec.cr>=peaje,ef:()=>{dar(P,{cr:-peaje});cambiaRep(P,'armada',3);return'Pagas y te dejan pasar.'}},
+   {t:'Enseñar papeles falsos',ok:P.rep.armada>=-10,ef:()=>{if(Math.random()<.6){cambiaRep(P,'armada',2);return'El oficial bosteza y te deja pasar.'}cambiaRep(P,'armada',-8);return{combate:combateDe('patrulla',s),txt:'¡Los papeles no cuelan!',txtFin:'La patrulla se retira con daños.'}}},
+   {t:'Abrir fuego',ef:()=>{cambiaRep(P,'armada',-10);return{combate:combateDe('patrulla',s),txt:'¡Fuego a discreción!',txtFin:'La patrulla huye.'}}}],img)},
+ elite:(n,av)=>charlaUna('lug'+P.sector,()=>{const cfg=combateDe('elite',P.sector),J=ENEM[cfg.jefe];
+  modal(`${av}<div class="fila" style="align-items:flex-start">${im(big(spr[cfg.jefe][0],100,90),11)}<div class="col" style="flex:1"><span class="tag rd">LUGARTENIENTE</span><h3>${J.n.split(',')[0]}</h3><span class="nota">Un jefe intermedio. Más duro que un combate normal.</span><span class="nota vd">Recompensa: un artefacto y eliges un objeto gratis.</span></div></div>
+   <div class="fila"><button data-a="ir">Luchar</button><button class="sec" data-a="pasar">Pasar de largo</button></div>`,
+   {ir:()=>combatir(cfg,r=>{elegirPremio(()=>{n.hecho=1;P.pendiente=null;guardar();irMapa()})}),pasar:()=>{cerrarNodo(n,'Evitas al lugarteniente.','Pasas de largo')}})})};
+function elegirPremio(cb){const op=Object.keys(OBJETOS).sort(()=>Math.random()-.5).slice(0,3);escena='resultado';
+ render(`<div class="capa"><div class="modal panel"><span class="tag au">BOTÍN DEL LUGARTENIENTE</span><h3>Elige un objeto</h3><div class="grid g3">${op.map(o=>`<button class="mej" data-a="o" data-v="${o}">${im(big(icono(OBJETOS[o].icono),48),4.8)}<b>${OBJETOS[o].n}</b><span>${OBJETOS[o].d}</span></button>`).join('')}</div></div></div>`,
+  {o:v=>{P.cap.objetos.push(v);sfx('nivel');toast(OBJETOS[v].n+' equipado');cb()}})}
+function irNegro(n){escena='estacion';const s=P.sector,r=P.rec;
+ if(!n.stock){const esp=Object.keys(OBJETOS).filter(k=>OBJETOS[k].esp||k==='brujula').sort(()=>Math.random()-.5).slice(0,2),ar=Object.keys(ARMAS).sort(()=>Math.random()-.5).slice(0,2);
+  n.stock=[...esp.map(id=>({k:'obj',id})),...ar.map(id=>({k:'arma',id,t:s>=3?3:2}))];guardar()}
+ const pr=it=>Math.round((it.k==='arma'?ARMAS[it.id].precio*(it.t===3?4:2.2):OBJETOS[it.id].precio)*1.3*(1+.15*(s-1)));
+ render(`${barraSup()}<div class="vista"><div class="cab"><div><span class="tag vi">MERCADO NEGRO · SIN PREGUNTAS</span><h2>Mercado negro</h2></div><button data-a="zarpar">Zarpar</button></div><div class="cuerpo">
+  <span class="nota">Mercancía rara a precio de contrabando. Aquí pagan bien los artefactos.</span><div class="grid g2">${n.stock.map((it,i)=>{const A=it.k==='arma'?ARMAS[it.id]:OBJETOS[it.id],p=pr(it);if(it.vendido)return'<div class="carta bloq"><span class="nota">Vendido</span></div>';
+   return`<div class="item">${im(big(icono(A.icono),44),4.4)}<div class="col" style="gap:.1cqw"><b>${A.n}${it.k==='arma'?' '+TIER[it.t]+' '+etiq(it.id):''}</b><span class="nota">${A.d}</span></div><button data-a="comprar" data-v="${i}" ${r.cr<p||(it.k==='arma'&&!puedeArma(it.id,it.t))?'disabled':''}>${p} CR</button></div>`}).join('')}</div>
+  <h3>Servicios</h3><div class="grid g2"><div class="item"><div class="col"><b>Vender artefactos</b><span class="nota">Tienes ${r.artefactos}. Pagan 90 CR cada uno.</span></div><button data-a="art" ${r.artefactos<1?'disabled':''}>Vender todos</button></div>
+  <div class="item"><div class="col"><b>Borrar tu rastro</b><span class="nota">Un falsificador cambia tu firma de motor: −35% persecución.</span></div><button data-a="rastro" ${r.cr<60||n.rastro?'disabled':''}>${n.rastro?'Hecho':'60 CR'}</button></div></div></div></div>`,
+  {zarpar:irMapa,comprar:v=>{const it=n.stock[+v],p=pr(it);if(r.cr<p)return;r.cr-=p;it.vendido=1;sfx('compra');if(it.k==='arma')toast(anadirArma(it.id,it.t));else{P.cap.objetos.push(it.id);toast(OBJETOS[it.id].n+' equipado')}guardar();irNegro(n)},
+   art:()=>{r.cr+=r.artefactos*90;r.artefactos=0;sfx('compra');guardar();irNegro(n)},rastro:()=>{r.cr-=60;n.rastro=1;P.amenaza=Math.max(0,P.amenaza-35);sfx('compra');guardar();irNegro(n)}},irMapa)}
+function irAstillero(n){escena='estacion';const r=P.rec,m=cascoMax(P),falta=m-P.nave.casco,cch=Math.ceil(falta/2),rotos=P.flota.filter(f=>f.hp<fmax(f)).length;DESCUENTO=1;
+ render(`${barraSup()}<div class="vista"><div class="cab"><div><span class="tag cy">ASTILLERO ORBITAL</span><h2>Astillero</h2></div><button data-a="zarpar">Zarpar</button></div><div class="cuerpo">
+  <div class="fila" style="align-items:flex-start;flex-wrap:nowrap">${im(imgNave(P.nave.id,P.nave.up,96,120),18)}<div class="col" style="flex:1">
+  <span class="nota">Grúas, soldadores y piezas de segunda mano. Aquí las mejoras salen un 30% más baratas.</span>
+  <div class="item"><div class="col"><b>Reparación completa del casco</b><span class="nota">${P.nave.casco}/${m}. Cuesta la mitad de chatarra que a bordo.</span></div><button data-a="rep" ${!falta||r.chatarra<cch?'disabled':''}>${falta?cch+' chatarra':'Completo'}</button></div>
+  <div class="item"><div class="col"><b>Revisión del hangar</b><span class="nota">Reparan todos tus cazas (también los destruidos).</span></div><button data-a="cazas" ${!rotos||n.cazas||r.cr<40?'disabled':''}>${n.cazas?'Hecho':rotos?'40 CR':'Todo bien'}</button></div>
+  <div class="item"><div class="col"><b>Mejoras de la nave con descuento</b><span class="nota">Ranuras y salas a un 70% del precio mientras estés en el astillero.</span></div><button data-a="mej">Abrir el taller</button></div></div></div></div></div>`,
+  {zarpar:irMapa,rep:()=>{r.chatarra-=cch;P.nave.casco=m;sfx('compra');guardar();irAstillero(n)},cazas:()=>{r.cr-=40;n.cazas=1;P.flota.forEach(f=>f.hp=fmax(f));sfx('compra');guardar();irAstillero(n)},
+   mej:()=>{DESCUENTO=.7;irNave('mej',()=>irAstillero(n))}},irMapa)}
+
+/* ---------- eventos nuevos: encadenados entre sectores y según la tripulación ---------- */
+/* sec: solo en ese sector · u: solo una vez por partida · d y t pueden ser funciones */
+const tripRol=(P,r)=>P.trip.find(c=>c.rol===r&&!c.herida);
+const flag=(P,k,v)=>{P.flags=P.flags||{};if(v!==undefined)P.flags[k]=v;return P.flags[k]};
+EVENTOS.push(
+ {id:'cartografo',sec:1,u:1,t:'El cartógrafo moribundo',d:'Un viejo cartógrafo flota en una cápsula rota. Aprieta un trozo de cristal igual que tu carta.',op:[
+  {t:'Llevarlo a bordo y escucharle',ef:P=>(flag(P,'frag1',1),moral(P,5),'Antes de morir te cuenta que la carta está incompleta: en el Velo hay un segundo fragmento. Te da su cristal.')},
+  {t:'Quitarle el cristal y seguir',ef:P=>(flag(P,'frag1',1),moral(P,-8),dar(P,{cr:30}),'Te quedas el cristal y sus monedas. La tripulación no dice nada, pero lo ha visto.')}]},
+ {id:'fragmento',sec:2,u:1,si:P=>flag(P,'frag1'),t:'El segundo fragmento',d:'El cristal del cartógrafo vibra. Bajo una luna helada late algo con la misma luz.',op:[
+  {t:'Bajar a buscarlo',ef:P=>{flag(P,'frag2',1);dar(P,{artefactos:1});return{combate:'planeta',txt:'El fragmento está en un nido. ¡Defiéndete!'}}},
+  {t:'Dejarlo para otro día',ef:()=>'El cristal se apaga poco a poco.'}]},
+ {id:'camara',sec:3,u:1,si:P=>flag(P,'frag2'),t:'La cámara sellada',d:'Con los dos fragmentos, la carta revela una cámara oculta en un pecio de la primera guerra.',op:[
+  {t:'Abrir la cámara',ef:P=>{dar(P,{cr:200,artefactos:2});const o=pick(Object.keys(OBJETOS));P.cap.objetos.push(o);return'Dentro: 200 créditos, 2 artefactos y '+OBJETOS[o].n.toLowerCase()+'.'}}]},
+ {id:'fiebre',si:P=>!!tripRol(P,'medica'),t:'Fiebre a bordo',d:P=>`Media tripulación tiene fiebre. ${tripRol(P,'medica').n} dice que puede tratarla, pero necesita mineral para los reactivos.`,op:[
+  {t:'Darle 6 de mineral',si:P=>P.rec.mineral>=6,ef:P=>(dar(P,{mineral:-6}),moral(P,12),tripRol(P,'medica').xp+=3,'La fiebre baja en un día. La tripulación confía más en su médica.')},
+  {t:'Poner en cuarentena a los enfermos',ef:P=>(moral(P,-10),'Funciona, pero nadie te lo agradece.')}]},
+ {id:'motor',si:P=>!!tripRol(P,'mecanico'),t:'El motor tose',d:P=>`${tripRol(P,'mecanico').n} sale de la sala de máquinas cubierto de grasa: «O lo arreglo bien ahora, o nos quedamos tirados después».`,op:[
+  {t:'Que lo arregle bien (10 piezas)',si:P=>P.rec.piezas>=10,ef:P=>(dar(P,{piezas:-10,combustible:2}),P.amenaza=Math.max(0,P.amenaza-10),'El motor ronronea: +2 combustible y la persecución retrocede.')},
+  {t:'Un apaño rápido',ef:P=>Math.random()<.5?'El apaño aguanta.':(dar(P,{combustible:-1}),'El apaño no aguanta: −1 combustible.')}]},
+ {id:'artilleros',si:P=>!!tripRol(P,'artillera'),t:'Desafío de artilleros',d:P=>`Un carguero rival reta a tu artillería a tumbar boyas. ${tripRol(P,'artillera').n} ya está calentando el cañón.`,op:[
+  {t:'Apostar 40 créditos',si:P=>P.rec.cr>=40,ef:P=>Math.random()<.65?(dar(P,{cr:60}),moral(P,8),'¡Gana tu artillera! +60 créditos.'):(dar(P,{cr:-40}),'Por un pelo. Pierdes la apuesta.')},
+  {t:'No apostar',ef:()=>'Mejor guardar la munición.'}]},
+ {id:'rival',si:P=>!!tripRol(P,'tirador'),t:'Cazarrecompensas rival',d:P=>`Un cazarrecompensas reconoce a ${tripRol(P,'tirador').n} y le reta a un duelo a muerte.`,op:[
+  {t:'Aceptar el duelo',ef:P=>{const c=tripRol(P,'tirador');if(Math.random()<.5+c.nv*.08){dar(P,{cr:70});c.xp+=4;return c.n+' dispara primero. +70 créditos de la recompensa.'}c.herida=1;return c.n+' cae herido, pero vivo.'}},
+  {t:'Pagarle para que se vaya (30 CR)',si:P=>P.rec.cr>=30,ef:P=>(dar(P,{cr:-30}),'Se marcha contando las monedas.')}]},
+ {id:'pelea',si:P=>!!tripRol(P,'abordador')&&P.trip.length>=2,t:'Pelea en la bodega',d:P=>`${tripRol(P,'abordador').n} y otro tripulante se pegan por la última ración de carne.`,op:[
+  {t:'Racionar para todos (−3 raciones)',si:P=>P.rec.raciones>=3,ef:P=>(dar(P,{raciones:-3}),moral(P,8),'Comida para todos. Fin de la pelea.')},
+  {t:'Dejar que se lo resuelvan',ef:P=>(moral(P,-6),tripRol(P,'abordador').xp+=2,'Se resuelven a puñetazos. El ambiente queda tenso.')}]},
+ {id:'carrera',si:P=>!!tripRol(P,'piloto'),t:'Carrera por los escombros',d:P=>`${tripRol(P,'piloto').n} quiere apuntarse a una carrera ilegal entre restos de naves. Hay premio.`,op:[
+  {t:'¡A correr!',ef:P=>Math.random()<.6?(dar(P,{cr:80,piezas:5}),'Primer puesto: +80 créditos y +5 piezas.'):(P.nave.casco=Math.max(1,P.nave.casco-10),'Te comes un escombro: −10 casco.')},
+  {t:'Nada de locuras',ef:()=>'Tu piloto refunfuña.'}]},
+ {id:'naufragos',t:'Náufragos',d:'Tres supervivientes de un carguero hundido hacen señas desde un trozo de casco.',op:[
+  {t:'Rescatarlos',ef:P=>{if(P.trip.length<capTrip(P)){const c=nuevoTrip(P,null,80);return c.n+' se une agradecido. Los otros bajan en la próxima estación.'}cambiaRep(P,'mercantes',6);return'No te caben, pero los llevas a puerto. Los mercantes lo agradecen.'}},
+  {t:'Desguazar su casco',ef:P=>(dar(P,{chatarra:25}),moral(P,-6),'+25 chatarra. Los náufragos te maldicen por la radio.')}]},
+ {id:'leviatan',sec:2,u:1,t:'Leviatán del vacío',d:'Una criatura del tamaño de una estación nada entre las estrellas. Deja una estela de mineral brillante.',op:[
+  {t:'Seguir su estela',ef:P=>{dar(P,{mineral:12,artefactos:1});if(Math.random()<.35){P.nave.casco=Math.max(1,P.nave.casco-14);return'+12 mineral y un artefacto, pero un coletazo: −14 casco.'}return'+12 mineral y un artefacto.'}},
+  {t:'Dejarla pasar',ef:P=>(moral(P,4),'Toda la tripulación se asoma a verla. Nadie olvidará este salto.')}]},
+ {id:'desertor',sec:3,t:'Desertor de la Armada',d:'Un teniente joven pide asilo. Dice conocer las rutas de las patrullas.',op:[
+  {t:'Esconderlo',ef:P=>(cambiaRep(P,'armada',-10),P.amenaza=Math.max(0,P.amenaza-20),dar(P,{piezas:10}),'Te da rutas seguras y piezas de repuesto. La Armada te busca con más ganas.')},
+  {t:'Entregarlo',ef:P=>(cambiaRep(P,'armada',12),dar(P,{cr:60}),moral(P,-8),'+60 créditos de recompensa. La tripulación te mira raro.')}]},
+ {id:'bruja',t:'La bruja del asteroide',d:'Una anciana con implantes en los ojos lee el futuro en restos de motor.',op:[
+  {t:'Pagarle 35 créditos',si:P=>P.rec.cr>=35,ef:P=>{dar(P,{cr:-35});const m=pick(MEJORAS);for(const k in m.ef){if(k==='vidaMax'){P.cap.vidaMax+=m.ef[k];P.cap.vida+=m.ef[k]}else P.cap.st[k]=(P.cap.st[k]||0)+m.ef[k]}return'«Veo… '+m.n.toLowerCase()+'». Y lo notas: '+m.d}},
+  {t:'Reírse y marcharse',ef:()=>'La bruja te sonríe sin dientes.'}]},
+ {id:'emisarios',sec:1,u:1,t:'Emisarios de Ojo Rojo',d:'Una lancha con bandera blanca: Ojo Rojo ofrece una tregua a cambio de 100 créditos.',op:[
+  {t:'Pagar la tregua (100 CR)',si:P=>P.rec.cr>=100,ef:P=>(dar(P,{cr:-100}),P.amenaza=Math.max(0,P.amenaza-40),'La persecución afloja… por ahora.')},
+  {t:'Enviar la respuesta a cañonazos',ef:P=>(cambiaRep(P,'piratas',-5),{combate:'emboscada',txt:'Los emisarios traían escolta.'})}]},
+ {id:'huevos',sec:2,t:'Huevos en la bodega',d:'Algo ha puesto huevos entre las cajas de la bodega. Laten.',op:[
+  {t:'Limpiar la bodega a tiros',ef:()=>({combate:'defensa',txt:'¡Eclosionan!'})},
+  {t:'Abrir la esclusa y tirarlo todo (−20 chatarra)',ef:P=>(dar(P,{chatarra:-20}),'Adiós huevos. Adiós chatarra.')}]}
+);

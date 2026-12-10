@@ -170,7 +170,13 @@ const TIPOS={
  planeta:{n:'Planeta',t:'DESEMBARCO',col:'#ff9a3c',d:'Desembarco. Mineral y artefactos. Fauna hostil.'},
  base:{n:'Base pirata',t:'ASALTO',col:'#ff4d6d',d:'Asalto difícil. Mucho botín y prisioneros.'},
  evento:{n:'Señal desconocida',t:'EVENTO',col:'#b07bff',d:'Algo pasa ahí. No se sabe qué.'},
- jefe:{n:'Jefe del sector',t:'JEFE',col:'#ff4d6d',d:'El final del sector. Si ganas, saltas al siguiente.'}
+ jefe:{n:'Jefe del sector',t:'JEFE',col:'#ff4d6d',d:'El final del sector. Si ganas, saltas al siguiente.'},
+ tormenta:{n:'Tormenta iónica',t:'PELIGRO',col:'#ffd34d',d:'Riesgo y recompensa: restos antiguos dentro de la tormenta.'},
+ negro:{n:'Mercado negro',t:'CONTRABANDO',col:'#b07bff',d:'Objetos raros, armas de rango alto y buen precio por los artefactos.'},
+ astillero:{n:'Astillero orbital',t:'ASTILLERO',col:'#5ce1ff',d:'Reparaciones baratas y mejoras de la nave con descuento.'},
+ refugio:{n:'Refugio pirata',t:'REFUGIO',col:'#ff9a3c',d:'Taberna, reclutas y sobornos. Hostil si la Hermandad te odia.'},
+ patrulla:{n:'Patrulla de la Armada',t:'CONTROL',col:'#5ce1ff',d:'Peaje, inspección o combate. Amistosa si la Armada te aprecia.'},
+ elite:{n:'Lugarteniente',t:'JEFE MENOR',col:'#ff4d6d',d:'Un jefe intermedio. Difícil, pero da un objeto a elegir.'}
 };
 /* combate según tipo de nodo y sector */
 function combateDe(tipo,s,extra={}){
@@ -184,6 +190,7 @@ function combateDe(tipo,s,extra={}){
   elite:[{modo:'A',fondo:'base',oleadas:1,dur:999,en:{pir:3,escudero:1},jefe:'brasa',botin:'cr',titulo:'Madre Brasa'},
          {modo:'C',fondo:sec.planeta,oleadas:1,dur:999,en:{larva:2,bug:1},jefe:'escarcha',botin:'mineral',titulo:'Escarcha',geiser:1},
          {modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:2,kami:1},jefe:'centinela',botin:'chatarra',titulo:'Corbeta Centinela',rocas:3}][s-1],
+  patrulla:{modo:'B',fondo:'nebulosa',oleadas:2,dur:20,en:{caza:2,caza2:2,kami:s>1?.4:0,fragata:s>1?.4:0},botin:'chatarra',titulo:'Patrulla de la Armada',rocas:2},
   defensa:{modo:'A',fondo:'cubierta',oleadas:2,dur:18,en:{pir:3,tir:1},botin:'cr',titulo:'Defiende tu nave'},
   jefe:[{modo:'A',fondo:'base',oleadas:1,dur:999,en:{pir:3,tir:1},jefe:'ojo',botin:'cr',titulo:'Ojo Rojo'},
         {modo:'C',fondo:sec.planeta,oleadas:1,dur:999,en:{bug:1},jefe:'reina',botin:'mineral',titulo:'La Reina del Enjambre',geiser:1},

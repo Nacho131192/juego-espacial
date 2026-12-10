@@ -35,7 +35,7 @@ function nuevaPartida(capId,naveId){
   flota:[{t:'avispa',nv:1,hp:6}],trip:[],
   rec:{cr:120+(C.bonus.cr||0)+(has('contactos')?60:0),chatarra:40+(has('chatarrero')?30:0),piezas:15+(has('chatarrero')?10:0),mineral:0,combustible:8+(has('despensa')?2:0),raciones:12+(has('despensa')?6:0),artefactos:0},
   rep:{piratas:0,mercantes:0,armada:0},amenaza:10,mapa:null,nodo:0,pendiente:null,
-  stats:{combates:0,kills:0,saltos:0,jefes:0},diario:[]};
+  stats:{combates:0,kills:0,saltos:0,jefes:0},diario:[],flags:{},contratos:[]};
  if(SHIPS.find(s=>s.id===naveId).st.Hangar>=2)P.flota.push({t:'escarabajo',nv:1,hp:14});
  if(has('escuadrilla'))P.flota.push({t:'escarabajo',nv:1,hp:14});
  P.cap.vida=P.cap.vidaMax;P.nave.casco=cascoMax(P);
