@@ -64,6 +64,12 @@ const PRUEBAS={
   await p.goto(p.url()+'?pruebas=1');await p.waitForSelector('#btnPruebas');await partida(p);await p.click('#btnPruebas');
   for(const i of[0,3,5])await p.click(`[data-a="pr"][data-v="${i}"]`);await p.click('[data-a="ok"]');
   const r=await p.evaluate(()=>({s:P.sector,cr:P.rec.cr,mot:P.nave.up.motor}));afirmar(r.s===2&&r.cr>=1000&&r.mot===3,'los atajos no funcionan: '+JSON.stringify(r));return p},
+ 'sonido: suena el tema de cada pantalla y los efectos no fallan':async b=>{const p=await abrir(b);await p.click('[data-a="opc"]');await p.click('[data-a="ok"]');await esperar(300);
+  const tema=()=>p.evaluate(()=>MUS.id);afirmar(await p.evaluate(()=>!!AC&&!!BUS),'no se crea el audio');afirmar(await tema()==='titulo','en el título no suena su tema: '+await tema());
+  await partida(p);await esperar(200);afirmar(await tema()==='mapa1','en el mapa no suena el tema del sector: '+await tema());
+  await combatir(p,"combateDe('mercante',1)");await esperar(200);afirmar(await tema()==='combate1','en combate no suena su tema: '+await tema());
+  await p.evaluate(()=>{for(const k of Object.keys(SFX)){ult[k]=0;sfx(k)}});await esperar(300);
+  await combatir(p,"combateDe('jefe',2)");await esperar(200);afirmar(await tema()==='jefe2','con el jefe no suena su tema: '+await tema());return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);

@@ -60,6 +60,7 @@ function bucle(ahora){const dt=Math.min(.05,(ahora-tPrev)/1000);tPrev=ahora;tGlo
   if(escena==='combate'&&C){if(C.estado==='jugando'||C.estado==='fin')pasoCombate(dt);if(C){dibujaCombate(G);hudAcc+=dt;if(hudAcc>.08){hudAcc=0;hudCombate(false)}}}
   else if((escena==='mapa'||escena==='estacion'||escena==='nave'||escena==='resultado')&&P&&P.mapa)dibujaMapa(G,tGlob);
   else dibujaTitulo(G,tGlob);
+  musicaSegunEscena();
  }catch(e){console.error(e)}
  requestAnimationFrame(bucle)}
 

@@ -255,7 +255,8 @@ function irLegado(tab='ven'){escena='titulo';
    cap:v=>{const c=CAPITANES[v];if(LEG.renombre>=c.coste){LEG.renombre-=c.coste;LEG.caps.push(v);guardarLegado();sfx('compra');irLegado('cap')}}},irTitulo)}
 function irOpciones(volver){const esc0=escena;
  const html=`<h3>Opciones</h3><div class="col">
-  <label class="fila">Volumen <input type="range" min="0" max="1" step=".1" value="${OPC.sonido}" id="vol" style="flex:1"></label>
+  <label class="fila">Efectos <input type="range" min="0" max="1" step=".1" value="${OPC.sonido}" id="vol" style="flex:1"></label>
+  <label class="fila">Música <input type="range" min="0" max="1" step=".1" value="${OPC.musica??.5}" id="volm" style="flex:1"></label>
   <button class="sec" data-a="t" data-v="sacudida">Sacudida de pantalla: ${OPC.sacudida?'sí':'no'}</button>
   <button class="sec" data-a="t" data-v="numeros">Números de daño: ${OPC.numeros?'sí':'no'}</button>
   <button class="sec" data-a="t" data-v="escaneo">Líneas de pantalla antigua: ${OPC.escaneo?'sí':'no'}</button>
@@ -268,7 +269,7 @@ function irOpciones(volver){const esc0=escena;
   rep:(v,b)=>{LEG.consejos=[];LEG.prologo=0;OPC.consejos=true;guardarOpc();guardarLegado();b.textContent='Hecho: verás los consejos otra vez y el prólogo en la próxima partida';b.disabled=true},
   borrar:()=>{modal(`<h3>¿Borrar todo?</h3><p class="dim">Se pierden en este dispositivo la partida en curso, el renombre y los desbloqueos, y se cierra la sesión. La copia de la nube no se borra.</p><div class="fila"><button class="mal" data-a="si">Borrar</button><button class="sec" data-a="no2">Cancelar</button></div>`,{si:()=>{[K_PARTIDA,K_LEGADO,K_MARCA,K_SES].forEach(k=>localStorage.removeItem(k));location.reload()},no2:()=>{UI.querySelector('.capa:last-child').remove()}})},
   ok:()=>{cerrarModales();if(volver===irTitulo)irTitulo();else if(esc0==='mapa')irMapa();else volver&&volver()}};
- const d=modal(html,acc);d.querySelector('#vol').addEventListener('input',e=>{OPC.sonido=+e.target.value;guardarOpc();audio();sfx('moneda')});alEsc=acc.ok}
+ const d=modal(html,acc);d.querySelector('#vol').addEventListener('input',e=>{OPC.sonido=+e.target.value;guardarOpc();audio();volumenes();sfx('moneda')});d.querySelector('#volm').addEventListener('input',e=>{OPC.musica=+e.target.value;guardarOpc();audio();volumenes()});alEsc=acc.ok}
 /* ayuda por pestañas: se cambia de pestaña dentro del mismo cuadro, sin volver a pintarlo */
 const AYUDA={
  bas:['Lo básico',[

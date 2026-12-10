@@ -30,7 +30,7 @@ function iniciarCombate(cfg,fin){
  C.loro=C.esp.loro?{x:p.x,y:p.y-20,cd:0,ang:0,face:1}:null;
  if(cfg.salas&&!cfg.jefe){C.sala=0;entraSala(true)}
  C.combos=COMBOS.filter(k=>{const roles=ship?P.trip.map(c=>c.rol):C.al.map(a=>a.rol);return roles.includes(k.a)&&roles.includes(k.b)});
- if(cfg.jefe){const J=ENEM[cfg.jefe];const e=spawnEn(cfg.jefe,W/2,-30);C.jefe=e;e.y=J.nave&&!J.lug?-40:-30;e.entra=1;banner(J.n,3)}
+ if(cfg.jefe){const J=ENEM[cfg.jefe];const e=spawnEn(cfg.jefe,W/2,-30);C.jefe=e;e.y=J.nave&&!J.lug?-40:-30;e.entra=1;banner(J.n,3);sfx('jefe')}
  else if(!C.salas)banner(cfg.titulo.toUpperCase(),2);
  if(cfg.blanco){const[x,y]=puntoSpawn(),e=spawnEn({A:'bruto',B:'fragata',C:'nodriza'}[cfg.modo],x,y,true);e.hp*=1.3;e.max*=1.3;banner('OBJETIVO: '+cfg.blanco.toUpperCase(),2.6)}
  hudCombate(true)}
@@ -74,7 +74,7 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;
  if(C.ban>0)C.ban-=dt;
  /* oleadas */
  if(C.trans>0){C.trans-=dt;if(C.trans<=.3&&!C.transOk){C.transOk=1;C.sala++;entraSala()}if(C.trans<=0)C.transOk=0}
- if(C.puerta){if(Math.hypot(p.x-W/2,p.y-34)<26&&C.trans<=0){C.puerta=null;C.trans=.6;C.inter=1.4;sfx('salto')}}
+ if(C.puerta){if(Math.hypot(p.x-W/2,p.y-34)<26&&C.trans<=0){C.puerta=null;C.trans=.6;C.inter=1.4;sfx('puerta')}}
  else if(C.inter>0){C.inter-=dt;if(C.inter<=0){C.ola++;C.timer=cfg.dur;if(!C.salas)banner('OLEADA '+C.ola,1.4)}}
  else if(!cfg.jefe&&!(cfg.guia&&C.guia<1)){C.timer-=dt;if(C.timer<=0){finOleada();return}}
  /* peligros */
@@ -144,7 +144,7 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;
   for(const f of C.ft)if(b.life>0&&f.inv<=0&&Math.hypot(f.x-b.x,f.y-b.y)<9){herirCaza(f,b.dmg);b.life=0;break}}
  C.eb=C.eb.filter(b=>b.life>0&&b.x>-20&&b.x<W+20&&b.y>-20&&b.y<H+20);
  /* bajas */
- for(const e of C.en)if(e.hp<=0){if(e.hecho)continue;e.hecho=1;boom(e.x,e.y,e.E.jefe?60:18);sfx('explosion');if(!e.sucked&&e.k!=='mina'){C.kills++;anotarBaja(e.k)}
+ for(const e of C.en)if(e.hp<=0){if(e.hecho)continue;e.hecho=1;boom(e.x,e.y,e.E.jefe?60:18);sfx(e.E.jefe||C.ship?'explosion':'baja');if(!e.sucked&&e.k!=='mina'){C.kills++;anotarBaja(e.k)}
   if(e.E.crias&&!e.sucked)for(let i=0;i<e.E.crias;i++)spawnEn('larva',e.x+(i-1)*14,e.y+(Math.random()-.5)*10);
   if(e.k==='kami'&&!e.boom)explosion(e.x,e.y,30,6);
   if(!e.sucked&&!e.E.jefe&&e.k!=='mina'){const pe=(S('ex3')?.25:0)+.2*C.esp.estalla;if(pe&&Math.random()<pe)setTimeout(()=>C&&explosion(e.x,e.y,30*areaMul(),5*cs.dano),60);
