@@ -6,8 +6,8 @@ function generarSector(s){
  const tienda=3+rnd(2);
  for(let c=1;c<COLS-1;c++){const n=c===1?2:2+rnd(2);const ys=[...Array(n)].map((_,k)=>70+(k+.5)*(250/n)+(Math.random()-.5)*26);
   const rep=P?P.rep:{piratas:0,armada:0};
-  const pesos={mercante:3,pecio:2.3,planeta:2,evento:2.6,base:c>=3?1.3:0,tormenta:1,negro:c>=2?.6:0,astillero:c>=2?.5:0,refugio:c>=2?.4+(rep.piratas>=0?.4:0):0,patrulla:s>=2||rep.armada<-10?.9:0};
-  ys.forEach((y,k)=>{let t=pesoAl(pesos);if(['negro','astillero','refugio'].includes(t)&&nodos.some(q=>q.tipo===t))t='mercante';if(c===tienda&&k===0)t='estacion';if(c===COLS-2&&k===n-1)t='estacion';add(c,y,t)})}
+  const pesos={mercante:3,pecio:2.3,planeta:2,evento:2.6,base:c>=3?1.3:0,tormenta:1,negro:c>=2?.6:0,astillero:c>=2?.5:0,refugio:c>=2?.4+(rep.piratas>=0?.4:0):0,patrulla:s>=2||rep.armada<-10?.9:0,arena:c>=2?.5:0,faro:.45,contrab:c>=2?.5:0,nebciega:.55};
+  ys.forEach((y,k)=>{let t=pesoAl(pesos);if(['negro','astillero','refugio','arena','faro','contrab','nebciega'].includes(t)&&nodos.some(q=>q.tipo===t))t='mercante';if(c===tienda&&k===0)t='estacion';if(c===COLS-2&&k===n-1)t='estacion';add(c,y,t)})}
  /* un lugarteniente por sector, en mitad del mapa */
  const cand=nodos.filter(q=>(q.col===4||q.col===5)&&q.tipo!=='estacion');if(cand.length)pick(cand).tipo='elite';
  const jefe=add(COLS-1,190,'jefe');
@@ -19,7 +19,7 @@ function generarSector(s){
  /* atajos: saltan una columna a cambio de más combustible y riesgo */
  for(let i=0;i<1+rnd(2);i++){const c=1+rnd(4),a=pick(col(c)),b=pick(col(c+2));if(a&&b&&!enl.some(([x,y])=>x===a.id&&y===b.id))enl.push([a.id,b.id,1])}
  nodos.forEach(n=>{if(n.tipo==='evento')n.ev=null});
- const M={s,nodos,enl,inicio:ini.id,jefe:jefe.id};colocarCaido(M,s);return M}
+ const M={s,nodos,enl,inicio:ini.id,jefe:jefe.id};colocarCaido(M,s);colocarLeviatan(M,s);return M}
 
 const vecinos=id=>P.mapa.enl.filter(([a])=>a===id).map(([,b])=>b);
 const esAtajo=(a,b)=>P.mapa.enl.some(([x,y,t])=>x===a&&y===b&&t);
@@ -32,6 +32,7 @@ function iconosMapa(){const sec=SECTORES[P.sector-1],k=P.sector;if(ICONOS_MAPA&&
  const jefeP={ojo:()=>raster(34,40,SC(OJO(0),.55)),reina:()=>raster(48,36,SC(T(REINA(0),0,3),.58)),acorazado:()=>raster(64,42,SC(ACORAZADO(),.5))};
  ICONOS_MAPA={k,estacion:rICN(ICN.estacion),mercante:raster(28,44,merc),pecio:raster(28,40,pec),caido:raster(28,40,[...pec.slice(0,-1),['e',14,20,2.4,2.4,'#6cc8dc',{glow:1}]]),planeta:planet(13,sec.pc),base:rICN(ICN.base),evento:rICN(ICN.evento),jefe:jefeP[sec.jefe](),
   tormenta:rICN(ICN.tormenta),negro:rICN(ICN.negro),astillero:rICN(ICN.astillero),refugio:rICN(ICN.refugio),elite:rICN(ICN.elite),patrulla:raster(30,28,SC(CAZA_A(),.8))};
+ for(const k of DESTINOS_NUEVOS)ICONOS_MAPA[k]=rICN(ICN[k]);
  return ICONOS_MAPA}
 function fondoMapa(){const k=P.sector;if(!FONDO_MAPA[k])FONDO_MAPA[k]=hueRot(bgB(W,H,false),[0,0,70,-60][k]);return FONDO_MAPA[k]}
 

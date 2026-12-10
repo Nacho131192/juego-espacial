@@ -158,7 +158,7 @@ function elegirPremio(cb){const op=Object.keys(OBJETOS).sort(()=>Math.random()-.
  render(`<div class="capa"><div class="modal panel"><span class="tag au">BOTÍN DEL LUGARTENIENTE</span><h3>Elige un objeto</h3><div class="grid g3">${op.map(o=>`<button class="mej" data-a="o" data-v="${o}">${im(big(icono(OBJETOS[o].icono),48),4.8)}<b>${OBJETOS[o].n}</b><span>${OBJETOS[o].d}</span></button>`).join('')}</div></div></div>`,
   {o:v=>{P.cap.objetos.push(v);sfx('nivel');toast(OBJETOS[v].n+' equipado');cb()}})}
 function irNegro(n){escena='estacion';const s=P.sector,r=P.rec;
- if(!n.stock){const esp=Object.keys(OBJETOS).filter(k=>OBJETOS[k].esp||k==='brujula').sort(()=>Math.random()-.5).slice(0,2),ar=Object.keys(ARMAS).sort(()=>Math.random()-.5).slice(0,2);
+ if(!n.stock){const esp=Object.keys(OBJETOS).filter(k=>OBJETOS[k].esp||k==='brujula').sort(()=>Math.random()-.5).slice(0,2),ar=armasLibres().sort(()=>Math.random()-.5).slice(0,2);
   n.stock=[...esp.map(id=>({k:'obj',id})),...ar.map(id=>({k:'arma',id,t:s>=3?3:2}))];guardar()}
  const pr=it=>Math.round((it.k==='arma'?ARMAS[it.id].precio*(it.t===3?4:2.2):OBJETOS[it.id].precio)*1.3*(1+.15*(s-1)));
  render(`${barraSup()}<div class="vista"><div class="cab"><div><span class="tag vi">MERCADO NEGRO · SIN PREGUNTAS</span><h2>Mercado negro</h2></div><button data-a="zarpar">Zarpar</button></div><div class="cuerpo">
