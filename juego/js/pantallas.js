@@ -134,7 +134,7 @@ function abrirEvento(n,avisos=''){if(!n.ev){P.flags=P.flags||{};const ok=EVENTOS
 function stockEstacion(n){if(n.stock)return n.stock;const s=[];const armas=armasLibres(),objs=Object.keys(OBJETOS);
  const mez=a=>[...a].sort(()=>Math.random()-.5);mez(armas).slice(0,3).forEach(id=>s.push({k:'arma',id,t:P.sector>1&&Math.random()<.3?2:1}));mez(objs).slice(0,3).forEach(id=>s.push({k:'obj',id}));
  if(reto()==='acero')mez(armas.filter(id=>(ARMAS[id].et||[]).includes('filo'))).slice(0,2).forEach(id=>s.push({k:'arma',id,t:1}));
- n.stock=surtidoReto(s);n.recl=Object.keys(TRIPS).filter(k=>!P.trip.some(c=>c.id===k)).sort(()=>Math.random()-.5).slice(0,2);n.vet=vetPara(P);guardar();return n.stock}
+ const fin=surtidoReto(s);n.stock=fin;n.recl=Object.keys(TRIPS).filter(k=>!P.trip.some(c=>c.id===k)).sort(()=>Math.random()-.5).slice(0,2);n.vet=vetPara(P);guardar();return fin}
 const precioItem=it=>Math.round((it.k==='arma'?ARMAS[it.id].precio*(it.t===2?2.2:1):OBJETOS[it.id].precio)*(1+.15*(P.sector-1))*precioMod(P));
 function puedeArma(id,t){const a=P.cap.armas;if(a.length<capArmas(P))return true;return a.some(x=>x.id===id&&x.t===t&&t<3)}
 const etiq=id=>(ARMAS[id].et||[]).map(t=>`<span class="tag et"><i style="background:${ETIQ[t].col};color:${ETIQ[t].col}"></i>${ETIQ[t].n.toUpperCase()}</span>`).join(' ');
