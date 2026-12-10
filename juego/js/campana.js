@@ -1,16 +1,53 @@
 /* Capitán del vacío: campaña (historia con diálogos, contratos, nodos especiales y eventos encadenados) */
 
-/* ---------- retratos (recortes de los sprites, hechos a mano en código) ---------- */
-const ALMIRANTE=f=>[...RE(CAPT(f),{'#a8323e':'#e6e8f0','#8f2a36':'#a8b0cc','#2b3a7a':'#1a2a5a','#1a2350':'#0e1a3a','#6b3d2a':'#e6e0d0'}),
- ...DT([['r',9,15,10,1,'#e6e0d0'],['r',8,16,12,2,'#e6e0d0'],['r',10,18,8,1,'#c8c0b0'],['r',5,1,18,1,AU,1]]),['r',11,3,7,5,'#1a2a5a'],['e',14.5,5.5,2,2,AU],['e',14.5,5.5,1,1,'#fff3a0']];
+/* ---------- retratos de diálogo: bustos dibujados a mano (32x30) ---------- */
+/* o: piel, pelo, barba, fem, ropa, ropa2, cuello, som ('tricornio'|'bandana'|'capucha'|'gorra'), somC, somC2, parche, gafas, ciber, cresta, mascara, alien, galones */
+function BUSTO(o){const S=o.piel,H=o.pelo||'#3a2418',P=[];
+ if(o.som==='capucha')P.push(['e',16,12,8.8,9.6,o.somC],['p',[6,30,7.4,16,24.6,16,26,30],o.somC]);
+ if(o.fem)P.push(['e',16,11,7.4,7.8,H],['p',[8.8,12,12,12,12,24,8,23],H],['p',[20,12,23.2,12,24,23,20,24],H]);
+ P.push(['p',[2,30,5,22.5,11.5,20,20.5,20,27,22.5,30,30],o.ropa,{g:'r'}]);
+ if(o.ropa2)P.push(['p',[12,20,20,20,18.6,30,13.4,30],o.ropa2,{g:'r2'}]);
+ if(o.cuello)P.push(['p',[13,19.6,19,19.6,17.4,25,14.6,25],o.cuello]);
+ if(o.galones)P.push(['e',6.4,22.6,3.6,1.6,AU],['e',25.6,22.6,3.6,1.6,AU]);
+ P.push(['r',13.2,16,5.6,5,S],['e',16,11.6,o.alien?6.6:6,o.alien?8:7,S],['e',10,12.6,1,1.7,S]);
+ if(o.alien)P.push(['e',13.2,11.2,1.8,2.6,'#2a1040',{t:0}],['e',18.8,11.2,1.8,2.6,'#2a1040',{t:0}],['r',10.6,15,1.4,.7,'#5ce1ff',{glow:1}],['r',20,15,1.4,.7,'#5ce1ff',{glow:1}],['e',16,6,1,1,'#ff7ab6',{glow:1}]);
+ else P.push(['e',21,13.4,1.6,3.4,S,{t:.3}],['r',11.6,10.5,3,1.4,'#e8e0d8',{t:.75}],['r',17.4,10.5,3,1.4,'#e8e0d8',{t:.75}],['r',12.8,10.5,1.5,1.4,'#1a1020',{t:0}],['r',18.4,10.5,1.5,1.4,'#1a1020',{t:0}],['p',[16,11.2,16.9,14,15.3,14],S,{t:.4}],['r',15.2,14,1.8,.6,S,{t:.15}],['r',14.4,16.4,3.2,.6,'#8a4a3a',{t:.25}],['r',14.8,17,2.4,.5,S,{t:.7}]);
+ if(o.barba)P.push(['p',[10.2,13.6,21.8,13.6,21.2,18,16,20.6,10.8,18],H],['p',[12.6,15,16,14,19.4,15,19,16.2,16,15.4,13,16.2],H,{t:.15}]);
+ if(o.parche)P.push(['p',[11.2,9.4,15.2,9.4,15,12.6,11.4,12.6],'#1a1020',{t:0}],['l',9.6,8.6,22.4,10.2,.7,'#1a1020',{t:0}]);
+ if(o.gafas)P.push(['r',9.6,9.4,12.8,2.8,'#454f78'],['e',13.2,10.8,2,1.6,o.gafas,{glow:1}],['e',18.8,10.8,2,1.6,o.gafas,{glow:1}]);
+ if(o.ciber)P.push(['r',17,8.4,5.4,4.8,STEEL],['e',19.6,10.9,1.5,1.5,'#ff4d6d',{glow:1}]);
+ if(o.mascara)P.push(['p',[10.4,14,21.6,14,21,18.6,16,20,11,18.6],STEEL],['r',11.6,15.4,8.8,1,'#ff4d6d',{glow:1}]);
+ if(o.cresta)P.push(['r',14.6,0,2.8,6.4,o.cresta]);
+ if(o.som==='tricornio')P.push(['p',[7.4,6.6,24.6,6.6,23.2,2.4,16,0,8.8,2.4],o.somC],['p',[5.4,6.2,26.6,6.2,25.6,8.2,6.4,8.2],o.somC2],['e',16,3.6,1.6,1.3,AU]);
+ if(o.som==='bandana')P.push(['p',[9.6,7.6,22.4,7.6,22,4,16,2,10,4],o.somC],['p',[21.6,4.6,27,3,26.4,9,22,7.4],o.somC2]);
+ if(o.som==='gorra')P.push(['p',[8.6,6.8,23.4,6.8,23,2.8,16,1.2,9,2.8],o.somC],['r',7.6,6.4,16.8,1.8,o.somC2],['e',16,4.2,1.6,1.3,AU]);
+ if(o.som==='capucha')P.push(['p',[9,6,16,2.6,23,6,23.4,9,8.6,9],o.somC]);
+ P.push(...DT([
+  ...(o.alien?[['r',13.8,10.2,.7,.7,'#c8f0ff',1],['r',19.4,10.2,.7,.7,'#c8f0ff',1]]:[['r',11.4,9.1,3.2,.8,H,.12],['r',17.2,9.1,3.2,.8,H,.12],['r',13.2,10.6,.5,.5,'#ffffff',1],['r',18.8,10.6,.5,.5,'#ffffff',1]]),
+  ['l',21.4,8,21.8,14,.5,S,.25],['l',10.4,9,10.6,13,.5,S,.65],['r',13.2,20.6,5.6,.5,S,.2],
+  ['l',5,23,3,30,.5,o.ropa,.85],['l',27,23,29,30,.5,o.ropa,.2],['l',11.5,20,9,30,.5,o.ropa,.15],['l',20.5,20,23,30,.5,o.ropa,.15],
+  ...(o.barba?[['l',12.6,17,13.2,19,.5,H,.05],['l',16,18,16,20.2,.5,H,.05],['l',19.4,17,18.8,19,.5,H,.05]]:[]),
+  ...(o.galones?[...[0,1,2,3].flatMap(k=>[['r',3.8+k*1.4,23.8,.4,1.4,AU,.45],['r',23.4+k*1.4,23.8,.4,1.4,AU,.45]]),...[0,1].map(k=>['r',14.6+k*2.2,22+k*0,.8,.8,AU,1]),['r',14.7,25,.8,.8,AU,1],['r',16.9,25,.8,.8,AU,1]]:[]),
+  ...(o.som==='tricornio'?[['r',5.4,6.2,21.2,.6,AU,.8],['e',16,3.6,1.1,.9,'#f0f0f0',.95],['l',10,2.4,15,.4,.5,o.somC,1]]:[]),
+  ...(o.som==='bandana'?[['r',12,4.6,.6,.6,'#ffffff',1],['r',17.6,3.6,.6,.6,'#ffffff',1],['r',19.4,5.4,.6,.6,'#ffffff',1]]:[]),
+  ...(o.som==='gorra'?[['r',7.6,6.4,16.8,.6,AU,.8],['l',9.6,3,15,1.4,.5,o.somC,1]]:[]),
+  ...(o.ciber?[['e',19.6,10.9,.5,.5,'#ffffff',1],['l',17,9.2,22.4,9.2,.5,'#c8d0f0',1]]:[]),
+  ...(o.mascara?[['r',10.6,14.2,10.6,.5,'#dfe4f3',1]]:[])]));
+ return P}
+const BCAP={piel:SK,pelo:'#6b3d2a',barba:1,ropa:'#a8323e',ropa2:'#8f2a36',cuello:'#e6e9f5',som:'tricornio',somC:'#2b3a7a',somC2:'#1a2350',galones:1};
+const BTRIP=[{piel:SK,pelo:'#8a2a3a',ropa:'#7a4a2a',ropa2:'#3a3a4a',som:'capucha',somC:'#8a2a3a',gafas:'#ffb04a'},
+ {piel:'#c98e6e',pelo:'#a8a8b4',barba:1,ropa:'#6a7088',ropa2:'#8a5a34',ciber:1},
+ {piel:'#8fd4b4',ropa:'#4a3488',ropa2:'#2e5a5a',som:'capucha',somC:'#6a4aae',alien:1},
+ {piel:'#c98e5e',ropa:'#2a2a34',cuello:'#c98e5e',cresta:'#ff4d6d',mascara:1},
+ {piel:'#d49a6a',pelo:'#3a2418',barba:1,ropa:'#7a5034',cuello:'#e6e0d0',som:'bandana',somC:'#2a6a9a',somC2:'#1a4a7a',parche:1}];
 const RETR={
- cap:()=>raster(28,22,RE(CAPT(0),CAPITANES[P.cap.id].map)),
- ojo:()=>raster(48,40,T(OJO(0),-5,0)),
- brasa:()=>raster(40,34,T(BRASA(0),-4,0)),
+ cap:()=>{const c=CAPITANES[P.cap.id];return raster(32,30,SOB(RE(BUSTO({...BCAP,barba:!c.fem,fem:c.fem}),c.map)))},
+ ojo:()=>raster(32,30,SOB([...BUSTO({piel:'#d49a6a',pelo:'#3a2418',barba:1,ropa:'#8a2030',ropa2:'#2a1a20',cuello:'#e6e0d0',som:'tricornio',somC:'#1a1020',somC2:'#120a16',parche:1,galones:1}),['e',13.2,11,1.3,1,'#ff4d6d',{glow:1}]])),
+ brasa:()=>raster(32,30,SOB(BUSTO({piel:'#c88a5a',pelo:'#e8702a',fem:1,ropa:'#5a4a40',ropa2:'#3a2a20',som:'bandana',somC:'#e86a2a',somC2:'#b04a1a',gafas:'#ffd34d'}))),
  reina:()=>raster(64,44,T(REINA(0),-8,0)),
  escarcha:()=>raster(66,46,T(ESCARCHA(0),0,6)),
- almirante:()=>raster(28,22,ALMIRANTE(0)),
- trip:id=>raster(31,22,artTrip(id,0)),
+ almirante:()=>raster(32,30,SOB(BUSTO({piel:SK,pelo:'#e6e0d0',barba:1,ropa:'#e6e8f0',ropa2:'#a8b0cc',cuello:'#1a2a5a',som:'gorra',somC:'#1a2a5a',somC2:'#0e1a3a',galones:1}))),
+ trip:id=>{const T2=TRIPS[id];return raster(32,30,SOB(RE(BUSTO(BTRIP[T2.arte==='tir'?4:T2.arte]),T2.map)))},
  voz:()=>raster(...ICN.evento)};
 const NOMBRE={ojo:'Ojo Rojo',brasa:'Madre Brasa',reina:'La Reina del Enjambre',escarcha:'Escarcha',almirante:'Almirante Hask',voz:'Diario de a bordo'};
 

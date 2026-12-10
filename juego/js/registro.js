@@ -1,6 +1,7 @@
 /* Capitán del vacío: registro de sprites e iconos */
 const spr={},flash={};
 const reg=(k,w,h,fn)=>{spr[k]=[raster(w,h,fn(0)),raster(w,h,fn(1))];flash[k]=[raster(w,h,fn(0),true),raster(w,h,fn(1),true)]};
+const regS=(k,w,h,fn)=>reg(k,w,h,f=>SOB(fn(f)));
 const reg1=(k,w,h,P)=>{const a=raster(w,h,P),b=raster(w,h,P,true);spr[k]=[a,a];flash[k]=[b,b]};
 const ICON={
  pist:[28,20,[['p',[3,9,9,9,8,19,2,19],'#6b3d2a'],['r',2,4,18,6,STEEL],['r',18,5,8,4,DK],['r',25,5,2,3,'#5ce1ff',{glow:1}],['r',5,6,10,1,'#dfe4f3',{t:1}],['e',9,12,2,2,DK]]],
@@ -35,18 +36,18 @@ const ICON={
 const ICS={};const icono=k=>ICS[k]||(ICS[k]=raster(...ICON[k]));
 
 function registrarBase(){
- reg('pir',29,35,PIR);reg('tir',31,35,TIR);reg('bruto',41,49,BRUTO);reg('dron',30,25,DRON);reg('bug',36,25,BUG);
- reg('ojo',60,70,OJO);reg('reina',80,58,f=>T(REINA(f),0,3));
+ regS('pir',29,35,PIR);regS('tir',31,35,TIR);regS('bruto',41,49,BRUTO);reg('dron',30,25,DRON);reg('bug',36,25,BUG);
+ regS('ojo',60,70,OJO);reg('reina',80,58,f=>T(REINA(f),0,3));
  reg('caza',36,34,()=>CAZA());reg('caza2',36,34,()=>CAZA('#3a7a72',1));reg('cazaA',36,34,()=>CAZA_A());reg('caza2A',36,34,()=>CAZA_A(1));
  reg1('fragata',54,51,FRAGATA());reg1('acorazado',128,84,ACORAZADO());
- reg('escudero',31,35,ESCUDERO);reg('kami',30,26,f=>T(KAMI(f),0,1));reg('cura',30,35,CURA);reg('torreta',30,31,TORRETA);
+ regS('escudero',31,35,ESCUDERO);reg('kami',30,26,f=>T(KAMI(f),0,1));regS('cura',30,35,CURA);reg('torreta',30,31,TORRETA);
  reg('nodriza',51,36,NODRIZA);reg('larva',23,16,LARVA);reg1('minador',36,34,MINADOR());reg1('mina',10,10,MINA);
- reg('brasa',53,56,BRASA);reg('escarcha',66,52,f=>T(ESCARCHA(f),0,6));reg1('centinela',62,58,CENTINELA());
+ regS('brasa',53,56,BRASA);reg('escarcha',66,52,f=>T(ESCARCHA(f),0,6));reg1('centinela',62,58,CENTINELA());
  Object.entries(FT).forEach(([q,t])=>reg1('ft_'+q,22,20,t.P))}
-function registrarCap(id){const m=CAPITANES[id].map;reg('cap',28,36,f=>RE(CAPT(f),m))}
-function artTrip(id,f){const T2=TRIPS[id],base=T2.arte==='tir'?TIR(f):CREWP[T2.arte](f);return RE(base,T2.map)}
+function registrarCap(id){const m=CAPITANES[id].map;regS('cap',28,36,f=>RE(CAPT(f,CAPITANES[id].fem),m))}
+function artTrip(id,f){const T2=TRIPS[id],base=T2.arte==='tir'?TIR(f):CREWP[T2.arte](f);return SOB(RE(base,T2.map))}
 function registrarTrip(c){if(!spr['c_'+c.id])reg('c_'+c.id,31,35,f=>artTrip(c.id,f))}
 function registrarNave(){const d=SHIPS.find(s=>s.id===P.nave.id),Pp=shipP(P.nave.up,d);reg1('ship',d.w,d.h+20,Pp)}
-const retratoCap=(id,size)=>big(raster(28,36,RE(CAPT(0),CAPITANES[id].map)),size);
+const retratoCap=(id,size)=>big(raster(28,36,SOB(RE(CAPT(0,CAPITANES[id].fem),CAPITANES[id].map))),size);
 const retratoTrip=(c,size)=>big(spr['c_'+c.id][0],size);
 const imgNave=(id,up,size,hh)=>{const d=SHIPS.find(s=>s.id===id);return big(raster(d.w,d.h+20,shipP(up||{canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},d)),size,hh)};

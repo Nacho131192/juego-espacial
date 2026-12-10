@@ -3,8 +3,8 @@
 /* ---------- capitanes ---------- */
 const CAPITANES={
  varo:{n:'Capitán Varo',d:'El de siempre. Equilibrado, con pistola de plasma.',map:{},vida:32,vel:84,arma:'pistola',coste:0,bonus:{},hab:'embestida'},
- nera:{n:'Nera la Roja',d:'Abordadora nata: +15% daño y empieza con sable. Menos vida.',map:{'#a8323e':'#2a2a34','#8f2a36':'#1a1a24','#2b3a7a':'#a8283e','#1a2350':'#7a1a2a','#6b3d2a':'#c8324e'},vida:26,vel:88,arma:'sable',coste:0,bonus:{dano:.15},hab:'torbellino'},
- ilse:{n:'Ilse la Contrabandista',d:'Rápida y con contactos: +20% créditos, +60 créditos al empezar y escopeta.',map:{'#a8323e':'#2a7a7a','#8f2a36':'#1f5a5a','#2b3a7a':'#1a3a3a','#6b3d2a':'#e8d8a8'},vida:28,vel:96,arma:'escopeta',coste:30,bonus:{suerte:.2,cr:60},hab:'humo'},
+ nera:{n:'Nera la Roja',fem:1,d:'Abordadora nata: +15% daño y empieza con sable. Menos vida.',map:{'#a8323e':'#2a2a34','#8f2a36':'#1a1a24','#2b3a7a':'#a8283e','#1a2350':'#7a1a2a','#6b3d2a':'#c8324e'},vida:26,vel:88,arma:'sable',coste:0,bonus:{dano:.15},hab:'torbellino'},
+ ilse:{n:'Ilse la Contrabandista',fem:1,d:'Rápida y con contactos: +20% créditos, +60 créditos al empezar y escopeta.',map:{'#a8323e':'#2a7a7a','#8f2a36':'#1f5a5a','#2b3a7a':'#1a3a3a','#6b3d2a':'#e8d8a8'},vida:28,vel:96,arma:'escopeta',coste:30,bonus:{suerte:.2,cr:60},hab:'humo'},
  marrow:{n:'Doc Marrow',d:'Viejo cirujano de la Armada: regenera vida y cura a la tripulación entre saltos.',map:{'#a8323e':'#dfe4f3','#8f2a36':'#a8b0cc','#2b3a7a':'#3a8a5a','#1a2350':'#1f5a3a','#6b3d2a':'#a8a8b4'},vida:30,vel:82,arma:'rifle',coste:80,bonus:{regen:.6,curaSalto:1},hab:'inyeccion'}
 };
 
