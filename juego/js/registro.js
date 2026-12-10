@@ -2,6 +2,7 @@
 const spr={},flash={};
 const reg=(k,w,h,fn)=>{spr[k]=[raster(w,h,fn(0)),raster(w,h,fn(1))];flash[k]=[raster(w,h,fn(0),true),raster(w,h,fn(1),true)]};
 const regS=(k,w,h,fn)=>reg(k,w,h,f=>SOB(fn(f)));
+const regB=(k,w,h,fn)=>reg(k,w,h,f=>SOB(fn(f),.72));
 const reg1=(k,w,h,P)=>{const a=raster(w,h,P),b=raster(w,h,P,true);spr[k]=[a,a];flash[k]=[b,b]};
 const ICON={
  pist:[28,20,[['p',[3,9,9,9,8,19,2,19],'#6b3d2a'],['r',2,4,18,6,STEEL],['r',18,5,8,4,DK],['r',25,5,2,3,'#5ce1ff',{glow:1}],['r',5,6,10,1,'#dfe4f3',{t:1}],['e',9,12,2,2,DK]]],
@@ -33,16 +34,16 @@ const ICON={
  loro:[24,26,[['e',12,14,7,9,'#2a9a5a'],['e',12,8,6,6,'#3ac87a'],['p',[16,7,22,9,17,12],'#ffd34d'],['e',13,7,1.6,1.6,'#ffffff'],['r',13,7,1,1,'#1a1020'],['p',[8,18,4,25,10,21],'#c8324e'],['r',6,12,3,6,STEEL],['r',7,13,1,1,'#5ce1ff',{glow:1}]]],
  bruj:[24,24,[['e',12,12,10,10,'#5a3a2a'],['e',12,12,8,8,'#2a1a20'],['p',[12,4,14,12,12,20,10,12],'#ff4d6d',{glow:1}],['p',[12,4,13,12,11,12],'#ffffff',{t:1}],['e',12,12,1.4,1.4,AU]]]
 };
-const ICS={};const icono=k=>ICS[k]||(ICS[k]=raster(...ICON[k]));
+const ICS={};const icono=k=>ICS[k]||(ICS[k]=raster(ICON[k][0],ICON[k][1],SOB(ICON[k][2],.68)));
 
 function registrarBase(){
- regS('pir',29,35,PIR);regS('tir',31,35,TIR);regS('bruto',41,49,BRUTO);reg('dron',30,25,DRON);reg('bug',36,25,BUG);
- regS('ojo',60,70,OJO);reg('reina',80,58,f=>T(REINA(f),0,3));
+ regS('pir',29,35,PIR);regS('tir',31,35,TIR);regS('bruto',41,49,BRUTO);reg('dron',30,25,DRON);regB('bug',36,25,BUG);
+ regS('ojo',60,70,OJO);regB('reina',80,58,f=>T(REINA(f),0,3));
  reg('caza',36,34,()=>CAZA());reg('caza2',36,34,()=>CAZA('#3a7a72',1));reg('cazaA',36,34,()=>CAZA_A());reg('caza2A',36,34,()=>CAZA_A(1));
  reg1('fragata',54,51,FRAGATA());reg1('acorazado',128,84,ACORAZADO());
  regS('escudero',31,35,ESCUDERO);reg('kami',30,26,f=>T(KAMI(f),0,1));regS('cura',30,35,CURA);reg('torreta',30,31,TORRETA);
- reg('nodriza',51,36,NODRIZA);reg('larva',23,16,LARVA);reg1('minador',36,34,MINADOR());reg1('mina',10,10,MINA);
- regS('brasa',53,56,BRASA);reg('escarcha',66,52,f=>T(ESCARCHA(f),0,6));reg1('centinela',62,58,CENTINELA());
+ regB('nodriza',51,36,NODRIZA);regB('larva',23,16,LARVA);reg1('minador',36,34,MINADOR());reg1('mina',10,10,MINA);
+ regS('brasa',53,56,BRASA);regB('escarcha',66,52,f=>T(ESCARCHA(f),0,6));reg1('centinela',62,58,CENTINELA());
  Object.entries(FT).forEach(([q,t])=>reg1('ft_'+q,22,20,t.P))}
 function registrarCap(id){const m=CAPITANES[id].map;regS('cap',28,36,f=>RE(CAPT(f,CAPITANES[id].fem),m))}
 function artTrip(id,f){const T2=TRIPS[id],base=T2.arte==='tir'?TIR(f):CREWP[T2.arte](f);return SOB(RE(base,T2.map))}

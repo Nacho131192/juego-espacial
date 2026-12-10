@@ -2,7 +2,7 @@
 const CRACKS=[[95,80],[540,80],[120,280],[520,295],[330,55]];
 const LOCKS=[[W/2,18],[W/2,H-18],[18,H/2],[W-18,H/2]];
 let prop;
-function crearProps(){prop={crate:raster(20,16,CRATE),cons:raster(24,18,CONS),crys:raster(16,18,CRYS('#5ce1ff')),crys2:raster(16,18,CRYS('#b07bff')),crys3:raster(16,18,CRYS('#5cff9a')),rock:raster(22,16,ROCKP),bunk:raster(26,24,BUNK),bed:raster(26,16,BED),rack:raster(26,22,RACK),chair:raster(14,21,CHAIR)}}
+function crearProps(){prop={crate:rS(20,16,CRATE),cons:rS(24,18,CONS),crys:rS(16,18,CRYS('#5ce1ff')),crys2:rS(16,18,CRYS('#b07bff')),crys3:rS(16,18,CRYS('#5cff9a')),rock:rS(22,16,ROCKP),bunk:rS(26,24,BUNK),bed:rS(26,16,BED),rack:rS(26,22,RACK),chair:rS(14,21,CHAIR)}}
 function rock(r,seed){const[c,x]=cv2(r*2+3,r*2+3);const cr=[[r*.4,r*.2,r*.3],[-r*.3,r*.5,r*.22],[-r*.2,-r*.4,r*.18],[r*.1,-r*.55,r*.12],[-r*.6,0,r*.1]],ramp5=['#2e2630','#4a3f44','#6a5a56','#8c7a6c','#ad9a86'];
  pixR(x,0,0,c.width,c.height,(X,Y,i,j)=>{const dx=X-r-1.5,dy=Y-r-1.5,an=Math.atan2(dy,dx),d=Math.hypot(dx,dy)+Math.sin(an*5+seed)*r*.08+Math.sin(an*13+seed*2)*r*.025;
   if(d>=r)return null;if(d>r-.5)return OUT;let l=(-dx-dy)/(r*1.6)+.35-d/r*.25+Math.sin(X*1.7+Y*.9+seed)*Math.sin(Y*1.3-X*.4)*.06;

@@ -48,7 +48,7 @@ const RETR={
  escarcha:()=>raster(66,46,T(ESCARCHA(0),0,6)),
  almirante:()=>raster(32,30,SOB(BUSTO({piel:SK,pelo:'#e6e0d0',barba:1,ropa:'#e6e8f0',ropa2:'#a8b0cc',cuello:'#1a2a5a',som:'gorra',somC:'#1a2a5a',somC2:'#0e1a3a',galones:1}))),
  trip:id=>{const T2=TRIPS[id];return raster(32,30,SOB(RE(BUSTO(BTRIP[T2.arte==='tir'?4:T2.arte]),T2.map)))},
- voz:()=>raster(...ICN.evento)};
+ voz:()=>rICN(ICN.evento)};
 const NOMBRE={ojo:'Ojo Rojo',brasa:'Madre Brasa',reina:'La Reina del Enjambre',escarcha:'Escarcha',almirante:'Almirante Hask',voz:'Diario de a bordo'};
 
 /* ---------- escenas de historia ---------- */
@@ -131,16 +131,16 @@ const LLEGADAS={
  tormenta:(n,av)=>nodoOpciones(n,av,'PELIGRO','#ffd34d','Tormenta iónica','Rayos violetas recorren una nube de polvo cargado. Dentro brillan restos de naves antiguas.',[
   {t:'Atravesar el ojo de la tormenta',ef:()=>{if(Math.random()<.55){dar(P,{artefactos:1,mineral:6+rnd(8)});return'Sales chamuscado pero con un artefacto antiguo y mineral.'}const d=Math.round(cascoMax(P)*.15);P.nave.casco=Math.max(1,P.nave.casco-d);return'Un rayo atraviesa el casco: −'+d+' casco.'}},
   {t:'Cargar el escudo con la tormenta (+2 combustible)',ok:P.nave.up.escudo>0,ef:()=>{dar(P,{combustible:2});return'El escudo absorbe la energía y la conviertes en combustible.'}},
-  {t:'Esperar a que amaine (−2 raciones)',ef:()=>{dar(P,{raciones:-2});P.amenaza+=8;return'Esperas a cubierto. La banda de Ojo Rojo gana terreno.'}}],raster(...ICN.tormenta)),
+  {t:'Esperar a que amaine (−2 raciones)',ef:()=>{dar(P,{raciones:-2});P.amenaza+=8;return'Esperas a cubierto. La banda de Ojo Rojo gana terreno.'}}],rICN(ICN.tormenta)),
  refugio:(n,av)=>{if(P.rep.piratas<-25){nodoOpciones(n,av,'HOSTIL','#ff4d6d','Refugio pirata','Los vigías te reconocen: has hundido demasiados barcos de la Hermandad. Las torretas te apuntan.',[
    {t:'Asaltar el refugio',ef:()=>({combate:combateDe('base',P.sector,{titulo:'Asalto al refugio'}),txt:'¡Al asalto!',txtFin:'El refugio queda en tus manos.'})},
-   {t:'Retirarse (−1 combustible)',ok:P.rec.combustible>=1,ef:()=>{dar(P,{combustible:-1});return'Te retiras antes de que abran fuego.'}}],raster(...ICN.refugio));return}
+   {t:'Retirarse (−1 combustible)',ok:P.rec.combustible>=1,ef:()=>{dar(P,{combustible:-1});return'Te retiras antes de que abran fuego.'}}],rICN(ICN.refugio));return}
   const usado=n.usado=n.usado||[];const done=revisaContratos(n,'llegar');
   const ops=[{t:'Descansar en la taberna (30 CR): curas al capitán, las heridas y +moral',ok:P.rec.cr>=30&&!usado.includes(0),ef:()=>{usado.push(0);dar(P,{cr:-30});P.cap.vida=statsCap(P).vidaMax;P.trip.forEach(c=>c.herida=0);moral(P,15);guardar();LLEGADAS.refugio(n,'');}},
    {t:'Sobornar a los vigías de Ojo Rojo (40 CR): −30% persecución',ok:P.rec.cr>=40&&!usado.includes(1),ef:()=>{usado.push(1);dar(P,{cr:-40});P.amenaza=Math.max(0,P.amenaza-30);guardar();LLEGADAS.refugio(n,'')}},
    {t:'Reclutar a un bucanero (50 CR)',ok:P.rec.cr>=50&&P.trip.length<capTrip(P)&&!usado.includes(2),ef:()=>{usado.push(2);dar(P,{cr:-50});const c=nuevoTrip(P,null,55);toast(c.n+' se une a ti.');guardar();LLEGADAS.refugio(n,'')}},
    {t:'Zarpar',ef:()=>{cambiaRep(P,'piratas',2);return'La Hermandad te despide con un brindis.'}}];
-  cerrarModales();nodoOpciones(n,av+(done.length?`<div class="panel" style="padding:.6cqw">${done.map(t=>`<span class="nota vd">${t}</span>`).join('<br>')}</div>`:''),'REFUGIO','#ff9a3c','Refugio pirata','Un asteroide hueco lleno de tabernas, apuestas y gente que no hace preguntas. Aquí la reputación pirata vale más que el dinero.',ops,raster(...ICN.refugio))},
+  cerrarModales();nodoOpciones(n,av+(done.length?`<div class="panel" style="padding:.6cqw">${done.map(t=>`<span class="nota vd">${t}</span>`).join('<br>')}</div>`:''),'REFUGIO','#ff9a3c','Refugio pirata','Un asteroide hueco lleno de tabernas, apuestas y gente que no hace preguntas. Aquí la reputación pirata vale más que el dinero.',ops,rICN(ICN.refugio))},
  negro:(n,av)=>{n.hecho=1;P.pendiente=null;guardar();irNegro(n)},
  astillero:(n,av)=>{n.hecho=1;P.pendiente=null;guardar();irAstillero(n)},
  patrulla:(n,av)=>{const s=P.sector,img=raster(36,34,CAZA_A());
