@@ -30,6 +30,7 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/combate.js` | Motor de combate (a pie, naves y planetas) |
 | `js/pantallas.js` | Menús e interfaz |
 | `js/campana.js` | Historia y diálogos, contratos, nodos especiales, eventos encadenados, prólogo y consejos |
+| `js/vinetas.js` | Viñetas animadas de las escenas (prólogo e inicio) |
 | `js/principal.js` | Arranque, bucle y controles |
 
 Para retocar el equilibrio, casi todo está en `js/datos.js`.
