@@ -88,7 +88,7 @@ function registrarBase(){
  /* naves: se amplían al registrarlas (ESC_CAZA para las pequeñas, ESC_NAVE para las grandes) */
  const cz=(k,P)=>reg(k,54,51,()=>SCN(P,ESC_CAZA)),gr=(k,w,h,P)=>reg1(k,Math.ceil(w*ESC_NAVE),Math.ceil(h*ESC_NAVE),SCN(P,ESC_NAVE));
  cz('caza',CAZA());cz('caza2',CAZA('#3a7a72',1));cz('cazaA',CAZA_A());cz('caza2A',CAZA_A(1));
- gr('fragata',54,51,FRAGATA());gr('acorazado',128,84,ACORAZADO());
+ gr('fragata',54,51,FRAGATA());gr('fragataA',54,51,FRAGATA_A());gr('acorazado',128,84,ACORAZADO());
  regS('escudero',31,35,ESCUDERO);reg('kami',30,26,f=>T(KAMI(f),0,1));regS('cura',30,35,CURA);reg('torreta',30,31,TORRETA);
  regB('nodriza',51,36,NODRIZA);regB('larva',23,16,LARVA);reg1('minador',54,51,SCN(MINADOR(),ESC_CAZA));reg1('mina',10,10,MINA);
  regS('brasa',53,56,BRASA);regB('escarcha',66,52,f=>T(ESCARCHA(f),0,6));gr('centinela',62,58,CENTINELA());
