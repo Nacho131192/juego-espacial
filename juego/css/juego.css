@@ -194,3 +194,9 @@ button:not(.sec):not(.mal):not([disabled]):not(.tabs button):not(.mej):not(.hab)
 #resalte{position:absolute;z-index:19;pointer-events:none;border:.3cqw solid var(--au);box-shadow:0 0 0 100vmax #05060f88,0 0 1.2cqw var(--au);animation:latido 1s infinite}
 @container (max-width:1000px){#consejo{font-size:2.3cqw;max-width:46cqw}#consejo button{font-size:2.1cqw}}
 .hud .ayuda{position:absolute;left:50%;top:9.5cqw;transform:translateX(-50%);font-size:1.4cqw;padding:.5cqw 1.2cqw;color:#8affb8;white-space:nowrap}
+
+/* viñetas animadas de las escenas */
+.charla.cine{flex-direction:column;align-items:center;justify-content:flex-end;gap:1cqw}
+.vineta{width:min(78cqw,100%);padding:.7cqw;cursor:pointer}
+.vineta .vin{display:block;width:100%;height:auto;image-rendering:pixelated}
+@container (max-width:1000px){.charla.cine{gap:.6cqw;padding-bottom:1cqw}.vineta{width:min(70cqw,100%)}}

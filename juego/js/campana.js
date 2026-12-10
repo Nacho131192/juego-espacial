@@ -54,12 +54,12 @@ const NOMBRE={ojo:'Ojo Rojo',brasa:'Madre Brasa',reina:'La Reina del Enjambre',e
 /* ---------- escenas de historia ---------- */
 /* q: quién habla (cap, trip = primer tripulante, o una clave de RETR); r: solo si hay alguien con ese rol */
 const ESCENAS={
- prologo:[{q:'voz',t:'Puerto Garfio, guarida de Ojo Rojo. Llevas meses siendo su contramaestre… y esta noche te vas.'},
-  {q:'trip',t:'¡Capitán! Tengo la carta. Los guardias bajan a la bodega: hay que llegar al puente del carguero y soltar amarras.'},{q:'cap',t:'Pues abrámonos paso.'}],
- inicio:[{q:'voz',t:'Eras el contramaestre de Ojo Rojo. Ahora eres capitán: te has llevado uno de sus cargueros y la Carta del Vacío, un cristal que marca la ruta al tesoro del Leviatán.'},
-  {q:'ojo',t:'¿Me oyes, contramaestre? Me has robado una nave y mi carta. Te voy a colgar del mástil por las dos cosas.'},
-  {q:'cap',t:'Ven a buscarla, Ojo Rojo. El vacío es muy grande.'},
-  {q:'trip',t:'Capitán, la carta marca tres sectores. Si la banda nos alcanza, nos emboscará. No perdamos el tiempo.'}],
+ prologo:[{q:'voz',v:'garfio',t:'Puerto Garfio, guarida de Ojo Rojo. Llevas meses siendo su contramaestre… y esta noche te vas.'},
+  {q:'trip',v:'bodega',t:'¡Capitán! Tengo la carta. Los guardias bajan a la bodega: hay que llegar al puente del carguero y soltar amarras.'},{q:'cap',v:'contraluz',t:'Pues abrámonos paso.'}],
+ inicio:[{q:'voz',v:'huida',t:'Eras el contramaestre de Ojo Rojo. Ahora eres capitán: te has llevado uno de sus cargueros y la Carta del Vacío, un cristal que marca la ruta al tesoro del Leviatán.'},
+  {q:'ojo',v:'holo',t:'¿Me oyes, contramaestre? Me has robado una nave y mi carta. Te voy a colgar del mástil por las dos cosas.'},
+  {q:'cap',v:'puente',t:'Ven a buscarla, Ojo Rojo. El vacío es muy grande.'},
+  {q:'trip',v:'carta',t:'Capitán, la carta marca tres sectores. Si la banda nos alcanza, nos emboscará. No perdamos el tiempo.'}],
  lug1:[{q:'brasa',t:'¿El traidor que le robó la carta a Ojo Rojo? Mi lanzallamas lleva días sin cenar.'},{q:'cap',t:'Pues que se ponga a dieta.'}],
  jefe1:[{q:'ojo',t:'Por fin. Mi carta, mi nave y tu cabeza. Por ese orden.'},{q:'cap',t:'La carta ya no es tuya. Y dentro de un rato, el Cinturón tampoco.'}],
  vence1:[{q:'voz',t:'Ojo Rojo cae entre chispas. En su camarote encuentras un diario: la carta sigue por la Nebulosa del Velo, donde anida algo muy antiguo.'},
@@ -79,15 +79,15 @@ let CHARLA=null;
 function charla(id,cb=()=>{}){const lin=(ESCENAS[id]||[]).filter(l=>{if(l.q!=='trip')return true;const c=l.r?P.trip.find(x=>x.rol===l.r&&!x.ko):P.trip[0];return !!c});
  if(!lin.length||OPC.dialogos===false){cb();return}
  if(P){P.flags=P.flags||{};P.flags['vis_'+id]=1}
- let i=0,tim=null;const d=document.createElement('div');d.className='capa charla';UI.appendChild(d);const esc0=alEsc;
- const fin=()=>{clearInterval(tim);d.remove();CHARLA=null;alEsc=esc0;cb()};
- const pinta=()=>{const l=lin[i];let ret,nom;
+ let i=0,tim=null,parar=()=>{};const d=document.createElement('div');d.className='capa charla';UI.appendChild(d);const esc0=alEsc;
+ const fin=()=>{clearInterval(tim);parar();d.remove();CHARLA=null;alEsc=esc0;cb()};
+ const pinta=()=>{const l=lin[i];let ret,nom;parar();d.classList.toggle('cine',!!l.v);
   if(l.q==='cap'){ret=RETR.cap();nom=CAPITANES[P.cap.id].n}
   else if(l.q==='trip'){const c=l.r?P.trip.find(x=>x.rol===l.r):P.trip[0];ret=RETR.trip(c.id);nom=c.n+' · '+ROLES[c.rol].n}
   else{ret=RETR[l.q]();nom=NOMBRE[l.q]}
-  d.innerHTML=`<div class="consola dialogo"><div class="marco-ret">${im(big(ret,96),11)}</div><div class="col" style="flex:1;gap:.4cqw"><span class="tag ${l.q==='cap'||l.q==='trip'?'cy':l.q==='voz'?'au':'rd'}">${nom.toUpperCase()}</span><p class="txt"></p>
+  d.innerHTML=`${l.v?'<div class="consola vineta"></div>':''}<div class="consola dialogo"><div class="marco-ret">${im(big(ret,96),11)}</div><div class="col" style="flex:1;gap:.4cqw"><span class="tag ${l.q==='cap'||l.q==='trip'?'cy':l.q==='voz'?'au':'rd'}">${nom.toUpperCase()}</span><p class="txt"></p>
    <div class="fila" style="justify-content:flex-end"><span class="nota">${i+1}/${lin.length}</span><button class="sec" data-c="saltar">Saltar escena</button><button data-c="seguir">${i<lin.length-1?'Seguir':'Cerrar'}</button></div></div></div>`;
-  ponerImgs(d);IMGS=[];const p=d.querySelector('.txt');let k=0;clearInterval(tim);tim=setInterval(()=>{k+=2;p.textContent=l.t.slice(0,k);if(k>=l.t.length)clearInterval(tim)},18);
+  ponerImgs(d);IMGS=[];if(l.v)parar=vineta(l.v,d.querySelector('.vineta'));const p=d.querySelector('.txt');let k=0;clearInterval(tim);tim=setInterval(()=>{k+=2;p.textContent=l.t.slice(0,k);if(k>=l.t.length)clearInterval(tim)},18);
   d.querySelector('[data-c=seguir]').focus()};
  const avanza=()=>{const p=d.querySelector('.txt');if(p&&p.textContent.length<lin[i].t.length){clearInterval(tim);p.textContent=lin[i].t;return}if(++i>=lin.length)fin();else{sfx('click');pinta()}};
  d.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-c]');if(b&&b.dataset.c==='saltar'){fin();return}avanza()});
