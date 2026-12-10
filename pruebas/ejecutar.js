@@ -98,7 +98,13 @@ const PRUEBAS={
   for(const[n,f]of pantallas){await p.evaluate(f);await esperar(250);await sinConsejos(p);
    const fuera=await p.evaluate(()=>{const J=document.getElementById('juego').getBoundingClientRect(),m=[];for(const e of document.querySelectorAll('[data-a]')){if(!e.offsetParent)continue;const r=e.getBoundingClientRect();if(r.bottom<=J.bottom+1&&r.top>=J.top-1&&r.right<=J.right+1)continue;
     let q=e.parentElement,ok=false;while(q&&q.id!=='juego'){const s=getComputedStyle(q);if(/(auto|scroll)/.test(s.overflowY)&&q.scrollHeight>q.clientHeight){ok=true;break}q=q.parentElement}if(!ok)m.push(e.dataset.a)}return m});
-   afirmar(!fuera.length,`${d}, ${n}: botones fuera de la pantalla: ${fuera.join(', ')}`)}if(p.errores.length)break;await p.cerrar()}return p}
+   afirmar(!fuera.length,`${d}, ${n}: botones fuera de la pantalla: ${fuera.join(', ')}`);
+   /* en el móvil cada botón debe poder pulsarse con el dedo (al menos 30 px) */
+   const peq=await p.evaluate(()=>[...document.querySelectorAll('#ui button,#ui [data-a]')].filter(e=>e.offsetParent&&getComputedStyle(e).visibility!=='hidden').map(e=>[e.dataset.a||'botón',e.getBoundingClientRect()]).filter(([,r])=>r.width&&Math.min(r.width,r.height)<30).map(([a,r])=>a+' '+Math.round(r.width)+'x'+Math.round(r.height)));
+   afirmar(!peq.length,`${d}, ${n}: botones demasiado pequeños para el dedo: ${peq.join(', ')}`)}
+  /* el consejo del tutorial se cierra al cambiar de pantalla y vuelve a salir más tarde */
+  const cons=await p.evaluate(()=>{OPC.consejos=true;LEG.consejos=[];irMapa();consejos('mapa');const antes=!!document.getElementById('consejo');irNave('mej');return antes&&!document.getElementById('consejo')&&!LEG.consejos.includes('mapa')});
+  afirmar(cons,d+': el consejo del tutorial se queda al cambiar de pantalla');if(p.errores.length)break;await p.cerrar()}return p}
 };
 
 /* ---------- ejecución ---------- */

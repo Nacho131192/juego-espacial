@@ -211,3 +211,32 @@ h3{color:#9fb4c4}
 .vista>.grid{flex:1 1 auto;min-height:0;overflow:auto;align-content:start;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .vista>.fila,.vista>.cab{flex:none}
 @container (max-width:1000px){.vista>.grid .carta canvas{width:8cqw!important}}
+
+/* ---------- móvil: tamaños mínimos legibles y pulsables, en píxeles reales ----------
+   Todo se mide en cqw (proporcional al ancho del juego); en un móvil eso deja letras de 7 px y botones de 26 px.
+   Aquí se fija un mínimo: el texto no baja de 10-12 px y los botones no bajan de 34 px de alto. */
+@container (max-width:900px){
+ #ui{font-size:max(2.1cqw,12.5px)}
+ .nota{font-size:max(1.75cqw,11px)}
+ .tag{font-size:max(1.45cqw,9.5px)}
+ .stats{font-size:max(1.8cqw,11px)}
+ .top{font-size:max(1.45cqw,10px)}
+ .hud{font-size:max(1.6cqw,10px)}.hud .ayuda{font-size:max(1.4cqw,9.5px)}
+ #titulo .pie{font-size:max(1.5cqw,10px)}#titulo .sub{font-size:max(1.3cqw,9px)}#titulo .menu::before{font-size:max(.85cqw,7.5px)}
+ #consejo{font-size:max(2.3cqw,12px)}#consejo button{font-size:max(2.1cqw,12.5px);min-height:30px}
+ .dialogo .txt{font-size:max(2.4cqw,13px)}
+ .toast{font-size:max(2cqw,12px)}
+}
+body.tactil button{min-height:max(4.6cqw,34px);font-size:max(2cqw,13px)}
+/* poca altura (móvil en horizontal): el menú del título en dos columnas para que quepa con botones grandes */
+@container (max-height:430px){#titulo h1{font-size:7cqw}#titulo .menu{display:grid;grid-template-columns:1fr 1fr;width:48cqw}}
+/* altura real visible en el móvil (sin la barra del navegador) y sin la barra de inicio del iPhone */
+@supports (height:100dvh){#juego{width:min(100vw,calc((100dvh - env(safe-area-inset-bottom,0px))*1.7778));height:min(56.25vw,calc(100dvh - env(safe-area-inset-bottom,0px)))}}
+/* en pantallas táctiles la barra del jefe sube por encima de las etiquetas de los cazas y del botón de pausa */
+body.tactil .hud .jefe{bottom:9.5cqw;left:24cqw;right:24cqw}
+/* táctil: menú del título en dos columnas siempre (con botones grandes no cabe en una) */
+body.tactil #titulo .menu{display:grid;grid-template-columns:1fr 1fr;width:48cqw}
+/* táctil: pausa, deslizadores de volumen y campos de la cuenta con tamaño de dedo */
+body.tactil .hud .pausa{min-height:max(5.5cqw,36px)}
+body.tactil input[type=range]{height:32px}
+body.tactil .campo input{min-height:36px}

@@ -246,6 +246,8 @@ const CONSEJOS={
   ['.hud .tc','La oleada y el tiempo que queda. Aguanta hasta que llegue a cero.']],
  duelo:[['#hgrupo','En los duelos de naves luchan tus cazas. Si los derriban, repáralos con chatarra en el hangar.'],['#hhab','La habilidad de la nave es una andanada de misiles que buscan a los enemigos.']]};
 let CONSJ=null;
+/* cierra el consejo en pantalla; si se interrumpe (cambio de pantalla o ventana encima), vuelve a salir más adelante */
+function cerrarConsejo(){if(!CONSJ)return;const id=CONSJ.id;CONSJ.fin();LEG.consejos=(LEG.consejos||[]).filter(x=>x!==id)}
 function consejos(id,intento=0){if(OPC.consejos===false||!P)return;LEG.consejos=LEG.consejos||[];if(LEG.consejos.includes(id)||CONSJ)return;
  if(UI.querySelector('.capa')){if(intento<40){const e0=escena;setTimeout(()=>{if(escena===e0)consejos(id,intento+1)},500)}return}
  LEG.consejos.push(id);guardarLegado();const lista=CONSEJOS[id].filter(([d])=>!d||typeof d==='function'?true:UI.querySelector(d));if(!lista.length)return;
@@ -263,7 +265,7 @@ function consejos(id,intento=0){if(OPC.consejos===false||!P)return;LEG.consejos=
   else{x=Math.max(q,Math.min(J.width-cw-q,r.l+r.w/2-cw/2));y=r.t+r.h+1.5*q;if(y+ch>J.height-q)y=r.t-ch-1.5*q;if(y<q){y=Math.max(q,Math.min(J.height-ch-q,r.t));x=r.l>J.width/2?r.l-cw-1.5*q:r.l+r.w+1.5*q}}
   caja.style.left=x+'px';caja.style.top=y+'px';caja.querySelector('[data-k=ok]').focus()};
  caja.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;sfx('click');if(b.dataset.k==='no'){OPC.consejos=false;guardarOpc();fin();toast('Consejos desactivados. Puedes reactivarlos en Opciones.');return}if(++i>=lista.length)fin();else pon()});
- CONSJ={fin};alEsc=fin;pon()}
+ CONSJ={fin,esc:escena,id};alEsc=fin;pon()}
 
 /* ---------- prólogo jugable: la huida de Puerto Garfio ---------- */
 const PROLOGO={modo:'A',fondo:'cubierta',oleadas:2,dur:14,en:{pir:1},botin:'cr',titulo:'Huida de Puerto Garfio',salas:['bodega','puente'],sector:1,tipo:'prologo',seguro:1,guia:1};
