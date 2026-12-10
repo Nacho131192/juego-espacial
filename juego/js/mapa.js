@@ -34,7 +34,8 @@ function iconosMapa(){const sec=SECTORES[P.sector-1],k=P.sector;if(ICONOS_MAPA&&
   tormenta:rICN(ICN.tormenta),negro:rICN(ICN.negro),astillero:rICN(ICN.astillero),refugio:rICN(ICN.refugio),elite:rICN(ICN.elite),patrulla:raster(30,28,SC(CAZA_A(),.8))};
  for(const k of DESTINOS_NUEVOS)ICONOS_MAPA[k]=rICN(ICN[k]);
  return ICONOS_MAPA}
-function fondoMapa(){const k=P.sector;if(!FONDO_MAPA[k])FONDO_MAPA[k]=hueRot(bgB(W,H,false),[0,0,70,-60][k]);return FONDO_MAPA[k]}
+/* el fondo del mapa usa el mismo espacio sobrio que los combates de su sector */
+function fondoMapa(){const k=P.sector;if(!FONDO_MAPA[k])FONDO_MAPA[k]=escenaEspacio(k,'mapa',k);return FONDO_MAPA[k]}
 
 let mapaSel=null,mapaHover=null;
 function dibujaMapa(g,t){const M=P.mapa,I=iconosMapa(),cur=M.nodos[P.nodo],vec=vecinos(P.nodo);
