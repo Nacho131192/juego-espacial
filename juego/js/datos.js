@@ -184,7 +184,7 @@ function combateDe(tipo,s,extra={}){
  const C={
   mercante:{modo:'A',fondo:'cubierta',oleadas:3,dur:20,en:{pir:3,dron:1,tir:s>1?1:.4,escudero:s>1?.8:.3,kami:s>2?.6:0},botin:'cr',titulo:'Abordaje al carguero',obj:1,salas:['bodega','maquinas','puente']},
   base:{modo:'A',fondo:'base',oleadas:4,dur:22,en:{pir:3,tir:2,bruto:s>1?1:.5,dron:1,escudero:1,cura:.5,kami:s>1?.6:0},botin:'cr',titulo:'Asalto a la base pirata',mult:1.6,prisioneros:1,salas:['hangar','pasillo','maquinas','puente']},
-  pecio:{modo:'B',fondo:'espacio',oleadas:3,dur:20,en:{caza:2,caza2:1,minador:s>1?.6:.2,kami:.4,fragata:s>2?.3:0},botin:'chatarra',titulo:'Limpieza del pecio',rocas:7},
+  pecio:{modo:'B',fondo:'espacio',oleadas:3,dur:20,en:{caza:2,caza2:1,minador:s>1?.6:.2,kami:.4,fragata:s>2?.3:0},botin:'chatarra',titulo:'Limpieza del pecio',rocas:5},
   planeta:{modo:'C',fondo:sec.planeta,oleadas:3,dur:20,en:{bug:4,dron:s>1?1:0,nodriza:s>1?.7:.3,larva:.5},botin:'mineral',titulo:'Desembarco planetario',geiser:1},
   emboscada:{modo:'B',fondo:'nebulosa',oleadas:2,dur:20,en:{caza:2,caza2:2,minador:.5,kami:s>1?.6:.2,fragata:s>1?.5:0},botin:'chatarra',titulo:'¡Emboscada!',rocas:3},
   elite:[{modo:'A',fondo:'base',oleadas:1,dur:999,en:{pir:3,escudero:1},jefe:'brasa',botin:'cr',titulo:'Madre Brasa'},
