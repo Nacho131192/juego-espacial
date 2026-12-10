@@ -1,7 +1,7 @@
 /* Capitán del vacío: interfaz. Todas las medidas dependen del ancho de la pantalla de juego (cqw). */
 @font-face{font-family:"Jersey 10";src:url(../fuentes/jersey10.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Silkscreen;src:url(../fuentes/silkscreen.woff2) format("woff2");font-display:swap}
-:root{color-scheme:dark;--bg:#05060f;--pan:#121735;--pan2:#1b2150;--ink:#e8ecff;--dim:#9aa3d4;--cy:#5ce1ff;--or:#ff9a3c;--au:#ffd34d;--rd:#ff4d6d;--vi:#b07bff;--vd:#5cff9a;--ln:#2c3470;--sh:#05060f}
+:root{color-scheme:dark;--bg:#05070a;--pan:#0d1116;--pan2:#121820;--ink:#cfd8e0;--dim:#7a8794;--cy:#6cc8dc;--or:#ff9a3c;--au:#e0a040;--rd:#ff4d6d;--vi:#b07bff;--vd:#5cff9a;--ln:#2c3a46;--sh:#030405}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden}
 body{display:grid;place-items:center;font-family:"Jersey 10",system-ui,sans-serif}
@@ -20,7 +20,7 @@ button.mal{background:var(--rd);color:#fff;box-shadow:0 .3cqw 0 #6a1020}
 button[disabled]{background:#2a2f58;color:#6a73a8;box-shadow:none;cursor:default;filter:none;transform:none}
 button:focus-visible{outline:.25cqw solid var(--cy);outline-offset:.2cqw}
 .panel{background:var(--pan);border:.25cqw solid var(--ln);box-shadow:0 0 0 .25cqw var(--sh),inset 0 0 0 .15cqw #232a60;padding:1.2cqw}
-.capa{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#05060fb8}
+.capa{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#05070ab8}
 .modal{width:min(70cqw,100%);max-height:92cqh;overflow:auto;display:flex;flex-direction:column;gap:.8cqw}
 .fila{display:flex;gap:.8cqw;align-items:center;flex-wrap:wrap}
 .col{display:flex;flex-direction:column;gap:.6cqw}
@@ -36,14 +36,14 @@ button:focus-visible{outline:.25cqw solid var(--cy);outline-offset:.2cqw}
 .scroll{overflow:auto}
 .sep{border:0;border-top:.15cqw solid var(--ln);margin:.3cqw 0}
 /* título */
-#titulo{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding-left:7cqw;gap:1cqw;background:linear-gradient(90deg,#05060fcc 0,#05060f66 45%,transparent 70%)}
-#titulo h1{font-size:8.4cqw;font-weight:400;color:var(--au);text-shadow:.35cqw .35cqw 0 #7a2030,.7cqw .7cqw 0 #05060f;letter-spacing:.05em;line-height:.95}
+#titulo{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding-left:7cqw;gap:1cqw;background:linear-gradient(90deg,#05070acc 0,#05070a66 45%,transparent 70%)}
+#titulo h1{font-size:8.4cqw;font-weight:400;color:#d8e2ea;text-shadow:.35cqw .35cqw 0 #3a2410,.7cqw .7cqw 0 #030405;letter-spacing:.05em;line-height:.95}
 #titulo .sub{font:1.3cqw Silkscreen,monospace;color:var(--cy);letter-spacing:.2em}
 #titulo .menu{display:flex;flex-direction:column;gap:.7cqw;width:22cqw;margin-top:1.5cqw}
 #titulo .menu button{text-align:left;font-size:2.1cqw}
 #titulo .pie{position:absolute;bottom:1.5cqw;left:7cqw;font-size:1cqw;color:var(--dim)}
 /* barra superior */
-.top{position:absolute;left:0;right:0;top:0;display:flex;gap:1.2cqw;align-items:center;padding:.6cqw 1cqw;background:linear-gradient(#05060fe6,#05060f99);border-bottom:.2cqw solid var(--ln);font:1.15cqw Silkscreen,monospace;flex-wrap:wrap}
+.top{position:absolute;left:0;right:0;top:0;display:flex;gap:1.2cqw;align-items:center;padding:.6cqw 1cqw;background:linear-gradient(#05070ae6,#05070a99);border-bottom:.2cqw solid var(--ln);font:1.15cqw Silkscreen,monospace;flex-wrap:wrap}
 .top b{font-family:"Jersey 10";font-size:1.8cqw;font-weight:400}
 .res{display:flex;align-items:center;gap:.4cqw}.res i{width:1cqw;height:1cqw;display:inline-block;border:.15cqw solid #000}
 .botones{position:absolute;left:1cqw;bottom:1cqw;display:flex;gap:.6cqw}
@@ -77,9 +77,9 @@ button:focus-visible{outline:.25cqw solid var(--cy);outline-offset:.2cqw}
 ::-webkit-scrollbar{width:.6cqw}::-webkit-scrollbar-thumb{background:var(--ln)}
 #ui>.hud{pointer-events:none}.hud .pausa{pointer-events:auto;position:absolute;right:1.2cqw;top:auto;bottom:3.4cqw;font-size:1cqw;min-height:0;padding:.3cqw .8cqw}
 #carga{position:absolute;inset:0;display:grid;place-items:center;font:1.4cqw Silkscreen,monospace;color:var(--dim);letter-spacing:.2em}
-.vista{background:linear-gradient(#05060fe8,#05060fd0)}
+.vista{background:linear-gradient(#05070ae8,#05070ad0)}
 .tag.vd{color:var(--vd)}.tag.rd{color:var(--rd)}.tag.au{color:var(--au)}.tag.cy{color:var(--cy)}.tag.vi{color:var(--vi)}
-.top{z-index:2}.hud .tc{background:#05060fb0;padding:.3cqw 1.2cqw;border:.15cqw solid var(--ln)}
+.top{z-index:2}.hud .tc{background:#05070ab0;padding:.3cqw 1.2cqw;border:.15cqw solid var(--ln)}
 /* ---------- móvil y pantallas táctiles ---------- */
 html,body{height:100%;height:100dvh;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
@@ -90,11 +90,11 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 body.tactil .solo-tactil{display:revert!important}
 body.tactil .solo-pc{display:none!important}
 /* mando virtual */
-#mando{position:absolute;width:13cqw;height:13cqw;margin:-6.5cqw 0 0 -6.5cqw;border-radius:50%;border:.35cqw solid #5ce1ff88;background:radial-gradient(#5ce1ff22,#05060f55 70%);pointer-events:none;display:none;z-index:5}
+#mando{position:absolute;width:13cqw;height:13cqw;margin:-6.5cqw 0 0 -6.5cqw;border-radius:50%;border:.35cqw solid #6cc8dc88;background:radial-gradient(#6cc8dc22,#05070a55 70%);pointer-events:none;display:none;z-index:5}
 #mando.on{display:block}
-#mando i{position:absolute;left:50%;top:50%;width:5.6cqw;height:5.6cqw;margin:-2.8cqw 0 0 -2.8cqw;border-radius:50%;background:#ffd34dcc;border:.3cqw solid #000;box-shadow:0 0 1.2cqw #ffd34d88}
+#mando i{position:absolute;left:50%;top:50%;width:5.6cqw;height:5.6cqw;margin:-2.8cqw 0 0 -2.8cqw;border-radius:50%;background:#e0a040cc;border:.3cqw solid #000;box-shadow:0 0 1.2cqw #e0a04088}
 /* aviso de girar */
-#girar{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#05060ff2;color:var(--ink);font-family:"Jersey 10",sans-serif;text-align:center;padding:24px}
+#girar{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#05070af2;color:var(--ink);font-family:"Jersey 10",sans-serif;text-align:center;padding:24px}
 #girar.on{display:flex}
 #girar svg{width:96px;height:96px;animation:girar 2.4s ease-in-out infinite}
 #girar b{font-size:32px;font-weight:400;color:var(--au)}
@@ -125,14 +125,14 @@ body.tactil button{min-height:4.6cqw}
 /* cuenta y formulario */
 #titulo .cuenta{position:absolute;right:2cqw;top:2cqw;font-size:1.7cqw}
 .campo{display:flex;flex-direction:column;gap:.3cqw;font-size:1.7cqw;color:var(--dim)}
-.campo input{font:400 2cqw "Jersey 10",sans-serif;color:var(--ink);background:#0b0e26;border:.25cqw solid var(--ln);padding:.5cqw .8cqw;outline:none;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+.campo input{font:400 2cqw "Jersey 10",sans-serif;color:var(--ink);background:#080b0e;border:.25cqw solid var(--ln);padding:.5cqw .8cqw;outline:none;user-select:text;-webkit-user-select:text;touch-action:manipulation}
 .campo input:focus{border-color:var(--cy)}
 @media (pointer:coarse){.campo input{font-size:16px}}
 .nota.rd{color:var(--rd)}.nota.cy{color:var(--cy)}.nota.vd{color:var(--vd)}.nota.au{color:var(--au)}.nota.vi{color:var(--vi)}
 /* habilidad activa y sinergias en el HUD */
-.hud .hab{position:absolute;right:1.2cqw;bottom:6.4cqw;pointer-events:auto;display:flex;align-items:center;gap:.6cqw;padding:.35cqw .8cqw .35cqw .4cqw;min-height:0;font-size:1cqw;background:#05060fd0;border:.15cqw solid var(--ln);color:var(--tx)}
-.hud .hab .rel{width:2.6cqw;height:2.6cqw;border-radius:50%;background:conic-gradient(var(--au) calc(var(--c,1)*360deg),#1a1d30 0);border:.15cqw solid #000;box-shadow:inset 0 0 0 .3cqw #05060f}
-.hud .hab.lista{border-color:var(--au);box-shadow:0 0 .8cqw #f2c14e66}.hud .hab.lista .rel{background:var(--au);animation:latido 1s infinite}
+.hud .hab{position:absolute;right:1.2cqw;bottom:6.4cqw;pointer-events:auto;display:flex;align-items:center;gap:.6cqw;padding:.35cqw .8cqw .35cqw .4cqw;min-height:0;font-size:1cqw;background:#05070ad0;border:.15cqw solid var(--ln);color:var(--tx)}
+.hud .hab .rel{width:2.6cqw;height:2.6cqw;border-radius:50%;background:conic-gradient(var(--au) calc(var(--c,1)*360deg),#1a232c 0);border:.15cqw solid #000;box-shadow:inset 0 0 0 .3cqw #05070a}
+.hud .hab.lista{border-color:var(--au);box-shadow:0 0 .8cqw #e0a04066}.hud .hab.lista .rel{background:var(--au);animation:latido 1s infinite}
 .hud .hab b{color:var(--au);font-weight:normal}
 @keyframes latido{50%{filter:brightness(1.5)}}
 .hud .sin{position:absolute;left:1.2cqw;top:9cqw;display:flex;flex-direction:column;gap:.3cqw;font-size:.95cqw}
@@ -140,49 +140,52 @@ body.tactil button{min-height:4.6cqw}
 body.tactil .hud .hab{right:2cqw;bottom:13cqw;width:11cqw;height:11cqw;border-radius:50%;flex-direction:column;justify-content:center;padding:0;gap:.2cqw;font-size:1.5cqw}
 body.tactil .hud .hab .rel{width:5cqw;height:5cqw}body.tactil .hud .hab b{display:none}
 /* ---------- consola de puente (marco metálico con remaches) ---------- */
-.consola{position:relative;background:linear-gradient(#1a2040,#121735);border:.3cqw solid #05060f;box-shadow:inset 0 0 0 .25cqw #3a4470,inset 0 0 0 .45cqw #0b0e22,0 .5cqw 0 #05060f;padding:1.4cqw 1.6cqw}
-.consola::before,.consola::after{content:"";position:absolute;top:.5cqw;width:.6cqw;height:.6cqw;background:#8a94b8;box-shadow:0 0 0 .12cqw #05060f,inset -.12cqw -.12cqw 0 #3e4870}
+.consola{position:relative;background:linear-gradient(#1a2040,#121735);border:.3cqw solid #05070a;box-shadow:inset 0 0 0 .25cqw #3a4470,inset 0 0 0 .45cqw #0b0e22,0 .5cqw 0 #05070a;padding:1.4cqw 1.6cqw}
+.consola::before,.consola::after{content:"";position:absolute;top:.5cqw;width:.6cqw;height:.6cqw;background:#8a94b8;box-shadow:0 0 0 .12cqw #05070a,inset -.12cqw -.12cqw 0 #3e4870}
 .consola::before{left:.5cqw}.consola::after{right:.5cqw}
-.charla{align-items:flex-end;background:#05060f66;padding-bottom:2cqw}
+.charla{align-items:flex-end;background:#05070a66;padding-bottom:2cqw}
 .dialogo{display:flex;gap:1.4cqw;align-items:stretch;width:min(78cqw,100%);cursor:pointer}
-.marco-ret{flex:none;width:12cqw;height:12cqw;display:grid;place-items:center;background:repeating-linear-gradient(#0a1a24 0 .25cqw,#0d2230 .25cqw .5cqw);border:.25cqw solid #05060f;box-shadow:inset 0 0 0 .2cqw #2a6a88,0 0 1.2cqw #5ce1ff33}
+.marco-ret{flex:none;width:12cqw;height:12cqw;display:grid;place-items:center;background:repeating-linear-gradient(#0a1a24 0 .25cqw,#0d2230 .25cqw .5cqw);border:.25cqw solid #05070a;box-shadow:inset 0 0 0 .2cqw #2a5a6a,0 0 1cqw #6cc8dc22}
 .dialogo .txt{font-size:1.75cqw;line-height:1.35;min-height:6.5cqw;margin:0;color:var(--ink)}
 @container (max-width:1000px){.dialogo .txt{font-size:2.4cqw}.marco-ret{width:15cqw;height:15cqw}}
 /* =========================================================
-   ESTILO «PUENTE DE MANDO»: consolas de metal con remaches,
-   luces de estado y pantallas de fósforo
+   ESTILO «PUENTE DE MANDO»: paneles casi negros con filetes finos,
+   el color solo en luces de estado y en el acento ámbar de la orden principal
    ========================================================= */
-:root{--metal:#4a5478;--metal2:#2a3050;--remache:radial-gradient(circle,#c8cfe6 0 18%,#6a7498 19% 40%,#14172a 41% 55%,transparent 56%)}
-.panel{position:relative;background:
-  var(--remache) left .35cqw top .35cqw/1.2cqw 1.2cqw no-repeat,var(--remache) right .35cqw top .35cqw/1.2cqw 1.2cqw no-repeat,
-  var(--remache) left .35cqw bottom .35cqw/1.2cqw 1.2cqw no-repeat,var(--remache) right .35cqw bottom .35cqw/1.2cqw 1.2cqw no-repeat,
-  linear-gradient(#171d3c,#10142c);
- border:.3cqw solid #05060f;box-shadow:inset 0 0 0 .22cqw var(--metal),inset 0 .22cqw 0 .3cqw #6a76a0,inset 0 0 0 .5cqw #1a1f3a,0 .45cqw 0 #05060f;padding:1.5cqw 1.7cqw}
-.panel::before{content:"";position:absolute;right:2.2cqw;top:.6cqw;width:.55cqw;height:.55cqw;border-radius:50%;background:#5cff9a;box-shadow:-1cqw 0 0 #ffd34d,-2cqw 0 0 #2a3050,0 0 .6cqw #5cff9a;animation:led 3s steps(1) infinite}
-@keyframes led{0%{background:#5cff9a}92%{background:#1a5a30}}
+:root{--metal:#2c3a46;--metal2:#1a232c;--hi:#1f2a34;--ac:#e0a040}
+.panel{position:relative;background:linear-gradient(#10161ce8,#0b0f14ee);
+ border:.2cqw solid #030405;box-shadow:inset 0 0 0 .12cqw var(--metal),inset 0 .12cqw 0 .12cqw var(--hi),0 .4cqw 0 #030405;padding:1.5cqw 1.7cqw}
+.panel::before{content:"";position:absolute;right:2.2cqw;top:.6cqw;width:.5cqw;height:.5cqw;border-radius:50%;background:var(--cy);box-shadow:-1cqw 0 0 var(--metal),-2cqw 0 0 var(--metal),0 0 .5cqw var(--cy);animation:led 3s steps(1) infinite}
+@keyframes led{0%{background:var(--cy)}92%{background:#1a3a44}}
 .modal.panel{padding-top:2cqw}
-.capa{background:radial-gradient(#05060f99,#05060fd8)}
-/* teclas de consola */
-button.sec,.tabs button{background:linear-gradient(#2e3866,#1b2150 60%,#161b44);border-color:#05060f;box-shadow:inset 0 .15cqw 0 #5a6698,0 .3cqw 0 #05060f;color:var(--ink)}
-button.sec:hover,.tabs button:hover{background:linear-gradient(#3a4680,#232a60)}
-.tabs{padding:.35cqw;background:#0a0d20;border:.2cqw solid #05060f;box-shadow:inset 0 0 0 .15cqw var(--metal2);width:max-content;max-width:100%}
-.tabs button.on{background:linear-gradient(#ffe27a,#ffd34d 50%,#e0b030);color:#1a1000;box-shadow:inset 0 .15cqw 0 #fff3a0,0 0 .8cqw #ffd34d66,0 .3cqw 0 #7a5a00}
-button:not(.sec):not(.mal):not([disabled]):not(.tabs button):not(.mej):not(.hab){background:linear-gradient(#ffe27a,#ffd34d 45%,#e8b830);box-shadow:inset 0 .15cqw 0 #fff3a0,0 .3cqw 0 #7a5a00}
-/* fichas y tarjetas como pantallas encastradas */
-.item,.carta{background:linear-gradient(#141a3a,#10153a);border:.2cqw solid #05060f;box-shadow:inset 0 0 0 .15cqw var(--metal2)}
-.carta.on{box-shadow:inset 0 0 0 .2cqw var(--au),0 0 1cqw #ffd34d33;border-color:#05060f}
+.capa{background:radial-gradient(#05070a99,#05070ae0)}
+.consola{background:linear-gradient(#10161ce8,#0b0f14ee);border:.2cqw solid #030405;box-shadow:inset 0 0 0 .12cqw var(--metal),inset 0 .12cqw 0 .12cqw var(--hi),0 .4cqw 0 #030405}
+.consola::before,.consola::after{background:#5a6a78;box-shadow:0 0 0 .12cqw #030405}
+/* teclas: oscuras con filete; la orden principal lleva una franja ámbar */
+button.sec,.tabs button,.mej{background:linear-gradient(#18212a,#121920);border-color:#030405;box-shadow:inset 0 .12cqw 0 var(--hi),inset 0 0 0 .1cqw var(--metal),0 .25cqw 0 #030405;color:var(--ink)}
+button.sec:hover,.tabs button:hover,.mej:hover{background:linear-gradient(#1f2c38,#16202a);filter:none}
+.tabs,.botones{padding:.35cqw;background:#080b0e;border:.15cqw solid #030405;box-shadow:inset 0 0 0 .12cqw var(--metal2);width:max-content;max-width:100%}
+.botones{padding:.45cqw}
+button:not(.sec):not(.mal):not([disabled]):not(.tabs button):not(.mej):not(.hab),.tabs button.on{background:linear-gradient(#2a2216,#1f1a12);color:#f0c070;border-color:#e0a04099;box-shadow:inset .35cqw 0 0 var(--ac),0 0 .8cqw #e0a04022}
+button:not(.sec):not(.mal):not([disabled]):not(.tabs button):not(.mej):not(.hab):hover,.tabs button.on:hover{background:linear-gradient(#352a1a,#261f14)}
+button.mal{background:linear-gradient(#3a1418,#2a0e12);color:#ff9a9a;border-color:#ff4d6d88;box-shadow:inset .35cqw 0 0 var(--rd)}
+button[disabled]{background:#1a232c;color:#4c5a66;border-color:#030405;box-shadow:none}
+/* fichas y tarjetas: placas encastradas con el borde izquierdo marcado */
+.item,.carta{background:linear-gradient(#111820,#0d1217);border:.15cqw solid #030405;box-shadow:inset 0 0 0 .12cqw var(--metal2),inset .25cqw 0 0 var(--metal)}
+.carta.on{box-shadow:inset 0 0 0 .18cqw var(--ac),0 0 .8cqw #e0a04033;border-color:#030405;background:linear-gradient(#18191a,#121417)}
+.item canvas,.carta canvas{background:#06080b;border:.15cqw solid #030405;box-shadow:inset 0 0 0 .1cqw var(--metal2)}
 /* pantalla de fósforo (diario, avisos) */
-.fosforo{background:repeating-linear-gradient(#071a10 0 .2cqw,#05130c .2cqw .4cqw);color:#8affb8;border:.25cqw solid #05060f;box-shadow:inset 0 0 0 .2cqw #1f4a30,inset 0 0 1.5cqw #000c}
+.fosforo{background:repeating-linear-gradient(#071a10 0 .2cqw,#05130c .2cqw .4cqw);color:#8affb8;border:.25cqw solid #030405;box-shadow:inset 0 0 0 .2cqw #1f4a30,inset 0 0 1.5cqw #000c}
 .fosforo .nota{color:#7ae8a2;text-shadow:0 0 .4cqw #5cff9a55}.fosforo .tag{color:#5cff9a}
-.ambar{background:repeating-linear-gradient(#1a1206 0 .2cqw,#140d04 .2cqw .4cqw);border:.25cqw solid #05060f;box-shadow:inset 0 0 0 .2cqw #4a3410,inset 0 0 1.5cqw #000c}
+.ambar{background:repeating-linear-gradient(#1a1206 0 .2cqw,#140d04 .2cqw .4cqw);border:.25cqw solid #030405;box-shadow:inset 0 0 0 .2cqw #4a3410,inset 0 0 1.5cqw #000c}
 .ambar .nota,.ambar span{color:#ffcf6a;text-shadow:0 0 .4cqw #ffb03a55}
-/* barra superior: listón metálico */
-.top{background:linear-gradient(#2a3050,#161b34 55%,#0e1124);border-bottom:.3cqw solid #05060f;box-shadow:inset 0 .15cqw 0 #5a6698,0 .2cqw 0 var(--metal2)}
-.top .res i{box-shadow:0 0 .4cqw currentColor}
-/* vistas a pantalla completa: mamparo de placas */
-.vista{background:linear-gradient(#05060fea,#05060fd8),repeating-linear-gradient(90deg,transparent 0 9.9cqw,#2a305088 9.9cqw 10cqw),repeating-linear-gradient(transparent 0 9.9cqw,#2a305088 9.9cqw 10cqw)}
-.vista h2{color:var(--au);text-shadow:.2cqw .2cqw 0 #05060f}
-.botones{padding:.45cqw;background:#0a0d20;border:.25cqw solid #05060f;box-shadow:inset 0 0 0 .15cqw var(--metal2),0 .3cqw 0 #05060f}
+/* barra superior: listón fino */
+.top{background:linear-gradient(#0f151be0,#0a0e12e8);border-bottom:.2cqw solid #030405;box-shadow:inset 0 -.12cqw 0 var(--metal),0 .15cqw 0 var(--metal2)}
+.top .res i{box-shadow:0 0 .3cqw currentColor}
+/* vistas a pantalla completa: rejilla tenue */
+.vista{background:linear-gradient(#05070aea,#05070ad8),repeating-linear-gradient(90deg,transparent 0 9.9cqw,#1a232c88 9.9cqw 10cqw),repeating-linear-gradient(transparent 0 9.9cqw,#1a232c88 9.9cqw 10cqw)}
+.vista h2{color:#d8e2ea;text-shadow:.2cqw .2cqw 0 #030405}
+h3{color:#9fb4c4}
 /* título: consola de mando */
 #titulo .menu{padding:1.6cqw 1.4cqw 1.3cqw;width:25cqw}
 #titulo .menu::before{width:auto;height:auto;background:none;box-shadow:none;border-radius:0;animation:none;white-space:nowrap;content:"CONSOLA DE MANDO";position:absolute;left:1.4cqw;top:.45cqw;font:.85cqw Silkscreen,monospace;letter-spacing:.2em;color:var(--dim)}
@@ -191,7 +194,7 @@ button:not(.sec):not(.mal):not([disabled]):not(.tabs button):not(.mej):not(.hab)
 #consejo .fila{justify-content:flex-end}#consejo p{margin:0;line-height:1.25}
 #consejo button{font-size:1.5cqw;min-height:0;padding:.3cqw .9cqw}
 #consejo .flecha{position:absolute;width:0;height:0;border:1cqw solid transparent}
-#resalte{position:absolute;z-index:19;pointer-events:none;border:.3cqw solid var(--au);box-shadow:0 0 0 100vmax #05060f88,0 0 1.2cqw var(--au);animation:latido 1s infinite}
+#resalte{position:absolute;z-index:19;pointer-events:none;border:.3cqw solid var(--au);box-shadow:0 0 0 100vmax #05070a88,0 0 1.2cqw var(--au);animation:latido 1s infinite}
 @container (max-width:1000px){#consejo{font-size:2.3cqw;max-width:46cqw}#consejo button{font-size:2.1cqw}}
 .hud .ayuda{position:absolute;left:50%;top:9.5cqw;transform:translateX(-50%);font-size:1.4cqw;padding:.5cqw 1.2cqw;color:#8affb8;white-space:nowrap}
 
