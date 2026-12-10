@@ -19,7 +19,7 @@ function generarSector(s){
  /* atajos: saltan una columna a cambio de más combustible y riesgo */
  for(let i=0;i<1+rnd(2);i++){const c=1+rnd(4),a=pick(col(c)),b=pick(col(c+2));if(a&&b&&!enl.some(([x,y])=>x===a.id&&y===b.id))enl.push([a.id,b.id,1])}
  nodos.forEach(n=>{if(n.tipo==='evento')n.ev=null});
- return{s,nodos,enl,inicio:ini.id,jefe:jefe.id}}
+ const M={s,nodos,enl,inicio:ini.id,jefe:jefe.id};colocarCaido(M,s);return M}
 
 const vecinos=id=>P.mapa.enl.filter(([a])=>a===id).map(([,b])=>b);
 const esAtajo=(a,b)=>P.mapa.enl.some(([x,y,t])=>x===a&&y===b&&t);
@@ -30,7 +30,7 @@ function iconosMapa(){const sec=SECTORES[P.sector-1],k=P.sector;if(ICONOS_MAPA&&
  const merc=SC(RE(shipP({canon:1,torretas:0,blindaje:0,garfio:0},SHIPS[0]),{'#74777f':'#8a7a5a','#7a6548':'#8a6a3a','#4e6163':'#6a5a40','#6c3b33':'#7a5a3a'}),.42);
  const pec=[...SC(greyP(shipP({canon:1,torretas:0,blindaje:0,garfio:0},SHIPS[1])),.36),['e',14,20,2,2,'#ff9a3c',{glow:1}]];
  const jefeP={ojo:()=>raster(34,40,SC(OJO(0),.55)),reina:()=>raster(48,36,SC(T(REINA(0),0,3),.58)),acorazado:()=>raster(64,42,SC(ACORAZADO(),.5))};
- ICONOS_MAPA={k,estacion:rICN(ICN.estacion),mercante:raster(28,44,merc),pecio:raster(28,40,pec),planeta:planet(13,sec.pc),base:rICN(ICN.base),evento:rICN(ICN.evento),jefe:jefeP[sec.jefe](),
+ ICONOS_MAPA={k,estacion:rICN(ICN.estacion),mercante:raster(28,44,merc),pecio:raster(28,40,pec),caido:raster(28,40,[...pec.slice(0,-1),['e',14,20,2.4,2.4,'#6cc8dc',{glow:1}]]),planeta:planet(13,sec.pc),base:rICN(ICN.base),evento:rICN(ICN.evento),jefe:jefeP[sec.jefe](),
   tormenta:rICN(ICN.tormenta),negro:rICN(ICN.negro),astillero:rICN(ICN.astillero),refugio:rICN(ICN.refugio),elite:rICN(ICN.elite),patrulla:raster(30,28,SC(CAZA_A(),.8))};
  return ICONOS_MAPA}
 function fondoMapa(){const k=P.sector;if(!FONDO_MAPA[k])FONDO_MAPA[k]=hueRot(bgB(W,H,false),[0,0,70,-60][k]);return FONDO_MAPA[k]}
@@ -52,7 +52,7 @@ function nodoEn(x,y){const M=P.mapa;let b=null,bd=24;for(const n of M.nodos){con
 
 /* coste y efectos de un salto */
 function costeSalto(dest){const n=P.trip.length+1;return{combustible:dest!=null&&esAtajo(P.nodo,dest)?2:1,raciones:Math.ceil(n/2),sueldos:P.trip.reduce((a,c)=>a+c.sueldo,0)}}
-function avancePersecucion(){const d=SHIPS.find(s=>s.id===P.nave.id);let v=16-d.st.Velocidad*1.6-P.nave.up.motor*1.2;v*=[1,1,.75,.5][P.nave.salas.puente];if(P.nave.up.garfio)v*=.85;if(P.trip.some(c=>c.rama==='navegante'))v*=.75;if(P.rep.piratas>30)v*=.6;return Math.max(3,Math.round(v))}
+function avancePersecucion(){const d=SHIPS.find(s=>s.id===P.nave.id);let v=16-d.st.Velocidad*1.6-P.nave.up.motor*1.2;v*=[1,1,.75,.5][P.nave.salas.puente];if(P.nave.up.garfio)v*=.85;if(P.trip.some(c=>c.rama==='navegante'))v*=.75;if(P.rep.piratas>30)v*=.6;v*=marcaPersecucion();return Math.max(3,Math.round(v))}
 function saltar(id){const c=costeSalto(id),msgs=[];
  if(c.combustible>1){if(P.rec.combustible>=1)P.rec.combustible--;if(Math.random()<.3){const d=Math.round(cascoMax(P)*.08);P.nave.casco=Math.max(1,P.nave.casco-d);msgs.push('La ruta por la tormenta castiga el casco: −'+d+'.')}}
  if(P.rec.combustible>=1)P.rec.combustible--;else{const d=Math.round(cascoMax(P)*.15);P.nave.casco=Math.max(1,P.nave.casco-d);moral(P,-10);msgs.push('Sin combustible: avanzas a la deriva. −'+d+' casco y −moral.')}

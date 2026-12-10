@@ -3,8 +3,8 @@ const K_PARTIDA='cv_partida_v1',K_LEGADO='cv_legado_v1',K_OPC='cv_opciones_v1';
 let P=null;
 const leer=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??def}catch(e){return def}};
 const escribir=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const LEG_NUEVO=()=>({renombre:0,total:0,caps:['varo','nera'],mej:[],rec:{partidas:0,victorias:0,sector:0,combates:0}});
-let LEG=leer(K_LEGADO,null)||LEG_NUEVO();
+const LEG_NUEVO=()=>({renombre:0,total:0,caps:['varo','nera'],mej:[],rec:{partidas:0,victorias:0,sector:0,combates:0},marcaMax:0,maes:{},bit:{en:{},armas:[],objetos:[]},caido:null});
+let LEG=Object.assign(LEG_NUEVO(),leer(K_LEGADO,null)||{});
 let OPC=Object.assign({sonido:.6,sacudida:true,numeros:true,escaneo:true,consejos:true,dialogos:true},leer(K_OPC,{}));
 /* cada guardado local avisa a la nube (js/nube.js) para que suba una copia */
 const avisaNube=()=>{if(typeof nubeCambio==='function')nubeCambio()};
@@ -22,10 +22,13 @@ const LEGADO_MEJ=[
  {id:'chatarrero',n:'Chatarrero',d:'Empiezas con +30 chatarra y +10 piezas.',coste:20},
  {id:'escuadrilla',n:'Escuadrilla',d:'Empiezas con un Escarabajo extra.',coste:35},
  {id:'veterano',n:'Veterano',d:'El capitán empieza con +6 vida máxima y +10% daño.',coste:40},
- {id:'leales',n:'Tripulación leal',d:'La moral de la tripulación inicial empieza al 100%.',coste:25}
+ {id:'leales',n:'Tripulación leal',d:'La moral de la tripulación inicial empieza al 100%.',coste:25},
+ {id:'astillero',n:'Astillero de legado',d:'Antes de zarpar eliges un módulo de inicio para el carguero: torreta, escudo, blindaje o postquemador.',coste:35},
+ {id:'reliquia',n:'Reliquia de familia',d:'Antes de zarpar eliges un arma u objeto que hayas tenido en otra partida.',coste:30},
+ {id:'reliquia2',n:'Cofre de reliquias',d:'Un segundo hueco de reliquia.',coste:60,req:'reliquia'}
 ];
 
-function nuevaPartida(capId,naveId){
+function nuevaPartida(capId,naveId,prep={}){
  const C=CAPITANES[capId],has=id=>LEG.mej.includes(id);
  P={v:1,sector:1,fin:0,
   cap:{id:capId,vidaMax:C.vida+(has('veterano')?6:0),vida:0,nivel:1,xp:0,
@@ -41,6 +44,7 @@ function nuevaPartida(capId,naveId){
  P.cap.vida=P.cap.vidaMax;P.nave.casco=cascoMax(P);
  const pool=['rook','ondo','ixa','brask'];
  for(const id of pool.sort(()=>Math.random()-.5).slice(0,2))nuevoTrip(P,id,has('leales')?100:70);
+ aplicarLegado(P,prep);
  P.mapa=generarSector(1);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;
  guardar();return P}
 
@@ -61,12 +65,13 @@ function statsCap(P){const s={...P.cap.st};for(const o of P.cap.objetos){const e
  s.vel=CAPITANES[P.cap.id].vel*(1+s.velP);
  if(P.trip.some(c=>c.rama==='armero'&&!c.herida))s.dano+=.1;
  return s}
-const precioMod=P=>1-P.rep.mercantes/250;
+const precioMod=P=>(1-P.rep.mercantes/250)*marcaPrecio();
 function pagarPrecio(P,cr){cr=Math.round(cr*precioMod(P));if(P.rec.cr<cr)return false;P.rec.cr-=cr;return true}
 function nota(t){if(!P)return;P.diario.unshift(t);P.diario=P.diario.slice(0,30)}
 
 /* ---------- final de partida y renombre ---------- */
 function finPartida(victoria){
- const ren=(P.sector-1)*20+P.stats.combates*2+P.stats.jefes*15+(victoria?40:0);
+ const base=(P.sector-1)*20+P.stats.combates*2+P.stats.jefes*15+(victoria?40:0),ren=Math.round(base*multMarca(P.marca||0));
+ P.marcaNueva=legadoFin(victoria,ren);
  LEG.renombre+=ren;LEG.total+=ren;LEG.rec.partidas++;if(victoria)LEG.rec.victorias++;LEG.rec.sector=Math.max(LEG.rec.sector,P.sector);LEG.rec.combates+=P.stats.combates;
  guardarLegado();P.fin=1;borrarPartida();return ren}

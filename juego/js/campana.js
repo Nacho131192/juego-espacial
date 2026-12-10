@@ -128,6 +128,7 @@ function nodoOpciones(n,avisos,tag,col,tit,desc,ops,img){
   {op:v=>{const r=ops[+v].ef();if(r&&r.combate){cerrarModales();toast(r.txt);combatir(r.combate,res=>{if(r.trasGanar)r.trasGanar(res);cerrarNodo(n,r.txtFin,tit)});return}if(r!==undefined)cerrarNodo(n,r,tit)}})}
 let DESCUENTO=1;
 const LLEGADAS={
+ caido:(n,av)=>llegadaCaido(n,av),
  tormenta:(n,av)=>nodoOpciones(n,av,'PELIGRO','#ffd34d','Tormenta iónica','Rayos violetas recorren una nube de polvo cargado. Dentro brillan restos de naves antiguas.',[
   {t:'Atravesar el ojo de la tormenta',ef:()=>{if(Math.random()<.55){dar(P,{artefactos:1,mineral:6+rnd(8)});return'Sales chamuscado pero con un artefacto antiguo y mineral.'}const d=Math.round(cascoMax(P)*.15);P.nave.casco=Math.max(1,P.nave.casco-d);return'Un rayo atraviesa el casco: −'+d+' casco.'}},
   {t:'Cargar el escudo con la tormenta (+2 combustible)',ok:P.nave.up.escudo>0,ef:()=>{dar(P,{combustible:2});return'El escudo absorbe la energía y la conviertes en combustible.'}},

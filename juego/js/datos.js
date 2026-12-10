@@ -167,6 +167,7 @@ const TIPOS={
  estacion:{n:'Estación libre',t:'TIENDA',col:'#5ce1ff',d:'Comercio, reparaciones, contratar tripulación y curar heridas.'},
  mercante:{n:'Carguero mercante',t:'ABORDAJE',col:'#ffd34d',d:'Abordaje a pie. Créditos y piezas. Pocos guardias.'},
  pecio:{n:'Pecio a la deriva',t:'LIMPIEZA',col:'#9aa3d4',d:'Duelo de naves entre restos. Chatarra y piezas.'},
+ caido:{n:'Tu nave hundida',t:'TU PECIO',col:'#c8a860',d:'Los restos de tu nave anterior. Parte de su botín sigue a bordo.'},
  planeta:{n:'Planeta',t:'DESEMBARCO',col:'#ff9a3c',d:'Desembarco. Mineral y artefactos. Fauna hostil.'},
  base:{n:'Base pirata',t:'ASALTO',col:'#ff4d6d',d:'Asalto difícil. Mucho botín y prisioneros.'},
  evento:{n:'Señal desconocida',t:'EVENTO',col:'#b07bff',d:'Algo pasa ahí. No se sabe qué.'},
