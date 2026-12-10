@@ -12,13 +12,14 @@ const filtro=process.argv.slice(2).filter(a=>!a.startsWith('--'))[0]||'';
 const LENTO=process.argv.includes('--lento');
 
 /* ---------- utilidades ---------- */
+let ULTIMA=null;/* última página abierta: si una prueba falla, se guarda su captura en pruebas/fallos/ */
 const esperar=ms=>new Promise(r=>setTimeout(r,ms));
 function afirmar(cond,msg){if(!cond)throw new Error(msg)}
 async function abrir(b,ctxOpc={viewport:{width:1280,height:720}}){const ctx=await b.newContext(ctxOpc),p=await ctx.newPage(),errores=[];
  p.on('pageerror',e=>errores.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::ERR/.test(m.text()))errores.push(m.text())});
  await p.addInitScript(()=>{if(!sessionStorage.getItem('prueba')){try{localStorage.clear()}catch(e){}sessionStorage.setItem('prueba','1')}});
  await p.goto(URL_JUEGO);await p.waitForFunction(()=>typeof irTitulo==='function'&&document.querySelector('[data-a="nueva"]'));await esperar(300);
- p.errores=errores;p.cerrar=()=>ctx.close();return p}
+ p.errores=errores;p.cerrar=()=>ctx.close();ULTIMA=p;return p}
 const sinConsejos=p=>p.evaluate(()=>{OPC.consejos=false;document.querySelectorAll('[data-k="no"]').forEach(e=>e.click())});
 async function partida(p,cap='varo',nave='mula'){await p.evaluate(([c,n])=>{OPC.consejos=false;LEG.prologo=1;nuevaPartida(c,n,{});prepararPartida();irMapa()},[cap,nave]);await sinConsejos(p)}
 /* gana el combate en curso: acaba con los enemigos y el tiempo de cada oleada hasta que salen los resultados */
@@ -97,6 +98,9 @@ const PRUEBAS={
 (async()=>{const b=await chromium.launch();let ok=0,mal=0;const t0=Date.now();
  for(const[nombre,f]of Object.entries(PRUEBAS)){if(filtro&&!nombre.includes(filtro))continue;let p;
   try{p=await f(b);afirmar(!p.errores.length,'errores de JavaScript: '+p.errores.slice(0,3).join(' | '));console.log('  OK     '+nombre+(p.nota?'  — '+p.nota:''));ok++}
-  catch(e){console.log('  FALLO  '+nombre+'\n      '+e.message);mal++}
-  finally{if(p&&p.cerrar)await p.cerrar().catch(()=>{})}}
+  catch(e){console.log('  FALLO  '+nombre+'\n      '+e.message.split('\n')[0]);mal++;
+   if(ULTIMA){try{const fs=require('fs'),dir=path.join(__dirname,'fallos');fs.mkdirSync(dir,{recursive:true});const arch=path.join(dir,nombre.split(':')[0].replace(/[^a-záéíóúñ0-9]+/gi,'-')+'.png');
+    await ULTIMA.screenshot({path:arch});console.log('      captura: '+path.relative(process.cwd(),arch)+(ULTIMA.errores.length?'\n      errores de la página: '+ULTIMA.errores.slice(0,3).join(' | '):''))}catch(x){}}
+   p=p||ULTIMA}
+  finally{ULTIMA=null;if(p&&p.cerrar)await p.cerrar().catch(()=>{})}}
  console.log(`\n${ok} correctas, ${mal} fallidas (${((Date.now()-t0)/1000).toFixed(1)} s)`);await b.close();process.exit(mal?1:0)})();
