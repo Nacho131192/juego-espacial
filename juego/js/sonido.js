@@ -66,8 +66,76 @@ const SFX={
  jefe:(D,R)=>{const t=T0();for(const d of[0,.55]){osc(R,t+d,.5,'sawtooth',110,104,.085,{filt:750,a:.05});osc(R,t+d,.5,'sawtooth',165,156,.055,{filt:750,a:.05})}},
  victoria:(D,R)=>{const t=T0();[523,659,784].forEach((f,i)=>osc(R,t+i*.12,.22,'triangle',f,f,.1));[523,659,784,1046].forEach(f=>osc(R,t+.4,1.3,'triangle',f,f,.055,{vib:5,a:.02}))},
  derrota:(D,R)=>{const t=T0();[392,311,262,196].forEach((f,i)=>osc(R,t+i*.2,.36,'triangle',f,f*.97,.1));osc(R,t+.8,1.7,'sawtooth',98,92,.06,{filt:500})}};
-function sfx(k){if(!OPC.sonido||!AC||!BUS||AC.state!=='running')return;const n=performance.now();if(ult[k]&&n-ult[k]<45)return;ult[k]=n;
- try{SFX[k]&&SFX[k](BUS.sfx,[BUS.sfx,BUS.sala])}catch(e){}}
+/* efectos de combate: armas, enemigos, golpes, muertes por familia y botín */
+Object.assign(SFX,{
+ /* armas del capitán */
+ pistola:(D,R)=>{const t=T0(),f=1400*var1(.1);osc(D,t,.065,'square',f,f*.35,.03,{filt:4200});osc(D,t,.05,'sine',f/2,f/5,.03)},
+ rifle:(D,R)=>{const t=T0();ruido(R,t,.05,.07,{ft:'highpass',f:2600});osc(D,t,.11,'sawtooth',950*var1(),210,.04,{filt:3200,filt2:700});osc(D,t,.09,'sine',125,55,.07)},
+ tajo:(D,R)=>{const t=T0();ruido(D,t,.15,.1,{ft:'bandpass',f:1400*var1(.2),f2:5200,q:1.6,a:.03});osc(R,t+.04,.18,'triangle',2400*var1(.08),2380,.011);osc(R,t+.04,.16,'triangle',3610*var1(.08),3590,.008)},
+ llamas:(D,R)=>{const t=T0();ruido(D,t,.22,.05,{f:950*var1(.2),f2:420,a:.03});ruido(D,t+.02,.03,.025,{ft:'highpass',f:3500})},
+ lanzar:(D,R)=>{const t=T0();osc(D,t,.09,'sine',230,105,.09);ruido(D,t,.02,.04,{ft:'highpass',f:2000})},
+ arco:(D,R)=>{const t=T0();osc(D,t,.13,'sawtooth',1900*var1(.1),2900,.03,{filt:5000,vib:55,vibP:.12,vibD:.005});ruido(R,t,.11,.045,{ft:'bandpass',f:3200,q:2})},
+ filo:(D,R)=>{const t=T0();osc(D,t,.045,'triangle',3100*var1(.15),2500,.018);ruido(D,t,.02,.02,{ft:'highpass',f:5000})},
+ minaPon:(D,R)=>{const t=T0();osc(D,t,.035,'square',1800,1800,.022,{filt:4000});osc(D,t+.07,.035,'square',2400,2400,.018,{filt:4000})},
+ hacha:(D,R)=>{const t=T0();osc(D,t,.28,'sawtooth',190,140,.03,{filt:900,vib:16,vibP:.25,vibD:.01});ruido(D,t,.22,.05,{ft:'bandpass',f:900,f2:2200,q:1.3,a:.04})},
+ pulso:(D,R)=>{const t=T0();osc(R,t,.38,'sine',95,44,.15);osc(R,t,.22,'suave',420,190,.045);ruido(D,t,.18,.04,{f:600,f2:150})},
+ arpon:(D,R)=>{const t=T0();ruido(D,t,.16,.07,{ft:'bandpass',f:2200,f2:600,q:1.4,a:.01});for(let k=0;k<4;k++)osc(D,t+.03+k*.032,.03,'square',k%2?1150:900,k%2?1100:860,.018,{filt:3000})},
+ vapor:(D,R)=>{const t=T0();ruido(R,t,.32,.08,{ft:'highpass',f:3200,f2:1400,a:.01});osc(D,t,.11,'sine',140,50,.11)},
+ /* armas de la nave */
+ canon:(D,R)=>{const t=T0();osc(D,t,.15,'sawtooth',620*var1(.08),150,.045,{filt:2600,filt2:600});osc(D,t,.13,'sine',150,58,.08)},
+ torretaN:(D,R)=>{const t=T0();osc(D,t,.05,'square',1650*var1(.1),900,.022,{filt:3600})},
+ caza:(D,R)=>{const t=T0();osc(D,t,.045,'triangle',2300*var1(.15),1250,.02)},
+ misiles:(D,R)=>{const t=T0();ruido(R,t,.55,.07,{ft:'bandpass',f:380,f2:2600,q:1.2,a:.06});osc(D,t,.45,'sawtooth',210,820,.022,{filt:1600});for(let k=0;k<4;k++)ruido(D,t+k*.06,.04,.04,{ft:'highpass',f:2400})},
+ /* disparos enemigos: más graves y apagados que los tuyos, para distinguirlos */
+ enBala:(D,R)=>{const t=T0();osc(D,t,.075,'square',540*var1(.12),260,.026,{filt:1800})},
+ enLaser:(D,R)=>{const t=T0();osc(D,t,.13,'sawtooth',1050*var1(.08),600,.026,{filt:2500})},
+ enFuego:(D,R)=>{const t=T0();ruido(D,t,.13,.04,{f:1200,f2:420,a:.015})},
+ enAcido:(D,R)=>{const t=T0();ruido(D,t,.09,.05,{ft:'bandpass',f:1100,f2:2600,q:3});osc(D,t,.07,'sine',300,520,.03)},
+ enHielo:(D,R)=>{const t=T0();osc(R,t,.16,'triangle',2650*var1(.06),1800,.026);ruido(R,t,.1,.018,{ft:'highpass',f:6200})},
+ /* acciones enemigas */
+ kami:(D,R)=>{const t=T0();for(const[d,f]of[[0,1300],[.2,1500],[.33,1700],[.42,1900],[.5,2100]])osc(D,t+d,.035,'square',f,f,.022,{filt:4000})},
+ cura:(D,R)=>{const t=T0();[660,880,1320].forEach((f,k)=>osc(R,t+k*.05,.28,'triangle',f,f*1.02,.022,{a:.02}))},
+ carga:(D,R)=>{const t=T0();osc(R,t,.55,'sawtooth',80,210,.06,{filt:300,filt2:1600});ruido(D,t,.5,.035,{f:300,f2:1800,a:.3})},
+ /* golpes según lo que recibe: carne, quitina o metal */
+ golpeH:(D,R)=>{const t=T0();osc(D,t,.06,'sine',165*var1(.2),78,.05);ruido(D,t,.035,.03,{f:1500,f2:500})},
+ golpeB:(D,R)=>{const t=T0();ruido(D,t,.06,.045,{ft:'bandpass',f:900*var1(.3),f2:500,q:3})},
+ golpeM:(D,R)=>{const t=T0(),f=900*var1(.2);osc(D,t,.07,'triangle',f,f*.97,.022);osc(D,t,.06,'triangle',f*1.51,f*1.48,.014);ruido(D,t,.02,.025,{ft:'highpass',f:4000})},
+ critico:(D,R)=>{const t=T0();osc(R,t,.07,'square',2500,1800,.024,{filt:5000});ruido(D,t,.03,.04,{ft:'highpass',f:3000})},
+ /* muertes por familia */
+ bajaH:(D,R)=>{const t=T0();osc(D,t,.17,'sawtooth',185*var1(.25),88,.045,{filt:900,filt2:300});osc(D,t+.03,.14,'sine',120,48,.08);ruido(D,t+.03,.1,.04,{f:900,f2:200})},
+ bajaB:(D,R)=>{const t=T0();ruido(R,t,.2,.07,{ft:'bandpass',f:800*var1(.3),f2:260,q:4});osc(D,t,.11,'sine',420,120,.04);osc(D,t,.05,'triangle',2600*var1(.2),1800,.014)},
+ bajaM:(D,R)=>{const t=T0();ruido(R,t,.32,.09,{f:2600,f2:180});osc(D,t,.16,'square',320*var1(.2),60,.028,{filt:1200});osc(R,t+.02,.22,'triangle',1720*var1(.1),1700,.01)},
+ explosionG:(D,R)=>{const t=T0();ruido(R,t,1.4,.24,{f:1800,f2:45});osc(D,t,1.1,'sine',95,24,.32,{desliz:.8});ruido(D,t+.25,.9,.12,{f:900,f2:60,a:.05});ruido(R,t+.5,1.2,.06,{f:400,f2:50,a:.2})},
+ /* botín según el material */
+ chatarra:(D,R)=>{const t=T0(),f=1750*var1(.12);osc(R,t,.09,'triangle',f,f,.035);osc(R,t+.015,.08,'triangle',f*1.43,f*1.43,.02)},
+ piezas:(D,R)=>{const t=T0();osc(D,t,.03,'square',1100,1100,.025,{filt:3000});osc(D,t+.045,.04,'square',1500,1500,.022,{filt:3000})},
+ mineral:(D,R)=>{const t=T0();osc(R,t,.25,'sine',2093,2093,.03);osc(R,t+.03,.3,'sine',3136,3140,.02,{vib:9,vibP:.004})},
+ artefacto:(D,R)=>{const t=T0();[784,988,1175,1568].forEach((f,k)=>osc(R,t+k*.06,.45,'triangle',f,f,.035,{vib:6}))},
+ /* habilidades */
+ embestida:(D,R)=>{const t=T0();ruido(R,t,.25,.09,{ft:'bandpass',f:500,f2:2600,q:1.3,a:.02});osc(D,t,.2,'sine',110,60,.07)},
+ torbellino:(D,R)=>{const t=T0();for(let k=0;k<3;k++)ruido(R,t+k*.08,.16,.07,{ft:'bandpass',f:1200+k*700,f2:3600,q:2,a:.03})},
+ humo:(D,R)=>{const t=T0();ruido(R,t,.7,.08,{ft:'highpass',f:2200,f2:900,a:.04});osc(D,t,.12,'sine',180,90,.06)},
+ inyeccion:(D,R)=>{const t=T0();ruido(D,t,.12,.06,{ft:'highpass',f:3000,a:.005});osc(R,t+.1,.45,'triangle',440,880,.05,{vib:7})},
+ descarga:(D,R)=>{const t=T0();ruido(R,t,.35,.09,{ft:'bandpass',f:2600,q:1.5});osc(R,t,.3,'sawtooth',220,1800,.035,{filt:4000,vib:40,vibP:.1,vibD:.01})}});
+/* tiempo mínimo entre dos sonidos iguales (ms): los que se repiten mucho, más espaciados */
+const TOPE={llamas:110,enFuego:110,golpeH:65,golpeB:65,golpeM:65,filo:80,caza:90,torretaN:90,enBala:60,canon:70,chatarra:55,piezas:55,mineral:55,moneda:55};
+/* ganancia de cada efecto para que se oigan en su sitio: peligros e impactos por encima, disparos constantes por debajo */
+const GAN={pistola:1.6,arco:2.6,llamas:1.5,filo:1.8,torretaN:2.4,caza:2,enBala:1.8,enLaser:1.8,enFuego:1.8,enAcido:1.7,enHielo:1.8,golpeB:6,golpeM:2.2,golpeH:1.3,critico:1.4,bajaB:2.6,chatarra:1.3,disparo:1.5,laser:1.3,baja:1.4};
+let presup=0,presupT=0;
+/* sfx(nombre, x): x es la posición horizontal en pantalla; el sonido sale de ese lado */
+function sfx(k,x){if(!OPC.sonido||!AC||!BUS||AC.state!=='running')return;const n=performance.now();if(ult[k]&&n-ult[k]<(TOPE[k]||45))return;
+ /* no más de 12 efectos cada 100 ms: en los momentos caóticos el móvil no se ahoga */
+ if(n-presupT>100){presupT=n;presup=0}if(++presup>12&&!['explosionG','jefe','nivel','victoria','derrota','dolor','escudo'].includes(k))return;ult[k]=n;
+ try{const[D,R,lim]=salidaSfx(k,x);SFX[k]&&SFX[k](D,R);if(lim)setTimeout(lim,3000)}catch(e){}}
+/* salida de un efecto: ganancia propia y posición en el estéreo; la sala recibe la misma ganancia */
+function salidaSfx(k,x){if(!GAN[k]&&(x==null||!AC.createStereoPanner))return[BUS.sfx,[BUS.sfx,BUS.sala],null];
+ let dest=BUS.sfx;const nodos=[];if(x!=null&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=Math.max(-.75,Math.min(.75,(x/W-.5)*1.4));p.connect(BUS.sfx);dest=p;nodos.push(p)}
+ const g=AC.createGain(),gs=AC.createGain();g.gain.value=gs.gain.value=GAN[k]||1;g.connect(dest);gs.connect(BUS.sala);nodos.push(g,gs);
+ return[g,[g,gs],()=>{for(const n of nodos)try{n.disconnect()}catch(e){}}]}
+/* familia de un enemigo para elegir sus sonidos */
+function familiaEn(e){const k=e.k;if(['bug','larva','nodriza','reina','escarcha'].includes(k))return'B';if(e.E.nave||['dron','torreta','mina','kami','minador','centinela','acorazado'].includes(k)||(C&&C.ship))return'M';return'H'}
+/* disparo enemigo: el sonido sale del color y tipo del proyectil */
+function sfxDisparoEn(x,col,o){sfx(o&&o.frio?'enHielo':col==='#5ce1ff'?'enLaser':col==='#ff9a3c'?'enFuego':col==='#9fff6a'?'enAcido':'enBala',x)}
 
 
 /* ---------- música (synthwave por capas) ---------- */
