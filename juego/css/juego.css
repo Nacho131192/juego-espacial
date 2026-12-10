@@ -203,3 +203,6 @@ h3{color:#9fb4c4}
 .vineta{width:min(78cqw,100%);padding:.7cqw;cursor:pointer}
 .vineta .vin{display:block;width:100%;height:auto;image-rendering:pixelated}
 @container (max-width:1000px){.charla.cine{gap:.6cqw;padding-bottom:1cqw}.vineta{width:min(70cqw,100%)}}
+/* etiquetas de tipo de arma: placa con piloto de luz */
+.tag.et{display:inline-flex;align-items:center;gap:.4cqw;color:#9aa6b2;border:.12cqw solid var(--ln);background:#080b0e;padding:.05cqw .45cqw .05cqw .35cqw;vertical-align:middle}
+.tag.et i{width:.55cqw;height:.55cqw;display:inline-block;box-shadow:0 0 .35cqw currentColor}

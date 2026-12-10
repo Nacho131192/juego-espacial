@@ -136,7 +136,7 @@ function stockEstacion(n){if(n.stock)return n.stock;const s=[];const armas=Objec
  n.stock=s;n.recl=Object.keys(TRIPS).filter(k=>!P.trip.some(c=>c.id===k)).sort(()=>Math.random()-.5).slice(0,2);guardar();return s}
 const precioItem=it=>Math.round((it.k==='arma'?ARMAS[it.id].precio*(it.t===2?2.2:1):OBJETOS[it.id].precio)*(1+.15*(P.sector-1))*precioMod(P));
 function puedeArma(id,t){const a=P.cap.armas;if(a.length<capArmas(P))return true;return a.some(x=>x.id===id&&x.t===t&&t<3)}
-const etiq=id=>(ARMAS[id].et||[]).map(t=>`<span class="tag" style="color:${ETIQ[t].col}">${ETIQ[t].n.toUpperCase()}</span>`).join(' ');
+const etiq=id=>(ARMAS[id].et||[]).map(t=>`<span class="tag et"><i style="background:${ETIQ[t].col};color:${ETIQ[t].col}"></i>${ETIQ[t].n.toUpperCase()}</span>`).join(' ');
 function anadirArma(id,t){const a=P.cap.armas,m=a.find(x=>x.id===id&&x.t===t&&t<3);if(a.length>=capArmas(P)&&m){m.t++;return ARMAS[id].n+' sube a '+TIER[m.t]}a.push({id,t});return ARMAS[id].n+' '+TIER[t]+' equipada'}
 let tabEst='mer';
 function irEstacion(n,tab=tabEst){escena='estacion';tabEst=tab;const st=stockEstacion(n),r=P.rec,pm=precioMod(P);

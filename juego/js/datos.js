@@ -32,7 +32,7 @@ const ARMAS={
  pulsos:{n:'Cañón de pulsos',d:'Onda expansiva a tu alrededor que daña y empuja.',dano:7,cd:1.7,alc:90,col:'#c8a8ff',tipo:'pulso',precio:85,icono:'puls',et:['energia','explosivo']}
 };
 /* sinergias: se activan según cuántas armas equipadas comparten etiqueta */
-const ETIQ={energia:{n:'Energía',col:'#5ce1ff'},filo:{n:'Filo',col:'#dfe4f3'},explosivo:{n:'Explosivo',col:'#ff9a3c'},balistica:{n:'Balística',col:'#ffd34d'},fuego:{n:'Fuego',col:'#ff4d6d'}};
+const ETIQ={energia:{n:'Energía',col:'#6cc8dc'},filo:{n:'Filo',col:'#b8c2cc'},explosivo:{n:'Explosivo',col:'#e08a40'},balistica:{n:'Balística',col:'#c8a860'},fuego:{n:'Fuego',col:'#d0604a'}};
 const SINERGIAS=[
  {et:'energia',n:2,id:'en2',d:'+10% cadencia'},{et:'energia',n:3,id:'en3',d:'Los disparos de energía rebotan a otro enemigo'},
  {et:'filo',n:2,id:'fi2',d:'+15% daño'},{et:'filo',n:3,id:'fi3',d:'Cada baja te cura 1'},
