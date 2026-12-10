@@ -13,10 +13,10 @@ const VIS={
  cuervo:{aux:[[14,76],[54,76]],esc:[[24,28],[44,28],[34,40]],bl:[[24,26,22.5,64],[44,26,45.5,64]],pods:[[18,30],[50,30],[16,66],[52,66]],
   win:[[27,33,41,33]],ant:[[38,31]],med:[[28,59]],dock:[[34,46]],arm:[[11,34],[57,34]],franja:[[25,22,43,22]]},
  tortuga:{aux:[[20,68],[52,68]],esc:[[16,22],[56,22],[36,64]],bl:[[15.5,24,19,58],[56.5,24,53,58]],pods:[[10,36],[62,36],[12,54],[60,54]],
-  win:[[18,34,29,34]],ant:[[24,24]],med:[[43,41]],dock:[[55,52]],arm:[[22,62],[50,62]],franja:[[17,22,20,58]]},
+  win:[[18,34,29,34]],ant:[[24,24]],med:[[43,41]],dock:[[55,52]],arm:[[22,62],[50,62]],franja:[[25,59,47,59]]},
  garza:{aux:[[18,84],[32,84]],esc:[[26,30],[8,46],[44,46]],bl:[[20.5,40,20.5,72],[31.5,40,31.5,72]],pods:[[14,34],[38,34],[14,40],[38,40]],
   win:[[22.5,28,29.5,28]],ant:[[29,36]],med:[[26,77]],dock:[[33,56]],arm:[[8,40],[44,40]],franja:[[4,70,12,70],[40,70,48,70]]}};
-const ARMADURA='#8a7a5a',ORO2='#d8b860';
+const ARMADURA='#4c525c',ORO2='#d8b860';
 /* puntos de los motores que echan llama en combate: los de serie y, con el motor de fusión, los auxiliares */
 const motoresNave=(d,u)=>[...d.eng,...(u&&u.motor>=3&&VIS[d.id]?VIS[d.id].aux:[])];
 /* total de mejoras compradas: decide cuánta pintura lleva la nave */
@@ -30,16 +30,18 @@ function piezasMejora(u,d,s){const V=VIS[d.id];if(!V)return[];s=s||{};const P=[]
  for(let i=0;i<Math.min(3,u.escudo||0);i++){const[x,y]=V.esc[i];P.push(['e',x,y,2.6,2.6,GM3],['e',x,y,1.6,1.6,GM4],['e',x,y,.9,.9,'#6cc8dc',{glow:1}]);F.push(['e',x,y,2.2,2.2,'#6cc8dc',.35])}
  /* blindaje: franjas de placas remachadas (1) y ribete dorado (2) */
  if(u.blindaje>=1)for(const[x0,y0,x1,y1]of V.bl){P.push(['l',x0,y0,x1,y1,2.4,ARMADURA]);const n=Math.max(2,Math.round(Math.hypot(x1-x0,y1-y0)/4));
-  for(let i=0;i<=n;i++){const k=i/n;F.push(['r',x0+(x1-x0)*k-.25,y0+(y1-y0)*k-.25,.5,.5,'#c8b890',.9])}F.push(['l',x0-.6,y0,x1-.6,y1,.5,'#b8a880',.8]);
+  for(let i=0;i<=n;i++){const k=i/n;F.push(['r',x0+(x1-x0)*k-.25,y0+(y1-y0)*k-.25,.5,.5,'#9aa0a8',.8])}F.push(['l',x0-.6,y0,x1-.6,y1,.5,'#7a808a',.7]);
   if(u.blindaje>=2)F.push(['l',x0+1,y0,x1+1,y1,.5,ORO2,1])}
  /* bodega: módulos de carga acoplados */
- const nPods=s.bodega>=3?4:s.bodega>=2?2:0;for(let i=0;i<nPods;i++){const[x,y]=V.pods[i];P.push(['r',x-2.6,y-4.5,5.2,9,CC[i%3]]);F.push(['r',x-2.6,y-4.5,5.2,.5,'#b8b2a6',.6],['r',x-2.6,y-1,5.2,.5,'#1e1a18',.12],['r',x-.5,y+2,1,1.2,'#c8a860',.8])}
+ const nPods=s.bodega>=3?4:s.bodega>=2?2:0,cxP=(V.pods[0][0]+V.pods[1][0])/2;for(let i=0;i<nPods;i++){const[x,y]=V.pods[i],lado=x<cxP?1:-1;
+  /* brazo de enganche hacia el casco y contenedor del color de la nave */
+  P.push(['r',lado>0?x+2.2:x-4.4,y-1,2.2,2,GM2],['r',x-2.6,y-4.5,5.2,9,i%2?'#4a4f58':'#555b64']);F.push(['r',x-2.6,y-4.5,5.2,.5,'#9aa0a8',.55],['r',x-2.6,y-1,5.2,.5,'#16181e',.25],['r',x-.5,y+2,1,1.2,'#c8a860',.8])}
  /* camarotes: filas de ventanillas encendidas */
  if(s.camarotes>=2)for(const[x0,y0,x1]of V.win){const n=Math.max(2,Math.floor((x1-x0)/1.8));for(let i=0;i<n;i++){const x=x0+i*(x1-x0)/n;F.push(['r',x,y0,.9,.8,'#ffd99a',1]);if(s.camarotes>=3)F.push(['r',x,y0+1.4,.9,.8,'#ffd99a',.85])}}
  /* puente: mástil de sensores (2) con plato grande (3) */
  if(s.puente>=2){const[x,y]=V.ant[0],h=s.puente>=3?9:6;P.push(['l',x,y,x,y-h,.7,GM4],['e',x,y-h,s.puente>=3?2.4:1.6,s.puente>=3?1.2:.9,GM4]);F.push(['r',x-.3,y-h-1.4,.6,.6,'#ff5a4a',1]);if(s.puente>=3)P.push(['l',x+2,y,x+2,y-5,.5,GM4])}
  /* enfermería: módulo blanco con cruz */
- if(s.enfermeria>=1){const[x,y]=V.med[0];P.push(['r',x-2.6,y-2.6,5.2,5.2,'#cfc8b8']);F.push(['r',x-.5,y-1.8,1,3.6,'#c8324e',1],['r',x-1.8,y-.5,3.6,1,'#c8324e',1]);if(s.enfermeria>=2)F.push(['r',x+1.6,y-2.4,.6,.6,'#6aff9a',1])}
+ if(s.enfermeria>=1){const[x,y]=V.med[0];P.push(['r',x-1.9,y-1.9,3.8,3.8,'#2a2e36']);F.push(['r',x-.4,y-1.4,.8,2.8,'#d8485e',1],['r',x-1.4,y-.4,2.8,.8,'#d8485e',1]);if(s.enfermeria>=2)F.push(['r',x+1.6,y-2.4,.6,.6,'#6aff9a',1])}
  /* esclusa: anillo de acoplamiento */
  if(s.esclusa>=2){const[x,y]=V.dock[0],r=s.esclusa>=3?3.4:2.6;P.push(['e',x,y,r,r,GM2],['e',x,y,r-1,r-1,'#16181e']);if(s.esclusa>=3)for(let i=0;i<8;i++){const a=i*Math.PI/4;F.push(['r',x+Math.cos(a)*(r-.4)-.25,y+Math.sin(a)*(r-.4)-.25,.5,.5,HAZ,.8])}}
  /* armería: lanzamisiles */

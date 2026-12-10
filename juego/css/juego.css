@@ -56,7 +56,7 @@ button:focus-visible{outline:.25cqw solid var(--cy);outline-offset:.2cqw}
 .hud .bl{position:absolute;left:1.2cqw;bottom:1.2cqw;display:flex;gap:.5cqw;flex-wrap:wrap;max-width:60cqw}
 .hud .br{position:absolute;right:1.2cqw;bottom:1.2cqw;color:var(--dim)}
 .chip{background:#000a;border:.15cqw solid var(--ln);padding:.2cqw .5cqw}
-.hud .jefe{position:absolute;left:25cqw;right:25cqw;top:6.5cqw;text-align:center;color:var(--rd)}
+.hud .jefe{position:absolute;left:25cqw;right:25cqw;bottom:2.2cqw;text-align:center;color:var(--rd)}
 .hud .jefe .bar{height:1.2cqw;margin-top:.3cqw}
 .banner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font:2.4cqw Silkscreen,monospace;color:var(--au);background:#000c;border:.25cqw solid var(--au);padding:.6cqw 1.4cqw;white-space:nowrap}
 .pausa{position:absolute;right:1.2cqw;top:4.2cqw;pointer-events:auto;font-size:1.1cqw;min-height:2cqw;padding:.2cqw .8cqw}
