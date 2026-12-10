@@ -19,16 +19,16 @@ const HAB={
 
 /* ---------- armas del capitán (disparan solas, como en un arena de oleadas) ---------- */
 const ARMAS={
- pistola:{n:'Pistola de plasma',d:'Disparo fiable a media distancia.',dano:5,cd:.42,alc:210,vel:320,col:'#5ce1ff',tipo:'bala',precio:40,icono:'pist',et:['energia']},
- escopeta:{n:'Escopeta de clavos',d:'Cinco perdigones en abanico. Brutal de cerca.',dano:3,cd:.95,alc:140,vel:300,col:'#ffd34d',tipo:'abanico',n2:5,precio:60,icono:'esco',et:['balistica']},
- sable:{n:'Sable de abordaje',d:'Tajo en arco que golpea a todo lo que tengas delante.',dano:10,cd:.62,alc:42,col:'#dfe4f3',tipo:'tajo',precio:55,icono:'garf',et:['filo']},
- rifle:{n:'Rifle de riel',d:'Lento pero atraviesa a varios enemigos.',dano:15,cd:1.25,alc:320,vel:520,col:'#b07bff',tipo:'bala',perf:3,precio:85,icono:'rifl',et:['energia','balistica']},
- llamas:{n:'Lanzallamas',d:'Chorro continuo de corto alcance que quema en cono.',dano:2,cd:.09,alc:85,vel:200,col:'#ff9a3c',tipo:'llama',precio:75,icono:'llam',et:['fuego']},
- granada:{n:'Lanzagranadas',d:'Proyectil incendiario que explota en área.',dano:12,cd:1.5,alc:190,vel:220,col:'#5cff9a',tipo:'granada',area:38,precio:95,icono:'gran',et:['explosivo','fuego']},
+ pistola:{n:'Pistola de plasma',d:'Disparo fiable a media distancia.',dano:5,cd:.42,alc:210,vel:320,col:'#5cd4f0',tipo:'bala',precio:40,icono:'pist',et:['energia']},
+ escopeta:{n:'Escopeta de clavos',d:'Cinco perdigones en abanico. Brutal de cerca.',dano:3,cd:.95,alc:140,vel:300,col:'#f0b060',tipo:'abanico',n2:5,precio:60,icono:'esco',et:['balistica']},
+ sable:{n:'Sable de abordaje',d:'Tajo en arco que golpea a todo lo que tengas delante.',dano:10,cd:.62,alc:42,col:'#cfd6dc',tipo:'tajo',precio:55,icono:'garf',et:['filo']},
+ rifle:{n:'Rifle de riel',d:'Lento pero atraviesa a varios enemigos.',dano:15,cd:1.25,alc:320,vel:520,col:'#9d84ff',tipo:'bala',perf:3,precio:85,icono:'rifl',et:['energia','balistica']},
+ llamas:{n:'Lanzallamas',d:'Chorro continuo de corto alcance que quema en cono.',dano:2,cd:.09,alc:85,vel:200,col:'#ff7f2a',tipo:'llama',precio:75,icono:'llam',et:['fuego']},
+ granada:{n:'Lanzagranadas',d:'Proyectil incendiario que explota en área.',dano:12,cd:1.5,alc:190,vel:220,col:'#ffa64a',tipo:'granada',area:38,precio:95,icono:'gran',et:['explosivo','fuego']},
  arco:{n:'Arco voltaico',d:'Un rayo que salta a 3 enemigos cercanos.',dano:5,cd:.8,alc:170,col:'#8ab4ff',tipo:'rayo',n2:3,precio:80,icono:'arco',et:['energia']},
- cuchillas:{n:'Cuchillas orbitales',d:'Dos hojas giran a tu alrededor y cortan lo que tocan.',dano:6,cd:.45,alc:38,col:'#dfe4f3',tipo:'orbita',n2:2,precio:70,icono:'cuch',et:['filo']},
- minas:{n:'Sembrador de minas',d:'Deja minas a tu paso que estallan al acercarse un enemigo.',dano:16,cd:1.6,alc:999,col:'#ff4d6d',tipo:'mina',area:34,precio:65,icono:'mina',et:['explosivo']},
- hacha:{n:'Hacha bumerán',d:'Vuela, atraviesa a todos y vuelve a tu mano.',dano:8,cd:1.1,alc:150,vel:240,col:'#dfe4f3',tipo:'boom',precio:70,icono:'hach',et:['filo','balistica']},
+ cuchillas:{n:'Cuchillas orbitales',d:'Dos hojas giran a tu alrededor y cortan lo que tocan.',dano:6,cd:.45,alc:38,col:'#cfd6dc',tipo:'orbita',n2:2,precio:70,icono:'cuch',et:['filo']},
+ minas:{n:'Sembrador de minas',d:'Deja minas a tu paso que estallan al acercarse un enemigo.',dano:16,cd:1.6,alc:999,col:'#ff5a40',tipo:'mina',area:34,precio:65,icono:'mina',et:['explosivo']},
+ hacha:{n:'Hacha bumerán',d:'Vuela, atraviesa a todos y vuelve a tu mano.',dano:8,cd:1.1,alc:150,vel:240,col:'#cfd6dc',tipo:'boom',precio:70,icono:'hach',et:['filo','balistica']},
  pulsos:{n:'Cañón de pulsos',d:'Onda expansiva a tu alrededor que daña y empuja.',dano:7,cd:1.7,alc:90,col:'#c8a8ff',tipo:'pulso',precio:85,icono:'puls',et:['energia','explosivo']}
 };
 /* sinergias: se activan según cuántas armas equipadas comparten etiqueta */
