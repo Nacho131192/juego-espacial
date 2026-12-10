@@ -197,7 +197,7 @@ function combateDe(tipo,s,extra={}){
          {modo:'C',fondo:sec.planeta,oleadas:1,dur:999,en:{larva:2,bug:1},jefe:'escarcha',botin:'mineral',titulo:'Escarcha',geiser:1},
          {modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:2,kami:1},jefe:'centinela',botin:'chatarra',titulo:'Corbeta Centinela',rocas:3}][s-1],
   patrulla:{modo:'B',fondo:'nebulosa',oleadas:2,dur:20,en:{caza:2,caza2:2,kami:s>1?.4:0,fragata:s>1?.4:0},botin:'chatarra',titulo:'Patrulla de la Armada',rocas:2},
-  defensa:{modo:'A',fondo:'cubierta',oleadas:2,dur:18,en:{pir:3,tir:1},botin:'cr',titulo:'Defiende tu nave'},
+  defensa:{modo:'A',fondo:'propia',oleadas:2,dur:18,en:{pir:3,tir:1},botin:'cr',titulo:'Defiende tu nave'},
   jefe:[{modo:'A',fondo:'base',oleadas:1,dur:999,en:{pir:3,tir:1},jefe:'ojo',botin:'cr',titulo:'Ojo Rojo'},
         {modo:'C',fondo:sec.planeta,oleadas:1,dur:999,en:{bug:1},jefe:'reina',botin:'mineral',titulo:'La Reina del Enjambre',geiser:1},
         {modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:2,caza2:1},jefe:'acorazado',botin:'chatarra',titulo:'El Acorazado del Almirante',rocas:2}][s-1]

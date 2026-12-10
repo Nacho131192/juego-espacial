@@ -56,3 +56,52 @@ function piezasCaza(t,nv){const V=FTV[t];if(!V||nv<2)return[];const P=[],F=[];
  if(nv>=3){const[cx,cy]=V.cola;F.push(['l',cx-2.2,cy,cx,cy-1.6,.5,'#c8a860',1],['l',cx,cy-1.6,cx+2.2,cy,.5,'#c8a860',1],['l',cx-2.2,cy+1.2,cx,cy-.4,.5,'#c8a860',.9],['l',cx,cy-.4,cx+2.2,cy+1.2,.5,'#c8a860',.9]);
   for(const[x,y]of V.tips)F.push(['r',x-.25,y+1.6,.5,.5,'#6cc8dc',1])}
  return[...P,...DT(F)]}
+
+/* ---------- interior de la nave: cada sala cambia con su nivel (vista cenital, 44x30, proa a la derecha) ---------- */
+const SUELO='#20242c',SUELO2='#272c36',MANTA=['#6c4a3a','#4e6163','#6a5a40','#5a4a6a'];
+function salaArte(k,lv){const P=[],F=[];
+ if(k==='camarotes'){const n=[0,3,5,7][lv]||0,sl=[[3,4],[13,4],[23,4],[3,12],[13,12],[23,12],[3,20],[13,20],[23,20]];
+  for(let i=0;i<n;i++){const[x,y]=sl[i];P.push(['r',x,y,9,5.4,GM2],['r',x+.6,y+.6,7.8,4.2,MANTA[i%4]],['r',x+.6,y+.6,2.2,4.2,'#cfc8b8']);if(i%2===0)P.push(['e',x+1.8,y+2.7,1.1,1.1,'#c8906a']);F.push(['l',x+3.4,y+.8,x+3.4,y+4.6,.5,'#1e1a18',.2])}
+  P.push(['r',35,3,6,24,GM2]);F.push(...[0,1,2].map(i=>['r',35.5,4+i*8,5,.5,'#16181e',.15]),...[0,1,2].map(i=>['r',39,7+i*8,.8,.8,ENG,.9]))}
+ else if(k==='armeria'){const n=1+lv;P.push(['r',3,3,38,6,GM3],['r',4,20,9,7,'#4c5240'],['r',14,22,7,5,'#4c5240']);
+  for(let i=0;i<n;i++){const x=5+i*9;P.push(['r',x,4.4,7.4,1.8,GM4],['r',x+1.2,6.2,1.4,2.2,'#3e2c22'],['r',x+5.8,4.8,1.6,1,i%2?'#6cc8dc':ENG,{glow:1}])}
+  F.push(['l',4,23,12,23,.5,HAZ,.7],['l',15,24,20,24,.5,HAZ,.7],['r',4,20,9,.5,'#6a7058',.85]);
+  if(lv>=3){P.push(['r',25,17,15,9,GM1]);F.push(['r',27,19,4,1,GM4,.9],['r',32,20,5,.8,'#a83a2e',.8],['r',27,22,10,.5,'#16181e',.15])}}
+ else if(k==='bodega'){const n=[0,2,5,8][lv]||0,sl=[[4,20],[11,20],[18,20],[4,13],[11,13],[25,20],[4,6],[32,20]];
+  for(let i=0;i<n;i++){const[x,y]=sl[i];P.push(['r',x,y,6.4,6.4,CC[i%3]]);F.push(['l',x+.4,y+.4,x+6,y+6,.5,'#1e1a18',.15],['l',x+6,y+.4,x+.4,y+6,.5,'#1e1a18',.15],['r',x,y,6.4,.5,'#b8b2a6',.6])}
+  if(lv>=3){P.push(['r',2,2,40,1.8,GM3],['l',30,3.8,30,9,.5,GM4],['r',28.8,9,2.4,1.6,HAZ]);F.push(['r',2,2,40,.5,GM4,.85])}
+  F.push(['r',38,4,3,22,HAZ,.25])}
+ else if(k==='enfermeria'){if(!lv){F.push(['l',4,4,40,26,.8,HAZ,.5],['l',40,4,4,26,.8,HAZ,.5],['r',3,3,38,.6,HAZ,.6],['r',3,26.4,38,.6,HAZ,.6])}
+  else{const cama=(x,y)=>{P.push(['r',x,y,15,7,GM2],['r',x+.6,y+.6,13.8,5.8,'#cfc8b8'],['r',x+.6,y+.6,3,5.8,'#e8e4da'],['r',x+16,y,4,3.6,GM3],['r',x+16.6,y+.6,2.8,2,'#5cd48a',{glow:1}]);F.push(['r',x+7,y+2.6,3,.6,'#c8324e',.9],['r',x+8.2,y+1.4,.6,3,'#c8324e',.9])};
+   cama(4,4);if(lv>=2){cama(4,18);P.push(['e',34,15,5.4,7,GM3],['e',34,15,3.6,5,'#16181e'],['e',34,15,1.4,3,'#6cc8dc',{glow:1}])}}}
+ else if(k==='esclusa'){P.push(['e',36,15,6.4,6.4,GM2],['e',36,15,4.6,4.6,'#16181e']);F.push(...Array.from({length:10},(_,i)=>{const a=i*Math.PI/5;return['r',36+Math.cos(a)*5.5-.3,15+Math.sin(a)*5.5-.3,.6,.6,HAZ,.85]}),['l',33,15,39,15,.5,GM4,.5],['l',36,12,36,18,.5,GM4,.5]);
+  if(lv>=2){P.push(['r',23,6,3,18,GM3]);F.push(...[0,1,2,3,4].map(i=>['l',27,8+i*3.6,30,6+i*3.6,.6,HAZ,.6]),['r',23.6,14,1.8,1.4,'#ff5a4a',1])}
+  if(lv>=3)for(const x of[5,13]){P.push(['e',x+2.5,9,2.4,2.4,'#b8a888'],['e',x+2.5,9,1.5,1.4,GLASS],['r',x,11,5,10,'#b8a888'],['r',x-1,12,1.4,6,'#a89878'],['r',x+4.6,12,1.4,6,'#a89878']);F.push(['r',x+1,14,3,1,HAZ,.7],['r',x+2,8.4,.8,.6,'#9fd8e0',1])}}
+ else if(k==='puente'){P.push(['p',[33,4,41,8,41,22,33,26],GM2],['r',38,9,1.6,12,'#6cc8dc',{glow:1}],['e',26,15,3,3,'#6c3b33'],['r',23,13,2,4,'#4a2a24']);F.push(['l',33,4,33,26,.5,GM4,.8],...[0,1,2].map(i=>['r',35,10+i*4,2,.6,ENG,.9]));
+  if(lv>=2){P.push(['r',12,3,12,4,GM2],['r',12,23,12,4,GM2],['r',13.5,3.8,9,1.6,'#6cc8dc',{glow:1}],['r',13.5,23.8,9,1.6,'#5cd48a',{glow:1}])}
+  if(lv>=3){P.push(['e',13,15,6,4.4,'#16181e'],['e',13,15,4,2.8,'#1a3a4a']);F.push(['l',9,15,17,15,.5,'#6cc8dc',.9],['l',13,12,13,18,.5,'#6cc8dc',.9],['e',15,14,1,1,'#ff5a4a',1],['e',11,16.4,.8,.8,'#c8a860',1])}}
+ else if(k==='maquinas'){P.push(['e',14,15,7,7,GM3],['e',14,15,4.6,4.6,'#2a2c32'],['e',14,15,2.2,2.2,ENG,{glow:1}],['r',26,5,14,6,GM2],['r',26,19,14,6,GM2]);
+  F.push(...[0,1,2,3].map(i=>['r',27+i*3.4,6,2,4,'#16181e',.15]),...[0,1,2,3].map(i=>['r',27+i*3.4,20,2,4,'#16181e',.15]),['l',21,15,26,8,.6,GM4,.7],['l',21,15,26,22,.6,GM4,.7],['l',3,3,3,27,.6,HAZ,.5])}
+ return[...P,...DT(F)]}
+/* una sala con su suelo y su marco */
+function salaCaja(k,lv){return[['r',0,0,44,30,SUELO,{g:'s'}],...[0,1,2,3,4].map(i=>['r',0,i*6,44,.5,SUELO2,{n:1,t:.5}]),...salaArte(k,lv)]}
+const NOMSALA={puente:'PUENTE',camarotes:'CAMAROTES',armeria:'ARMERÍA',enfermeria:'ENFERMERÍA',maquinas:'MÁQUINAS',bodega:'BODEGA',esclusa:'ESCLUSA'};
+/* plano de la nave: casco con el color de cada carguero, pasillo central y siete compartimentos */
+const PLANO_SITIOS={camarotes:[14,14],armeria:[62,14],enfermeria:[110,14],maquinas:[14,64],bodega:[62,64],esclusa:[110,64],puente:[158,39]};
+function planoNave(id,salas){const d=SHIPS.find(s=>s.id===id),H=d.hull,s={...salas,maquinas:1},P=[
+ ['p',[8,6,168,6,206,54,168,102,8,102,2,54],H,{g:'h'}],['p',[11,10,166,10,201,54,166,98,11,98,6,54],'#14161c',{g:'i'}],
+ ['r',12,46,146,16,'#2a2e38',{g:'c'}],['r',156,46,8,16,'#2a2e38',{g:'c'}],
+ ...Object.entries(PLANO_SITIOS).flatMap(([k,[x,y]])=>T(salaCaja(k,s[k]||0),x,y).map(p=>{const q=[...p],o=q[q.length-1];if(o&&typeof o==='object'&&!Array.isArray(o)&&o.g==='s')q[q.length-1]={...o,g:'s'+k};return q})),
+ ...DT([['l',12,54,158,54,.6,HAZ,.5],...[0,1,2,3,4,5,6,7,8,9].map(i=>['r',16+i*14,47.4,1,.6,ENG,.9]),['l',8,6,2,54,.5,'#b8bbc2',.85],['l',8,6,168,6,.5,'#b8bbc2',.85],['l',168,6,206,54,.5,'#9da0a8',.7],
+  ...[0,1,2,3,4,5,6,7,8,9,10].map(i=>['r',12+i*14,3.6,.8,.8,GM4,.9]),...[0,1,2,3,4,5,6,7,8,9,10].map(i=>['r',12+i*14,103.6,.8,.8,GM4,.9])])];
+ const c=raster(210,110,P),x=c.getContext('2d'),r=c._r||1;x.setTransform(1,0,0,1,0,0);x.font=`${4.4*r}px Silkscreen, monospace`;x.textBaseline='top';
+ for(const[k,[sx,sy]]of Object.entries(PLANO_SITIOS)){const tx=(sx+1+1)*r,ty=(sy+1+(sy<40?31:sy>60?-6:-6.5))*r;x.fillStyle='#05070acc';x.fillRect(tx-1,ty-1,x.measureText(NOMSALA[k]).width+3,5.4*r);x.fillStyle=k==='maquinas'?'#7a8794':'#c8d2dc';x.fillText(NOMSALA[k],tx,ty)}
+ return c}
+const miniSala=(k,lv)=>raster(44,30,salaCaja(k,lv));
+
+/* tu propia cubierta como escenario de «Defiende tu nave»: las salas mejoradas se ven en las paredes */
+function fondoPropia(){const c=bgA(),x=c.getContext('2d'),s={...(P?P.nave.salas:{}),maquinas:1},E=1.5;
+ /* repartidas para no tapar las puertas ni los marcadores de la pantalla */
+ const sitio=[['puente',190,20],['camarotes',380,20],['armeria',22,80],['enfermeria',22,235],['bodega',552,80],['esclusa',190,295],['maquinas',380,295]];
+ for(const[k,X,Y]of sitio){const m=miniSala(k,s[k]||0);x.fillStyle='#05070a';x.fillRect(X-2,Y-1,44*E+4,30*E+3);x.drawImage(m,X,Y,m.width*E,m.height*E)}
+ return c}

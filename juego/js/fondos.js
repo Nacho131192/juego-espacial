@@ -70,5 +70,5 @@ function salaBg(k){const base=k==='hangar'?hueRot(bgA(),150,.9,.95):k==='maquina
  if(pools.length)light(x,W,H,pools,0);return c}
 const SALAN={bodega:'BODEGA DE CARGA',hangar:'HANGAR',pasillo:'PASILLO DE CARGA',maquinas:'SALA DE MÁQUINAS',puente:'PUENTE DE MANDO'};
 const FONDOS={};
-function fondo(k){if(FONDOS[k])return FONDOS[k];if(k.startsWith('sala_'))return FONDOS[k]=salaBg(k.slice(5));const f={cubierta:()=>bgA(),base:()=>hueRot(bgA(),150,.9,.95),espacio:()=>bgB(),nebulosa:()=>hueRot(bgB(),60),rojo:()=>bgC(),hielo:()=>hueRot(bgC(),190,.7,1.1),selva:()=>hueRot(bgC(),95,.9,.95)}[k];return FONDOS[k]=f()}
+function fondo(k){if(FONDOS[k])return FONDOS[k];if(k.startsWith('sala_'))return FONDOS[k]=salaBg(k.slice(5));if(k.startsWith('propia_'))return FONDOS[k]=fondoPropia();const f={cubierta:()=>bgA(),base:()=>hueRot(bgA(),150,.9,.95),espacio:()=>bgB(),nebulosa:()=>hueRot(bgB(),60),rojo:()=>bgC(),hielo:()=>hueRot(bgC(),190,.7,1.1),selva:()=>hueRot(bgC(),95,.9,.95)}[k];return FONDOS[k]=f()}
 const STARS=[...Array(110)].map((_,i)=>({x:Math.random()*W,y:Math.random()*H,z:1+i%3}));

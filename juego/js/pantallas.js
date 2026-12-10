@@ -180,12 +180,12 @@ const costeMej=(s,lv)=>{const c=s.cost[0]===0?s.cost[lv+1]:s.cost[lv];return c&&
 const puedePagar=c=>P.rec.cr>=c[0]&&P.rec.piezas>=c[1];
 function irNave(tab=tabNave,volver){escena='nave';tabNave=tab;if(volver!==undefined)volverNave=volver;const r=P.rec;
  const T=(id,t)=>`<button data-a="tab" data-v="${id}" class="${tab===id?'on':''}">${t}</button>`;let body='';
- const fila=(L,nivelDe,tipo)=>L.map((s,i)=>{const lv=nivelDe(s),mx=s.ef.length-1,coste=lv<mx?costeMej(s,lv):null;
-  return`<div class="item"><span class="pips">${pips(lv,mx)}</span><div class="col" style="gap:.1cqw"><b>${s.n}</b><span class="nota">Ahora: ${s.ef[lv]||'sin construir'}</span>${lv<mx?`<span class="nota cy">Siguiente: ${s.ef[lv+1]}</span>`:''}</div>${lv<mx&&coste?`<button data-a="${tipo}" data-v="${s.k}" ${puedePagar(coste)?'':'disabled'}>${lv===0?'Construir':'Mejorar'} · ${costeTxt(coste)}</button>`:'<span class="tag">MÁXIMO</span>'}</div>`}).join('');
+ const fila=(L,nivelDe,tipo,mini)=>L.map((s,i)=>{const lv=nivelDe(s),mx=s.ef.length-1,coste=lv<mx?costeMej(s,lv):null;
+  return`<div class="item"><div class="fila" style="gap:.6cqw;flex-wrap:nowrap">${mini?im(big(mini(s.k,lv),92,64),7):''}<span class="pips">${pips(lv,mx)}</span></div><div class="col" style="gap:.1cqw"><b>${s.n}</b><span class="nota">Ahora: ${s.ef[lv]||'sin construir'}</span>${lv<mx?`<span class="nota cy">Siguiente: ${s.ef[lv+1]}</span>`:''}</div>${lv<mx&&coste?`<button data-a="${tipo}" data-v="${s.k}" ${puedePagar(coste)?'':'disabled'}>${lv===0?'Construir':'Mejorar'} · ${costeTxt(coste)}</button>`:'<span class="tag">MÁXIMO</span>'}</div>`}).join('');
  if(tab==='mej'){const m=cascoMax(P),falta=m-P.nave.casco,chat=Math.min(falta,r.chatarra);
   body=`<div class="fila" style="align-items:flex-start;flex-wrap:nowrap"><div class="col" style="width:22cqw;flex:none">${im(imgNave(P.nave.id,P.nave.up,96,144,P.nave.salas),20)}<b class="au">${SHIPS.find(s=>s.id===P.nave.id).n}</b><span class="nota">Casco ${P.nave.casco}/${m}</span>${barra(P.nave.casco,m,'#5ce1ff')}<button data-a="repChat" ${chat?'':'disabled'}>Reparar con chatarra (+${chat})</button></div>
    <div class="col" style="flex:1"><h3>Ranuras de la nave</h3>${fila(RANURAS,s=>P.nave.up[s.k],'ran')}</div></div>`}
- if(tab==='salas')body=`<h3>Salas interiores</h3>${fila(SALAS,s=>P.nave.salas[s.k],'sala')}`;
+ if(tab==='salas')body=`<h3>Plano de la nave</h3><span class="nota">Cada sala cambia por dentro al mejorarla.</span>${im(big(planoNave(P.nave.id,P.nave.salas),424,224),62)}<h3 style="margin-top:.6cqw">Salas interiores</h3>${fila(SALAS,s=>P.nave.salas[s.k],'sala',miniSala)}`;
  if(tab==='hang'){const cap=capHangar(P),mec=P.trip.some(c=>c.rol==='mecanico'&&!c.herida)?.7:1;let h='';
   for(let i=0;i<Math.max(cap,P.flota.length);i++){const f=P.flota[i];
    if(!f){h+=`<div class="carta"><b>Plaza libre</b><span class="nota">Construye un caza:</span>${Object.entries(FT).map(([k,t])=>`<button class="sec" data-a="constr" data-v="${k}" ${r.chatarra<t.cost[0]||r.piezas<t.cost[1]?'disabled':''}>${t.n} · ${t.cost[0]} chatarra + ${t.cost[1]} piezas</button>`).join('')}</div>`;continue}
