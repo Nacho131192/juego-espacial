@@ -1,0 +1,12 @@
+{
+  "name": "capitan-del-vacio",
+  "private": true,
+  "description": "Capitán del vacío: juego de piratas espaciales en pixel art",
+  "scripts": {
+    "pruebas": "node pruebas/ejecutar.js",
+    "pruebas:lento": "node pruebas/ejecutar.js --lento"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

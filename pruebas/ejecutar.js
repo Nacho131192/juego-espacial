@@ -1,0 +1,80 @@
+/* Capitán del vacío: pruebas automáticas
+   Abren el juego en un navegador (Playwright + Chromium), juegan los flujos importantes y fallan si
+   algo se atasca, no aparece donde debe o salta un error de JavaScript.
+   Uso:  node pruebas/ejecutar.js            todas las pruebas
+         node pruebas/ejecutar.js combate    solo las que contienen «combate» en el nombre
+   Con --lento se mide además el tiempo de generar los escenarios con la CPU 4 veces más lenta (móvil de gama media). */
+const path=require('path');
+let chromium,devices;
+try{({chromium,devices}=require('playwright'))}catch(e){console.error('Falta Playwright. Instálalo con:  npm install  y  npx playwright install chromium');process.exit(2)}
+const URL_JUEGO='file://'+path.resolve(__dirname,'../juego/index.html').replace(/\\/g,'/');
+const filtro=process.argv.slice(2).filter(a=>!a.startsWith('--'))[0]||'';
+const LENTO=process.argv.includes('--lento');
+
+/* ---------- utilidades ---------- */
+const esperar=ms=>new Promise(r=>setTimeout(r,ms));
+function afirmar(cond,msg){if(!cond)throw new Error(msg)}
+async function abrir(b,ctxOpc={viewport:{width:1280,height:720}}){const ctx=await b.newContext(ctxOpc),p=await ctx.newPage(),errores=[];
+ p.on('pageerror',e=>errores.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::ERR/.test(m.text()))errores.push(m.text())});
+ await p.addInitScript(()=>{if(!sessionStorage.getItem('prueba')){try{localStorage.clear()}catch(e){}sessionStorage.setItem('prueba','1')}});
+ await p.goto(URL_JUEGO);await p.waitForFunction(()=>typeof irTitulo==='function'&&document.querySelector('[data-a="nueva"]'));await esperar(300);
+ p.errores=errores;p.cerrar=()=>ctx.close();return p}
+const sinConsejos=p=>p.evaluate(()=>{OPC.consejos=false;document.querySelectorAll('[data-k="no"]').forEach(e=>e.click())});
+async function partida(p,cap='varo',nave='mula'){await p.evaluate(([c,n])=>{OPC.consejos=false;LEG.prologo=1;nuevaPartida(c,n,{});prepararPartida();irMapa()},[cap,nave]);await sinConsejos(p)}
+/* gana el combate en curso: acaba con los enemigos y el tiempo de cada oleada hasta que salen los resultados */
+async function ganar(p,maxMs=40000){const t0=Date.now();while(Date.now()-t0<maxMs){const est=await p.evaluate(()=>{if(!C)return escena;if(C.estado==='nivel'){const b=document.querySelector('[data-a="m"]');if(b)b.click()}
+  for(const e of C.en)e.hp=0;if(C.timer>.2)C.timer=.1;if(C.puerta){C.pl.x=W/2;C.pl.y=34}return'combate'});if(est!=='combate')return est;await sinConsejos(p);await esperar(250)}return'atascado'}
+async function combatir(p,expr){await p.evaluate(e=>{cerrarModales();C=null;P.cap.vida=9999;P.nave.casco=9999;combatir(eval(e),()=>{})},expr);await esperar(400);await sinConsejos(p)}
+
+/* ---------- pruebas ---------- */
+const PRUEBAS={
+ 'arranque: el título carga y muestra el menú':async b=>{const p=await abrir(b);
+  for(const a of['nueva','legado','bitacora','ayuda','opc'])afirmar(await p.isVisible(`[data-a="${a}"]`),'no se ve el botón '+a);return p},
+ 'partida nueva: capitán, carguero y mapa':async b=>{const p=await abrir(b);await p.click('[data-a="nueva"]');await p.click('[data-a="sig"]');await p.click('[data-a="nave"][data-v="ballena"]');
+  await p.click('[data-a="zarpar"]');await esperar(500);afirmar(await p.evaluate(()=>!!P&&P.nave.id==='ballena'),'no se creó la partida');return p},
+ 'guardado: la partida se recupera al recargar':async b=>{const p=await abrir(b);await partida(p);await p.evaluate(()=>{P.rec.cr=777;guardar()});await p.reload();await p.waitForSelector('[data-a="cont"]');
+  await p.click('[data-a="cont"]');await esperar(400);afirmar(await p.evaluate(()=>P&&P.rec.cr===777),'no se recuperó la partida');return p},
+ 'combate de abordaje: se gana y salen los resultados':async b=>{const p=await abrir(b);await partida(p);await combatir(p,"combateDe('mercante',1)");afirmar(await ganar(p)==='resultado','el abordaje no terminó');return p},
+ 'combate espacial: se gana y la nave gira':async b=>{const p=await abrir(b);await partida(p);await combatir(p,"combateDe('pecio',1)");
+  await p.keyboard.down('ArrowRight');await esperar(600);await p.keyboard.up('ArrowRight');afirmar(await p.evaluate(()=>Math.abs(C.pl.ang)<.6),'la nave no gira hacia donde se mueve');
+  afirmar(await ganar(p)==='resultado','el combate espacial no terminó');return p},
+ 'combate en planeta: se gana':async b=>{const p=await abrir(b);await partida(p);await combatir(p,"combateDe('planeta',2)");afirmar(await ganar(p)==='resultado','el combate en planeta no terminó');return p},
+ 'jefes: los seis terminan al vencer, también con una subida de nivel abierta':async b=>{const p=await abrir(b);await partida(p);
+  for(const[t,s]of[['jefe',1],['jefe',2],['jefe',3],['elite',1],['elite',2],['elite',3]]){await combatir(p,`combateDe('${t}',${s})`);await esperar(1500);
+   await p.evaluate(()=>{if(C&&C.jefe){C.jefe.hp=0;C.nivPend=1}});await esperar(3500);const est=await ganar(p,20000);afirmar(est==='resultado',`el combate ${t} ${s} se quedó ${est}`)}return p},
+ 'legado: muerte, pecio del caído, maestría, preparativos y reliquias':async b=>{const p=await abrir(b);await partida(p);
+  await p.evaluate(()=>{P.sector=3;P.stats.combates=30;P.rec.cr=300;P.cap.objetos.push('reloj');P.trip.forEach(c=>c.nv=3);irFin(false)});
+  const L=await p.evaluate(()=>({caido:!!LEG.caido,maes:LEG.maes.varo,marca:LEG.marcaMax,vet:(LEG.vet||[]).length}));
+  afirmar(L.caido&&L.maes>0&&L.marca===1&&L.vet>0,'el legado no se actualizó: '+JSON.stringify(L));
+  await p.evaluate(()=>{LEG.renombre=999;LEG.mej.push('astillero','reliquia');guardarLegado();selCap='varo';selNave='mula';irPreparativos()});
+  for(const[a,v]of[['marca','1'],['mod','escudo'],['rel','0']])await p.click(`[data-a="${a}"][data-v="${v}"]`);await p.click('[data-a="zarpar"]');await esperar(600);
+  const N=await p.evaluate(()=>({marca:P.marca,escudo:P.nave.up.escudo,caido:!!P.caido&&P.caido.sector===3}));afirmar(N.marca===1&&N.escudo===1&&N.caido,'los preparativos no se aplicaron: '+JSON.stringify(N));return p},
+ 'destinos: cada destino especial abre sus opciones':async b=>{const p=await abrir(b);await partida(p);
+  for(const t of['arena','faro','contrab','nebciega','leviatan','tormenta','refugio','negro','astillero']){await p.evaluate(t=>{cerrarModales();irMapa();const n=P.mapa.nodos[3];n.tipo=t;n.hecho=0;P.nodo=3;P.rec.cr=500;llegarNodo([])},t);await esperar(300);
+   afirmar(await p.evaluate(()=>document.querySelectorAll('[data-a]').length>2),'el destino '+t+' no muestra nada')}return p},
+ 'nave: mejoras, salas, plano y cazas por nivel':async b=>{const p=await abrir(b);await partida(p);await p.evaluate(()=>{P.rec.cr=9999;P.rec.piezas=999;irNave('salas')});await esperar(300);
+  const antes=await p.evaluate(()=>spr.ship[0].toDataURL().length);await p.click('[data-a="sala"][data-v="bodega"]');await esperar(300);
+  afirmar(await p.evaluate(()=>spr.ship[0].toDataURL().length)!==antes,'comprar una sala no cambia el dibujo de la nave');
+  await p.evaluate(()=>irNave('mej'));await p.click('[data-a="ran"][data-v="motor"]');await esperar(300);afirmar(await p.evaluate(()=>P.nave.up.motor===2),'no se compró el motor');
+  const falta=await p.evaluate(()=>{const f=[];for(const t of Object.keys(FT))for(const nv of[1,2,3])if(!spr[spCaza(t,nv)])f.push(t+' '+nv);return f});afirmar(!falta.length,'faltan cazas: '+falta.join(', '));return p},
+ 'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
+  const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
+   for(const s of[1,2,3])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);
+   let max=0,maxK='';for(const k of ks){const t0=performance.now();construirEscenario(k);const d=performance.now()-t0;if(d>max){max=d;maxK=k}}return{n:ks.length,max:Math.round(max),maxK}});
+  p.nota=`${t.n} escenarios; el más lento ${t.maxK}: ${t.max} ms${LENTO?' (CPU ×4 más lenta)':''}`;afirmar(t.max<(LENTO?2500:800),'un escenario tarda demasiado: '+p.nota);return p},
+ 'móvil: en horizontal se llega a todos los botones':async b=>{let p;for(const d of['iPhone SE landscape','iPhone 12 landscape','Pixel 5 landscape']){p=await abrir(b,devices[d]);
+  const pantallas=[['capitanes',()=>irNueva(1)],['cargueros',()=>{selCap='varo';irNueva(2)}],['mapa',()=>{OPC.consejos=false;LEG.prologo=1;nuevaPartida('varo','mula',{});prepararPartida();irMapa()}],['tienda',()=>irEstacion(P.mapa.nodos[P.nodo],'mer')],
+   ['nave',()=>irNave('mej')],['salas',()=>irNave('salas')],['legado',()=>irLegado()],['bitácora',()=>irBitacora('armas')],['ayuda',()=>irAyuda(irTitulo)]];
+  for(const[n,f]of pantallas){await p.evaluate(f);await esperar(250);await sinConsejos(p);
+   const fuera=await p.evaluate(()=>{const J=document.getElementById('juego').getBoundingClientRect(),m=[];for(const e of document.querySelectorAll('[data-a]')){if(!e.offsetParent)continue;const r=e.getBoundingClientRect();if(r.bottom<=J.bottom+1&&r.top>=J.top-1&&r.right<=J.right+1)continue;
+    let q=e.parentElement,ok=false;while(q&&q.id!=='juego'){const s=getComputedStyle(q);if(/(auto|scroll)/.test(s.overflowY)&&q.scrollHeight>q.clientHeight){ok=true;break}q=q.parentElement}if(!ok)m.push(e.dataset.a)}return m});
+   afirmar(!fuera.length,`${d}, ${n}: botones fuera de la pantalla: ${fuera.join(', ')}`)}if(p.errores.length)break;await p.cerrar()}return p}
+};
+
+/* ---------- ejecución ---------- */
+(async()=>{const b=await chromium.launch();let ok=0,mal=0;const t0=Date.now();
+ for(const[nombre,f]of Object.entries(PRUEBAS)){if(filtro&&!nombre.includes(filtro))continue;let p;
+  try{p=await f(b);afirmar(!p.errores.length,'errores de JavaScript: '+p.errores.slice(0,3).join(' | '));console.log('  OK     '+nombre+(p.nota?'  — '+p.nota:''));ok++}
+  catch(e){console.log('  FALLO  '+nombre+'\n      '+e.message);mal++}
+  finally{if(p&&p.cerrar)await p.cerrar().catch(()=>{})}}
+ console.log(`\n${ok} correctas, ${mal} fallidas (${((Date.now()-t0)/1000).toFixed(1)} s)`);await b.close();process.exit(mal?1:0)})();

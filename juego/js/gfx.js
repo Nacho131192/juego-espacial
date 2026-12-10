@@ -51,10 +51,11 @@ function raster(w,h,P,flash=false){const W2=(w+2)*R,H2=(h+2)*R,N=W2*H2,id=new In
  x.putImageData(im,0,0);return c}
 const T=(P,dx,dy)=>P.map(p=>{const q=[...p];if(q[0]==='p')q[1]=q[1].map((v,i)=>v+(i%2?dy:dx));else{q[1]+=dx;q[2]+=dy;if(q[0]==='l'){q[3]+=dx;q[4]+=dy}}return q});
 const RE=(P,map)=>P.map(p=>p.map(v=>typeof v==='string'&&map[v]?map[v]:v));
-function light(x,W0,H0,pools0,vign=.35){const r=x.canvas._r||1,W=W0*r,H=H0*r,pools=pools0.map(([a,b,c,d,e])=>[a*r,b*r,c*r,d,e]),im=x.getImageData(0,0,W,H),d=im.data;
- for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=(j*W+i)*4;
-  for(const[px,py,r,col,s]of pools){const dd=Math.hypot(i-px,(j-py)*1.3);if(dd<r&&dith(i>>1,j>>1,(1-dd/r)*s)){const c=hex(col);d[k]=(d[k]*1.2+c[0])/2.2;d[k+1]=(d[k+1]*1.2+c[1])/2.2;d[k+2]=(d[k+2]*1.2+c[2])/2.2}}
-  const v=Math.hypot((i-W/2)/(W/2),(j-H/2)/(H/2));if(v>.8&&dith(i>>1,j>>1,(v-.8)*vign*2.5)){d[k]*=.6;d[k+1]*=.6;d[k+2]*=.7}}
+function light(x,W0,H0,pools0,vign=.35){const r=x.canvas._r||1,W=W0*r,H=H0*r,im=x.getImageData(0,0,W,H),d=im.data;
+ /* cada charco de luz recorre solo su recuadro (mismo orden y mismo resultado que recorrer toda la imagen) */
+ for(const[a,b,c,col,s]of pools0){const px=a*r,py=b*r,R=c*r,C=hex(col),i0=Math.max(0,Math.floor(px-R)),i1=Math.min(W-1,Math.ceil(px+R)),j0=Math.max(0,Math.floor(py-R/1.3)),j1=Math.min(H-1,Math.ceil(py+R/1.3));
+  for(let j=j0;j<=j1;j++){const dy=(j-py)*1.3;for(let i=i0;i<=i1;i++){const dd=Math.hypot(i-px,dy);if(dd<R&&dith(i>>1,j>>1,(1-dd/R)*s)){const k=(j*W+i)*4;d[k]=(d[k]*1.2+C[0])/2.2;d[k+1]=(d[k+1]*1.2+C[1])/2.2;d[k+2]=(d[k+2]*1.2+C[2])/2.2}}}}
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const v=Math.hypot((i-W/2)/(W/2),(j-H/2)/(H/2));if(v>.8&&dith(i>>1,j>>1,(v-.8)*vign*2.5)){const k=(j*W+i)*4;d[k]*=.6;d[k+1]*=.6;d[k+2]*=.7}}
  x.putImageData(im,0,0)}
 
 
