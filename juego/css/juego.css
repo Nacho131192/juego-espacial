@@ -148,3 +148,49 @@ body.tactil .hud .hab .rel{width:5cqw;height:5cqw}body.tactil .hud .hab b{displa
 .marco-ret{flex:none;width:12cqw;height:12cqw;display:grid;place-items:center;background:repeating-linear-gradient(#0a1a24 0 .25cqw,#0d2230 .25cqw .5cqw);border:.25cqw solid #05060f;box-shadow:inset 0 0 0 .2cqw #2a6a88,0 0 1.2cqw #5ce1ff33}
 .dialogo .txt{font-size:1.75cqw;line-height:1.35;min-height:6.5cqw;margin:0;color:var(--ink)}
 @container (max-width:1000px){.dialogo .txt{font-size:2.4cqw}.marco-ret{width:15cqw;height:15cqw}}
+/* =========================================================
+   ESTILO «PUENTE DE MANDO»: consolas de metal con remaches,
+   luces de estado y pantallas de fósforo
+   ========================================================= */
+:root{--metal:#4a5478;--metal2:#2a3050;--remache:radial-gradient(circle,#c8cfe6 0 18%,#6a7498 19% 40%,#14172a 41% 55%,transparent 56%)}
+.panel{position:relative;background:
+  var(--remache) left .35cqw top .35cqw/1.2cqw 1.2cqw no-repeat,var(--remache) right .35cqw top .35cqw/1.2cqw 1.2cqw no-repeat,
+  var(--remache) left .35cqw bottom .35cqw/1.2cqw 1.2cqw no-repeat,var(--remache) right .35cqw bottom .35cqw/1.2cqw 1.2cqw no-repeat,
+  linear-gradient(#171d3c,#10142c);
+ border:.3cqw solid #05060f;box-shadow:inset 0 0 0 .22cqw var(--metal),inset 0 .22cqw 0 .3cqw #6a76a0,inset 0 0 0 .5cqw #1a1f3a,0 .45cqw 0 #05060f;padding:1.5cqw 1.7cqw}
+.panel::before{content:"";position:absolute;right:2.2cqw;top:.6cqw;width:.55cqw;height:.55cqw;border-radius:50%;background:#5cff9a;box-shadow:-1cqw 0 0 #ffd34d,-2cqw 0 0 #2a3050,0 0 .6cqw #5cff9a;animation:led 3s steps(1) infinite}
+@keyframes led{0%{background:#5cff9a}92%{background:#1a5a30}}
+.modal.panel{padding-top:2cqw}
+.capa{background:radial-gradient(#05060f99,#05060fd8)}
+/* teclas de consola */
+button.sec,.tabs button{background:linear-gradient(#2e3866,#1b2150 60%,#161b44);border-color:#05060f;box-shadow:inset 0 .15cqw 0 #5a6698,0 .3cqw 0 #05060f;color:var(--ink)}
+button.sec:hover,.tabs button:hover{background:linear-gradient(#3a4680,#232a60)}
+.tabs{padding:.35cqw;background:#0a0d20;border:.2cqw solid #05060f;box-shadow:inset 0 0 0 .15cqw var(--metal2);width:max-content;max-width:100%}
+.tabs button.on{background:linear-gradient(#ffe27a,#ffd34d 50%,#e0b030);color:#1a1000;box-shadow:inset 0 .15cqw 0 #fff3a0,0 0 .8cqw #ffd34d66,0 .3cqw 0 #7a5a00}
+button:not(.sec):not(.mal):not([disabled]):not(.tabs button):not(.mej):not(.hab){background:linear-gradient(#ffe27a,#ffd34d 45%,#e8b830);box-shadow:inset 0 .15cqw 0 #fff3a0,0 .3cqw 0 #7a5a00}
+/* fichas y tarjetas como pantallas encastradas */
+.item,.carta{background:linear-gradient(#141a3a,#10153a);border:.2cqw solid #05060f;box-shadow:inset 0 0 0 .15cqw var(--metal2)}
+.carta.on{box-shadow:inset 0 0 0 .2cqw var(--au),0 0 1cqw #ffd34d33;border-color:#05060f}
+/* pantalla de fósforo (diario, avisos) */
+.fosforo{background:repeating-linear-gradient(#071a10 0 .2cqw,#05130c .2cqw .4cqw);color:#8affb8;border:.25cqw solid #05060f;box-shadow:inset 0 0 0 .2cqw #1f4a30,inset 0 0 1.5cqw #000c}
+.fosforo .nota{color:#7ae8a2;text-shadow:0 0 .4cqw #5cff9a55}.fosforo .tag{color:#5cff9a}
+.ambar{background:repeating-linear-gradient(#1a1206 0 .2cqw,#140d04 .2cqw .4cqw);border:.25cqw solid #05060f;box-shadow:inset 0 0 0 .2cqw #4a3410,inset 0 0 1.5cqw #000c}
+.ambar .nota,.ambar span{color:#ffcf6a;text-shadow:0 0 .4cqw #ffb03a55}
+/* barra superior: listón metálico */
+.top{background:linear-gradient(#2a3050,#161b34 55%,#0e1124);border-bottom:.3cqw solid #05060f;box-shadow:inset 0 .15cqw 0 #5a6698,0 .2cqw 0 var(--metal2)}
+.top .res i{box-shadow:0 0 .4cqw currentColor}
+/* vistas a pantalla completa: mamparo de placas */
+.vista{background:linear-gradient(#05060fea,#05060fd8),repeating-linear-gradient(90deg,transparent 0 9.9cqw,#2a305088 9.9cqw 10cqw),repeating-linear-gradient(transparent 0 9.9cqw,#2a305088 9.9cqw 10cqw)}
+.vista h2{color:var(--au);text-shadow:.2cqw .2cqw 0 #05060f}
+.botones{padding:.45cqw;background:#0a0d20;border:.25cqw solid #05060f;box-shadow:inset 0 0 0 .15cqw var(--metal2),0 .3cqw 0 #05060f}
+/* título: consola de mando */
+#titulo .menu{padding:1.6cqw 1.4cqw 1.3cqw;width:25cqw}
+#titulo .menu::before{width:auto;height:auto;background:none;box-shadow:none;border-radius:0;animation:none;white-space:nowrap;content:"CONSOLA DE MANDO";position:absolute;left:1.4cqw;top:.45cqw;font:.85cqw Silkscreen,monospace;letter-spacing:.2em;color:var(--dim)}
+/* consejos del tutorial */
+#consejo{position:absolute;z-index:20;max-width:34cqw;pointer-events:auto;font-size:1.6cqw;padding:1.6cqw 1.5cqw 1.1cqw;display:flex;flex-direction:column;gap:.6cqw}
+#consejo .fila{justify-content:flex-end}#consejo p{margin:0;line-height:1.25}
+#consejo button{font-size:1.5cqw;min-height:0;padding:.3cqw .9cqw}
+#consejo .flecha{position:absolute;width:0;height:0;border:1cqw solid transparent}
+#resalte{position:absolute;z-index:19;pointer-events:none;border:.3cqw solid var(--au);box-shadow:0 0 0 100vmax #05060f88,0 0 1.2cqw var(--au);animation:latido 1s infinite}
+@container (max-width:1000px){#consejo{font-size:2.3cqw;max-width:46cqw}#consejo button{font-size:2.1cqw}}
+.hud .ayuda{position:absolute;left:50%;top:9.5cqw;transform:translateX(-50%);font-size:1.4cqw;padding:.5cqw 1.2cqw;color:#8affb8;white-space:nowrap}

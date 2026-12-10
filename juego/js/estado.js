@@ -5,7 +5,7 @@ const leer=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d
 const escribir=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const LEG_NUEVO=()=>({renombre:0,total:0,caps:['varo','nera'],mej:[],rec:{partidas:0,victorias:0,sector:0,combates:0}});
 let LEG=leer(K_LEGADO,null)||LEG_NUEVO();
-let OPC=Object.assign({sonido:.6,sacudida:true,numeros:true,escaneo:true},leer(K_OPC,{}));
+let OPC=Object.assign({sonido:.6,sacudida:true,numeros:true,escaneo:true,consejos:true,dialogos:true},leer(K_OPC,{}));
 /* cada guardado local avisa a la nube (js/nube.js) para que suba una copia */
 const avisaNube=()=>{if(typeof nubeCambio==='function')nubeCambio()};
 const guardarLegado=()=>{escribir(K_LEGADO,LEG);avisaNube()};

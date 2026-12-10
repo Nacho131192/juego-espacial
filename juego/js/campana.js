@@ -17,7 +17,9 @@ const NOMBRE={ojo:'Ojo Rojo',brasa:'Madre Brasa',reina:'La Reina del Enjambre',e
 /* ---------- escenas de historia ---------- */
 /* q: quién habla (cap, trip = primer tripulante, o una clave de RETR); r: solo si hay alguien con ese rol */
 const ESCENAS={
- inicio:[{q:'voz',t:'Hace tres noches eras el contramaestre de Ojo Rojo. Esta noche eres capitán: le robaste un carguero y la Carta del Vacío, un cristal que marca la ruta al tesoro del Leviatán.'},
+ prologo:[{q:'voz',t:'Puerto Garfio, guarida de Ojo Rojo. Llevas meses siendo su contramaestre… y esta noche te vas.'},
+  {q:'trip',t:'¡Capitán! Tengo la carta. Los guardias bajan a la bodega: hay que llegar al puente del carguero y soltar amarras.'},{q:'cap',t:'Pues abrámonos paso.'}],
+ inicio:[{q:'voz',t:'Eras el contramaestre de Ojo Rojo. Ahora eres capitán: te has llevado uno de sus cargueros y la Carta del Vacío, un cristal que marca la ruta al tesoro del Leviatán.'},
   {q:'ojo',t:'¿Me oyes, contramaestre? Me has robado una nave y mi carta. Te voy a colgar del mástil por las dos cosas.'},
   {q:'cap',t:'Ven a buscarla, Ojo Rojo. El vacío es muy grande.'},
   {q:'trip',t:'Capitán, la carta marca tres sectores. Si la banda nos alcanza, nos emboscará. No perdamos el tiempo.'}],
@@ -188,3 +190,59 @@ EVENTOS.push(
   {t:'Limpiar la bodega a tiros',ef:()=>({combate:'defensa',txt:'¡Eclosionan!'})},
   {t:'Abrir la esclusa y tirarlo todo (−20 chatarra)',ef:P=>(dar(P,{chatarra:-20}),'Adiós huevos. Adiós chatarra.')}]}
 );
+
+/* ---------- tutorial: consejos la primera vez que ves cada pantalla ---------- */
+/* cada consejo: [destino, texto]. Destino: selector de la interfaz, función que da {x,y} del lienzo, o null (centro) */
+const CONSEJOS={
+ mapa:[[()=>{const v=vecinos(P.nodo).map(i=>P.mapa.nodos[i]);return v[0]&&{x:v[0].x,y:v[0].y,r:22}},'Este es el mapa del sector. Los destinos que parpadean están conectados contigo: tócalos para ver qué hay y cuánto cuesta el salto.'],
+  ['.lado .panel .bar','La banda de Ojo Rojo te persigue. Cada salto sube esta barra; si llega al 100%, te emboscan.'],
+  ['.top','Tus recursos. Cada salto gasta 1 combustible, raciones según la tripulación y sus sueldos.'],
+  ['.botones','Desde aquí mejoras la nave, gestionas la tripulación y el hangar, y ves las armas y sinergias del capitán.'],
+  [null,'Iconos: estación (tienda), carguero (abordaje), pecio (duelo de naves), planeta (desembarco), señal (evento), estrella roja (lugarteniente) y el jefe al final. Las líneas moradas son atajos por la tormenta.']],
+ estacion:[['.tabs','La estación libre es tu puerto seguro: compra armas y objetos, repara, contrata tripulación, vende el botín y acepta contratos.'],
+  ['.tabs [data-v=ctr]','Los contratos dan créditos, piezas y reputación. El objetivo aparece en el mapa con una bandera.'],
+  ['[data-a=zarpar]','Cuando acabes, zarpa para volver al mapa.']],
+ nave:[['.tabs','Mejoras: ranuras de combate. Salas: tripulación, armas y botín. Hangar: tus cazas. Capitán: armas, sinergias y habilidad.']],
+ combate:[['.hud .tl','Tu vida y tu nivel. El botín da experiencia: al subir de nivel eliges una mejora.'],
+  ['#hhab','Tu habilidad especial. Úsala con Espacio o tocando este botón cuando se ilumine.'],
+  ['.hud .tc','La oleada y el tiempo que queda. Aguanta hasta que llegue a cero.']],
+ duelo:[['#hgrupo','En los duelos de naves luchan tus cazas. Si los derriban, repáralos con chatarra en el hangar.'],['#hhab','La habilidad de la nave es una andanada de misiles que buscan a los enemigos.']]};
+let CONSJ=null;
+function consejos(id,intento=0){if(OPC.consejos===false||!P)return;LEG.consejos=LEG.consejos||[];if(LEG.consejos.includes(id)||CONSJ)return;
+ if(UI.querySelector('.capa')){if(intento<40){const e0=escena;setTimeout(()=>{if(escena===e0)consejos(id,intento+1)},500)}return}
+ LEG.consejos.push(id);guardarLegado();const lista=CONSEJOS[id].filter(([d])=>!d||typeof d==='function'?true:UI.querySelector(d));if(!lista.length)return;
+ const pausado=escena==='combate'&&C&&C.estado==='jugando';if(pausado)C.estado='tutorial';
+ const caja=document.createElement('div');caja.id='consejo';caja.className='panel';const res=document.createElement('div');res.id='resalte';JUEGO.append(res,caja);
+ let i=0;const esc0=alEsc;
+ const fin=()=>{caja.remove();res.remove();CONSJ=null;alEsc=esc0;if(pausado&&C&&C.estado==='tutorial')C.estado='jugando'};
+ const pon=()=>{const[d,t]=lista[i],J=JUEGO.getBoundingClientRect(),q=J.width/100;let r=null;
+  if(typeof d==='function'){const o=d();if(o){const k=J.width/W;r={l:(o.x-o.r)*k,t:(o.y-o.r)*k,w:o.r*2*k,h:o.r*2*k}}}
+  else if(d){const el=UI.querySelector(d);if(el){const b=el.getBoundingClientRect();r={l:b.left-J.left,t:b.top-J.top,w:b.width,h:b.height}}}
+  caja.innerHTML=`<span class="tag au">CONSEJO ${i+1}/${lista.length}</span><p>${t}</p><div class="fila"><button class="sec" data-k="no">No más consejos</button><button data-k="ok">${i<lista.length-1?'Siguiente':'Entendido'}</button></div>`;
+  if(r){const m=.6*q;Object.assign(res.style,{display:'block',left:r.l-m+'px',top:r.t-m+'px',width:r.w+2*m+'px',height:r.h+2*m+'px'})}else res.style.display='none';
+  const cw=caja.offsetWidth,ch=caja.offsetHeight;let x,y;
+  if(!r){x=(J.width-cw)/2;y=(J.height-ch)/2}
+  else{x=Math.max(q,Math.min(J.width-cw-q,r.l+r.w/2-cw/2));y=r.t+r.h+1.5*q;if(y+ch>J.height-q)y=r.t-ch-1.5*q;if(y<q){y=Math.max(q,Math.min(J.height-ch-q,r.t));x=r.l>J.width/2?r.l-cw-1.5*q:r.l+r.w+1.5*q}}
+  caja.style.left=x+'px';caja.style.top=y+'px';caja.querySelector('[data-k=ok]').focus()};
+ caja.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;sfx('click');if(b.dataset.k==='no'){OPC.consejos=false;guardarOpc();fin();toast('Consejos desactivados. Puedes reactivarlos en Opciones.');return}if(++i>=lista.length)fin();else pon()});
+ CONSJ={fin};alEsc=fin;pon()}
+
+/* ---------- prólogo jugable: la huida de Puerto Garfio ---------- */
+const PROLOGO={modo:'A',fondo:'cubierta',oleadas:2,dur:14,en:{pir:1},botin:'cr',titulo:'Huida de Puerto Garfio',salas:['bodega','puente'],sector:1,tipo:'prologo',seguro:1,guia:1};
+const GUIA=[{pc:'MUÉVETE CON WASD O LAS FLECHAS',tc:'ARRASTRA EL DEDO PARA MOVERTE',ok:()=>C.guiaD>90},
+ {pc:'TUS ARMAS DISPARAN SOLAS: ACÉRCATE A LOS PIRATAS',ok:()=>C.kills>=3},
+ {pc:'RECOGE EL BOTÍN: DA CRÉDITOS Y EXPERIENCIA',ok:()=>C.botin.cr>0},
+ {pc:'PULSA ESPACIO PARA USAR TU HABILIDAD',tc:'TOCA EL BOTÓN REDONDO PARA USAR TU HABILIDAD',ok:()=>C.habUsada},
+ {pc:'AGUANTA HASTA QUE EL CONTADOR LLEGUE A CERO',ok:()=>!!C.puerta||C.ola>1},
+ {pc:'',ok:()=>false}];
+function guiaPaso(dt){const g=GUIA[C.guia];if(g&&g.ok()){C.guia++;sfx('moneda')}}
+const textoGuia=()=>{if(!C||!C.cfg.guia)return'';const g=GUIA[C.guia];return g?(TACTIL&&g.tc?g.tc:g.pc):''};
+function ofrecerPrologo(seguir){
+ modal(`<span class="tag au">PRÓLOGO</span><h3>¿Aprender a jugar?</h3><p class="dim">Un prólogo corto y guiado: escapa de Puerto Garfio, la guarida de Ojo Rojo. Aprendes a moverte, a luchar, a usar tu habilidad y a cruzar las salas de un abordaje. Dura un par de minutos y no puedes morir.</p>
+  <div class="fila"><button data-a="pro">Jugar el prólogo</button><button class="sec" data-a="sin">Saltarlo</button></div>`,
+  {pro:()=>{cerrarModales();charla('prologo',()=>combatir({...PROLOGO},()=>{LEG.prologo=1;guardarLegado();P.cap.vida=statsCap(P).vidaMax;P.trip.forEach(c=>c.ko=0);guardar();irMapa();charla('inicio',()=>toast('Partida guardada automáticamente en cada salto.'))}))},
+   sin:()=>{LEG.prologo=1;guardarLegado();cerrarModales();seguir()}})}
+/* consejos al entrar por primera vez en la estación y en la nave */
+{const _e=irEstacion,_n=irNave;
+ irEstacion=function(...a){_e(...a);setTimeout(()=>escena==='estacion'&&UI.querySelector('[data-v=ctr]')&&consejos('estacion'),350)};
+ irNave=function(...a){_n(...a);setTimeout(()=>escena==='nave'&&consejos('nave'),350)}}

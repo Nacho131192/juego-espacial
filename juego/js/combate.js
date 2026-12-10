@@ -23,6 +23,7 @@ function iniciarCombate(cfg,fin){
  p.habK=ship?'andanada':(CAPITANES[P.cap.id].hab||'embestida');p.habMax=HAB[p.habK].cd*(ship?1:(1-.3*Math.min(1,tieneEsp(P,'reloj'))));p.hab=1;p.lento=0;p.rapido=0;p.dash=null;
  C.sin=ship?[]:sinergiasDe(p.armas.map(w=>w.a));C.esp={};for(const k of['estalla','vamp','espejo','loro'])C.esp[k]=ship?0:tieneEsp(P,k);
  C.minas=[];C.rayos=[];C.pulsos=[];C.humo=null;C.vapor=null;C.puerta=null;C.trans=0;C.fondoK=cfg.fondo;
+ C.guia=0;C.guiaD=0;C.habUsada=0;
  C.loro=C.esp.loro?{x:p.x,y:p.y-20,cd:0,ang:0,face:1}:null;
  if(cfg.salas&&!cfg.jefe){C.sala=0;entraSala(true)}
  C.combos=COMBOS.filter(k=>{const roles=ship?P.trip.map(c=>c.rol):C.al.map(a=>a.rol);return roles.includes(k.a)&&roles.includes(k.b)});
@@ -59,7 +60,7 @@ function anch(ax,ay){const s=spr.ship[0];return[C.pl.x-s.width/2+ax+1,C.pl.y-s.h
 /* daño al jugador */
 function herirJugador(d,x,y){const p=C.pl;if(p.inv>0)return;
  if(C.ship&&p.shield>=1){p.shield=0;p.inv=.5;boom(x,y,8);sfx('escudo');return}
- d=Math.max(1,Math.round(d-(C.ship?0:C.cs.armadura)));p.hp-=d;p.inv=.6;if(OPC.sacudida)C.shake=.2;C.nums.push({x:p.x,y:p.y-24,v:d,life:.6,col:'#ff4d6d'});sfx('dolor');
+ d=Math.max(1,Math.round(d-(C.ship?0:C.cs.armadura)));p.hp-=d;if(C.cfg.seguro)p.hp=Math.max(1,p.hp);p.inv=.6;if(OPC.sacudida)C.shake=.2;C.nums.push({x:p.x,y:p.y-24,v:d,life:.6,col:'#ff4d6d'});sfx('dolor');
  if(p.hp<=0){p.hp=0;terminar(false)}}
 
 function pasoCombate(dt){if(!C||C.estado!=='jugando')return;
@@ -69,7 +70,7 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;
  if(C.trans>0){C.trans-=dt;if(C.trans<=.3&&!C.transOk){C.transOk=1;C.sala++;entraSala()}if(C.trans<=0)C.transOk=0}
  if(C.puerta){if(Math.hypot(p.x-W/2,p.y-34)<26&&C.trans<=0){C.puerta=null;C.trans=.6;C.inter=1.4;sfx('salto')}}
  else if(C.inter>0){C.inter-=dt;if(C.inter<=0){C.ola++;C.timer=cfg.dur;if(!C.salas)banner('OLEADA '+C.ola,1.4)}}
- else if(!cfg.jefe){C.timer-=dt;if(C.timer<=0){finOleada();return}}
+ else if(!cfg.jefe&&!(cfg.guia&&C.guia<1)){C.timer-=dt;if(C.timer<=0){finOleada();return}}
  /* peligros */
  C.haz+=dt;
  /* sala de máquinas: fugas de vapor */
@@ -106,7 +107,8 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;
  cazas(dt);aliados(dt);
  /* aparición de enemigos */
  C.spawn-=dt;const tope=(cfg.jefe?8:10+C.ola*4)+cfg.sector*3;
- if(C.inter<=0&&!C.puerta&&C.spawn<=0&&C.en.length<tope&&!(cfg.jefe&&!C.jefe)){const[x,y]=puntoSpawn(),k=pesoAl(cfg.en);
+ if(cfg.guia){guiaPaso(dt);C.guiaD+=Math.hypot(mx,my)?sp*dt:0}
+ if(C.inter<=0&&!C.puerta&&!(cfg.guia&&C.guia<1)&&C.spawn<=0&&C.en.length<tope&&!(cfg.jefe&&!C.jefe)){const[x,y]=puntoSpawn(),k=pesoAl(cfg.en);
   const el=!cfg.jefe&&!['larva','mina','kami'].includes(k)&&Math.random()<.03+.02*cfg.sector;spawnEn(k,x,y,el);C.spawn=(cfg.jefe?2.2:Math.max(.28,1.05-C.ola*.13-cfg.sector*.08))*(.6+Math.random()*.6)}
  enemigos(dt);extras(dt);
  /* rocas */
@@ -184,7 +186,7 @@ function armasCap(dt){const p=C.pl,cs=C.cs,cad=cs.cadencia*(S('en2')?1.1:1),dmul
 /* habilidad activa */
 let HABPED=0;
 function pedirHabilidad(){HABPED=1}
-function usarHab(mx,my){const p=C.pl,k=p.habK,cs=C.cs;p.hab=p.habMax;
+function usarHab(mx,my){const p=C.pl,k=p.habK,cs=C.cs;p.hab=p.habMax;C.habUsada=1;
  let dx=mx||p.vx||0,dy=my||p.vy||0;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
  if(k==='embestida'){p.dash={t:.22,vx:dx*400,vy:dy*400,dmg:12*cs.dano,hit:[]};p.inv=.3;sfx('tajo')}
  else if(k==='torbellino'){p.inv=.3;sfx('tajo');for(const e of C.en){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<58+e.E.r){golpe(e,15*cs.dano,'#fff');if(!e.E.jefe&&!e.E.fija&&d>0){e.x+=(e.x-p.x)/d*28;e.y+=(e.y-p.y)/d*28}}}

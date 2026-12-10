@@ -8,7 +8,9 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 
 - Mover: WASD o flechas, o mantener pulsado el ratón.
 - En móvil: juega en horizontal; pon el dedo en cualquier parte y arrástralo (mando virtual). Botón de pausa abajo a la derecha. En el título hay «Pantalla completa».
+- Habilidad especial: Espacio (o el botón redondo en móvil).
 - Pausa: Esc.
+- La primera partida ofrece un prólogo guiado; cada pantalla muestra consejos la primera vez (se pueden repetir o desactivar en Opciones).
 - La partida se guarda sola en el navegador (localStorage).
 - Con una cuenta (botón «Entrar o crear cuenta» en el título) también se guarda en Supabase y se sincroniza entre dispositivos. Ver `../supabase/README.md`.
 
@@ -27,6 +29,7 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/mapa.js` | Generación y dibujo del mapa de sector, saltos |
 | `js/combate.js` | Motor de combate (a pie, naves y planetas) |
 | `js/pantallas.js` | Menús e interfaz |
+| `js/campana.js` | Historia y diálogos, contratos, nodos especiales, eventos encadenados, prólogo y consejos |
 | `js/principal.js` | Arranque, bucle y controles |
 
 Para retocar el equilibrio, casi todo está en `js/datos.js`.
