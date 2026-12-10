@@ -150,7 +150,7 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;
   if(!e.sucked&&!e.E.jefe&&e.k!=='mina'){const pe=(S('ex3')?.25:0)+.2*C.esp.estalla;if(pe&&Math.random()<pe)setTimeout(()=>C&&explosion(e.x,e.y,30*areaMul(),5*cs.dano),60);
    const v=(S('fi3')?1:0)+C.esp.vamp;if(v&&!ship&&p.hp<p.max){p.hp=Math.min(p.max,p.hp+v);C.nums.push({x:p.x,y:p.y-30,v,life:.5,col:'#9fffb0'})}}
   if(!e.sucked&&e.k!=='mina'&&e.k!=='larva'&&(e.E.jefe||!cfg.jefe||Math.random()<.35)){const n=e.E.jefe?(e.E.lug?25:40):(e.elite?5:(e.k==='bruto'||e.k==='fragata'||e.k==='nodriza'?4:1));for(let i=0;i<n;i++)soltar(e.x+(Math.random()-.5)*(n>1?40:0),e.y+(Math.random()-.5)*(n>1?40:0),cfg.botin)}
-  if(e===C.jefe){C.jefe=null;C.en.forEach(o=>{if(o!==e){o.hp=0;o.sucked=1}});banner('¡'+e.E.n.split(',')[0]+' DERROTAD'+(e.k==='brasa'||e.k==='escarcha'||e.k==='centinela'?'A':'O')+'!',2.5);C.botin.piezas+=e.E.lug?15:25;if(e.E.lug)C.botin.artefactos++;setTimeout(()=>C&&C.estado==='jugando'&&terminar(true),2200)}}
+  if(e===C.jefe){C.jefe=null;C.en.forEach(o=>{if(o!==e){o.hp=0;o.sucked=1}});banner('¡'+e.E.n.split(',')[0]+' DERROTAD'+(e.k==='brasa'||e.k==='escarcha'||e.k==='centinela'?'A':'O')+'!',2.5);C.botin.piezas+=e.E.lug?15:25;if(e.E.lug)C.botin.artefactos++;C.finJefe=C.t+2.2}}
  C.en=C.en.filter(e=>e.hp>0);
  /* botín */
  const im=ship?70:cs.iman;
@@ -158,7 +158,9 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;
  C.dr=C.dr.filter(d=>!d.got);
  for(const f of C.fx){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.9;f.vy*=.9;f.life-=dt}C.fx=C.fx.filter(f=>f.life>0);
  for(const n of C.nums){n.y-=dt*20;n.life-=dt}C.nums=C.nums.filter(n=>n.life>0);C.shake-=dt;
- if(C.nivPend>0&&C.estado==='jugando')abrirSubidaNivel()}
+ if(C.nivPend>0&&C.estado==='jugando')abrirSubidaNivel();
+ /* tras caer el jefe se espera un momento y se cierra el combate; si hay una subida de nivel o una pausa abiertas, se espera a que se cierren */
+ else if(C.finJefe&&C.t>=C.finJefe&&C.estado==='jugando')terminar(true)}
 
 function explosion(x,y,r,d,ex,fuego){boom(x,y,16);sfx('explosion');for(const o of C.en)if(o!==ex&&Math.hypot(o.x-x,o.y-y)<r)golpe(o,d,'#ff9a3c',0,fuego)}
 function soltar(x,y,tipo){if(tipo!=='cr'&&Math.random()<.3)return;const v=tipo==='cr'?1+rnd(3):1;C.dr.push({x,y,tipo,v});if(Math.random()<.1)C.dr.push({x:x+4,y:y+3,tipo:'piezas',v:1})}
