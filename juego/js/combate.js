@@ -59,7 +59,7 @@ function disparo(x,y,tx,ty,o){const a=Math.atan2(ty-y,tx-x)+(o.sp||0);C.bl.push(
 function disparoEn(x,y,tx,ty,dmg,col='#ff4d6d',sp=150,off=0,o={}){const a=Math.atan2(ty-y,tx-x)+off;C.eb.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dmg,col,life:o.life||4,frio:o.frio,sz:o.sz})}
 function boom(x,y,n=18){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=20+Math.random()*90;C.fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.3+Math.random()*.5,ramp:1})}C.fx.push({x,y,vx:0,vy:0,life:.14,col:'#fff',ring:1})}
 function golpe(e,d,col='#fff',crit,fuego){if(e.hp<=0)return;if(fuego&&S('fu2'))e.quema=3;e.hp-=d;e.fl=.08;if(OPC.numeros)C.nums.push({x:e.x,y:e.y-18,v:Math.round(d),life:.55,col:crit?'#ffd34d':col});sfx('impacto')}
-function anch(ax,ay){const s=spr.ship[0],p=C.pl,dx=ax+1-s.width/2,dy=ay+9-s.height/2,r=(p.ang??-Math.PI/2)+Math.PI/2,c=Math.cos(r),sn=Math.sin(r);return[p.x+dx*c-dy*sn,p.y+dx*sn+dy*c]}
+function anch(ax,ay){const s=spr.ship[0],p=C.pl,dx=(ax+1)*ESC_NAVE-s.width/2,dy=(ay+9)*ESC_NAVE-s.height/2,r=(p.ang??-Math.PI/2)+Math.PI/2,c=Math.cos(r),sn=Math.sin(r);return[p.x+dx*c-dy*sn,p.y+dx*sn+dy*c]}
 /* la nave gira poco a poco hacia donde se mueve */
 function girarNave(p,vx,vy,dt){if(!vx&&!vy)return;if(p.ang==null)p.ang=-Math.PI/2;const obj=Math.atan2(vy,vx);let d=((obj-p.ang+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;const m=7*dt;p.ang+=Math.abs(d)<=m?d:Math.sign(d)*m}
 
@@ -268,7 +268,7 @@ function enemigos(dt){const p=C.pl,ship=C.ship;
    if(e.cd<=0&&d<E.dist+120){const n=E.rafaga||1;for(let i=0;i<n;i++)setTimeout(()=>C&&e.hp>0&&disparoEn(e.x,e.y,p.x,p.y,e.dano,'#ff4d6d',150),i*140);e.cd=E.cd}}
   else if(E.ia==='kami'){if(e.st===0){if(dT<70){e.st=1;e.tt=.7}}
    else if(e.st===1){vel=0;e.tt-=dt;if((e.t*14|0)%2)e.fl=.05;if(e.tt<=0){e.st=2;e.tt=.8;e.da=ang}}
-   else{ang=e.da;vel=250;e.tt-=dt;if(Math.hypot(p.x-e.x,p.y-e.y)<(ship?spr.ship[0].width/3+8:16)||e.tt<=0){e.boom=1;e.hp=0;explosion(e.x,e.y,30,6);if(Math.hypot(p.x-e.x,p.y-e.y)<34)herirJugador(e.dano,e.x,e.y)}}}
+   else{ang=e.da;vel=250;e.tt-=dt;if(Math.hypot(p.x-e.x,p.y-e.y)<(ship?spr.ship[0].width/(3*ESC_NAVE)+8:16)||e.tt<=0){e.boom=1;e.hp=0;explosion(e.x,e.y,30,6);if(Math.hypot(p.x-e.x,p.y-e.y)<34)herirJugador(e.dano,e.x,e.y)}}}
   else if(E.ia==='cura'){if(dT<E.dist)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;
    if(e.cd<=0){e.cd=2.2;let n=0;for(const o of C.en)if(o!==e&&o.hp>0&&o.hp<o.max&&!o.E.jefe&&Math.hypot(o.x-e.x,o.y-e.y)<100){o.hp=Math.min(o.max,o.hp+4+C.cfg.sector*2);n++;for(let i=0;i<4;i++)C.fx.push({x:o.x+(Math.random()-.5)*12,y:o.y-6,vx:0,vy:-30,life:.5,col:'#5cff9a'})}
     if(n)for(let i=0;i<24;i++){const a=i/24*6.28;C.fx.push({x:e.x+Math.cos(a)*20,y:e.y+Math.sin(a)*14,vx:Math.cos(a)*90,vy:Math.sin(a)*60,life:.4,col:'#9fffb0'})}}}
@@ -277,7 +277,7 @@ function enemigos(dt){const p=C.pl,ship=C.ship;
    if(e.x<-50||e.x>W+50||e.y<-50||e.y>H+50){e.da=Math.atan2(H/2-e.y,W/2-e.x)+(Math.random()-.5)*.8}
    if(e.cd<=0&&e.x>20&&e.x<W-20&&e.y>20&&e.y<H-20){spawnEn('mina',e.x,e.y);e.cd=E.cd}}
   else if(E.ia==='mina'){vel=0;if(e.t>14){e.hp=0;e.sucked=1;e.boom=1}
-   else if(e.t>.6&&Math.hypot(p.x-e.x,p.y-e.y)<(ship?spr.ship[0].width/3+12:22)){e.hp=0;e.boom=1;e.sucked=1;boom(e.x,e.y,20);sfx('explosion');herirJugador(e.dano,e.x,e.y)}}
+   else if(e.t>.6&&Math.hypot(p.x-e.x,p.y-e.y)<(ship?spr.ship[0].width/(3*ESC_NAVE)+12:22)){e.hp=0;e.boom=1;e.sucked=1;boom(e.x,e.y,20);sfx('explosion');herirJugador(e.dano,e.x,e.y)}}
   else if(E.ia==='jefe_brasa'){const c=e.t%6.5;
    if(c<3.8){if(dT<130&&e.cd<=0){e.cd=.09;const fx=e.x+e.face*24,fy=e.y+8;disparoEn(fx,fy,tg.x,tg.y,e.dano*.35,'#ff9a3c',150,(Math.random()-.5)*.5,{life:.75})}vel*=dT<90?.2:1}
    else if(c<4.4){vel=0;e.tel=e.tel??ang;e.da=e.tel}else if(c<5.3){ang=e.da;vel=270;e.tel=undefined}else vel*=.3;
@@ -289,18 +289,18 @@ function enemigos(dt){const p=C.pl,ship=C.ship;
    if(L.f===0&&L.t<=0){L.f=1;L.t=1.2;sfx('alarma')}
    if(L.f===1){if(L.t>.3)L.a=Math.atan2(p.y-e.y,p.x-e.x);if(L.t<=0){L.f=2;L.t=.55;sfx('laser')}}
    else if(L.f===2){const cx=Math.cos(L.a),cy=Math.sin(L.a),px=p.x-e.x,py=p.y-e.y,pr=px*cx+py*cy;if(pr>0&&Math.abs(px*cy-py*cx)<(ship?14:9))herirJugador(e.dano*1.5,p.x,p.y);if(L.t<=0){L.f=0;L.t=e.hp<e.max*.5?3:4.5}}
-   if(e.cd<=0&&L.f===0){for(let i=-1;i<=1;i++)disparoEn(e.x,e.y+24,p.x,p.y,e.dano*.6,'#5ce1ff',170,i*.2);e.cd=1.8}
+   if(e.cd<=0&&L.f===0){for(let i=-1;i<=1;i++)disparoEn(e.x,e.y+30,p.x,p.y,e.dano*.6,'#5ce1ff',170,i*.2);e.cd=1.8}
    if(e.t%7<dt){spawnEn('mina',e.x-30,e.y+20);spawnEn('mina',e.x+30,e.y+20);if(e.hp<e.max*.5)spawnEn('kami',e.x,e.y+30)}}
   else if(E.ia==='jefe_ojo'){vel*=1;if(e.t%5<.6){vel*=4.5}if(e.cd<=0){for(let i=0;i<14;i++)disparoEn(e.x,e.y,e.x+Math.cos(i/14*6.28),e.y+Math.sin(i/14*6.28),e.dano*.7,'#ff4d6d',120);e.cd=3.2;sfx('alarma')}if(e.hp<e.max*.5&&e.t%7<dt){for(let i=0;i<3;i++)spawnEn('pir',e.x+(i-1)*20,e.y+20)}}
   else if(E.ia==='jefe_reina'){if(e.cd<=0){for(let i=-2;i<=2;i++)disparoEn(e.x,e.y,p.x,p.y,e.dano*.6,'#9fff6a',130,i*.18);e.cd=e.hp<e.max*.5?2.2:3.3}if(e.t%5.5<dt){for(let i=0;i<3;i++)spawnEn('bug',e.x+(i-1)*24,e.y+20)}}
   else if(E.ia==='jefe_acor'){ang=0;vel=0;e.x=W/2+Math.sin(e.t*.4)*180;e.y=70+Math.sin(e.t*.7)*12;
-   if(e.cd<=0){if((e.t|0)%10<5){for(let i=-2;i<=2;i++)disparoEn(e.x,e.y+30,p.x,p.y,e.dano*.6,'#ff9a3c',160,i*.14)}else{for(let i=0;i<18;i++)disparoEn(e.x,e.y+20,e.x+Math.cos(i/18*6.28),e.y+20+Math.sin(i/18*6.28),e.dano*.6,'#ff4d6d',110)}e.cd=e.hp<e.max*.5?1.3:2}
-   if(e.t%6<dt)for(let i=0;i<2;i++)spawnEn(Math.random()<.5?'caza':'caza2',e.x+(i?50:-50),e.y+30)}
+   if(e.cd<=0){if((e.t|0)%10<5){for(let i=-2;i<=2;i++)disparoEn(e.x,e.y+38,p.x,p.y,e.dano*.6,'#ff9a3c',160,i*.14)}else{for(let i=0;i<18;i++)disparoEn(e.x,e.y+20,e.x+Math.cos(i/18*6.28),e.y+20+Math.sin(i/18*6.28),e.dano*.6,'#ff4d6d',110)}e.cd=e.hp<e.max*.5?1.3:2}
+   if(e.t%6<dt)for(let i=0;i<2;i++)spawnEn(Math.random()<.5?'caza':'caza2',e.x+(i?62:-62),e.y+38)}
   e.vx=Math.cos(ang)*vel;e.vy=Math.sin(ang)*vel;e.x+=e.vx*dt;e.y+=e.vy*dt;if(e.vx)e.face=e.vx>0?1:-1;
   if(!E.jefe&&!E.fija)for(const o of C.en)if(o!==e&&!o.E.jefe){const d=Math.hypot(o.x-e.x,o.y-e.y);if(d<16&&d>0){e.x-=(o.x-e.x)/d*.8;e.y-=(o.y-e.y)/d*.8}}
   /* contacto */
   if(e.hitcd<=0&&E.ia!=='mina'&&E.ia!=='kami'){const rr=E.r*.8;
-   if(Math.hypot(e.x-p.x,e.y-p.y)<(ship?spr.ship[0].width/3:12)+rr*.5){herirJugador(e.dano,e.x,e.y);e.hitcd=.8;if(ship&&!E.jefe&&E.ia==='melee'){e.hp-=4}}
+   if(Math.hypot(e.x-p.x,e.y-p.y)<(ship?spr.ship[0].width/(3*ESC_NAVE):12)+rr*.5){herirJugador(e.dano,e.x,e.y);e.hitcd=.8;if(ship&&!E.jefe&&E.ia==='melee'){e.hp-=4}}
    else{for(const a of C.al)if(!a.ko&&Math.hypot(a.x-e.x,a.y-e.y)<rr+8){herirAliado(a,e.dano);e.hitcd=.8;break}
     for(const f of C.ft)if(f.inv<=0&&Math.hypot(f.x-e.x,f.y-e.y)<rr+6){herirCaza(f,e.dano*.6);golpe(e,3);e.hitcd=.8;break}}}}}
 
@@ -346,7 +346,7 @@ function dibujaCombate(g){const p=C.pl,ship=C.ship,cfg=C.cfg;g.save();if(C.shake
   if(!fly){g.fillStyle='#0008';g.fillRect(X+5,(o.y+s.height/2|0)-2,s.width-10,3);g.fillRect(X+8,(o.y+s.height/2|0)+1,s.width-16,1)}
   else if(!ship){g.fillStyle='#0006';g.fillRect(X+8,(o.y+s.height/2|0)+5,s.width-16,2)}
   if(it.pl&&ship){g.save();g.translate(o.x|0,o.y|0);g.rotate((p.ang??-Math.PI/2)+Math.PI/2);const X0=-s.width/2|0,Y0=-s.height/2|0;
-   const fl=7+P.nave.up.motor*3+((C.t*30|0)%3)*2;for(const[ex,ey]of C.d.eng){const fx=X0+ex+1-2,fy=Y0+ey+9-2;g.fillStyle='#d8641e';g.fillRect(fx,fy,4,fl);g.fillStyle='#ffb35a';g.fillRect(fx,fy,4,fl*.6);g.fillStyle='#ffe6b8';g.fillRect(fx+1,fy,2,fl*.3)}
+   const E=ESC_NAVE,fl=(7+P.nave.up.motor*3+((C.t*30|0)%3)*2)*E;for(const[ex,ey]of C.d.eng){const fx=X0+(ex+1)*E-2*E,fy=Y0+(ey+9)*E-2*E;g.fillStyle='#d8641e';g.fillRect(fx,fy,4*E,fl);g.fillStyle='#ffb35a';g.fillRect(fx,fy,4*E,fl*.6);g.fillStyle='#ffe6b8';g.fillRect(fx+E,fy,2*E,fl*.3)}
    g.drawImage(s,X0,Y0);g.restore()}
   if(it.ko){g.save();g.globalAlpha=.55;g.translate(o.x|0,o.y|0);g.rotate(Math.PI/2);g.drawImage(s,-s.width/2|0,-s.height/2|0);g.restore();continue}
   else if(it.rot){g.save();g.translate(o.x|0,o.y|0);g.rotate(Math.atan2(o.vy||0,o.vx||0)+(it.ft?Math.PI/2:-Math.PI/2));g.drawImage(s,-s.width/2|0,-s.height/2|0);g.restore()}

@@ -143,23 +143,23 @@ const ENEM={
  bruto:{k:'bruto',vida:45,vel:26,dano:6,xp:4,ia:'melee',r:18},
  dron:{k:'dron',vida:6,vel:56,dano:2,xp:1,ia:'melee',r:11,vuela:1},
  bug:{k:'bug',vida:10,vel:46,dano:3,xp:1,ia:'melee',r:13},
- caza:{k:'caza',vida:12,vel:64,dano:4,xp:1,ia:'melee',r:13,nave:1},
- caza2:{k:'caza2',vida:12,vel:58,dano:3,xp:1,ia:'tirador',r:13,nave:1,cd:2,dist:150},
- fragata:{k:'fragata',vida:70,vel:30,dano:6,xp:6,ia:'tirador',r:24,nave:1,cd:1.4,dist:170,rafaga:3},
+ caza:{k:'caza',vida:12,vel:64,dano:4,xp:1,ia:'melee',r:19,nave:1},
+ caza2:{k:'caza2',vida:12,vel:58,dano:3,xp:1,ia:'tirador',r:19,nave:1,cd:2,dist:150},
+ fragata:{k:'fragata',vida:70,vel:30,dano:6,xp:6,ia:'tirador',r:30,nave:1,cd:1.4,dist:170,rafaga:3},
  escudero:{k:'escudero',vida:26,vel:32,dano:4,xp:2,ia:'melee',r:13,escudo:1,d:'Su escudo frena las balas de frente. Rodéalo o usa explosivos.'},
  kami:{k:'kami',vida:7,vel:48,dano:9,xp:1,ia:'kami',r:11,vuela:1,d:'Se acerca, parpadea y se lanza contra ti. Apártate.'},
  cura:{k:'cura',vida:14,vel:30,dano:2,xp:2,ia:'cura',r:12,dist:140,d:'Cura a los enemigos cercanos. Mátalo primero.'},
  torreta:{k:'torreta',vida:34,vel:0,dano:3,xp:2,ia:'torreta',r:13,cd:2.6,fija:1},
  nodriza:{k:'nodriza',vida:38,vel:22,dano:5,xp:3,ia:'melee',r:18,crias:3,d:'Al morir suelta larvas.'},
  larva:{k:'larva',vida:4,vel:72,dano:2,xp:0,ia:'melee',r:8},
- minador:{k:'minador',vida:20,vel:44,dano:3,xp:2,ia:'minador',r:14,nave:1,cd:1.6},
+ minador:{k:'minador',vida:20,vel:44,dano:3,xp:2,ia:'minador',r:21,nave:1,cd:1.6},
  mina:{k:'mina',vida:3,vel:0,dano:7,xp:0,ia:'mina',r:6,fija:1},
  brasa:{k:'brasa',vida:340,vel:30,dano:6,xp:20,ia:'jefe_brasa',r:22,jefe:1,lug:1,n:'MADRE BRASA, LUGARTENIENTE'},
  escarcha:{k:'escarcha',vida:420,vel:20,dano:6,xp:20,ia:'jefe_escarcha',r:26,jefe:1,lug:1,n:'ESCARCHA, LA MADRE DEL VELO'},
- centinela:{k:'centinela',vida:320,vel:30,dano:7,xp:20,ia:'jefe_centinela',r:26,jefe:1,lug:1,nave:1,n:'CORBETA CENTINELA'},
+ centinela:{k:'centinela',vida:320,vel:30,dano:7,xp:20,ia:'jefe_centinela',r:33,jefe:1,lug:1,nave:1,n:'CORBETA CENTINELA'},
  ojo:{k:'ojo',vida:420,vel:38,dano:6,xp:30,ia:'jefe_ojo',r:26,jefe:1,n:'OJO ROJO, REY PIRATA'},
  reina:{k:'reina',vida:620,vel:24,dano:7,xp:30,ia:'jefe_reina',r:34,jefe:1,n:'LA REINA DEL ENJAMBRE'},
- acorazado:{k:'acorazado',vida:900,vel:18,dano:8,xp:30,ia:'jefe_acor',r:52,jefe:1,nave:1,n:'ACORAZADO DEL ALMIRANTE'}
+ acorazado:{k:'acorazado',vida:900,vel:18,dano:8,xp:30,ia:'jefe_acor',r:65,jefe:1,nave:1,n:'ACORAZADO DEL ALMIRANTE'}
 };
 
 /* ---------- sectores ---------- */

@@ -27,8 +27,8 @@ const esAtajo=(a,b)=>P.mapa.enl.some(([x,y,t])=>x===a&&y===b&&t);
 /* iconos de nodo (se generan una vez por sector) */
 let ICONOS_MAPA=null,FONDO_MAPA={};
 function iconosMapa(){const sec=SECTORES[P.sector-1],k=P.sector;if(ICONOS_MAPA&&ICONOS_MAPA.k===k)return ICONOS_MAPA;
- const merc=SC(RE(shipP({canon:1,torretas:0,blindaje:0,garfio:0},SHIPS[0]),{'#74777f':'#8a7a5a','#7a6548':'#8a6a3a','#4e6163':'#6a5a40','#6c3b33':'#7a5a3a'}),.42);
- const pec=[...SC(greyP(shipP({canon:1,torretas:0,blindaje:0,garfio:0},SHIPS[1])),.36),['e',14,20,2,2,'#ff9a3c',{glow:1}]];
+ const merc=SC(RE(shipP({canon:1,torretas:0,blindaje:0,garfio:0},SHIPS[0]),{'#74777f':'#8a7a5a','#7a6548':'#8a6a3a','#4e6163':'#6a5a40','#6c3b33':'#7a5a3a'}),.42/ESC_NAVE);
+ const pec=[...SC(greyP(shipP({canon:1,torretas:0,blindaje:0,garfio:0},SHIPS[1])),.36/ESC_NAVE),['e',14,20,2,2,'#ff9a3c',{glow:1}]];
  const jefeP={ojo:()=>raster(34,40,SC(OJO(0),.55)),reina:()=>raster(48,36,SC(T(REINA(0),0,3),.58)),acorazado:()=>raster(64,42,SC(ACORAZADO(),.5))};
  ICONOS_MAPA={k,estacion:rICN(ICN.estacion),mercante:raster(28,44,merc),pecio:raster(28,40,pec),caido:raster(28,40,[...pec.slice(0,-1),['e',14,20,2.4,2.4,'#6cc8dc',{glow:1}]]),planeta:planet(13,sec.pc),base:rICN(ICN.base),evento:rICN(ICN.evento),jefe:jefeP[sec.jefe](),
   tormenta:rICN(ICN.tormenta),negro:rICN(ICN.negro),astillero:rICN(ICN.astillero),refugio:rICN(ICN.refugio),elite:rICN(ICN.elite),patrulla:raster(30,28,SC(CAZA_A(),.8))};
@@ -47,7 +47,7 @@ function dibujaMapa(g,t){const M=P.mapa,I=iconosMapa(),cur=M.nodos[P.nodo],vec=v
   if(n.hecho&&n.id!==P.nodo){g.fillStyle='#5cff9a';g.fillRect(n.x+8,n.y+8,4,4);g.fillStyle=OUT;g.fillRect(n.x+9,n.y+9,2,2)}
   if(n.objetivo&&!n.hecho){const fx=n.x+6,fy=n.y-s.height/2-10+Math.sin(t*3)*1.5;g.fillStyle=OUT;g.fillRect(fx-1,fy-1,3,14);g.fillRect(fx+1,fy-1,10,8);g.fillStyle='#c8a858';g.fillRect(fx,fy,1,12);g.fillStyle='#ffd34d';g.fillRect(fx+1,fy,9,6);g.fillStyle='#1a1020';g.fillRect(fx+4,fy+2,3,2)}
   if(alc){const r=Math.max(s.width,s.height)/2+6+Math.sin(t*4)*1.5,col=n.id===mapaSel?'#ffd34d':n.id===mapaHover?'#ffffff':'#5ce1ff';g.fillStyle=col;for(let a=0;a<40;a+=2){const an=a/40*6.28+t*.8;g.fillRect(n.x+Math.cos(an)*r-1,n.y+Math.sin(an)*r-1,2,2)}}}
- const me=spr.ship[0],q=.5;g.drawImage(me,cur.x-me.width*q/2|0,cur.y-me.height*q-12|0,me.width*q,me.height*q);
+ const me=spr.ship[0],q=.5/ESC_NAVE;g.drawImage(me,cur.x-me.width*q/2|0,cur.y-me.height*q-12|0,me.width*q,me.height*q);
  g.fillStyle='#0000000e';if(OPC.escaneo)for(let j=0;j<H;j+=2)g.fillRect(0,j,W,1)}
 function nodoEn(x,y){const M=P.mapa;let b=null,bd=24;for(const n of M.nodos){const d=Math.hypot(n.x-x,n.y-y);if(d<bd){bd=d;b=n}}return b}
 

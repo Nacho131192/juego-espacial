@@ -63,6 +63,10 @@ const DG={0:'111101101101111',1:'010110010010111',2:'111001111100111',3:'1110011
 function num(g,n,x,y,col){String(n).split('').forEach((d,k)=>{const m=DG[d];if(!m)return;for(let i=0;i<15;i++)if(m[i]==='1'){g.fillStyle=OUT;g.fillRect(x+k*8+(i%3)*2+1,y+(i/3|0)*2+1,2,2);g.fillStyle=col;g.fillRect(x+k*8+(i%3)*2,y+(i/3|0)*2,2,2)}})}
 /* escala entera de un sprite dentro de un lienzo cuadrado (para la interfaz) */
 function big(s,size,hh){const[c,x]=cv2(size,hh||size);const q=Math.max(1,Math.floor(Math.min(size/s.width,(hh||size)/s.height)));x.drawImage(s,(size-s.width*q)/2|0,((hh||size)-s.height*q)/2|0,s.width*q,s.height*q);return c}
+/* escala de naves: las piezas crecen, pero los detalles finos (DT) mantienen su grosor,
+   así que una nave más grande gana resolución en lugar de engordar sus líneas */
+const SCN=(P,k)=>P.map(p=>{const q=[...p],o=q[q.length-1],fino=o&&typeof o==='object'&&!Array.isArray(o)&&o.n,f=v=>fino&&Math.abs(v)<=.6?v:v*k;
+ if(q[0]==='p')q[1]=q[1].map(v=>v*k);else if(q[0]==='l'){for(let i=1;i<5;i++)q[i]*=k;if(!fino)q[5]*=k}else{q[1]*=k;q[2]*=k;q[3]=f(q[3]);q[4]=f(q[4])}return q});
 /* escala de primitivas */
 const SC=(P,k)=>P.map(p=>{const q=[...p];if(q[0]==='p')q[1]=q[1].map(v=>v*k);else{const n=q[0]==='l'?6:5;for(let i=1;i<n;i++)q[i]*=k}return q});
 
