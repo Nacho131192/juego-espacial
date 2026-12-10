@@ -44,7 +44,8 @@ function entraSala(prim){const k=C.cfg.salas[C.sala],p=C.pl;C.salas=1;C.fondoK='
 function escala(){const s=C.cfg.sector;return{v:(1+.5*(s-1))*(1+.1*(C.ola-1)),d:1+.3*(s-1)}}
 function spawnEn(k,x,y,elite){const E=ENEM[k],sc=escala(),m=elite?3:1;
  const e={k,E,x,y,hp:E.vida*sc.v*m,max:E.vida*sc.v*m,dano:E.dano*sc.d*(elite?1.3:1),sp:E.vel*(E.jefe?1:1+.03*C.ola),fl:0,wob:Math.random()*6,face:1,cd:E.cd?Math.random()*E.cd:0,hitcd:0,t:0,vx:0,vy:0,elite:!!elite,st:0,qt:0,quema:0};
- C.en.push(e);return e}
+ if(spr[k+'A']&&esArmada(C.cfg))e.sk=k+'A';C.en.push(e);return e}
+const esArmada=c=>c.tipo==='patrulla'||c.jefe==='acorazado'||c.jefe==='centinela';
 function puntoSpawn(){const m=C.cfg.modo;
  if(m==='A'){const[x,y]=pick(LOCKS);return[x+(Math.random()-.5)*16,y+(Math.random()-.5)*16]}
  if(m==='C'){const[x,y]=pick(CRACKS);return[x+(Math.random()-.5)*20,y+(Math.random()-.5)*14]}
@@ -323,7 +324,7 @@ function dibujaCombate(g){const p=C.pl,ship=C.ship,cfg=C.cfg;g.save();if(C.shake
  for(const r of C.rocks)g.drawImage(r.r,r.x-r.r.width/2|0,r.y-r.r.height/2|0);
  const DCOL={cr:['#fff3a0','#f2c14e','#b08020'],chatarra:['#c8cfe6','#8a93b0','#5a6488'],piezas:['#bff4ff','#5ce1ff','#2a8aa8'],mineral:['#ffd0ff','#b07bff','#6a40b0'],artefactos:['#fff','#5cff9a','#2a8a5a']};
  for(const d of C.dr){const b=Math.sin(C.t*6+d.x)>0,X=d.x|0,Y=d.y|0,c=DCOL[d.tipo];g.fillStyle=OUT;g.fillRect(X-3,Y-2.5,7,6);g.fillStyle=c[1];g.fillRect(X-2.5,Y-2,6,5);g.fillStyle=c[0];g.fillRect(X-2.5,Y-2,6,1);g.fillRect(X-2.5,Y-2,1,5);g.fillStyle=c[2];g.fillRect(X+.5,Y+.5,3,2.5);if(b){g.fillStyle='#fff';g.fillRect(X-1.5,Y-1,1,1)}}
- const ents=[...C.en.map(e=>({o:e,k:e.k,fl:e.fl>0,an:!e.E.nave,fx:!e.E.nave&&(!e.E.jefe||e.E.lug)&&!e.E.fija,rot:e.E.nave&&!e.E.jefe,fly:e.E.vuela||e.E.nave})),...C.al.map(a=>({o:a,k:a.k,an:!a.ko,fx:1,ko:a.ko,fl:a.inv>0&&(C.t*12|0)%3===0})),...C.ft.map(a=>({o:a,k:a.k,fl:a.inv>0&&(C.t*12|0)%3===0,rot:1,ft:1})),{o:p,k:ship?'ship':'cap',fl:p.inv>0&&(C.t*12|0)%3===0,pl:1,fx:!ship,an:!ship}].sort((a,b)=>a.o.y-b.o.y);
+ const ents=[...C.en.map(e=>({o:e,k:e.sk||e.k,fl:e.fl>0,an:!e.E.nave,fx:!e.E.nave&&(!e.E.jefe||e.E.lug)&&!e.E.fija,rot:e.E.nave&&!e.E.jefe,fly:e.E.vuela||e.E.nave})),...C.al.map(a=>({o:a,k:a.k,an:!a.ko,fx:1,ko:a.ko,fl:a.inv>0&&(C.t*12|0)%3===0})),...C.ft.map(a=>({o:a,k:a.k,fl:a.inv>0&&(C.t*12|0)%3===0,rot:1,ft:1})),{o:p,k:ship?'ship':'cap',fl:p.inv>0&&(C.t*12|0)%3===0,pl:1,fx:!ship,an:!ship}].sort((a,b)=>a.o.y-b.o.y);
  for(const it of ents){const o=it.o,moving=it.pl?p.mv:1,fr=it.an&&moving?((C.t*7+o.x*.05|0)&1):0,s=(it.fl?flash:spr)[it.k][fr],X=o.x-s.width/2|0,Y=(o.y-s.height/2|0)-(fr&&it.fx?1:0),fly=it.rot||it.fly||(it.pl&&ship);
   if(!fly){g.fillStyle='#0008';g.fillRect(X+5,(o.y+s.height/2|0)-2,s.width-10,3);g.fillRect(X+8,(o.y+s.height/2|0)+1,s.width-16,1)}
   else if(!ship){g.fillStyle='#0006';g.fillRect(X+8,(o.y+s.height/2|0)+5,s.width-16,2)}

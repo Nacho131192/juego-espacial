@@ -106,7 +106,7 @@ const LLEGADAS={
   cerrarModales();nodoOpciones(n,av+(done.length?`<div class="panel" style="padding:.6cqw">${done.map(t=>`<span class="nota vd">${t}</span>`).join('<br>')}</div>`:''),'REFUGIO','#ff9a3c','Refugio pirata','Un asteroide hueco lleno de tabernas, apuestas y gente que no hace preguntas. Aquí la reputación pirata vale más que el dinero.',ops,raster(...ICN.refugio))},
  negro:(n,av)=>{n.hecho=1;P.pendiente=null;guardar();irNegro(n)},
  astillero:(n,av)=>{n.hecho=1;P.pendiente=null;guardar();irAstillero(n)},
- patrulla:(n,av)=>{const s=P.sector,img=raster(36,34,CAZA('#2a4a8a','#1a2a5a'));
+ patrulla:(n,av)=>{const s=P.sector,img=raster(36,34,CAZA_A());
   if(P.rep.armada>=25){nodoOpciones(n,av,'AMISTOSA','#5ce1ff','Patrulla de la Armada','El oficial de guardia te reconoce: has hecho buenos servicios a la Armada.',[{t:'Aceptar suministros',ef:()=>{dar(P,{combustible:2,raciones:4});P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.2));return'+2 combustible, +4 raciones y reparan el 20% del casco.'}}],img);return}
   const peaje=30*s;nodoOpciones(n,av,'CONTROL','#5ce1ff','Patrulla de la Armada','Dos cazas y una corbeta bloquean la ruta. «Carguero, prepárese para la inspección».',[
    {t:`Pagar el peaje (${peaje} CR)`,ok:P.rec.cr>=peaje,ef:()=>{dar(P,{cr:-peaje});cambiaRep(P,'armada',3);return'Pagas y te dejan pasar.'}},

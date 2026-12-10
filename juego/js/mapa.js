@@ -27,11 +27,11 @@ const esAtajo=(a,b)=>P.mapa.enl.some(([x,y,t])=>x===a&&y===b&&t);
 /* iconos de nodo (se generan una vez por sector) */
 let ICONOS_MAPA=null,FONDO_MAPA={};
 function iconosMapa(){const sec=SECTORES[P.sector-1],k=P.sector;if(ICONOS_MAPA&&ICONOS_MAPA.k===k)return ICONOS_MAPA;
- const merc=SC(RE(shipP({canon:1,torretas:0,blindaje:0,garfio:0},SHIPS[0]),{'#c8cfe6':'#e8c070','#6a7aa8':'#8a6a3a','#d8783a':'#a87a48','#2a9a8a':'#7a6a4a','#c8324e':'#8a5a3a'}),.42);
+ const merc=SC(RE(shipP({canon:1,torretas:0,blindaje:0,garfio:0},SHIPS[0]),{'#74777f':'#8a7a5a','#7a6548':'#8a6a3a','#4e6163':'#6a5a40','#6c3b33':'#7a5a3a'}),.42);
  const pec=[...SC(greyP(shipP({canon:1,torretas:0,blindaje:0,garfio:0},SHIPS[1])),.36),['e',14,20,2,2,'#ff9a3c',{glow:1}]];
  const jefeP={ojo:()=>raster(34,40,SC(OJO(0),.55)),reina:()=>raster(48,36,SC(T(REINA(0),0,3),.58)),acorazado:()=>raster(64,42,SC(ACORAZADO(),.5))};
  ICONOS_MAPA={k,estacion:raster(...ICN.estacion),mercante:raster(28,44,merc),pecio:raster(28,40,pec),planeta:planet(13,sec.pc),base:raster(...ICN.base),evento:raster(...ICN.evento),jefe:jefeP[sec.jefe](),
-  tormenta:raster(...ICN.tormenta),negro:raster(...ICN.negro),astillero:raster(...ICN.astillero),refugio:raster(...ICN.refugio),elite:raster(...ICN.elite),patrulla:raster(30,28,SC(CAZA('#2a4a8a','#1a2a5a'),.8))};
+  tormenta:raster(...ICN.tormenta),negro:raster(...ICN.negro),astillero:raster(...ICN.astillero),refugio:raster(...ICN.refugio),elite:raster(...ICN.elite),patrulla:raster(30,28,SC(CAZA_A(),.8))};
  return ICONOS_MAPA}
 function fondoMapa(){const k=P.sector;if(!FONDO_MAPA[k])FONDO_MAPA[k]=hueRot(bgB(W,H,false),[0,0,70,-60][k]);return FONDO_MAPA[k]}
 

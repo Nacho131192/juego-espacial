@@ -37,7 +37,7 @@ const ICS={};const icono=k=>ICS[k]||(ICS[k]=raster(...ICON[k]));
 function registrarBase(){
  reg('pir',29,35,PIR);reg('tir',31,35,TIR);reg('bruto',41,49,BRUTO);reg('dron',30,25,DRON);reg('bug',36,25,BUG);
  reg('ojo',60,70,OJO);reg('reina',80,58,f=>T(REINA(f),0,3));
- reg('caza',36,34,()=>CAZA());reg('caza2',36,34,()=>CAZA('#2a9a8a','#1a5a5a'));
+ reg('caza',36,34,()=>CAZA());reg('caza2',36,34,()=>CAZA('#3a7a72',1));reg('cazaA',36,34,()=>CAZA_A());reg('caza2A',36,34,()=>CAZA_A(1));
  reg1('fragata',54,51,FRAGATA());reg1('acorazado',128,84,ACORAZADO());
  reg('escudero',31,35,ESCUDERO);reg('kami',30,26,f=>T(KAMI(f),0,1));reg('cura',30,35,CURA);reg('torreta',30,31,TORRETA);
  reg('nodriza',51,36,NODRIZA);reg('larva',23,16,LARVA);reg1('minador',36,34,MINADOR());reg1('mina',10,10,MINA);

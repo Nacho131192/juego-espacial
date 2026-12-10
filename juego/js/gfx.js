@@ -1,13 +1,13 @@
 /* Capitán del vacío: motor gráfico (rasterizado de pixel art por código) */
 /* ---------- color y rasterizado ---------- */
-const OUT='#140c1f';
+const OUT='#0f0e16';
 const hex=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
 const sh=(h,f)=>{const c=hex(h).map(v=>Math.round(f>0?v+(255-v)*f:v*(1+f)));return'rgb('+c.join(',')+')'};
 const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];const dith=(x,y,v)=>v*16>BY[((y&3)<<2)|(x&3)];
 function rgb2hsl([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0,l=(mx+mn)/2;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
 function hsl2hex(h,s,l){h=((h%360)+360)%360;s=Math.max(0,Math.min(1,s));l=Math.max(0,Math.min(1,l));const f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return'#'+[f(0),f(8),f(4)].map(v=>v.toString(16).padStart(2,'0')).join('')}
 const toward=(h,t,a)=>{const d=((t-h+540)%360)-180;return h+Math.sign(d)*Math.min(Math.abs(d),a)};
-const RC={};function ramp(c){if(RC[c])return RC[c];const[h,s,l]=rgb2hsl(hex(c));return RC[c]=[-.3,-.15,0,.13,.25].map(d=>hsl2hex(d<0?toward(h,250,-d*70):toward(h,55,d*50),s*(d<0?1.05:.92),l+d)).map(hex)}
+const RC={};function ramp(c){if(RC[c])return RC[c];const[h,s,l]=rgb2hsl(hex(c));return RC[c]=[-.27,-.13,0,.11,.21].map(d=>hsl2hex(d<0?toward(h,235,-d*45):toward(h,50,d*35),s*(d<0?.95:.85),l+d)).map(hex)}
 const R=2;/* densidad: cada pixel logico son RxR pixeles reales */
 function cv2(w,h){const c=document.createElement('canvas');c.width=w*R;c.height=h*R;Object.defineProperty(c,'width',{value:w});Object.defineProperty(c,'height',{value:h});c._r=R;const x=c.getContext('2d');x.setTransform(R,0,0,R,0,0);x.imageSmoothingEnabled=false;return[c,x]}
 const _di=CanvasRenderingContext2D.prototype.drawImage;
