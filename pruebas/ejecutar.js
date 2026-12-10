@@ -72,6 +72,13 @@ const PRUEBAS={
   await p.evaluate(()=>{C.inter=0;C.pl.hp=C.pl.max*.2});await esperar(200);let m=await p.evaluate(()=>({i:MUS.intObj,pe:MUS.peligro}));afirmar(m.i>=2&&m.pe,'la música no reacciona al combate: '+JSON.stringify(m));
   await combatir(p,"combateDe('jefe',2)");await esperar(1200);afirmar(await tema()==='jefe2','con el jefe no suena su tema: '+await tema());
   await p.evaluate(()=>{if(C.jefe)C.jefe.hp=C.jefe.max*.3});await esperar(200);m=await p.evaluate(()=>({i:MUS.intObj,tr:MUS.transObj}));afirmar(m.i===3&&m.tr===1,'la fase final del jefe no cambia la música: '+JSON.stringify(m));return p},
+ 'ambiente: cada lugar suena distinto, pasos y motor':async b=>{const p=await abrir(b);await p.click('[data-a="opc"]');await p.click('[data-a="ok"]');await esperar(300);
+  const lugar=()=>p.evaluate(()=>AMB.id);afirmar(await lugar()==='vacio','en el título no suena el vacío: '+await lugar());
+  await partida(p);await esperar(200);afirmar(await lugar()==='nave1','en el mapa no suena la nave: '+await lugar());
+  await combatir(p,"combateDe('mercante',1)");await esperar(200);const a=await lugar();afirmar(a==='mercante','en el abordaje no suena la cubierta: '+a);
+  const pasos=await p.evaluate(async()=>{AMB.paso=0;const x0=C.pl.x;for(let i=0;i<6;i++){C.pl.x=x0+i*6;ambienteSegunEscena();await new Promise(r=>setTimeout(r,20))}return AMB.paso>0});afirmar(pasos,'no suenan los pasos al moverse');
+  await combatir(p,"combateDe('planeta',2)");await esperar(200);afirmar(['rojo','hielo','selva'].includes(await lugar()),'en el planeta no suena su clima: '+await lugar());
+  await combatir(p,"combateDe('pecio',1)");await esperar(200);afirmar(await lugar()==='espacio'&&await p.evaluate(()=>!!AMB.motor),'en el espacio no suena el motor');return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);

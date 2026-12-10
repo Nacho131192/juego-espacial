@@ -5,7 +5,7 @@
    los instrumentos entran por capas según la intensidad (0 calma … 3 máxima), que el juego cambia según lo que pasa. */
 let AC=null,BUS=null,RUIDO=null;const ult={};
 const MUS={id:null,deseado:null,tema:null,canal:null,sig:0,paso:0};
-function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();montarBuses(AC);if(MUS.deseado)ponMusica(MUS.deseado,true)}catch(e){AC=null}}
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();montarBuses(AC);if(MUS.deseado)ponMusica(MUS.deseado,true);if(AMB.deseado)ponAmbiente(AMB.deseado)}catch(e){AC=null}}
  if(AC&&AC.state==='suspended'&&!document.hidden)AC.resume();return AC}
 function impulso(a,seg,caida=2.6,oscura=0){const n=a.sampleRate*seg|0,b=a.createBuffer(2,n,a.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0;
   for(let i=0;i<n;i++){const x=Math.random()*2-1,k=oscura?.85-.8*(i/n)*oscura:1;y+=(x-y)*Math.max(.04,k);d[i]=y*Math.pow(1-i/n,caida)}}return b}
@@ -39,7 +39,7 @@ function osc(dest,t,dur,tipo,f,f2,vol,o={}){const a=AC,os=a.createOscillator(),g
  if(o.vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=o.vib;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*(o.vibP||.01),t+(o.vibD||.12));l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+dur+.05)}
  n.connect(g);env(g,t,o.a||.004,dur,vol);conecta(g,dest);os.start(t);os.stop(t+dur+.05)}
 /* ruido filtrado (golpes, explosiones, platos) */
-function ruido(dest,t,dur,vol,o={}){const a=AC,s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=RUIDO;fl.type=o.ft||'lowpass';
+function ruido(dest,t,dur,vol,o={}){const a=AC,s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=o.marron&&MARRON?MARRON:RUIDO;fl.type=o.ft||'lowpass';
  fl.frequency.setValueAtTime(o.f||2000,t);if(o.f2)fl.frequency.exponentialRampToValueAtTime(Math.max(30,o.f2),t+dur);fl.Q.value=o.q||.7;
  s.connect(fl);fl.connect(g);env(g,t,o.a||.002,dur,vol);conecta(g,dest);s.start(t,Math.random()*1.5);s.stop(t+dur+.05)}
 
@@ -285,6 +285,91 @@ function estadoMusica(){let int=1,trans=0,peligro=false,corte=20000;
  else if(escena==='estacion'||escena==='nave')int=0;
  else if(escena==='mapa'&&P)int=P.amenaza>=70?2:1;
  return{int,trans,peligro,corte}}
-function musicaSegunEscena(){const id=temaActual();if(id!==MUS.deseado)ponMusica(id);
+function musicaSegunEscena(){const id=temaActual();if(id!==MUS.deseado)ponMusica(id);try{ambienteSegunEscena()}catch(e){}
  const e=estadoMusica();MUS.intObj=e.int;MUS.transObj=e.trans;MUS.peligro=e.peligro;
  if(BUS&&e.corte!==MUS.corte){MUS.corte=e.corte;BUS.musF.frequency.setTargetAtTime(e.corte,AC.currentTime,.25)}}
+
+/* ---------- ambiente ----------
+   Una base continua por lugar (zumbido de motores, ventilación, viento…) y sucesos sueltos de vez en cuando
+   (crujidos del casco, pitidos, ráfagas, bichos). Además, pasos que cambian con el suelo y, en el espacio,
+   el rugido de los motores que sigue a la velocidad de la nave. */
+const AMB={id:null,deseado:null,g:null,fuentes:[],eventos:[],motor:null,paso:0,px:null,py:null};
+let MARRON=null;
+const volAmb=()=>OPC.ambiente??.5;
+function busAmbiente(){if(BUS.amb)return BUS.amb;const g=AC.createGain();g.connect(BUS.comp);BUS.amb=g;
+ /* ruido marrón (grave, como un rumor lejano) */
+ const n=AC.sampleRate*4;MARRON=AC.createBuffer(1,n,AC.sampleRate);const d=MARRON.getChannelData(0);let y=0;for(let i=0;i<n;i++){y=(y+.02*(Math.random()*2-1))/1.02;d[i]=y*3.5}
+ volAmbiente();return g}
+function volAmbiente(){if(BUS&&BUS.amb)BUS.amb.gain.setTargetAtTime(volAmb()*.55,AC.currentTime,.1)}
+/* capas continuas */
+function capaRuido(dest,t,o){const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=o.marron?MARRON:RUIDO;s.loop=true;fl.type=o.ft||'lowpass';fl.frequency.value=o.f;fl.Q.value=o.q||.7;
+ s.connect(fl);fl.connect(g);g.gain.value=o.vol;g.connect(dest);
+ /* oscilación lenta del volumen o del filtro: el viento sopla a ráfagas, la ventilación respira */
+ if(o.lfo){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=o.lfo;lg.gain.value=o.vol*(o.prof||.5);l.connect(lg);lg.connect(g.gain);l.start(t);AMB.fuentes.push(l)}
+ if(o.lfoF){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=o.lfoF;lg.gain.value=o.f*(o.profF||.4);l.connect(lg);lg.connect(fl.frequency);l.start(t);AMB.fuentes.push(l)}
+ s.start(t,Math.random()*1.5);AMB.fuentes.push(s);return g}
+function capaTono(dest,t,o){const os=AC.createOscillator(),g=AC.createGain();if(ONDAS[o.tipo])os.setPeriodicWave(ONDAS[o.tipo]);else os.type=o.tipo||'sine';os.frequency.value=o.f;os.detune.value=deriva();
+ g.gain.value=o.vol;os.connect(g);g.connect(dest);if(o.lfo){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=o.lfo;lg.gain.value=o.vol*.6;l.connect(lg);lg.connect(g.gain);l.start(t);AMB.fuentes.push(l)}
+ os.start(t);AMB.fuentes.push(os);return g}
+/* sucesos sueltos */
+const SUC={
+ crujido:(D,t)=>{osc(D,t,.9,'sawtooth',72*var1(.3),52,.02,{filt:380,a:.35});ruido(D,t+.2,.5,.012,{ft:'bandpass',f:240,q:3,a:.2})},
+ tic:(D,t)=>{for(let k=0;k<2+Math.random()*3;k++)osc(D,t+k*.07+Math.random()*.03,.03,'triangle',1300*var1(.4),1200,.008)},
+ pitido:(D,t)=>{const f=[1568,1760,2093][Math.random()*3|0];osc(D,t,.08,'sine',f,f,.008);osc(D,t+.14,.08,'sine',f*1.25,f*1.25,.006)},
+ radio:(D,t)=>{for(let k=0;k<5+Math.random()*6;k++)ruido(D,t+k*.09,.07,.012*Math.random()+.004,{ft:'bandpass',f:1100+Math.random()*700,q:5})},
+ aviso:(D,t)=>{osc(D,t,.5,'triangle',880,880,.016,{a:.02});osc(D,t+.32,.7,'triangle',660,660,.014,{a:.02})},
+ golpeMetal:(D,t)=>{const f=400*var1(.5);osc(D,t,.35,'triangle',f,f*.98,.012);osc(D,t,.3,'triangle',f*2.7,f*2.6,.006);ruido(D,t,.05,.015,{f:900})},
+ puertaLejos:(D,t)=>ruido(D,t,.8,.012,{ft:'bandpass',f:900,f2:300,q:1,a:.1}),
+ traqueteo:(D,t)=>{for(let k=0;k<4+Math.random()*5;k++)ruido(D,t+k*.05+Math.random()*.02,.025,.012,{ft:'highpass',f:2500})},
+ gota:(D,t)=>osc(D,t,.09,'sine',1500*var1(.4),650,.012),
+ chisporroteo:(D,t)=>{for(let k=0;k<3+Math.random()*4;k++)ruido(D,t+Math.random()*.4,.015,.01,{ft:'highpass',f:3000})},
+ casco:(D,t)=>{osc(D,t,1.6,'sawtooth',48*var1(.2),40,.03,{filt:200,a:.6});ruido(D,t,1.4,.02,{f:160,a:.5,marron:1})},
+ radar:(D,t)=>osc(D,t,.5,'sine',1318,1318,.009,{a:.004}),
+ rafaga:(D,t)=>ruido(D,t,2.4,.05,{ft:'bandpass',f:320,f2:900,q:.9,a:1}),
+ silbido:(D,t)=>osc(D,t,2.2,'sine',900*var1(.3),1150,.006,{a:.8,vib:.7,vibP:.05}),
+ hielo:(D,t)=>{ruido(D,t,.05,.03,{ft:'highpass',f:4500});osc(D,t,.25,'sine',3100*var1(.2),2900,.008)},
+ grillo:(D,t)=>{const f=3800+Math.random()*900;for(let k=0;k<3;k++)osc(D,t+k*.06,.035,'sine',f,f*1.04,.006)},
+ trino:(D,t)=>{const f=1800+Math.random()*800;for(let k=0;k<3+Math.random()*3;k++)osc(D,t+k*.09,.06,'sine',f,f*1.5,.007)},
+ llamada:(D,t)=>osc(D,t,1.4,'suave',260*var1(.3),420,.014,{a:.3,vib:4,vibP:.03}),
+ susurro:(D,t)=>ruido(D,t,3,.02,{ft:'bandpass',f:700,f2:1400,q:6,a:1.2}),
+ estatica:(D,t)=>ruido(D,t,.6,.008,{ft:'bandpass',f:2400,q:2,a:.1})};
+/* cada lugar: base continua y sucesos con su frecuencia [mínimo, máximo] en segundos */
+const LUGARES={
+ vacio:{base:[['r',{marron:1,f:70,vol:.25,lfo:.05,prof:.3}]],suc:[['estatica',9,20],['radar',12,25]]},
+ nave:{base:[['r',{marron:1,f:120,vol:.32,lfo:.07,prof:.15}],['t',{f:55,tipo:'suave',vol:.018,lfo:.11}],['r',{f:1800,ft:'bandpass',q:.6,vol:.012,lfo:.18,prof:.3}]],suc:[['crujido',6,14],['pitido',8,20],['tic',5,12]]},
+ estacion:{base:[['r',{marron:1,f:200,vol:.22}],['r',{f:520,ft:'bandpass',q:1.4,vol:.02,lfo:.7,prof:.6,lfoF:.23}],['r',{f:350,ft:'bandpass',q:2,vol:.012,lfo:1.3,prof:.7}]],suc:[['aviso',18,35],['golpeMetal',3,9],['puertaLejos',8,16],['pitido',6,14]]},
+ mercante:{base:[['r',{marron:1,f:110,vol:.28}],['t',{f:60,vol:.012}],['t',{f:120,vol:.007}],['r',{f:2000,ft:'bandpass',q:.6,vol:.01,lfo:.2,prof:.3}]],suc:[['pitido',5,12],['puertaLejos',9,18],['tic',6,14]]},
+ pirata:{base:[['r',{marron:1,f:140,vol:.34,lfo:.09,prof:.2}],['t',{f:47,tipo:'suave',vol:.02,lfo:.17}],['r',{f:2600,ft:'highpass',vol:.004,lfo:.5,prof:.8}]],suc:[['crujido',3,8],['traqueteo',3,7],['gota',1.5,4],['chisporroteo',2,5]]},
+ espacio:{base:[['r',{marron:1,f:85,vol:.3,lfo:.06,prof:.2}],['t',{f:41,vol:.02}]],suc:[['casco',7,16],['radar',4,8],['radio',10,22]]},
+ rojo:{base:[['r',{f:420,vol:.06,lfo:.09,prof:.7,lfoF:.05}],['r',{f:5000,ft:'highpass',vol:.004,lfo:.13,prof:.8}]],suc:[['rafaga',5,11]]},
+ hielo:{base:[['r',{f:700,vol:.045,lfo:.08,prof:.7}],['r',{f:1300,ft:'bandpass',q:4,vol:.018,lfo:.11,prof:.8,lfoF:.07,profF:.3}]],suc:[['silbido',5,12],['hielo',4,10],['rafaga',8,16]]},
+ selva:{base:[['r',{f:380,vol:.03,lfo:.07,prof:.5}],['r',{f:4600,ft:'bandpass',q:8,vol:.008,lfo:21,prof:.9}]],suc:[['grillo',1,3],['trino',2,6],['gota',1,3],['llamada',9,20]]}};
+/* extras por sector en el mapa: en la Nebulosa susurra algo; en la Frontera se oye la radio de las patrullas */
+/* nivel de cada lugar: el viento filtrado pierde mucha energía y hay que subirlo */
+const NIVEL_AMB={vacio:.9,nave:.62,estacion:.8,mercante:.7,pirata:.55,espacio:.72,rojo:4.2,hielo:4.6,selva:7};
+const EXTRA_SECTOR={2:[['susurro',6,14]],3:[['radio',5,11]]};
+function lugarActual(){if(escena==='combate'&&C&&C.cfg){const cfg=C.cfg;if(cfg.modo==='B')return'espacio';if(cfg.modo==='C')return['rojo','hielo','selva'].includes(cfg.fondo)?cfg.fondo:'rojo';
+  const f=facCombate(cfg);return f==='propia'?'nave':f.startsWith('pirata')?'pirata':'mercante'}
+ if(P&&!P.fin&&P.mapa){if(escena==='estacion')return'estacion';if(['mapa','nave','resultado'].includes(escena))return'nave'+P.sector}return'vacio'}
+function ponAmbiente(id){AMB.deseado=id;if(!AC||!BUS||AMB.id===id)return;AMB.id=id;const t=AC.currentTime,bus=busAmbiente();
+ if(AMB.g){const g=AMB.g,F=AMB.fuentes;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.5);setTimeout(()=>{for(const s of F)try{s.stop()}catch(e){}try{g.disconnect()}catch(e){}},4000)}
+ AMB.fuentes=[];AMB.eventos=[];AMB.motor=null;const sec=+(id.match(/\d$/)||[0])[0],L=LUGARES[id.replace(/\d$/,'')]||LUGARES.vacio;
+ const g=AC.createGain(),rv=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(NIVEL_AMB[id.replace(/\d$/,'')]||1,t+2);g.connect(bus);rv.gain.value=.4;g.connect(rv);rv.connect(BUS.sala);AMB.g=g;
+ for(const[k,o]of L.base)(k==='r'?capaRuido:capaTono)(g,t,o);
+ /* motor de la nave en el espacio: su volumen lo marca la velocidad */
+ if(id==='espacio'){const m=capaRuido(g,t,{f:900,ft:'bandpass',q:.8,vol:0});AMB.motor=m}
+ for(const[n,a,b]of[...L.suc,...(EXTRA_SECTOR[sec]||[])])AMB.eventos.push({n,a,b,sig:t+a*.3+Math.random()*(b-a)*.6})}
+function ambPlanificar(hasta){if(!AC||!AMB.g||volAmb()<=0)return;for(const e of AMB.eventos)if(e.sig<hasta){const p=BUS.pan(Math.random()*1.4-.7);p.connect(AMB.g);
+  try{SUC[e.n](p,Math.max(e.sig,AC.currentTime))}catch(x){}setTimeout(()=>{try{p.disconnect()}catch(x){}},5000);e.sig+=e.a+Math.random()*(e.b-e.a)}}
+setInterval(()=>{if(AC&&AC.state==='running')ambPlanificar(AC.currentTime+.4)},200);
+/* pasos según el suelo */
+const PASO={metal:(D,t,v)=>{osc(D,t,.06,'triangle',150*var1(.2),110,.03*v);ruido(D,t,.03,.02*v,{ft:'highpass',f:3500})},
+ arena:(D,t,v)=>ruido(D,t,.07,.035*v,{ft:'bandpass',f:2400*var1(.3),q:.8}),
+ nieve:(D,t,v)=>{for(let k=0;k<3;k++)ruido(D,t+k*.018,.03,.025*v,{ft:'highpass',f:2800*var1(.3)})},
+ barro:(D,t,v)=>{ruido(D,t,.08,.04*v,{f:650*var1(.2),f2:300});osc(D,t,.06,'sine',95,60,.03*v)}};
+function ambienteSegunEscena(){const id=lugarActual();if(id!==AMB.deseado)ponAmbiente(id);if(!AC||!BUS||!AMB.g||escena!=='combate'||!C||!C.pl)return;
+ const p=C.pl,v=AMB.px==null?0:Math.hypot(p.x-AMB.px,p.y-AMB.py);AMB.px=p.x;AMB.py=p.y;const n=performance.now();
+ if(AMB.motor){AMB.motor.gain.setTargetAtTime(Math.min(.05,v*.012),AC.currentTime,.15);return}
+ /* pasos: un paso cada 0,3 s mientras te mueves */
+ if(v>.8&&C.estado==='jugando'&&n-AMB.paso>300&&OPC.sonido){AMB.paso=n;const suelo={rojo:'arena',hielo:'nieve',selva:'barro'}[id]||'metal';
+  const D=BUS.pan(Math.max(-.6,Math.min(.6,(p.x/W-.5)*1.2)));D.connect(BUS.sfx);PASO[suelo](D,AC.currentTime+.01,var1(.3));setTimeout(()=>{try{D.disconnect()}catch(e){}},1500)}}
