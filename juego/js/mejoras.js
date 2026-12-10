@@ -100,7 +100,7 @@ function planoNave(id,salas){const d=SHIPS.find(s=>s.id===id),H=d.hull,s={...sal
 const miniSala=(k,lv)=>raster(44,30,salaCaja(k,lv));
 
 /* tu propia cubierta como escenario de «Defiende tu nave»: las salas mejoradas se ven en las paredes */
-function fondoPropia(){const c=bgA(),x=c.getContext('2d'),s={...(P?P.nave.salas:{}),maquinas:1},E=1.5;
+function fondoPropia(){const c=escenaCubierta('propia',null,C?C.semilla||0:0),x=c.getContext('2d'),s={...(P?P.nave.salas:{}),maquinas:1},E=1.5;
  /* repartidas para no tapar las puertas ni los marcadores de la pantalla */
  const sitio=[['puente',190,20],['camarotes',380,20],['armeria',22,80],['enfermeria',22,235],['bodega',552,80],['esclusa',190,295],['maquinas',380,295]];
  for(const[k,X,Y]of sitio){const m=miniSala(k,s[k]||0);x.fillStyle='#05070a';x.fillRect(X-2,Y-1,44*E+4,30*E+3);x.drawImage(m,X,Y,m.width*E,m.height*E)}

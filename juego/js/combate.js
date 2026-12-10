@@ -25,7 +25,7 @@ function iniciarCombate(cfg,fin){
  /* habilidad, sinergias, objetos especiales y salas */
  p.habK=ship?'andanada':(P.hab&&HAB[P.hab]?P.hab:(CAPITANES[P.cap.id].hab||'embestida'));p.habMax=HAB[p.habK].cd*(ship?1:(1-.3*Math.min(1,tieneEsp(P,'reloj'))));p.hab=1;p.lento=0;p.rapido=0;p.dash=null;
  C.sin=ship?[]:sinergiasDe(p.armas.map(w=>w.a));C.esp={};for(const k of['estalla','vamp','espejo','loro'])C.esp[k]=ship?0:tieneEsp(P,k);
- C.engs=ship?motoresNave(d,P.nave.up):[];C.burbuja=0;C.minas=[];C.rayos=[];C.pulsos=[];C.humo=null;C.vapor=null;C.puerta=null;C.trans=0;C.fondoK=cfg.fondo==='propia'?'propia_'+P.nave.id+JSON.stringify(P.nave.salas):cfg.fondo;
+ C.engs=ship?motoresNave(d,P.nave.up):[];C.burbuja=0;C.minas=[];C.rayos=[];C.pulsos=[];C.humo=null;C.vapor=null;C.puerta=null;C.trans=0;C.semilla=Math.random()*3|0;limpiarEscenarios();C.fondoK=claveEscenario(cfg,null);
  C.guia=0;C.guiaD=0;C.habUsada=0;
  C.loro=C.esp.loro?{x:p.x,y:p.y-20,cd:0,ang:0,face:1}:null;
  if(cfg.salas&&!cfg.jefe){C.sala=0;entraSala(true)}
@@ -39,7 +39,7 @@ function banner(t,d=1.8){C.ban=d;C.banTxt=t}
 const S=id=>C.sin.some(q=>q.id===id);
 const areaMul=()=>S('ex2')?1.3:1;
 /* salas del abordaje: cada oleada en una sala distinta del carguero */
-function entraSala(prim){const k=C.cfg.salas[C.sala],p=C.pl;C.salas=1;C.fondoK='sala_'+k;
+function entraSala(prim){const k=C.cfg.salas[C.sala],p=C.pl;C.salas=1;C.fondoK=claveEscenario(C.cfg,k);
  p.x=W/2;p.y=H-60;C.al.forEach((a,i)=>{a.x=W/2+(i-1)*24;a.y=H-40});for(const d of C.dr)recoger(d);C.dr=[];C.minas=[];C.vapor=null;C.humo=null;
  C.obj=C.cfg.obj&&k==='puente'?{x:W/2+170,y:H/2-92,p:0,done:0}:null;
  banner(SALAN[k]+(prim?'':' · OLEADA '+(C.ola+1)),2);
@@ -80,7 +80,7 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;
  /* peligros */
  C.haz+=dt;
  /* sala de máquinas: fugas de vapor */
- if(C.fondoK==='sala_maquinas'&&C.inter<=0){if(!C.vapor&&C.haz>5){C.haz=0;C.vapor={x:90+Math.random()*(W-180),y:80+Math.random()*(H-160),t:2.4,tick:0}}
+ if(C.fondoK.includes('maquinas')&&C.inter<=0){if(!C.vapor&&C.haz>5){C.haz=0;C.vapor={x:90+Math.random()*(W-180),y:80+Math.random()*(H-160),t:2.4,tick:0}}
   if(C.vapor){const V=C.vapor;V.t-=dt;if(V.t<1.4){V.tick-=dt;if(V.tick<=0){V.tick=.5;if(Math.hypot(p.x-V.x,p.y-V.y)<32)herirJugador(2,V.x,V.y);for(const e of C.en)if(!e.E.jefe&&Math.hypot(e.x-V.x,e.y-V.y)<32)golpe(e,4,'#dfe4f3')}
     for(let i=0;i<3;i++){const a=Math.random()*6.28,r=Math.random()*30;C.fx.push({x:V.x+Math.cos(a)*r,y:V.y+Math.sin(a)*r*.6,vx:(Math.random()-.5)*20,vy:-20-Math.random()*30,life:.5,col:Math.random()<.5?'#dfe4f3':'#9aa3c0'})}}if(V.t<=0)C.vapor=null}}
  if(cfg.modo==='A'&&!cfg.jefe&&!C.salas){if(!C.brecha&&C.haz>15){C.haz=0;C.brecha={L:pick(LOCKS),t:2.8};banner('¡BRECHA EN EL CASCO!');sfx('alarma')}
