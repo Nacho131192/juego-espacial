@@ -23,7 +23,7 @@ function iniciarCombate(cfg,fin){
  else{const grupo=P.trip.filter(c=>!c.ko).slice(0,capGrupo(P));
   C.al=grupo.map((c,i)=>({c,k:'c_'+c.id,rol:c.rol,x:W/2+(i-1)*24,y:H/2+40,cd:Math.random(),ang:i*Math.PI*2/Math.max(1,grupo.length),face:1,hp:tripHpMax(c),max:tripHpMax(c),ko:0,inv:0}))}
  /* habilidad, sinergias, objetos especiales y salas */
- p.habK=ship?'andanada':(CAPITANES[P.cap.id].hab||'embestida');p.habMax=HAB[p.habK].cd*(ship?1:(1-.3*Math.min(1,tieneEsp(P,'reloj'))));p.hab=1;p.lento=0;p.rapido=0;p.dash=null;
+ p.habK=ship?'andanada':(P.hab&&HAB[P.hab]?P.hab:(CAPITANES[P.cap.id].hab||'embestida'));p.habMax=HAB[p.habK].cd*(ship?1:(1-.3*Math.min(1,tieneEsp(P,'reloj'))));p.hab=1;p.lento=0;p.rapido=0;p.dash=null;
  C.sin=ship?[]:sinergiasDe(p.armas.map(w=>w.a));C.esp={};for(const k of['estalla','vamp','espejo','loro'])C.esp[k]=ship?0:tieneEsp(P,k);
  C.minas=[];C.rayos=[];C.pulsos=[];C.humo=null;C.vapor=null;C.puerta=null;C.trans=0;C.fondoK=cfg.fondo;
  C.guia=0;C.guiaD=0;C.habUsada=0;
@@ -202,6 +202,10 @@ function usarHab(mx,my){const p=C.pl,k=p.habK,cs=C.cs;p.hab=p.habMax;C.habUsada=
  else if(k==='humo'){const e=near(p.x,p.y,C.en,400);if(e){const a=Math.atan2(p.y-e.y,p.x-e.x);dx=Math.cos(a);dy=Math.sin(a)}C.humo={x:p.x,y:p.y,t:3.5,r:62};p.dash={t:.18,vx:dx*320,vy:dy*320,dmg:0,hit:[]};p.inv=.4;sfx('escopeta')}
  else if(k==='inyeccion'){const c=Math.round(p.max*.25);p.hp=Math.min(p.max,p.hp+c);p.inv=1;p.rapido=3;C.nums.push({x:p.x,y:p.y-30,v:c,life:.8,col:'#9fffb0'});sfx('nivel');
   for(let i=0;i<24;i++){const a=Math.random()*6.28;C.fx.push({x:p.x,y:p.y,vx:Math.cos(a)*60,vy:Math.sin(a)*60-20,life:.5,col:'#5cff9a'})}}
+ else if(k==='descarga'){for(let i=0;i<12;i++){const a=i/12*6.283;disparo(p.x,p.y-4,p.x+Math.cos(a)*50,p.y-4+Math.sin(a)*50,{vel:300,col:'#5cd4f0',dmg:6*cs.dano,life:.9})}sfx('laser')}
+ else if(k==='abordaje'){const e=near(p.x,p.y,C.en,280);if(e){const a=Math.atan2(e.y-p.y,e.x-p.x);dx=Math.cos(a);dy=Math.sin(a)}p.dash={t:.28,vx:dx*460,vy:dy*460,dmg:20*cs.dano,hit:[]};p.inv=.4;sfx('tajo')}
+ else if(k==='trampa'){for(let i=0;i<3;i++){const a=i/3*6.283+C.t;C.minas.push({x:p.x+Math.cos(a)*26,y:p.y+8+Math.sin(a)*20,t:0,dmg:14*cs.dano,area:34})}sfx('escudo')}
+ else if(k==='sedante'){C.humo={x:p.x,y:p.y,t:4,r:80,dano:5*cs.dano};sfx('escopeta')}
  else if(k==='andanada'){const u=P.nave.up,[nx,ny]=anch(...C.d.nose);for(let i=0;i<8;i++){const a=(C.pl.ang??-Math.PI/2)+(i-3.5)*.32;disparo(nx,ny,nx+Math.cos(a)*50,ny+Math.sin(a)*50,{vel:150,col:'#ff9a3c',dmg:8+u.canon*2,area:26,life:3});C.bl[C.bl.length-1].mis=1}sfx('salto')}}
 
 /* minas propias, ondas, rayos, humo y mascota */
@@ -209,7 +213,7 @@ function extras(dt){const p=C.pl;
  for(const m of C.minas){m.t+=dt;if(m.t>.5){const e=near(m.x,m.y,C.en,18);if(e||m.t>20){m.fin=1;if(e)explosion(m.x,m.y,m.area,m.dmg)}}}C.minas=C.minas.filter(m=>!m.fin);
  for(const q of C.pulsos){q.r+=230*dt;for(const e of C.en){if(e.hp<=0||q.hit.includes(e))continue;const d=Math.hypot(e.x-q.x,e.y-q.y);if(Math.abs(d-q.r)<e.E.r+4){q.hit.push(e);golpe(e,q.dmg,q.col);if(!e.E.jefe&&!e.E.fija&&d>0){e.x+=(e.x-q.x)/d*22;e.y+=(e.y-q.y)/d*22}}}}C.pulsos=C.pulsos.filter(q=>q.r<q.max);
  for(const r of C.rayos)r.life-=dt;C.rayos=C.rayos.filter(r=>r.life>0);
- if(C.humo){C.humo.t-=dt;if(Math.random()<.5){const a=Math.random()*6.28,r=Math.random()*C.humo.r;C.fx.push({x:C.humo.x+Math.cos(a)*r,y:C.humo.y+Math.sin(a)*r*.7,vx:0,vy:-8,life:.6,col:Math.random()<.5?'#9aa3c0':'#6a7088'})}if(C.humo.t<=0)C.humo=null}
+ if(C.humo){C.humo.t-=dt;if(Math.random()<.5){const a=Math.random()*6.28,r=Math.random()*C.humo.r;C.fx.push({x:C.humo.x+Math.cos(a)*r,y:C.humo.y+Math.sin(a)*r*.7,vx:0,vy:-8,life:.6,col:Math.random()<.5?'#9aa3c0':'#6a7088'})}const H2=C.humo;if(H2.dano){H2.tk=(H2.tk||0)-dt;if(H2.tk<=0){H2.tk=.5;for(const e of C.en)if(e.hp>0&&Math.hypot(e.x-H2.x,e.y-H2.y)<H2.r)golpe(e,H2.dano,'#9fc8a0')}}if(C.humo.t<=0)C.humo=null}
  const L=C.loro;if(L){L.ang+=dt*1.6;L.cd-=dt;const e=near(p.x,p.y,C.en,160);let tx=p.x+Math.cos(L.ang)*26,ty=p.y-26+Math.sin(L.ang)*8;if(e&&L.cd<.5){tx=e.x;ty=e.y-6}
   L.face=tx>L.x?1:-1;L.x+=(tx-L.x)*Math.min(1,dt*6);L.y+=(ty-L.y)*Math.min(1,dt*6);if(e&&L.cd<=0&&Math.hypot(e.x-L.x,e.y-L.y)<e.E.r+8){golpe(e,4*C.esp.loro*C.cs.dano,'#5cff9a');L.cd=.8}}}
 
@@ -327,7 +331,7 @@ function dibujaCombate(g){const p=C.pl,ship=C.ship,cfg=C.cfg;g.save();if(C.shake
   const o=C.obj;if(o){g.drawImage(prop.cons,o.x-13,o.y-10);g.fillStyle=OUT;g.fillRect(o.x-16,o.y-20,32,6);g.fillStyle='#1a1d30';g.fillRect(o.x-15,o.y-19,30,4);g.fillStyle=o.done?'#5cff9a':'#5ce1ff';g.fillRect(o.x-15,o.y-19,o.done?30:30*o.p,4);
    if(!o.done&&(C.t*3|0)%2){g.fillStyle='#5ce1ff';for(let a=0;a<28;a++)g.fillRect(o.x+Math.cos(a*.224)*30,o.y+20+Math.sin(a*.224)*14,1,1)}}}
  for(const m of C.minas){const X=m.x|0,Y=m.y|0;g.fillStyle=OUT;g.fillRect(X-4,Y-3,9,7);g.fillStyle='#3a3040';g.fillRect(X-3,Y-2,7,5);g.fillStyle=m.t>.5&&(C.t*5|0)%2?'#ff4d6d':'#5a1a28';g.fillRect(X-1,Y-1,3,2)}
- if(C.humo){const h=C.humo,a=Math.min(1,h.t);g.globalAlpha=.45*a;g.fillStyle='#6a7088';for(let i=0;i<14;i++){const an=i*.9+C.t*.3,r=h.r*(.3+(i%4)*.18);g.fillRect(h.x+Math.cos(an)*r-12,h.y+Math.sin(an)*r*.7-8,24,16)}g.globalAlpha=1}
+ if(C.humo){const h=C.humo,a=Math.min(1,h.t);g.globalAlpha=.45*a;g.fillStyle=h.dano?'#5e7a64':'#6a7088';for(let i=0;i<14;i++){const an=i*.9+C.t*.3,r=h.r*(.3+(i%4)*.18);g.fillRect(h.x+Math.cos(an)*r-12,h.y+Math.sin(an)*r*.7-8,24,16)}g.globalAlpha=1}
  for(const e of C.en)if(e.elite){g.fillStyle='#f2c14e';const R=e.E.r+3;for(let a=0;a<20;a++){if((a+(C.t*8|0))%4===0)continue;g.fillRect(e.x+Math.cos(a*.314)*R,e.y+12+Math.sin(a*.314)*R*.35,1.5,1)}}
  for(const r of C.rocks)g.drawImage(r.r,r.x-r.r.width/2|0,r.y-r.r.height/2|0);
  const DCOL={cr:['#fff3a0','#f2c14e','#b08020'],chatarra:['#c8cfe6','#8a93b0','#5a6488'],piezas:['#bff4ff','#5ce1ff','#2a8aa8'],mineral:['#ffd0ff','#b07bff','#6a40b0'],artefactos:['#fff','#5cff9a','#2a8a5a']};

@@ -72,6 +72,6 @@ function nota(t){if(!P)return;P.diario.unshift(t);P.diario=P.diario.slice(0,30)}
 /* ---------- final de partida y renombre ---------- */
 function finPartida(victoria){
  const base=(P.sector-1)*20+P.stats.combates*2+P.stats.jefes*15+(victoria?40:0),ren=Math.round(base*multMarca(P.marca||0));
- P.marcaNueva=legadoFin(victoria,ren);
+ P.marcaNueva=legadoFin(victoria,ren);P.retoNuevo=retoFin(victoria);
  LEG.renombre+=ren;LEG.total+=ren;LEG.rec.partidas++;if(victoria)LEG.rec.victorias++;LEG.rec.sector=Math.max(LEG.rec.sector,P.sector);LEG.rec.combates+=P.stats.combates;
  guardarLegado();P.fin=1;borrarPartida();return ren}

@@ -14,7 +14,12 @@ const HAB={
  torbellino:{n:'Torbellino',d:'Giro con el sable que golpea y empuja a todo lo que te rodea.',cd:5},
  humo:{n:'Bomba de humo',d:'Saltas hacia atrás y dejas una nube que ralentiza y despista a los enemigos.',cd:6},
  inyeccion:{n:'Inyección',d:'Te curas un 25% de la vida, eres invulnerable 1 s y corres más durante 3 s.',cd:9},
- andanada:{n:'Andanada',d:'La nave lanza 8 misiles que buscan a los enemigos más cercanos.',cd:8}
+ andanada:{n:'Andanada',d:'La nave lanza 8 misiles que buscan a los enemigos más cercanos.',cd:8},
+ /* habilidades alternativas: se desbloquean con la maestría 2 de cada capitán */
+ descarga:{n:'Descarga de plasma',d:'Disparas 12 proyectiles de plasma en círculo a tu alrededor.',cd:6,cap:'varo'},
+ abordaje:{n:'Salto de abordaje',d:'Saltas hacia el enemigo más cercano y golpeas fuerte a todo lo que atraviesas.',cd:5,cap:'nera'},
+ trampa:{n:'Trampa de minas',d:'Sueltas tres minas a tu alrededor que estallan al acercarse un enemigo.',cd:7,cap:'ilse'},
+ sedante:{n:'Gas sedante',d:'Una nube que daña y ralentiza a los enemigos que la cruzan.',cd:7,cap:'marrow'}
 };
 
 /* ---------- armas del capitán (disparan solas, como en un arena de oleadas) ---------- */
@@ -126,7 +131,7 @@ const SALAS=[
  {k:'puente',n:'Puente',ef:['','Persecución normal','Persecución −25%','Persecución −50%'],cost:[0,0,[110,10],[220,22]]}
 ];
 const cascoMax=P=>{const d=SHIPS.find(s=>s.id===P.nave.id);return 40+d.st.Casco*15+P.nave.up.blindaje*15};
-const capTrip=P=>[0,3,5,7][P.nave.salas.camarotes];
+const capTrip=P=>P.reto==='solitario'?0:[0,3,5,7][P.nave.salas.camarotes];
 const capArmas=P=>1+P.nave.salas.armeria;
 const capGrupo=P=>P.nave.salas.esclusa;
 const capHangar=P=>SHIPS.find(s=>s.id===P.nave.id).st.Hangar;
