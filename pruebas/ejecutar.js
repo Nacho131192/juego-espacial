@@ -17,7 +17,7 @@ const esperar=ms=>new Promise(r=>setTimeout(r,ms));
 function afirmar(cond,msg){if(!cond)throw new Error(msg)}
 async function abrir(b,ctxOpc={viewport:{width:1280,height:720}}){const ctx=await b.newContext(ctxOpc),p=await ctx.newPage(),errores=[];
  p.on('pageerror',e=>errores.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::ERR/.test(m.text()))errores.push(m.text())});
- await p.addInitScript(()=>{if(!sessionStorage.getItem('prueba')){try{localStorage.clear()}catch(e){}sessionStorage.setItem('prueba','1')}});
+ /* cada prueba abre un contexto aislado del navegador: el almacenamiento ya empieza vacío */
  await p.goto(URL_JUEGO);await p.waitForFunction(()=>typeof irTitulo==='function'&&document.querySelector('[data-a="nueva"]'));await esperar(300);
  p.errores=errores;p.cerrar=()=>ctx.close();ULTIMA=p;return p}
 const sinConsejos=p=>p.evaluate(()=>{OPC.consejos=false;document.querySelectorAll('[data-k="no"]').forEach(e=>e.click())});
