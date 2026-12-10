@@ -44,9 +44,9 @@ function entraSala(prim){const k=C.cfg.salas[C.sala],p=C.pl;C.salas=1;C.fondoK=c
  C.obj=C.cfg.obj&&k==='puente'?{x:W/2+170,y:H/2-92,p:0,done:0}:null;
  banner(SALAN[k]+(prim?'':' · OLEADA '+(C.ola+1)),2);
  if(k==='puente')for(const X of[W/2-130,W/2+130]){const t=spawnEn('torreta',X,92);t.fija=1}}
-function escala(){const s=C.cfg.sector;return{v:(1+.5*(s-1))*(1+.1*(C.ola-1))*marcaVida(),d:(1+.3*(s-1))*marcaDano()}}
+function escala(){const s=C.cfg.sector;return{v:[1,1.5,1.85][s-1]*(1+.1*(C.ola-1))*marcaVida(),d:(1+.3*(s-1))*marcaDano()}}
 function spawnEn(k,x,y,elite){const E=ENEM[k],sc=escala(),m=(elite?3:1)*(E.jefe?marcaJefe():1);
- const e={k,E,x,y,hp:E.vida*sc.v*m,max:E.vida*sc.v*m,dano:E.dano*sc.d*(elite?1.3:1),sp:E.vel*(E.jefe?1:1+.03*C.ola),fl:0,wob:Math.random()*6,face:1,cd:E.cd?Math.random()*E.cd:0,hitcd:0,t:0,vx:0,vy:0,elite:!!elite,st:0,qt:0,quema:0};
+ const e={k,E,x,y,hp:E.vida*sc.v*m,max:E.vida*sc.v*m,dano:E.dano*sc.d*(elite?1.3:1),sp:E.vel*(E.jefe?1:1+.03*C.ola)*(C.cfg.modo==='C'&&['bug','larva','nodriza'].includes(k)?1+.15*(C.cfg.sector-1):1),fl:0,wob:Math.random()*6,face:1,cd:E.cd?Math.random()*E.cd:0,hitcd:0,t:0,vx:0,vy:0,elite:!!elite,st:0,qt:0,quema:0};
  if(spr[k+'A']&&esArmada(C.cfg))e.sk=k+'A';C.en.push(e);return e}
 const esArmada=c=>c.tipo==='patrulla'||c.jefe==='acorazado'||c.jefe==='centinela';
 function puntoSpawn(){const m=C.cfg.modo;
@@ -116,7 +116,7 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;
  if(ship)armasNave(dt);else armasCap(dt);
  cazas(dt);aliados(dt);
  /* aparición de enemigos */
- C.spawn-=dt;const tope=(cfg.jefe?8:10+C.ola*4)+cfg.sector*3;
+ C.spawn-=dt;const tope=(cfg.jefe?4:10+C.ola*4)+cfg.sector*3;
  if(cfg.guia){guiaPaso(dt);C.guiaD+=Math.hypot(mx,my)?sp*dt:0}
  if(C.inter<=0&&!C.puerta&&!(cfg.guia&&C.guia<1)&&C.spawn<=0&&C.en.length<tope&&!(cfg.jefe&&!C.jefe)){const[x,y]=puntoSpawn(),k=pesoAl(cfg.en);
   const el=!cfg.jefe&&!['larva','mina','kami'].includes(k)&&Math.random()<.03+.02*cfg.sector;spawnEn(k,x,y,el);C.spawn=(cfg.jefe?2.2:Math.max(.28,1.05-C.ola*.13-cfg.sector*.08))*(.6+Math.random()*.6)}

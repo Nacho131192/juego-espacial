@@ -115,20 +115,20 @@ const COMBOS=[
 
 /* ---------- nave ---------- */
 const RANURAS=[
- {k:'canon',n:'Cañón de proa',ef:['','Láser simple','Láser pesado: +2 daño','Triple cañón'],cost:[0,0,[150,15],[280,30]]},
- {k:'torretas',n:'Torretas laterales',ef:['Sin torretas','1 torreta automática','2 torretas automáticas'],cost:[[130,12],[200,24]]},
- {k:'motor',n:'Motor',ef:['','Motor estándar','Postquemador: más velocidad','Motor de fusión: mucha más velocidad'],cost:[0,0,[120,10],[240,25]]},
- {k:'escudo',n:'Escudo deflector',ef:['Sin escudo','Bloquea un golpe, recarga en 8 s','Recarga en 6 s','Recarga en 4 s'],cost:[[120,12],[220,22],[320,35]]},
- {k:'blindaje',n:'Blindaje de casco',ef:['Casco básico','Placas laterales: +15 casco','Placas con ribete dorado: +30 casco'],cost:[[110,15],[230,30]]},
+ {k:'canon',n:'Cañón de proa',ef:['','Láser simple','Láser pesado: +2 daño','Triple cañón'],cost:[0,0,[150,15],[210,23]]},
+ {k:'torretas',n:'Torretas laterales',ef:['Sin torretas','1 torreta automática','2 torretas automáticas'],cost:[[130,12],[150,18]]},
+ {k:'motor',n:'Motor',ef:['','Motor estándar','Postquemador: más velocidad','Motor de fusión: mucha más velocidad'],cost:[0,0,[120,10],[180,19]]},
+ {k:'escudo',n:'Escudo deflector',ef:['Sin escudo','Bloquea un golpe, recarga en 8 s','Recarga en 6 s','Recarga en 4 s'],cost:[[120,12],[220,22],[240,26]]},
+ {k:'blindaje',n:'Blindaje de casco',ef:['Casco básico','Placas laterales: +15 casco','Placas con ribete dorado: +30 casco'],cost:[[110,15],[175,23]]},
  {k:'garfio',n:'Garfio de abordaje',ef:['Sin garfio','La persecución avanza menos y ganas piezas extra en los abordajes'],cost:[[160,20]]}
 ];
 const SALAS=[
- {k:'camarotes',n:'Camarotes',ef:['','3 tripulantes','5 tripulantes','7 tripulantes'],cost:[0,0,[100,10],[200,22]]},
- {k:'esclusa',n:'Esclusa de abordaje',ef:['','1 tripulante te acompaña','2 tripulantes te acompañan','3 tripulantes te acompañan'],cost:[0,0,[140,14],[260,28]]},
- {k:'armeria',n:'Armería',ef:['','2 armas a la vez','3 armas a la vez','4 armas a la vez'],cost:[0,0,[150,16],[260,30]]},
- {k:'bodega',n:'Bodega',ef:['','Botín normal','Botín +20%','Botín +40%'],cost:[0,0,[90,10],[180,20]]},
- {k:'enfermeria',n:'Enfermería',ef:['Sin enfermería','Curas 30% de vida tras cada combate','Curas toda la vida y las heridas'],cost:[[80,8],[160,18]]},
- {k:'puente',n:'Puente',ef:['','Persecución normal','Persecución −25%','Persecución −50%'],cost:[0,0,[110,10],[220,22]]}
+ {k:'camarotes',n:'Camarotes',ef:['','3 tripulantes','5 tripulantes','7 tripulantes'],cost:[0,0,[100,10],[150,17]]},
+ {k:'esclusa',n:'Esclusa de abordaje',ef:['','1 tripulante te acompaña','2 tripulantes te acompañan','3 tripulantes te acompañan'],cost:[0,0,[140,14],[195,21]]},
+ {k:'armeria',n:'Armería',ef:['','2 armas a la vez','3 armas a la vez','4 armas a la vez'],cost:[0,0,[150,16],[195,23]]},
+ {k:'bodega',n:'Bodega',ef:['','Botín normal','Botín +20%','Botín +40%'],cost:[0,0,[90,10],[135,15]]},
+ {k:'enfermeria',n:'Enfermería',ef:['Sin enfermería','Curas 30% de vida tras cada combate','Curas toda la vida y las heridas'],cost:[[80,8],[120,14]]},
+ {k:'puente',n:'Puente',ef:['','Persecución normal','Persecución −25%','Persecución −50%'],cost:[0,0,[110,10],[165,17]]}
 ];
 const cascoMax=P=>{const d=SHIPS.find(s=>s.id===P.nave.id);return 40+d.st.Casco*15+P.nave.up.blindaje*15};
 const capTrip=P=>P.reto==='solitario'?0:[0,3,5,7][P.nave.salas.camarotes];
@@ -154,9 +154,9 @@ const ENEM={
  larva:{k:'larva',vida:4,vel:72,dano:2,xp:0,ia:'melee',r:8},
  minador:{k:'minador',vida:20,vel:44,dano:3,xp:2,ia:'minador',r:21,nave:1,cd:1.6},
  mina:{k:'mina',vida:3,vel:0,dano:7,xp:0,ia:'mina',r:6,fija:1},
- brasa:{k:'brasa',vida:340,vel:30,dano:6,xp:20,ia:'jefe_brasa',r:22,jefe:1,lug:1,n:'MADRE BRASA, LUGARTENIENTE'},
- escarcha:{k:'escarcha',vida:420,vel:20,dano:6,xp:20,ia:'jefe_escarcha',r:26,jefe:1,lug:1,n:'ESCARCHA, LA MADRE DEL VELO'},
- centinela:{k:'centinela',vida:320,vel:30,dano:7,xp:20,ia:'jefe_centinela',r:33,jefe:1,lug:1,nave:1,n:'CORBETA CENTINELA'},
+ brasa:{k:'brasa',vida:340,vel:30,dano:8,xp:20,ia:'jefe_brasa',r:22,jefe:1,lug:1,n:'MADRE BRASA, LUGARTENIENTE'},
+ escarcha:{k:'escarcha',vida:700,vel:20,dano:6,xp:20,ia:'jefe_escarcha',r:26,jefe:1,lug:1,n:'ESCARCHA, LA MADRE DEL VELO'},
+ centinela:{k:'centinela',vida:560,vel:30,dano:7,xp:20,ia:'jefe_centinela',r:33,jefe:1,lug:1,nave:1,n:'CORBETA CENTINELA'},
  ojo:{k:'ojo',vida:420,vel:38,dano:6,xp:30,ia:'jefe_ojo',r:26,jefe:1,n:'OJO ROJO, REY PIRATA'},
  reina:{k:'reina',vida:620,vel:24,dano:7,xp:30,ia:'jefe_reina',r:34,jefe:1,n:'LA REINA DEL ENJAMBRE'},
  acorazado:{k:'acorazado',vida:900,vel:18,dano:8,xp:30,ia:'jefe_acor',r:65,jefe:1,nave:1,n:'ACORAZADO DEL ALMIRANTE'}
@@ -191,9 +191,9 @@ function combateDe(tipo,s,extra={}){
   mercante:{modo:'A',fondo:'cubierta',oleadas:3,dur:20,en:{pir:3,dron:1,tir:s>1?1:.4,escudero:s>1?.8:.3,kami:s>2?.6:0},botin:'cr',titulo:'Abordaje al carguero',obj:1,salas:['bodega','maquinas','puente']},
   base:{modo:'A',fondo:'base',oleadas:4,dur:22,en:{pir:3,tir:2,bruto:s>1?1:.5,dron:1,escudero:1,cura:.5,kami:s>1?.6:0},botin:'cr',titulo:'Asalto a la base pirata',mult:1.6,prisioneros:1,salas:['hangar','pasillo','maquinas','puente']},
   pecio:{modo:'B',fondo:'espacio',oleadas:3,dur:20,en:{caza:2,caza2:1,minador:s>1?.6:.2,kami:.4,fragata:s>2?.3:0},botin:'chatarra',titulo:'Limpieza del pecio',rocas:5},
-  planeta:{modo:'C',fondo:sec.planeta,oleadas:3,dur:20,en:{bug:4,dron:s>1?1:0,nodriza:s>1?.7:.3,larva:.5},botin:'mineral',titulo:'Desembarco planetario',geiser:1},
+  planeta:{modo:'C',fondo:sec.planeta,oleadas:3,dur:20,en:{bug:4,dron:s>1?1:0,nodriza:s>1?.7:.3,larva:s>1?.9:.5},botin:'mineral',titulo:'Desembarco planetario',geiser:1},
   emboscada:{modo:'B',fondo:'nebulosa',oleadas:2,dur:20,en:{caza:2,caza2:2,minador:.5,kami:s>1?.6:.2,fragata:s>1?.5:0},botin:'chatarra',titulo:'¡Emboscada!',rocas:3},
-  elite:[{modo:'A',fondo:'base',oleadas:1,dur:999,en:{pir:3,escudero:1},jefe:'brasa',botin:'cr',titulo:'Madre Brasa'},
+  elite:[{modo:'A',fondo:'base',oleadas:1,dur:999,en:{pir:3},jefe:'brasa',botin:'cr',titulo:'Madre Brasa'},
          {modo:'C',fondo:sec.planeta,oleadas:1,dur:999,en:{larva:2,bug:1},jefe:'escarcha',botin:'mineral',titulo:'Escarcha',geiser:1},
          {modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:2,kami:1},jefe:'centinela',botin:'chatarra',titulo:'Corbeta Centinela',rocas:3}][s-1],
   patrulla:{modo:'B',fondo:'nebulosa',oleadas:2,dur:20,en:{caza:2,caza2:2,kami:s>1?.4:0,fragata:s>1?.4:0},botin:'chatarra',titulo:'Patrulla de la Armada',rocas:2},

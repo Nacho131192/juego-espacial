@@ -3,10 +3,11 @@
    velocidad, con equipos típicos de cada sector. Mide victorias, duración, vida que queda y botín.
    Uso:  node pruebas/equilibrio.js            (6 partidas por caso)
          node pruebas/equilibrio.js 12         (12 partidas por caso)
+         node pruebas/equilibrio.js 8 3-2-jefe (solo sector 3, equipo 2, jefe)
    Los tiempos del juego (ráfagas, final del combate…) se pasan a un reloj simulado para que ocurran a su hora. */
 const path=require('path');
 let chromium;try{({chromium}=require('playwright'))}catch(e){console.error('Falta Playwright: npm install  y  npx playwright install chromium');process.exit(2)}
-const N=+process.argv[2]||6;
+const N=+process.argv[2]||6,FILTRO=process.argv[3]||'';/* filtro opcional, p. ej. «1-1-elite» = sector-equipo-tipo */
 const URL_JUEGO='file://'+path.resolve(__dirname,'../juego/index.html').replace(/\\/g,'/');
 
 /* equipos típicos al llegar a cada sector */
@@ -18,7 +19,7 @@ const TIPOS=['mercante','base','pecio','planeta','emboscada','elite','jefe'];
 
 (async()=>{const b=await chromium.launch(),p=await b.newPage();await p.goto(URL_JUEGO);await p.waitForFunction(()=>typeof combatir==='function');await p.waitForTimeout(300);
  const filas=[];
- for(const s of[1,2,3])for(const eq of(s>1?[s,s-1]:[s]))for(const tipo of TIPOS){if(eq!==s&&!['mercante','pecio','jefe'].includes(tipo))continue;
+ for(const s of[1,2,3])for(const eq of(s>1?[s,s-1]:[s]))for(const tipo of TIPOS){if(eq!==s&&!['mercante','pecio','jefe'].includes(tipo))continue;if(FILTRO&&!`${s}-${eq}-${tipo}`.includes(FILTRO))continue;
   const r=await p.evaluate(async([tipo,s,EQ,N])=>{
    /* el juego no dibuja durante la simulación */
    window.requestAnimationFrame=()=>0;window.sfx=()=>{};window.mostrarSubida=(op,cb)=>cb(op[Math.random()*op.length|0]);
@@ -26,7 +27,7 @@ const TIPOS=['mercante','base','pecio','planeta','emboscada','elite','jefe'];
    for(let n=0;n<N;n++){
     /* reloj simulado para los setTimeout del juego */
     let simT=0;const Q=[],stOrig=window.setTimeout;window.setTimeout=(fn,ms)=>{Q.push({t:simT+(ms||0)/1000,fn});return 0};
-    let R=null;const tOrig=window.terminar;window.terminar=v=>{if(C&&C.estado!=='fin')R={v,t:simT,hp:Math.max(0,C.pl.hp)/C.pl.max,botin:{...C.botin},kills:C.kills};tOrig(v)};
+    let R=null;const tOrig=window.terminar;window.terminar=v=>{if(C&&C.estado!=='fin')R={v,t:simT,hp:Math.max(0,C.pl.hp)/C.pl.max,botin:{...C.botin},kills:C.kills,jefe:C.cfg.jefe?(C.jefe?Math.max(0,C.jefe.hp)/C.jefe.max:0):null};tOrig(v)};
     try{OPC.consejos=false;LEG.prologo=1;nuevaPartida('varo','mula',{});prepararPartida();
      const E=EQ,arma0=CAPITANES[P.cap.id].arma;P.cap.armas=E.armas.map(([id,t])=>({id:id===0?arma0:id,t}));
      Object.assign(P.nave.up,E.up);Object.assign(P.nave.salas,E.salas);P.flota=E.cazas.map(([t,nv])=>{const f={t,nv,hp:0};f.hp=fmax(f);return f});
@@ -44,6 +45,6 @@ const TIPOS=['mercante','base','pecio','planeta','emboscada','elite','jefe'];
   const ok=r.filter(x=>x&&x.v),err=r.find(x=>x&&x.error);
   const med=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
   const valor=x=>(x.botin.cr||0)+(x.botin.chatarra||0)*1.5+(x.botin.piezas||0)*6+(x.botin.mineral||0)*2;
-  filas.push({sector:s,equipo:eq,tipo,victorias:ok.length+'/'+r.length,seg:med(ok.map(x=>x.t)).toFixed(0),vida:(med(ok.map(x=>x.hp))*100).toFixed(0)+'%',botin:med(ok.map(valor)).toFixed(0),bajas:med(ok.map(x=>x.kills)).toFixed(0),nota:err?err.error:r.some(x=>x&&x.atascado)?'atascado':''});
+  filas.push({sector:s,equipo:eq,tipo,victorias:ok.length+'/'+r.length,seg:med(ok.map(x=>x.t)).toFixed(0),vida:(med(ok.map(x=>x.hp))*100).toFixed(0)+'%',botin:med(ok.map(valor)).toFixed(0),bajas:med(ok.map(x=>x.kills)).toFixed(0),nota:(r.some(x=>x&&!x.v&&x.jefe!=null)?'al perder, al jefe le queda '+(med(r.filter(x=>x&&!x.v&&x.jefe!=null).map(x=>x.jefe))*100).toFixed(0)+'% · ':'')+(err?err.error:r.some(x=>x&&x.atascado)?'atascado':'')});
   const f=filas[filas.length-1];console.log(`sector ${s} · equipo ${eq} · ${tipo.padEnd(9)} victorias ${f.victorias.padEnd(5)} ${f.seg.padStart(4)} s  vida ${f.vida.padStart(4)}  botín ${f.botin.padStart(4)}  bajas ${f.bajas.padStart(3)} ${f.nota}`)}
  await b.close()})();
