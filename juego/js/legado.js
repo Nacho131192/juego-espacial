@@ -33,7 +33,9 @@ function textoMaes(id){const n=nivelMaes(id),xp=(LEG.maes||{})[id]||0,sig=MAES_U
  return`MAESTRÍA ${n}/5${sig?` · ${xp}/${sig}`:''}`}
 
 /* ---------- bitácora ---------- */
-const ENOM={pir:['Bucanero','Pirata de cubierta. Ataca cuerpo a cuerpo.'],tir:['Tirador pirata','Dispara desde lejos. Acércate o cúbrete.'],
+const ENOM={pir:['Bucanero','Pirata de cubierta. Ataca cuerpo a cuerpo.'],franco:['Francotirador','Apunta un segundo con un láser: sal de la línea antes de que dispare.'],granadero:['Granadero','Lanza granadas en arco. Sal del círculo antes de que caigan.'],
+ bombardero:['Bombardero','Nave blindada que deja filas de minas a su paso.'],reparador:['Dron reparador','No ataca: repara a las naves cercanas. Derríbalo primero.'],
+ escupidor:['Escupidor','Escupe ácido en arco y deja charcos que queman.'],excavador:['Excavador','Bajo tierra es invulnerable. Cuando el suelo tiembla, apártate.'],tir:['Tirador pirata','Dispara desde lejos. Acércate o cúbrete.'],
  bruto:['Bruto','Lento y muy resistente. Golpea fuerte.'],dron:['Dron de asalto','Rápido y frágil. Vuela sobre los obstáculos.'],
  escudero:['Escudero','Su escudo frena las balas de frente. Rodéalo o usa explosivos.'],kami:['Dron suicida','Parpadea y se lanza contra ti.'],
  cura:['Matasanos','Cura a los enemigos cercanos. Mátalo primero.'],torreta:['Torreta','Fija en el suelo. Dispara ráfagas.'],

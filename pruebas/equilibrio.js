@@ -15,7 +15,7 @@ const EQUIPOS={
  1:{armas:t=>[[t,1]],up:{},salas:{},cazas:[['avispa',1]],trip:[2,1],mejoras:0},
  2:{armas:t=>[[t,2],['escopeta',2]],up:{canon:2,motor:2,escudo:1,blindaje:1,torretas:1},salas:{armeria:2,esclusa:2,camarotes:2},cazas:[['avispa',2],['escarabajo',1]],trip:[3,2],mejoras:5},
  3:{armas:t=>[[t,3],['escopeta',2],['arco',2]],up:{canon:3,motor:3,escudo:2,blindaje:2,torretas:2,garfio:1},salas:{armeria:3,esclusa:3,camarotes:3,enfermeria:1},cazas:[['avispa',3],['escarabajo',2],['escarabajo',2]],trip:[4,3],mejoras:10}};
-const TIPOS=['mercante','base','pecio','planeta','emboscada','elite','jefe'];
+const TIPOS=['mercante','base','pecio','planeta','emboscada','patrulla','elite','jefe'];
 
 (async()=>{const b=await chromium.launch(),p=await b.newPage();await p.goto(URL_JUEGO);await p.waitForFunction(()=>typeof combatir==='function');await p.waitForTimeout(300);
  const filas=[];

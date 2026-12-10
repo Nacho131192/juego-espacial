@@ -80,6 +80,13 @@ const PRUEBAS={
   const pasos=await p.evaluate(async()=>{AMB.paso=0;const x0=C.pl.x;for(let i=0;i<6;i++){C.pl.x=x0+i*6;ambienteSegunEscena();await new Promise(r=>setTimeout(r,20))}return AMB.paso>0});afirmar(pasos,'no suenan los pasos al moverse');
   await combatir(p,"combateDe('planeta',2)");await esperar(200);afirmar(['rojo','hielo','selva'].includes(await lugar()),'en el planeta no suena su clima: '+await lugar());
   await combatir(p,"combateDe('pecio',1)");await esperar(200);afirmar(await lugar()==='espacio'&&await p.evaluate(()=>!!AMB.motor),'en el espacio no suena el motor');return p},
+ 'enemigos nuevos: cada uno hace lo suyo sin errores':async b=>{const p=await abrir(b);await partida(p);
+  for(const[tipo,s,ks,ms,cond]of[['mercante',2,['franco','granadero'],3000,'__acc>=2'],['patrulla',2,['bombardero','reparador','fragata'],4000,'__acc>=1'],['planeta',2,['escupidor','excavador'],3000,'__acc>=1']]){
+   await combatir(p,`combateDe('${tipo}',${s})`);await p.evaluate(ks=>{C.en=[];C.spawn=999;C.timer=999;C.pl.hp=9999;window.__auto=true;window.__acc=0;if(!window.__envuelto){window.__envuelto=1;const l=lanzarArco,d=disparoEn,sp=spawnEn;lanzarArco=(...x)=>{__acc++;return l(...x)};disparoEn=(...x)=>{__acc++;return d(...x)};spawnEn=(...x)=>{if(x[0]==='mina')__acc++;return sp(...x)}}
+    ks.forEach((k,i)=>{const e=spawnEn(k,140+i*200,100);e.cd=.2;if(k==='fragata')e.hp=e.max*.4})},ks);
+   await esperar(ms);afirmar(await p.evaluate(c=>!!eval(c),cond),`los enemigos nuevos de ${tipo} no actúan`)}
+  const enterrado=await p.evaluate(()=>{const e=spawnEn('excavador',100,100);IA_NUEVAS.excavador(e,.016,C.pl,100,0,40);const hp=e.hp;golpe(e,99);return e.bajo&&e.hp===hp});afirmar(enterrado,'el excavador enterrado recibe daño');
+  await p.evaluate(()=>{window.__auto=false});return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);

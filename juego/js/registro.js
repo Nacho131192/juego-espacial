@@ -91,7 +91,10 @@ function registrarBase(){
  gr('fragata',54,51,FRAGATA());gr('fragataA',54,51,FRAGATA_A());gr('acorazado',128,84,ACORAZADO());
  regS('escudero',31,35,ESCUDERO);reg('kami',30,26,f=>T(KAMI(f),0,1));regS('cura',30,35,CURA);reg('torreta',30,31,TORRETA);
  regB('nodriza',51,36,NODRIZA);regB('larva',23,16,LARVA);reg1('minador',54,51,SCN(MINADOR(),ESC_CAZA));reg1('mina',10,10,MINA);
- regS('brasa',53,56,BRASA);regB('escarcha',66,52,f=>T(ESCARCHA(f),0,6));gr('centinela',62,58,CENTINELA());
+ regS('brasa',53,56,BRASA);
+ /* enemigos nuevos; el bombardero usa el dibujo de la fragata */
+ regS('franco',42,35,FRANCO);regS('granadero',33,35,GRANADERO);reg('reparador',45,39,f=>SCN(REPARADOR(f),ESC_CAZA));
+ regB('escupidor',36,26,ESCUPIDOR);regB('excavador',36,28,EXCAVADOR);reg('monticulo',28,15,MONTICULO);spr.bombardero=spr.fragata;flash.bombardero=flash.fragata;regB('escarcha',66,52,f=>T(ESCARCHA(f),0,6));gr('centinela',62,58,CENTINELA());
  /* un sprite por nivel de caza: el nivel 2 y el 3 llevan piezas extra */
  Object.entries(FT).forEach(([q,t])=>[1,2,3].forEach(nv=>reg1(spCaza(q,nv),33,30,SCN([...t.P,...piezasCaza(q,nv)],ESC_CAZA))))}
 const spCaza=(t,nv)=>'ft_'+t+(nv>1?nv:'');

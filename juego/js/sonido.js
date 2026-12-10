@@ -93,6 +93,9 @@ Object.assign(SFX,{
  enAcido:(D,R)=>{const t=T0();ruido(D,t,.09,.05,{ft:'bandpass',f:1100,f2:2600,q:3});osc(D,t,.07,'sine',300,520,.03)},
  enHielo:(D,R)=>{const t=T0();osc(R,t,.16,'triangle',2650*var1(.06),1800,.026);ruido(R,t,.1,.018,{ft:'highpass',f:6200})},
  /* acciones enemigas */
+ apunta:(D,R)=>{const t=T0();osc(D,t,.5,'sine',1900,2600,.012,{a:.05})},
+ excava:(D,R)=>{const t=T0();ruido(R,t,.6,.06,{f:300,f2:120,a:.1,marron:1});for(let k=0;k<4;k++)ruido(D,t+k*.1,.05,.03,{ft:'bandpass',f:600,q:2})},
+ emerge:(D,R)=>{const t=T0();ruido(R,t,.35,.12,{f:1400,f2:150});osc(D,t,.25,'sine',120,45,.12);for(let k=0;k<5;k++)ruido(D,t+.05+k*.04,.03,.03,{ft:'highpass',f:2500})},
  kami:(D,R)=>{const t=T0();for(const[d,f]of[[0,1300],[.2,1500],[.33,1700],[.42,1900],[.5,2100]])osc(D,t+d,.035,'square',f,f,.022,{filt:4000})},
  cura:(D,R)=>{const t=T0();[660,880,1320].forEach((f,k)=>osc(R,t+k*.05,.28,'triangle',f,f*1.02,.022,{a:.02}))},
  carga:(D,R)=>{const t=T0();osc(R,t,.55,'sawtooth',80,210,.06,{filt:300,filt2:1600});ruido(D,t,.5,.035,{f:300,f2:1800,a:.3})},
@@ -133,7 +136,7 @@ function salidaSfx(k,x){if(!GAN[k]&&(x==null||!AC.createStereoPanner))return[BUS
  const g=AC.createGain(),gs=AC.createGain();g.gain.value=gs.gain.value=GAN[k]||1;g.connect(dest);gs.connect(BUS.sala);nodos.push(g,gs);
  return[g,[g,gs],()=>{for(const n of nodos)try{n.disconnect()}catch(e){}}]}
 /* familia de un enemigo para elegir sus sonidos */
-function familiaEn(e){const k=e.k;if(['bug','larva','nodriza','reina','escarcha'].includes(k))return'B';if(e.E.nave||['dron','torreta','mina','kami','minador','centinela','acorazado'].includes(k)||(C&&C.ship))return'M';return'H'}
+function familiaEn(e){const k=e.k;if(['bug','larva','nodriza','reina','escarcha','escupidor','excavador'].includes(k))return'B';if(e.E.nave||['dron','torreta','mina','kami','minador','centinela','acorazado'].includes(k)||(C&&C.ship))return'M';return'H'}
 /* disparo enemigo: el sonido sale del color y tipo del proyectil */
 function sfxDisparoEn(x,col,o){sfx(o&&o.frio?'enHielo':col==='#5ce1ff'?'enLaser':col==='#ff9a3c'?'enFuego':col==='#9fff6a'?'enAcido':'enBala',x)}
 
