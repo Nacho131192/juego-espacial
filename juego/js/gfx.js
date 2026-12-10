@@ -8,6 +8,7 @@ function rgb2hsl([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.
 function hsl2hex(h,s,l){h=((h%360)+360)%360;s=Math.max(0,Math.min(1,s));l=Math.max(0,Math.min(1,l));const f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return'#'+[f(0),f(8),f(4)].map(v=>v.toString(16).padStart(2,'0')).join('')}
 const toward=(h,t,a)=>{const d=((t-h+540)%360)-180;return h+Math.sign(d)*Math.min(Math.abs(d),a)};
 const RC={};function ramp(c){if(RC[c])return RC[c];const[h,s,l]=rgb2hsl(hex(c));return RC[c]=[-.27,-.13,0,.11,.21].map(d=>hsl2hex(d<0?toward(h,235,-d*45):toward(h,50,d*35),s*(d<0?.95:.85),l+d)).map(hex)}
+const NC={};function nucleo(c){if(NC[c])return NC[c];const[h,s,l]=rgb2hsl(hex(c));return NC[c]=hex(hsl2hex(h,s,Math.min(.9,l+.17)))}
 const R=2;/* densidad: cada pixel logico son RxR pixeles reales */
 function cv2(w,h){const c=document.createElement('canvas');c.width=w*R;c.height=h*R;Object.defineProperty(c,'width',{value:w});Object.defineProperty(c,'height',{value:h});c._r=R;const x=c.getContext('2d');x.setTransform(R,0,0,R,0,0);x.imageSmoothingEnabled=false;return[c,x]}
 const _di=CanvasRenderingContext2D.prototype.drawImage;
@@ -40,9 +41,11 @@ function raster(w,h,P,flash=false){const W2=(w+2)*R,H2=(h+2)*R,N=W2*H2,id=new In
  const[c,x]=cv2(w+2,h+2),im=x.createImageData(W2,H2),d=im.data,G=k=>P[k].o.g??k,O=hex(OUT);
  for(let j=0;j<H2;j++)for(let i=0;i<W2;i++){const n=j*W2+i,k=id[n];let col=null;
   if(k<0){if((i>0&&id[n-1]>=0)||(i<W2-1&&id[n+1]>=0)||(j>0&&id[n-W2]>=0)||(j<H2-1&&id[n+W2]>=0))col=O}
-  else{const p=P[k],R=ramp(p.c);let ti;if(p.o.glow)ti=4;else{const v=tv[n]*4;ti=Math.floor(v);const fr=v-ti;if(fr>.64||(fr>.36&&((i+j)&1)))ti++;ti=Math.max(1,Math.min(4,ti))}
-   if(!p.o.glow){if(ti<4&&(id[n-1]<0||id[n-W2]<0))ti++;else if(ti>1&&(id[n+1]<0||id[n+W2]<0))ti--;
-    for(const m of[n-1,n+1,n-W2,n+W2]){const q=id[m];if(q>k&&G(q)!==G(k)&&!P[q].o.glow&&!P[q].o.n&&!P[q].sm){ti=0;break}}}
+  else if(P[k].o.glow){/* luz: el borde conserva su color y solo el centro de las luces grandes se aclara */
+   col=id[n-1]===k&&id[n+1]===k&&id[n-W2]===k&&id[n+W2]===k?nucleo(P[k].c):hex(P[k].c)}
+  else{const p=P[k],R=ramp(p.c);const v=tv[n]*4;let ti=Math.floor(v);const fr=v-ti;if(fr>.64||(fr>.36&&((i+j)&1)))ti++;ti=Math.max(1,Math.min(4,ti));
+   if(ti<4&&(id[n-1]<0||id[n-W2]<0))ti++;else if(ti>1&&(id[n+1]<0||id[n+W2]<0))ti--;
+    for(const m of[n-1,n+1,n-W2,n+W2]){const q=id[m];if(q>k&&G(q)!==G(k)&&!P[q].o.glow&&!P[q].o.n&&!P[q].sm){ti=0;break}}
    col=R[ti]}
   if(col){const a=n*4;if(flash){d[a]=d[a+1]=d[a+2]=255}else{d[a]=col[0];d[a+1]=col[1];d[a+2]=col[2]}d[a+3]=255}}
  x.putImageData(im,0,0);return c}
