@@ -3,7 +3,8 @@ const LZ=document.getElementById('lienzo');LZ.width=W;LZ.height=H;const G=hiCanv
 const TECLAS={};let PUNT=null;
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();TECLAS[k]=1;
  if(k==='escape'){e.preventDefault();const capas=UI.querySelectorAll('.capa');if(escena==='combate'&&C&&C.estado==='pausa'&&ACC.seguir){ACC.seguir();return}if(alEsc)alEsc();else if(capas.length&&escena!=='resultado')capas[capas.length-1].remove()}
- if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)&&escena==='combate')e.preventDefault()});
+ if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)&&escena==='combate')e.preventDefault();
+ if((k===' '||k==='shift')&&escena==='combate'&&!e.repeat)pedirHabilidad()});
 addEventListener('keyup',e=>{TECLAS[e.key.toLowerCase()]=0});
 addEventListener('blur',()=>{for(const k in TECLAS)TECLAS[k]=0;PUNT=null;joyQuita&&joyQuita();if(escena==='combate'&&C&&C.estado==='jugando')pausaCombate()});
 const aLienzo=e=>{const r=LZ.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};

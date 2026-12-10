@@ -48,6 +48,27 @@ function hueRot(c,deg,sat=1,lum=1){const x=c.getContext('2d'),r=c._r||1,im=x.get
  const m=[.213+co*.787-si*.213,.715-co*.715-si*.715,.072-co*.072+si*.928,.213-co*.213+si*.143,.715+co*.285+si*.140,.072-co*.072-si*.283,.213-co*.213-si*.787,.715-co*.715+si*.715,.072+co*.928+si*.072];
  for(let i=0;i<d.length;i+=4){const R0=d[i],G0=d[i+1],B0=d[i+2];let r2=m[0]*R0+m[1]*G0+m[2]*B0,g2=m[3]*R0+m[4]*G0+m[5]*B0,b2=m[6]*R0+m[7]*G0+m[8]*B0;const l=(r2+g2+b2)/3;r2=(l+(r2-l)*sat)*lum;g2=(l+(g2-l)*sat)*lum;b2=(l+(b2-l)*sat)*lum;d[i]=r2;d[i+1]=g2;d[i+2]=b2}
  x.putImageData(im,0,0);return c}
+/* salas del abordaje: la cubierta base con decorado propio */
+function salaBg(k){const base=k==='hangar'?hueRot(bgA(),150,.9,.95):k==='maquinas'?hueRot(bgA(),165,1.25,.85):k==='puente'?hueRot(bgA(),-25,.9,1.05):bgA();
+ const[c,x]=cv2(W,H);x.drawImage(base,0,0);const pools=[];
+ const cajas=(X,Y,n)=>{for(let i=0;i<n;i++)x.drawImage(prop.crate,X+(i%3)*21,Y-((i/3)|0)*14)};
+ const tubo=(x1,y1,x2,y2,col)=>{const hz=y1===y2;x.fillStyle=OUT;hz?x.fillRect(x1,y1-3,x2-x1,7):x.fillRect(x1-3,y1,7,y2-y1);x.fillStyle=col;hz?x.fillRect(x1,y1-2,x2-x1,5):x.fillRect(x1-2,y1,5,y2-y1);x.fillStyle='#ffffff40';hz?x.fillRect(x1,y1-2,x2-x1,1):x.fillRect(x1-2,y1,1,y2-y1);
+  for(let t=hz?x1+12:y1+12;t<(hz?x2:y2)-6;t+=26){x.fillStyle='#1a1020';hz?x.fillRect(t,y1-3,3,7):x.fillRect(x1-3,t,7,3)}};
+ if(k==='bodega'){cajas(110,190,6);cajas(470,130,5);cajas(150,90,3);cajas(470,300,3);
+  for(let i=0;i<5;i++){x.fillStyle='#f2c14e';x.fillRect(250+i*30,250,14,2);x.fillRect(250+i*30,100,14,2)}}
+ else if(k==='hangar'){for(const[X,Y]of[[90,80],[480,80],[90,250],[480,250]]){x.drawImage(prop.rack,X,Y);x.drawImage(prop.rack,X+28,Y)}
+  for(let a=0;a<6.28;a+=.05){x.fillStyle='#f2c14e';x.fillRect(320+Math.cos(a)*70,180+Math.sin(a)*44,2,2)}x.fillStyle='#f2c14e';x.fillRect(300,176,40,4);x.fillRect(318,160,4,40)}
+ else if(k==='pasillo'){for(let j=24;j<H-24;j+=8){x.fillStyle=((j/8)|0)%2?'#f2c14e':'#1a1020';x.fillRect(150,j,6,6);x.fillRect(W-156,j,6,6)}
+  tubo(40,60,150,60,'#5a6690');tubo(W-150,60,W-40,60,'#5a6690');tubo(40,300,150,300,'#7a4a6a');tubo(W-150,300,W-40,300,'#7a4a6a');cajas(60,200,3);cajas(530,160,3)}
+ else if(k==='maquinas'){const cx=320,cy=180;x.fillStyle=OUT;x.fillRect(cx-46,cy-34,92,68);x.fillStyle='#3a2a2a';x.fillRect(cx-44,cy-32,88,64);
+  for(let i=0;i<4;i++){x.fillStyle='#5a3a30';x.fillRect(cx-40+i*22,cy-28,16,56);x.fillStyle='#ff9a3c';x.fillRect(cx-36+i*22,cy-20,8,40);x.fillStyle='#ffd34d';x.fillRect(cx-34+i*22,cy-16,4,32)}
+  tubo(30,110,cx-46,110,'#8a5a40');tubo(cx+46,110,W-30,110,'#8a5a40');tubo(30,250,cx-46,250,'#6a4a3a');tubo(cx+46,250,W-30,250,'#6a4a3a');tubo(120,30,120,110,'#8a5a40');tubo(520,250,520,330,'#6a4a3a');
+  pools.push([cx,cy,110,'#ff9a3c',.45])}
+ else if(k==='puente'){x.fillStyle=OUT;x.fillRect(180,22,280,30);x.fillStyle='#0a1a2a';x.fillRect(182,24,276,26);for(let i=0;i<40;i++){x.fillStyle=['#5ce1ff','#2a6a88','#ffffff'][i%3];x.fillRect(186+Math.random()*268,26+Math.random()*22,1,1)}
+  for(const X of[150,230,370,450]){x.drawImage(prop.cons,X,250);x.drawImage(prop.chair,X+5,270)}x.drawImage(prop.cons,300,96);
+  pools.push([320,36,90,'#5ce1ff',.5],[162,258,30,'#5ce1ff',.5],[462,258,30,'#5ce1ff',.5])}
+ if(pools.length)light(x,W,H,pools,0);return c}
+const SALAN={bodega:'BODEGA DE CARGA',hangar:'HANGAR',pasillo:'PASILLO DE CARGA',maquinas:'SALA DE MÁQUINAS',puente:'PUENTE DE MANDO'};
 const FONDOS={};
-function fondo(k){if(FONDOS[k])return FONDOS[k];const f={cubierta:()=>bgA(),base:()=>hueRot(bgA(),150,.9,.95),espacio:()=>bgB(),nebulosa:()=>hueRot(bgB(),60),rojo:()=>bgC(),hielo:()=>hueRot(bgC(),190,.7,1.1),selva:()=>hueRot(bgC(),95,.9,.95)}[k];return FONDOS[k]=f()}
+function fondo(k){if(FONDOS[k])return FONDOS[k];if(k.startsWith('sala_'))return FONDOS[k]=salaBg(k.slice(5));const f={cubierta:()=>bgA(),base:()=>hueRot(bgA(),150,.9,.95),espacio:()=>bgB(),nebulosa:()=>hueRot(bgB(),60),rojo:()=>bgC(),hielo:()=>hueRot(bgC(),190,.7,1.1),selva:()=>hueRot(bgC(),95,.9,.95)}[k];return FONDOS[k]=f()}
 const STARS=[...Array(110)].map((_,i)=>({x:Math.random()*W,y:Math.random()*H,z:1+i%3}));

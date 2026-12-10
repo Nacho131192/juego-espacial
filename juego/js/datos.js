@@ -2,21 +2,44 @@
 
 /* ---------- capitanes ---------- */
 const CAPITANES={
- varo:{n:'Capitán Varo',d:'El de siempre. Equilibrado, con pistola de plasma.',map:{},vida:32,vel:84,arma:'pistola',coste:0,bonus:{}},
- nera:{n:'Nera la Roja',d:'Abordadora nata: +15% daño y empieza con sable. Menos vida.',map:{'#a8323e':'#2a2a34','#8f2a36':'#1a1a24','#2b3a7a':'#a8283e','#1a2350':'#7a1a2a','#6b3d2a':'#c8324e'},vida:26,vel:88,arma:'sable',coste:0,bonus:{dano:.15}},
- ilse:{n:'Ilse la Contrabandista',d:'Rápida y con contactos: +20% créditos, +60 créditos al empezar y escopeta.',map:{'#a8323e':'#2a7a7a','#8f2a36':'#1f5a5a','#2b3a7a':'#1a3a3a','#6b3d2a':'#e8d8a8'},vida:28,vel:96,arma:'escopeta',coste:30,bonus:{suerte:.2,cr:60}},
- marrow:{n:'Doc Marrow',d:'Viejo cirujano de la Armada: regenera vida y cura a la tripulación entre saltos.',map:{'#a8323e':'#dfe4f3','#8f2a36':'#a8b0cc','#2b3a7a':'#3a8a5a','#1a2350':'#1f5a3a','#6b3d2a':'#a8a8b4'},vida:30,vel:82,arma:'rifle',coste:80,bonus:{regen:.6,curaSalto:1}}
+ varo:{n:'Capitán Varo',d:'El de siempre. Equilibrado, con pistola de plasma.',map:{},vida:32,vel:84,arma:'pistola',coste:0,bonus:{},hab:'embestida'},
+ nera:{n:'Nera la Roja',d:'Abordadora nata: +15% daño y empieza con sable. Menos vida.',map:{'#a8323e':'#2a2a34','#8f2a36':'#1a1a24','#2b3a7a':'#a8283e','#1a2350':'#7a1a2a','#6b3d2a':'#c8324e'},vida:26,vel:88,arma:'sable',coste:0,bonus:{dano:.15},hab:'torbellino'},
+ ilse:{n:'Ilse la Contrabandista',d:'Rápida y con contactos: +20% créditos, +60 créditos al empezar y escopeta.',map:{'#a8323e':'#2a7a7a','#8f2a36':'#1f5a5a','#2b3a7a':'#1a3a3a','#6b3d2a':'#e8d8a8'},vida:28,vel:96,arma:'escopeta',coste:30,bonus:{suerte:.2,cr:60},hab:'humo'},
+ marrow:{n:'Doc Marrow',d:'Viejo cirujano de la Armada: regenera vida y cura a la tripulación entre saltos.',map:{'#a8323e':'#dfe4f3','#8f2a36':'#a8b0cc','#2b3a7a':'#3a8a5a','#1a2350':'#1f5a3a','#6b3d2a':'#a8a8b4'},vida:30,vel:82,arma:'rifle',coste:80,bonus:{regen:.6,curaSalto:1},hab:'inyeccion'}
+};
+
+/* ---------- habilidad activa (Espacio o botón táctil) ---------- */
+const HAB={
+ embestida:{n:'Embestida',d:'Carga rápida en la dirección en la que te mueves: atraviesa y golpea a todo lo que encuentra. Eres invulnerable mientras cargas.',cd:4},
+ torbellino:{n:'Torbellino',d:'Giro con el sable que golpea y empuja a todo lo que te rodea.',cd:5},
+ humo:{n:'Bomba de humo',d:'Saltas hacia atrás y dejas una nube que ralentiza y despista a los enemigos.',cd:6},
+ inyeccion:{n:'Inyección',d:'Te curas un 25% de la vida, eres invulnerable 1 s y corres más durante 3 s.',cd:9},
+ andanada:{n:'Andanada',d:'La nave lanza 8 misiles que buscan a los enemigos más cercanos.',cd:8}
 };
 
 /* ---------- armas del capitán (disparan solas, como en un arena de oleadas) ---------- */
 const ARMAS={
- pistola:{n:'Pistola de plasma',d:'Disparo fiable a media distancia.',dano:5,cd:.42,alc:210,vel:320,col:'#5ce1ff',tipo:'bala',precio:40,icono:'pist'},
- escopeta:{n:'Escopeta de clavos',d:'Cinco perdigones en abanico. Brutal de cerca.',dano:3,cd:.95,alc:140,vel:300,col:'#ffd34d',tipo:'abanico',n2:5,precio:60,icono:'esco'},
- sable:{n:'Sable de abordaje',d:'Tajo en arco que golpea a todo lo que tengas delante.',dano:10,cd:.62,alc:42,col:'#dfe4f3',tipo:'tajo',precio:55,icono:'garf'},
- rifle:{n:'Rifle de riel',d:'Lento pero atraviesa a varios enemigos.',dano:15,cd:1.25,alc:320,vel:520,col:'#b07bff',tipo:'bala',perf:3,precio:85,icono:'rifl'},
- llamas:{n:'Lanzallamas',d:'Chorro continuo de corto alcance que quema en cono.',dano:2,cd:.09,alc:85,vel:200,col:'#ff9a3c',tipo:'llama',precio:75,icono:'llam'},
- granada:{n:'Lanzagranadas',d:'Proyectil que explota en área.',dano:12,cd:1.5,alc:190,vel:220,col:'#5cff9a',tipo:'granada',area:38,precio:95,icono:'gran'}
+ pistola:{n:'Pistola de plasma',d:'Disparo fiable a media distancia.',dano:5,cd:.42,alc:210,vel:320,col:'#5ce1ff',tipo:'bala',precio:40,icono:'pist',et:['energia']},
+ escopeta:{n:'Escopeta de clavos',d:'Cinco perdigones en abanico. Brutal de cerca.',dano:3,cd:.95,alc:140,vel:300,col:'#ffd34d',tipo:'abanico',n2:5,precio:60,icono:'esco',et:['balistica']},
+ sable:{n:'Sable de abordaje',d:'Tajo en arco que golpea a todo lo que tengas delante.',dano:10,cd:.62,alc:42,col:'#dfe4f3',tipo:'tajo',precio:55,icono:'garf',et:['filo']},
+ rifle:{n:'Rifle de riel',d:'Lento pero atraviesa a varios enemigos.',dano:15,cd:1.25,alc:320,vel:520,col:'#b07bff',tipo:'bala',perf:3,precio:85,icono:'rifl',et:['energia','balistica']},
+ llamas:{n:'Lanzallamas',d:'Chorro continuo de corto alcance que quema en cono.',dano:2,cd:.09,alc:85,vel:200,col:'#ff9a3c',tipo:'llama',precio:75,icono:'llam',et:['fuego']},
+ granada:{n:'Lanzagranadas',d:'Proyectil incendiario que explota en área.',dano:12,cd:1.5,alc:190,vel:220,col:'#5cff9a',tipo:'granada',area:38,precio:95,icono:'gran',et:['explosivo','fuego']},
+ arco:{n:'Arco voltaico',d:'Un rayo que salta a 3 enemigos cercanos.',dano:5,cd:.8,alc:170,col:'#8ab4ff',tipo:'rayo',n2:3,precio:80,icono:'arco',et:['energia']},
+ cuchillas:{n:'Cuchillas orbitales',d:'Dos hojas giran a tu alrededor y cortan lo que tocan.',dano:6,cd:.45,alc:38,col:'#dfe4f3',tipo:'orbita',n2:2,precio:70,icono:'cuch',et:['filo']},
+ minas:{n:'Sembrador de minas',d:'Deja minas a tu paso que estallan al acercarse un enemigo.',dano:16,cd:1.6,alc:999,col:'#ff4d6d',tipo:'mina',area:34,precio:65,icono:'mina',et:['explosivo']},
+ hacha:{n:'Hacha bumerán',d:'Vuela, atraviesa a todos y vuelve a tu mano.',dano:8,cd:1.1,alc:150,vel:240,col:'#dfe4f3',tipo:'boom',precio:70,icono:'hach',et:['filo','balistica']},
+ pulsos:{n:'Cañón de pulsos',d:'Onda expansiva a tu alrededor que daña y empuja.',dano:7,cd:1.7,alc:90,col:'#c8a8ff',tipo:'pulso',precio:85,icono:'puls',et:['energia','explosivo']}
 };
+/* sinergias: se activan según cuántas armas equipadas comparten etiqueta */
+const ETIQ={energia:{n:'Energía',col:'#5ce1ff'},filo:{n:'Filo',col:'#dfe4f3'},explosivo:{n:'Explosivo',col:'#ff9a3c'},balistica:{n:'Balística',col:'#ffd34d'},fuego:{n:'Fuego',col:'#ff4d6d'}};
+const SINERGIAS=[
+ {et:'energia',n:2,id:'en2',d:'+10% cadencia'},{et:'energia',n:3,id:'en3',d:'Los disparos de energía rebotan a otro enemigo'},
+ {et:'filo',n:2,id:'fi2',d:'+15% daño'},{et:'filo',n:3,id:'fi3',d:'Cada baja te cura 1'},
+ {et:'explosivo',n:2,id:'ex2',d:'+30% radio de explosión'},{et:'explosivo',n:3,id:'ex3',d:'Los enemigos pueden estallar al morir'},
+ {et:'balistica',n:2,id:'ba2',d:'+1 perforación'},{et:'fuego',n:2,id:'fu2',d:'Tus golpes incendian: daño durante 3 s'}];
+const etiquetas=armas=>{const c={};for(const a of armas)for(const t of ARMAS[a.id].et||[])c[t]=(c[t]||0)+1;return c};
+const sinergiasDe=armas=>{const c=etiquetas(armas);return SINERGIAS.filter(q=>(c[q.et]||0)>=q.n)};
 const TIER=['','I','II','III'];
 const armaStat=(a)=>{const A=ARMAS[a.id],t=a.t||1;return{...A,dano:A.dano*(1+.65*(t-1)),cd:A.cd*(1-.13*(t-1))}};
 
@@ -30,8 +53,15 @@ const OBJETOS={
  placa:{n:'Placa reactiva',d:'Recibes 1 de daño menos por golpe.',ef:{armadura:1},precio:65,c:'#b07bff',icono:'esc'},
  estim:{n:'Estimulantes',d:'Regeneras 0,4 de vida por segundo.',ef:{regen:.4},precio:60,c:'#b07bff',icono:'esti'},
  amuleto:{n:'Diente de leviatán',d:'+15% daño.',ef:{dano:.15},precio:80,c:'#ff9a3c',icono:'amul'},
- talisman:{n:'Doblón de la suerte',d:'+15% botín.',ef:{suerte:.15},precio:50,c:'#ff9a3c',icono:'dobl'}
+ talisman:{n:'Doblón de la suerte',d:'+15% botín.',ef:{suerte:.15},precio:50,c:'#ff9a3c',icono:'dobl'},
+ polvora:{n:'Barril de pólvora',d:'Los enemigos tienen un 20% de estallar al morir.',ef:{},esp:'estalla',precio:60,c:'#ff9a3c',icono:'polv'},
+ colmillo:{n:'Colmillo de vampiro',d:'Cada baja te cura 1.',ef:{},esp:'vamp',precio:75,c:'#ff4d6d',icono:'colm'},
+ espejo:{n:'Espejo de bolsillo',d:'15% de devolver una bala enemiga en vez de recibirla.',ef:{},esp:'espejo',precio:65,c:'#5ce1ff',icono:'espe'},
+ reloj:{n:'Reloj de bolsillo',d:'La habilidad activa recarga un 30% más rápido.',ef:{},esp:'reloj',precio:55,c:'#ffd34d',icono:'relo'},
+ loro:{n:'Loro mecánico',d:'Una mascota que picotea al enemigo más cercano.',ef:{},esp:'loro',precio:70,c:'#5cff9a',icono:'loro'},
+ brujula:{n:'Brújula maldita',d:'+25% daño, pero −10 vida máxima.',ef:{dano:.25,vidaMax:-10},precio:70,c:'#b07bff',icono:'bruj'}
 };
+const tieneEsp=(P,k)=>P.cap.objetos.filter(o=>OBJETOS[o].esp===k).length;
 
 /* ---------- mejoras al subir de nivel en combate (elige 1 de 3) ---------- */
 const MEJORAS=[
@@ -111,6 +141,17 @@ const ENEM={
  caza:{k:'caza',vida:12,vel:64,dano:4,xp:1,ia:'melee',r:13,nave:1},
  caza2:{k:'caza2',vida:12,vel:58,dano:3,xp:1,ia:'tirador',r:13,nave:1,cd:2,dist:150},
  fragata:{k:'fragata',vida:70,vel:30,dano:6,xp:6,ia:'tirador',r:24,nave:1,cd:1.4,dist:170,rafaga:3},
+ escudero:{k:'escudero',vida:26,vel:32,dano:4,xp:2,ia:'melee',r:13,escudo:1,d:'Su escudo frena las balas de frente. Rodéalo o usa explosivos.'},
+ kami:{k:'kami',vida:7,vel:48,dano:9,xp:1,ia:'kami',r:11,vuela:1,d:'Se acerca, parpadea y se lanza contra ti. Apártate.'},
+ cura:{k:'cura',vida:14,vel:30,dano:2,xp:2,ia:'cura',r:12,dist:140,d:'Cura a los enemigos cercanos. Mátalo primero.'},
+ torreta:{k:'torreta',vida:34,vel:0,dano:3,xp:2,ia:'torreta',r:13,cd:2.6,fija:1},
+ nodriza:{k:'nodriza',vida:38,vel:22,dano:5,xp:3,ia:'melee',r:18,crias:3,d:'Al morir suelta larvas.'},
+ larva:{k:'larva',vida:4,vel:72,dano:2,xp:0,ia:'melee',r:8},
+ minador:{k:'minador',vida:20,vel:44,dano:3,xp:2,ia:'minador',r:14,nave:1,cd:1.6},
+ mina:{k:'mina',vida:3,vel:0,dano:7,xp:0,ia:'mina',r:6,fija:1},
+ brasa:{k:'brasa',vida:340,vel:30,dano:6,xp:20,ia:'jefe_brasa',r:22,jefe:1,lug:1,n:'MADRE BRASA, LUGARTENIENTE'},
+ escarcha:{k:'escarcha',vida:420,vel:20,dano:6,xp:20,ia:'jefe_escarcha',r:26,jefe:1,lug:1,n:'ESCARCHA, LA MADRE DEL VELO'},
+ centinela:{k:'centinela',vida:320,vel:30,dano:7,xp:20,ia:'jefe_centinela',r:26,jefe:1,lug:1,nave:1,n:'CORBETA CENTINELA'},
  ojo:{k:'ojo',vida:420,vel:38,dano:6,xp:30,ia:'jefe_ojo',r:26,jefe:1,n:'OJO ROJO, REY PIRATA'},
  reina:{k:'reina',vida:620,vel:24,dano:7,xp:30,ia:'jefe_reina',r:34,jefe:1,n:'LA REINA DEL ENJAMBRE'},
  acorazado:{k:'acorazado',vida:900,vel:18,dano:8,xp:30,ia:'jefe_acor',r:52,jefe:1,nave:1,n:'ACORAZADO DEL ALMIRANTE'}
@@ -135,11 +176,14 @@ const TIPOS={
 function combateDe(tipo,s,extra={}){
  const sec=SECTORES[s-1];
  const C={
-  mercante:{modo:'A',fondo:'cubierta',oleadas:3,dur:20,en:{pir:3,dron:1,tir:s>1?1:0},botin:'cr',titulo:'Abordaje al carguero',obj:1},
-  base:{modo:'A',fondo:'base',oleadas:4,dur:22,en:{pir:3,tir:2,bruto:s>1?1:.5,dron:1},botin:'cr',titulo:'Asalto a la base pirata',mult:1.6,prisioneros:1},
-  pecio:{modo:'B',fondo:'espacio',oleadas:3,dur:20,en:{caza:2,caza2:1,fragata:s>2?.3:0},botin:'chatarra',titulo:'Limpieza del pecio',rocas:7},
-  planeta:{modo:'C',fondo:sec.planeta,oleadas:3,dur:20,en:{bug:4,dron:s>1?1:0},botin:'mineral',titulo:'Desembarco planetario',geiser:1},
-  emboscada:{modo:'B',fondo:'nebulosa',oleadas:2,dur:20,en:{caza:2,caza2:2,fragata:s>1?.5:0},botin:'chatarra',titulo:'¡Emboscada!',rocas:3},
+  mercante:{modo:'A',fondo:'cubierta',oleadas:3,dur:20,en:{pir:3,dron:1,tir:s>1?1:.4,escudero:s>1?.8:.3,kami:s>2?.6:0},botin:'cr',titulo:'Abordaje al carguero',obj:1,salas:['bodega','maquinas','puente']},
+  base:{modo:'A',fondo:'base',oleadas:4,dur:22,en:{pir:3,tir:2,bruto:s>1?1:.5,dron:1,escudero:1,cura:.5,kami:s>1?.6:0},botin:'cr',titulo:'Asalto a la base pirata',mult:1.6,prisioneros:1,salas:['hangar','pasillo','maquinas','puente']},
+  pecio:{modo:'B',fondo:'espacio',oleadas:3,dur:20,en:{caza:2,caza2:1,minador:s>1?.6:.2,kami:.4,fragata:s>2?.3:0},botin:'chatarra',titulo:'Limpieza del pecio',rocas:7},
+  planeta:{modo:'C',fondo:sec.planeta,oleadas:3,dur:20,en:{bug:4,dron:s>1?1:0,nodriza:s>1?.7:.3,larva:.5},botin:'mineral',titulo:'Desembarco planetario',geiser:1},
+  emboscada:{modo:'B',fondo:'nebulosa',oleadas:2,dur:20,en:{caza:2,caza2:2,minador:.5,kami:s>1?.6:.2,fragata:s>1?.5:0},botin:'chatarra',titulo:'¡Emboscada!',rocas:3},
+  elite:[{modo:'A',fondo:'base',oleadas:1,dur:999,en:{pir:3,escudero:1},jefe:'brasa',botin:'cr',titulo:'Madre Brasa'},
+         {modo:'C',fondo:sec.planeta,oleadas:1,dur:999,en:{larva:2,bug:1},jefe:'escarcha',botin:'mineral',titulo:'Escarcha',geiser:1},
+         {modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:2,kami:1},jefe:'centinela',botin:'chatarra',titulo:'Corbeta Centinela',rocas:3}][s-1],
   defensa:{modo:'A',fondo:'cubierta',oleadas:2,dur:18,en:{pir:3,tir:1},botin:'cr',titulo:'Defiende tu nave'},
   jefe:[{modo:'A',fondo:'base',oleadas:1,dur:999,en:{pir:3,tir:1},jefe:'ojo',botin:'cr',titulo:'Ojo Rojo'},
         {modo:'C',fondo:sec.planeta,oleadas:1,dur:999,en:{bug:1},jefe:'reina',botin:'mineral',titulo:'La Reina del Enjambre',geiser:1},
