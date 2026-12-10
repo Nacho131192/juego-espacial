@@ -238,18 +238,21 @@ function irFin(victoria){escena='titulo';const st={...P.stats},sec=P.sector,ren=
   <div class="fila"><button data-a="leg">Ir al legado</button><button class="sec" data-a="tit">Volver al título</button></div></div></div>`,{leg:irLegado,tit:irTitulo});P=null}
 
 /* ================= LEGADO, OPCIONES, AYUDA ================= */
-function irLegado(){escena='titulo';
+function irLegado(tab='ven'){escena='titulo';
+ const T=(id,t)=>`<button data-a="tab" data-v="${id}" class="${tab===id?'on':''}">${t}</button>`,H=t=>`<h3 style="margin:.6cqw 0">${t}</h3>`;let body='';
+ if(tab==='ven')body=`<span class="nota">Las ventajas se aplican al empezar una partida nueva.</span><div class="grid g3">${LEGADO_MEJ.map(m=>{const t=LEG.mej.includes(m.id),falta=m.req&&!LEG.mej.includes(m.req);return`<div class="carta${t?' on':''}${falta?' bloq':''}"><b class="au">${m.n}</b><span class="nota">${m.d}${falta?' Necesita '+LEGADO_MEJ.find(x=>x.id===m.req).n.toLowerCase()+'.':''}</span>${t?'<span class="tag vd">COMPRADA</span>':`<button data-a="comprar" data-v="${m.id}" ${LEG.renombre<m.coste||falta?'disabled':''}>${m.coste} renombre</button>`}</div>`}).join('')}</div>`;
+ if(tab==='cap')body=`<span class="nota">La maestría sube con el renombre que gana cada capitán.</span><div class="grid g4">${Object.entries(CAPITANES).map(([id,c])=>{const t=LEG.caps.includes(id);return`<div class="carta${t?'':' bloq'}">${im(retratoCap(id,72),7)}<b>${c.n}</b>${t?`<span class="tag au">${textoMaes(id)}</span><span class="nota">${MAES_BONUS.slice(0,nivelMaes(id)).join(' · ')||'Gana renombre con este capitán para subir su maestría.'}</span>`:`<button data-a="cap" data-v="${id}" ${LEG.renombre<c.coste?'disabled':''}>${c.coste} renombre</button>`}</div>`}).join('')}</div>`;
+ if(tab==='des')body=`${H('Marcas de Ojo Rojo')}<span class="nota">${LEG.marcaMax?`Tienes desbloqueadas hasta la ${MARCAS[LEG.marcaMax].n.replace('Marca','marca')}. Elígela en los preparativos antes de zarpar: cada marca suma un 25% de renombre.`:'Llega al último sector para desbloquear la marca I: una travesía más dura que da más renombre.'} Cada vez que llegas al último sector con tu marca más alta, se desbloquea la siguiente.</span>
+  ${H('Cadena del Leviatán')}<span class="nota">${textoLev()}</span>
+  ${LEG.caido?`${H('Pecio del caído')}<span class="nota au">Los restos de ${LEG.caido.cap} siguen a la deriva ${enSector(LEG.caido.sector)}. Búscalos en tu próxima partida.</span>`:''}
+  ${H('Reserva del mercado')}<div class="grid g3">${Object.keys(ARMAS).filter(k=>ARMAS[k].res).map(k=>{const A=ARMAS[k],ok=LEG.total>=A.res;return`<div class="item">${im(big(icono(A.icono),36),3.6)}<div class="col" style="gap:.1cqw"><b>${A.n}</b>${etiq(k)}<span class="nota">${ok?'Ya aparece en las tiendas.':'Se desbloquea con '+A.res+' de renombre total.'}</span></div><span class="tag ${ok?'vd':''}">${ok?'EN VENTA':LEG.total+'/'+A.res}</span></div>`}).join('')}</div>
+  ${H('Veteranos')}${(LEG.vet||[]).length?`<div class="grid g3">${LEG.vet.map(v=>`<div class="item"><div class="col" style="gap:.1cqw"><b>${v.n||'Tripulante'}</b><span class="nota">Nivel ${v.nv}. Sirvió con ${v.cap||'otro capitán'}. Puede aparecer en las estaciones para volver a contratarlo.</span></div></div>`).join('')}</div>`:'<span class="nota">Los tripulantes de nivel 2 o más que lleguen al segundo sector contigo podrán volver en otras partidas.</span>'}`;
+ if(tab==='rec')body=`<div class="stats"><span class="dim">Partidas</span><span>${LEG.rec.partidas}</span><span class="dim">Victorias</span><span>${LEG.rec.victorias}</span><span class="dim">Sector más lejano</span><span>${LEG.rec.sector}</span><span class="dim">Combates ganados</span><span>${LEG.rec.combates}</span><span class="dim">Renombre total</span><span>${LEG.total}</span></div><div class="fila" style="margin-top:.8cqw"><button class="sec" data-a="bit">Abrir la bitácora</button></div>`;
  render(`<div class="vista" style="padding-top:2cqw"><div class="cab"><div><span class="tag au">RENOMBRE DISPONIBLE: ${LEG.renombre} · TOTAL GANADO: ${LEG.total}</span><h2>Legado del capitán</h2></div><button data-a="volver">Volver</button></div>
-  <div class="cuerpo"><span class="nota">Cada partida suma renombre según lo lejos que llegues. Las ventajas se aplican al empezar una partida nueva.</span>
-  <h3 style="margin:.6cqw 0">Ventajas</h3><div class="grid g3">${LEGADO_MEJ.map(m=>{const t=LEG.mej.includes(m.id),falta=m.req&&!LEG.mej.includes(m.req);return`<div class="carta${t?' on':''}${falta?' bloq':''}"><b class="au">${m.n}</b><span class="nota">${m.d}${falta?' Necesita '+LEGADO_MEJ.find(x=>x.id===m.req).n.toLowerCase()+'.':''}</span>${t?'<span class="tag vd">COMPRADA</span>':`<button data-a="comprar" data-v="${m.id}" ${LEG.renombre<m.coste||falta?'disabled':''}>${m.coste} renombre</button>`}</div>`}).join('')}</div>
-  <h3 style="margin:.6cqw 0">Reserva del mercado</h3><div class="grid g3">${Object.keys(ARMAS).filter(k=>ARMAS[k].res).map(k=>{const A=ARMAS[k],ok=LEG.total>=A.res;return`<div class="item">${im(big(icono(A.icono),36),3.6)}<div class="col" style="gap:.1cqw"><b>${A.n}</b>${etiq(k)}<span class="nota">${ok?'Ya aparece en las tiendas.':'Se desbloquea con '+A.res+' de renombre total.'}</span></div><span class="tag ${ok?'vd':''}">${ok?'EN VENTA':LEG.total+'/'+A.res}</span></div>`}).join('')}</div>
-  <h3 style="margin:.6cqw 0">Cadena del Leviatán</h3><span class="nota">${textoLev()}</span>
-  <h3 style="margin:.6cqw 0">Marcas de Ojo Rojo</h3><span class="nota">${LEG.marcaMax?`Tienes desbloqueadas hasta la ${MARCAS[LEG.marcaMax].n.replace('Marca','marca')}. Elígela en los preparativos antes de zarpar: cada marca suma un 25% de renombre.`:'Llega al último sector para desbloquear la marca I: una travesía más dura que da más renombre.'} Cada vez que llegas al último sector con tu marca más alta, se desbloquea la siguiente.</span>
-  ${LEG.caido?`<span class="nota au" style="margin-top:.4cqw">Los restos de ${LEG.caido.cap} siguen a la deriva ${enSector(LEG.caido.sector)}. Búscalos en tu próxima partida.</span>`:''}
-  <h3 style="margin:.6cqw 0">Capitanes</h3><div class="grid g4">${Object.entries(CAPITANES).map(([id,c])=>{const t=LEG.caps.includes(id);return`<div class="carta${t?'':' bloq'}">${im(retratoCap(id,72),7)}<b>${c.n}</b>${t?`<span class="tag au">${textoMaes(id)}</span><span class="nota">${MAES_BONUS.slice(0,nivelMaes(id)).join(' · ')||'Gana renombre con este capitán para subir su maestría.'}</span>`:`<button data-a="cap" data-v="${id}" ${LEG.renombre<c.coste?'disabled':''}>${c.coste} renombre</button>`}</div>`}).join('')}</div>
-  <h3 style="margin:.6cqw 0">Récords</h3><div class="stats"><span class="dim">Partidas</span><span>${LEG.rec.partidas}</span><span class="dim">Victorias</span><span>${LEG.rec.victorias}</span><span class="dim">Sector más lejano</span><span>${LEG.rec.sector}</span><span class="dim">Combates ganados</span><span>${LEG.rec.combates}</span></div></div></div>`,
-  {volver:irTitulo,comprar:v=>{const m=LEGADO_MEJ.find(x=>x.id===v);if(LEG.renombre>=m.coste&&!(m.req&&!LEG.mej.includes(m.req))){LEG.renombre-=m.coste;LEG.mej.push(v);guardarLegado();sfx('compra');irLegado()}},
-   cap:v=>{const c=CAPITANES[v];if(LEG.renombre>=c.coste){LEG.renombre-=c.coste;LEG.caps.push(v);guardarLegado();sfx('compra');irLegado()}}},irTitulo)}
+  <div class="tabs">${T('ven','Ventajas')}${T('cap','Capitanes')}${T('des','Desbloqueos')}${T('rec','Récords')}</div><div class="cuerpo">${body}</div></div>`,
+  {volver:irTitulo,tab:v=>irLegado(v),bit:()=>irBitacora(),
+   comprar:v=>{const m=LEGADO_MEJ.find(x=>x.id===v);if(LEG.renombre>=m.coste&&!(m.req&&!LEG.mej.includes(m.req))){LEG.renombre-=m.coste;LEG.mej.push(v);guardarLegado();sfx('compra');irLegado('ven')}},
+   cap:v=>{const c=CAPITANES[v];if(LEG.renombre>=c.coste){LEG.renombre-=c.coste;LEG.caps.push(v);guardarLegado();sfx('compra');irLegado('cap')}}},irTitulo)}
 function irOpciones(volver){const esc0=escena;
  const html=`<h3>Opciones</h3><div class="col">
   <label class="fila">Volumen <input type="range" min="0" max="1" step=".1" value="${OPC.sonido}" id="vol" style="flex:1"></label>
@@ -266,19 +269,41 @@ function irOpciones(volver){const esc0=escena;
   borrar:()=>{modal(`<h3>¿Borrar todo?</h3><p class="dim">Se pierden en este dispositivo la partida en curso, el renombre y los desbloqueos, y se cierra la sesión. La copia de la nube no se borra.</p><div class="fila"><button class="mal" data-a="si">Borrar</button><button class="sec" data-a="no2">Cancelar</button></div>`,{si:()=>{[K_PARTIDA,K_LEGADO,K_MARCA,K_SES].forEach(k=>localStorage.removeItem(k));location.reload()},no2:()=>{UI.querySelector('.capa:last-child').remove()}})},
   ok:()=>{cerrarModales();if(volver===irTitulo)irTitulo();else if(esc0==='mapa')irMapa();else volver&&volver()}};
  const d=modal(html,acc);d.querySelector('#vol').addEventListener('input',e=>{OPC.sonido=+e.target.value;guardarOpc();audio();sfx('moneda')});alEsc=acc.ok}
-function irAyuda(volver=irTitulo){modal(`<h3>Cómo se juega</h3><div class="col nota" style="color:var(--ink)">
- <span><b class="au">Objetivo.</b> Cruza tres sectores y derrota a sus jefes: Ojo Rojo, la Reina del Enjambre y el Acorazado del Almirante.</span>
- <span><b class="au">Mapa.</b> Cada salto gasta combustible, raciones y sueldos. La banda de Ojo Rojo te persigue: si la barra llega al 100%, te embosca.</span>
- <span><b class="au">Combate.</b> Muévete con WASD o las flechas, o manteniendo pulsado el ratón. En el móvil, pon el dedo en cualquier parte y arrástralo: aparece un mando virtual. Tus armas disparan solas al enemigo más cercano. Recoge el botín y sobrevive a las oleadas.</span>
- <span><b class="au">Habilidad.</b> Cada capitán tiene una habilidad especial (Espacio o el botón redondo): embestida, torbellino, bomba de humo o inyección. La nave lanza una andanada de misiles.</span>
- <span><b class="au">Sinergias.</b> Cada arma tiene etiquetas (energía, filo, explosivo, balística, fuego). Si llevas 2 o 3 armas con la misma etiqueta, se activan bonificaciones. Míralas en Capitán.</span>
- <span><b class="au">Abordajes por salas.</b> En los cargueros y bases luchas sala a sala: al limpiar una, cruza la puerta de arriba para pasar a la siguiente.</span>
- <span><b class="au">Contratos y reputación.</b> Acepta contratos en las estaciones. Mercantes, piratas y Armada recuerdan lo que haces: cambian precios, refugios y patrullas.</span>
- <span><b class="au">Tres tipos.</b> Abordaje a pie (créditos), duelo de naves con tus cazas (chatarra) y desembarco en planetas (mineral).</span>
- <span><b class="au">Subir de nivel.</b> El botín da experiencia. Al subir de nivel eliges una mejora para el resto de la partida.</span>
- <span><b class="au">Nave.</b> Mejora ranuras y salas con créditos y piezas. Repara el casco con chatarra y reconstruye los cazas derribados.</span>
- <span><b class="au">Tripulación.</b> Te acompaña en los abordajes. Cuida su moral (raciones y sueldos) o desertará. Algunas parejas activan combinaciones.</span>
- <span><b class="au">Muerte.</b> Si caes, la partida termina, pero ganas renombre para desbloquear capitanes y ventajas.</span></div><button data-a="ok">Entendido</button>`,{ok:()=>{cerrarModales();if(escena==='mapa')irMapa();else if(volver===irTitulo)irTitulo()}})}
+/* ayuda por pestañas: se cambia de pestaña dentro del mismo cuadro, sin volver a pintarlo */
+const AYUDA={
+ bas:['Lo básico',[
+  ['Objetivo','Cruza tres sectores y derrota a sus jefes: Ojo Rojo, la Reina del Enjambre y el Acorazado del Almirante.'],
+  ['Mapa','Elige el siguiente destino entre los conectados. Cada salto gasta combustible, raciones y sueldos. La banda de Ojo Rojo te persigue: si la barra llega al 100%, te embosca.'],
+  ['Destinos','Mercantes, pecios y planetas dan combate y botín. Las estaciones venden, reparan y contratan. Además: tormentas, mercado negro, astillero, refugio pirata, élites, arena de combate, faro abandonado, contrabandistas y nebulosa ciega. Cada uno ofrece sus propias decisiones.'],
+  ['Contratos y reputación','Acepta contratos en las estaciones. Mercantes, piratas y Armada recuerdan lo que haces: cambian precios, refugios y patrullas.'],
+  ['Muerte','Si caes, la partida termina, pero ganas renombre para el legado del capitán.']]],
+ com:['Combate',[
+  ['Controles','WASD o flechas, o mantén pulsado el ratón. En el móvil, pon el dedo en cualquier parte y arrástralo: aparece un mando virtual. Tus armas disparan solas al enemigo más cercano.'],
+  ['Tres tipos','Abordaje a pie (créditos), duelo de naves con tus cazas (chatarra) y desembarco en planetas (mineral). Cada facción y cada sector tiene su propio escenario.'],
+  ['Abordajes por salas','En los cargueros y bases luchas sala a sala: al limpiar una, cruza la puerta de arriba para pasar a la siguiente.'],
+  ['Habilidad','Espacio o el botón redondo. Cada capitán tiene una habilidad y, con maestría, una alternativa que eliges al zarpar. En el espacio, la nave lanza una andanada de misiles.'],
+  ['Sinergias','Cada arma tiene etiquetas (energía, filo, explosivo, balística, fuego). Con 2 o 3 armas de la misma etiqueta se activan bonificaciones. Míralas en Capitán.'],
+  ['Subir de nivel','El botín da experiencia. Al subir de nivel eliges una mejora para el resto de la partida.']]],
+ nav:['Nave y tripulación',[
+  ['Mejoras','Cañón, torretas, motor, escudo, blindaje y garfio. Se compran con créditos y piezas, y se ven en el casco: cada mejora añade piezas al dibujo de la nave.'],
+  ['Salas','Camarotes, esclusa, armería, bodega, enfermería y puente. El plano de la pestaña Salas muestra el interior, que cambia al mejorarlas; también lo verás al defender tu nave.'],
+  ['Cazas','Reconstruye los derribados con chatarra y súbelos de nivel en el hangar: ganan vida y cambian de aspecto.'],
+  ['Tripulación','Te acompaña en los abordajes. Cuida su moral (raciones y sueldos) o desertará. Algunas parejas activan combinaciones.']]],
+ leg:['Legado',[
+  ['Renombre','Cada partida suma renombre según lo lejos que llegues. Gástalo en Legado en ventajas y capitanes nuevos.'],
+  ['Maestría','Cada capitán sube de maestría con el renombre que gana. Da bonificaciones al zarpar y desbloquea su habilidad alternativa.'],
+  ['Marcas de Ojo Rojo','Al llegar al último sector se desbloquea la marca I, y así hasta la V. Cada marca hace la travesía más dura y da un 25% más de renombre.'],
+  ['Condiciones','Desde la segunda partida puedes zarpar con una condición (solo acero, sin mercado, lobo solitario o sin blanca) a cambio de renombre extra.'],
+  ['Pecio del caído','Si mueres, los restos de tu nave quedan en ese sector. En la siguiente partida puedes encontrarlos y rescatar parte del botín y un arma u objeto.'],
+  ['Reliquias','Con la ventaja Reliquia empiezas con un arma u objeto de la bitácora, entre los que ya hayas tenido.'],
+  ['Veteranos','Los tripulantes que lleguen lejos contigo pueden volver a contratarse en las estaciones en otras partidas.'],
+  ['Cadena del Leviatán','Una historia en cuatro partes repartida entre partidas. Busca un eco extraño en el Cinturón de Kessa para empezarla.'],
+  ['Bitácora','Desde el título: enemigos descubiertos, armas y objetos usados y tus récords.']]]};
+function irAyuda(volver=irTitulo){const ks=Object.keys(AYUDA);
+ const d=modal(`<h3>Cómo se juega</h3><div class="tabs">${ks.map((k,i)=>`<button data-a="ayt" data-v="${k}" class="${i?'':'on'}">${AYUDA[k][0]}</button>`).join('')}</div>
+  ${ks.map((k,i)=>`<div class="col nota ayp" data-p="${k}" style="color:var(--ink);${i?'display:none':''}">${AYUDA[k][1].map(([t,x])=>`<span><b class="au">${t}.</b> ${x}</span>`).join('')}</div>`).join('')}<button data-a="ok">Entendido</button>`,
+  {ayt:(v,b)=>{d.querySelectorAll('[data-a="ayt"]').forEach(x=>x.classList.toggle('on',x===b));d.querySelectorAll('.ayp').forEach(x=>x.style.display=x.dataset.p===v?'':'none')},
+   ok:()=>{cerrarModales();if(escena==='mapa')irMapa();else if(volver===irTitulo)irTitulo()}})}
 
 function pantallaCompleta(){const d=document,j=d.documentElement;
  if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}

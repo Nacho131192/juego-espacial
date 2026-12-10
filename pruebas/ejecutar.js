@@ -57,6 +57,13 @@ const PRUEBAS={
   afirmar(await p.evaluate(()=>spr.ship[0].toDataURL().length)!==antes,'comprar una sala no cambia el dibujo de la nave');
   await p.evaluate(()=>irNave('mej'));await p.click('[data-a="ran"][data-v="motor"]');await esperar(300);afirmar(await p.evaluate(()=>P.nave.up.motor===2),'no se compró el motor');
   const falta=await p.evaluate(()=>{const f=[];for(const t of Object.keys(FT))for(const nv of[1,2,3])if(!spr[spCaza(t,nv)])f.push(t+' '+nv);return f});afirmar(!falta.length,'faltan cazas: '+falta.join(', '));return p},
+ 'ayuda, legado por pestañas y modo de pruebas':async b=>{const p=await abrir(b);await p.click('[data-a="ayuda"]');
+  for(const t of['bas','com','nav','leg']){await p.click(`[data-a="ayt"][data-v="${t}"]`);afirmar(await p.isVisible(`.ayp[data-p="${t}"]`),'la ayuda no cambia a '+t)}await p.click('[data-a="ok"]');
+  await p.click('[data-a="legado"]');for(const t of['ven','cap','des','rec']){await p.click(`[data-a="tab"][data-v="${t}"]`);afirmar(await p.isVisible(`[data-a="tab"][data-v="${t}"].on`),'el legado no cambia a '+t)}
+  afirmar(!(await p.isVisible('#btnPruebas')),'el modo de pruebas se ve sin pedirlo');
+  await p.goto(p.url()+'?pruebas=1');await p.waitForSelector('#btnPruebas');await partida(p);await p.click('#btnPruebas');
+  for(const i of[0,3,5])await p.click(`[data-a="pr"][data-v="${i}"]`);await p.click('[data-a="ok"]');
+  const r=await p.evaluate(()=>({s:P.sector,cr:P.rec.cr,mot:P.nave.up.motor}));afirmar(r.s===2&&r.cr>=1000&&r.mot===3,'los atajos no funcionan: '+JSON.stringify(r));return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);
