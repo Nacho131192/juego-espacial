@@ -206,3 +206,8 @@ h3{color:#9fb4c4}
 /* etiquetas de tipo de arma: placa con piloto de luz */
 .tag.et{display:inline-flex;align-items:center;gap:.4cqw;color:#9aa6b2;border:.12cqw solid var(--ln);background:#080b0e;padding:.05cqw .45cqw .05cqw .35cqw;vertical-align:middle;align-self:flex-start;width:max-content}
 .tag.et i{width:.55cqw;height:.55cqw;display:inline-block;box-shadow:0 0 .35cqw currentColor}
+/* pantallas a pantalla completa con cuadrícula (elegir capitán, elegir carguero):
+   la cuadrícula se desplaza por dentro y los botones de abajo quedan siempre a la vista */
+.vista>.grid{flex:1 1 auto;min-height:0;overflow:auto;align-content:start;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.vista>.fila,.vista>.cab{flex:none}
+@container (max-width:1000px){.vista>.grid .carta canvas{width:8cqw!important}}
