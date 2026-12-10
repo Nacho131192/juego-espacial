@@ -170,7 +170,7 @@ function irNegro(n){escena='estacion';const s=P.sector,r=P.rec;
    art:()=>{r.cr+=r.artefactos*90;r.artefactos=0;sfx('compra');guardar();irNegro(n)},rastro:()=>{r.cr-=60;n.rastro=1;P.amenaza=Math.max(0,P.amenaza-35);sfx('compra');guardar();irNegro(n)}},irMapa)}
 function irAstillero(n){escena='estacion';const r=P.rec,m=cascoMax(P),falta=m-P.nave.casco,cch=Math.ceil(falta/2),rotos=P.flota.filter(f=>f.hp<fmax(f)).length;DESCUENTO=1;
  render(`${barraSup()}<div class="vista"><div class="cab"><div><span class="tag cy">ASTILLERO ORBITAL</span><h2>Astillero</h2></div><button data-a="zarpar">Zarpar</button></div><div class="cuerpo">
-  <div class="fila" style="align-items:flex-start;flex-wrap:nowrap">${im(imgNave(P.nave.id,P.nave.up,96,144),18)}<div class="col" style="flex:1">
+  <div class="fila" style="align-items:flex-start;flex-wrap:nowrap">${im(imgNave(P.nave.id,P.nave.up,96,144,P.nave.salas),18)}<div class="col" style="flex:1">
   <span class="nota">Grúas, soldadores y piezas de segunda mano. Aquí las mejoras salen un 30% más baratas.</span>
   <div class="item"><div class="col"><b>Reparación completa del casco</b><span class="nota">${P.nave.casco}/${m}. Cuesta la mitad de chatarra que a bordo.</span></div><button data-a="rep" ${!falta||r.chatarra<cch?'disabled':''}>${falta?cch+' chatarra':'Completo'}</button></div>
   <div class="item"><div class="col"><b>Revisión del hangar</b><span class="nota">Reparan todos tus cazas (también los destruidos).</span></div><button data-a="cazas" ${!rotos||n.cazas||r.cr<40?'disabled':''}>${n.cazas?'Hecho':rotos?'40 CR':'Todo bien'}</button></div>

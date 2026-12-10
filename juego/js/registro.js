@@ -92,12 +92,14 @@ function registrarBase(){
  regS('escudero',31,35,ESCUDERO);reg('kami',30,26,f=>T(KAMI(f),0,1));regS('cura',30,35,CURA);reg('torreta',30,31,TORRETA);
  regB('nodriza',51,36,NODRIZA);regB('larva',23,16,LARVA);reg1('minador',54,51,SCN(MINADOR(),ESC_CAZA));reg1('mina',10,10,MINA);
  regS('brasa',53,56,BRASA);regB('escarcha',66,52,f=>T(ESCARCHA(f),0,6));gr('centinela',62,58,CENTINELA());
- Object.entries(FT).forEach(([q,t])=>reg1('ft_'+q,33,30,SCN(t.P,ESC_CAZA)))}
+ /* un sprite por nivel de caza: el nivel 2 y el 3 llevan piezas extra */
+ Object.entries(FT).forEach(([q,t])=>[1,2,3].forEach(nv=>reg1(spCaza(q,nv),33,30,SCN([...t.P,...piezasCaza(q,nv)],ESC_CAZA))))}
+const spCaza=(t,nv)=>'ft_'+t+(nv>1?nv:'');
 function registrarCap(id){const m=CAPITANES[id].map;regS('cap',28,36,f=>RE(CAPT(f,CAPITANES[id].fem),m))}
 function artTrip(id,f){const T2=TRIPS[id],base=T2.arte==='tir'?TIR(f):CREWP[T2.arte](f);return SOB(RE(base,T2.map))}
 function registrarTrip(c){if(!spr['c_'+c.id])reg('c_'+c.id,31,35,f=>artTrip(c.id,f))}
-function registrarNave(){const d=SHIPS.find(s=>s.id===P.nave.id),Pp=shipP(P.nave.up,d);reg1('ship',...tamNave(d),Pp)}
+function registrarNave(){const d=SHIPS.find(s=>s.id===P.nave.id),Pp=shipP(P.nave.up,d,P.nave.salas);reg1('ship',...tamNave(d),Pp)}
 const retratoCap=(id,size)=>big(raster(28,36,SOB(RE(CAPT(0,CAPITANES[id].fem),CAPITANES[id].map))),size);
 const retratoTrip=(c,size)=>big(spr['c_'+c.id][0],size);
 /* el recuadro crece si la nave no cabe, para que nunca se recorte */
-const imgNave=(id,up,size,hh)=>{const d=SHIPS.find(s=>s.id===id),c=raster(...tamNave(d),shipP(up||{canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},d));return big(c,Math.max(size,c.width),Math.max(hh||size,c.height))};
+const imgNave=(id,up,size,hh,salas)=>{const d=SHIPS.find(s=>s.id===id),c=raster(...tamNave(d),shipP(up||{canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},d,salas));return big(c,Math.max(size,c.width),Math.max(hh||size,c.height))};

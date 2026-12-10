@@ -201,12 +201,12 @@ const DETALLE={
   ['l',38.5,22,38.5,46,.5,'#16181e',.1],['r',24,62.5,24,.5,'#5a4a1e',.2],['l',20,36,22,40,.5,'#5a4a1e',.15]],
  garza:[...fila(21,30,20.5,70,10,'#f2ead6',.8),...fila(31,30,31.5,70,10,'#8a7f68',.3),...[0,1,2,3,4,5].map(i=>['l',20.5,44+i*5,31.5,44+i*5,.5,'#a89c80',.15]),
   ...rejilla(5,64,6,8,4,'#2a2218'),...rejilla(41,64,6,8,4,'#2a2218'),...fila(8,52,8,80,6,ORO,.8),...fila(44,52,44,80,6,ORO,.6),['r',25.5,4,1,1,'#ff5a4a',1]]};
-function shipP(u,d){const P=[...d.P(),...DT(DETALLE[d.id]||[])],[nx,ny]=d.nose,[hx,hy]=d.hook;
+function shipP(u,d,s){const P=[...d.P(),...DT(DETALLE[d.id]||[]),...piezasMejora(u,d,s)],[nx,ny]=d.nose,[hx,hy]=d.hook;
  if(u.canon>=2)P.push(['r',nx-2,ny-7,4,9,GM3],['r',nx-1,ny-7,2,2,ENG,{glow:1}],['r',nx-2,ny-4,4,.6,GM4,{n:1,t:1}]);
  if(u.canon>=3)P.push(['r',nx-8,ny+4,2,10,GM3],['r',nx+6,ny+4,2,10,GM3],['r',nx-8,ny+4,2,2,ENG,{glow:1}],['r',nx+6,ny+4,2,2,ENG,{glow:1}]);
  d.tur.forEach(([x,y],i)=>{if(u.blindaje>=1)P.push(['r',x-5,y+7,10,4,'#8a7a5a'],['r',x-5,y+7,10,.6,'#b8a880',{n:1,t:1}]);if(u.torretas>i)P.push(['r',x-1,y-10,2,9,GM4],['e',x,y,4,4,GM3],['e',x,y,2.6,2.6,GM2],['e',x,y,1.4,1.4,'#7fd8e8',{glow:1}])});
  if(u.garfio)P.push(['l',hx,hy,hx,hy+6,1.6,GM4],['p',[hx-5,hy+9,hx,hy+4,hx+5,hy+9,hx+3,hy+10,hx,hy+7,hx-3,hy+10],'#a4a7ae']);
- return SCN(T(u.blindaje>=2?RE(P,{[d.hull]:'#9c8a62'}):P,0,8),ESC_NAVE)}
+ return SCN(T(P,0,8),ESC_NAVE)}
 /* las naves se dibujan en sus coordenadas de siempre y se amplían al crear el sprite */
 const ESC_NAVE=1.25,ESC_CAZA=1.5;
 const tamNave=d=>[Math.ceil(d.w*ESC_NAVE),Math.ceil((d.h+20)*ESC_NAVE)];

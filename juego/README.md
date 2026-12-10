@@ -23,6 +23,7 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/fondos.js` | Fondos de combate y mapa |
 | `js/datos.js` | Todos los números de equilibrio: capitanes, armas, objetos, tripulación, nave, enemigos, sectores, eventos |
 | `js/estado.js` | Partida, guardado automático y legado |
+| `js/mejoras.js` | Piezas que se montan en las naves según sus mejoras (motor, escudo, blindaje, salas, pintura) y niveles de los cazas |
 | `js/legado.js` | Mecánicas de legado: marcas de Ojo Rojo, pecio del caído, reliquias, astillero, maestría, bitácora, veteranos, condiciones y habilidades alternativas |
 | `js/destinos.js` | Destinos del mapa (arena, faro, contrabandistas, nebulosa ciega), armas de la reserva del mercado y cadena del Leviatán |
 | `js/nube.js` | Cuentas y guardado en la nube (Supabase) |

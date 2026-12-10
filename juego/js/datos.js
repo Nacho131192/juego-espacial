@@ -119,7 +119,7 @@ const RANURAS=[
  {k:'torretas',n:'Torretas laterales',ef:['Sin torretas','1 torreta automática','2 torretas automáticas'],cost:[[130,12],[200,24]]},
  {k:'motor',n:'Motor',ef:['','Motor estándar','Postquemador: más velocidad','Motor de fusión: mucha más velocidad'],cost:[0,0,[120,10],[240,25]]},
  {k:'escudo',n:'Escudo deflector',ef:['Sin escudo','Bloquea un golpe, recarga en 8 s','Recarga en 6 s','Recarga en 4 s'],cost:[[120,12],[220,22],[320,35]]},
- {k:'blindaje',n:'Blindaje de casco',ef:['Casco básico','Placas laterales: +15 casco','Casco dorado: +30 casco'],cost:[[110,15],[230,30]]},
+ {k:'blindaje',n:'Blindaje de casco',ef:['Casco básico','Placas laterales: +15 casco','Placas con ribete dorado: +30 casco'],cost:[[110,15],[230,30]]},
  {k:'garfio',n:'Garfio de abordaje',ef:['Sin garfio','La persecución avanza menos y ganas piezas extra en los abordajes'],cost:[[160,20]]}
 ];
 const SALAS=[
