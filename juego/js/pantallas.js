@@ -82,7 +82,7 @@ function llegarNodo(msgs=[]){escena='mapa';const n=P.mapa.nodos[P.nodo],pend=P.p
   {ir:()=>combatir(cfg,r=>tras(n,r)),pasar:()=>{n.hecho=1;P.pendiente=null;nota('Pasas de largo: '+T2.n.toLowerCase()+'.');guardar();cerrarModales();irMapa()}})}
 
 function tras(n,r){n.hecho=1;P.pendiente=null;
- if(n.tipo==='jefe'){guardar();if(P.sector>=3)charla('final',()=>irFin(true));else charla('vence'+P.sector,irSectorSuperado);return}
+ if(n.tipo==='jefe'){guardar();if(P.sector>=3)charla('final',()=>cinematicaVictoria(()=>irFin(true)));else charla('vence'+P.sector,irSectorSuperado);return}
  const hech=revisaContratos(n,'ganar');guardar();irMapa();hech.forEach(t=>toast(t))}
 
 /* ================= COMBATE ================= */
@@ -234,17 +234,21 @@ function irSectorSuperado(){escena='titulo';const v=P.sector,s=SECTORES[v],J=SEC
   <button data-a="ok" class="brilla">Saltar al sector ${v+1}</button></div></div>`,
   {ok:()=>{fallanContratos();P.sector++;P.mapa=generarSector(P.sector);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;P.amenaza=10;P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.4));P.rec.combustible+=2;P.pendiente=null;ICONOS_MAPA=null;
    P.statsSec={...P.stats};nota('Llegas al '+SECTORES[P.sector-1].n+'.');guardar();UI.innerHTML='';transicionSector(P.sector-1,P.sector,irMapa)}});
- /* las cifras del sector suben contando, una detrás de otra */
- const t0=performance.now(),els=[...UI.querySelectorAll('.cuenta')];const pasoN=()=>{const t=(performance.now()-t0)/1000;let sigue=0;
-  for(const e of els){const k=Math.max(0,Math.min(1,(t-.3-e.dataset.i*.35)/.9)),n=+e.dataset.n;e.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)sigue=1;else if(!e.dataset.fin){e.dataset.fin=1;sfx('moneda')}}
+ animarCuentas()}
+/* las cifras marcadas con .cuenta suben contando, una detrás de otra (data-n: valor, data-i: orden, data-pre/data-suf: texto alrededor) */
+function animarCuentas(){const t0=performance.now(),els=[...UI.querySelectorAll('.cuenta')];if(!els.length)return;const pasoN=()=>{const t=(performance.now()-t0)/1000;let sigue=0;
+  for(const e of els){const k=Math.max(0,Math.min(1,(t-.3-e.dataset.i*.35)/.9)),n=+e.dataset.n;e.textContent=(e.dataset.pre||'')+Math.round(n*(1-Math.pow(1-k,3)))+(e.dataset.suf||'');if(k<1)sigue=1;else if(!e.dataset.fin){e.dataset.fin=1;sfx('moneda')}}
   if(sigue&&UI.contains(els[0]))requestAnimationFrame(pasoN)};requestAnimationFrame(pasoN)}
-function irFin(victoria){escena='titulo';const st={...P.stats},sec=P.sector,ren=finPartida(victoria);
- render(`<div class="capa"><div class="modal panel"><span class="tag ${victoria?'vd':'rd'}">${victoria?'VICTORIA':'FIN DE LA PARTIDA'}</span><h2>${victoria?'El Almirante ha caído':'Tu viaje acaba aquí'}</h2>
-  <p class="dim">${victoria?'Eres la leyenda más temida de los tres sectores. Las cantinas cantarán tu nombre.':'Tu nave se pierde en el vacío. Pero tu nombre sigue corriendo de boca en boca.'}</p>
-  <div class="grid g4"><div class="carta"><span class="tag">SECTOR</span><b>${sec} / 3</b></div><div class="carta"><span class="tag">COMBATES</span><b>${st.combates}</b></div><div class="carta"><span class="tag">ENEMIGOS</span><b>${st.kills}</b></div><div class="carta"><span class="tag">SALTOS</span><b>${st.saltos}</b></div></div>
-  <h3 class="au">+${ren} de renombre${P.marca?` (${MARCAS[P.marca].n}: ×${multMarca(P.marca).toFixed(2).replace('.',',')})`:''}</h3><span class="nota">Gástalo en el legado: capitanes nuevos y ventajas para las próximas partidas.</span>
-  ${P.retoNuevo?`<span class="nota au">Condición superada: ${P.retoNuevo.toLowerCase()} (+${PREMIO_RETO} de renombre).</span>`:''}${P.marcaNueva?`<span class="nota au">Desbloqueas la ${P.marcaNueva.replace('Marca','marca')} de Ojo Rojo.</span>`:''}${!victoria&&LEG.caido?`<span class="nota">Los restos de tu nave quedan a la deriva ${enSector(LEG.caido.sector)}. En la próxima partida podrás recuperar parte del botín.</span>`:''}<span class="tag au">${CAPITANES[P.cap.id].n.toUpperCase()} · ${textoMaes(P.cap.id)}</span>
-  <div class="fila"><button data-a="leg">Ir al legado</button><button class="sec" data-a="tit">Volver al título</button></div></div></div>`,{leg:irLegado,tit:irTitulo});P=null}
+function irFin(victoria){escena='titulo';const st={...P.stats},sec=P.sector,capId=P.cap.id,ren=finPartida(victoria);
+ const cifra=(n,v,i,suf='')=>`<div class="carta"><span class="tag">${n}</span><b class="${victoria?'cuenta':''}" data-n="${v}" data-i="${i}" data-suf="${suf}">${victoria?0:v}${victoria?'':suf}</b></div>`;
+ const confeti=victoria?`<div class="confeti">${Array.from({length:36},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i*.23)%3.2}s;animation-duration:${3+(i%5)*.6}s;background:${['#e0a040','#ffd34d','#fff0b0','#c8881e'][i%4]}"></i>`).join('')}</div>`:'';
+ render(`<div class="capa">${confeti}<div class="modal panel${victoria?' victoria':''}"><span class="tag ${victoria?'au':'rd'}">${victoria?'VICTORIA':'FIN DE LA PARTIDA'}</span>
+  ${victoria?`<div class="fila" style="flex-wrap:nowrap;align-items:center"><div class="medalla">${im(retratoCap(capId,72),8)}<i></i></div><div class="col" style="gap:.3cqw"><h2 class="dorado">El Almirante ha caído</h2><p class="dim" style="margin:0">Eres la leyenda más temida de los tres sectores. Las cantinas cantarán tu nombre.</p></div></div>`
+  :`<h2>Tu viaje acaba aquí</h2><p class="dim">Tu nave se pierde en el vacío. Pero tu nombre sigue corriendo de boca en boca.</p>`}
+  <div class="grid g4">${cifra('SECTOR',sec,0,' / 3')}${cifra('COMBATES',st.combates,1)}${cifra('ENEMIGOS',st.kills,2)}${cifra('SALTOS',st.saltos,3)}</div>
+  <h3 class="au">${victoria?`<span class="cuenta" data-n="${ren}" data-i="4" data-pre="+">+0</span>`:'+'+ren} de renombre${P.marca?` (${MARCAS[P.marca].n}: ×${multMarca(P.marca).toFixed(2).replace('.',',')})`:''}</h3><span class="nota">Gástalo en el legado: capitanes nuevos y ventajas para las próximas partidas.</span>
+  ${P.retoNuevo?`<span class="nota au">Condición superada: ${P.retoNuevo.toLowerCase()} (+${PREMIO_RETO} de renombre).</span>`:''}${P.marcaNueva?`<span class="nota au">Desbloqueas la ${P.marcaNueva.replace('Marca','marca')} de Ojo Rojo.</span>`:''}${!victoria&&LEG.caido?`<span class="nota">Los restos de tu nave quedan a la deriva ${enSector(LEG.caido.sector)}. En la próxima partida podrás recuperar parte del botín.</span>`:''}<span class="tag au">${CAPITANES[capId].n.toUpperCase()} · ${textoMaes(capId)}</span>
+  <div class="fila"><button data-a="leg"${victoria?' class="brilla"':''}>Ir al legado</button><button class="sec" data-a="tit">Volver al título</button></div></div></div>`,{leg:irLegado,tit:irTitulo});P=null;if(victoria)animarCuentas()}
 
 /* ================= LEGADO, OPCIONES, AYUDA ================= */
 function irLegado(tab='ven'){escena='titulo';

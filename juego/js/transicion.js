@@ -81,3 +81,45 @@ function transicionSector(de,a,cb){const[c,x]=cv2(W,H);c.className='cine-trans';
   try{if(t<T_CARTA)carta(t);else if(t<T_CARTA+T_HIPER){if(!sonoS){sonoS=1;sfx('salto')}hiper(t-T_CARTA)}else{if(!sonoL){sonoL=1;sfx('nivel')}llegada(t-T_CARTA-T_HIPER)}}catch(e){console.error(e);cerrar();return}
   if(t>=TOT){cerrar();return}requestAnimationFrame(paso)}
  requestAnimationFrame(paso)}
+
+/* ---------- victoria final: el Acorazado partido en dos, fuegos artificiales y título ---------- */
+function cinematicaVictoria(cb){const[c,x]=cv2(W,H);c.className='cine-trans';JUEGO.appendChild(c);escena='transicion';
+ const TOT=9.2,ac=spr.acorazado&&spr.acorazado[0],nave=spr.ship&&spr.ship[0],fondo=escenaEspacio(3,'jefe',1);
+ const est=Array.from({length:120},()=>({x:Math.random()*W,y:Math.random()*H,z:.3+Math.random()*1.5}));
+ const restos=Array.from({length:40},()=>({x:W*.62+(Math.random()-.5)*60,y:H*.38+(Math.random()-.5)*40,vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*36,r:Math.random()*6,vr:(Math.random()-.5)*4,s:1+Math.random()*3,c:['#5a5e66','#3a3e46','#8a7a5a'][Math.random()*3|0]}));
+ const fuegos=[],COL=['#e0a040','#ffd34d','#ff4d6d','#6cc8dc','#5cff9a','#b07bff'];let sigF=2.6;
+ let t0=performance.now(),salto=0,vivo=1,ult=0,sonido={};
+ const cerrar=()=>{if(!vivo)return;vivo=0;c.remove();removeEventListener('keydown',tecla);cb()};
+ const toque=()=>{const t=(performance.now()-t0)/1000+salto;if(t<6.2)salto+=6.2-t;else cerrar()};const tecla=e=>{if([' ','Enter','Escape'].includes(e.key)){e.preventDefault();toque()}};
+ c.addEventListener('pointerdown',toque);addEventListener('keydown',tecla);
+ const ease=k=>k<0?0:k>1?1:k*k*(3-2*k),una=(k,f)=>{if(!sonido[k]){sonido[k]=1;f()}};
+ function paso(){if(!vivo)return;const t=(performance.now()-t0)/1000+salto,dt=Math.min(.05,t-ult);ult=t;
+  try{x.drawImage(fondo,0,0,W,H);x.fillStyle='#05070a';x.globalAlpha=.35;x.fillRect(0,0,W,H);x.globalAlpha=1;
+   for(const s of est){s.x-=s.z*6*dt;if(s.x<0)s.x+=W;x.fillStyle=s.z>1.2?'#dfe8f0':'#5a6878';x.fillRect(s.x,s.y,s.z>1.2?1:.6,s.z>1.2?1:.6)}
+   /* el Acorazado se parte en dos mitades que se separan girando, con fuego en el corte */
+   if(ac){const k=ease(t/5),cx=W*.62,cy=H*.38,hw=ac.width/2,sep=k*70,rot=k*.35;
+    for(const[l,sg]of[[0,-1],[1,1]]){x.save();x.translate(cx+sg*(hw/2+sep),cy+sg*k*14);x.rotate(sg*rot);x.globalAlpha=1-ease((t-5.5)/1.5);
+     x.drawImage(ac,l*hw,0,hw,ac.height,-hw/2,-ac.height/2,hw,ac.height);x.globalAlpha=1;
+     if(t<5){for(let i=0;i<4;i++){const fx=-sg*hw/2+(Math.random()-.5)*6,fy=(Math.random()-.5)*ac.height*.8;x.fillStyle=['#ffd34d','#ff9a3c','#ff4d6d'][i%3];x.globalAlpha=.6+Math.random()*.4;x.fillRect(fx,fy,2+Math.random()*3,2+Math.random()*3)}x.globalAlpha=1}
+     x.restore()}
+    if(t<.25)una('boom',()=>sfx('explosionG'));if(t<.5){x.globalAlpha=1-t/.5;x.fillStyle='#fff8e8';x.fillRect(0,0,W,H);x.globalAlpha=1}}
+   for(const r of restos){r.x+=r.vx*dt;r.y+=r.vy*dt;r.r+=r.vr*dt;x.save();x.translate(r.x,r.y);x.rotate(r.r);x.fillStyle=r.c;x.globalAlpha=1-ease((t-6)/2);x.fillRect(-r.s/2,-r.s/2,r.s,r.s*.6);x.restore()}x.globalAlpha=1;
+   /* tu nave se aleja en primer plano */
+   if(nave){const k=.9,X=-60+t*62,Y=H*.7+Math.sin(t*1.6)*4;x.save();x.translate(X,Y);x.rotate(Math.PI/2);x.fillStyle='#7fd8ff';x.globalAlpha=.8;const fl=12+Math.random()*5;x.fillRect(-6,nave.height*k/2-2,4,fl);x.fillRect(2,nave.height*k/2-2,4,fl);x.globalAlpha=1;
+    x.drawImage(nave,-nave.width*k/2,-nave.height*k/2,nave.width*k,nave.height*k);x.restore()}
+   /* fuegos artificiales de la tripulación */
+   if(t>sigF&&t<8.4){sigF=t+.22+Math.random()*.35;const fx=60+Math.random()*(W-120),fy=40+Math.random()*(H*.5),col=COL[Math.random()*COL.length|0],n=44+Math.random()*24|0;
+    for(let i=0;i<n;i++){const a=i/n*6.283,v=70+Math.random()*70;fuegos.push({x:fx,y:fy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,v:1,col})}fuegos.push({x:fx,y:fy,vx:0,vy:0,v:.25,col:'#ffffff',big:1});sfx('escudo')}
+   for(const f of fuegos){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=26*dt;f.vx*=.985;f.v-=dt*.55;if(f.v<=0)continue;x.globalAlpha=Math.min(1,f.v*1.4);x.fillStyle=f.col;const s=f.big?7*f.v*4:2.4;x.fillRect(f.x-s/2,f.y-s/2,s,s)}x.globalAlpha=1;
+   for(let i=fuegos.length-1;i>=0;i--)if(fuegos[i].v<=0)fuegos.splice(i,1);
+   /* título: las letras caen una a una y un brillo dorado las recorre */
+   if(t>5.8){const txt='VICTORIA',px=58;x.font=`${px}px "Jersey 10"`;x.textAlign='center';const anch=x.measureText(txt).width,x0=W/2-anch/2;let xx=x0;
+    una('fan',()=>sfx('victoria'));
+    for(let i=0;i<txt.length;i++){const ch=txt[i],w=x.measureText(ch).width,k=ease((t-5.8-i*.08)/.35),y=H*.42-(1-k)*60;x.globalAlpha=k;
+     x.fillStyle='#030405';x.fillText(ch,xx+w/2+3,y+3);const g=x.createLinearGradient(xx,y-px,xx+w,y);const br=((t-6.6)*.9)%1.6-.3,pr=(xx-x0)/anch;
+     g.addColorStop(0,'#b07a20');g.addColorStop(.5,Math.abs(pr-br)<.12?'#fff6d0':'#e0a040');g.addColorStop(1,'#8a5a10');x.fillStyle=g;x.fillText(ch,xx+w/2,y);xx+=w}x.globalAlpha=1;
+    if(t>6.7){x.globalAlpha=ease((t-6.7)/.6);x.font='9px Silkscreen';x.fillStyle='#cfd8e0';x.fillText('EL ALMIRANTE HA CAÍDO · LOS TRES SECTORES SON TUYOS',W/2,H*.42+24);x.globalAlpha=1}}
+   if(t>TOT-.5){x.globalAlpha=ease((t-(TOT-.5))/.5);x.fillStyle='#000';x.fillRect(0,0,W,H);x.globalAlpha=1}
+  }catch(e){console.error(e);cerrar();return}
+  if(t>=TOT){cerrar();return}requestAnimationFrame(paso)}
+ requestAnimationFrame(paso)}

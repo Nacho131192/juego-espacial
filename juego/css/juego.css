@@ -263,3 +263,14 @@ button.brilla{animation:brilla 1.6s ease-in-out infinite}
 @keyframes brilla{0%,100%{box-shadow:0 .3cqw 0 #7a5a00,0 0 0 #e0a04000}50%{box-shadow:0 .3cqw 0 #7a5a00,0 0 2.4cqw #e0a040a0}}
 /* lienzo de la carta de navegación y el salto */
 .cine-trans{position:absolute;inset:0;width:100%;height:100%;z-index:40;image-rendering:auto;cursor:pointer;touch-action:none}
+/* ---------- victoria ---------- */
+.victoria{border-color:#a8781e;box-shadow:0 0 0 .25cqw var(--sh),inset 0 0 0 .15cqw #5a4010,0 0 4cqw #e0a04050}
+.dorado{background:linear-gradient(100deg,#b07a20 0%,#e0a040 40%,#fff6d0 50%,#e0a040 60%,#8a5a10 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:dorado 2.6s linear infinite}
+@keyframes dorado{from{background-position:120% 0}to{background-position:-120% 0}}
+.medalla{position:relative;flex:none;border:.3cqw solid #a8781e;background:radial-gradient(#3a2a10,#05070a);padding:.4cqw;box-shadow:0 0 2cqw #e0a04060}
+.medalla i{position:absolute;right:-1.2cqw;bottom:-1.2cqw;width:3.6cqw;height:3.6cqw;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff0b0,#e0a040 45%,#8a5a10);border:.25cqw solid #5a3a08;box-shadow:0 .3cqw 0 #030405}
+.medalla i::before{content:"★";position:absolute;inset:0;display:grid;place-items:center;font-size:2cqw;color:#5a3a08}
+.victoria .cuenta{font-size:max(2.4cqw,16px)}
+.confeti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confeti i{position:absolute;top:-3%;width:.7cqw;height:1.1cqw;opacity:.9;animation:confeti linear infinite}
+@keyframes confeti{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110cqh) rotate(720deg)}}
