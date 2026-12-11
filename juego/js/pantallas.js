@@ -86,7 +86,7 @@ function tras(n,r){n.hecho=1;P.pendiente=null;
  const hech=revisaContratos(n,'ganar');guardar();irMapa();hech.forEach(t=>toast(t))}
 
 /* ================= COMBATE ================= */
-function combatir(cfg,despues){cerrarModales();escena='combate';iniciarCombate(cfg,r=>{if(!r.victoria){irFin(false,r);return}resultados(r,despues)})}
+function combatir(cfg,despues){cerrarModales();escena='combate';iniciarCombate(cfg,r=>{if(!r.victoria){cinematicaDerrota(()=>irFin(false,r));return}resultados(r,despues)})}
 let hudT=0;
 function hudCombate(init){if(!C)return;const p=C.pl;
  if(init){render(`<div class="hud"><div class="tl"><span id="hvl">${C.ship?'CASCO':'VIDA'}</span>${barra(1,1,C.ship?'#5ce1ff':'#ff4d6d').replace('class="bar"','class="bar" id="hhp"')}<div style="height:.4cqw"></div>${C.ship?'<span>ESCUDO</span>'+barra(0,1,'#2a6a88').replace('class="bar"','class="bar" id="hsh"'):'<span id="hniv">NIVEL</span>'+barra(0,1,'#5ce1ff').replace('class="bar"','class="bar" id="hxp"')}</div>
@@ -240,15 +240,16 @@ function animarCuentas(){const t0=performance.now(),els=[...UI.querySelectorAll(
   for(const e of els){const k=Math.max(0,Math.min(1,(t-.3-e.dataset.i*.35)/.9)),n=+e.dataset.n;e.textContent=(e.dataset.pre||'')+Math.round(n*(1-Math.pow(1-k,3)))+(e.dataset.suf||'');if(k<1)sigue=1;else if(!e.dataset.fin){e.dataset.fin=1;sfx('moneda')}}
   if(sigue&&UI.contains(els[0]))requestAnimationFrame(pasoN)};requestAnimationFrame(pasoN)}
 function irFin(victoria){escena='titulo';const st={...P.stats},sec=P.sector,capId=P.cap.id,ren=finPartida(victoria);
- const cifra=(n,v,i,suf='')=>`<div class="carta"><span class="tag">${n}</span><b class="${victoria?'cuenta':''}" data-n="${v}" data-i="${i}" data-suf="${suf}">${victoria?0:v}${victoria?'':suf}</b></div>`;
+ const cifra=(n,v,i,suf='')=>`<div class="carta"><span class="tag">${n}</span><b class="cuenta" data-n="${v}" data-i="${i}" data-suf="${suf}">0</b></div>`;
+ const ceniza=victoria?'':`<div class="ceniza">${Array.from({length:22},(_,i)=>`<i style="left:${(i*41)%100}%;animation-delay:${(i*.47)%5}s;animation-duration:${6+(i%4)*1.5}s"></i>`).join('')}</div>`;
  const confeti=victoria?`<div class="confeti">${Array.from({length:36},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i*.23)%3.2}s;animation-duration:${3+(i%5)*.6}s;background:${['#e0a040','#ffd34d','#fff0b0','#c8881e'][i%4]}"></i>`).join('')}</div>`:'';
- render(`<div class="capa">${confeti}<div class="modal panel${victoria?' victoria':''}"><span class="tag ${victoria?'au':'rd'}">${victoria?'VICTORIA':'FIN DE LA PARTIDA'}</span>
+ render(`<div class="capa">${confeti}${ceniza}<div class="modal panel${victoria?' victoria':' derrota'}"><span class="tag ${victoria?'au':'rd'}">${victoria?'VICTORIA':'FIN DE LA PARTIDA'}</span>
   ${victoria?`<div class="fila" style="flex-wrap:nowrap;align-items:center"><div class="medalla">${im(retratoCap(capId,72),8)}<i></i></div><div class="col" style="gap:.3cqw"><h2 class="dorado">El Almirante ha caído</h2><p class="dim" style="margin:0">Eres la leyenda más temida de los tres sectores. Las cantinas cantarán tu nombre.</p></div></div>`
-  :`<h2>Tu viaje acaba aquí</h2><p class="dim">Tu nave se pierde en el vacío. Pero tu nombre sigue corriendo de boca en boca.</p>`}
+  :`<div class="fila" style="flex-wrap:nowrap;align-items:center"><div class="retrato-roto">${im(retratoCap(capId,72),8)}<i></i></div><div class="col" style="gap:.3cqw"><h2 class="rd">Tu viaje acaba aquí</h2><p class="dim" style="margin:0">Tu nave se pierde en el vacío. Pero tu nombre sigue corriendo de boca en boca.</p></div></div>`}
   <div class="grid g4">${cifra('SECTOR',sec,0,' / 3')}${cifra('COMBATES',st.combates,1)}${cifra('ENEMIGOS',st.kills,2)}${cifra('SALTOS',st.saltos,3)}</div>
-  <h3 class="au">${victoria?`<span class="cuenta" data-n="${ren}" data-i="4" data-pre="+">+0</span>`:'+'+ren} de renombre${P.marca?` (${MARCAS[P.marca].n}: ×${multMarca(P.marca).toFixed(2).replace('.',',')})`:''}</h3><span class="nota">Gástalo en el legado: capitanes nuevos y ventajas para las próximas partidas.</span>
+  <h3 class="au"><span class="cuenta" data-n="${ren}" data-i="4" data-pre="+">+0</span> de renombre${P.marca?` (${MARCAS[P.marca].n}: ×${multMarca(P.marca).toFixed(2).replace('.',',')})`:''}</h3><span class="nota">Gástalo en el legado: capitanes nuevos y ventajas para las próximas partidas.</span>
   ${P.retoNuevo?`<span class="nota au">Condición superada: ${P.retoNuevo.toLowerCase()} (+${PREMIO_RETO} de renombre).</span>`:''}${P.marcaNueva?`<span class="nota au">Desbloqueas la ${P.marcaNueva.replace('Marca','marca')} de Ojo Rojo.</span>`:''}${!victoria&&LEG.caido?`<span class="nota">Los restos de tu nave quedan a la deriva ${enSector(LEG.caido.sector)}. En la próxima partida podrás recuperar parte del botín.</span>`:''}<span class="tag au">${CAPITANES[capId].n.toUpperCase()} · ${textoMaes(capId)}</span>
-  <div class="fila"><button data-a="leg"${victoria?' class="brilla"':''}>Ir al legado</button><button class="sec" data-a="tit">Volver al título</button></div></div></div>`,{leg:irLegado,tit:irTitulo});P=null;if(victoria)animarCuentas()}
+  <div class="fila"><button data-a="leg"${victoria?' class="brilla"':''}>Ir al legado</button><button class="sec" data-a="tit">Volver al título</button></div></div></div>`,{leg:irLegado,tit:irTitulo});P=null;animarCuentas()}
 
 /* ================= LEGADO, OPCIONES, AYUDA ================= */
 function irLegado(tab='ven'){escena='titulo';

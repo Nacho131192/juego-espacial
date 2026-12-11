@@ -87,13 +87,19 @@ const PRUEBAS={
    await esperar(ms);afirmar(await p.evaluate(c=>!!eval(c),cond),`los enemigos nuevos de ${tipo} no actúan`)}
   const enterrado=await p.evaluate(()=>{const e=spawnEn('excavador',100,100);IA_NUEVAS.excavador(e,.016,C.pl,100,0,40);const hp=e.hp;golpe(e,99);return e.bajo&&e.hp===hp});afirmar(enterrado,'el excavador enterrado recibe daño');
   await p.evaluate(()=>{window.__auto=false});return p},
- 'cambio de sector y victoria: las animaciones terminan donde deben':async b=>{const p=await abrir(b);await partida(p);
+ 'cambio de sector, victoria y derrota: las animaciones terminan donde deben':async b=>{const p=await abrir(b);await partida(p);
   await p.evaluate(()=>{OPC.dialogos=false;irSectorSuperado()});await esperar(400);await p.click('[data-a="ok"]');await esperar(300);
   afirmar(await p.evaluate(()=>!!document.querySelector('.cine-trans')&&P.sector===2),'no empieza la transición de sector');
   await p.click('.cine-trans');await esperar(200);await p.click('.cine-trans');await esperar(500);
   afirmar(await p.evaluate(()=>escena==='mapa'&&!document.querySelector('.cine-trans')),'tocando no se salta la transición');
   await p.evaluate(()=>{P.sector=3;cinematicaVictoria(()=>irFin(true))});await esperar(300);await p.click('.cine-trans');await esperar(200);await p.click('.cine-trans');await esperar(600);
-  afirmar(await p.evaluate(()=>!!document.querySelector('.victoria')&&!document.querySelector('.cine-trans')),'la victoria no llega a su pantalla');return p},
+  afirmar(await p.evaluate(()=>!!document.querySelector('.victoria')&&!document.querySelector('.cine-trans')),'la victoria no llega a su pantalla');
+  /* derrota: morir en combate lleva a la cinemática y a la pantalla oscura */
+  await p.evaluate(()=>{cerrarModales();OPC.consejos=false;nuevaPartida('varo','mula',{});prepararPartida();combatir(combateDe('mercante',1),()=>{})});await esperar(800);
+  await p.evaluate(()=>{C.pl.inv=0;herirJugador(9999,C.pl.x,C.pl.y)});await esperar(5200);
+  afirmar(await p.evaluate(()=>!!document.querySelector('.cine-trans')),'al morir no empieza la cinemática de derrota');
+  await p.click('.cine-trans');await esperar(200);await p.click('.cine-trans');await esperar(600);
+  afirmar(await p.evaluate(()=>!!document.querySelector('.derrota')),'la derrota no llega a su pantalla');return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);

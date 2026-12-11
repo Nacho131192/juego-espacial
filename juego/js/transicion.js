@@ -123,3 +123,59 @@ function cinematicaVictoria(cb){const[c,x]=cv2(W,H);c.className='cine-trans';JUE
   }catch(e){console.error(e);cerrar();return}
   if(t>=TOT){cerrar();return}requestAnimationFrame(paso)}
  requestAnimationFrame(paso)}
+
+/* ---------- derrota ----------
+   En el combate: cámara lenta, el color se apaga, el capitán se desploma (o la nave estalla) y aparece el aviso.
+   Después: la nave a la deriva, con las luces apagándose una a una y la baliza de emergencia cada vez más lenta. */
+function empezarMuerte(){if(C.muerte)return;const p=C.pl;C.muerte={r:0,x:p.x,y:p.y,ship:!!C.ship,ang:p.ang??-Math.PI/2,face:p.face||1,sig:0,aviso:0,fin:0};p.inv=99;C.eb=[];sfx('derrota')}
+function tiempoMuerte(dt){const M=C.muerte;if(!M)return dt;M.r+=dt;const d=dt*(M.r<1.8?.3:.55);
+ if(M.ship&&M.r<1.7){M.sig-=dt;if(M.sig<=0){M.sig=.14;const s=spr.ship[0];boom(M.x+(Math.random()-.5)*s.width*.7,M.y+(Math.random()-.5)*s.height*.7,16);sfx('explosion',M.x)}}
+ if(M.ship&&M.r>=1.7&&!M.estallo){M.estallo=1;boom(M.x,M.y,90);C.shake=.6;sfx('explosionG',M.x)}
+ if(M.r>1.3&&!M.aviso){M.aviso=1;const hud=UI.querySelector('.hud');if(hud){const e=document.createElement('div');e.className='sello gris';e.innerHTML=`<b>${M.ship?'Nave destruida':'Has caído'}</b><span>Fin de la travesía</span>`;hud.appendChild(e)}}
+ if(M.r>=3.2&&!M.fin){M.fin=1;terminar(false)}return d}
+function dibujaMuerte(g){const M=C.muerte;if(!M)return;const k=Math.min(1,M.r/1.6);
+ /* el capitán se desploma; la nave tiembla hasta estallar */
+ if(!M.ship){const s=spr.cap&&spr.cap[0];if(s){const caida=Math.min(1,M.r/.7),a=caida*Math.PI/2*M.face,rebote=caida>=1?0:Math.sin(caida*Math.PI)*3;
+   g.save();g.translate(M.x,M.y+s.height/2-rebote);g.rotate(a);g.drawImage(s,-s.width/2,-s.height,s.width,s.height);g.restore()}}
+ else if(M.r<1.7){const s=spr.ship[0];g.save();g.translate(M.x+(Math.random()-.5)*3,M.y+(Math.random()-.5)*3);g.rotate(M.ang+Math.PI/2);g.drawImage(s,-s.width/2,-s.height/2);g.restore()}
+ /* se apaga el color y se cierra una viñeta roja */
+ g.save();g.globalCompositeOperation='saturation';g.globalAlpha=k*.9;g.fillStyle='hsl(0,0%,50%)';g.fillRect(0,0,W,H);g.restore();
+ const v=g.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,W*.62);v.addColorStop(0,'#00000000');v.addColorStop(1,'#3a0008');g.globalAlpha=k*.85;g.fillStyle=v;g.fillRect(0,0,W,H);
+ if(M.r>2.6){g.globalAlpha=Math.min(1,(M.r-2.6)/.6);g.fillStyle='#000';g.fillRect(0,0,W,H)}g.globalAlpha=1}
+
+function cinematicaDerrota(cb){const[c,x]=cv2(W,H);c.className='cine-trans';JUEGO.appendChild(c);escena='transicion';
+ const TOT=7.6,nave=spr.ship&&spr.ship[0],est=Array.from({length:150},()=>({x:Math.random()*W,y:Math.random()*H,z:.3+Math.random()*1.4}));
+ const luces=nave?Array.from({length:7},(_,i)=>({x:(Math.random()-.5)*nave.width*.5,y:(Math.random()-.5)*nave.height*.6,apaga:.8+i*.55+Math.random()*.3})):[];
+ const humo=[];let t0=performance.now(),salto=0,vivo=1,ult=0,sigH=0;
+ const cerrar=()=>{if(!vivo)return;vivo=0;c.remove();removeEventListener('keydown',tecla);cb()};
+ const toque=()=>{const t=(performance.now()-t0)/1000+salto;if(t<4.4)salto+=4.4-t;else cerrar()};const tecla=e=>{if([' ','Enter','Escape'].includes(e.key)){e.preventDefault();toque()}};
+ c.addEventListener('pointerdown',toque);addEventListener('keydown',tecla);
+ const ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
+ function paso(){if(!vivo)return;const t=(performance.now()-t0)/1000+salto,dt=Math.min(.05,Math.max(0,t-ult));ult=t;
+  try{x.fillStyle='#030406';x.fillRect(0,0,W,H);
+   for(const s of est){s.x-=s.z*3*dt;if(s.x<0)s.x+=W;x.fillStyle=s.z>1.2?'#8a96a6':'#3a4450';x.fillRect(s.x,s.y,s.z>1.2?1:.6,s.z>1.2?1:.6)}
+   /* la cámara se aleja y la nave deriva girando despacio */
+   const z=1.35-ease(t/TOT)*.6,X=W*.5+t*6,Y=H*.46-t*2.5,a=.5+t*.09;
+   if(nave){x.save();x.translate(X,Y);x.scale(z,z);x.rotate(a);x.globalAlpha=.9;try{x.filter='grayscale(.75) brightness(.55)'}catch(e){}x.drawImage(nave,-nave.width/2,-nave.height/2);x.filter='none';x.globalAlpha=1;
+    /* luces de las ventanillas que se apagan una a una */
+    for(const l of luces){const on=t<l.apaga||(t<l.apaga+.25&&(t*20|0)%2);if(on){x.fillStyle='#ffd99a';x.fillRect(l.x-.8,l.y-.6,1.6,1.2)}}
+    /* toberas que parpadean y se apagan */
+    if(t<2.6&&(t>1.8?(t*14|0)%3!==0:true)){x.fillStyle='#7fd8ff';x.globalAlpha=.7*(1-t/2.6);x.fillRect(-5,nave.height/2-2,3,6);x.fillRect(2,nave.height/2-2,3,6);x.globalAlpha=1}
+    /* baliza de emergencia: cada vez más lenta, hasta que se calla */
+    const per=.5+t*.25,fase=(t%per)/per;if(t<6&&fase<.25){x.fillStyle='#ff4d6d';x.fillRect(-1.5,-nave.height/2+2,3,3);x.globalAlpha=.25;x.beginPath();x.arc(0,-nave.height/2+3.5,7,0,6.283);x.fill();x.globalAlpha=1}
+    /* chispas sueltas en el casco */
+    if(Math.random()<.18&&t<5){x.fillStyle=Math.random()<.5?'#ffd34d':'#ff9a3c';x.fillRect((Math.random()-.5)*nave.width*.6,(Math.random()-.5)*nave.height*.6,1.5,1.5)}
+    x.restore()}
+   /* humo que sale del casco y se queda atrás */
+   sigH-=dt;if(sigH<=0&&t<6){sigH=.12;humo.push({x:X+(Math.random()-.5)*16*z,y:Y+(Math.random()-.5)*16*z,r:2+Math.random()*3,v:1})}
+   for(const h of humo){h.r+=dt*7;h.v-=dt*.28;h.x-=dt*8;if(h.v>0){x.globalAlpha=h.v*.35;x.fillStyle='#4a4e56';x.beginPath();x.arc(h.x,h.y,h.r,0,6.283);x.fill()}}x.globalAlpha=1;
+   for(let i=humo.length-1;i>=0;i--)if(humo[i].v<=0)humo.splice(i,1);
+   /* texto */
+   if(t>4.2){x.globalAlpha=ease((t-4.2)/1);x.textAlign='center';x.font='40px "Jersey 10"';x.fillStyle='#030405';x.fillText('TU VIAJE ACABA AQUÍ',W/2+2,H*.78+2);x.fillStyle='#c8485e';x.fillText('TU VIAJE ACABA AQUÍ',W/2,H*.78);
+    x.font='8px Silkscreen';x.fillStyle='#8a96a6';x.fillText('PERO TU NOMBRE SIGUE CORRIENDO DE BOCA EN BOCA',W/2,H*.78+20);x.globalAlpha=1}
+   const vg=x.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.65);vg.addColorStop(0,'#00000000');vg.addColorStop(1,'#000000c0');x.fillStyle=vg;x.fillRect(0,0,W,H);
+   if(t<.6){x.globalAlpha=1-t/.6;x.fillStyle='#000';x.fillRect(0,0,W,H);x.globalAlpha=1}
+   if(t>TOT-.5){x.globalAlpha=ease((t-(TOT-.5))/.5);x.fillStyle='#000';x.fillRect(0,0,W,H);x.globalAlpha=1}
+  }catch(e){console.error(e);cerrar();return}
+  if(t>=TOT){cerrar();return}requestAnimationFrame(paso)}
+ requestAnimationFrame(paso)}
