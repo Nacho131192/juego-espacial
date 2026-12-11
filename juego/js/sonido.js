@@ -153,12 +153,15 @@ const MELOS={
  combate1:'4:3 4:3 3:2 4:4 7:4|5:3 5:3 4:2 3:4 5:4|4:3 4:3 3:2 4:2 7:2 9:4|8:4 7:4 6:4 4:4',
  combate2:'0:2 4:2 7:2 4:2 9:4 7:4|8:2 5:2 3:2 5:2 8:4 9:4|9:4 7:4 5:4 4:4|4:6 3:2 1:4 0:4',
  combate3:'0:2 0:2 2:2 4:4 7:4 4:2|5:2 5:2 7:2 9:4 7:4 5:2|3:2 3:2 5:2 7:4 8:4 7:2|6:4 8:4 11:4 6:4',
- jefe:'0:3 1:3 2:2 4:4 1:4|5:3 3:3 1:2 0:8|7:3 8:3 9:2 11:4 8:4|6:4 5:4 3:4 1:4'};
+ jefe:'0:3 1:3 2:2 4:4 1:4|5:3 3:3 1:2 0:8|7:3 8:3 9:2 11:4 8:4|6:4 5:4 3:4 1:4',
+ /* prólogo: frases sueltas y tensas, con silencios */
+ prologo:'.:16|.:16|4:8 3:4 1:4|0:16|.:16|.:16|5:6 4:2 1:8|0:12 .:4'};
 /* sectores: Kessa (re dórico, chatarreros), Velo (mi frigio, niebla y algo vivo), Frontera (do menor armónica, marcial) */
 const SECT_MUS=[{raiz:38,modo:'dorico',prog:[0,3,0,6],bpm:92,bpmC:120},{raiz:40,modo:'frigio',prog:[0,1,5,0],bpm:80,bpmC:112},{raiz:36,modo:'armonica',prog:[0,5,3,4],bpm:96,bpmC:126}];
 function leerMelodia(txt){const out=[];let st=0;for(const bar of txt.split('|')){let b=0;for(const tk of bar.trim().split(/\s+/)){const[d,l]=tk.split(':');const n=+l||1;if(d!=='.')out.push([st+b,+d,n]);b+=n}st+=16}return out}
 function temaDe(id){const s=Math.max(1,Math.min(3,+id.slice(-1)||1)),B=SECT_MUS[s-1];
- const base=id==='titulo'?{tipo:'titulo',raiz:45,modo:'eolico',prog:[0,5,2,6],cpa:2,bpm:84,mel:MELOS.titulo}
+ const base=id==='prologo'?{tipo:'cine',raiz:38,modo:'frigio',prog:[0,1,0,5],cpa:2,bpm:98,mel:MELOS.prologo}
+  :id==='titulo'?{tipo:'titulo',raiz:45,modo:'eolico',prog:[0,5,2,6],cpa:2,bpm:84,mel:MELOS.titulo}
   :id.startsWith('mapa')?{tipo:'mapa',raiz:B.raiz,modo:B.modo,prog:B.prog,cpa:2,bpm:B.bpm,mel:MELOS['mapa'+s]}
   :id.startsWith('combate')?{tipo:'combate',raiz:B.raiz,modo:B.modo,prog:B.prog,cpa:1,bpm:B.bpmC,mel:MELOS['combate'+s]}
   :{tipo:'jefe',raiz:B.raiz,modo:'frigdom',prog:[0,1,0,6],cpa:1,bpm:138,mel:MELOS.jefe};
@@ -213,13 +216,14 @@ const RIT={
  titulo:{a:'x.......x..x....',k:'',s:'',h:'',o:''},
  mapa:{a:'x..x..x.x..x..x.',k:'x.......x.......',s:'........x.......',h:'..x...x...x...x.',o:'..............x.'},
  combate:{a:'x.o.x.o.x.o.x.oo',k:'x...x...x...x...',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',o:'..x...x...x...x.'},
+ cine:{a:'x.......x.......',k:'x.......x..x....',s:'....x.......x...',h:'..x...x...x...x.',o:'..x...x...x...x.'},
  jefe:{a:'x.xxx.xxx.xxx.xo',k:'x...x...x...x.x.',s:'....x.......x..x',h:'xxxxxxxxxxxxxxxx',o:'..x...x...x...x.'}};
 /* dibujos de arpegio (posiciones dentro del acorde): cambian de una vuelta a otra */
 const ARPS=[[0,1,2,3,2,1,0,2],[0,2,1,3,0,2,1,3],[3,2,1,0,1,2,3,1],[0,1,3,2,1,3,2,0]];
 /* fuerza de cada semicorchea del compás: tiempos fuertes, contratiempos y el resto */
 const ACENTO=[1,.55,.75,.6,.92,.55,.75,.62,.96,.55,.75,.6,.9,.55,.78,.66];
 /* mezcla de cada tipo de tema */
-const MEZ={titulo:{pad:.075,ba:.085,ar:.02,le:.045,co:.035},mapa:{pad:.065,ba:.075,ar:.019,le:.04,co:.03},combate:{pad:.06,ba:.095,ar:.019,le:.042,co:0},jefe:{pad:.06,ba:.095,ar:.017,le:.045,co:0}};
+const MEZ={cine:{pad:.07,ba:.085,ar:.016,le:.04,co:0},titulo:{pad:.075,ba:.085,ar:.02,le:.045,co:.035},mapa:{pad:.065,ba:.075,ar:.019,le:.04,co:.03},combate:{pad:.06,ba:.095,ar:.019,le:.042,co:0},jefe:{pad:.06,ba:.095,ar:.017,le:.045,co:0}};
 
 function tocarPaso(M,p,t0,ch){const s=p%M.L,i=s%16,d16=60/M.bpm/4,vuelta=Math.floor(p/M.L),X=MEZ[M.tipo],R=RIT[M.tipo],bar=Math.floor(s/16),frase=Math.floor(p/16);
  const lento=M.tipo==='titulo'||M.tipo==='mapa',sw=(i%2?(lento?.14:.07)*d16:0),t=t0+sw;
@@ -244,7 +248,7 @@ function tocarPaso(M,p,t0,ch){const s=p%M.L,i=s%16,d16=60/M.bpm/4,vuelta=Math.fl
  if(I>=2&&frase%4===3&&i>=12){MUS.relleno=1;const tipo=dado(Math.floor(frase/4),0,6)*3|0,j=i-12;
   if(tipo===0)caja(ch,t0+humo(3),.03+j*.022);else if(tipo===1)tom(ch,t0+humo(3),[220,190,160,128][j],.06+j*.012);else if(j===2)plato(ch,t,.04,true)}
  /* melodía. Título siempre; mapa en vueltas alternas; combate desde 2 (alternas) y siempre en 3; jefe siempre */
- const toca=M.tipo==='titulo'||M.tipo==='jefe'||(M.tipo==='mapa'&&I>=1&&vuelta%2===0)||(M.tipo==='combate'&&(I>=3||(I>=2&&vuelta%2===1)));
+ const toca=M.tipo==='titulo'||M.tipo==='jefe'||(M.tipo==='cine'&&I>=1)||(M.tipo==='mapa'&&I>=1&&vuelta%2===0)||(M.tipo==='combate'&&(I>=3||(I>=2&&vuelta%2===1)));
  const m=M.melo[s];
  if(m&&toca){const vez=M.tipo==='mapa'?vuelta>>1:vuelta,[d,len]=m,prev=MUS.prevMel;
   let nota=gradoMidi(M,d,24)+tr;const pegada=prev&&prev.fin===s,cerca=pegada&&Math.abs(nota-prev.n)<=2&&dado(vez,s,7)<.45;
@@ -277,7 +281,7 @@ document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidd
 
 /* ---------- música adaptativa: qué suena y con cuánta intensidad ---------- */
 Object.assign(MUS,{int:1,intObj:1,trans:0,transObj:0,peligro:false,corte:20000});
-function temaActual(){if(escena==='combate'&&C&&C.cfg){const s=C.cfg.sector||(P&&P.sector)||1;return(C.cfg.jefe?'jefe':'combate')+s}
+function temaActual(){if(MUS.forzado)return MUS.forzado;if(escena==='combate'&&C&&C.cfg){const s=C.cfg.sector||(P&&P.sector)||1;return(C.cfg.jefe?'jefe':'combate')+s}
  if(P&&!P.fin&&P.mapa&&['mapa','estacion','nave','resultado'].includes(escena))return'mapa'+P.sector;return'titulo'}
 function estadoMusica(){let int=1,trans=0,peligro=false,corte=20000;
  if(escena==='combate'&&C&&C.cfg){const p=C.pl,cfg=C.cfg;
@@ -289,7 +293,7 @@ function estadoMusica(){let int=1,trans=0,peligro=false,corte=20000;
  else if(escena==='mapa'&&P)int=P.amenaza>=70?2:1;
  return{int,trans,peligro,corte}}
 function musicaSegunEscena(){const id=temaActual();if(id!==MUS.deseado)ponMusica(id);try{ambienteSegunEscena()}catch(e){}
- const e=estadoMusica();MUS.intObj=e.int;MUS.transObj=e.trans;MUS.peligro=e.peligro;
+ const e=MUS.forzado?{int:MUS.intForzado??1,trans:0,peligro:false,corte:20000}:estadoMusica();MUS.intObj=e.int;MUS.transObj=e.trans;MUS.peligro=e.peligro;
  if(BUS&&e.corte!==MUS.corte){MUS.corte=e.corte;BUS.musF.frequency.setTargetAtTime(e.corte,AC.currentTime,.25)}}
 
 /* ---------- ambiente ----------
@@ -351,7 +355,7 @@ const LUGARES={
 /* nivel de cada lugar: el viento filtrado pierde mucha energía y hay que subirlo */
 const NIVEL_AMB={vacio:.9,nave:.62,estacion:.8,mercante:.7,pirata:.55,espacio:.72,rojo:4.2,hielo:4.6,selva:7};
 const EXTRA_SECTOR={2:[['susurro',6,14]],3:[['radio',5,11]]};
-function lugarActual(){if(escena==='combate'&&C&&C.cfg){const cfg=C.cfg;if(cfg.modo==='B')return'espacio';if(cfg.modo==='C')return['rojo','hielo','selva'].includes(cfg.fondo)?cfg.fondo:'rojo';
+function lugarActual(){if(AMB.forzado)return AMB.forzado;if(escena==='combate'&&C&&C.cfg){const cfg=C.cfg;if(cfg.modo==='B')return'espacio';if(cfg.modo==='C')return['rojo','hielo','selva'].includes(cfg.fondo)?cfg.fondo:'rojo';
   const f=facCombate(cfg);return f==='propia'?'nave':f.startsWith('pirata')?'pirata':'mercante'}
  if(P&&!P.fin&&P.mapa){if(escena==='estacion')return'estacion';if(['mapa','nave','resultado'].includes(escena))return'nave'+P.sector}return'vacio'}
 function ponAmbiente(id){AMB.deseado=id;if(!AC||!BUS||AMB.id===id)return;AMB.id=id;const t=AC.currentTime,bus=busAmbiente();

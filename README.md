@@ -30,3 +30,7 @@ En GitHub se ejecutan solas en cada subida a `main` (pestaña Actions).
 ## Simulador de equilibrio
 
 `node pruebas/equilibrio.js [partidas]` juega combates enteros con el piloto automático (sin dibujar y a toda velocidad) con equipos típicos de cada sector, y muestra victorias, duración, vida restante y botín de cada tipo de combate. Sirve para comprobar el efecto de cambiar números en `juego/js/datos.js`. Es un bot: juega peor que una persona en unas cosas y mejor en otras, así que vale más para comparar que como cifra absoluta.
+
+## Voces del prólogo
+
+Las voces de la cinemática del prólogo están en `juego/audio/voces/prologo/` (27 archivos MP3, unos 1,6 MB). Se generaron una sola vez con ElevenLabs v3 a través de Pollinations con `herramientas/voces_prologo.py`, que tiene el guion y el reparto de voces. Para regenerar una frase: `py herramientas/voces_prologo.py nombre_del_archivo` (necesita una clave de Pollinations; el servicio cobra por uso).
