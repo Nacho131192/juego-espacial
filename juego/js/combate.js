@@ -25,7 +25,7 @@ function iniciarCombate(cfg,fin){
  /* habilidad, sinergias, objetos especiales y salas */
  p.habK=ship?'andanada':(P.hab&&HAB[P.hab]?P.hab:(CAPITANES[P.cap.id].hab||'embestida'));p.habMax=HAB[p.habK].cd*(ship?1:(1-.3*Math.min(1,tieneEsp(P,'reloj'))));p.hab=1;p.lento=0;p.rapido=0;p.dash=null;
  C.sin=ship?[]:sinergiasDe(p.armas.map(w=>w.a));C.esp={};for(const k of['estalla','vamp','espejo','loro'])C.esp[k]=ship?0:tieneEsp(P,k);
- C.engs=ship?motoresNave(d,P.nave.up):[];C.burbuja=0;C.minas=[];C.rayos=[];C.arcos=[];C.charcos=[];C.pulsos=[];C.humo=null;C.vapor=null;C.puerta=null;C.trans=0;C.semilla=Math.random()*3|0;limpiarEscenarios();C.fondoK=claveEscenario(cfg,null);
+ C.engs=ship?motoresNave(d,P.nave.up):[];C.burbuja=0;C.minas=[];C.rayos=[];C.arcos=[];C.charcos=[];C.caida=null;C.pulsos=[];C.humo=null;C.vapor=null;C.puerta=null;C.trans=0;C.semilla=Math.random()*3|0;limpiarEscenarios();C.fondoK=claveEscenario(cfg,null);
  C.guia=0;C.guiaD=0;C.habUsada=0;
  C.loro=C.esp.loro?{x:p.x,y:p.y-20,cd:0,ang:0,face:1}:null;
  if(cfg.salas&&!cfg.jefe){C.sala=0;entraSala(true)}
@@ -72,7 +72,7 @@ function herirJugador(d,x,y){const p=C.pl;if(p.inv>0)return;
  d=Math.max(1,Math.round(d-(C.ship?0:C.cs.armadura)));p.hp-=d;if(C.cfg.seguro)p.hp=Math.max(1,p.hp);p.inv=.6;if(OPC.sacudida)C.shake=.2;C.nums.push({x:p.x,y:p.y-24,v:d,life:.6,col:'#ff4d6d'});sfx('dolor');
  if(p.hp<=0){p.hp=0;terminar(false)}}
 
-function pasoCombate(dt){if(!C||C.estado!=='jugando')return;
+function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);
  const p=C.pl,cfg=C.cfg,ship=C.ship,cs=C.cs;C.t+=dt;
  if(C.ban>0)C.ban-=dt;
  /* oleadas */
@@ -153,7 +153,7 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;
   if(!e.sucked&&!e.E.jefe&&e.k!=='mina'){const pe=(S('ex3')?.25:0)+.2*C.esp.estalla;if(pe&&Math.random()<pe)setTimeout(()=>C&&explosion(e.x,e.y,30*areaMul(),5*cs.dano),60);
    const v=(S('fi3')?1:0)+C.esp.vamp;if(v&&!ship&&p.hp<p.max){p.hp=Math.min(p.max,p.hp+v);C.nums.push({x:p.x,y:p.y-30,v,life:.5,col:'#9fffb0'})}}
   if(!e.sucked&&e.k!=='mina'&&e.k!=='larva'&&(e.E.jefe||!cfg.jefe||Math.random()<.35)){const n=e.E.jefe?(e.E.lug?25:40):(e.elite?5:(e.k==='bruto'||e.k==='fragata'||e.k==='nodriza'?4:1));for(let i=0;i<n;i++)soltar(e.x+(Math.random()-.5)*(n>1?40:0),e.y+(Math.random()-.5)*(n>1?40:0),cfg.botin)}
-  if(e===C.jefe){C.jefe=null;C.en.forEach(o=>{if(o!==e){o.hp=0;o.sucked=1}});banner('¡'+e.E.n.split(',')[0]+' DERROTAD'+(e.k==='brasa'||e.k==='escarcha'||e.k==='centinela'?'A':'O')+'!',2.5);C.botin.piezas+=e.E.lug?15:25;if(e.E.lug)C.botin.artefactos++;C.finJefe=C.t+2.2}}
+  if(e===C.jefe){C.jefe=null;C.en.forEach(o=>{if(o!==e){o.hp=0;o.sucked=1}});C.botin.piezas+=e.E.lug?15:25;if(e.E.lug)C.botin.artefactos++;empezarCaida(e)}}
  C.en=C.en.filter(e=>e.hp>0);
  /* botín */
  const im=ship?70:cs.iman;
@@ -373,7 +373,7 @@ function dibujaCombate(g){const p=C.pl,ship=C.ship,cfg=C.cfg;g.save();if(C.shake
    else{g.globalCompositeOperation='lighter';for(const[w,c]of[[9,'#2a6a88'],[5,'#5ce1ff'],[2,'#ffffff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(e.x+cx*20,e.y+cy*20);g.lineTo(e.x+cx*700,e.y+cy*700);g.stroke()}g.globalCompositeOperation='source-over'}}}
  g.globalCompositeOperation='lighter';
  for(const q of C.pulsos){g.fillStyle=q.col;g.globalAlpha=1-q.r/q.max;const n=Math.max(16,q.r*.8|0);for(let a=0;a<n;a++){const an=a/n*6.283;g.fillRect(q.x+Math.cos(an)*q.r-1,q.y+Math.sin(an)*q.r*.8-1,2,2)}g.globalAlpha=1}
- dibujaAireNuevos(g);
+ dibujaAireNuevos(g);dibujaCaida(g);
  for(const r of C.rayos){for(const[w,c]of[[3,r.col],[1,'#ffffff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();r.pts.forEach(([x,y],i)=>{if(!i){g.moveTo(x,y);return}const[x0,y0]=r.pts[i-1];for(let k=1;k<=4;k++){const t=k/4;g.lineTo(x0+(x-x0)*t+(k<4?(Math.random()-.5)*8:0),y0+(y-y0)*t+(k<4?(Math.random()-.5)*8:0))}});g.stroke()}}
  for(const b of C.bl)if(b.tira){const n=Math.hypot(b.x-C.pl.x,b.y-C.pl.y)/4|0;g.fillStyle='#8a8f98';for(let i=1;i<n;i+=2)g.fillRect(C.pl.x+(b.x-C.pl.x)*i/n-.5,C.pl.y-4+(b.y-C.pl.y+4)*i/n-.5,1,1)}
  for(const b of C.bl){if(b.boom)continue;g.fillStyle=b.col;if(b.llama){g.globalAlpha=.7;g.fillRect(b.x-2,b.y-2,4,4);g.globalAlpha=1;continue}g.globalAlpha=.25;g.fillRect(b.x-4,b.y-4,9,9);g.globalAlpha=.5;g.fillRect(b.x-b.vx*.02-1,b.y-b.vy*.02-1,3,3);g.globalAlpha=1;g.fillRect(b.x-2,b.y-2,5,5);g.fillStyle=nucB(b.col);g.fillRect(b.x-1,b.y-1,3,3)}

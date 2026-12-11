@@ -225,10 +225,19 @@ function irNave(tab=tabNave,volver){escena='nave';tabNave=tab;if(volver!==undefi
    fusion:v=>{const[i,j]=v.split(':').map(Number),a=P.cap.armas;a[i].t++;a.splice(j,1);sfx('nivel');toast(ARMAS[a[i].id].n+' sube a '+TIER[a[i].t]);guardar();irNave()}},()=>{volverNave=null;guardar();back()})}
 
 /* ================= SECTOR SUPERADO, FIN ================= */
-function irSectorSuperado(){escena='titulo';const s=SECTORES[P.sector];
- render(`<div class="capa"><div class="modal panel"><span class="tag vd">SECTOR ${P.sector} SUPERADO</span><h2>${SECTORES[P.sector-1].n} es tuyo</h2><p class="dim">Saltas al siguiente sector: <b class="au">${s.n}</b>. ${s.d}</p>
-  <span class="nota">Reparas el 40% del casco y cargas 2 de combustible en el salto largo. Los enemigos serán más duros.</span><button data-a="ok">Saltar al sector ${P.sector+1}</button></div></div>`,
-  {ok:()=>{fallanContratos();P.sector++;P.mapa=generarSector(P.sector);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;P.amenaza=10;P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.4));P.rec.combustible+=2;P.pendiente=null;ICONOS_MAPA=null;nota('Llegas al '+SECTORES[P.sector-1].n+'.');guardar();sfx('salto');irMapa()}})}
+function irSectorSuperado(){escena='titulo';const v=P.sector,s=SECTORES[v],J=SECTORES[v-1].jefe,o=P.statsSec||{combates:0,kills:0,saltos:0},
+  cifras=[['COMBATES',P.stats.combates-(o.combates||0)],['BAJAS',P.stats.kills-(o.kills||0)],['SALTOS',P.stats.saltos-(o.saltos||0)]];
+ render(`<div class="capa"><div class="modal panel superado"><span class="tag vd">SECTOR ${v} SUPERADO</span><h2>${SECTORES[v-1].n} es tuyo</h2>
+  <div class="fila" style="align-items:stretch;flex-wrap:nowrap"><div class="vencido">${im(big(spr[J][0],96),10)}<i class="tacha"></i></div>
+   <div class="col" style="flex:1"><div class="grid g3">${cifras.map(([n,c],i)=>`<div class="carta"><span class="tag">${n}</span><b class="cuenta au" data-n="${Math.max(0,c)}" data-i="${i}">0</b></div>`).join('')}</div>
+   <p class="dim" style="margin:0">Siguiente: <b class="au">${s.n}</b>. ${s.d}</p><span class="nota">Reparas el 40% del casco y cargas 2 de combustible en el salto largo. Los enemigos serán más duros.</span></div></div>
+  <button data-a="ok" class="brilla">Saltar al sector ${v+1}</button></div></div>`,
+  {ok:()=>{fallanContratos();P.sector++;P.mapa=generarSector(P.sector);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;P.amenaza=10;P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.4));P.rec.combustible+=2;P.pendiente=null;ICONOS_MAPA=null;
+   P.statsSec={...P.stats};nota('Llegas al '+SECTORES[P.sector-1].n+'.');guardar();UI.innerHTML='';transicionSector(P.sector-1,P.sector,irMapa)}});
+ /* las cifras del sector suben contando, una detrás de otra */
+ const t0=performance.now(),els=[...UI.querySelectorAll('.cuenta')];const pasoN=()=>{const t=(performance.now()-t0)/1000;let sigue=0;
+  for(const e of els){const k=Math.max(0,Math.min(1,(t-.3-e.dataset.i*.35)/.9)),n=+e.dataset.n;e.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)sigue=1;else if(!e.dataset.fin){e.dataset.fin=1;sfx('moneda')}}
+  if(sigue&&UI.contains(els[0]))requestAnimationFrame(pasoN)};requestAnimationFrame(pasoN)}
 function irFin(victoria){escena='titulo';const st={...P.stats},sec=P.sector,ren=finPartida(victoria);
  render(`<div class="capa"><div class="modal panel"><span class="tag ${victoria?'vd':'rd'}">${victoria?'VICTORIA':'FIN DE LA PARTIDA'}</span><h2>${victoria?'El Almirante ha caído':'Tu viaje acaba aquí'}</h2>
   <p class="dim">${victoria?'Eres la leyenda más temida de los tres sectores. Las cantinas cantarán tu nombre.':'Tu nave se pierde en el vacío. Pero tu nombre sigue corriendo de boca en boca.'}</p>

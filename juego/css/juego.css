@@ -240,3 +240,26 @@ body.tactil #titulo .menu{display:grid;grid-template-columns:1fr 1fr;width:48cqw
 body.tactil .hud .pausa{min-height:max(5.5cqw,36px)}
 body.tactil input[type=range]{height:32px}
 body.tactil .campo input{min-height:36px}
+
+/* ---------- cambio de sector ---------- */
+/* sello que cae sobre el combate al vencer al jefe */
+.hud .sello{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-6deg);display:flex;flex-direction:column;align-items:center;gap:.4cqw;padding:1.2cqw 2.6cqw;
+ border:.45cqw double var(--rd);background:#05070ad0;color:var(--rd);text-align:center;animation:sello .55s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 0 3cqw #ff4d6d40}
+.hud .sello b{font:400 max(4.2cqw,22px) "Jersey 10",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#ffe0e6}
+.hud .sello span{font:max(1.4cqw,10px) Silkscreen,monospace;letter-spacing:.25em;text-transform:uppercase}
+.hud .sello.peq b{font-size:max(3cqw,18px)}
+@keyframes sello{0%{opacity:0;transform:translate(-50%,-50%) rotate(-14deg) scale(2.6)}70%{opacity:1;transform:translate(-50%,-50%) rotate(-5deg) scale(.94)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-6deg) scale(1)}}
+/* pantalla de sector superado */
+.superado .vencido{position:relative;background:radial-gradient(#2a1a20,#05070a);border:.25cqw solid var(--ln);padding:.6cqw;display:grid;place-items:center}
+.superado .vencido canvas{filter:grayscale(.5) brightness(.8)}
+.superado .tacha{position:absolute;inset:12%;pointer-events:none}
+.superado .tacha::before,.superado .tacha::after{content:"";position:absolute;left:50%;top:50%;width:120%;height:.5cqw;background:var(--rd);box-shadow:0 0 1cqw #ff4d6d;transform:translate(-50%,-50%) rotate(45deg) scaleX(0);animation:tacha .35s .5s ease-out forwards}
+.superado .tacha::after{transform:translate(-50%,-50%) rotate(-45deg) scaleX(0);animation-delay:.75s}
+@keyframes tacha{to{transform:translate(-50%,-50%) rotate(var(--r,45deg)) scaleX(1)}}
+.superado .tacha::after{--r:-45deg}
+.superado .cuenta{font:400 max(3.4cqw,20px) "Jersey 10",sans-serif}
+.superado .carta{align-items:center;text-align:center}
+button.brilla{animation:brilla 1.6s ease-in-out infinite}
+@keyframes brilla{0%,100%{box-shadow:0 .3cqw 0 #7a5a00,0 0 0 #e0a04000}50%{box-shadow:0 .3cqw 0 #7a5a00,0 0 2.4cqw #e0a040a0}}
+/* lienzo de la carta de navegación y el salto */
+.cine-trans{position:absolute;inset:0;width:100%;height:100%;z-index:40;image-rendering:auto;cursor:pointer;touch-action:none}
