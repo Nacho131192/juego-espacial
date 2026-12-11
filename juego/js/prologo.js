@@ -4,7 +4,7 @@
    así cada píxel mide lo mismo en todos los planos. Los primeros planos no amplían imágenes: se vuelven a rasterizar
    los dibujos vectoriales más grandes, con el mismo tamaño de píxel.
    Tocar pasa al plano siguiente; «Saltar ▸» la termina. */
-const FW=320,FH=180,VOZ_DIR='audio/voces/prologo/';
+const FW=320,FH=180,VOZ_DIR='audio/voces/prologo/',VMUS=.13;/* volumen de la música en la cinemática (el del juego es .26) */
 
 /* ---------- voces: se cargan antes de empezar; si no se puede usar WebAudio (p. ej. abriendo el archivo en local), con <audio> ---------- */
 function cargarVoz(nombre){const url=VOZ_DIR+nombre+'.mp3',vol=()=>Math.min(1,(OPC.sonido??.6)*1.5);
@@ -140,19 +140,19 @@ function cinematicaPrologo(cb){if(OPC.dialogos===false||!P){cb();return}
  const necesarias=[...new Set(PLANOS.flatMap(p=>p.voces.map(v=>v[0])))],VOCES={};
 
  let vivo=1,iP=0,t0=0,activas=[],sonados={};
- const parar=()=>{for(const s of activas)try{s.parar()}catch(e){}activas=[];if(BUS)BUS.mus.gain.setTargetAtTime(volMus()*.26,AC.currentTime,.3)};
- const cerrar=()=>{if(!vivo)return;vivo=0;parar();MUS.forzado=null;AMB.forzado=null;c.remove();btn.remove();removeEventListener('keydown',tecla);cb()};
+ const parar=()=>{for(const s of activas)try{s.parar()}catch(e){}activas=[];if(BUS)BUS.mus.gain.setTargetAtTime(volMus()*VMUS,AC.currentTime,.3)};
+ const cerrar=()=>{if(!vivo)return;vivo=0;parar();MUS.forzado=null;AMB.forzado=null;if(BUS)volumenes();c.remove();btn.remove();removeEventListener('keydown',tecla);cb()};
  /* duración real de un plano: la suya o lo que tarde en terminar su última frase */
  const durDe=p=>Math.max(p.dur,...p.voces.map(([n,a])=>a+((VOCES[n]&&VOCES[n].dur)||2.5)+.5));
  const siguiente=()=>{parar();iP++;t0=performance.now();sonados={};pasoT=0;if(iP>=PLANOS.length)cerrar()};
  const tecla=e=>{if(e.key==='Escape'){e.preventDefault();cerrar()}else if([' ','Enter'].includes(e.key)){e.preventDefault();siguiente()}};
  c.addEventListener('pointerdown',siguiente);btn.addEventListener('click',e=>{e.stopPropagation();cerrar()});addEventListener('keydown',tecla);
- MUS.forzado='prologo';MUS.intForzado=0;AMB.forzado='pirata';
+ MUS.forzado='prologo';MUS.intForzado=0;AMB.forzado='pirata';if(BUS)BUS.mus.gain.setTargetAtTime(volMus()*VMUS,AC.currentTime,.5);
  function cuadro(){if(!vivo)return;const p=PLANOS[iP],t=(performance.now()-t0)/1000,D=durDe(p);
   MUS.intForzado=p.musica;
   /* voces y efectos de este plano en su momento */
-  p.voces.forEach(([n,a],k)=>{if(t>=a&&!sonados['v'+k]){sonados['v'+k]=1;const v=VOCES[n];if(v&&v.dur){activas.push({parar:v.play()});if(BUS)BUS.mus.gain.setTargetAtTime(volMus()*.26*.3,AC.currentTime,.15);
-    setTimeout(()=>{if(vivo&&BUS)BUS.mus.gain.setTargetAtTime(volMus()*.26,AC.currentTime,.4)},v.dur*1000)}}});
+  p.voces.forEach(([n,a],k)=>{if(t>=a&&!sonados['v'+k]){sonados['v'+k]=1;const v=VOCES[n];if(v&&v.dur){activas.push({parar:v.play()});if(BUS)BUS.mus.gain.setTargetAtTime(volMus()*VMUS*.35,AC.currentTime,.15);
+    setTimeout(()=>{if(vivo&&BUS)BUS.mus.gain.setTargetAtTime(volMus()*VMUS,AC.currentTime,.4)},v.dur*1000)}}});
   (p.son||[]).forEach(([a,s],k)=>{if(t>=a&&!sonados['s'+k]){sonados['s'+k]=1;sfx(s)}});sonarAlarma(t);
   try{p.dib(t)}catch(e){console.error(e)}
   /* la película a la pantalla, ampliada ×2 sin suavizar */

@@ -225,7 +225,24 @@ const ACENTO=[1,.55,.75,.6,.92,.55,.75,.62,.96,.55,.75,.6,.9,.55,.78,.66];
 /* mezcla de cada tipo de tema */
 const MEZ={cine:{pad:.07,ba:.085,ar:.016,le:.04,co:0},titulo:{pad:.075,ba:.085,ar:.02,le:.045,co:.035},mapa:{pad:.065,ba:.075,ar:.019,le:.04,co:.03},combate:{pad:.06,ba:.095,ar:.019,le:.042,co:0},jefe:{pad:.06,ba:.095,ar:.017,le:.045,co:0}};
 
-function tocarPaso(M,p,t0,ch){const s=p%M.L,i=s%16,d16=60/M.bpm/4,vuelta=Math.floor(p/M.L),X=MEZ[M.tipo],R=RIT[M.tipo],bar=Math.floor(s/16),frase=Math.floor(p/16);
+/* música de la cinemática: nada de sintetizadores del menú; dron grave, campanas lejanas, latido, cuerdas en staccato y tambores de guerra */
+function tocarCine(M,p,t,ch){if(p%16===0)MUS.int=MUS.intObj;const s=p%M.L,i=s%16,d16=60/M.bpm/4,I=MUS.int,ci=Math.floor(s/(16*M.cpa)),A=acorde(M,M.prog[ci]),raiz=A[0]-12,ini=s%(16*M.cpa)===0;
+ /* dron grave y aire: siempre */
+ if(ini){const D=16*M.cpa*d16;for(const[n,v,tp,fc]of[[raiz-12,.045,'suave',380],[raiz-5,.025,'suave',420],[A[2]+12,.01,'calida',1100]]){const a=AC,fl=a.createBiquadFilter(),g=a.createGain(),o=a.createOscillator();
+   if(ONDAS[tp])o.setPeriodicWave(ONDAS[tp]);o.frequency.value=mf(n);o.detune.value=deriva();fl.type='lowpass';fl.frequency.value=fc;o.connect(fl);fl.connect(g);
+   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+D*.4);g.gain.setValueAtTime(v,t+D*.8);g.gain.linearRampToValueAtTime(.0001,t+D+.8);conecta(g,[ch.seco,ch.rev]);o.start(t);o.stop(t+D+.9)}
+  /* campana lejana al cambiar de acorde */
+  const fb=mf(A[1]+24);osc([ch.rev,ch.eco],t+.05,2.6,'sine',fb,fb,.018,{a:.004});osc(ch.rev,t+.05,1.4,'triangle',fb*2.76,fb*2.76,.006,{a:.004})}
+ /* latido: lub-dub una vez por compás (dos en tensión) */
+ if(I>=1&&(i===0||i===3||(I>=2&&(i===8||i===11)))){osc(ch.seco,t,.26,'sine',i%8===0?72:64,44,i%8===0?.2:.14,{desliz:.12})}
+ /* cuerdas graves en staccato con el semitono del modo frigio: la amenaza */
+ if(I>=2&&i%2===0){const n=raiz+12+[0,0,1,0,0,0,1,3][(i/2)%8],fq=mf(n);osc(ch.duck,t,d16*1.3,'calida',fq,fq,.055,{filt:900,filt2:350,a:.008,det:deriva()})}
+ /* tambores de guerra en la huida */
+ if(I>=3){if('x..x..x.x..x..x.'[i]==='x'){osc([ch.seco,ch.rev],t,.38,'sine',112,52,.32,{desliz:.2});ruido(ch.seco,t,.12,.09,{ft:'bandpass',f:220,q:1.2})}
+  if(i===0&&Math.floor(s/16)%2===0){osc([ch.seco,ch.rev],t,.9,'sine',60,34,.38,{desliz:.5});ruido(ch.rev,t,.6,.05,{f:300,f2:80})}}
+ /* melodía de viento, lenta y con mucha sala */
+ const m=M.melo[s];if(m&&I>=1){const fq=mf(gradoMidi(M,m[0],12));osc([ch.seco,ch.rev,ch.eco],t+humo(10),m[1]*d16*1.1,'suave',fq,fq,.03,{a:.12,vib:4.6,vibP:.006,vibD:.3,filt:1800})}}
+function tocarPaso(M,p,t0,ch){if(M.tipo==='cine'){tocarCine(M,p,t0,ch);return}const s=p%M.L,i=s%16,d16=60/M.bpm/4,vuelta=Math.floor(p/M.L),X=MEZ[M.tipo],R=RIT[M.tipo],bar=Math.floor(s/16),frase=Math.floor(p/16);
  const lento=M.tipo==='titulo'||M.tipo==='mapa',sw=(i%2?(lento?.14:.07)*d16:0),t=t0+sw;
  if(i===0){if(MUS.intObj>MUS.int&&MUS.intObj>=2)platoC(ch,t,.055);else if(MUS.int>=2&&frase%4===0&&MUS.relleno&&dado(vuelta,bar,1)<.6)platoC(ch,t,.04);MUS.relleno=0;MUS.int=MUS.intObj;MUS.trans=MUS.transObj}
  const I=MUS.int,tr=MUS.trans,ci=Math.floor(s/(16*M.cpa)),cA=M.prog[ci],A=acorde(M,cA).map(n=>n+tr),finAc=(s+1)%(16*M.cpa)===0||(s+2)%(16*M.cpa)===0;
