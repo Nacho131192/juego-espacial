@@ -289,3 +289,5 @@ button.brilla{animation:brilla 1.6s ease-in-out infinite}
 .ceniza{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .ceniza i{position:absolute;top:-3%;width:.45cqw;height:.45cqw;background:#6a6e76;opacity:.55;animation:ceniza linear infinite}
 @keyframes ceniza{0%{transform:translate(0,0)}50%{transform:translate(2cqw,55cqh)}100%{transform:translate(-1cqw,110cqh)}}
+/* botón para saltar la cinemática del prólogo */
+.saltar-cine{position:absolute;right:1.6cqw;top:1.2cqw;z-index:41;opacity:.85}

@@ -280,8 +280,8 @@ const textoGuia=()=>{if(!C||!C.cfg.guia)return'';const g=GUIA[C.guia];return g?(
 function ofrecerPrologo(seguir){
  modal(`<span class="tag au">PRÓLOGO</span><h3>¿Aprender a jugar?</h3><p class="dim">Un prólogo corto y guiado: escapa de Puerto Garfio, la guarida de Ojo Rojo. Aprendes a moverte, a luchar, a usar tu habilidad y a cruzar las salas de un abordaje. Dura un par de minutos y no puedes morir.</p>
   <div class="fila"><button data-a="pro">Jugar el prólogo</button><button class="sec" data-a="sin">Saltarlo</button></div>`,
-  {pro:()=>{cerrarModales();charla('prologo',()=>combatir({...PROLOGO},()=>{LEG.prologo=1;guardarLegado();P.cap.vida=statsCap(P).vidaMax;P.trip.forEach(c=>c.ko=0);guardar();irMapa();charla('inicio',()=>toast('Partida guardada automáticamente en cada salto.'))}))},
-   sin:()=>{LEG.prologo=1;guardarLegado();cerrarModales();seguir()}})}
+  {pro:()=>{cerrarModales();cinematicaPrologo(()=>combatir({...PROLOGO},()=>{LEG.prologo=1;guardarLegado();P.cap.vida=statsCap(P).vidaMax;P.trip.forEach(c=>c.ko=0);guardar();irMapa();charla('inicio',()=>toast('Partida guardada automáticamente en cada salto.'))}))},
+   sin:()=>{LEG.prologo=1;guardarLegado();cerrarModales();cinematicaPrologo(seguir)}})}
 /* consejos al entrar por primera vez en la estación y en la nave */
 {const _e=irEstacion,_n=irNave;
  irEstacion=function(...a){_e(...a);setTimeout(()=>escena==='estacion'&&UI.querySelector('[data-v=ctr]')&&consejos('estacion'),350)};

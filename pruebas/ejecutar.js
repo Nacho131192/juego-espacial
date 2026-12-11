@@ -94,6 +94,10 @@ const PRUEBAS={
   afirmar(await p.evaluate(()=>escena==='mapa'&&!document.querySelector('.cine-trans')),'tocando no se salta la transición');
   await p.evaluate(()=>{P.sector=3;cinematicaVictoria(()=>irFin(true))});await esperar(300);await p.click('.cine-trans');await esperar(200);await p.click('.cine-trans');await esperar(600);
   afirmar(await p.evaluate(()=>!!document.querySelector('.victoria')&&!document.querySelector('.cine-trans')),'la victoria no llega a su pantalla');
+  /* prólogo: la cinemática sale al empezar la primera partida y «Saltar» lleva al mapa */
+  await p.evaluate(()=>{cerrarModales();OPC.dialogos=true;LEG.prologo=0;nuevaPartida('varo','mula',{});prepararPartida();ofrecerPrologo(()=>irMapa())});await esperar(300);await p.click('[data-a="sin"]');await esperar(600);
+  afirmar(await p.evaluate(()=>!!document.querySelector('.cine-trans')&&!!document.querySelector('.saltar-cine')),'no sale la cinemática del prólogo');
+  await p.click('.saltar-cine');await esperar(500);afirmar(await p.evaluate(()=>escena==='mapa'&&!document.querySelector('.cine-trans')),'«Saltar» no termina la cinemática del prólogo');
   /* derrota: morir en combate lleva a la cinemática y a la pantalla oscura */
   await p.evaluate(()=>{cerrarModales();OPC.consejos=false;nuevaPartida('varo','mula',{});prepararPartida();combatir(combateDe('mercante',1),()=>{})});await esperar(800);
   await p.evaluate(()=>{C.pl.inv=0;herirJugador(9999,C.pl.x,C.pl.y)});await esperar(5200);
