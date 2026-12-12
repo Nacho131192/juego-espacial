@@ -309,3 +309,20 @@ button.brilla{animation:brilla 1.6s ease-in-out infinite}
 .logro-fin.rango{border-color:#e0a040;box-shadow:0 0 1cqw #e0a04044}
 @keyframes logroFin{from{opacity:0;transform:translateY(.8cqw)}to{opacity:1;transform:none}}
 @container (max-width:900px){.logro-aviso{min-width:38cqw;max-width:50cqw;top:8cqw}.logro-aviso b{font-size:2.6cqw}.barra-rango{height:1.6cqw}}
+/* cofre de botín */
+.cofre-capa{background:radial-gradient(ellipse at 50% 40%,#1c1609,#050403 70%)}
+.cofre-escena{display:flex;flex-direction:column;align-items:center;gap:.8cqw;width:min(86cqw,100%)}
+.cofre-titulo{font-size:1.4cqw;letter-spacing:.4cqw;animation:logroFin .6s ease both}
+.cofre-lienzo canvas{width:46cqw;image-rendering:pixelated;display:block}
+.cofre-premios{display:flex;gap:1cqw;justify-content:center;width:100%;min-height:1cqw}
+.cofre-premio{flex:1 1 0;max-width:20cqw;display:flex;flex-direction:column;align-items:center;gap:.4cqw;padding:1cqw;text-align:center;opacity:0;animation:premioSale .55s cubic-bezier(.2,1.4,.4,1) forwards;transition:transform .3s,opacity .4s}
+.cofre-premio b{font-size:1.5cqw}.cofre-premio .nota{font-size:1.1cqw}
+.cofre-premio canvas{image-rendering:pixelated}
+.cofre-premio.raro{border-color:#e0a040;box-shadow:0 0 1.4cqw #e0a04055}
+.cofre-premio:hover{transform:translateY(-.5cqw)}
+.cofre-premio.elegido{transform:scale(1.08);box-shadow:0 0 3cqw #ffd34d}
+.cofre-premio.fuera{opacity:0!important;transform:translateY(2cqw)}
+.cofre-pista{font-size:1.2cqw;animation:pista 1.2s ease infinite alternate}
+@keyframes pista{from{opacity:.4}to{opacity:1}}
+@keyframes premioSale{from{opacity:0;transform:translateY(-6cqw) scale(.6)}to{opacity:1;transform:none}}
+@container (max-width:900px){.cofre-lienzo canvas{width:40cqw}.cofre-premio{max-width:26cqw}.cofre-premio b{font-size:2.2cqw}.cofre-premio .nota{font-size:1.7cqw}.cofre-titulo{font-size:2cqw}}

@@ -44,7 +44,7 @@ function nuevaPartida(capId,naveId,prep={}){
  P.cap.vida=P.cap.vidaMax;P.nave.casco=cascoMax(P);
  const pool=['rook','ondo','ixa','brask'];
  for(const id of pool.sort(()=>Math.random()-.5).slice(0,2))nuevoTrip(P,id,has('leales')?100:70);
- aplicarLegado(P,prep);
+ aplicarLegado(P,prep);aplicarSellos(P);
  P.mapa=generarSector(1);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;
  guardar();return P}
 

@@ -89,7 +89,7 @@ const textoLev=()=>{const k=LEG.lev||0;return k>=4?'Completada: despertaste al L
 Object.assign(ARMAS,{
  arpon:{n:'Arpón con cadena',d:'Atraviesa a un enemigo y lo arrastra hacia ti.',dano:9,cd:1,alc:200,vel:360,col:'#b8c2cc',tipo:'arpon',precio:75,icono:'arpo',et:['filo','balistica'],res:150},
  vapor:{n:'Cañón de vapor',d:'Chorro de vapor a presión: quema y aparta a los enemigos.',dano:4,cd:.8,alc:110,vel:260,col:'#d8dce0',tipo:'vapor',n2:6,precio:80,icono:'vapo',et:['fuego','explosivo'],res:300}});
-const armasLibres=()=>Object.keys(ARMAS).filter(k=>!ARMAS[k].res||(LEG.total||0)>=ARMAS[k].res);
+const armasLibres=()=>Object.keys(ARMAS).filter(k=>!ARMAS[k].res||(LEG.total||0)>=ARMAS[k].res||(LEG.planos||[]).includes(k));
 Object.assign(ICON,{
  /* arpón: asta de metal, punta con lengüetas y rollo de cadena de latón */
  arpo:[30,16,[['e',4.5,9,3.5,3.5,LAT],['e',4.5,9,1.6,1.6,VID],['p',[7,10,12,10,11,16,6,16],CUE],['r',3,6.5,20,3,GM2],['p',[22,5,29,8,22,11,23.5,8],GM4],['p',[22,5,19.5,3.5,21,6.8],GM1],['p',[22,11,19.5,12.5,21,9.2],GM1],

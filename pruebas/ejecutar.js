@@ -47,9 +47,9 @@ const PRUEBAS={
   await p.evaluate(()=>{P.sector=3;P.stats.combates=30;P.rec.cr=300;P.cap.objetos.push('reloj');P.trip.forEach(c=>c.nv=3);irFin(false)});
   const L=await p.evaluate(()=>({caido:!!LEG.caido,maes:LEG.maes.varo,marca:LEG.marcaMax,vet:(LEG.vet||[]).length}));
   afirmar(L.caido&&L.maes>0&&L.marca===1&&L.vet>0,'el legado no se actualizó: '+JSON.stringify(L));
-  await p.evaluate(()=>{LEG.renombre=999;LEG.mej.push('astillero','reliquia');guardarLegado();selCap='varo';selNave='mula';irPreparativos()});
+  await p.evaluate(()=>{LEG.renombre=999;LEG.mej.push('astillero','reliquia');LEG.sellos={recluta:3,piezas:20};guardarLegado();selCap='varo';selNave='mula';irPreparativos()});
   for(const[a,v]of[['marca','1'],['mod','escudo'],['rel','0']])await p.click(`[data-a="${a}"][data-v="${v}"]`);await p.click('[data-a="zarpar"]');await esperar(600);
-  const N=await p.evaluate(()=>({marca:P.marca,escudo:P.nave.up.escudo,caido:!!P.caido&&P.caido.sector===3}));afirmar(N.marca===1&&N.escudo===1&&N.caido,'los preparativos no se aplicaron: '+JSON.stringify(N));return p},
+  const N=await p.evaluate(()=>({marca:P.marca,escudo:P.nave.up.escudo,caido:!!P.caido&&P.caido.sector===3,sellos:P.trip.some(c=>c.nv===3)&&!Object.keys(LEG.sellos).length}));afirmar(N.marca===1&&N.escudo===1&&N.caido&&N.sellos,'los preparativos no se aplicaron: '+JSON.stringify(N));return p},
  'destinos: cada destino especial abre sus opciones':async b=>{const p=await abrir(b);await partida(p);
   for(const t of['arena','faro','contrab','nebciega','leviatan','tormenta','refugio','negro','astillero']){await p.evaluate(t=>{cerrarModales();irMapa();const n=P.mapa.nodos[3];n.tipo=t;n.hecho=0;P.nodo=3;P.rec.cr=500;llegarNodo([])},t);await esperar(300);
    afirmar(await p.evaluate(()=>document.querySelectorAll('[data-a]').length>2),'el destino '+t+' no muestra nada')}return p},
@@ -93,6 +93,11 @@ const PRUEBAS={
   await p.click('.cine-trans');await esperar(200);await p.click('.cine-trans');await esperar(500);
   afirmar(await p.evaluate(()=>escena==='mapa'&&!document.querySelector('.cine-trans')),'tocando no se salta la transición');
   await p.evaluate(()=>{P.sector=3;cinematicaVictoria(()=>irFin(true))});await esperar(300);await p.click('.cine-trans');await esperar(200);await p.click('.cine-trans');await esperar(600);
+  /* antes de la pantalla de victoria sale el cofre de oro: tocar lo abre del todo y se elige un premio */
+  afirmar(await p.evaluate(()=>!!document.querySelector('.cofre-capa')),'al ganar no sale el cofre de botín');
+  await p.click('.cofre-capa');await p.waitForSelector('.cofre-premio',{timeout:3000});await esperar(700);
+  const antes=await p.evaluate(()=>JSON.stringify([LEG.renombre,LEG.sellos,LEG.planos,LEG.cosm]));await p.click('.cofre-premio >> nth=0');await esperar(1400);
+  afirmar(await p.evaluate(a=>JSON.stringify([LEG.renombre,LEG.sellos,LEG.planos,LEG.cosm])!==a,antes),'el premio del cofre no se guarda');
   afirmar(await p.evaluate(()=>!!document.querySelector('.victoria')&&!document.querySelector('.cine-trans')),'la victoria no llega a su pantalla');
   /* prólogo: la cinemática sale al empezar la primera partida y «Saltar» lleva al mapa */
   await p.evaluate(()=>{cerrarModales();OPC.dialogos=true;LEG.prologo=0;nuevaPartida('varo','mula',{});prepararPartida();ofrecerPrologo(()=>irMapa())});await esperar(300);await p.click('[data-a="sin"]');await esperar(600);
