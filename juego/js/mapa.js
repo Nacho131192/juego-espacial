@@ -53,7 +53,7 @@ function dibujaMapa(g,t){const M=P.mapa,I=iconosMapa(),cur=M.nodos[P.nodo],vec=v
 function nodoEn(x,y){const M=P.mapa;let b=null,bd=24;for(const n of M.nodos){const d=Math.hypot(n.x-x,n.y-y);if(d<bd){bd=d;b=n}}return b}
 
 /* coste y efectos de un salto */
-function costeSalto(dest){const n=P.trip.length+1;return{combustible:dest!=null&&esAtajo(P.nodo,dest)?2:1,raciones:Math.ceil(n/2),sueldos:P.trip.reduce((a,c)=>a+c.sueldo,0)}}
+function costeSalto(dest){const n=P.trip.length+1;return{combustible:dest!=null&&esAtajo(P.nodo,dest)?2:1,raciones:Math.ceil(n/2),sueldos:CAPITANES[P.cap.id].bonus.mecenas?0:P.trip.reduce((a,c)=>a+c.sueldo,0)}}
 function avancePersecucion(){const d=SHIPS.find(s=>s.id===P.nave.id);let v=16-d.st.Velocidad*1.6-P.nave.up.motor*1.2;v*=[1,1,.75,.5][P.nave.salas.puente];if(P.nave.up.garfio)v*=.85;if(P.trip.some(c=>c.rama==='navegante'))v*=.75;if(P.rep.piratas>30)v*=.6;v*=marcaPersecucion();return Math.max(3,Math.round(v))}
 function saltar(id){const c=costeSalto(id),msgs=[];
  if(c.combustible>1){if(P.rec.combustible>=1)P.rec.combustible--;if(Math.random()<.3){const d=Math.round(cascoMax(P)*.08);P.nave.casco=Math.max(1,P.nave.casco-d);msgs.push('La ruta por la tormenta castiga el casco: −'+d+'.')}}

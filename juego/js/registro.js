@@ -98,12 +98,12 @@ function registrarBase(){
  /* un sprite por nivel de caza: el nivel 2 y el 3 llevan piezas extra */
  Object.entries(FT).forEach(([q,t])=>[1,2,3].forEach(nv=>reg1(spCaza(q,nv),33,30,SCN([...t.P,...piezasCaza(q,nv)],ESC_CAZA))))}
 const spCaza=(t,nv)=>'ft_'+t+(nv>1?nv:'');
-function registrarCap(id){const m=mapaCap(id);regS('cap',28,36,f=>RE(CAPT(f,CAPITANES[id].fem),m))}
+function registrarCap(id){regS('cap',28,36,f=>capArte(id,f))}
 function artTrip(id,f){const T2=TRIPS[id],base=T2.arte==='tir'?TIR(f):CREWP[T2.arte](f);return SOB(RE(base,T2.map))}
 function registrarTrip(c){if(!spr['c_'+c.id])reg('c_'+c.id,31,35,f=>artTrip(c.id,f))}
 function registrarNave(){const d=SHIPS.find(s=>s.id===P.nave.id),Pp=shipP(P.nave.up,d,P.nave.salas);reg1('ship',...tamNave(d),Pp)}
 /* el sprite mide 30x38 con el contorno: el recuadro se ajusta para que entre a escala entera */
-const retratoCap=(id,size,uni)=>big(raster(28,36,SOB(RE(CAPT(0,CAPITANES[id].fem),mapaCap(id,uni)))),Math.ceil(size*38/36));
+const retratoCap=(id,size,uni)=>big(raster(28,36,SOB(capArte(id,0,uni))),Math.ceil(size*38/36));
 const retratoTrip=(c,size)=>big(spr['c_'+c.id][0],size);
 /* el recuadro crece si la nave no cabe, para que nunca se recorte */
 const imgNave=(id,up,size,hh,salas)=>{const d=SHIPS.find(s=>s.id===id),c=raster(...tamNave(d),shipP(up||{canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},d,salas));return big(c,Math.max(size,c.width),Math.max(hh||size,c.height))};

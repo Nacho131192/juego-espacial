@@ -49,7 +49,7 @@ const VINETAS={
    const gl=.5+Math.sin(t*4)*.5;g.globalAlpha=.25+gl*.35;g.fillStyle='#5ce1ff';g.beginPath();g.arc(96,80,7+gl*4,0,7);g.fill();g.globalAlpha=1;g.drawImage(cris,90,70,12,13);
    g.fillStyle=`rgba(255,30,30,${.06+Math.max(0,Math.sin(t*6.4))*.1})`;g.fillRect(0,0,VW,VH)}},
  /* prólogo 3: el capitán desenfunda a contraluz */
- contraluz:()=>{const id=P&&P.cap?P.cap.id:'varo',c=CAPITANES[id],Pc=SOB(RE(CAPT(0,c.fem),mapaCap(id))),s=raster(28,36,Pc),fl=raster(28,36,Pc,true),sil=vContraluz(s,fl,'#ffb35a'),E=vEstrellas(30,11);
+ contraluz:()=>{const id=P&&P.cap?P.cap.id:'varo',c=CAPITANES[id],Pc=SOB(capArte(id,0)),s=raster(28,36,Pc),fl=raster(28,36,Pc,true),sil=vContraluz(s,fl,'#ffb35a'),E=vEstrellas(30,11);
   return(g,t)=>{g.fillStyle='#07070c';g.fillRect(0,0,VW,VH);
    const fk=.85+Math.sin(t*13)*.05+(Math.sin(t*2.3)>.97?-.3:0);g.globalAlpha=fk;
    g.fillStyle='#3a2414';g.fillRect(118,0,84,VH);g.fillStyle='#8a5424';g.fillRect(128,0,64,VH);g.fillStyle='#e8a060';g.fillRect(138,0,44,VH);g.fillStyle='#fff0c8';g.fillRect(148,0,24,VH);
@@ -77,7 +77,7 @@ const VINETAS={
    for(let y=0;y<h.height;y++){const gl=Math.sin(t*3+y*.7)>.985?(Math.random()-.5)*10:0;g.drawImage(h,0,y,h.width,1,x0+gl|0,y0+y*k|0,w|0,Math.ceil(k))}
    g.globalAlpha=.18;g.fillStyle='#5ce1ff';g.fillRect(x0,(y0+((t*40)%hh))|0,w,2);g.globalAlpha=1}},
  /* inicio 3: el puente, rumbo al vacío */
- puente:()=>{const id=P&&P.cap?P.cap.id:'varo',c=CAPITANES[id],cap=raster(28,36,SOB(RE(CAPT(0,c.fem),mapaCap(id)))),E=vEstrellas(90,21),
+ puente:()=>{const id=P&&P.cap?P.cap.id:'varo',c=CAPITANES[id],cap=raster(28,36,SOB(capArte(id,0))),E=vEstrellas(90,21),
   marco=raster(VW,VH,[['p',[0,0,60,0,40,70,0,80],GM3],['p',[320,0,260,0,280,70,320,80],GM3],['r',0,0,VW,8,GM2],['p',[0,80,40,70,280,70,320,80,320,110,0,110],'#1a1d26'],
    ['r',60,74,60,14,GM2],['r',200,74,60,14,GM2],...DT([['l',60,0,40,70,.5,'#8f929a',.9],['l',260,0,280,70,.5,'#5a5d66',.3],['r',0,7,VW,.6,'#6a6d76',1],['r',60,74,60,.6,'#8f929a',1],['r',200,74,60,.6,'#8f929a',1]])]);
   return(g,t)=>{g.fillStyle='#04050b';g.fillRect(0,0,VW,VH);

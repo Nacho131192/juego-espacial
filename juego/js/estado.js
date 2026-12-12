@@ -32,7 +32,7 @@ function nuevaPartida(capId,naveId,prep={}){
  const C=CAPITANES[capId],has=id=>LEG.mej.includes(id);
  P={v:1,sector:1,fin:0,
   cap:{id:capId,vidaMax:C.vida+(has('veterano')?6:0),vida:0,nivel:1,xp:0,
-   st:{dano:1+(C.bonus.dano||0)+(has('veterano')?.1:0),cadencia:1,velP:0,alcance:1,crit:.05,iman:55,regen:C.bonus.regen||0,armadura:0,suerte:C.bonus.suerte||0},
+   st:{dano:1+(C.bonus.dano||0)+(has('veterano')?.1:0),cadencia:1,velP:0,alcance:1,crit:.05+(C.bonus.crit||0),iman:55,regen:C.bonus.regen||0,armadura:C.bonus.armadura||0,suerte:C.bonus.suerte||0},
    armas:[{id:C.arma,t:1}],objetos:[]},
   nave:{id:naveId,casco:0,up:{canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},salas:{camarotes:1,esclusa:1,armeria:1,bodega:1,enfermeria:0,puente:1}},
   flota:[{t:'avispa',nv:1,hp:6}],trip:[],
@@ -43,7 +43,7 @@ function nuevaPartida(capId,naveId,prep={}){
  if(has('escuadrilla'))P.flota.push({t:'escarabajo',nv:1,hp:14});
  P.cap.vida=P.cap.vidaMax;P.nave.casco=cascoMax(P);
  const pool=['rook','ondo','ixa','brask'];
- for(const id of pool.sort(()=>Math.random()-.5).slice(0,2))nuevoTrip(P,id,has('leales')?100:70);
+ for(const id of pool.sort(()=>Math.random()-.5).slice(0,2+(C.bonus.trip||0)))nuevoTrip(P,id,has('leales')?100:70);
  aplicarLegado(P,prep);aplicarSellos(P);
  P.mapa=generarSector(1);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;
  guardar();return P}

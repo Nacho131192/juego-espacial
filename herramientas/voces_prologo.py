@@ -5,7 +5,8 @@ Las acotaciones entre corchetes ([susurrando], [gritando]…) no se leen: indica
 import os, sys, time, urllib.parse, urllib.request
 DEST = os.path.join(os.path.dirname(__file__), '..', 'juego', 'audio', 'voces', 'prologo')
 MODELO = 'elevenlabs/eleven-v3'
-CAPS = {'varo': ('brian', 'm'), 'nera': ('domi', 'f'), 'ilse': ('charlotte', 'f'), 'marrow': ('george', 'm')}
+CAPS = {'varo': ('brian', 'm'), 'nera': ('domi', 'f'), 'ilse': ('charlotte', 'f'), 'marrow': ('george', 'm'),
+        'hessel': ('arnold', 'm'), 'okoro': ('dorothy', 'f'), 'zhe': ('sarah', 'f'), 'vantor': ('bill', 'm')}
 TRIP = {'rook': 'lily', 'ondo': 'antoni', 'ixa': 'matilda', 'brask': 'adam'}
 L = []  # (archivo, voz, texto)
 L += [('narr1', 'daniel', '[grave, pausado] Puerto Garfio. La guarida de Ojo Rojo, el pirata más temido del Cinturón de Kessa.'),
@@ -16,7 +17,8 @@ L += [('narr1', 'daniel', '[grave, pausado] Puerto Garfio. La guarida de Ojo Roj
       ('guardia2_f', 'callum', '[gritando] ¡Ahí está! ¡Es la contramaestre! ¡Cogedla!'),
       ('ojo', 'fin', '[gritando, furioso] ¿¡Quién anda en mi camarote!? ¡Que nadie salga del puerto!')]
 for c, (voz, g) in CAPS.items():
-    L += [(f'cap1_{c}', voz, '[en voz baja, satisfecho] Ya es mía.'), (f'cap2_{c}', voz, '[con determinación] Pues abrámonos paso.')]
+    frase = 'Por fin… ya es mía.' if c in ('okoro', 'vantor') else 'Ya es mía.'  # a estas dos voces «Ya es mía» les salía con acento
+    L += [(f'cap1_{c}', voz, '[en voz baja, satisfecho] ' + frase), (f'cap2_{c}', voz, '[con determinación] Pues abrámonos paso.')]
 for t, voz in TRIP.items():
     L += [(f'trip1_{t}_m', voz, '[jadeando, con prisa] ¡Capitán, por aquí! Los guardias bajan a la bodega.'),
           (f'trip1_{t}_f', voz, '[jadeando, con prisa] ¡Capitana, por aquí! Los guardias bajan a la bodega.'),

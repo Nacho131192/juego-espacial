@@ -23,10 +23,10 @@ function cinematicaPrologo(cb){if(OPC.dialogos===false||!P){cb();return}
  x.fillStyle='#000';x.fillRect(0,0,W,H);x.textAlign='center';x.font='8px Silkscreen';x.fillStyle='#4a5260';x.fillText('CARGANDO…',W/2,H/2);
 
  /* ---------- recursos (todos en píxeles de la película) ---------- */
- const sob=p=>SOB(RE(p,mapaCap(cap)));
- const capF=[0,1].map(k=>raster(28,36,sob(CAPT(k,fem))));
+ const sob=p=>SOB(p),capA=k=>capArte(cap,k);
+ const capF=[0,1].map(k=>raster(28,36,sob(capA(k))));
  /* pose de coger la carta: el brazo estirado hacia delante */
- const capCoge=raster(34,36,[...sob(CAPT(0,fem)),['l',19,15,29,16,2.4,'#2a2028'],['e',30,16,1.8,1.7,'#d49a6a']]);
+ const capCoge=raster(34,36,[...sob(capA(0)),['l',19,15,29,16,2.4,'#2a2028'],['e',30,16,1.8,1.7,'#d49a6a']]);
  const tripF=id=>[0,1].map(k=>raster(31,35,artTrip(id,k)));const triA=tripF(tA);
  const pirF=[0,1].map(k=>raster(29,35,SOB(PIR(k))));
  const guardia=raster(29,35,[...SOB(PIR(0)),['l',4,22,4,27,.6,'#5a4a3a'],['r',2,27,5,5,'#3a3030'],['r',2.8,28,3.4,3.4,'#ffd34d',{glow:1}]]);
@@ -36,7 +36,7 @@ function cinematicaPrologo(cb){if(OPC.dialogos===false||!P){cb();return}
  const naveDock=vRot(raster(...tamNave(d).map(v=>Math.ceil(v*.62)),SCN(naveP,.62*.8)),-Math.PI/2);
  const cris=raster(16,18,CRYS('#5ce1ff')),crisG=raster(64,72,SCN(CRYS('#5ce1ff'),4));
  /* primeros planos: los mismos dibujos rasterizados más grandes */
- const capCara=raster(28*4,36*4,SCN(sob(CAPT(0,fem)),4)),sil=(()=>{const a=raster(84,108,SCN(sob(CAPT(0,fem)),3)),b=raster(84,108,SCN(sob(CAPT(0,fem)),3),true);return vContraluz(a,b,'#ffb35a')})();
+ const capCara=raster(28*4,36*4,SCN(sob(capA(0)),4)),sil=(()=>{const a=raster(84,108,SCN(sob(capA(0)),3)),b=raster(84,108,SCN(sob(capA(0)),3),true);return vContraluz(a,b,'#ffb35a')})();
  const ojoG=raster(29*3,35*3,SCN(SOB(RE(PIR(0),{'#c8324e':'#2a1a2a','#a8283e':'#1a1020','#e6e0d0':'#8a2030','#7a5034':'#2a1a20','#3a2c44':'#1a1420'})),3));
  /* pasillo de la guarida: el doble de ancho que la película para poder desplazarlo */
  const pasillo=raster(FW*2,FH,[['r',0,0,FW*2,FH,'#15171d'],['r',0,22,FW*2,112,'#262a34'],['r',0,134,FW*2,46,'#1b1d24'],['r',0,20,FW*2,4,'#33384a'],['r',0,132,FW*2,3,'#3a3f4c'],

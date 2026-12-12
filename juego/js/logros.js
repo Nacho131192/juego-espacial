@@ -5,13 +5,13 @@ const RANGOS=[
  {n:'Marinero',min:60,ren:20},
  {n:'Contramaestre',min:150,cosm:'u:contramaestre'},
  {n:'Corsario',min:350,cosm:'p:sangreoro',extra:'El cofre de botín ofrece un premio más.'},
- {n:'Capitán de presa',min:700,ren:60},
+ {n:'Capitán de presa',min:700,ren:30,cap:'vantor'},
  {n:'Comodoro',min:1200,cosm:'u:almirante'},
  {n:'Almirante pirata',min:2000,ren:120,extra:'El cofre de botín nunca es de madera.'},
  {n:'Leyenda del vacío',min:3200,cosm:'u:leyenda'}];
 const rangoDe=t=>{let i=0;RANGOS.forEach((r,k)=>{if(t>=r.min)i=k});return i};
 const rangoAct=()=>rangoDe(LEG.total);
-const textoPremioRango=r=>[r.ren?`+${r.ren} de renombre`:'',r.cosm?nombreCosm(r.cosm):'',r.extra||''].filter(Boolean).join(' · ');
+const textoPremioRango=r=>[r.ren?`+${r.ren} de renombre`:'',r.cosm?nombreCosm(r.cosm):'',r.cap?'Capitán: '+CAPITANES[r.cap].n:'',r.extra||''].filter(Boolean).join(' · ');
 const nombreCosm=k=>{const[t,id]=k.split(':'),o=(t==='u'?UNIFORMES:PINTURAS)[id];return o?(t==='u'?'Uniforme: ':'Pintura: ')+o.n:k};
 
 /* tot: combates/bajas sumando la partida en curso (finPartida ya los ha pasado al legado) */
@@ -26,7 +26,7 @@ const LOGROS={
  ojo:{n:'Destronar al rey',d:'Vence a Ojo Rojo.',ren:20,cosm:'u:ojorojo',ok:()=>jefesV().includes('ojo')},
  reina:{n:'Matarreinas',d:'Vence a la Reina del Enjambre.',ren:30,ok:()=>jefesV().includes('reina')},
  victoria:{n:'Fin de la Armada',d:'Gana una partida.',ren:50,cosm:'p:victoriosa',pr:()=>[LEG.rec.victorias||0,1]},
- lugartenientes:{n:'Cazador de lugartenientes',d:'Vence a Madre Brasa, a Escarcha y a la Corbeta Centinela.',ren:30,pr:()=>[['brasa','escarcha','centinela'].filter(j=>jefesV().includes(j)).length,3]},
+ lugartenientes:{n:'Cazador de lugartenientes',d:'Vence a Madre Brasa, a Escarcha y a la Corbeta Centinela.',ren:30,cap:'zhe',pr:()=>[['brasa','escarcha','centinela'].filter(j=>jefesV().includes(j)).length,3]},
  intacto:{n:'Sin un rasguño',d:'Vence a un jefe con más de la mitad de la vida.',ren:25},
  combates25:{n:'Curtido',d:'Gana 25 combates.',ren:15,pr:()=>[totCombates(),25]},
  combates100:{n:'Perro viejo',d:'Gana 100 combates.',ren:40,cosm:'p:calavera',pr:()=>[totCombates(),100]},
@@ -34,7 +34,7 @@ const LOGROS={
  bajas2000:{n:'Plaga del vacío',d:'Acaba con 2000 enemigos.',ren:50,pr:()=>[totBajas(),2000]},
  partidas10:{n:'Siempre vuelve',d:'Juega 10 partidas.',ren:20,pr:()=>[LEG.rec.partidas||0,10]},
  sector3:{n:'Hasta la frontera',d:'Llega al tercer sector.',ren:15,pr:()=>[Math.max(LEG.rec.sector||0,enCurso()?P.sector:0),3]},
- capitanes:{n:'Mesa de capitanes',d:'Desbloquea a los cuatro capitanes.',ren:20,pr:()=>[LEG.caps.length,Object.keys(CAPITANES).length]},
+ capitanes:{n:'Mesa de capitanes',d:'Desbloquea a todos los capitanes.',ren:20,pr:()=>[LEG.caps.length,Object.keys(CAPITANES).length]},
  naves:{n:'Coleccionista de cascos',d:'Juega una partida con cada nave.',ren:30,pr:()=>[(LEG.rec.naves||[]).length,SHIPS.length]},
  nivel10:{n:'Lobo de mar',d:'Sube a tu capitán a nivel 10 en una partida.',ren:20,ok:()=>enCurso()&&P.cap.nivel>=10},
  veterano:{n:'Mano derecha',d:'Sube a un tripulante a nivel 5.',ren:20,ok:()=>enCurso()&&P.trip.some(c=>c.nv>=5)},
@@ -52,6 +52,7 @@ const logroHecho=(l,id)=>l.ok?l.ok():l.pr?l.pr()[0]>=l.pr()[1]:false;
 
 /* dar premios: si ya tienes lo de la taquilla, se cambia por renombre */
 function darPremio(o,lista){let ren=o.ren||0;
+ if(o.cap){if(LEG.caps.includes(o.cap))ren+=40;else{LEG.caps.push(o.cap);if(lista)lista.push('Capitán: '+CAPITANES[o.cap].n)}}
  if(o.cosm){if(!desbloquearCosm(o.cosm))ren+=40;else if(lista)lista.push(nombreCosm(o.cosm))}
  if(ren){LEG.renombre+=ren;LEG.total+=ren}return ren}
 function darLogro(id,silencio){LEG.logros=LEG.logros||[];if(LEG.logros.includes(id)||!LOGROS[id])return;LEG.logros.push(id);
@@ -82,14 +83,17 @@ function htmlLogros(){const r=rangoAct(),R=RANGOS[r],S=RANGOS[r+1],hechos=LEG.lo
  return`<div class="panel rango-panel"><div class="col" style="gap:.2cqw;flex:1"><span class="tag au">RANGO ${r+1} DE ${RANGOS.length}</span><h3 class="dorado" style="margin:0">${R.n}</h3>
   <div class="barra-rango"><i style="width:${barra}%"></i></div><span class="nota">${S?`${LEG.total} / ${S.min} de renombre total para <b>${S.n}</b>: ${textoPremioRango(S)}.`:'Has llegado a lo más alto.'}</span></div></div>
   <h3 style="margin:.6cqw 0">Logros (${hechos.length}/${Object.keys(LOGROS).length})</h3><div class="grid g3">${Object.entries(LOGROS).map(([id,l])=>{const h=hechos.includes(id),p=l.pr&&!h?l.pr():null;
-  return`<div class="item logro${h?' hecho':''}"><div class="col" style="gap:.1cqw;flex:1"><b${h?' class="au"':''}>${l.n}</b><span class="nota">${l.d}</span><span class="nota ${h?'vd':'dim'}">${[l.ren?'+'+l.ren+' renombre':'',l.cosm?nombreCosm(l.cosm):''].filter(Boolean).join(' · ')}</span></div>${h?'<span class="tag vd">HECHO</span>':p&&p[1]>1?`<span class="tag">${Math.min(p[0],p[1])}/${p[1]}</span>`:''}</div>`}).join('')}</div>`}
+  return`<div class="item logro${h?' hecho':''}"><div class="col" style="gap:.1cqw;flex:1"><b${h?' class="au"':''}>${l.n}</b><span class="nota">${l.d}</span><span class="nota ${h?'vd':'dim'}">${[l.ren?'+'+l.ren+' renombre':'',l.cosm?nombreCosm(l.cosm):'',l.cap?'Capitán: '+CAPITANES[l.cap].n:''].filter(Boolean).join(' · ')}</span></div>${h?'<span class="tag vd">HECHO</span>':p&&p[1]>1?`<span class="tag">${Math.min(p[0],p[1])}/${p[1]}</span>`:''}</div>`}).join('')}</div>`}
 /* pantalla final: la barra de rango sube desde donde empezó la partida, y debajo lo conseguido */
 function htmlRangoFin(tot0){const r0=rangoDe(tot0),r1=rangoAct(),L=(P.logrosNuevos||[]).map(id=>LOGROS[id]),Rn=(P.rangosNuevos||[]).map(i=>RANGOS[i]);
  return`<div class="rango-fin" data-t0="${tot0}" data-t1="${LEG.total}"><div class="fila" style="justify-content:space-between;flex-wrap:nowrap"><span class="tag au rango-n">${RANGOS[r0].n.toUpperCase()}</span><span class="nota rango-c"></span></div><div class="barra-rango"><i></i></div></div>
- ${Rn.length||L.length?`<div class="logros-fin">${[...Rn.map(R=>['NUEVO RANGO',R.n,textoPremioRango(R),1]),...L.map(l=>['LOGRO',l.n,[l.ren?'+'+l.ren:'',l.cosm?nombreCosm(l.cosm):''].filter(Boolean).join(' · ')])].map(([t,n,pr,r],i)=>`<div class="logro-fin${r?' rango':''}" style="animation-delay:${1.6+i*.3}s"><span class="tag${r?' au':''}">${t}</span><b class="au">${n}</b><span class="nota">${pr}</span></div>`).join('')}</div>`:''}`}
+ ${Rn.length||L.length?`<div class="logros-fin">${[...Rn.map(R=>['NUEVO RANGO',R.n,textoPremioRango(R),1]),...L.map(l=>['LOGRO',l.n,[l.ren?'+'+l.ren:'',l.cosm?nombreCosm(l.cosm):'',l.cap?'Capitán: '+CAPITANES[l.cap].n:''].filter(Boolean).join(' · ')])].map(([t,n,pr,r],i)=>`<div class="logro-fin${r?' rango':''}" style="animation-delay:${1.6+i*.3}s"><span class="tag${r?' au':''}">${t}</span><b class="au">${n}</b><span class="nota">${pr}</span></div>`).join('')}</div>`:''}`}
 function animarRango(){const el=UI.querySelector('.rango-fin');if(!el)return;const t0=+el.dataset.t0,t1=+el.dataset.t1,b=el.querySelector('.barra-rango i'),nm=el.querySelector('.rango-n'),cn=el.querySelector('.rango-c'),ini=performance.now();let rv=rangoDe(t0);
  const pinta=v=>{const r=rangoDe(v),R=RANGOS[r],S=RANGOS[r+1];if(r!==rv){rv=r;nm.textContent=R.n.toUpperCase();el.classList.remove('sube');void el.offsetWidth;el.classList.add('sube');sfx('nivel')}
   b.style.width=(S?Math.min(100,(v-R.min)/(S.min-R.min)*100):100)+'%';cn.textContent=S?`${Math.round(v)} / ${S.min} para ${S.n}`:'Rango máximo'};
  pinta(t0);const paso=()=>{const k=Math.min(1,Math.max(0,(performance.now()-ini-900)/1600));pinta(t0+(t1-t0)*(1-Math.pow(1-k,3)));if(k<1&&UI.contains(el))requestAnimationFrame(paso)};requestAnimationFrame(paso)}
 /* al cargar: cuenta lo que ya se había hecho antes de que existieran los logros */
+/* quien ya tenía el logro o el rango antes de que dieran capitán, lo recibe ahora */
+for(const[id,l]of Object.entries(LOGROS))if(l.cap&&(LEG.logros||[]).includes(id)&&!LEG.caps.includes(l.cap))LEG.caps.push(l.cap);
+RANGOS.forEach((r,i)=>{if(r.cap&&(LEG.rango||0)>=i&&!LEG.caps.includes(r.cap))LEG.caps.push(r.cap)});
 comprobarLogros(true);
