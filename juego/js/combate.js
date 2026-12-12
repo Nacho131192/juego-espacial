@@ -329,7 +329,7 @@ function terminar(victoria){if(!C||C.estado==='fin')return;C.estado='fin';
   for(const c of P.trip){c.xp+=C.al.some(a=>a.c===c)?2:1;if(c.xp>=xpNivel(c.nv)&&c.nv<5){c.xp=0;c.nv++;r.subidas.push(c.n+' sube a nivel '+c.nv)}if(medica||enf>=2)c.herida=0;c.moral=Math.min(100,c.moral+4)}
   if(C.cfg.tipo==='mercante'){cambiaRep(P,'mercantes',-6);cambiaRep(P,'armada',-3);if(P.nave.up.garfio)dar(P,{piezas:5})}
   if(C.cfg.tipo==='base'){cambiaRep(P,'piratas',-10);cambiaRep(P,'armada',5);cambiaRep(P,'mercantes',4)}}
- anotarEquipo();guardarLegado();
+ logrosCombate(victoria,C.cfg.jefe,C.pl.hp/C.pl.max);anotarEquipo();guardarLegado();
  sfx(victoria?'victoria':'derrota');
  const f=C.fin;setTimeout(()=>{C=null;f(r)},victoria?200:900)}
 

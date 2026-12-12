@@ -291,3 +291,21 @@ button.brilla{animation:brilla 1.6s ease-in-out infinite}
 @keyframes ceniza{0%{transform:translate(0,0)}50%{transform:translate(2cqw,55cqh)}100%{transform:translate(-1cqw,110cqh)}}
 /* botón para saltar la cinemática del prólogo */
 .saltar-cine{position:absolute;right:1.6cqw;top:1.2cqw;z-index:41;opacity:.85}
+/* rangos y logros */
+.logro-aviso{position:absolute;right:1.4cqw;top:5cqw;z-index:30;display:flex;flex-direction:column;gap:.2cqw;min-width:22cqw;max-width:34cqw;padding:.8cqw 1.2cqw;background:linear-gradient(180deg,#2a2010ee,#120c06ee);border:.2cqw solid #e0a040;box-shadow:0 0 1.6cqw #e0a04066,inset 0 0 0 .1cqw #ffd34d33;pointer-events:none;animation:logroEntra 3.4s ease forwards}
+.logro-aviso b{font-size:1.7cqw;color:#ffe9a8}
+@keyframes logroEntra{0%{transform:translateX(120%);opacity:0}10%{transform:translateX(-4%);opacity:1}14%{transform:none}86%{transform:none;opacity:1}100%{transform:translateX(120%);opacity:0}}
+.rango-panel{display:flex;gap:1cqw;align-items:center;padding:1cqw;border-color:#e0a04088}
+.barra-rango{height:1cqw;background:#0a0c10;border:.15cqw solid #3a3220;position:relative;overflow:hidden;margin:.3cqw 0}
+.barra-rango i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#8a5a1e,#e0a040,#ffe9a8);box-shadow:0 0 .8cqw #e0a040}
+.rango-panel .barra-rango i{width:var(--w,0)}
+.item.logro{opacity:.62}.item.logro.hecho{opacity:1;border-color:#e0a04066}
+.rango-fin{display:flex;flex-direction:column;gap:.2cqw;width:100%}
+.rango-fin.sube .rango-n{animation:rangoSube .7s ease}
+@keyframes rangoSube{0%{transform:scale(1)}40%{transform:scale(1.35);color:#fff;text-shadow:0 0 1cqw #ffd34d}100%{transform:scale(1)}}
+.logros-fin{display:flex;flex-wrap:wrap;gap:.4cqw;width:100%}
+.logro-fin .tag{font-size:.9cqw}.logro-fin b{font-size:1.25cqw}.logro-fin .nota{font-size:1.05cqw}
+.logro-fin{flex:0 1 auto;display:flex;align-items:baseline;gap:.6cqw;padding:.3cqw .7cqw;background:#0c0a06cc;border:.15cqw solid #5a4626;opacity:0;animation:logroFin .5s ease forwards}
+.logro-fin.rango{border-color:#e0a040;box-shadow:0 0 1cqw #e0a04044}
+@keyframes logroFin{from{opacity:0;transform:translateY(.8cqw)}to{opacity:1;transform:none}}
+@container (max-width:900px){.logro-aviso{min-width:38cqw;max-width:50cqw;top:8cqw}.logro-aviso b{font-size:2.6cqw}.barra-rango{height:1.6cqw}}

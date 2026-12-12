@@ -10,7 +10,7 @@ let OPC=Object.assign({sonido:.6,musica:.5,ambiente:.5,sacudida:true,numeros:tru
 const avisaNube=()=>{if(typeof nubeCambio==='function')nubeCambio()};
 const guardarLegado=()=>{escribir(K_LEGADO,LEG);avisaNube()};
 const guardarOpc=()=>{escribir(K_OPC,OPC);avisaNube()};
-const guardar=()=>{if(P&&!P.fin){escribir(K_PARTIDA,P);avisaNube()}};
+const guardar=()=>{if(P&&!P.fin){escribir(K_PARTIDA,P);avisaNube();if(typeof comprobarLogros==='function')comprobarLogros()}};
 const hayPartida=()=>!!leer(K_PARTIDA,null);
 const cargar=()=>{P=leer(K_PARTIDA,null);return P};
 const borrarPartida=()=>{try{localStorage.removeItem(K_PARTIDA)}catch(e){}avisaNube()};
@@ -38,7 +38,7 @@ function nuevaPartida(capId,naveId,prep={}){
   flota:[{t:'avispa',nv:1,hp:6}],trip:[],
   rec:{cr:120+(C.bonus.cr||0)+(has('contactos')?60:0),chatarra:40+(has('chatarrero')?30:0),piezas:15+(has('chatarrero')?10:0),mineral:0,combustible:8+(has('despensa')?2:0),raciones:12+(has('despensa')?6:0),artefactos:0},
   rep:{piratas:0,mercantes:0,armada:0},amenaza:10,mapa:null,nodo:0,pendiente:null,
-  stats:{combates:0,kills:0,saltos:0,jefes:0},diario:[],flags:{},contratos:[]};
+  stats:{combates:0,kills:0,saltos:0,jefes:0},totalIni:LEG.total,diario:[],flags:{},contratos:[]};
  if(SHIPS.find(s=>s.id===naveId).st.Hangar>=2)P.flota.push({t:'escarabajo',nv:1,hp:14});
  if(has('escuadrilla'))P.flota.push({t:'escarabajo',nv:1,hp:14});
  P.cap.vida=P.cap.vidaMax;P.nave.casco=cascoMax(P);
@@ -74,4 +74,5 @@ function finPartida(victoria){
  const base=(P.sector-1)*20+P.stats.combates*2+P.stats.jefes*15+(victoria?40:0),ren=Math.round(base*multMarca(P.marca||0));
  P.marcaNueva=legadoFin(victoria,ren);P.retoNuevo=retoFin(victoria);
  LEG.renombre+=ren;LEG.total+=ren;LEG.rec.partidas++;if(victoria)LEG.rec.victorias++;LEG.rec.sector=Math.max(LEG.rec.sector,P.sector);LEG.rec.combates+=P.stats.combates;
- guardarLegado();P.fin=1;borrarPartida();return ren}
+ LEG.rec.kills=(LEG.rec.kills||0)+P.stats.kills;LEG.rec.naves=LEG.rec.naves||[];if(!LEG.rec.naves.includes(P.nave.id))LEG.rec.naves.push(P.nave.id);
+ P.fin=1;comprobarLogros(true);guardarLegado();borrarPartida();return ren}
