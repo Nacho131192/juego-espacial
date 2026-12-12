@@ -3,9 +3,9 @@
 /* ---------- capitanes ---------- */
 const CAPITANES={
  varo:{n:'Capitán Varo',d:'El de siempre. Equilibrado, con pistola de plasma.',map:{},vida:32,vel:84,arma:'pistola',coste:0,bonus:{},hab:'embestida'},
- nera:{n:'Nera la Roja',fem:1,d:'Abordadora nata: +15% daño y empieza con sable. Menos vida.',map:{'#a8323e':'#2a2a34','#8f2a36':'#1a1a24','#2b3a7a':'#a8283e','#1a2350':'#7a1a2a','#6b3d2a':'#c8324e'},vida:26,vel:88,arma:'sable',coste:0,bonus:{dano:.15},hab:'torbellino'},
+ nera:{n:'Nera la Roja',fem:1,d:'Abordadora nata: +15% daño, recibe 1 de daño menos y empieza con sable.',map:{'#a8323e':'#2a2a34','#8f2a36':'#1a1a24','#2b3a7a':'#a8283e','#1a2350':'#7a1a2a','#6b3d2a':'#c8324e'},vida:32,vel:88,arma:'sable',coste:0,bonus:{dano:.15,armadura:1},hab:'torbellino'},
  ilse:{n:'Ilse la Contrabandista',fem:1,d:'Rápida y con contactos: +20% créditos, +60 créditos al empezar y escopeta.',map:{'#a8323e':'#2a7a7a','#8f2a36':'#1f5a5a','#2b3a7a':'#1a3a3a','#6b3d2a':'#e8d8a8'},vida:28,vel:96,arma:'escopeta',coste:30,bonus:{suerte:.2,cr:60},hab:'humo'},
- marrow:{n:'Doc Marrow',d:'Viejo cirujano de la Armada: regenera vida y cura a la tripulación entre saltos.',map:{'#a8323e':'#dfe4f3','#8f2a36':'#a8b0cc','#2b3a7a':'#3a8a5a','#1a2350':'#1f5a3a','#6b3d2a':'#a8a8b4'},vida:30,vel:82,arma:'rifle',coste:80,bonus:{regen:.6,curaSalto:1},hab:'inyeccion'}
+ marrow:{n:'Doc Marrow',d:'Viejo cirujano de la Armada: regenera vida y cura a la tripulación entre saltos.',map:{'#a8323e':'#dfe4f3','#8f2a36':'#a8b0cc','#2b3a7a':'#3a8a5a','#1a2350':'#1f5a3a','#6b3d2a':'#a8a8b4'},vida:30,vel:82,arma:'rifle',coste:80,bonus:{regen:.15,curaSalto:1},hab:'inyeccion'}
 };
 
 /* ---------- habilidad activa (Espacio o botón táctil) ---------- */
@@ -13,7 +13,7 @@ const HAB={
  embestida:{n:'Embestida',d:'Carga rápida en la dirección en la que te mueves: atraviesa y golpea a todo lo que encuentra. Eres invulnerable mientras cargas.',cd:4},
  torbellino:{n:'Torbellino',d:'Giro con el sable que golpea y empuja a todo lo que te rodea.',cd:5},
  humo:{n:'Bomba de humo',d:'Saltas hacia atrás y dejas una nube que ralentiza y despista a los enemigos.',cd:6},
- inyeccion:{n:'Inyección',d:'Te curas un 25% de la vida, eres invulnerable 1 s y corres más durante 3 s.',cd:9},
+ inyeccion:{n:'Inyección',d:'Te curas un 15% de la vida, eres invulnerable 1 s y corres más durante 3 s.',cd:11},
  andanada:{n:'Andanada',d:'La nave lanza 8 misiles que buscan a los enemigos más cercanos.',cd:8},
  /* habilidades alternativas: se desbloquean con la maestría 2 de cada capitán */
  descarga:{n:'Descarga de plasma',d:'Disparas 12 proyectiles de plasma en círculo a tu alrededor.',cd:6,cap:'varo'},
@@ -87,7 +87,7 @@ const ROLES={
  artillera:{n:'Artillera',col:'#ff9a3c',d:'Ráfagas de 3 disparos.',dano:4,cd:1.1,alc:180,arma:0,nave:'+1 daño del cañón',ramas:[{id:'franco',n:'Francotiradora',d:'+60% alcance y +3 daño'},{id:'metra',n:'Ametralladora',d:'+2 disparos por ráfaga'}]},
  mecanico:{n:'Mecánico',col:'#7ad48c',d:'Te repara 1 de vida cada 3 s. Reparar cazas cuesta un 30% menos.',dano:3,cd:.6,alc:170,arma:1,nave:'Repara el casco durante el duelo',ramas:[{id:'soldador',n:'Soldador',d:'Repara 2 cada 3 s'},{id:'armero',n:'Armero',d:'+10% daño de tus armas'}]},
  medica:{n:'Médica',col:'#b07bff',d:'Cura a la tripulación en combate y sus heridas tras cada abordaje.',dano:2,cd:.7,alc:170,arma:2,nave:'',ramas:[{id:'cirujana',n:'Cirujana',d:'También te cura 1 cada 3 s'},{id:'quimica',n:'Química',d:'Sus disparos salpican en área'}]},
- abordador:{n:'Abordador',col:'#d49a6a',d:'Cuerpo a cuerpo: golpea fuerte y empuja.',dano:9,cd:.8,alc:34,arma:3,nave:'',ramas:[{id:'rompe',n:'Rompecráneos',d:'+6 daño'},{id:'muro',n:'Muro',d:'+25 vida'}]},
+ abordador:{n:'Abordador',col:'#d49a6a',d:'Cuerpo a cuerpo: golpea fuerte y empuja.',dano:10,cd:.75,alc:38,arma:3,nave:'',ramas:[{id:'rompe',n:'Rompecráneos',d:'+6 daño'},{id:'muro',n:'Muro',d:'+25 vida'}]},
  tirador:{n:'Tirador',col:'#5ce1ff',d:'Disparo lento y fuerte que atraviesa.',dano:12,cd:1.6,alc:260,arma:-1,nave:'+1 daño de las torretas',ramas:[{id:'halcon',n:'Ojo de halcón',d:'+50% daño'},{id:'cazar',n:'Cazarrecompensas',d:'+20% créditos'}]},
  piloto:{n:'Piloto',col:'#ffd34d',d:'En el duelo de naves, tus cazas hacen +25% daño.',dano:3,cd:.5,alc:170,arma:0,nave:'Cazas +25% daño',ramas:[{id:'as',n:'As del vacío',d:'Cazas +25% daño extra'},{id:'navegante',n:'Navegante',d:'La persecución avanza menos'}]}
 };

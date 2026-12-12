@@ -2,7 +2,7 @@
    Tienda: látigo de plasma, lanzadardos tóxico y mortero de racimo.
    Reserva del mercado (renombre o planos del cofre): rayo de partículas, singularidad y torreta desplegable. */
 Object.assign(ARMAS,{
- latigo:{n:'Látigo de plasma',d:'Un latigazo largo y estrecho que golpea a todo lo que alcanza en línea.',dano:10,cd:.7,alc:100,col:'#ff5ab4',tipo:'latigo',precio:65,icono:'lati',et:['energia','filo']},
+ latigo:{n:'Látigo de plasma',d:'Un latigazo largo y estrecho que golpea a todo lo que alcanza en línea.',dano:8,cd:.75,alc:92,col:'#ff5ab4',tipo:'latigo',precio:65,icono:'lati',et:['energia','filo']},
  dardos:{n:'Lanzadardos tóxico',d:'Dardos rápidos que envenenan. El veneno se acumula y daña con el tiempo.',dano:2.5,cd:.38,alc:200,vel:430,col:'#9fe870',tipo:'dardo',ven:1.4,precio:60,icono:'dard',et:['balistica']},
  mortero:{n:'Mortero de racimo',d:'Un proyectil cae sobre el enemigo y suelta cinco bombas pequeñas alrededor.',dano:9,cd:1.9,alc:230,col:'#ffb35a',tipo:'mortero',n2:5,area:24,precio:90,icono:'mort',et:['explosivo']},
  haz:{n:'Rayo de partículas',d:'Rayo continuo que atraviesa. Cuanto más tiempo sigue al mismo blanco, más daña.',dano:.9,cd:.12,alc:190,col:'#ff6ad0',tipo:'haz',precio:95,icono:'haz',et:['energia'],res:200},

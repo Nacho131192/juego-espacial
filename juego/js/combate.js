@@ -102,7 +102,10 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);d
  if(window.__auto&&p.hab<=0&&near(p.x,p.y,C.en,70))HABPED=1;
  if(HABPED){HABPED=0;if(p.hab<=0&&C.inter<=0&&!C.puerta)usarHab(mx,my)}
  if(window.__auto&&!mx&&!my){let ax=(CW/2-p.x)*.004,ay=(CH/2-p.y)*.004;if(C.puerta){ax=(CW/2-p.x)*.05;ay=(30-p.y)*.05}if(C.obj&&!C.obj.done){ax+=(C.obj.x-p.x)*.006;ay+=(C.obj.y+20-p.y)*.006}
-  for(const e of[...C.en,...C.eb,...C.arcos.map(a=>({x:a.tx,y:a.ty})),...C.charcos]){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<110&&d>0){ax-=(e.x-p.x)/d*(110-d)/110*1.4;ay-=(e.y-p.y)/d*(110-d)/110*1.4}}const dd=near(p.x,p.y,C.dr,180);if(dd){ax+=(dd.x-p.x)*.006;ay+=(dd.y-p.y)*.006}const l=Math.hypot(ax,ay)||1;mx=ax/l;my=ay/l}
+  for(const e of[...C.en,...C.eb,...C.arcos.map(a=>({x:a.tx,y:a.ty})),...C.charcos]){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<110&&d>0){ax-=(e.x-p.x)/d*(110-d)/110*1.4;ay-=(e.y-p.y)/d*(110-d)/110*1.4}}const dd=near(p.x,p.y,C.dr,180);if(dd){ax+=(dd.x-p.x)*.006;ay+=(dd.y-p.y)*.006}
+  /* con arma de corto alcance, el piloto automático se acerca a pegar como haría un jugador */
+  const A0=!ship&&p.armas[0]&&ARMAS[p.armas[0].a.id];if(A0&&A0.alc<120){const o=near(p.x,p.y,C.en,420);if(o){const d=Math.hypot(o.x-p.x,o.y-p.y)||1;if(d>A0.alc*.8){ax+=(o.x-p.x)/d*1.6;ay+=(o.y-p.y)/d*1.6}}}
+  const l=Math.hypot(ax,ay)||1;mx=ax/l;my=ay/l}
  const s0=spr.ship[0],hw=ship?Math.min(s0.width,s0.height)*.42-12:16,hh=ship?Math.min(s0.width,s0.height)*.42-14:22;
  const sp=(ship?50+C.d.st.Velocidad*16+P.nave.up.motor*16:cs.vel)*(p.lento>0?.6:1)*(p.rapido>0?1.35:1),l=Math.hypot(mx,my)||1;
  if(mx||my){p.vx=mx/l;p.vy=my/l}
@@ -214,7 +217,7 @@ function usarHab(mx,my){const p=C.pl,k=p.habK,cs=C.cs;p.hab=p.habMax;C.habUsada=
  else if(k==='torbellino'){p.inv=.3;sfx('torbellino',p.x);for(const e of C.en){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<58+e.E.r){golpe(e,15*cs.dano,'#fff');if(!e.E.jefe&&!e.E.fija&&d>0){e.x+=(e.x-p.x)/d*28;e.y+=(e.y-p.y)/d*28}}}
   for(let i=0;i<36;i++){const a=i/36*6.283;C.fx.push({x:p.x+Math.cos(a)*40,y:p.y+Math.sin(a)*30,vx:-Math.sin(a)*120,vy:Math.cos(a)*90,life:.22,col:i%2?'#ffffff':'#ff8a9a'})}}
  else if(k==='humo'){const e=near(p.x,p.y,C.en,400);if(e){const a=Math.atan2(p.y-e.y,p.x-e.x);dx=Math.cos(a);dy=Math.sin(a)}C.humo={x:p.x,y:p.y,t:3.5,r:62};p.dash={t:.18,vx:dx*320,vy:dy*320,dmg:0,hit:[]};p.inv=.4;sfx('escopeta')}
- else if(k==='inyeccion'){const c=Math.round(p.max*.25);p.hp=Math.min(p.max,p.hp+c);p.inv=1;p.rapido=3;C.nums.push({x:p.x,y:p.y-30,v:c,life:.8,col:'#9fffb0'});sfx('inyeccion',p.x);
+ else if(k==='inyeccion'){const c=Math.round(p.max*.15);p.hp=Math.min(p.max,p.hp+c);p.inv=1;p.rapido=3;C.nums.push({x:p.x,y:p.y-30,v:c,life:.8,col:'#9fffb0'});sfx('inyeccion',p.x);
   for(let i=0;i<24;i++){const a=Math.random()*6.28;C.fx.push({x:p.x,y:p.y,vx:Math.cos(a)*60,vy:Math.sin(a)*60-20,life:.5,col:'#5cff9a'})}}
  else if(k==='descarga'){for(let i=0;i<12;i++){const a=i/12*6.283;disparo(p.x,p.y-4,p.x+Math.cos(a)*50,p.y-4+Math.sin(a)*50,{vel:300,col:'#5cd4f0',dmg:6*cs.dano,life:.9})}sfx('descarga',p.x)}
  else if(k==='abordaje'){const e=near(p.x,p.y,C.en,280);if(e){const a=Math.atan2(e.y-p.y,e.x-p.x);dx=Math.cos(a);dy=Math.sin(a)}p.dash={t:.28,vx:dx*460,vy:dy*460,dmg:20*cs.dano,hit:[]};p.inv=.4;sfx('tajo')}
@@ -253,7 +256,10 @@ function cazas(dt){const p=C.pl,pil=P.trip.filter(c=>c.rol==='piloto'&&!c.herida
 
 function herirAliado(a,d){if(a.inv>0||a.ko)return;a.hp-=d;a.inv=.5;C.nums.push({x:a.x,y:a.y-16,v:Math.round(d),life:.6,col:'#ff4d6d'});if(a.hp<=0){a.hp=0;a.ko=1;banner(a.c.n.toUpperCase()+' CAE',1.4);sfx('dolor')}}
 function aliados(dt){const p=C.pl,cmb=id=>C.combos.some(k=>k.n===id);
- C.al.forEach((a,i)=>{if(a.ko)return;a.inv-=dt;a.ang+=dt*.8;const tx=p.x+Math.cos(a.ang)*34,ty=p.y+Math.sin(a.ang)*22,ox=a.x;a.x+=(tx-a.x)*Math.min(1,dt*4);a.y+=(ty-a.y)*Math.min(1,dt*4);a.cd-=dt;
+ C.al.forEach((a,i)=>{if(a.ko)return;a.inv-=dt;a.ang+=dt*.8;let tx=p.x+Math.cos(a.ang)*34,ty=p.y+Math.sin(a.ang)*22,vk=4;const ox=a.x;
+  /* el abordador sale a por lo que se acerque al capitán (sin alejarse más de 120) */
+  if(a.rol==='abordador'){const o=near(p.x,p.y,C.en,120);if(o){const d=Math.hypot(o.x-a.x,o.y-a.y)||1;tx=o.x-(o.x-a.x)/d*(o.E.r+4);ty=o.y-(o.y-a.y)/d*(o.E.r+4);vk=3}}
+  a.x+=(tx-a.x)*Math.min(1,dt*vk);a.y+=(ty-a.y)*Math.min(1,dt*vk);a.cd-=dt;
   const R=ROLES[a.rol],c=a.c,her=c.herida?.75:1,alc=R.alc*(tieneRama(c,'franco')?1.6:1),e=near(a.x,a.y,C.en,alc);a.face=e?(e.x>a.x?1:-1):(a.x>ox?1:-1);
   let dmg=(R.dano+(c.nv-1))*her+(c.rama==='franco'?3:0)/* la legendaria solo toma el alcance de esta rama: con 5 disparos sería demasiado */+(tieneRama(c,'rompe')?6:0)+(cmb('Fuego cruzado')&&(a.rol==='tirador'||a.rol==='artillera')?3:0);if(tieneRama(c,'halcon'))dmg*=1.5;
   if(e&&a.cd<=0){
