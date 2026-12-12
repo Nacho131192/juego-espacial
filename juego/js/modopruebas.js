@@ -12,6 +12,7 @@ function accionesPruebas(){const hay=()=>!!P&&!P.fin,enMapa=()=>hay()&&escena===
   ['Saltar de sector','Pasas al siguiente sector sin el jefe.',()=>hay()&&P.sector<3,()=>{fallanContratos();P.sector++;P.mapa=generarSector(P.sector);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;P.amenaza=10;P.pendiente=null;ICONOS_MAPA=null}],
   ['Persecución a cero','La banda de Ojo Rojo vuelve al 10%.',hay,()=>{P.amenaza=10}],
   ['Ganar el combate','Acaba con todos los enemigos del combate en curso.',()=>!!C,()=>{for(const e of C.en)e.hp=0;if(C.jefe)C.jefe.hp=0;if(C.timer>.2)C.timer=.1}],
+  ['Dar los legendarios','Los cuatro tripulantes legendarios pasan a tu legado.',()=>true,()=>{LEG.legend=[...LEGENDARIOS];guardarLegado()}],
   ['Abrir un cofre','Muestra un cofre de botín al azar (madera, hierro u oro). El premio que elijas se queda.',()=>!C,()=>{const enP=hay();abrirCofre(Math.random()*3|0,()=>{if(enP&&escena==='mapa')irMapa();else irTitulo()})}],
   ['Renombre +500','Para probar ventajas y capitanes.',()=>true,()=>{LEG.renombre+=500;LEG.total+=500;guardarLegado()}],
   ['Desbloquear todo el legado','Capitanes, ventajas, marcas hasta la V y la reserva del mercado.',()=>true,()=>{LEG.caps=Object.keys(CAPITANES);LEG.mej=LEGADO_MEJ.map(m=>m.id);LEG.marcaMax=MARCAS.length-1;LEG.total=Math.max(LEG.total,9999);LEG.rec.partidas=Math.max(1,LEG.rec.partidas);guardarLegado()}]]}

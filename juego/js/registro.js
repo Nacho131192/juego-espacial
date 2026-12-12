@@ -99,7 +99,7 @@ function registrarBase(){
  Object.entries(FT).forEach(([q,t])=>[1,2,3].forEach(nv=>reg1(spCaza(q,nv),33,30,SCN([...t.P,...piezasCaza(q,nv)],ESC_CAZA))))}
 const spCaza=(t,nv)=>'ft_'+t+(nv>1?nv:'');
 function registrarCap(id){regS('cap',28,36,f=>capArte(id,f))}
-function artTrip(id,f){const T2=TRIPS[id],base=T2.arte==='tir'?TIR(f):CREWP[T2.arte](f);return SOB(RE(base,T2.map))}
+function artTrip(id,f){const T2=TRIPS[id],base=T2.arte==='tir'?TIR(f):CREWP[T2.arte](f);return SOB([...RE(base,T2.map),...(T2.extra?T2.extra(f):[])])}
 function registrarTrip(c){if(!spr['c_'+c.id])reg('c_'+c.id,31,35,f=>artTrip(c.id,f))}
 function registrarNave(){const d=SHIPS.find(s=>s.id===P.nave.id),Pp=shipP(P.nave.up,d,P.nave.salas);reg1('ship',...tamNave(d),Pp)}
 /* el sprite mide 30x38 con el contorno: el recuadro se ajusta para que entre a escala entera */

@@ -19,6 +19,8 @@ function premiosCofre(t){const op=[],baraja=a=>a.sort(()=>Math.random()-.5);
  if(t>=2&&!cosmTiene('u:vacio'))raros.push({k:'cosm',id:'u:vacio'},{k:'cosm',id:'u:vacio'});
  if(t>=1)for(const[id,o]of[...Object.entries(UNIFORMES).map(([i,o])=>['u:'+i,o]),...Object.entries(PINTURAS).map(([i,o])=>['p:'+i,o])])if(o.coste&&!cosmTiene(id))raros.push({k:'cosm',id});
  if(t>=1)for(const k of Object.keys(ARMAS))if(ARMAS[k].res&&LEG.total<ARMAS[k].res&&!(LEG.planos||[]).includes(k))raros.push({k:'plano',id:k},{k:'plano',id:k});
+ /* legendarios: alguno en los de hierro, bastante más a menudo en los de oro */
+ for(const id of LEGENDARIOS)if(!legTiene(id)){if(t===1&&Math.random()<.35)raros.push({k:'leg',id});if(t===2)raros.push({k:'leg',id},{k:'leg',id},{k:'leg',id})}
  const r=baraja(raros)[0];if(r)op.push(r);
  const comunes=baraja([{k:'ren',v:[30,60,110][t]},...Object.keys(SELLOS).filter(s=>t>=(SELLOS[s].min||0)).map(s=>({k:'sello',id:s,v:SELLOS[s].v[t]}))]);
  const n=rangoAct()>=3?4:3;for(const c of comunes){if(op.length>=n)break;if(!op.some(o=>o.k===c.k&&o.id===c.id))op.push(c)}
@@ -26,9 +28,11 @@ function premiosCofre(t){const op=[],baraja=a=>a.sort(()=>Math.random()-.5);
 function textoPremio(o){
  if(o.k==='ren')return[`${o.v} de renombre`,'Para gastar en el legado.'];
  if(o.k==='sello')return[SELLOS[o.id].n,SELLOS[o.id].d(o.v)];
+ if(o.k==='leg'){const T2=TRIPS[o.id];return['Legendario: '+T2.n,ROLES[T2.rol].n+'. '+T2.d+' Se queda en tu legado: embárcalo en los preparativos.']}
  if(o.k==='plano')return['Planos: '+ARMAS[o.id].n,'El arma aparece en las tiendas desde ya, sin esperar al renombre.'];
  const[t,id]=o.id.split(':'),c=(t==='u'?UNIFORMES:PINTURAS)[id];return[c.n,(t==='u'?'Uniforme. ':'Pintura de nave. ')+c.d]}
 function imgPremio(o){
+ if(o.k==='leg')return big(raster(31,35,artTrip(o.id,0)),76);
  if(o.k==='plano')return big(icono(ARMAS[o.id].icono),48);
  if(o.k==='cosm'){const[t,id]=o.id.split(':');if(t==='u')return retratoCap(P&&P.cap?P.cap.id:'varo',72,id);
   const d=SHIPS.find(s=>s.id===(P&&P.nave?P.nave.id:'ballena'))||SHIPS[0],c=raster(...tamNave(d),shipP({canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},d,undefined,id)),k=Math.max(c.width,c.height);return big(c,k,k)}
@@ -42,6 +46,7 @@ function imgPremio(o){
 function darPremioCofre(o){
  if(o.k==='ren'){LEG.renombre+=o.v;LEG.total+=o.v}
  else if(o.k==='sello'){LEG.sellos=LEG.sellos||{};LEG.sellos[o.id]=o.id==='recluta'?Math.max(LEG.sellos[o.id]||0,o.v):(LEG.sellos[o.id]||0)+o.v}
+ else if(o.k==='leg'){LEG.legend=LEG.legend||[];if(!LEG.legend.includes(o.id))LEG.legend.push(o.id)}
  else if(o.k==='plano'){LEG.planos=LEG.planos||[];if(!LEG.planos.includes(o.id))LEG.planos.push(o.id)}
  else if(o.k==='cosm'){desbloquearCosm(o.id);const[t,id]=o.id.split(':');if(t==='u')LEG.uniforme=id;else LEG.pintura=id}
  comprobarRango();guardarLegado()}
@@ -82,7 +87,7 @@ function abrirCofre(t,cb){const K=COFRES[t],op=premiosCofre(t);if(!op.length){cb
   for(let i=0;i<14;i++){g.rotate(Math.PI*2/14);g.fillStyle=K.brillo;g.globalAlpha=.08*k*(i%2?1:.6);g.beginPath();g.moveTo(0,0);g.lineTo(-7,-150);g.lineTo(7,-150);g.fill()}
   const rg=g.createRadialGradient(0,0,0,0,0,46);rg.addColorStop(0,K.brillo);rg.addColorStop(1,'transparent');g.globalAlpha=.55*k;g.fillStyle=rg;g.fillRect(-46,-46,92,92);g.restore()}
  function mostrarPremios(){const caja=cap.querySelector('.cofre-premios');cap.querySelector('.cofre-pista').textContent='Elige un premio';IMGS=[];
-  caja.innerHTML=op.map((o,i)=>{const[n,d]=textoPremio(o);return`<button class="cofre-premio${o.k==='cosm'||o.k==='plano'?' raro':''}" data-i="${i}" style="animation-delay:${i*.18}s">${im(imgPremio(o),4.8)}<b>${n}</b><span class="nota">${d}</span></button>`}).join('');ponerImgs(caja);
+  caja.innerHTML=op.map((o,i)=>{const[n,d]=textoPremio(o);return`<button class="cofre-premio${o.k==='cosm'||o.k==='plano'?' raro':''}${o.k==='leg'?' raro leg':''}" data-i="${i}" style="animation-delay:${i*.18}s">${im(imgPremio(o),4.8)}<b>${n}</b><span class="nota">${d}</span></button>`}).join('');ponerImgs(caja);
   caja.querySelectorAll('.cofre-premio').forEach(b=>b.addEventListener('click',()=>{if(!vivo)return;vivo=0;const o=op[+b.dataset.i];darPremioCofre(o);sfx('compra');
    b.classList.add('elegido');caja.querySelectorAll('.cofre-premio').forEach(x=>{if(x!==b)x.classList.add('fuera')});setTimeout(()=>{cap.remove();cb(o)},900)}))}
  function cuadro(){if(!cap.isConnected)return;const s=(performance.now()-t0)/1000;g.clearRect(0,0,VW,VH);

@@ -45,6 +45,7 @@ function nuevaPartida(capId,naveId,prep={}){
  const pool=['rook','ondo','ixa','brask'];
  for(const id of pool.sort(()=>Math.random()-.5).slice(0,2+(C.bonus.trip||0)))nuevoTrip(P,id,has('leales')?100:70);
  aplicarLegado(P,prep);aplicarSellos(P);
+ if(prep.leg&&legTiene(prep.leg)&&P.reto!=='solitario'){if(P.trip.length>=capTrip(P))P.trip.pop();embarcarLegendario(P,prep.leg)}
  P.mapa=generarSector(1);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;
  guardar();return P}
 
@@ -55,15 +56,15 @@ function moral(P,v){P.trip.forEach(c=>c.moral=Math.max(0,Math.min(100,c.moral+v)
 const moralMedia=P=>P.trip.length?P.trip.reduce((a,c)=>a+c.moral,0)/P.trip.length:100;
 let _uid=1;
 function nuevoTrip(P,id,mor=60){
- if(!id){const usados=P.trip.map(c=>c.id);const libres=Object.keys(TRIPS).filter(k=>!usados.includes(k));id=pick(libres.length?libres:Object.keys(TRIPS))}
+ if(!id){const usados=P.trip.map(c=>c.id);const todos=Object.keys(TRIPS).filter(k=>!TRIPS[k].leg),libres=todos.filter(k=>!usados.includes(k));id=pick(libres.length?libres:todos)}
  const T=TRIPS[id],c={uid:Date.now()%1e6+(_uid++),id,n:T.n,rol:T.rol,nv:1,xp:0,moral:mor,herida:0,rama:null,sueldo:T.sueldo,ko:0};
  P.trip.push(c);registrarTrip(c);return c}
-const tripHpMax=c=>18+c.nv*4+(c.rama==='muro'?25:0);
+const tripHpMax=c=>18+c.nv*4+(tieneRama(c,'muro')?25:0);
 const xpNivel=n=>n*3;
 function statsCap(P){const s={...P.cap.st};for(const o of P.cap.objetos){const ef=OBJETOS[o].ef;for(const k in ef)s[k]=(s[k]||0)+ef[k]}
  s.vidaMax=P.cap.vidaMax+(P.cap.objetos.reduce((a,o)=>a+(OBJETOS[o].ef.vidaMax||0),0));
  s.vel=CAPITANES[P.cap.id].vel*(1+s.velP);
- if(P.trip.some(c=>c.rama==='armero'&&!c.herida))s.dano+=.1;
+ if(P.trip.some(c=>tieneRama(c,'armero')&&!c.herida))s.dano+=.1;
  return s}
 const precioMod=P=>(1-P.rep.mercantes/250)*marcaPrecio();
 function pagarPrecio(P,cr){cr=Math.round(cr*precioMod(P));if(P.rec.cr<cr)return false;P.rec.cr-=cr;return true}

@@ -109,6 +109,23 @@ const PRUEBAS={
   afirmar(await p.evaluate(()=>!!document.querySelector('.cine-trans')),'al morir no empieza la cinemática de derrota');
   await p.click('.cine-trans');await esperar(200);await p.click('.cine-trans');await esperar(600);
   afirmar(await p.evaluate(()=>!!document.querySelector('.derrota')),'la derrota no llega a su pantalla');return p},
+ 'contenido nuevo: armas, capitanes con sus habilidades y legendarios':async b=>{const p=await abrir(b);
+  /* cada arma nueva hace daño en un combate a pie */
+  for(const k of['latigo','dardos','mortero','haz','singu','torreta']){
+   await p.evaluate(k=>{cerrarModales();OPC.consejos=false;nuevaPartida('varo','mula',{});P.cap.armas=[{id:k,t:2}];prepararPartida();combatir(combateDe('planeta',1),()=>{});
+    window.__d=0;const g0=window.__g0||(window.__g0=golpe);window.golpe=function(e,d,...r){window.__d+=d;return g0(e,d,...r)}},k);
+   let d=0;for(let i=0;i<20&&!d;i++){await esperar(500);d=await p.evaluate(()=>window.__d)}await p.evaluate(()=>{if(C)C.fin=()=>{}});afirmar(d>0,`el arma ${k} no hace daño`)}
+  /* las dos habilidades de cada capitán nuevo se usan sin errores */
+  for(const[c,h]of[['hessel','sobrecarga'],['hessel','metralla'],['okoro','nube'],['okoro','abanico'],['zhe','sombra'],['zhe','danza'],['vantor','torretas'],['vantor','oro']]){
+   await p.evaluate(([c,h])=>{cerrarModales();nuevaPartida(c,'mula',{});P.hab=h;prepararPartida();combatir(combateDe('planeta',1),()=>{})},[c,h]);await esperar(2200);
+   const ok=await p.evaluate(()=>{C.pl.hab=0;pedirHabilidad();return C.pl.habK});await esperar(1200);afirmar(ok===h,`${c} no usa ${h}`);
+   afirmar(await p.evaluate(()=>C&&C.pl.hab>1),`la habilidad ${h} no se lanzó`);await p.evaluate(()=>{if(C)C.fin=()=>{}})}
+  afirmar(await p.evaluate(()=>CAPITANES.okoro.bonus.trip===1&&(nuevaPartida('okoro','mula',{}),P.trip.length===3)),'Okoro no zarpa con un tripulante más');
+  afirmar(await p.evaluate(()=>(nuevaPartida('vantor','mula',{}),costeSalto(null).sueldos===0)),'Vantor no paga los sueldos');
+  /* legendarios: se embarcan en nivel 3 con las dos ramas y no salen en las estaciones */
+  const L=await p.evaluate(()=>{LEG.legend=[...LEGENDARIOS];nuevaPartida('varo','mula',{leg:'gorrak'});const g=P.trip.find(c=>c.id==='gorrak');
+   return{g:!!g&&g.nv===3&&tieneRama(g,'rompe')&&tieneRama(g,'muro'),hp:g&&tripHpMax(g),rand:[...Array(40)].every(()=>!TRIPS[nuevoTrip({trip:[]}).id].leg)}});
+  afirmar(L.g&&L.hp>=18+12+25,'el legendario no embarca bien: '+JSON.stringify(L));afirmar(L.rand,'un legendario sale al azar como tripulante normal');return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);

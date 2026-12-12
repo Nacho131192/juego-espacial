@@ -242,7 +242,7 @@ function armasNave(dt){const p=C.pl,u=P.nave.up,D=C.d;p.cd-=dt;p.tc-=dt;
  if(roles.includes('mecanico')&&p.hp<p.max)p.hp=Math.min(p.max,p.hp+dt*.25)}
 
 function herirCaza(a,d){a.f.hp=Math.max(0,a.f.hp-d);a.inv=.5;C.nums.push({x:a.x,y:a.y-14,v:Math.round(d),life:.6,col:'#ff4d6d'});if(a.f.hp<=0){a.dead=1;boom(a.x,a.y,26);if(OPC.sacudida)C.shake=.25;banner(FT[a.f.t].n.toUpperCase()+' DERRIBADO');sfx('explosion')}}
-function cazas(dt){const p=C.pl,pil=P.trip.filter(c=>c.rol==='piloto'&&!c.herida),bon=1+pil.length*.25+(pil.some(c=>c.rama==='as')?.25:0),pista=C.combos.some(k=>k.a==='piloto');
+function cazas(dt){const p=C.pl,pil=P.trip.filter(c=>c.rol==='piloto'&&!c.herida),bon=1+pil.length*.25+(pil.some(c=>tieneRama(c,'as'))?.25:0),pista=C.combos.some(k=>k.a==='piloto');
  for(const a of C.ft){const T2=FT[a.f.t];a.inv-=dt;a.cd-=dt;if(pista&&a.f.hp<fmax(a.f)&&C.t%5<dt)a.f.hp++;
   const e=near(a.x,a.y,C.en,170,o=>o.x>10&&o.x<CW-10&&o.y>10&&o.y<CH-10);let tx,ty;
   if(e&&!T2.heal){a.ang+=dt*2.4;tx=e.x+Math.cos(a.ang)*44;ty=e.y+Math.sin(a.ang)*44}else{a.ang+=dt*1.2;tx=p.x+Math.cos(a.ang)*70;ty=p.y+Math.sin(a.ang)*54}
@@ -254,15 +254,15 @@ function cazas(dt){const p=C.pl,pil=P.trip.filter(c=>c.rol==='piloto'&&!c.herida
 function herirAliado(a,d){if(a.inv>0||a.ko)return;a.hp-=d;a.inv=.5;C.nums.push({x:a.x,y:a.y-16,v:Math.round(d),life:.6,col:'#ff4d6d'});if(a.hp<=0){a.hp=0;a.ko=1;banner(a.c.n.toUpperCase()+' CAE',1.4);sfx('dolor')}}
 function aliados(dt){const p=C.pl,cmb=id=>C.combos.some(k=>k.n===id);
  C.al.forEach((a,i)=>{if(a.ko)return;a.inv-=dt;a.ang+=dt*.8;const tx=p.x+Math.cos(a.ang)*34,ty=p.y+Math.sin(a.ang)*22,ox=a.x;a.x+=(tx-a.x)*Math.min(1,dt*4);a.y+=(ty-a.y)*Math.min(1,dt*4);a.cd-=dt;
-  const R=ROLES[a.rol],c=a.c,her=c.herida?.75:1,alc=R.alc*(c.rama==='franco'?1.6:1),e=near(a.x,a.y,C.en,alc);a.face=e?(e.x>a.x?1:-1):(a.x>ox?1:-1);
-  let dmg=(R.dano+(c.nv-1))*her+(c.rama==='franco'?3:0)+(c.rama==='rompe'?6:0)+(cmb('Fuego cruzado')&&(a.rol==='tirador'||a.rol==='artillera')?3:0);if(c.rama==='halcon')dmg*=1.5;
+  const R=ROLES[a.rol],c=a.c,her=c.herida?.75:1,alc=R.alc*(tieneRama(c,'franco')?1.6:1),e=near(a.x,a.y,C.en,alc);a.face=e?(e.x>a.x?1:-1):(a.x>ox?1:-1);
+  let dmg=(R.dano+(c.nv-1))*her+(tieneRama(c,'franco')?3:0)+(tieneRama(c,'rompe')?6:0)+(cmb('Fuego cruzado')&&(a.rol==='tirador'||a.rol==='artillera')?3:0);if(tieneRama(c,'halcon'))dmg*=1.5;
   if(e&&a.cd<=0){
-   if(a.rol==='artillera'){const n=3+(c.rama==='metra'?2:0)+(cmb('Fuego sostenido')?1:0);for(let q=0;q<n;q++)setTimeout(()=>C&&e&&disparo(a.x+a.face*12,a.y-3,e.x,e.y,{vel:300,col:R.col,dmg}),q*70);a.cd=R.cd}
+   if(a.rol==='artillera'){const n=3+(tieneRama(c,'metra')?2:0)+(cmb('Fuego sostenido')?1:0);for(let q=0;q<n;q++)setTimeout(()=>C&&e&&disparo(a.x+a.face*12,a.y-3,e.x,e.y,{vel:300,col:R.col,dmg}),q*70);a.cd=R.cd}
    else if(a.rol==='abordador'){golpe(e,dmg,R.col);if(!e.E.jefe){e.x+=(e.x-a.x)*.4;e.y+=(e.y-a.y)*.4}boom(e.x,e.y,5);if(cmb('Carnicero y cirujana'))p.hp=Math.min(p.max,p.hp+1);a.cd=R.cd}
    else if(a.rol==='tirador'){disparo(a.x+a.face*12,a.y-3,e.x,e.y,{vel:480,col:R.col,dmg,perf:3});a.cd=R.cd}
-   else{disparo(a.x+a.face*10,a.y-2,e.x,e.y,{vel:290,col:R.col,dmg,area:c.rama==='quimica'?22:0});a.cd=R.cd*(a.rol==='mecanico'&&cmb('Fuego sostenido')?.8:1)}}
-  if(a.rol==='mecanico'&&C.t%3<dt)p.hp=Math.min(p.max,p.hp+(c.rama==='soldador'?2:1));
-  if(a.rol==='medica'&&C.t%3<dt){for(const o of C.al)if(!o.ko)o.hp=Math.min(o.max,o.hp+2);if(c.rama==='cirujana')p.hp=Math.min(p.max,p.hp+1)}})}
+   else{disparo(a.x+a.face*10,a.y-2,e.x,e.y,{vel:290,col:R.col,dmg,area:tieneRama(c,'quimica')?22:0});a.cd=R.cd*(a.rol==='mecanico'&&cmb('Fuego sostenido')?.8:1)}}
+  if(a.rol==='mecanico'&&C.t%3<dt)p.hp=Math.min(p.max,p.hp+(tieneRama(c,'soldador')?2:1));
+  if(a.rol==='medica'&&C.t%3<dt){for(const o of C.al)if(!o.ko)o.hp=Math.min(o.max,o.hp+2);if(tieneRama(c,'cirujana'))p.hp=Math.min(p.max,p.hp+1)}})}
 
 function enemigos(dt){const p=C.pl,ship=C.ship;
  for(const e of C.en){const E=e.E;e.fl-=dt;e.cd-=dt;e.hitcd-=dt;e.t+=dt;if(e.hp<=0)continue;
