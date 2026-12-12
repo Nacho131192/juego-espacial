@@ -41,7 +41,7 @@ const BTRIP=[{piel:SK,pelo:'#8a2a3a',ropa:'#7a4a2a',ropa2:'#3a3a4a',som:'capucha
  {piel:'#c98e5e',ropa:'#2a2a34',cuello:'#c98e5e',cresta:'#ff4d6d',mascara:1},
  {piel:'#d49a6a',pelo:'#3a2418',barba:1,ropa:'#7a5034',cuello:'#e6e0d0',som:'bandana',somC:'#2a6a9a',somC2:'#1a4a7a',parche:1}];
 const RETR={
- cap:()=>{const c=CAPITANES[P.cap.id];return raster(32,30,SOB(RE(BUSTO({...BCAP,barba:!c.fem,fem:c.fem}),c.map)))},
+ cap:()=>{const c=CAPITANES[P.cap.id];return raster(32,30,SOB(RE(BUSTO({...BCAP,barba:!c.fem,fem:c.fem}),mapaCap(P.cap.id))))},
  ojo:()=>raster(32,30,SOB([...BUSTO({piel:'#d49a6a',pelo:'#3a2418',barba:1,ropa:'#8a2030',ropa2:'#2a1a20',cuello:'#e6e0d0',som:'tricornio',somC:'#1a1020',somC2:'#120a16',parche:1,galones:1}),['e',13.2,11,1.3,1,'#ff4d6d',{glow:1}]])),
  brasa:()=>raster(32,30,SOB(BUSTO({piel:'#c88a5a',pelo:'#e8702a',fem:1,ropa:'#5a4a40',ropa2:'#3a2a20',som:'bandana',somC:'#e86a2a',somC2:'#b04a1a',gafas:'#ffd34d'}))),
  reina:()=>raster(64,44,T(REINA(0),-8,0)),

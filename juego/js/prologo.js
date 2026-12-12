@@ -23,7 +23,7 @@ function cinematicaPrologo(cb){if(OPC.dialogos===false||!P){cb();return}
  x.fillStyle='#000';x.fillRect(0,0,W,H);x.textAlign='center';x.font='8px Silkscreen';x.fillStyle='#4a5260';x.fillText('CARGANDO…',W/2,H/2);
 
  /* ---------- recursos (todos en píxeles de la película) ---------- */
- const sob=p=>SOB(RE(p,CAP.map));
+ const sob=p=>SOB(RE(p,mapaCap(cap)));
  const capF=[0,1].map(k=>raster(28,36,sob(CAPT(k,fem))));
  /* pose de coger la carta: el brazo estirado hacia delante */
  const capCoge=raster(34,36,[...sob(CAPT(0,fem)),['l',19,15,29,16,2.4,'#2a2028'],['e',30,16,1.8,1.7,'#d49a6a']]);

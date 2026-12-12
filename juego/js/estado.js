@@ -3,7 +3,7 @@ const K_PARTIDA='cv_partida_v1',K_LEGADO='cv_legado_v1',K_OPC='cv_opciones_v1';
 let P=null;
 const leer=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??def}catch(e){return def}};
 const escribir=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const LEG_NUEVO=()=>({renombre:0,total:0,caps:['varo','nera'],mej:[],rec:{partidas:0,victorias:0,sector:0,combates:0},marcaMax:0,maes:{},bit:{en:{},armas:[],objetos:[]},caido:null});
+const LEG_NUEVO=()=>({renombre:0,total:0,caps:['varo','nera'],mej:[],rec:{partidas:0,victorias:0,sector:0,combates:0},marcaMax:0,maes:{},bit:{en:{},armas:[],objetos:[]},caido:null,cosm:[],pintura:'base',uniforme:'base'});
 let LEG=Object.assign(LEG_NUEVO(),leer(K_LEGADO,null)||{});
 let OPC=Object.assign({sonido:.6,musica:.5,ambiente:.5,sacudida:true,numeros:true,escaneo:true,consejos:true,dialogos:true},leer(K_OPC,{}));
 /* cada guardado local avisa a la nube (js/nube.js) para que suba una copia */
