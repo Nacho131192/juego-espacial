@@ -42,7 +42,7 @@ addEventListener('resize',revisaOrientacion);addEventListener('orientationchange
 document.addEventListener('visibilitychange',()=>{if(document.hidden){joyQuita();PUNT=null;if(escena==='combate'&&C&&C.estado==='jugando')pausaCombate()}});
 function entradaMov(){let x=(TECLAS.d||TECLAS.arrowright?1:0)-(TECLAS.a||TECLAS.arrowleft?1:0),y=(TECLAS.s||TECLAS.arrowdown?1:0)-(TECLAS.w||TECLAS.arrowup?1:0);
  if(!x&&!y&&JOY){const d=Math.hypot(JOY.dx,JOY.dy);if(d>radioJoy()*.18){x=JOY.dx/d;y=JOY.dy/d}}
- else if(!x&&!y&&PUNT&&C){const dx=PUNT[0]-C.pl.x,dy=PUNT[1]-C.pl.y,d=Math.hypot(dx,dy);if(d>6){x=dx/d;y=dy/d}}return[x,y]}
+ else if(!x&&!y&&PUNT&&C){const dx=PUNT[0]/ZM-C.pl.x,dy=PUNT[1]/ZM-C.pl.y,d=Math.hypot(dx,dy);if(d>6){x=dx/d;y=dy/d}}return[x,y]}
 
 /* fondo animado del título: nebulosa, estrellas y un carguero que cruza */
 let tituloNave=null;

@@ -132,7 +132,7 @@ function sfx(k,x){if(!OPC.sonido||!AC||!BUS||AC.state!=='running')return;const n
  try{const[D,R,lim]=salidaSfx(k,x);SFX[k]&&SFX[k](D,R);if(lim)setTimeout(lim,3000)}catch(e){}}
 /* salida de un efecto: ganancia propia y posición en el estéreo; la sala recibe la misma ganancia */
 function salidaSfx(k,x){if(!GAN[k]&&(x==null||!AC.createStereoPanner))return[BUS.sfx,[BUS.sfx,BUS.sala],null];
- let dest=BUS.sfx;const nodos=[];if(x!=null&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=Math.max(-.75,Math.min(.75,(x/W-.5)*1.4));p.connect(BUS.sfx);dest=p;nodos.push(p)}
+ let dest=BUS.sfx;const nodos=[];if(x!=null&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=Math.max(-.75,Math.min(.75,(x/CW-.5)*1.4));p.connect(BUS.sfx);dest=p;nodos.push(p)}
  const g=AC.createGain(),gs=AC.createGain();g.gain.value=gs.gain.value=GAN[k]||1;g.connect(dest);gs.connect(BUS.sala);nodos.push(g,gs);
  return[g,[g,gs],()=>{for(const n of nodos)try{n.disconnect()}catch(e){}}]}
 /* familia de un enemigo para elegir sus sonidos */
@@ -396,4 +396,4 @@ function ambienteSegunEscena(){const id=lugarActual();if(id!==AMB.deseado)ponAmb
  if(AMB.motor){AMB.motor.gain.setTargetAtTime(Math.min(.05,v*.012),AC.currentTime,.15);return}
  /* pasos: un paso cada 0,3 s mientras te mueves */
  if(v>.8&&C.estado==='jugando'&&n-AMB.paso>300&&OPC.sonido){AMB.paso=n;const suelo={rojo:'arena',hielo:'nieve',selva:'barro'}[id]||'metal';
-  const D=BUS.pan(Math.max(-.6,Math.min(.6,(p.x/W-.5)*1.2)));D.connect(BUS.sfx);PASO[suelo](D,AC.currentTime+.01,var1(.3));setTimeout(()=>{try{D.disconnect()}catch(e){}},1500)}}
+  const D=BUS.pan(Math.max(-.6,Math.min(.6,(p.x/CW-.5)*1.2)));D.connect(BUS.sfx);PASO[suelo](D,AC.currentTime+.01,var1(.3));setTimeout(()=>{try{D.disconnect()}catch(e){}},1500)}}

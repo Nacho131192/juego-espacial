@@ -16,9 +16,9 @@ function tiempoCaida(dt){const K=C.caida;if(!K)return dt;const d=K.t<K.lento?dt*
  return d}
 function dibujaCaida(g){const K=C.caida;if(!K)return;
  if(!K.final){const s=spr[K.k],fl=flash[K.k];if(s){const im=(C.t*14|0)%7===0&&fl?fl[0]:s[0],jx=(Math.random()-.5)*4,jy=(Math.random()-.5)*4;g.drawImage(im,(K.x-im.width/2+jx)|0,(K.y-im.height/2+jy)|0)}}
- else{if(K.onda<W){const a=Math.max(0,1-K.onda/W);g.strokeStyle='#ffe0a0';g.globalAlpha=a;g.lineWidth=3;g.beginPath();g.ellipse(K.x,K.y,K.onda,K.onda*.7,0,0,6.283);g.stroke();
+ else{if(K.onda<CW){const a=Math.max(0,1-K.onda/CW);g.strokeStyle='#ffe0a0';g.globalAlpha=a;g.lineWidth=3;g.beginPath();g.ellipse(K.x,K.y,K.onda,K.onda*.7,0,0,6.283);g.stroke();
    g.strokeStyle='#ff7a3a';g.lineWidth=1;g.beginPath();g.ellipse(K.x,K.y,K.onda*.8,K.onda*.56,0,0,6.283);g.stroke();g.globalAlpha=1}
-  if(K.destello>0){g.globalAlpha=Math.min(1,K.destello*1.4);g.fillStyle='#fff8e8';g.fillRect(0,0,W,H);g.globalAlpha=1}}}
+  if(K.destello>0){g.globalAlpha=Math.min(1,K.destello*1.4);g.fillStyle='#fff8e8';g.fillRect(0,0,CW,CH);g.globalAlpha=1}}}
 /* sello que cae de golpe sobre la pantalla */
 function mostrarSello(K){const hud=UI.querySelector('.hud');if(!hud)return;const d=document.createElement('div');d.className='sello'+(K.lug?' peq':'');
  d.innerHTML=`<b>¡${K.nombre} ${K.fem?'derrotada':'derrotado'}!</b><span>${K.lug?'Élite abatida':'Sector '+C.cfg.sector+' superado'}</span>`;hud.appendChild(d)}
@@ -139,9 +139,9 @@ function dibujaMuerte(g){const M=C.muerte;if(!M)return;const k=Math.min(1,M.r/1.
    g.save();g.translate(M.x,M.y+s.height/2-rebote);g.rotate(a);g.drawImage(s,-s.width/2,-s.height,s.width,s.height);g.restore()}}
  else if(M.r<1.7){const s=spr.ship[0];g.save();g.translate(M.x+(Math.random()-.5)*3,M.y+(Math.random()-.5)*3);g.rotate(M.ang+Math.PI/2);g.drawImage(s,-s.width/2,-s.height/2);g.restore()}
  /* se apaga el color y se cierra una viñeta roja */
- g.save();g.globalCompositeOperation='saturation';g.globalAlpha=k*.9;g.fillStyle='hsl(0,0%,50%)';g.fillRect(0,0,W,H);g.restore();
- const v=g.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,W*.62);v.addColorStop(0,'#00000000');v.addColorStop(1,'#3a0008');g.globalAlpha=k*.85;g.fillStyle=v;g.fillRect(0,0,W,H);
- if(M.r>2.6){g.globalAlpha=Math.min(1,(M.r-2.6)/.6);g.fillStyle='#000';g.fillRect(0,0,W,H)}g.globalAlpha=1}
+ g.save();g.globalCompositeOperation='saturation';g.globalAlpha=k*.9;g.fillStyle='hsl(0,0%,50%)';g.fillRect(0,0,CW,CH);g.restore();
+ const v=g.createRadialGradient(CW/2,CH/2,CH*.25,CW/2,CH/2,CW*.62);v.addColorStop(0,'#00000000');v.addColorStop(1,'#3a0008');g.globalAlpha=k*.85;g.fillStyle=v;g.fillRect(0,0,CW,CH);
+ if(M.r>2.6){g.globalAlpha=Math.min(1,(M.r-2.6)/.6);g.fillStyle='#000';g.fillRect(0,0,CW,CH)}g.globalAlpha=1}
 
 function cinematicaDerrota(cb){const[c,x]=cv2(W,H);c.className='cine-trans';JUEGO.appendChild(c);escena='transicion';
  const TOT=7.6,nave=spr.ship&&spr.ship[0],est=Array.from({length:150},()=>({x:Math.random()*W,y:Math.random()*H,z:.3+Math.random()*1.4}));

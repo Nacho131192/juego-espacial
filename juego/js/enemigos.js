@@ -21,9 +21,9 @@ const IA_NUEVAS={
   if(e.cd<=0&&dT<E.dist+90){e.cd=E.cd*(.85+Math.random()*.3);lanzarArco(e.x,e.y-8,p.x+(Math.random()-.5)*14,p.y+(Math.random()-.5)*10,'acido',e.dano);sfx('enAcido',e.x)}
   return[ang,vel]},
  /* bombardero: cruza la pantalla en pasadas rectas dejando minas por detrás */
- bombardero(e,dt,tg,dT,ang,vel){const E=e.E;if(e.da===undefined)e.da=Math.atan2(H/2-e.y+(Math.random()-.5)*140,W/2-e.x);
-  if(e.x<-60||e.x>W+60||e.y<-60||e.y>H+60)e.da=Math.atan2(H/2-e.y+(Math.random()-.5)*160,W/2-e.x+(Math.random()-.5)*200);
-  if(e.cd<=0&&e.x>20&&e.x<W-20&&e.y>20&&e.y<H-20){spawnEn('mina',e.x-Math.cos(e.da)*28,e.y-Math.sin(e.da)*28);e.cd=E.cd;sfx('minaPon',e.x)}
+ bombardero(e,dt,tg,dT,ang,vel){const E=e.E;if(e.da===undefined)e.da=Math.atan2(CH/2-e.y+(Math.random()-.5)*140,CW/2-e.x);
+  if(e.x<-60||e.x>CW+60||e.y<-60||e.y>CH+60)e.da=Math.atan2(CH/2-e.y+(Math.random()-.5)*160,CW/2-e.x+(Math.random()-.5)*200);
+  if(e.cd<=0&&e.x>20&&e.x<CW-20&&e.y>20&&e.y<CH-20){spawnEn('mina',e.x-Math.cos(e.da)*28,e.y-Math.sin(e.da)*28);e.cd=E.cd;sfx('minaPon',e.x)}
   return[e.da,vel]},
  /* dron reparador: no ataca; busca la nave más dañada y la repara con un rayo verde. Huye si te acercas */
  reparador(e,dt,tg,dT,ang,vel){const p=C.pl,E=e.E,vale=o=>o!==e&&o.hp>0&&o.E.nave&&o.k!=='mina'&&o.k!=='reparador';
@@ -43,7 +43,7 @@ const IA_NUEVAS={
 function enterrar(e){e.st=0;e.bajo=1;e.sk='monticulo';e.t=0}
 
 /* proyectiles en arco (granadas y ácido) y charcos de ácido */
-function lanzarArco(x,y,tx,ty,tipo,dmg){tx=Math.max(14,Math.min(W-14,tx));ty=Math.max(30,Math.min(H-14,ty));C.arcos.push({x0:x,y0:y,tx,ty,t:0,dur:tipo==='granada'?1.15:.9,tipo,dmg,r:tipo==='granada'?30:20})}
+function lanzarArco(x,y,tx,ty,tipo,dmg){tx=Math.max(14,Math.min(CW-14,tx));ty=Math.max(30,Math.min(CH-14,ty));C.arcos.push({x0:x,y0:y,tx,ty,t:0,dur:tipo==='granada'?1.15:.9,tipo,dmg,r:tipo==='granada'?30:20})}
 function actualizaNuevos(dt){const p=C.pl;
  for(const a of C.arcos){a.t+=dt;if(a.t<a.dur)continue;a.fin=1;
   if(a.tipo==='granada'){boom(a.tx,a.ty,22);sfx('explosion',a.tx);if(OPC.sacudida)C.shake=Math.max(C.shake,.12);
