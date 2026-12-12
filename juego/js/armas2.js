@@ -2,12 +2,12 @@
    Tienda: látigo de plasma, lanzadardos tóxico y mortero de racimo.
    Reserva del mercado (renombre o planos del cofre): rayo de partículas, singularidad y torreta desplegable. */
 Object.assign(ARMAS,{
- latigo:{n:'Látigo de plasma',d:'Un latigazo largo y estrecho que golpea a todo lo que alcanza en línea.',dano:8,cd:.75,alc:82,col:'#ff5ab4',tipo:'latigo',precio:65,icono:'lati',et:['energia','filo']},
- dardos:{n:'Lanzadardos tóxico',d:'Dardos rápidos que envenenan. El veneno se acumula y daña con el tiempo.',dano:3,cd:.38,alc:200,vel:430,col:'#9fe870',tipo:'dardo',ven:2.4,precio:60,icono:'dard',et:['balistica']},
- mortero:{n:'Mortero de racimo',d:'Un proyectil cae sobre el enemigo y suelta cinco bombas pequeñas alrededor.',dano:7,cd:1.9,alc:230,col:'#ffb35a',tipo:'mortero',n2:5,area:24,precio:90,icono:'mort',et:['explosivo']},
- haz:{n:'Rayo de partículas',d:'Rayo continuo que atraviesa. Cuanto más tiempo sigue al mismo blanco, más daña.',dano:1.1,cd:.12,alc:190,col:'#ff6ad0',tipo:'haz',precio:95,icono:'haz',et:['energia'],res:200},
- singu:{n:'Singularidad',d:'Lanza una esfera que atrae a los enemigos cercanos y luego estalla.',dano:18,cd:3.2,alc:220,col:'#b07bff',tipo:'singu',area:64,precio:110,icono:'sing',et:['energia','explosivo'],res:400},
- torreta:{n:'Torreta desplegable',d:'Coloca una torreta que dispara sola durante 7 segundos. Hasta dos a la vez.',dano:4,cd:5.5,alc:170,col:'#ffd34d',tipo:'torreta',n2:2,precio:100,icono:'torr',et:['balistica','energia'],res:250}});
+ latigo:{n:'Látigo de plasma',d:'Un latigazo largo y estrecho que golpea a todo lo que alcanza en línea.',dano:10,cd:.7,alc:100,col:'#ff5ab4',tipo:'latigo',precio:65,icono:'lati',et:['energia','filo']},
+ dardos:{n:'Lanzadardos tóxico',d:'Dardos rápidos que envenenan. El veneno se acumula y daña con el tiempo.',dano:2.5,cd:.38,alc:200,vel:430,col:'#9fe870',tipo:'dardo',ven:1.4,precio:60,icono:'dard',et:['balistica']},
+ mortero:{n:'Mortero de racimo',d:'Un proyectil cae sobre el enemigo y suelta cinco bombas pequeñas alrededor.',dano:9,cd:1.9,alc:230,col:'#ffb35a',tipo:'mortero',n2:5,area:24,precio:90,icono:'mort',et:['explosivo']},
+ haz:{n:'Rayo de partículas',d:'Rayo continuo que atraviesa. Cuanto más tiempo sigue al mismo blanco, más daña.',dano:.9,cd:.12,alc:190,col:'#ff6ad0',tipo:'haz',precio:95,icono:'haz',et:['energia'],res:200},
+ singu:{n:'Singularidad',d:'Lanza una esfera que atrae a los enemigos cercanos y luego estalla.',dano:24,cd:2.8,alc:220,col:'#b07bff',tipo:'singu',area:64,precio:110,icono:'sing',et:['energia','explosivo'],res:400},
+ torreta:{n:'Torreta desplegable',d:'Coloca una torreta que dispara sola durante 7 segundos. Hasta dos a la vez.',dano:5,cd:5.5,alc:170,col:'#ffd34d',tipo:'torreta',n2:2,precio:100,icono:'torr',et:['balistica','energia'],res:250}});
 
 /* iconos: metal, latón y brillo, a mano como los demás */
 Object.assign(ICON,{
@@ -33,7 +33,7 @@ function armaNueva(A,w,p,cs,cad,dmg,alc,pb){const t=A.tipo,S2=A2();
    S2.tor.push({w,x:p.x+p.face*14,y:p.y+6,t:7,cd:.3,dmg,alc,col:A.col,a:0,ap:0});sfx('torretaN',p.x)}return true}
  const tg=near(p.x,p.y,C.en,alc+10);
  if(t==='haz'){if(!tg){w.hz=null;w.rampa=1;return true}
-  if(w.hz!==tg){w.hz=tg;w.rampa=1}else w.rampa=Math.min(2.5,(w.rampa||1)+.1);
+  if(w.hz!==tg){w.hz=tg;w.rampa=1}else w.rampa=Math.min(2,(w.rampa||1)+.08);
   const ox=p.x+p.face*8,oy=p.y-4,a=Math.atan2(tg.y-oy,tg.x-ox),x2=ox+Math.cos(a)*alc,y2=oy+Math.sin(a)*alc;p.face=tg.x>p.x?1:-1;
   S2.haz.push({x1:ox,y1:oy,x2,y2,k:w.rampa,col:A.col,life:.05});
   if(w.cd>0)return true;w.cd=A.cd/cad;
@@ -46,25 +46,26 @@ function armaNueva(A,w,p,cs,cad,dmg,alc,pb){const t=A.tipo,S2=A2();
   for(const e of C.en){const dx=e.x-p.x,dy=e.y-p.y,pr=dx*Math.cos(ang)+dy*Math.sin(ang);if(pr<-4||pr>alc+e.E.r)continue;
    if(Math.abs(-dx*Math.sin(ang)+dy*Math.cos(ang))<e.E.r+9){let d=dmg,cr=Math.random()<cs.crit;if(cr)d*=2;golpe(e,d,A.col,cr)}}}
  else if(t==='dardo'){disparo(ox,oy,tg.x,tg.y,{vel:A.vel,col:A.col,dmg,perf:1+pb});const b=C.bl[C.bl.length-1];b.ven=A.ven*cs.dano*(1+.4*((w.a.t||1)-1));b.dardo=1;sfx('dardo',ox)}
- else if(t==='mortero'){S2.mor.push({x0:ox,y0:oy,tx:tg.x,ty:tg.y,t:0,dur:.75,dmg,area:A.area*areaMul(),n:A.n2+(w.a.t>=3?2:0),grande:1});sfx('lanzar',ox)}
+ else if(t==='mortero'){S2.mor.push({x0:ox,y0:oy,tx:tg.x+(tg.vx||0)*.5,ty:tg.y+(tg.vy||0)*.5,t:0,dur:.5,dmg,area:A.area*areaMul(),n:A.n2+(w.a.t>=3?2:0),grande:1});sfx('lanzar',ox)}
  else if(t==='singu'){S2.sin.push({x:ox,y:oy,tx:tg.x,ty:tg.y,f:0,t:0,dmg,area:A.area*areaMul(),col:A.col});sfx('singu',ox)}
  return true}
 /* el veneno se acumula: cada dardo suma daño por segundo y renueva la duración */
-function envenenar(e,v){e.venS=Math.min(14*C.cs.dano,(e.venS||0)+v);e.venT=3;e.venK=e.venK||.5}
+function envenenar(e,v){e.venS=Math.min(7*C.cs.dano,(e.venS||0)+v);e.venT=3;e.venK=e.venK||.5}
 function actualizaArmas2(dt){if(!C.a2&&!C.en.some(e=>e.venT>0))return;const S2=A2();
  for(const e of C.en)if(e.venT>0&&e.hp>0){e.venT-=dt;e.venK-=dt;if(e.venK<=0){e.venK=.5;golpe(e,e.venS*.5,'#9fe870');C.fx.push({x:e.x+(Math.random()-.5)*10,y:e.y-6,vx:0,vy:-22,life:.35,col:'#9fe870'})}if(e.venT<=0)e.venS=0}
  for(const l of S2.lat)l.life-=dt;S2.lat=S2.lat.filter(l=>l.life>0);
  for(const h of S2.haz)h.life-=dt;S2.haz=S2.haz.filter(h=>h.life>0);
- for(const m of S2.mor){m.t+=dt;if(m.t>=m.dur){m.fin=1;if(m.grande){explosion(m.tx,m.ty,m.area*.8,m.dmg);for(let i=0;i<m.n;i++){const a=i/m.n*6.283+Math.random()*.5,r=22+Math.random()*16;
+ for(const m of S2.mor){m.t+=dt;if(m.t>=m.dur){m.fin=1;if(m.grande){explosion(m.tx,m.ty,m.area*1.1,m.dmg);for(let i=0;i<m.n;i++){const a=i/m.n*6.283+Math.random()*.5,r=22+Math.random()*16;
     S2.mor.push({x0:m.tx,y0:m.ty-4,tx:m.tx+Math.cos(a)*r,ty:m.ty+Math.sin(a)*r*.8,t:-i*.06,dur:.32,dmg:m.dmg,area:m.area,n:0})}}
    else explosion(m.tx,m.ty,m.area,m.dmg)}}S2.mor=S2.mor.filter(m=>!m.fin);
  for(const s of S2.sin){s.t+=dt;
-  if(s.f===0){const d=Math.hypot(s.tx-s.x,s.ty-s.y),v=150*dt;if(d<=v||s.t>2){s.f=1;s.t=0;sfx('pulso',s.x)}else{s.x+=(s.tx-s.x)/d*v;s.y+=(s.ty-s.y)/d*v}}
-  else{for(const e of C.en){if(e.hp<=0||e.E.jefe||e.E.fija)continue;const dx=s.x-e.x,dy=s.y-e.y,d=Math.hypot(dx,dy);if(d<s.area*1.2&&d>3){const k=Math.min(d,(90+(s.area*1.2-d))*dt);e.x+=dx/d*k;e.y+=dy/d*k}}
+  if(s.f===0){const d=Math.hypot(s.tx-s.x,s.ty-s.y),v=230*dt;if(d<=v||s.t>2){s.f=1;s.t=0;sfx('pulso',s.x)}else{s.x+=(s.tx-s.x)/d*v;s.y+=(s.ty-s.y)/d*v}}
+  else{s.tk=(s.tk||0)-dt;if(s.tk<=0){s.tk=.2;for(const e of C.en)if(e.hp>0&&Math.hypot(e.x-s.x,e.y-s.y)<s.area+e.E.r)golpe(e,s.dmg*.14,'#b07bff')}
+   for(const e of C.en){if(e.hp<=0||e.E.jefe||e.E.fija)continue;const dx=s.x-e.x,dy=s.y-e.y,d=Math.hypot(dx,dy);if(d<s.area*1.2&&d>3){const k=Math.min(d,(90+(s.area*1.2-d))*dt);e.x+=dx/d*k;e.y+=dy/d*k}}
    if(Math.random()<.8){const a=Math.random()*6.283,r=s.area*(.6+Math.random()*.5);C.fx.push({x:s.x+Math.cos(a)*r,y:s.y+Math.sin(a)*r*.8,vx:-Math.cos(a)*r*2.2,vy:-Math.sin(a)*r*1.8,life:.4,col:Math.random()<.5?'#b07bff':'#e8d0ff'})}
    if(s.t>=1.2){s.fin=1;explosion(s.x,s.y,s.area,s.dmg);C.pulsos.push({x:s.x,y:s.y,r:6,max:s.area,dmg:0,hit:C.en.slice(),col:'#b07bff'})}}}
  S2.sin=S2.sin.filter(s=>!s.fin);
- for(const q of S2.tor){q.t-=dt;q.cd-=dt;q.ap=Math.min(1,q.ap+dt*4);const e=near(q.x,q.y,C.en,q.alc);if(e){q.a=Math.atan2(e.y-q.y+4,e.x-q.x);if(q.cd<=0&&q.ap>=1){q.cd=.42;
+ for(const q of S2.tor){q.t-=dt;q.cd-=dt;q.ap=Math.min(1,q.ap+dt*4);const e=near(q.x,q.y,C.en,q.alc);if(e){q.a=Math.atan2(e.y-q.y+4,e.x-q.x);if(q.cd<=0&&q.ap>=1){q.cd=.36;
    disparo(q.x+Math.cos(q.a)*8,q.y-6+Math.sin(q.a)*8,e.x,e.y,{vel:360,col:q.col,dmg:q.dmg,perf:1});sfx('torretaN',q.x)}}}
  S2.tor=S2.tor.filter(q=>q.t>0)}
 /* dibujo: lo sólido va antes de la capa de luz; los rayos y el plasma, después */

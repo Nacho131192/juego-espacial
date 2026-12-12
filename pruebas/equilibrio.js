@@ -4,6 +4,8 @@
    Uso:  node pruebas/equilibrio.js            (6 partidas por caso)
          node pruebas/equilibrio.js 12         (12 partidas por caso)
          node pruebas/equilibrio.js 8 3-2-jefe (solo sector 3, equipo 2, jefe)
+         CAP=zhe ARMA=latigo node pruebas/equilibrio.js 6 1-1   (otro capitán o arma principal)
+         LEG=1 node pruebas/equilibrio.js 6 2-2                 (cuántos tripulantes son legendarios)
    Los tiempos del juego (ráfagas, final del combate…) se pasan a un reloj simulado para que ocurran a su hora. */
 const path=require('path');
 let chromium;try{({chromium}=require('playwright'))}catch(e){console.error('Falta Playwright: npm install  y  npx playwright install chromium');process.exit(2)}
@@ -20,7 +22,7 @@ const TIPOS=['mercante','base','pecio','planeta','emboscada','patrulla','elite',
 (async()=>{const b=await chromium.launch(),p=await b.newPage();await p.goto(URL_JUEGO);await p.waitForFunction(()=>typeof combatir==='function');await p.waitForTimeout(300);
  const filas=[];
  for(const s of[1,2,3])for(const eq of(s>1?[s,s-1]:[s]))for(const tipo of TIPOS){if(eq!==s&&!['mercante','pecio','jefe'].includes(tipo))continue;if(FILTRO&&!`${s}-${eq}-${tipo}`.includes(FILTRO))continue;
-  const r=await p.evaluate(async([tipo,s,EQ,N])=>{
+  const r=await p.evaluate(async([tipo,s,EQ,N,OPCS])=>{
    /* el juego no dibuja durante la simulación */
    window.requestAnimationFrame=()=>0;window.sfx=()=>{};window.mostrarSubida=(op,cb)=>cb(op[Math.random()*op.length|0]);
    const res=[];
@@ -28,10 +30,10 @@ const TIPOS=['mercante','base','pecio','planeta','emboscada','patrulla','elite',
     /* reloj simulado para los setTimeout del juego */
     let simT=0;const Q=[],stOrig=window.setTimeout;window.setTimeout=(fn,ms)=>{Q.push({t:simT+(ms||0)/1000,fn});return 0};
     let R=null;const tOrig=window.terminar;window.terminar=v=>{if(C&&C.estado!=='fin')R={v,t:simT,hp:Math.max(0,C.pl.hp)/C.pl.max,botin:{...C.botin},kills:C.kills,jefe:C.cfg.jefe?(C.jefe?Math.max(0,C.jefe.hp)/C.jefe.max:0):null};tOrig(v)};
-    try{OPC.consejos=false;LEG.prologo=1;nuevaPartida('varo','mula',{});prepararPartida();
-     const E=EQ,arma0=CAPITANES[P.cap.id].arma;P.cap.armas=E.armas.map(([id,t])=>({id:id===0?arma0:id,t}));
+    try{OPC.consejos=false;LEG.prologo=1;nuevaPartida(OPCS.cap,'mula',{});prepararPartida();
+     const E=EQ,arma0=OPCS.arma||CAPITANES[P.cap.id].arma;P.cap.armas=E.armas.map(([id,t])=>({id:id===0?arma0:id,t}));
      Object.assign(P.nave.up,E.up);Object.assign(P.nave.salas,E.salas);P.flota=E.cazas.map(([t,nv])=>{const f={t,nv,hp:0};f.hp=fmax(f);return f});
-     P.trip=[];for(let i=0;i<E.trip[0];i++){const c=nuevoTrip(P);c.nv=E.trip[1]}
+     P.trip=[];for(let i=0;i<E.trip[0];i++){const LL=OPCS.legId?[OPCS.legId]:LEGENDARIOS,c=i<OPCS.leg&&LL[i]?(LEG.legend=[...LEGENDARIOS],embarcarLegendario(P,LL[i])):nuevoTrip(P);c.nv=Math.max(c.nv,E.trip[1])}
      for(let i=0;i<E.mejoras;i++){const m=pick(MEJORAS);P.cap.nivel++;for(const k in m.ef){if(k==='vidaMax')P.cap.vidaMax+=m.ef[k];else P.cap.st[k]=(P.cap.st[k]||0)+m.ef[k]}}
      P.cap.vida=statsCap(P).vidaMax;P.nave.casco=cascoMax(P);registrarNave();
      window.__auto=true;C=null;combatir(combateDe(tipo,s),()=>{});
@@ -41,7 +43,7 @@ const TIPOS=['mercante','base','pecio','planeta','emboscada','patrulla','elite',
     }catch(e){R={error:e.message}}
     window.setTimeout=stOrig;window.terminar=tOrig;window.__auto=false;cerrarModales&&cerrarModales();
     res.push(R||{v:false,t:simT,atascado:1})}
-   return res},[tipo,s,{...EQUIPOS[eq],armas:EQUIPOS[eq].armas(0)},N]);
+   return res},[tipo,s,{...EQUIPOS[eq],armas:EQUIPOS[eq].armas(0)},N,{cap:process.env.CAP||'varo',arma:process.env.ARMA||'',leg:+process.env.LEG||0,legId:process.env.LEGID||''}]);
   const ok=r.filter(x=>x&&x.v),err=r.find(x=>x&&x.error);
   const med=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
   const valor=x=>(x.botin.cr||0)+(x.botin.chatarra||0)*1.5+(x.botin.piezas||0)*6+(x.botin.mineral||0)*2;

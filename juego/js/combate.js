@@ -255,10 +255,10 @@ function herirAliado(a,d){if(a.inv>0||a.ko)return;a.hp-=d;a.inv=.5;C.nums.push({
 function aliados(dt){const p=C.pl,cmb=id=>C.combos.some(k=>k.n===id);
  C.al.forEach((a,i)=>{if(a.ko)return;a.inv-=dt;a.ang+=dt*.8;const tx=p.x+Math.cos(a.ang)*34,ty=p.y+Math.sin(a.ang)*22,ox=a.x;a.x+=(tx-a.x)*Math.min(1,dt*4);a.y+=(ty-a.y)*Math.min(1,dt*4);a.cd-=dt;
   const R=ROLES[a.rol],c=a.c,her=c.herida?.75:1,alc=R.alc*(tieneRama(c,'franco')?1.6:1),e=near(a.x,a.y,C.en,alc);a.face=e?(e.x>a.x?1:-1):(a.x>ox?1:-1);
-  let dmg=(R.dano+(c.nv-1))*her+(tieneRama(c,'franco')?3:0)+(tieneRama(c,'rompe')?6:0)+(cmb('Fuego cruzado')&&(a.rol==='tirador'||a.rol==='artillera')?3:0);if(tieneRama(c,'halcon'))dmg*=1.5;
+  let dmg=(R.dano+(c.nv-1))*her+(c.rama==='franco'?3:0)/* la legendaria solo toma el alcance de esta rama: con 5 disparos sería demasiado */+(tieneRama(c,'rompe')?6:0)+(cmb('Fuego cruzado')&&(a.rol==='tirador'||a.rol==='artillera')?3:0);if(tieneRama(c,'halcon'))dmg*=1.5;
   if(e&&a.cd<=0){
-   if(a.rol==='artillera'){const n=3+(tieneRama(c,'metra')?2:0)+(cmb('Fuego sostenido')?1:0);for(let q=0;q<n;q++)setTimeout(()=>C&&e&&disparo(a.x+a.face*12,a.y-3,e.x,e.y,{vel:300,col:R.col,dmg}),q*70);a.cd=R.cd}
-   else if(a.rol==='abordador'){golpe(e,dmg,R.col);if(!e.E.jefe){e.x+=(e.x-a.x)*.4;e.y+=(e.y-a.y)*.4}boom(e.x,e.y,5);if(cmb('Carnicero y cirujana'))p.hp=Math.min(p.max,p.hp+1);a.cd=R.cd}
+   if(a.rol==='artillera'){const n=3+(c.rama==='metra'?2:esLeg(c)?1:0)+(cmb('Fuego sostenido')?1:0);for(let q=0;q<n;q++)setTimeout(()=>C&&e&&disparo(a.x+a.face*12,a.y-3,e.x,e.y,{vel:300,col:R.col,dmg}),q*70);a.cd=R.cd}
+   else if(a.rol==='abordador'){golpe(e,dmg,R.col);if(esLeg(c))for(const o of C.en)if(o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<36)golpe(o,dmg*.6,R.col);if(!e.E.jefe){e.x+=(e.x-a.x)*.4;e.y+=(e.y-a.y)*.4}boom(e.x,e.y,5);if(cmb('Carnicero y cirujana'))p.hp=Math.min(p.max,p.hp+1);a.cd=R.cd*(esLeg(c)?.7:1)}
    else if(a.rol==='tirador'){disparo(a.x+a.face*12,a.y-3,e.x,e.y,{vel:480,col:R.col,dmg,perf:3});a.cd=R.cd}
    else{disparo(a.x+a.face*10,a.y-2,e.x,e.y,{vel:290,col:R.col,dmg,area:tieneRama(c,'quimica')?22:0});a.cd=R.cd*(a.rol==='mecanico'&&cmb('Fuego sostenido')?.8:1)}}
   if(a.rol==='mecanico'&&C.t%3<dt)p.hp=Math.min(p.max,p.hp+(tieneRama(c,'soldador')?2:1));

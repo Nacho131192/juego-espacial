@@ -27,9 +27,9 @@ Object.assign(HAB,{
  metralla:{n:'Lluvia de metralla',d:'Lanzas seis granadas a tu alrededor.',cd:7,cap:'hessel'},
  nube:{n:'Nube tóxica',d:'Sueltas una nube de veneno a tu alrededor durante 4 s.',cd:7},
  abanico:{n:'Abanico de dardos',d:'Lanzas diez dardos envenenados en abanico.',cd:5,cap:'okoro'},
- sombra:{n:'Paso de sombra',d:'Apareces a la espalda del enemigo más cercano y le das un golpe crítico.',cd:6},
+ sombra:{n:'Paso de sombra',d:'Apareces a la espalda del enemigo más cercano y le das un golpe crítico.',cd:7},
  danza:{n:'Danza de cuchillas',d:'Cinco latigazos seguidos a los enemigos cercanos. Eres invulnerable mientras dura.',cd:8,cap:'zhe'},
- torretas:{n:'Escolta pagada',d:'Despliegas dos torretas doradas que disparan solas durante 8 s.',cd:10},
+ torretas:{n:'Escolta pagada',d:'Despliegas dos torretas doradas que disparan solas durante 6 s.',cd:12},
  oro:{n:'Bolsa explosiva',d:'Lanzas una bolsa de monedas trucada que estalla y suelta más bombas.',cd:8,cap:'vantor'}});
 /* habilidades nuevas: devuelve true si la ha gestionado */
 function usarHab2(k,p,cs,dx,dy){const S2=A2();
@@ -41,10 +41,10 @@ function usarHab2(k,p,cs,dx,dy){const S2=A2();
  if(k==='sombra'){const e=near(p.x,p.y,C.en,280);if(!e){p.dash={t:.18,vx:dx*380,vy:dy*380,dmg:0,hit:[]};p.inv=.3;return true}
   const humo=(x,y)=>{for(let i=0;i<16;i++){const a=Math.random()*6.28;C.fx.push({x,y:y-6,vx:Math.cos(a)*40,vy:Math.sin(a)*30,life:.35,col:i%2?'#2a2a3a':'#5ce1ff'})}};
   humo(p.x,p.y);const a=Math.atan2(e.y-p.y,e.x-p.x);p.x=Math.max(10,Math.min(CW-10,e.x+Math.cos(a)*(e.E.r+12)));p.y=Math.max(20,Math.min(CH-10,e.y+Math.sin(a)*(e.E.r+12)));p.face=e.x>p.x?1:-1;
-  humo(p.x,p.y);p.inv=.5;golpe(e,30*cs.dano*2,'#5ce1ff',1);sfx('tajo',p.x);return true}
+  humo(p.x,p.y);p.inv=.5;golpe(e,20*cs.dano*2,'#5ce1ff',1);sfx('tajo',p.x);return true}
  if(k==='danza'){p.inv=.7;for(let i=0;i<5;i++)setTimeout(()=>{if(!C||!C.pl)return;const q=C.pl,e=near(q.x,q.y,C.en,120,o=>o.hp>0);if(!e)return;const ang=Math.atan2(e.y-q.y,e.x-q.x);
    A2().lat.push({x:q.x,y:q.y-4,ang,len:Math.min(120,Math.hypot(e.x-q.x,e.y-q.y)+8),life:.18,col:'#5ce1ff',s:i%2?1:-1});golpe(e,12*cs.dano,'#5ce1ff');sfx('latigo',q.x)},i*110);return true}
- if(k==='torretas'){for(const s of[-1,1])S2.tor.push({w:null,x:p.x+s*20,y:p.y+8,t:8,cd:.4,dmg:5*cs.dano,alc:180,col:'#ffd34d',a:0,ap:0,oro:1});sfx('torretaN',p.x);return true}
+ if(k==='torretas'){for(const s of[-1,1])S2.tor.push({w:null,x:p.x+s*20,y:p.y+8,t:6,cd:.4,dmg:3*cs.dano,alc:180,col:'#ffd34d',a:0,ap:0,oro:1});sfx('torretaN',p.x);return true}
  if(k==='oro'){const e=near(p.x,p.y,C.en,300),tx=e?e.x:p.x+dx*90,ty=e?e.y:p.y+dy*90;S2.mor.push({x0:p.x,y0:p.y-6,tx,ty,t:0,dur:.6,dmg:16*cs.dano,area:40*areaMul(),n:6,grande:1,oro:1});sfx('lanzar',p.x);return true}
  return false}
 /* la nube de Okoro envenena a quien la cruza */
