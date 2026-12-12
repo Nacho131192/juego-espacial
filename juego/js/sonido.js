@@ -78,6 +78,10 @@ Object.assign(SFX,{
  filo:(D,R)=>{const t=T0();osc(D,t,.045,'triangle',3100*var1(.15),2500,.018);ruido(D,t,.02,.02,{ft:'highpass',f:5000})},
  minaPon:(D,R)=>{const t=T0();osc(D,t,.035,'square',1800,1800,.022,{filt:4000});osc(D,t+.07,.035,'square',2400,2400,.018,{filt:4000})},
  hacha:(D,R)=>{const t=T0();osc(D,t,.28,'sawtooth',190,140,.03,{filt:900,vib:16,vibP:.25,vibD:.01});ruido(D,t,.22,.05,{ft:'bandpass',f:900,f2:2200,q:1.3,a:.04})},
+ latigo:(D,R)=>{const t=T0();ruido(D,t,.05,.07,{ft:'highpass',f:2600,a:.002});osc(D,t+.03,.09,'sawtooth',2400*var1(.08),700,.03,{filt:5200});osc(R,t,.16,'suave',900,1900,.02)},
+ dardo:(D,R)=>{const t=T0();ruido(D,t,.05,.05,{ft:'bandpass',f:3800,q:2,a:.002});osc(D,t,.05,'square',1400*var1(.1),900,.012,{filt:3000})},
+ haz:(D,R)=>{const t=T0();osc(D,t,.13,'sawtooth',220*var1(.04),226,.012,{filt:1600,vib:28,vibP:.12,vibD:.01});osc(D,t,.13,'sine',880,884,.008)},
+ singu:(D,R)=>{const t=T0();osc(R,t,.6,'sine',260,40,.12);osc(D,t,.5,'suave',60,30,.07);ruido(R,t,.5,.03,{f:300,f2:80})},
  pulso:(D,R)=>{const t=T0();osc(R,t,.38,'sine',95,44,.15);osc(R,t,.22,'suave',420,190,.045);ruido(D,t,.18,.04,{f:600,f2:150})},
  arpon:(D,R)=>{const t=T0();ruido(D,t,.16,.07,{ft:'bandpass',f:2200,f2:600,q:1.4,a:.01});for(let k=0;k<4;k++)osc(D,t+.03+k*.032,.03,'square',k%2?1150:900,k%2?1100:860,.018,{filt:3000})},
  vapor:(D,R)=>{const t=T0();ruido(R,t,.32,.08,{ft:'highpass',f:3200,f2:1400,a:.01});osc(D,t,.11,'sine',140,50,.11)},
@@ -121,7 +125,7 @@ Object.assign(SFX,{
  inyeccion:(D,R)=>{const t=T0();ruido(D,t,.12,.06,{ft:'highpass',f:3000,a:.005});osc(R,t+.1,.45,'triangle',440,880,.05,{vib:7})},
  descarga:(D,R)=>{const t=T0();ruido(R,t,.35,.09,{ft:'bandpass',f:2600,q:1.5});osc(R,t,.3,'sawtooth',220,1800,.035,{filt:4000,vib:40,vibP:.1,vibD:.01})}});
 /* tiempo mínimo entre dos sonidos iguales (ms): los que se repiten mucho, más espaciados */
-const TOPE={llamas:110,enFuego:110,golpeH:65,golpeB:65,golpeM:65,filo:80,caza:90,torretaN:90,enBala:60,canon:70,chatarra:55,piezas:55,mineral:55,moneda:55};
+const TOPE={haz:115,dardo:70,llamas:110,enFuego:110,golpeH:65,golpeB:65,golpeM:65,filo:80,caza:90,torretaN:90,enBala:60,canon:70,chatarra:55,piezas:55,mineral:55,moneda:55};
 /* ganancia de cada efecto para que se oigan en su sitio: peligros e impactos por encima, disparos constantes por debajo */
 const GAN={pistola:1.6,arco:2.6,llamas:1.5,filo:1.8,torretaN:2.4,caza:2,enBala:1.8,enLaser:1.8,enFuego:1.8,enAcido:1.7,enHielo:1.8,golpeB:6,golpeM:2.2,golpeH:1.3,critico:1.4,bajaB:2.6,chatarra:1.3,disparo:1.5,laser:1.3,baja:1.4};
 let presup=0,presupT=0;
