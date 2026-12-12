@@ -159,10 +159,10 @@ const ENEM={
  mina:{k:'mina',vida:3,vel:0,dano:7,xp:0,ia:'mina',r:6,fija:1},
  brasa:{k:'brasa',vida:400,vel:30,dano:8,xp:20,ia:'jefe_brasa',r:22,jefe:1,lug:1,n:'MADRE BRASA, LUGARTENIENTE'},
  escarcha:{k:'escarcha',vida:1000,vel:20,dano:6,xp:20,ia:'jefe_escarcha',r:26,jefe:1,lug:1,n:'ESCARCHA, LA MADRE DEL VELO'},
- centinela:{k:'centinela',vida:840,vel:30,dano:7,xp:20,ia:'jefe_centinela',r:33,jefe:1,lug:1,nave:1,n:'CORBETA CENTINELA'},
+ centinela:{k:'centinela',vida:700,vel:30,dano:7,xp:20,ia:'jefe_centinela',r:33,jefe:1,lug:1,nave:1,n:'CORBETA CENTINELA'},
  ojo:{k:'ojo',vida:600,vel:38,dano:6,xp:30,ia:'jefe_ojo',r:26,jefe:1,n:'OJO ROJO, REY PIRATA'},
  reina:{k:'reina',vida:1350,vel:24,dano:7,xp:30,ia:'jefe_reina',r:34,jefe:1,n:'LA REINA DEL ENJAMBRE'},
- acorazado:{k:'acorazado',vida:1500,vel:18,dano:8,xp:30,ia:'jefe_acor',r:65,jefe:1,nave:1,n:'ACORAZADO DEL ALMIRANTE'}
+ acorazado:{k:'acorazado',vida:1250,vel:18,dano:8,xp:30,ia:'jefe_acor',r:65,jefe:1,nave:1,n:'ACORAZADO DEL ALMIRANTE'}
 };
 
 /* ---------- sectores ---------- */
