@@ -1,7 +1,7 @@
 /* Capitán del vacío: combate por oleadas (A abordaje a pie, B duelo de naves, C desembarco) */
 let C=null;
 /* tamaño del campo de combate: en el espacio es más amplio que la pantalla y se dibuja con zum (ZM) para que quepa */
-let CW=W,CH=H,ZM=1;const ZM_ESPACIO=.8;
+let CW=W,CH=H,ZM=1;const ZM_ESPACIO=.8,DENS_ESPACIO=1.5;
 const near=(x,y,arr,max=1e9,f)=>{let b=null,bd=max;for(const e of arr){if(f&&!f(e))continue;if(e.bajo)continue;const d=Math.hypot(e.x-x,e.y-y);if(d<bd){bd=d;b=e}}return b};
 /* rampa de las explosiones: humo, brasa, fuego y destello (sin rosas) */
 const FXR=['#2a2422','#5a2614','#a03e18','#e06a22','#ffa848','#ffe0a0'];
@@ -119,10 +119,11 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);d
  if(ship)armasNave(dt);else armasCap(dt);
  cazas(dt);aliados(dt);
  /* aparición de enemigos */
- C.spawn-=dt;const tope=(cfg.jefe?4:10+C.ola*4)+cfg.sector*3;
+ /* en el espacio el campo es más amplio: más enemigos a la vez y llegan antes para mantener la presión */
+ C.spawn-=dt;const dens=ship&&!cfg.jefe?DENS_ESPACIO:1,tope=Math.round(((cfg.jefe?4:10+C.ola*4)+cfg.sector*3)*dens);
  if(cfg.guia){guiaPaso(dt);C.guiaD+=Math.hypot(mx,my)?sp*dt:0}
  if(C.inter<=0&&!C.puerta&&!(cfg.guia&&C.guia<1)&&C.spawn<=0&&C.en.length<tope&&!(cfg.jefe&&!C.jefe)){const[x,y]=puntoSpawn(),k=pesoAl(cfg.en);
-  const el=!cfg.jefe&&!['larva','mina','kami'].includes(k)&&Math.random()<.03+.02*cfg.sector;spawnEn(k,x,y,el);C.spawn=(cfg.jefe?2.2:Math.max(.28,1.05-C.ola*.13-cfg.sector*.08))*(.6+Math.random()*.6)}
+  const el=!cfg.jefe&&!['larva','mina','kami'].includes(k)&&Math.random()<.03+.02*cfg.sector;spawnEn(k,x,y,el);C.spawn=(cfg.jefe?2.2:Math.max(.28,1.05-C.ola*.13-cfg.sector*.08))*(.6+Math.random()*.6)/dens}
  enemigos(dt);extras(dt);
  /* rocas */
  /* las rocas van a la deriva despacio y reaparecen por el lado contrario al salir */
