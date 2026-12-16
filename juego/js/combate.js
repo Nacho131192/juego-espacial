@@ -66,7 +66,7 @@ const BOCAS={fragata:[[0,29],[-26,17],[26,17]],caza2:[[0,21],[-24,-2],[24,-2]]};
 function bocaFuego(e,i){const B=BOCAS[e.sk||e.k]||BOCAS[e.k];if(!B||e.mira===undefined)return[e.x,e.y];const[lx,ly]=B[i%B.length],a=e.mira-Math.PI/2,c=Math.cos(a),s=Math.sin(a);return[e.x+lx*c-ly*s,e.y+lx*s+ly*c]}
 function disparoEn(x,y,tx,ty,dmg,col='#ff4d6d',sp=150,off=0,o={}){sfxDisparoEn(x,col,o);const a=Math.atan2(ty-y,tx-x)+off;C.eb.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dmg,col,life:o.life||4,frio:o.frio,sz:o.sz})}
 function boom(x,y,n=18){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=20+Math.random()*90;C.fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.3+Math.random()*.5,ramp:1})}C.fx.push({x,y,vx:0,vy:0,life:.14,col:'#fff',ring:1})}
-function golpe(e,d,col='#fff',crit,fuego){if(e.hp<=0||e.bajo)return;if(fuego&&S('fu2'))e.quema=3;e.hp-=d;e.fl=.08;if(OPC.numeros)C.nums.push({x:e.x,y:e.y-18,v:Math.round(d),life:.55,col:crit?'#ffd34d':col});if(col!=='#ff9a3c'||crit)sfx(crit?'critico':'golpe'+familiaEn(e),e.x)}
+function golpe(e,d,col='#fff',crit,fuego){if(e.hp<=0||e.bajo)return;if(e.mulDano)d*=e.mulDano;if(fuego&&S('fu2'))e.quema=3;e.hp-=d;e.fl=.08;if(OPC.numeros)C.nums.push({x:e.x,y:e.y-18,v:Math.round(d),life:.55,col:crit?'#ffd34d':col});if(col!=='#ff9a3c'||crit)sfx(crit?'critico':'golpe'+familiaEn(e),e.x)}
 function anch(ax,ay){const s=spr.ship[0],p=C.pl,dx=(ax+1)*ESC_NAVE-s.width/2,dy=(ay+9)*ESC_NAVE-s.height/2,r=(p.ang??-Math.PI/2)+Math.PI/2,c=Math.cos(r),sn=Math.sin(r);return[p.x+dx*c-dy*sn,p.y+dx*sn+dy*c]}
 /* la nave gira poco a poco hacia donde se mueve */
 function girarNave(p,vx,vy,dt){if(!vx&&!vy)return;if(p.ang==null)p.ang=-Math.PI/2;const obj=Math.atan2(vy,vx);let d=((obj-p.ang+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;const m=7*dt;p.ang+=Math.abs(d)<=m?d:Math.sign(d)*m}
@@ -156,7 +156,7 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);d
   for(const f of C.ft)if(b.life>0&&f.inv<=0&&Math.hypot(f.x-b.x,f.y-b.y)<9){herirCaza(f,b.dmg);b.life=0;break}}
  C.eb=C.eb.filter(b=>b.life>0&&b.x>-20&&b.x<CW+20&&b.y>-20&&b.y<CH+20);
  /* bajas */
- for(const e of C.en)if(e.hp<=0){if(e.hecho)continue;e.hecho=1;boom(e.x,e.y,e.E.jefe?60:18);sfx(e.E.jefe&&!e.E.lug?'explosionG':e.E.jefe||(C.ship&&e.E.nave)?'explosion':'baja'+familiaEn(e),e.x);if(!e.sucked&&e.k!=='mina'){C.kills++;anotarBaja(e.k)}
+ for(const e of C.en)if(e.hp<=0){if(e.hecho)continue;e.hecho=1;if(e.E.alMorir&&!e.sucked)e.E.alMorir(e);boom(e.x,e.y,e.E.jefe?60:18);sfx(e.E.jefe&&!e.E.lug?'explosionG':e.E.jefe||(C.ship&&e.E.nave)?'explosion':'baja'+familiaEn(e),e.x);if(!e.sucked&&e.k!=='mina'){C.kills++;anotarBaja(e.k)}
   if(e.E.crias&&!e.sucked)for(let i=0;i<e.E.crias;i++)spawnEn('larva',e.x+(i-1)*14,e.y+(Math.random()-.5)*10);
   if(e.k==='kami'&&!e.boom)explosion(e.x,e.y,30,6);
   if(!e.sucked&&!e.E.jefe&&e.k!=='mina'){const pe=(S('ex3')?.25:0)+.2*C.esp.estalla;if(pe&&Math.random()<pe)setTimeout(()=>C&&explosion(e.x,e.y,30*areaMul(),5*cs.dano),60);

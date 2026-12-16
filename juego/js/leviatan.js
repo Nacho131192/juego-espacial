@@ -67,7 +67,7 @@ const AMBAR=f=>T(SC([
 /* registro de sprites (se llama desde registrarBase) */
 function registrarLev(){regS('arponero',37,35,ARPONERO);regS('despiezador',34,35,DESPIEZADOR);regS('gasero',31,35,GASERO);
  reg1('ballenera',Math.ceil(54*ESC_NAVE),Math.ceil(51*ESC_NAVE),SCN(BALLENERA(),ESC_NAVE));
- regS('tobias',50,62,TOBIAS);regS('ambar',64,78,AMBAR)}
+ regS('tobias',50,62,TOBIAS);regS('ambar',64,78,AMBAR);registrarLev2()}
 /* icono de la jefa en el mapa */
 const JEFE_ICONO={ambar:()=>raster(36,44,SOB(SC(AMBAR(0),.55)))};
 /* retratos para los diálogos */
@@ -107,7 +107,7 @@ Object.assign(IA_NUEVAS,{
   if(e.cd<=0&&dT<E.dist+120&&!C.tiron){e.st=1;e.tt=.55;sfx('apunta',e.x)}return[ang,vel]},
  /* despiezador: se acerca, avisa y embiste con la sierra; después se queda vendido un momento */
  despiezador(e,dt,tg,dT,ang,vel){const r=embestida(e,dt,ang,vel,{dur:.42,vel:280,r:20,k:1.4,rec:.8});if(r)return r;
-  if(dT<80&&e.cd<=0){empiezaEmbestida(e,ang,.5);e.cd=1.8;return[ang,0]}return[ang+Math.sin(C.t*3+e.wob)*.3,vel]},
+  if(dT<80&&e.cd<=0){empiezaEmbestida(e,ang,.5);e.cd=1.8;grito('sierra','¡Va a embestir con la sierra! ¡Apártate de la línea roja!');return[ang,0]}return[ang+Math.sin(C.t*3+e.wob)*.3,vel]},
  /* gasero: lanza botes que sueltan una nube de gas; dentro, te mueves más despacio */
  gasero(e,dt,tg,dT,ang,vel){const p=C.pl,E=e.E;if(dT<E.dist-30)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;
   if(e.cd<=0&&dT<E.dist+100){e.cd=E.cd*(.85+Math.random()*.3);(C.botes||(C.botes=[])).push({x0:e.x+e.face*10,y0:e.y-6,tx:p.x+(Math.random()-.5)*20,ty:p.y+(Math.random()-.5)*14,t:0,dur:.8});sfx('lanzar',e.x)}
@@ -122,7 +122,7 @@ Object.assign(IA_NUEVAS,{
  jefe_tobias(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;
   if(dT<100)ang+=Math.PI;else if(dT<150)vel*=.3;
   if(e.cd<=0){const n=fu?5:3,a0=Math.atan2(p.y-e.y,p.x-e.x);for(let i=0;i<n;i++)lanzaArpon(e,a0+(i-(n-1)/2)*.22,230,e.dano*.8);e.cd=fu?2.2:2.8}
-  e.est=(e.est??4)-dt;if(e.est<=0){e.est=fu?5:6.5;for(let i=0;i<3;i++){const a=i*2.1+Math.random(),r=40+Math.random()*30;(C.estacas||(C.estacas=[])).push({x:Math.max(30,Math.min(CW-30,p.x+Math.cos(a)*r)),y:Math.max(40,Math.min(CH-30,p.y+Math.sin(a)*r*.7)),t:7,arm:.7,cd:0})}sfx('lanzar',e.x)}
+  e.est=(e.est??4)-dt;if(e.est<=0){e.est=fu?5:6.5;for(let i=0;i<3;i++){const a=i*2.1+Math.random(),r=40+Math.random()*30;(C.estacas||(C.estacas=[])).push({x:Math.max(30,Math.min(CW-30,p.x+Math.cos(a)*r)),y:Math.max(40,Math.min(CH-30,p.y+Math.sin(a)*r*.7)),t:7,arm:.7,cd:0})}sfx('lanzar',e.x);grito('estacas','¡Ha clavado arpones en el suelo! ¡No los pises!')}
   if(fu&&e.t%9<dt)for(let i=0;i<2;i++)spawnEn('despiezador',e.x+(i?36:-36),e.y+10);
   return[ang,vel]},
  /* la capitana Ámbar, en tres fases: carga con la lanza; arpón y carga encadenados; llama a su tripulación */
@@ -131,7 +131,7 @@ Object.assign(IA_NUEVAS,{
   const r=embestida(e,dt,ang,vel,{dur:.5,vel:330,r:26,k:1.5,rec:fa===3?.4:.6});if(r)return r;
   /* si su arpón acaba de engancharte, carga sin aviso largo */
   if(C.tiron&&C.tiron.e===e&&fa>=2){empiezaEmbestida(e,ang,.25);return[ang,0]}
-  e.carga=(e.carga??2)-dt;if(e.carga<=0){empiezaEmbestida(e,ang,.7);e.carga=fa===3?2.4:3.2;return[ang,0]}
+  e.carga=(e.carga??2)-dt;if(e.carga<=0){empiezaEmbestida(e,ang,.7);grito('ambarCarga','¡La capitana va a cargar con la lanza! ¡Sal de la línea roja!');e.carga=fa===3?2.4:3.2;return[ang,0]}
   if(fa>=2&&e.cd<=0&&!C.tiron){lanzaArpon(e,ang,270,e.dano*.8);e.cd=fa===3?2.6:3.4}
   if(fa===3&&e.t%8<dt){spawnEn('arponero',e.x-40,e.y+20);spawnEn('despiezador',e.x+40,e.y+20)}
   return[ang,dT<70?vel*.3:vel*.8]}});
@@ -139,13 +139,14 @@ Object.assign(IA_NUEVAS,{
 /* cada fotograma: arpones en vuelo, arrastre, botes de gas, nubes y arpones clavados */
 function actualizaLev(dt){const p=C.pl;if(!p)return;const rj=radioJugador();
  if(C.arpones){for(const a of C.arpones){a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt;
-   if(a.life>0&&p.inv<=0&&Math.hypot(p.x-a.x,p.y-a.y)<rj){a.life=0;herirJugador(a.dmg,a.x,a.y);if(!C.tiron&&a.e.hp>0)C.tiron={e:a.e,t:.7}}}
+   if(a.life>0&&p.inv<=0&&Math.hypot(p.x-a.x,p.y-a.y)<rj){a.life=0;herirJugador(a.dmg,a.x,a.y);if(!C.tiron&&a.e.hp>0){C.tiron={e:a.e,t:.7};C.ship?grito('arponNave','¡Nos han arponeado! ¡Apártate de su proa!'):grito('arpon','¡Te ha enganchado! ¡Embiste para romper el cable!')}}}
   C.arpones=C.arpones.filter(a=>a.life>0&&a.x>-40&&a.x<CW+40&&a.y>-40&&a.y<CH+40)}
  if(C.tiron){const T2=C.tiron,e=T2.e;T2.t-=dt;const d=Math.hypot(e.x-p.x,e.y-p.y)||1,tope=C.ship?60:26;
   if(e.hp<=0||p.dash||T2.t<=0||d<tope)C.tiron=null;else{const v=(C.ship?140:190)*dt;p.x+=(e.x-p.x)/d*v;p.y+=(e.y-p.y)/d*v}}
  if(C.botes){for(const b of C.botes){b.t+=dt;if(b.t>=b.dur){b.fin=1;(C.gases||(C.gases=[])).push({x:b.tx,y:b.ty,r:30,t:4.5});sfx('enAcido',b.tx)}}C.botes=C.botes.filter(b=>!b.fin)}
- if(C.gases){for(const g of C.gases){g.t-=dt;if(Math.hypot((p.x-g.x)/g.r,(p.y-g.y)/(g.r*.65))<1)p.lento=Math.max(p.lento,.25)}C.gases=C.gases.filter(g=>g.t>0)}
- if(C.estacas){for(const s of C.estacas){s.t-=dt;s.arm-=dt;s.cd-=dt;if(s.arm<=0&&s.cd<=0&&Math.hypot(p.x-s.x,(p.y-s.y)*1.3)<14){s.cd=1;herirJugador(3,s.x,s.y);p.lento=Math.max(p.lento,.8)}}C.estacas=C.estacas.filter(s=>s.t>0)}}
+ if(C.gases){for(const g of C.gases){g.t-=dt;if(Math.hypot((p.x-g.x)/g.r,(p.y-g.y)/(g.r*.65))<1){p.lento=Math.max(p.lento,.25);grito('gas','¡Gas! ¡Nos frena! ¡Sal de la nube!')}}C.gases=C.gases.filter(g=>g.t>0)}
+ if(C.estacas){for(const s of C.estacas){s.t-=dt;s.arm-=dt;s.cd-=dt;if(s.arm<=0&&s.cd<=0&&Math.hypot(p.x-s.x,(p.y-s.y)*1.3)<14){s.cd=1;herirJugador(3,s.x,s.y);p.lento=Math.max(p.lento,.8)}}C.estacas=C.estacas.filter(s=>s.t>0)}
+ actualizaLev2(dt)}
 /* en el suelo: nubes de gas y arpones clavados */
 function dibujaSueloLev(g){const T=C.t;
  for(const n of C.gases||[]){const a=Math.min(1,n.t/.8);g.globalAlpha=.32*a;g.fillStyle='#7a8a4a';g.beginPath();g.ellipse(n.x,n.y,n.r,n.r*.65,0,0,6.283);g.fill();
@@ -161,7 +162,8 @@ function dibujaAireLev(g){const T=C.t,p=C.pl;
  if(C.tiron){const e=C.tiron.e;g.strokeStyle='#e8d8a8';g.lineWidth=1;g.beginPath();g.moveTo(e.x,e.y-4);g.lineTo(p.x,p.y-4);g.stroke()}
  for(const e of C.en){if(e.hp<=0)continue;
   if((e.k==='arponero'||e.k==='ballenera')&&e.st===1){g.globalAlpha=.25+.2*Math.sin(T*20);g.strokeStyle='#ffcf5a';g.lineWidth=.6;const a=e.mira??Math.atan2(p.y-e.y,p.x-e.x);g.beginPath();g.moveTo(e.x,e.y-4);g.lineTo(e.x+Math.cos(a)*200,e.y-4+Math.sin(a)*200);g.stroke();g.globalAlpha=1}
-  if(e.em===1){g.globalAlpha=.3+.3*((T*10|0)%2);g.strokeStyle='#ff4d6d';g.lineWidth=e.E.jefe?3:2;const L=e.E.jefe?165:120;g.beginPath();g.moveTo(e.x,e.y);g.lineTo(e.x+Math.cos(e.da)*L,e.y+Math.sin(e.da)*L);g.stroke();g.globalAlpha=1}}}
+  if(e.em===1){g.globalAlpha=.3+.3*((T*10|0)%2);g.strokeStyle='#ff4d6d';g.lineWidth=e.E.jefe?3:2;const L=e.E.jefe?165:120;g.beginPath();g.moveTo(e.x,e.y);g.lineTo(e.x+Math.cos(e.da)*L,e.y+Math.sin(e.da)*L);g.stroke();g.globalAlpha=1}}
+ dibujaAireLev2(g)}
 
 /* ---------- la campaña ---------- */
 CAMP_DATOS.leviatan={n:'La ruta del Leviatán',escala:[1.1],esc:'lev_',
@@ -195,7 +197,7 @@ Object.assign(ESCENAS,{
 /* ---------- eventos del sector ---------- */
 EVENTOS.push(
  {id:'lev_cria',camp:'leviatan',sec:1,u:1,t:'Una cría herida',d:'Una cría de leviatán flota sola, con un arpón ballenero clavado en el costado. Su canto suena como un llanto.',op:[
-  {t:'Arrancarle el arpón (−6 piezas)',si:P=>P.rec.piezas>=6,ef:P=>(dar(P,{piezas:-6}),moral(P,12),P.amenaza=Math.max(0,P.amenaza-10),'La cría se aleja hacia la corriente. La tripulación sonríe, y los balleneros pierden una pista.')},
+  {t:'Arrancarle el arpón (−6 piezas)',si:P=>P.rec.piezas>=6,ef:P=>(dar(P,{piezas:-6}),moral(P,12),cambiaOrden(10),P.amenaza=Math.max(0,P.amenaza-10),'La cría se aleja hacia la corriente. La tripulación sonríe, y los balleneros pierden una pista.')},
   {t:'Seguirla de lejos',ef:P=>(dar(P,{combustible:2}),'Nadando tras ella encuentras un remolino de la corriente: +2 combustible.')},
   {t:'Dejarla',ef:P=>(moral(P,-5),'Nadie dice nada. Nadie mira por la ventana.')}]},
  {id:'lev_eco',camp:'leviatan',sec:1,u:1,t:'Un eco en la carta',d:'La Carta del Vacío vibra y un canto grave atraviesa el casco. Algo enorme responde muy lejos.',op:[
@@ -205,3 +207,236 @@ EVENTOS.push(
   {t:'Atacarlos',ef:()=>({combate:'mercante',txt:'¡Al abordaje de la ballenera!',gana:P=>(dar(P,{cr:40}),'Liberas el cadáver y te quedas con su paga: +40 créditos.')})},
   {t:'Comprarles mineral (30 CR, +14 mineral)',si:P=>P.rec.cr>=30,ef:P=>(dar(P,{cr:-30,mineral:14}),'Te venden mineral de hueso. Huele a mar viejo.')},
   {t:'Pasar de largo',ef:()=>'Los dejas trabajar. El ruido de las sierras te sigue un buen rato.'}]});
+
+/* =====================================================================================
+   Avisos gritados: cada mecánica o enemigo nuevo se explica jugando, con un bocadillo
+   como si alguien de la tripulación gritara. Sale una vez por combate y solo las primeras
+   partidas (GRITO_VECES por aviso, guardado en el legado).
+   ===================================================================================== */
+const GRITO_VECES=3;
+function grito(k,txt){if(!C||!C.pl)return;C.gritosVistos=C.gritosVistos||{};if(C.gritosVistos[k])return;C.gritosVistos[k]=1;
+ LEG.gritos=LEG.gritos||{};if((LEG.gritos[k]||0)>=GRITO_VECES)return;LEG.gritos[k]=(LEG.gritos[k]||0)+1;guardarLegado();
+ const q=C.ship?null:C.al.find(a=>!a.ko);C.grito={k,txt,t:3.4,q,quien:q?q.c.n:(C.ship?'Puente':'Tripulación')};sfx('alarma')}
+function dibujaGrito(g){const G=C.grito;if(!G)return;const o=G.q&&!G.q.ko?G.q:C.pl;
+ g.save();g.globalCompositeOperation='source-over';g.font='8px "Jersey 10"';const tx=G.txt,w=Math.min(250,g.measureText(tx).width+12),h=22,x=Math.max(6,Math.min(CW-w-6,o.x-w/2)),y=Math.max(6,o.y-62),a=Math.min(1,G.t/.3);
+ g.globalAlpha=a;g.fillStyle=OUT;g.fillRect(x-1,y-1,w+2,h+2);g.fillStyle='#f0ead8';g.fillRect(x,y,w,h);
+ const cx=Math.max(x+6,Math.min(x+w-6,o.x));g.beginPath();g.moveTo(cx-4,y+h);g.lineTo(cx+4,y+h);g.lineTo(o.x,Math.min(o.y-20,y+h+8));g.fill();
+ g.fillStyle='#a83a2a';g.font='6px Silkscreen';g.textAlign='left';g.fillText(G.quien.toUpperCase(),x+5,y+8);g.fillStyle='#1a1020';g.font='8px "Jersey 10"';g.fillText(tx,x+5,y+18,w-10);g.restore()}
+
+/* =====================================================================================
+   Sector 2: el Santuario de los Cantores
+   ===================================================================================== */
+/* confianza de la Orden Peregrina (de −100 a 100): mejora lo que ofrecen sus templos */
+const orden=()=>(P&&P.orden)||0;
+function cambiaOrden(v){if(P)P.orden=Math.max(-100,Math.min(100,orden()+v))}
+const nivelOrden=()=>orden()>=60?3:orden()>=30?2:1;
+/* el Contramaestre: ballenero enorme con ancla-garfio y escudo de omóplato de leviatán */
+const CONTRAMAESTRE=f=>T(SC([
+ ...RE(cabezaLimpia(sinEspada(PIR(f))),{'#e6e0d0':LB2,'#7a5034':'#3a2a22','#3a2c44':LPAN,'#d49a6a':'#b07a52'}),...SUESTE(LB1,LB2),
+ ['l',24,2,24,28,1.4,LHIE],['p',[19,26,24,31,29,26,28.4,29,24,33,19.6,29],LHIE],['e',24,2.4,1.6,1.6,LHIE2],['l',21,4,27,4,1,LHIE],['e',20.6,22.8,1.6,1.6,'#b07a52'],
+ ['p',[.6,14,7.6,12.6,9,26,4.6,31,.4,25],LHU],['p',[1.6,15,6.6,14,7.6,24,4.6,28,1.4,24],LHU2],
+ ...DT([['l',1,15,7,13.4,.5,'#ffffff',.9],['l',3,17,6,25,.5,'#8e8670',.3],['l',22.6,3.4,25.4,3.4,.5,'#8a8f98',1],['l',23.4,3,23.4,27,.5,'#8a8f98',1]])],1.85),3,1);
+/* un cantor que te acompaña en combate: túnica violeta, capucha e incensario de luz */
+const CANTOR_AL=f=>[...RE(cabezaLimpia(sinEspada(PIR(f))),{'#e6e0d0':'#4a3a5a','#7a5034':'#32283e','#3a2c44':'#2a2232'}),
+ ['p',[8.6,10,8.8,3.6,13,1.2,17.2,3.6,17.6,10,16.4,6.2,9.8,6.2],'#5a4a6a'],['r',11.6,14,1.6,7,'#c8a040'],['r',10,16,4.8,1.4,'#c8a040'],
+ ['l',20.6,23,22+f,28,.5,LCAB],['e',22+f,29,2.2,1.8,'#c8a040'],['e',22+f,28.6,1,1,'#ffe3a0',{glow:1}]];
+/* la nave insignia de Ámbar: una ballenera grande (lugarteniente del sector 2, en el espacio) */
+const INSIGNIA=()=>[...SC(BALLENERA(),1.5),['e',40.5,36,4,4,'#a83a2a'],['e',40.5,36,2,2,LLAM,{glow:1}]];
+function registrarLev2(){regS('contramaestre',60,66,CONTRAMAESTRE);regS('cantorAl',30,35,CANTOR_AL);
+ reg1('insignia',Math.ceil(81*ESC_NAVE),Math.ceil(77*ESC_NAVE),SCN(INSIGNIA(),ESC_NAVE));registrarLev3()}
+Object.assign(ENEM,{
+ contramaestre:{k:'contramaestre',vida:850,vel:24,dano:8,xp:30,ia:'jefe_contra',r:30,jefe:1,escudo:1,n:'EL CONTRAMAESTRE'},
+ insignia:{k:'insignia',vida:560,vel:26,dano:6,xp:20,ia:'jefe_insignia',r:44,jefe:1,lug:1,nave:1,n:'LA INSIGNIA DE ÁMBAR'}});
+function lanzaArponDesde(e,x,y,a,sp,dmg){(C.arpones||(C.arpones=[])).push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1.8,e,dmg});sfx('lanzar',x)}
+Object.assign(IA_NUEVAS,{
+ /* el Contramaestre: su escudo para las balas de frente; lanza el ancla y tira de ti, y barre a su alrededor */
+ jefe_contra(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;if(!e.avisado){e.avisado=1;grito('escudo','¡Su escudo para las balas! ¡Rodéalo y dispárale por la espalda!')}
+  if(e.barre>0){e.barre-=dt;if(e.barre<=0){sfx('explosion',e.x);boom(e.x,e.y,16);if(Math.hypot(p.x-e.x,p.y-e.y)<72)herirJugador(e.dano*1.6,e.x,e.y);for(const a of C.al)if(!a.ko&&Math.hypot(a.x-e.x,a.y-e.y)<72)herirAliado(a,e.dano)}return[ang,0]}
+  e.bc=(e.bc??5)-dt;if(e.bc<=0&&dT<110){e.bc=fu?4.5:6.5;e.barre=.9;grito('barrido','¡Va a barrer con el ancla! ¡Aléjate del círculo!');return[ang,0]}
+  if(e.cd<=0&&dT>70&&!C.tiron){lanzaArpon(e,ang,250,e.dano);e.cd=fu?3:4}
+  if(fu&&e.t%9<dt){spawnEn('despiezador',e.x-40,e.y+20);spawnEn('arponero',e.x+40,e.y+20)}
+  return[ang,vel]},
+ /* la insignia de Ámbar: abanicos de arpones desde la proa, andanadas y cazas de escolta */
+ jefe_insignia(e,dt,tg,dT,ang,vel){const p=C.pl;ang=0;vel=0;e.x=CW/2+Math.sin(e.t*.45)*170;e.y=86+Math.sin(e.t*.8)*10;const fu=e.hp<e.max*.5;
+  if(e.cd<=0){const a0=Math.atan2(p.y-e.y-40,p.x-e.x),n=fu?5:3;for(let i=0;i<n;i++)lanzaArponDesde(e,e.x,e.y+44,a0+(i-(n-1)/2)*.2,230,e.dano*.8);e.cd=fu?2.6:3.4}
+  e.and=(e.and??1.5)-dt;if(e.and<=0){e.and=fu?1.6:2.2;for(let i=-1;i<=1;i++)disparoEn(e.x+(i*30),e.y+20,p.x,p.y,e.dano*.5,'#ff9a3c',160,i*.1)}
+  if(e.t%7<dt)for(let i=0;i<2;i++)spawnEn(fu&&i?'ballenera':'caza',e.x+(i?60:-60),e.y+30);return[ang,vel]}});
+Object.assign(RETR,{
+ salmodia:()=>raster(32,30,SOB(BUSTO({piel:'#b98a6a',pelo:'#c8c0d0',fem:1,ropa:'#4a3a5a',ropa2:'#32283e',cuello:'#c8a040',som:'capucha',somC:'#6a5a7a'}))),
+ contramaestre:()=>raster(32,30,SOB(BUSTO({piel:'#b07a52',pelo:'#3a2418',barba:1,ropa:LB2,ropa2:'#3a2a22',som:'gorra',somC:LB1,somC2:LB2})))});
+Object.assign(NOMBRE,{salmodia:'Madre Salmodia',contramaestre:'El Contramaestre'});
+/* destinos nuevos del mapa: el templo de los Cantores (sector 2, y uno en el 3) y los leviatanes de la manada (sector 3) */
+Object.assign(TIPOS,{
+ templo:{n:'Templo de los Cantores',t:'SANTUARIO',col:'#c79bff',d:'Los Cantores te ayudan: curación, información o un cantor que lucha contigo. Mejor cuanto más confíen en ti.'},
+ manada:{n:'Leviatán de la manada',t:'MANADA',col:'#7fe3ff',d:'Un leviatán vivo que nada con la migración. Se mueve a cada salto que das.'}});
+Object.assign(LLEGADAS,{
+ templo:(n,av)=>{const o=orden(),nv=nivelOrden(),img=ICONOS_MAPA&&ICONOS_MAPA.templo;
+  if(o<=-20){nodoOpciones(n,av,'SANTUARIO','#c79bff','Puertas cerradas','Los Cantores no te abren: han oído lo que haces con sus leviatanes. Confianza de la Orden: '+o+'.',[
+   {t:'Pedir perdón y dejar una ofrenda (30 CR): +15 de confianza',ok:P.rec.cr>=30,ef:()=>{dar(P,{cr:-30});cambiaOrden(15);return'Los Cantores aceptan la ofrenda en silencio. La próxima vez quizá te abran.'}},
+   {t:'Seguir el viaje',ef:()=>'Te vas con el canto de fondo, que suena a reproche.'}],img);return}
+  const cura=[30,50,80][nv-1],info=[15,25,40][nv-1],al=[2,3,4][nv-1];
+  nodoOpciones(n,av,'SANTUARIO','#c79bff','Templo de los Cantores','Un templo sobre el lomo de un leviatán dormido. Los Cantores te ofrecen una sola ayuda. Confianza de la Orden: '+o+' (nivel '+nv+' de 3).',[
+   {t:`Curación: el casco recupera un ${cura}% y la tripulación sana sus heridas`,ef:()=>{P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*cura/100));P.trip.forEach(c=>c.herida=0);P.cap.vida=Math.min(P.cap.vidaMax,P.cap.vida+Math.round(P.cap.vidaMax*cura/100));cambiaOrden(3);return'Los Cantores cantan sobre tu casco y tus heridas. Hasta el metal parece agradecido.'}},
+   {t:`Información: despistan a la flota de Ámbar (−${info}% de persecución)`,ef:()=>{P.amenaza=Math.max(0,P.amenaza-info);cambiaOrden(3);return'Los Cantores mandan a la flota ballenera tras un eco falso. Ganas tiempo.'}},
+   {t:`Un cantor viene contigo: lucha y te cura en los próximos ${al} combates`,ef:()=>{P.cantor=Math.max(P.cantor||0,al);cambiaOrden(3);return'Un cantor sube a bordo con su incensario de luz. Dice que no sabe pelear, pero que sabe cantar muy fuerte.'}}],img)},
+ manada:(n,av)=>{const img=ICONOS_MAPA&&ICONOS_MAPA.manada;
+  nodoOpciones(n,av,'MANADA','#7fe3ff','Leviatán de la manada','Un leviatán vivo nada a tu lado, enorme y tranquilo. Sobre su lomo se mueven cosas pequeñas y hambrientas.',[
+   {t:'Desembarcar en su lomo (fauna, mucho mineral)',ef:()=>({combate:combateDe('planeta',P.sector,{titulo:'Sobre el lomo del leviatán',mult:1.5}),txt:'¡Al lomo del leviatán!',txtFin:'Limpias el lomo de parásitos. El leviatán canta, y la Orden se entera.',trasGanar:()=>cambiaOrden(8)})},
+   {t:'Descansar a su sombra (casco +20%, −10% de persecución)',ef:()=>{P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.2));P.amenaza=Math.max(0,P.amenaza-10);return'A la sombra del leviatán, la flota ballenera no te ve. Reparas con calma.'}},
+   {t:'Seguir el viaje',ef:()=>'Lo ves alejarse con la manada.'}],img)}});
+const LCAR1='#c9c1aa',LCAR2='#b5ad95',LCAR3='#a89e86',LCAR4='#d8d0ba';
+/* iconos de los destinos nuevos (los añade iconosMapa) */
+const ICONOS_LEV=()=>({
+ templo:raster(36,32,[['e',18,26,16,5,LCAR3],['e',18,24,14,4,LCAR1],['r',10,12,16,12,'#4a3a5a'],['p',[8,12,18,3,28,12],'#6a5a7a'],['r',16,16,4,8,'#ffe3a0',{glow:1}],['e',18,6,1.4,1.4,'#c79bff',{glow:1}],['r',11,15,2,3,'#c79bff',{glow:1}],['r',23,15,2,3,'#c79bff',{glow:1}]]),
+ manada:raster(40,26,[['p',[2,8,7,13,2,18,5,13],LCAR3],['e',20,13,13,7,LCAR1],['e',30,12,7,6,LCAR4],['p',[16,17,12,24,22,19],LCAR3],['e',32,10,1.4,1.4,LOJO,{glow:1}],...[0,1,2].map(i=>['e',14+i*5,7,1,1,LOJO,{glow:1}])])});
+/* el cantor aliado: flota junto al capitán, cura cada pocos segundos y dispara luz a los enemigos */
+function cantorEnCombate(dt){const p=C.pl;
+ if(!C.levIni){C.levIni=1;if(P&&P.cantor>0&&!C.ship&&!C.cfg.seguro){P.cantor--;C.cantor={x:p.x-30,y:p.y-10,cd:1,cc:2};grito('cantor','¡Un cantor viene con nosotros! Nos curará mientras luchamos.')}}
+ const K=C.cantor;if(!K)return;K.x+=(p.x-34-K.x)*Math.min(1,dt*3);K.y+=(p.y-12+Math.sin(C.t*2)*4-K.y)*Math.min(1,dt*3);K.cd-=dt;K.cc-=dt;
+ if(K.cc<=0){K.cc=3;const c=1+nivelOrden();if(p.hp<p.max){p.hp=Math.min(p.max,p.hp+c);C.nums.push({x:p.x,y:p.y-30,v:c,life:.6,col:'#e8c8ff'})}}
+ const e=near(K.x,K.y,C.en,170);if(e&&K.cd<=0){K.cd=1.4;disparo(K.x,K.y-4,e.x,e.y,{vel:260,col:'#e8c8ff',dmg:2+nivelOrden()})}}
+
+/* =====================================================================================
+   Sector 3: la Migración (fauna del leviatán, la manada que se mueve y las Fauces)
+   ===================================================================================== */
+const pezHueso=(x,y,k=1)=>[['p',[x-2.4*k,y-1.6*k,x,y,x-2.4*k,y+1.6*k],LHU2],['l',x,y,x+6*k,y,.7,LHU],
+ ...[1.5,3,4.5].map(d=>['l',x+d*k,y-1.8*k,x+d*k,y+1.8*k,.5,LHU]),['p',[x+5.6*k,y-1.7*k,x+9*k,y,x+5.6*k,y+1.7*k],LHU],['e',x+6.9*k,y-.3*k,.6,.6,LOJO,{glow:1}]];
+const ondaL=(x,y,len,amp,n,gr,col)=>{const L=[];let px=x,py=y;for(let i=1;i<=n;i++){const ny=y+len*i/n,nx=x+Math.sin(i*1.3)*amp;L.push(['l',px,py,nx,ny,gr,col]);px=nx;py=ny}return L};
+/* rémora «lamprea»: gusano con la boca redonda llena de dientes */
+const REMORA=f=>[...[0,1,2,3,4,5].map(i=>['e',3+i*3.6,9+Math.sin(i*.9+f*1.6)*1.8,3,2.8,'#6e7a6a',{g:'c'}]),['e',25,8,3.6,3.8,'#8a9a84'],['e',25.8,8,2.4,2.6,'#3a1a1a'],
+ ...dientesCirc(25.8,8,1.6,8,LHU),['e',22.6,5.6,.8,.8,LOJO,{glow:1}],...DT([...[0,1,2,3,4].map(i=>['r',4+i*3.6,7.4+Math.sin(i*.9+f*1.6)*1.8,1,.6,'#a8b8a0',.9])])];
+/* cría acorazada: piel oscura, placas de hueso en el lomo y un cuerno corto */
+const CRIA=f=>[['p',[2,5+f,8,10,2,15-f,5,10],'#8e8670'],['e',16,11,11,6,LCAR3,{g:'c'}],['e',25,10.6,7,5.6,LCAR2,{g:'c'}],['p',[14,14,10,20,19,15.6],'#8e8670'],
+ ...[0,1,2,3,4].map(i=>['e',10+i*4,5.4-Math.sin(i*.8)*.6,2.4,1.6,'#ece6da']),['p',[29.6,7,35,4.6,31.6,9.6],LHU],['e',27.4,9.2,1.3,1.3,LOJO,{glow:1}],['r',27,13,5,.8,'#4a3428'],
+ ...DT([...[0,1,2,3,4].map(i=>['l',8.6+i*4,5.4,11.4+i*4,5.4,.5,'#a89e86',.2]),['l',30,7.4,34,5.2,.5,'#ffffff',.9]])];
+/* pólipo flotante: bulbo con tentáculos y puntas que brillan */
+const POLIPO=f=>[...[4,7.4,10.5,13.6,17].flatMap(x=>ondaL(x,9,12,.8+f*.4,4,.8,'#6a5a7a')),...[4,7.4,10.5,13.6,17].map(x=>['e',x+Math.sin(5.2)*.8,21,.7,.7,'#c79bff',{glow:1}]),
+ ['e',10.5,8,7,6.4,'#7a6a8a'],['e',9,6,3,2.4,'#9a8aaa',{t:.8}],['e',10.5,9,2,1.6,LOJO,{glow:1}],...DT([['l',4,8,17,8,.5,'#5a4a6a',.15],['l',6,4,9,2.4,.5,'#c8b8d8',.9]])];
+/* pez de hueso «espina» (salen en bancos) */
+const PEZ=f=>pezHueso(3,4.5+f*.4,1);
+/* la factoría ballenera «las Fauces»: boca de cuchillas con un horno al fondo; abierta, el horno es su punto débil */
+const FAUCES=abierta=>[
+ ...[16,30,52,66].flatMap(x=>[['r',x,0,8,7,GM3],['r',x+1.4,.4,5,2,ENG,{glow:1}]]),
+ ['l',8,26,2,52,2.8,LHIE],['l',82,26,88,52,2.8,'#3e4248'],['p',[2,52,0,60,5,58],LACE],['p',[2,52,6,60,8,54],LACE],['p',[88,52,90,60,85,58],LACE],['p',[88,52,84,60,82,54],LACE],
+ ['p',[10,5,80,5,85,15,85,36,72,44,18,44,5,36,5,15],'#5a5048',{g:'h'}],['p',[45,5,80,5,85,15,85,36,72,44,45,44],'#4c443e',{g:'h'}],
+ ...(abierta?[['e',45,51,8,7,'#3a1a10'],['e',45,51,5,4.4,'#ff7a3a',{glow:1}],['e',45,51,2.4,2,'#fff0a0',{glow:1}]]:[['e',45,51,8,7,'#2a1a14'],['e',45,51,4,3,'#6a2a1a']]),
+ ...(abierta?[['p',[18,40,44,44,40,64,26,62,15,52],LHIE,{g:'fl'}],['p',[72,40,46,44,50,64,64,62,75,52],'#3e4248',{g:'fr'}]]:[['p',[18,40,46,44,45,64,26,62,15,52],LHIE,{g:'fl'}],['p',[72,40,44,44,45,64,64,62,75,52],'#3e4248',{g:'fr'}]]),
+ ...[0,1,2,3].map(i=>['p',[37-i*3.4,46+i*4,41-i*3,48+i*4,37.4-i*3.4,49.6+i*4],LACE]),...[0,1,2,3].map(i=>['p',[53+i*3.4,46+i*4,49+i*3,48+i*4,52.6+i*3.4,49.6+i*4],LACE]),
+ ['r',37,10,16,10,'#3a3e46'],['r',39,12.4,12,2,GLASS],['e',18,20,6,4.4,'#3a2420'],['e',18,20,4,2.8,'#ff9a3c',{glow:1}],['e',72,20,6,4.4,'#3a2420'],['e',72,20,4,2.8,'#ff9a3c',{glow:1}],
+ ...[[12,32],[78,32],[30,30],[60,30]].flatMap(([x,y])=>[['e',x,y,3.4,3.4,LHIE2],['e',x,y,2.2,2.2,LHIE],['r',x-.6,y+1,1.2,5,LACE],['e',x,y,.9,.9,'#ff5a3a',{glow:1}]]),
+ ...DT([['l',10,5,5,15,.6,'#a89880',.95],['l',5,15,5,36,.6,'#a89880',.85],...[0,1,2,3,4,5,6,7,8].map(i=>['l',8+i*8.6,40,11+i*8.6,42.6,1,LB1,.9]),...[0,1,2,3,4].map(i=>['r',40+i*2.2,12.8,1,.7,'#ffe0a0',1])])];
+const ESC_FAUCES=1.6;
+/* si muere una cría, la manada (y la Orden) se enfadan */
+function criaMuere(){P.amenaza+=12;cambiaOrden(-8);banner('LA MANADA SE ENFADA',1.6);grito('criaMuerta','¡Hemos matado a una cría! La manada nos va a seguir…')}
+function registrarLev3(){regB('remora',30,17,REMORA);regB('cria',36,21,CRIA);reg('polipo',21,23,f=>SOB(POLIPO(f),.72));regB('pez',13,9,PEZ);
+ reg1('fauces',Math.ceil(90*ESC_FAUCES),Math.ceil(64*ESC_FAUCES),SCN(FAUCES(0),ESC_FAUCES));reg1('faucesA',Math.ceil(90*ESC_FAUCES),Math.ceil(64*ESC_FAUCES),SCN(FAUCES(1),ESC_FAUCES))}
+Object.assign(JEFE_ICONO,{contramaestre:()=>raster(36,42,SOB(SC(CONTRAMAESTRE(0),.62))),fauces:()=>raster(60,42,SC(FAUCES(1),.62))});
+Object.assign(ENEM,{
+ remora:{k:'remora',vida:8,vel:62,dano:1,xp:1,ia:'remora',r:11,d:'Se te pega y te chupa la vida. Corre para quitártela de encima.'},
+ cria:{k:'cria',vida:60,vel:16,dano:5,xp:3,ia:'cria',r:17,alMorir:criaMuere,d:'Una cría de leviatán: no ataca si no la atacas. Si muere, la manada se enfada.'},
+ polipo:{k:'polipo',vida:14,vel:26,dano:3,xp:2,ia:'polipo',r:11,vuela:1,cd:3,dist:130,d:'Flota y suelta esporas lentas. Esquívalas.'},
+ pez:{k:'pez',vida:4,vel:80,dano:2,xp:0,ia:'pez',r:7,d:'Llegan en bancos: flojos, pero muchos.'},
+ fauces:{k:'fauces',vida:1000,vel:18,dano:8,xp:30,ia:'jefe_fauces',r:62,jefe:1,nave:1,n:'LA FACTORÍA BALLENERA «LAS FAUCES»'}});
+Object.assign(IA_NUEVAS,{
+ /* rémora: busca al jugador, se pega y le chupa la vida hasta que se aleja corriendo o embiste */
+ remora(e,dt,tg,dT,ang,vel){const p=C.pl;
+  if(e.pegada){e.x=p.x+e.ox;e.y=p.y+e.oy;e.mov+=Math.hypot(p.x-e.lx,p.y-e.ly);e.lx=p.x;e.ly=p.y;e.dr-=dt;
+   if(e.dr<=0){e.dr=.5;if(p.inv<=0){p.hp=Math.max(1,p.hp-1);C.nums.push({x:p.x,y:p.y-22,v:1,life:.5,col:'#ff4d6d'})}}
+   if(e.mov>150||p.dash){e.pegada=0;e.cd=1.6;const a=Math.random()*6.28;e.x=p.x+Math.cos(a)*40;e.y=p.y+Math.sin(a)*30;banner('¡TE LA QUITAS DE ENCIMA!',1)}return[ang,0]}
+  if(dT<14&&e.cd<=0&&tg===p){e.pegada=1;e.ox=e.x-p.x;e.oy=e.y-p.y;e.mov=0;e.lx=p.x;e.ly=p.y;e.dr=.5;grito('remora','¡Una rémora! ¡Corre, muévete y quítatela de encima!');return[ang,0]}
+  return[ang+Math.sin(C.t*5+e.wob)*.4,vel]},
+ /* cría: tranquila mientras no la toquen; herida, embiste. Si muere, la manada (y la Orden) se enfadan */
+ cria(e,dt,tg,dT,ang,vel){if(e.dano0===undefined){e.dano0=e.dano;e.dano=0;grito('cria','¡Es una cría! Si la matamos, la manada se enfadará.')}
+  if(!e.enf&&e.hp<e.max){e.enf=1;e.dano=e.dano0}
+  if(!e.enf){e.da=e.da??Math.random()*6.28;if(e.t%3<dt)e.da+=(Math.random()-.5)*2;return[e.da,vel*.6]}return[ang,vel*1.4]},
+ /* pólipo: flota a distancia y suelta esporas lentas en abanico */
+ polipo(e,dt,tg,dT,ang,vel){const p=C.pl,E=e.E;if(dT<E.dist-30)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;ang+=Math.sin(C.t*1.5+e.wob)*.5;
+  if(e.cd<=0&&dT<E.dist+120){e.cd=E.cd*(.8+Math.random()*.4);for(let i=-1;i<=1;i++)disparoEn(e.x,e.y,p.x,p.y,e.dano,'#c79bff',70,i*.3,{life:5});grito('polipo','¡Esporas! Van despacio: ¡esquívalas!')}return[ang,vel]},
+ /* pez de hueso: llega en bancos de cinco, rápido y en zigzag */
+ pez(e,dt,tg,dT,ang,vel){if(!e.banco){e.banco=1;for(let i=0;i<4;i++){const o=spawnEn('pez',e.x+(Math.random()-.5)*30,e.y+(Math.random()-.5)*30);o.banco=1}grito('peces','¡Un banco de peces de hueso! Son flojos, pero vienen muchos.')}
+  return[ang+Math.sin(C.t*6+e.wob)*.5,vel]},
+ /* las Fauces: arriba, de lado a lado. Cierra y abre la boca: abierta, el horno recibe el doble de daño y escupe fuego.
+    Fase 1: garras que arponean. Fase 2: además, torretas. Fase 3: suelta balleneras */
+ jefe_fauces(e,dt,tg,dT,ang,vel){const p=C.pl,fa=e.hp>e.max*.66?1:e.hp>e.max*.33?2:3;ang=0;vel=0;e.x=CW/2+Math.sin(e.t*.35)*170;e.y=92+Math.sin(e.t*.6)*8;
+  if(fa!==e.fase){if(e.fase)banner(fa===2?'LAS FAUCES ABREN SUS TORRETAS':'LAS FAUCES SUELTAN SUS BALLENERAS',1.6);e.fase=fa}
+  e.boca=(e.boca??4)-dt;if(e.boca<=0){e.abierta=!e.abierta;e.boca=e.abierta?3:(fa===3?3:4);if(e.abierta){sfx('alarma',e.x);grito('horno','¡Ha abierto la boca! ¡Dispara al horno ahora!')}}
+  e.sk=e.abierta?'faucesA':'fauces';e.mulDano=e.abierta?2:.45;
+  if(e.abierta){e.fu=(e.fu??0)-dt;if(e.fu<=0){e.fu=.5;for(let i=-2;i<=2;i++)disparoEn(e.x,e.y+60,p.x,p.y,e.dano*.5,'#ff9a3c',140,i*.16)}}
+  if(e.cd<=0&&!C.tiron){for(const s of[-1,1])lanzaArponDesde(e,e.x+s*68,e.y+48,Math.atan2(p.y-e.y-48,p.x-e.x-s*68),220,e.dano*.7);e.cd=fa===1?3.2:4}
+  if(fa>=2){e.tor=(e.tor??2)-dt;if(e.tor<=0){e.tor=2.4;for(const s of[-1,1])disparoEn(e.x+s*48,e.y+20,p.x,p.y,e.dano*.5,'#ff4d6d',150)}}
+  if(fa===3&&e.t%8<dt)spawnEn('ballenera',e.x+(Math.random()<.5?-90:90),e.y+50);
+  return[ang,vel]}});
+
+/* la manada se mueve: a cada salto, los leviatanes que no has visitado suben o bajan y sus rutas cambian */
+function moverManada(){const M=P.mapa;if(!M||!M.nodos.some(n=>n.tipo==='manada'))return;
+ const col=c=>M.nodos.filter(n=>n.col===c);
+ for(const n of M.nodos){if(n.tipo!=='manada'||n.hecho||n.id===P.nodo)continue;n.dir=n.dir||(Math.random()<.5?1:-1);n.y+=n.dir*34;if(n.y<70||n.y>310){n.dir*=-1;n.y=Math.max(70,Math.min(310,n.y))}
+  M.enl=M.enl.filter(([a,b])=>a!==n.id&&b!==n.id);
+  const cerca=(L,k)=>[...L].sort((p,q)=>Math.abs(p.y-n.y)-Math.abs(q.y-n.y)).slice(0,k);
+  for(const a of cerca(col(n.col-1),2))M.enl.push([a.id,n.id]);for(const b of cerca(col(n.col+1),2))M.enl.push([n.id,b.id]);
+  /* que nadie se quede sin ruta de entrada */
+  for(const b of col(n.col+1))if(!M.enl.some(([x,y])=>y===b.id)){const a=cerca(col(n.col).filter(q=>q.id!==n.id),1)[0]||n;M.enl.push([a.id,b.id])}}}
+
+/* destinos especiales de cada sector: templos en el 2, manada (y un templo) en el 3 */
+function destinosLev(s,nodos){const libres=()=>nodos.filter(q=>q.col>=2&&q.col<=5&&['mercante','pecio','planeta','evento','tormenta'].includes(q.tipo));
+ const poner=(t,k)=>{for(let i=0;i<k;i++){const L=libres();if(L.length)pick(L).tipo=t}};
+ if(s===2)poner('templo',2);if(s===3){poner('manada',3);poner('templo',1)}}
+
+/* lo de los sectores 2 y 3 que pasa en cada fotograma de combate */
+function actualizaLev2(dt){if(C.grito){C.grito.t-=dt;if(C.grito.t<=0)C.grito=null}cantorEnCombate(dt);
+}
+function dibujaAireLev2(g){const T=C.t,p=C.pl;
+ for(const e of C.en)if(e.k==='contramaestre'&&e.barre>0){g.globalAlpha=.25+.3*((T*10|0)%2);g.strokeStyle='#ff4d6d';g.lineWidth=2;g.beginPath();g.ellipse(e.x,e.y,72,54,0,0,6.283);g.stroke();g.globalAlpha=1}
+ const K=C.cantor;if(K&&spr.cantorAl){const s=spr.cantorAl[(T*3|0)%2];g.save();g.globalAlpha=.9;if(p.x<K.x){g.translate(K.x,0);g.scale(-1,1);g.translate(-K.x,0)}g.drawImage(s,K.x-s.width/2|0,K.y-s.height/2|0);g.restore();
+  g.globalAlpha=.25+.1*Math.sin(T*3);g.fillStyle='#e8c8ff';g.beginPath();g.ellipse(K.x,K.y+16,10,3,0,0,6.283);g.fill();g.globalAlpha=1}
+ dibujaGrito(g)}
+
+/* ---------- los sectores 2 y 3 de la campaña ---------- */
+CAMP_DATOS.leviatan.escala=[1.1,1.5,1.85];
+CAMP_DATOS.leviatan.fin={t:'Las Fauces se hunden',d:'La factoría ballenera arde en la Migración. Los leviatanes siguen nadando hacia su cementerio, y tú detrás.'};
+Object.assign(CAMP_DATOS.leviatan.sectores[0],{aviso:'Las rutas azules son la corriente: por ellas, saltar no gasta combustible.'});
+CAMP_DATOS.leviatan.sectores.push(
+ {n:'El Santuario de los Cantores',d:'Templos sobre lomos de leviatanes dormidos. Los Cantores rezan; los balleneros afilan los arpones.',planeta:'selva',pc:['#8a6aa8','#6a4a88','#b89ad8'],jefe:'contramaestre',esp:5,mus:5,
+  aviso:'Los templos de los Cantores te ayudan: cuanto más confíen en ti, mejor es su ayuda.',
+  elite:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:2,ballenera:1},jefe:'insignia',botin:'chatarra',titulo:'La insignia de Ámbar',rocas:2}),
+  combJefe:(s,sec)=>({modo:'C',fondo:sec.planeta,oleadas:1,dur:999,en:{arponero:2,despiezador:2,gasero:1},jefe:'contramaestre',botin:'cr',titulo:'El asalto al santuario'})},
+ {n:'La Migración',d:'Leviatanes vivos nadan por todas partes. Donde va la manada, van los balleneros… y su factoría.',planeta:'hielo',pc:['#5a7a98','#3a5a78','#8aaac8'],jefe:'fauces',esp:6,mus:6,
+  aviso:'Los leviatanes de la manada se mueven a cada salto: sus rutas cambian.',
+  elite:()=>({modo:'A',fondo:'cubierta',oleadas:1,dur:999,en:{arponero:2,despiezador:2},jefe:'ambar',botin:'cr',titulo:'La capitana Ámbar, otra vez'}),
+  combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{ballenera:1,caza:1},jefe:'fauces',botin:'chatarra',titulo:'La factoría ballenera',rocas:1})});
+/* en la Migración los desembarcos son sobre leviatanes: fauna en lugar de bichos */
+CAMP_DATOS.leviatan.combates.planeta=s=>s===3?{en:{remora:1.6,cria:.5,polipo:1.2,pez:1.4},titulo:'Desembarco en un leviatán'}:{};
+CAMP_DATOS.leviatan.sectores.forEach((sec,i)=>{sec.destinos=n=>destinosLev(i+1,n)});
+
+/* escenas de los sectores 2 y 3 */
+Object.assign(ESCENAS,{
+ lev_vence1:[{q:'voz',t:'La capitana Ámbar huye entre las costillas a la deriva, con media flota ardiendo.'},
+  {q:'ambar',t:'¡Esto no ha terminado! La migración es larga, y en el Santuario no te van a proteger para siempre.'},
+  {q:'voz',t:'La corriente sigue hacia el Santuario de los Cantores. La carta canta más fuerte que nunca.'}],
+ lev_lug2:[{q:'ambar',t:'¿Te gusta mi nave? La pagó el Comprador con huesos de leviatán. A ti te pagará con lo que quede.'},{q:'cap',t:'Bonita. Sería una pena hundirla.'}],
+ lev_jefe2:[{q:'salmodia',t:'Capitán, los balleneros asaltan el santuario. Su Contramaestre quiere los leviatanes dormidos… y la carta.'},
+  {q:'contramaestre',t:'¡Arriba ese escudo, chicos! Hoy despiezamos un dios.'},{q:'cap',t:'Hoy os vais a casa a nado.'}],
+ lev_vence2:[{q:'voz',t:'El Contramaestre cae de rodillas sobre las losas del templo. Los balleneros huyen dejando las escalas colgadas.'},
+  {q:'salmodia',t:'La carta canta como los leviatanes antiguos. No eres el primero que la trae, capitán. Pero quizá seas el último.'},
+  {q:'salmodia',t:'La manada ya nada hacia el cementerio. Síguela por la Migración, y que nuestros cantos te protejan.'}],
+ lev_lug3:[{q:'ambar',t:'¡Otra vez tú! Esta vez no hay corriente que te salve.'},{q:'cap',t:'Ni gabán que te tape, capitana.'}],
+ lev_jefe3:[{q:'voz',t:'Delante de la manada, una factoría del tamaño de una estación abre sus fauces de cuchillas. Dentro brilla un horno.'},
+  {q:'comprador',t:'Cada hueso que entra por esa boca es mío. Y tú, capitán, tienes algo que también será mío.'},{q:'cap',t:'Entonces tendrás que venir a buscarlo.'}],
+ lev_final:[{q:'voz',t:'Las Fauces se parten en dos y el horno se apaga. Los leviatanes pasan junto a los restos sin mirarlos.'},
+  {q:'salmodia',t:'Has abierto el camino, capitán. Más allá de la Migración está el cementerio. Y lo que guarda.'},
+  {q:'voz',t:'Fin provisional: la ruta del Leviatán sigue en el sector 4, el Cementerio, que todavía está en construcción.'}]});
+
+/* eventos de los sectores 2 y 3 */
+EVENTOS.push(
+ {id:'lev_coro',camp:'leviatan',sec:2,u:1,t:'Capilla asediada',d:'Unos balleneros han rodeado una capilla de los Cantores. Dentro se oye un canto que no se rinde.',op:[
+  {t:'Defender a los Cantores',ef:()=>({combate:'base',txt:'¡A defender la capilla!',gana:P=>(cambiaOrden(15),dar(P,{cr:30}),'Los Cantores te bendicen y te dan su ofrenda: +30 créditos y mucha más confianza.')})},
+  {t:'Seguir de largo',ef:P=>(cambiaOrden(-5),'El canto se apaga detrás de ti. La Orden lo recordará.')}]},
+ {id:'lev_peregrino',camp:'leviatan',sec:2,u:1,t:'Un peregrino',d:'Un cantor viejo pide que lo lleves al siguiente templo. No tiene con qué pagar.',op:[
+  {t:'Llevarlo (−2 raciones)',si:P=>P.rec.raciones>=2,ef:P=>(dar(P,{raciones:-2}),cambiaOrden(10),moral(P,5),'Canta todo el viaje. Al bajar, deja un buen recuerdo y más confianza de la Orden.')},
+  {t:'No hay sitio',ef:()=>'El viejo sonríe igual y sigue esperando.'}]},
+ {id:'lev_cria_perdida',camp:'leviatan',sec:3,u:1,t:'Una cría perdida',d:'Una cría se ha separado de la manada y nada en círculos, asustada.',op:[
+  {t:'Guiarla de vuelta (−2 combustible)',si:P=>P.rec.combustible>=2,ef:P=>(dar(P,{combustible:-2}),cambiaOrden(12),P.amenaza=Math.max(0,P.amenaza-10),'La cría vuelve con los suyos. La manada te abre paso y la flota ballenera te pierde de vista.')},
+  {t:'Dejarla',ef:()=>'La cría sigue dando vueltas. Alguien más la encontrará; probablemente un ballenero.'}]},
+ {id:'lev_canto_manada',camp:'leviatan',sec:3,u:1,t:'El canto de la manada',d:'Toda la manada canta a la vez. La Carta del Vacío responde con un brillo que ilumina el puente.',op:[
+  {t:'Seguir el canto',ef:P=>(dar(P,{combustible:3}),'El canto marca una corriente escondida: +3 combustible.')},
+  {t:'Grabarlo en la bitácora',ef:P=>(moral(P,10),'La tripulación pone la grabación cada noche. Duerme mejor.')}]});

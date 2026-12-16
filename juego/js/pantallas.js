@@ -352,7 +352,7 @@ function irSectorSuperado(){escena='titulo';const v=P.sector,s=secDe(v+1),J=secD
    <p class="dim" style="margin:0">Siguiente: <b class="au">${s.n}</b>. ${s.d}</p><span class="nota">Reparas el 40% del casco y cargas 2 de combustible en el salto largo. Los enemigos serán más duros.</span></div></div>
   <button data-a="ok" class="brilla">Saltar al sector ${v+1}</button></div></div>`,
   {ok:()=>{fallanContratos();P.sector++;P.mapa=generarSector(P.sector);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;P.amenaza=10;P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.4));P.rec.combustible+=2;P.pendiente=null;ICONOS_MAPA=null;
-   P.statsSec={...P.stats};nota('Llegas al '+secDe(P.sector).n+'.');guardar();UI.innerHTML='';transicionSector(P.sector-1,P.sector,irMapa)}});
+   P.statsSec={...P.stats};nota('Llegas al '+secDe(P.sector).n+'.');if(secDe(P.sector).aviso){nota(secDe(P.sector).aviso);setTimeout(()=>toast(secDe(P.sector).aviso),4200)}guardar();UI.innerHTML='';transicionSector(P.sector-1,P.sector,irMapa)}});
  animarCuentas()}
 /* las cifras marcadas con .cuenta suben contando, una detrás de otra (data-n: valor, data-i: orden, data-pre/data-suf: texto alrededor) */
 function animarCuentas(){const t0=performance.now(),els=[...UI.querySelectorAll('.cuenta')];if(!els.length)return;const pasoN=()=>{const t=(performance.now()-t0)/1000;let sigue=0;

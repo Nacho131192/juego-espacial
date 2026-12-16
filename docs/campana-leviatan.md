@@ -1,6 +1,6 @@
 # Campaña del Leviatán · Plan
 
-**Estado:** fases 0, 1 y 2 terminadas (versión 0.12.0). El sector 1 se juega entero, con un final provisional (ver «Sector 1 en el juego»). El siguiente paso es la fase 3, los sectores 2 y 3.
+**Estado:** fases 0 a 3 terminadas (versión 0.13.0). Los sectores 1, 2 y 3 se juegan enteros, con un final provisional tras las Fauces (ver «Sectores 2 y 3 en el juego»). El siguiente paso es la fase 4: el Cementerio, el Leviatán Anciano, el interior del leviatán, Ojo Rojo reconstruido y el final de verdad.
 
 Este documento es la referencia de la campaña. La historia general (precursores, la Carta del Vacío, facciones, ganchos) está en [historia.md](historia.md); este plan debe respetarla.
 
@@ -154,6 +154,40 @@ Todo está en `juego/js/leviatan.js`.
   - Los nombres de los destinos del mapa siguen siendo los de siempre («Carguero mercante», «Base pirata»).
   - El equilibrio está sin probar a mano: la vida de enemigos y jefes es una primera estimación.
 
+## Sectores 2 y 3 en el juego (fase 3, hecha)
+Todo está en `juego/js/leviatan.js`.
+- **Avisos gritados:** un tripulante (o «Puente», en la nave) grita qué hacer en un bocadillo. Cada aviso sale una vez por combate, y solo las tres primeras veces de cada tipo (`LEG.gritos`). Hay avisos para el arpón, la sierra, el gas, los arpones clavados, la carga de Ámbar, el escudo y el barrido del Contramaestre, el cantor aliado, la rémora, la cría, las esporas, los peces y el horno de las Fauces. Al llegar a cada sector, el diario y un aviso explican lo que tiene de especial.
+- **Sector 2, el Santuario de los Cantores:**
+  - **Confianza de la Orden** (`P.orden`, de −100 a 100). Sube con ayudar a crías y Cantores, y con limpiar el lomo de los leviatanes; baja con matar crías o abandonar una capilla.
+  - **Templos** en el mapa. Ofrecen una de estas ayudas, cada vez mejor en tres niveles de confianza (0, 30 y 60):
+    - curación del 30, 50 u 80 %;
+    - información: −15, −25 o −40 % de persecución;
+    - un cantor aliado durante 2, 3 o 4 combates, que cura y dispara luz.
+
+    Con confianza de −20 o menos, el templo está cerrado hasta que pagues una ofrenda.
+  - **Lugarteniente:** la insignia de Ámbar, una ballenera grande en el espacio.
+  - **Jefe:** el Contramaestre, en tierra. Su escudo para las balas de frente; lanza el ancla y tira de ti, barre en círculo y, herido, pide refuerzos.
+  - **Madre Salmodia:** retrato y escenas.
+- **Sector 3, la Migración:**
+  - **Leviatanes de la manada:** destinos que se mueven a cada salto y cambian sus rutas. Puedes desembarcar en su lomo (fauna y mucho mineral) o descansar a su sombra.
+  - **Fauna en los desembarcos:**
+    - rémora: se pega y chupa vida hasta que corres o embistes;
+    - cría acorazada: tranquila hasta que la hieres; si muere, sube la persecución y baja la confianza de la Orden;
+    - pólipo: suelta esporas lentas;
+    - peces de hueso: llegan en bancos de cinco.
+  - **Lugarteniente:** la capitana Ámbar, otra vez.
+  - **Jefa:** las Fauces, en tres fases (garras que arponean; después torretas; después balleneras). Abre y cierra la boca: abierta, recibe el doble de daño y escupe fuego; cerrada, menos de la mitad.
+- **Fondo y música propios de cada sector** (estilos 5 y 6 de espacio, música 5 y 6), escenas entre sectores y cuatro eventos nuevos.
+- **Pendiente:** los abordajes siguen usando los interiores de siempre, y el equilibrio está sin probar a mano.
+ (cuando estén todas las fases)
+Pedidos el 16-12-2026, para hacerlos al terminar todas las campañas y no antes:
+1. **Cinemáticas** acordes con la historia y las campañas.
+2. **Resolución de los píxeles:** revisar el tamaño de todas las imágenes, por si se sube un poco la calidad del grafismo sin dejar de ser pixel art.
+3. **Revisión paso a paso** de todo. Ya hay un punto apuntado: en el mapa del sector, el jefe final no debe salir como el personaje flotando en el espacio. Debe salir su nave si el combate es en el espacio, o un planeta si es en tierra.
+
+## Regla para mecánicas y enemigos nuevos
+Cada mecánica o enemigo nuevo se explica jugando, con un **aviso gritado**: un bocadillo como si alguien de la tripulación gritara, en el momento justo. Por ejemplo: «¡Una rémora! ¡Corre para quitártela!». Sale las primeras veces y no hay pantallas de instrucciones.
+
 ## Próximo paso
 **Fase 3:** los sectores 2 (el Santuario de los Cantores, con la ayuda de los Cantores y el Contramaestre) y 3 (la Migración, con la factoría ballenera «las Fauces» y los nodos que se mueven).
 
@@ -188,6 +222,7 @@ Dibujados con el motor del juego (`gfx.js` y `arte.js`), como el catálogo de na
 
 ## Preguntas abiertas
 - Cómo ayudan exactamente los Cantores en el sector 2: curación, información del mapa o un aliado en combate.
-- Nombre propio de la Gran Cantora.
+- ~~Nombre propio de la Gran Cantora~~: **Madre Salmodia**.
+- ~~Cómo ayudan los Cantores~~: de las tres formas (curación, información y un aliado en combate), mejor cuanto más reputación tengas con la Orden.
 
 **Decidido (16-12-2026):** la capitana ballenera es **la capitana Ámbar** y el arponero mayor, **el viejo Tobías Espina**. La cara del Eco se enciende en la carta desde la fase 2, marcada como «ruta principal · en construcción».

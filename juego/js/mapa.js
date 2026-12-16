@@ -20,6 +20,8 @@ function generarSector(s){
  for(let i=0;i<1+rnd(2);i++){const c=1+rnd(4),a=pick(col(c)),b=pick(col(c+2));if(a&&b&&!enl.some(([x,y])=>x===a.id&&y===b.id))enl.push([a.id,b.id,1])}
  nodos.forEach(n=>{if(n.tipo==='evento')n.ev=null});
  /* la corriente (ruta del Leviatán): un camino de rutas del inicio al jefe a favor de la migración; saltar por ellas no gasta combustible */
+ /* destinos especiales del sector (templos, manada…) */
+ if(P&&secDe(s)&&secDe(s).destinos)secDe(s).destinos(nodos);
  if(P&&secDe(s)&&secDe(s).corriente){let cur=ini;while(cur.col<COLS-1){const sal=enl.filter(l=>l[0]===cur.id&&!l[2]);if(!sal.length)break;const l=pick(sal);l[3]=1;cur=nodos[l[1]]}}
  const M={s,nodos,enl,inicio:ini.id,jefe:jefe.id};colocarCaido(M,s);colocarLeviatan(M,s);return M}
 
@@ -36,6 +38,7 @@ function iconosMapa(){const sec=secDe(P.sector),k=(P.campana||CAMPANA)+P.sector;
  ICONOS_MAPA={k,estacion:rICN(ICN.estacion),mercante:raster(28,44,merc),pecio:raster(28,40,pec),caido:raster(28,40,[...pec.slice(0,-1),['e',14,20,2.4,2.4,'#6cc8dc',{glow:1}]]),planeta:planet(13,sec.pc),base:rICN(ICN.base),evento:rICN(ICN.evento),jefe:(jefeP[sec.jefe]||JEFE_ICONO[sec.jefe]||(()=>big(spr[sec.jefe][0],48,40)))(),
   tormenta:rICN(ICN.tormenta),negro:rICN(ICN.negro),astillero:rICN(ICN.astillero),refugio:rICN(ICN.refugio),elite:rICN(ICN.elite),patrulla:raster(30,28,SC(CAZA_A(),.8))};
  for(const k of DESTINOS_NUEVOS)ICONOS_MAPA[k]=rICN(ICN[k]);
+ Object.assign(ICONOS_MAPA,ICONOS_LEV());
  return ICONOS_MAPA}
 /* el fondo del mapa usa el mismo espacio sobrio que los combates de su sector */
 function fondoMapa(){const s=P.sector,k=estiloSector(s)+'|'+s;if(!FONDO_MAPA[k])FONDO_MAPA[k]=escenaEspacio(estiloSector(s),'mapa',s);return FONDO_MAPA[k]}
@@ -91,7 +94,7 @@ function saltar(id){const c=costeSalto(id),msgs=[];
  if(P.trip.some(x=>x.rol==='mecanico'&&!x.herida))P.nave.casco=Math.min(cascoMax(P),P.nave.casco+3);
  if(!naveEs('peregrina'))for(const x of[...P.trip])if(x.moral<20&&Math.random()<.35){P.trip=P.trip.filter(y=>y!==x);msgs.push(x.n+' deserta en una cápsula de escape.')}
  P.amenaza+=avancePersecucion();P.stats.saltos++;
- P.nodo=id;const n=P.mapa.nodos[id];n.visto=1;
+ P.nodo=id;const n=P.mapa.nodos[id];n.visto=1;moverManada();
  let emb=false;if(P.amenaza>=100){P.amenaza=35;emb=true;msgs.push(pers().alcanza)}
  if((P.contratos||[]).some(k=>k.tipo==='escolta')&&Math.random()<.18&&!emb){emb=true;msgs.push('Piratas atraídos por el carguero que escoltas.')}
  if(P.rep.armada<-40&&Math.random()<.2&&!emb){emb=true;msgs.push('Una patrulla de la Armada te intercepta.')}
