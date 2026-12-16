@@ -114,6 +114,7 @@ Tras ganar la primera campaña aparece un paso nuevo en «Nueva partida», antes
 - **Abre (fase 1 lo insinúa, aquí se desarrolla):** **los portadores anteriores.** El Archivo guarda la memoria de otros que llevaron la carta. Uno fracasó y otro sigue vivo.
 
 ### 4.4 La ruta del Leviatán · Reservado (la más fácil de empezar)
+> **Campaña principal del juego.** El plan detallado y actualizado está en [campana-leviatan.md](campana-leviatan.md): 4 sectores y Cantores aliados. Donde haya diferencias con este apartado, manda ese documento.
 - **Premisa:** sigues a los leviatanes moribundos hasta su cementerio. Allí está el tercer fragmento y la memoria de dónde está el Arca.
 - **Base que ya existe:** el destino «Eco del Leviatán» y su cadena.
 - **Sectores propuestos:** la Corriente de los Ecos, la Migración, el Cementerio.
