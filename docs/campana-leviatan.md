@@ -1,6 +1,6 @@
 # Campaña del Leviatán · Plan
 
-**Estado:** fases 0 a 3 terminadas (versión 0.13.0). Los sectores 1, 2 y 3 se juegan enteros, con un final provisional tras las Fauces (ver «Sectores 2 y 3 en el juego»). El siguiente paso es la fase 4: el Cementerio, el Leviatán Anciano, el interior del leviatán, Ojo Rojo reconstruido y el final de verdad.
+**Estado:** campaña completa (versión 0.14.0). Las fases 0 a 4 están terminadas: los cuatro sectores se juegan de principio a fin y el final da el fragmento del Eco (ver «Sector 4 en el juego»). Quedan los «Pendientes para después».
 
 Este documento es la referencia de la campaña. La historia general (precursores, la Carta del Vacío, facciones, ganchos) está en [historia.md](historia.md); este plan debe respetarla.
 
@@ -179,7 +179,30 @@ Todo está en `juego/js/leviatan.js`.
   - **Jefa:** las Fauces, en tres fases (garras que arponean; después torretas; después balleneras). Abre y cierra la boca: abierta, recibe el doble de daño y escupe fuego; cerrada, menos de la mitad.
 - **Fondo y música propios de cada sector** (estilos 5 y 6 de espacio, música 5 y 6), escenas entre sectores y cuatro eventos nuevos.
 - **Pendiente:** los abordajes siguen usando los interiores de siempre, y el equilibrio está sin probar a mano.
- (cuando estén todas las fases)
+
+## Sector 4 en el juego (fase 4, hecha)
+Todo está en `juego/js/leviatan.js`.
+- **El Cementerio:** fondo espacial (estilo 7: huesos del tamaño de lunas) y música propios (7, casi quieta).
+- **Restos de leviatán** en el mapa: sustituyen a los planetas.
+  - Se puede **entrar en el cadáver**: escenario nuevo `hueso`, con costillas como columnas, membranas y cristales azules. Dentro hay fauna y **bolsas de gas** que se hinchan, avisan y revientan; se gana un artefacto.
+  - O se puede rebuscar fuera.
+- **Ojo Rojo reconstruido** (lugarteniente): garfio que arrastra, láser del ojo y embestidas; herido, llama a sus piratas. Al caer huye en una cápsula, así que no muere. Desde este sector **se suma a la persecución**: «Ojo Rojo y Ámbar te persiguen», con emboscadas mixtas de piratas y balleneras. El perseguidor puede cambiar por sector (`perseguidor` en el sector).
+- **El Leviatán Anciano** (jefe, en el espacio), en tres fases:
+  1. Coraza: solo se le hiere rompiendo cinco cristales.
+  2. Canto: ondas en anillo con un hueco por el que pasar.
+  3. Llamada: fauna, y los arpones que lleva clavados te enganchan.
+
+  Al quedarle una cuarta parte se derrumba y te traga.
+- **El corazón del Anciano** (segundo combate, `jefe2`): el arpón de oro del Comprador, con anillos de luz, rémoras y un latido que tira de ti. Al romperlo se libera al Anciano; no se le mata.
+- **Final:** el Anciano vuelve a cantar. El final revela que el cementerio es la antesala del Arca, sellada hasta reunir los tres fragmentos, y deja el hueco del **leviatán que falta**.
+- **Recompensas:**
+  - El fragmento del Eco va a `LEG.fragmentos` (`alGanar` de la campaña).
+  - La cara del Eco ya no está en construcción.
+  - **La Ballena del vacío** en el astillero: 300 de renombre y 15 trofeos del Leviatán, solo después de ganar la campaña. No gasta combustible y en los pecios se cura (+15 % de casco) y saca mineral (+6). No admite blindaje. Lleva los cazas del Leviatán.
+- **Dificultad por fragmentos:** cada fragmento que llevas al empezar sube un 15 % la vida de los enemigos en las campañas que no son la primera (`P.fragIni`).
+- Avisos gritados para todo lo nuevo, y escenas y eventos propios (mineros de hueso y el silencio del cementerio).
+
+## Pendientes para después (cuando estén todas las fases)
 Pedidos el 16-12-2026, para hacerlos al terminar todas las campañas y no antes:
 1. **Cinemáticas** acordes con la historia y las campañas.
 2. **Resolución de los píxeles:** revisar el tamaño de todas las imágenes, por si se sube un poco la calidad del grafismo sin dejar de ser pixel art.
@@ -192,10 +215,10 @@ Cada mecánica o enemigo nuevo se explica jugando, con un **aviso gritado**: un 
 El sistema está en `juego/js/enemigos.js` (`grito`, `avisosCombate`) y vale para todo el juego. También avisa de lo que ya había antes:
 - enemigos: escudero, kamikaze, curandero, nodriza, minas del minador y del bombardero, francotirador, dron reparador y excavador;
 - jefes: la embestida de Madre Brasa, el láser de la Centinela, el hielo de Escarcha, la carga de Ojo Rojo y las crías de la Reina;
-- peligros: granadas, ácido, brecha en el casco, fuga de vapor, géiser, la consola que se hackea y la puerta de la sala limpia.
+- peligros y objetivos: granadas, ácido, brecha en el casco, fuga de vapor, géiser, rocas que sueltan chatarra, la consola que se hackea, la puerta de la sala limpia y el objetivo de un contrato.
 
 ## Próximo paso
-**Fase 3:** los sectores 2 (el Santuario de los Cantores, con la ayuda de los Cantores y el Contramaestre) y 3 (la Migración, con la factoría ballenera «las Fauces» y los nodos que se mueven).
+La campaña del Leviatán está completa. Quedan los «Pendientes para después» y probar el equilibrio jugando.
 
 ## Fase 0 · catálogo de diseños (hecha)
 Se preparó un catálogo con varias alternativas de diseño para:
