@@ -1,6 +1,6 @@
 # Campaña del Leviatán · Plan
 
-**Estado:** planificada, sin implementar. El siguiente paso es enseñar alternativas visuales de enemigos y jefes antes de implementar nada (ver «Próximo paso»).
+**Estado:** fase 0 terminada: los diseños están elegidos (ver «Elección»). El siguiente paso es la fase 1, preparar el juego para tener varias campañas.
 
 Este documento es la referencia de la campaña. La historia general (precursores, la Carta del Vacío, facciones, ganchos) está en [historia.md](historia.md); este plan debe respetarla.
 
@@ -128,7 +128,27 @@ Este documento es la referencia de la campaña. La historia general (precursores
 
 Dibujados con el motor del juego (`gfx.js` y `arte.js`), como el catálogo de naves (`herramientas/naves/`) y el de cazas (`herramientas/cazas/`). Se elige antes de implementar nada.
 
+**Hecho:** `herramientas/leviatan/disenos.js` (los dibujos) y `herramientas/leviatan/catalogo.html` (la página para verlos y elegir). Tiene 2 o 3 alternativas de cada enemigo y jefe, tres paletas para la facción ballenera y, al final, sprites del juego como referencia de tamaño. Para abrirla hace falta servir la carpeta del proyecto (por ejemplo `py -m http.server` en la raíz y abrir `/herramientas/leviatan/catalogo.html`). Al pulsar las alternativas se escribe la elección abajo, lista para copiarla. Para el sector 2 hay una alternativa de nave de asedio y otra de comandante a pie, que también responde a una de las preguntas abiertas.
+
+### Elección (16-12-2026)
+| Diseño | Alternativa elegida |
+|---|---|
+| Arponero | B · Escafandra |
+| Despiezador | C · Brazo-sierra |
+| Gasero | A · Tanques |
+| Ballenera | A · Chalupa |
+| Rémora | B · Lamprea |
+| Cría | B · Cría acorazada |
+| Parásito | C · Pólipo flotante |
+| Banco de peces de hueso | A · Espinas |
+| Arponero mayor | C · Veterano de hueso |
+| Capitana ballenera | A · Gabán y lanza |
+| Paleta de los balleneros | Óxido y cuero (`#a85a32` / `#7a3e22`) |
+| Asalto al santuario | B · Comandante a pie «el Contramaestre» |
+| Factoría ballenera | B · Las Fauces |
+| Leviatán Anciano | A · Coraza de hueso y cristal |
+| Ojo Rojo reconstruido | A · Garfio y media calavera |
+
 ## Preguntas abiertas
 - Cómo ayudan exactamente los Cantores en el sector 2: curación, información del mapa o un aliado en combate.
-- Quién es el jefe del sector 2: una nave de asedio ballenera o un comandante ballenero a pie.
 - Nombres propios de la capitana ballenera, del arponero mayor y de la Gran Cantora.
