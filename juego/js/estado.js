@@ -3,10 +3,23 @@ const K_PARTIDA='cv_partida_v1',K_LEGADO='cv_legado_v1',K_OPC='cv_opciones_v1';
 let P=null;
 const leer=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??def}catch(e){return def}};
 const escribir=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const LEG_NUEVO=()=>({renombre:0,total:0,caps:['varo','nera'],mej:[],rec:{partidas:0,victorias:0,sector:0,combates:0},marcaMax:0,maes:{},bit:{en:{},armas:[],objetos:[]},caido:null,cosm:[],pintura:'base',uniforme:'base',naves:[],trofeos:{}});
+const LEG_NUEVO=()=>({renombre:0,total:0,caps:['varo','nera'],mej:[],rec:{partidas:0,victorias:0,sector:0,combates:0},marcaMax:0,maes:{},bit:{en:{},armas:[],objetos:[]},caido:null,cosm:[],pintura:'base',uniforme:'base',naves:[],trofeos:{},ganadas:{},fragmentos:[]});
 let LEG=Object.assign(LEG_NUEVO(),leer(K_LEGADO,null)||{});
 /* naves desbloqueables y trofeos: cada campaña tiene sus propios trofeos (por ahora solo la de Ojo Rojo) */
 const CAMPANA='ojorojo';
+/* campañas de la Carta del Vacío (docs/historia.md): cada una cuelga de una cara del cristal.
+   Las que aún no existen se ven como luces dormidas; las dos grietas quedan reservadas para el futuro. */
+const CAMPANAS=[
+ {id:'ojorojo',cara:'roja',n:'La Carta del Vacío',d:'Ojo Rojo, la Reina y el Almirante Hask: la ruta que empezó todo.',lista:1},
+ {id:'enjambre',cara:'zumbido',n:'El canto del Enjambre',d:'La colmena entera ha despertado y la carta la atrae como una baliza.',req:'ojorojo'},
+ {id:'velo',cara:'reflejo',n:'El corazón del Velo',d:'Los cristales del Velo leen la carta y ponen sus pruebas.',req:'ojorojo'},
+ {id:'leviatan',cara:'eco',n:'La ruta del Leviatán',d:'Los leviatanes moribundos nadan hacia su cementerio.',req:'ojorojo'},
+ {id:'arca',cara:'dorada',n:'El Arca',d:'Con los tres fragmentos, la última luz se enciende.',frag:3},
+ {id:null,cara:'grieta'},{id:null,cara:'grieta'}];
+/* la carta se agrieta al ganar la primera campaña (también cuenta en legados de antes de las campañas) */
+const campanaGanada=id=>!!((LEG.ganadas||{})[id]||(id==='ojorojo'&&LEG.rec.victorias>0));
+const cartaAbierta=()=>campanaGanada('ojorojo');
+const campanaEncendida=c=>!!c.id&&(c.lista||(c.req?campanaGanada(c.req):(LEG.fragmentos||[]).length>=(c.frag||0)));
 const trofeos=()=>(LEG.trofeos&&LEG.trofeos[CAMPANA])||0;
 function ganaTrofeos(n){LEG.trofeos=LEG.trofeos||{};LEG.trofeos[CAMPANA]=(LEG.trofeos[CAMPANA]||0)+n;return n}
 const naveLibre=id=>{const d=SHIPS.find(s=>s.id===id);return!!d&&(!d.precio||(LEG.naves||[]).includes(id))};
@@ -54,7 +67,7 @@ function nuevaPartida(capId,naveId,prep={}){
   flota:[{t:'avispa',nv:1,hp:6}],trip:[],
   rec:{cr:120+(C.bonus.cr||0)+(has('contactos')?60:0),chatarra:40+(has('chatarrero')?30:0),piezas:15+(has('chatarrero')?10:0),mineral:0,combustible:8+(has('despensa')?2:0),raciones:12+(has('despensa')?6:0),artefactos:0},
   rep:{piratas:0,mercantes:0,armada:0},amenaza:10,mapa:null,nodo:0,pendiente:null,
-  stats:{combates:0,kills:0,saltos:0,jefes:0},totalIni:LEG.total,diario:[],flags:{},contratos:[]};
+  stats:{combates:0,kills:0,saltos:0,jefes:0},totalIni:LEG.total,campana:CAMPANA,diario:[],flags:{},contratos:[]};
  if(naveId==='remiendo')P.nave.st=statsAzar();
  if(naveId==='almirante')P.nave.up.canon=2;
  if(stNave(P).Hangar>=2)P.flota.push({t:'escarabajo',nv:1,hp:14});
@@ -93,6 +106,6 @@ function nota(t){if(!P)return;P.diario.unshift(t);P.diario=P.diario.slice(0,30)}
 function finPartida(victoria){
  const base=(P.sector-1)*20+P.stats.combates*2+P.stats.jefes*15+(victoria?40:0),ren=Math.round(base*multMarca(P.marca||0));
  P.marcaNueva=legadoFin(victoria,ren);P.retoNuevo=retoFin(victoria);
- if(victoria)P.trofeosFin=ganaTrofeos(5);LEG.renombre+=ren;LEG.total+=ren;LEG.rec.partidas++;if(victoria)LEG.rec.victorias++;LEG.rec.sector=Math.max(LEG.rec.sector,P.sector);LEG.rec.combates+=P.stats.combates;
+ if(victoria){P.trofeosFin=ganaTrofeos(5);P.cartaNueva=!cartaAbierta();LEG.ganadas={...(LEG.ganadas||{}),[P.campana||CAMPANA]:1}}LEG.renombre+=ren;LEG.total+=ren;LEG.rec.partidas++;if(victoria)LEG.rec.victorias++;LEG.rec.sector=Math.max(LEG.rec.sector,P.sector);LEG.rec.combates+=P.stats.combates;
  LEG.rec.kills=(LEG.rec.kills||0)+P.stats.kills;LEG.rec.naves=LEG.rec.naves||[];if(!LEG.rec.naves.includes(P.nave.id))LEG.rec.naves.push(P.nave.id);
  P.fin=1;comprobarLogros(true);guardarLegado();borrarPartida();return ren}

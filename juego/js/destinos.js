@@ -71,7 +71,7 @@ function llegadaLeviatan(n,av){const k=LEG.lev||0,img=rICN(ICN.leviatan);
  if(k===0)nodoOpciones(n,av,'LEYENDA · PARTE 1 DE 4','#c8a860','Canto en el vacío','Entre las rocas flota una costilla de hueso del tamaño de un carguero. La Carta del Vacío vibra al acercarte y, por la radio, suena un canto grave y lento.',[
   {t:'Grabar el canto con la Carta',ef:()=>{dar(P,{artefactos:1});return avanzaLev('La Carta guarda el canto y se enciende un punto nuevo en ella, en la Nebulosa del Velo. Te llevas un artefacto incrustado en el hueso.')}},
   {t:'Arrancar trozos de hueso para venderlos',ef:()=>{dar(P,{cr:50});return'Sacas 50 CR. El canto se apaga a tu espalda.'}}],img);
- else if(k===1)nodoOpciones(n,av,'LEYENDA · PARTE 2 DE 4','#c8a860','Los Cantores','Una capilla flotante de los Cantores, una secta que adora al Leviatán. Han oído que tu Carta guarda su canto y quieren escucharlo.',[
+ else if(k===1)nodoOpciones(n,av,'LEYENDA · PARTE 2 DE 4','#c8a860','Los Cantores','Una capilla flotante de los Cantores, como todos llaman a la Orden Peregrina: una secta que adora al Leviatán. Han oído que tu Carta guarda su canto y quieren escucharlo.',[
   {t:'Compartir el canto (−1 artefacto)',ok:P.rec.artefactos>=1,ef:()=>{dar(P,{artefactos:-1,mineral:15});return avanzaLev('Los Cantores te enseñan a leer la Carta: el Leviatán duerme tras un muro de escamas, en la Frontera. Te regalan mineral para el viaje.')}},
   {t:'Tomar la capilla por la fuerza',ef:()=>({combate:combateDe('base',P.sector,{titulo:'Capilla de los Cantores',oleadas:2,prisioneros:0}),txt:'¡Al asalto!',txtFin:'Entre los restos de la capilla encuentras sus cartas de navegación: el Leviatán duerme en la Frontera.',trasGanar:()=>avanzaLev('')})},
   {t:'Marcharse',ef:()=>'Los Cantores te ven partir en silencio.'}],img);
@@ -79,7 +79,7 @@ function llegadaLeviatan(n,av){const k=LEG.lev||0,img=rICN(ICN.leviatan);
   {t:'Abrirse paso',ef:()=>({combate:combateDe('patrulla',P.sector,{titulo:'Guardianes del muro'}),txt:'¡A por ellos!',txtFin:'Arrancas dos escamas del muro. Por la grieta se ve una luz fría que respira.',trasGanar:()=>{dar(P,{artefactos:2});const a=P.cap.armas[0];if(a)a.t=Math.min(3,a.t+1);avanzaLev('')}})},
   {t:'Dar media vuelta',ef:()=>'Hoy no. El muro seguirá ahí.'}],img);
  else if(k===3)nodoOpciones(n,av,'LEYENDA · PARTE 4 DE 4','#c8a860','El despertar','La grieta del muro se abre. Detrás, el Leviatán: un ojo del tamaño de una luna se entreabre. Su guardia de la Armada se lanza contra ti.',[
-  {t:'Llegar hasta el ojo',ef:()=>({combate:combateDe('patrulla',P.sector,{titulo:'El despertar del Leviatán',oleadas:3,mult:2}),txt:'¡Por la leyenda!',txtFin:'El Leviatán te mira, canta una sola nota y vuelve a dormirse. La Carta del Vacío queda en silencio: ya no hay más ruta que seguir. +'+PREMIO_LEV+' de renombre.',
+  {t:'Llegar hasta el ojo',ef:()=>({combate:combateDe('patrulla',P.sector,{titulo:'El despertar del Leviatán',oleadas:3,mult:2}),txt:'¡Por la leyenda!',txtFin:'El Leviatán te mira, canta una sola nota y vuelve a dormirse. La Carta del Vacío guarda esa nota: un eco frío que apunta más allá de la Frontera. +'+PREMIO_LEV+' de renombre.',
    trasGanar:()=>{LEG.renombre+=PREMIO_LEV;LEG.total+=PREMIO_LEV;avanzaLev('')}})},
   {t:'Dejarlo dormir',ef:()=>'Algunas leyendas es mejor no despertarlas.'}],img);
  else nodoOpciones(n,av,'LEYENDA','#c8a860','Silencio','El canto se ha apagado para siempre.',[{t:'Seguir el viaje',ef:()=>'Sigues tu rumbo.'}],img)}

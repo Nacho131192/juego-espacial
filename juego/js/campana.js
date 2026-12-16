@@ -62,18 +62,20 @@ const ESCENAS={
   {q:'trip',v:'carta',t:'Capitán, la carta marca tres sectores. Si la banda nos alcanza, nos emboscará. No perdamos el tiempo.'}],
  lug1:[{q:'brasa',t:'¿El traidor que le robó la carta a Ojo Rojo? Mi lanzallamas lleva días sin cenar.'},{q:'cap',t:'Pues que se ponga a dieta.'}],
  jefe1:[{q:'ojo',t:'Por fin. Mi carta, mi nave y tu cabeza. Por ese orden.'},{q:'cap',t:'La carta ya no es tuya. Y dentro de un rato, el Cinturón tampoco.'}],
- vence1:[{q:'voz',t:'Ojo Rojo cae entre chispas. En su camarote encuentras un diario: la carta sigue por la Nebulosa del Velo, donde anida algo muy antiguo.'},
+ vence1:[{q:'voz',t:'Ojo Rojo cae entre chispas. En su camarote encuentras un diario: iba a vender la carta a alguien a quien solo llama «el Comprador». La última entrada dice: «Paga demasiado. Algo no cuadra».'},
+  {q:'voz',t:'La carta sigue hacia la Nebulosa del Velo, donde anida algo muy antiguo.'},
   {q:'trip',r:'artillera',t:'Sin jefe, su banda se desbandará. ¡Una ronda por el capitán!'},{q:'trip',r:'medica',t:'Nadie del Velo vuelve igual. Llevaré vendas de sobra.'},
   {q:'trip',t:'El Cinturón es nuestro, capitán. Rumbo al Velo.'}],
  lug2:[{q:'voz',t:'El hielo cruje bajo tus botas. Una cría de la Reina, enorme y helada, te cierra el paso.'},{q:'escarcha',t:'Zzzk… calor… comida…'}],
- jefe2:[{q:'reina',t:'Zzz… pequeños cálidos… La luz que lleváis nos pertenece. La carta canta en nuestro nido.'},{q:'cap',t:'Pues que cante en otro sitio.'}],
- vence2:[{q:'voz',t:'El nido se apaga y el cristal de la carta brilla más que nunca. Ahora marca la Frontera de la Armada.'},
+ jefe2:[{q:'reina',t:'Zzz… pequeños cálidos… La luz que lleváis nos pertenece. Si caigo, mis hermanas cantarán más alto.'},{q:'cap',t:'Pues que cante en otro sitio.'}],
+ vence2:[{q:'voz',t:'El nido se apaga, pero muy lejos algo responde: un zumbido que llega de más allá del Velo. La carta brilla más que nunca y ahora marca la Frontera de la Armada.'},
   {q:'almirante',t:'Aquí el Almirante Hask. Sé lo que llevas, pirata. Entrégame la Carta del Vacío y te concederé una celda cómoda.'},
-  {q:'cap',t:'Muy amable, Almirante. Prefiero el vacío.'},{q:'trip',r:'piloto',t:'La Frontera está llena de minas. Déjame los mandos y pasaremos.'}],
+  {q:'cap',t:'Muy amable, Almirante. Prefiero el vacío.'},{q:'almirante',t:'Tengo órdenes de arriba, pirata. Y créeme: a ellos no querrás conocerlos.'},{q:'trip',r:'piloto',t:'La Frontera está llena de minas. Déjame los mandos y pasaremos.'}],
  lug3:[{q:'almirante',t:'Corbeta Centinela: detened a ese carguero. Lo quiero entero; a la tripulación, no tanto.'}],
  jefe3:[{q:'almirante',t:'Tres sectores de saqueo terminan aquí. Mi Acorazado no se ha rendido jamás.'},{q:'cap',t:'Nadie te ha pedido que te rindas.'}],
- final:[{q:'voz',t:'El Acorazado se parte en dos. Más allá de la Frontera, la Carta del Vacío se ilumina entera y señala un punto en la oscuridad.'},
-  {q:'trip',t:'¿Y ahora, capitán?'},{q:'cap',t:'Ahora, el tesoro. Y después, lo que venga.'}]};
+ final:[{q:'voz',t:'El Acorazado se parte en dos. Al cruzar la Frontera, la Carta del Vacío cruje y su luz se divide en tres: un zumbido, un reflejo y un eco frío.'},
+  {q:'voz',t:'En el cristal se encienden caras que nunca habías visto. Y bajo la luz aparecen marcas grabadas: la carta ya tuvo otros dueños.'},
+  {q:'trip',t:'¿Tres rutas, capitán?'},{q:'cap',t:'Tres rutas. Y un tesoro al final de todas.'}]};
 
 let CHARLA=null;
 function charla(id,cb=()=>{}){const lin=(ESCENAS[id]||[]).filter(l=>{if(l.q!=='trip')return true;const c=l.r?P.trip.find(x=>x.rol===l.r&&!x.ko):P.trip[0];return !!c});
