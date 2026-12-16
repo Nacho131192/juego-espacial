@@ -4,7 +4,7 @@ Juego de un capitán que viaja por el espacio abordando naves, planetas y bases 
 
 ## Historia
 
-La ambientación, las campañas previstas y los ganchos abiertos están en [docs/historia.md](docs/historia.md). El plan de la campaña del Leviatán (la principal, en preparación) está en [docs/campana-leviatan.md](docs/campana-leviatan.md). Antes de escribir diálogos, eventos o campañas nuevas, hay que revisarla.
+La ambientación, las campañas previstas y los ganchos abiertos están en [docs/historia.md](docs/historia.md). El plan de la campaña del Leviatán (la principal, en preparación) está en [docs/campana-leviatan.md](docs/campana-leviatan.md). Antes de escribir diálogos, eventos o campañas nuevas, hay que revisarla. Lo que queda pendiente (cinemáticas, resolución de los píxeles, abordajes nuevos, revisión y equilibrio) está en [docs/pendientes.md](docs/pendientes.md).
 
 ## Maquetas
 
