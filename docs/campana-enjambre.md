@@ -1,0 +1,158 @@
+# Campaña del Enjambre · Plan
+
+**Estado:** plan aprobado el 16-12-2026. Falta la fase 0 (catálogo de diseños); no hay nada implementado.
+
+Este documento es la referencia de la campaña. La historia general está en [historia.md](historia.md) (§4.2) y este plan debe respetarla. El modelo de trabajo es el de la [campaña del Leviatán](campana-leviatan.md): la base de varias campañas ya existe (`juego/js/campanas.js`), así que añadir el Enjambre es añadir sus datos, sus enemigos y sus mecánicas.
+
+Lo que pone **(propuesta)** es una decisión tomada al escribir el plan, sin confirmar todavía; se puede cambiar antes de su fase.
+
+---
+
+## Por qué y para qué
+
+- Encender la segunda luz de la carta (la cara del **Zumbido**) y avanzar hacia el Arca: es uno de los tres fragmentos que hacen falta.
+- Que se sienta **distinta del Leviatán**. Aquella es un viaje por la migración, con aliados (los Cantores) y un final de liberación. Esta es una **infección que se extiende**: presión, rescates y oscuridad. El jugador debe notar que el tiempo juega en su contra.
+- **Anti-objetivo:** que sea «más de lo mismo». Los bichos de siempre (bicho, nodriza, larva, escupidor y excavador) salen en todos los planetas del juego. Si la campaña se apoya en ellos, fracasa aunque funcione. Por eso lleva **enemigos propios** y los de siempre quedan como relleno.
+
+## Decisiones tomadas
+
+| Tema | Decisión |
+|---|---|
+| Longitud | **3 sectores**, más cortos e intensos que los 4 del Leviatán, que sigue siendo la campaña principal. |
+| Perseguidor | **La marea del Enjambre**: no te persigue, crece. Los destinos del mapa se van infestando. |
+| Rival humano | **La Armada**, que pone las colonias en cuarentena y quiere quemarlas, contigo dentro. |
+| Enemigos | Una familia nueva del Enjambre, para tierra y espacio. Los bichos de siempre solo como relleno. |
+| Nombre del sector 1 | «Campos de Ámbar» choca con la capitana Ámbar del Leviatán. Pasa a llamarse **las Colonias Caídas**. |
+| Forma de trabajo | Por fases. En cada una: pruebas, versión con `node herramientas/version.js` y commit. Se sube a GitHub solo cuando se pide. |
+| Diseños | Antes de implementar, catálogo con varias alternativas de cada enemigo y jefe (fase 0). |
+| Avisos | Cada enemigo y mecánica nueva se explica jugando, con un **aviso gritado** (`grito`, en `juego/js/enemigos.js`). |
+
+---
+
+## Historia
+
+- **Premisa:** la muerte de la Reina (primera campaña) despertó a la colmena entera. La carta la atrae como una baliza. La **Colmena Madre** se tragó uno de los fragmentos de la llave: el del Zumbido.
+- **Las hermanas:** la Reina lo anunció al morir: *«Si caigo, mis hermanas cantarán más alto»*. Los jefes de los sectores 1 y 2 son **reinas hermanas** suyas.
+- **La Armada:** ha declarado la cuarentena de las colonias. Su orden es quemarlo todo, colonos incluidos. Choca contigo en eventos y en el sector 3.
+- **Escenas** (prefijo `enj_`): una al zarpar, una por lugarteniente y por jefe, y el final.
+- **El final:** al vencer a la Colmena Madre se recupera el fragmento del Zumbido. Se revela **por qué el Enjambre quiere la luz**: la carta es parte de la llave de su jaula (lo crearon los precursores como arma y lo encerraron). Y queda abierto el gancho 6: ***«Hay otra que canta»***. La señal que llamaba a la Colmena Madre no venía de la carta, sino de mucho más lejos.
+- **Continuidad:** si el jugador ya tiene algún fragmento, el Enjambre lo «huele» y alguna línea de diálogo cambia (historia.md §2). Hoy solo existe el del Eco (Leviatán), así que se comprueba ese en `LEG.fragmentos`; cuando exista el del Velo, se añade su variante.
+- **Reglas que respeta** (historia.md §9): no se explica de qué huyeron los precursores ni qué hay tras el Arca; Hask no muere; la Armada actúa por «órdenes de arriba».
+
+---
+
+## Estructura: 3 sectores
+
+| Sector | Ambiente | Lugarteniente | Jefe | Mecánica nueva |
+|---|---|---|---|---|
+| **1 · Las Colonias Caídas** | Colonias humanas infestadas: cúpulas rotas, cultivos cubiertos de membrana, luz ámbar y enferma | **El Pastor** (propuesta): un colono infestado enorme que arrastra a otros colonos | **La Reina Hiladora** (propuesta), primera hermana: redes de seda que frenan y atrapan | **Rescates:** colonias con supervivientes que defender |
+| **2 · Las Galerías** | Asteroides huecos convertidos en nidos: túneles, ojos que brillan en la oscuridad | **La Reina Zumbadora** (propuesta), segunda hermana: vuela y lanza enjambres | **El Gusano de las Galerías** (propuesta): un excavador colosal que sale del suelo | **Oscuridad:** en los túneles solo se ve un círculo de luz; y **rutas ocultas** en el mapa |
+| **3 · La Colmena Madre** | Una colmena viva del tamaño de una luna: paredes que laten, membranas, luz verde | **La comandante de la cuarentena** (propuesta), de la Armada, con su nave incineradora (combate en el espacio) | **La Colmena Madre**, en dos combates: fuera (espacio) y su corazón (tierra) | **El latido:** rutas cerradas por membranas que se abren y se cierran |
+
+### Sector 1 · Las Colonias Caídas
+- **Colonias en el mapa** (propuesta: 2 o 3 por sector, sustituyen a parte de los planetas). Al llegar, un combate de **defensa**: aguantar las oleadas hasta que la lanzadera de los colonos despegue (un contador en pantalla).
+- **Recompensa de rescatar:** créditos, a veces un tripulante, y **baja la marea**. Se cuentan los colonos salvados, que salen en el final y en un trofeo.
+- Si no se defiende una colonia (se pasa de largo o se pierde), **esa colonia se convierte en nido** y la marea sube. **(propuesta)** Como el mapa se cruza por columnas y solo se visita un destino por columna, las colonias van en columnas distintas, y «pasar de largo» es dejar atrás la columna de una colonia sin entrar en ella. No se pueden salvar todas: elegir cuáles es parte de la presión.
+- **Eventos de la cuarentena** (propuesta, 2 o 3): la Armada te ordena entregar a los colonos rescatados; puedes obedecer, negarte (combate contra una patrulla) o sobornar.
+- **Decidido (16-12-2026): entregar a los colonos los pierde.** Los colonos salvados son un total que puede bajar: si los entregas a la Armada, se restan, y a cambio la Armada te deja en paz un tiempo (no hay eventos de cuarentena en los siguientes saltos). Salvarlos de verdad cuesta enfrentarse a ella o pagar. Lo que cuenta para el final y el trofeo es el total al terminar la campaña (`P.colonos`).
+- **Escenario nuevo de tierra:** la colonia (suelo de cultivo, edificios y cúpulas rotas, membrana del Enjambre).
+
+### Sector 2 · Las Galerías
+- **Oscuridad** **(propuesta: en todos los combates de tierra del sector 2, también los de la Reina Zumbadora y el Gusano, que tienen partes que brillan)**: solo se ve un círculo de luz alrededor del capitán. Los enemigos se adivinan por sus ojos brillantes y por el sonido. Algunos enemigos huyen de la luz.
+- **Rutas ocultas:** parte de las rutas del mapa no se ven hasta que estás al lado (túneles). Abren atajos.
+- **Escenario nuevo de tierra:** la galería (roca, túneles, huevos y raíces de colmena).
+
+### Sector 3 · La Colmena Madre
+- **El latido:** cada pocos saltos, algunas rutas se cierran con membranas y otras se abren. El mapa obliga a replanificar, como los nodos que se mueven en la Migración del Leviatán.
+- **La Armada llega para quemarlo todo:** la comandante de la cuarentena es el lugarteniente (combate en el espacio contra la nave incineradora, que deja llamas en el mapa del combate).
+- **La Colmena Madre, en dos combates** (como el Anciano y su corazón):
+  1. **Fuera, en el espacio:** la colmena es un asteroide vivo. Fases propuestas: nidos en la superficie que hay que reventar para hacerle daño; enjambres que salen por las bocas; y un latido que empuja.
+  2. **Dentro, en tierra:** el corazón, donde está el fragmento. Fases propuestas: crías sin fin, membranas que cierran la sala y un núcleo que solo se puede herir cuando late.
+- **Escenario nuevo de tierra:** el interior de la colmena (paredes orgánicas, celdas hexagonales, membranas).
+
+---
+
+## La marea (perseguidor)
+
+- Reutiliza el sistema de persecución de siempre (el porcentaje que sube con cada salto y que, al llegar al máximo, provoca una emboscada). Lo nuevo es cómo se ve y lo que hace en el mapa.
+- **En la barra:** «La marea crece». En el aviso al alcanzarte: «¡La marea te ha alcanzado!», con emboscada del Enjambre.
+- **Destinos infestados:** cuanto más alta la marea, más destinos del mapa se infestan (se marcan con un icono morado). Un combate en un destino infestado trae más enemigos y un **nido** que hay que destruir; da menos botín. Ganarlo **limpia** el destino y baja la marea.
+- **(propuesta) Cómo se guarda:** la infestación queda guardada en cada destino. La marea decide cuántos destinos nuevos se infestan en cada salto, pero aunque baje (por ejemplo, tras una emboscada, cuando el contador vuelve al 35 %), los destinos ya infestados siguen así: solo se limpian ganando allí.
+- **(propuesta) Qué se puede infestar:** solo los destinos con combate (abordajes, pecios, planetas y colonias). Estaciones, tiendas y eventos no. En el espacio, el nido es una **colmena flotante**, una variante del saco de esporas que suelta langostas (no cuenta como enemigo nuevo aparte).
+- **Lo que la baja:** rescatar colonias (sector 1), limpiar destinos infestados y algunos eventos.
+- La persecución por campaña ya es configurable (`perseguidor` en `CAMP_DATOS`): nombre, textos, emboscada.
+
+---
+
+## Enemigos nuevos (diseños por presentar en la fase 0)
+
+Todos con su aviso gritado. Nombres provisionales.
+
+**El Enjambre en tierra:**
+- **Zángano:** vuela en grupos y ataca en picado; se le esquiva apartándose a tiempo.
+- **Ariete:** escarabajo acorazado que carga de frente. Su caparazón para las balas de frente; tras la carga queda vuelto y vulnerable.
+- **Portaesporas:** deja brotes en el suelo. Si no se destruyen a tiempo, se abren en larvas.
+- **Colono infestado:** un humano cubierto de membrana; lento, y al caer suelta larvas. Sin sangre ni gore: es una silueta con caparazón.
+- **Tejedora:** lanza redes que frenan; dentro de una red no se puede embestir.
+- **Nido:** estructura fija que genera bichos hasta que se destruye. Sale en los destinos infestados.
+
+**El Enjambre en el espacio:**
+- **Langosta:** caza del Enjambre, rápido, en bandadas.
+- **Saco de esporas:** una mina viva que deriva hacia tu nave y revienta en una nube que frena.
+
+**La Armada de la cuarentena:** reutiliza las naves y soldados de la Armada que ya hay, con la **nave incineradora** como pieza nueva.
+
+**Jefes y lugartenientes por diseñar:** el Pastor, la Reina Hiladora, la Reina Zumbadora, el Gusano de las Galerías, la comandante de la cuarentena (y su incineradora) y la Colmena Madre (fuera y dentro).
+
+---
+
+## Recompensas
+
+- **Trofeos propios** de la campaña (`LEG.trofeos.enjambre`), con uno por colonos salvados.
+- **La nave Semilla del Enjambre**, que se compra con renombre y trofeos del Enjambre, solo después de ganar la campaña (como la Ballena del vacío). Su diseño tiene tres alternativas en `herramientas/naves/disenos.js`; la elegida por defecto en el código es la B (`NUEVAS.semilla=VAR.semilla_b`). Se confirma en la fase 0. **Rasgo** (propuesta): el casco se regenera poco a poco entre combates, como algo vivo.
+- **Los cazas del Enjambre:** Aguijón, Caparazón, Vaina y Medusa, ya hechos en `juego/js/cazas.js`.
+- **El fragmento del Zumbido**, en `LEG.fragmentos`. Cuenta para encender el Arca y sube la dificultad de las demás campañas (`P.fragIni`, ya existe).
+- La cara del Zumbido se enciende en la carta (`CAMPANAS` en `juego/js/estado.js`, ya existe dormida).
+
+---
+
+## Qué se reutiliza y qué hay que hacer
+
+**Se reutiliza:** la base de varias campañas, el mapa y su generación, los tres modos de combate, la persecución, los eventos y estaciones, los avisos gritados, el legado y los trofeos por campaña, la dificultad por fragmentos, las naves y soldados de la Armada, los cazas del Enjambre y los bichos de siempre como relleno.
+
+**Hay que hacer:**
+1. La entrada `enjambre` en `CAMP_DATOS` y encender su cara.
+2. La marea: destinos infestados en el mapa, nidos y limpieza.
+3. Las colonias y su combate de defensa con lanzadera (sector 1).
+4. La oscuridad en combate y las rutas ocultas (sector 2).
+5. El latido del mapa (sector 3).
+6. 8 enemigos nuevos y la nave incineradora.
+7. 2 lugartenientes de tierra, 1 de espacio, 2 jefes y la Colmena Madre en dos combates.
+8. 3 escenarios de tierra nuevos (colonia, galería, interior de la colmena) y 3 fondos de espacio.
+9. La música de los tres sectores.
+10. Eventos propios (cuarentena, colonos, Enjambre), escenas `enj_` y retratos (las reinas, la comandante).
+11. La Semilla del Enjambre en el astillero.
+12. Documentación: este plan al día y historia.md (cambiar «Campos de Ámbar», y marcar el Leviatán como hecho, que sigue como «Reservado»).
+
+---
+
+## Fases
+
+| Fase | Contenido | Resultado |
+|---|---|---|
+| **0 · Diseño** | Catálogo con 2 o 3 alternativas de cada enemigo, lugarteniente y jefe, paleta del Enjambre y elección de la Semilla. En `herramientas/enjambre/`, como el del Leviatán. | Catálogo elegido |
+| **1 · Sector 1** | Entrada de la campaña, la marea, las Colonias Caídas, rescates, cuarentena, enemigos de tierra, el Pastor y la Reina Hiladora. Final provisional. | La campaña se puede jugar (un sector) |
+| **2 · Sector 2** | Las Galerías, oscuridad, rutas ocultas, langostas y sacos de esporas, la Reina Zumbadora y el Gusano. | Dos sectores jugables |
+| **3 · Sector 3 y final** | La Colmena Madre, el latido, la comandante de la cuarentena, la Colmena Madre en dos combates, escenas finales, fragmento, Semilla y trofeos. | Campaña completa |
+
+Cada fase termina con las pruebas (`npm run pruebas`), versión subida y commit. Las pruebas nuevas siguen el modelo de las del Leviatán en `pruebas/ejecutar.js`: cada sector se juega entero y cada jefe hace lo suyo.
+
+---
+
+## Queda para quien lo construya
+- Números: vidas, daños, cuántos saltos entre latidos, cuánto baja la marea cada rescate. Primera estimación y luego `node pruebas/equilibrio.js`.
+- Textos de escenas, eventos y avisos, con el tono de los del Leviatán.
+- Detalles de cada fase de los jefes, una vez elegidos sus diseños.
+
+## Preguntas abiertas
+- Ninguna por ahora: las propuestas marcadas se confirman al llegar a su fase.
