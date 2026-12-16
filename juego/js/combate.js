@@ -246,7 +246,7 @@ function armasNave(dt){const p=C.pl,u=P.nave.up,D=C.d;p.cd-=dt;p.tc-=dt;
  if(u.escudo&&!C.sinEscudo)p.shield=Math.min(1,p.shield+dt/(10-u.escudo*2));
  if(roles.includes('mecanico')&&p.hp<p.max)p.hp=Math.min(p.max,p.hp+dt*.25)}
 
-function herirCaza(a,d){a.f.hp=Math.max(0,a.f.hp-d);a.inv=.5;C.nums.push({x:a.x,y:a.y-14,v:Math.round(d),life:.6,col:'#ff4d6d'});if(a.f.hp<=0){a.dead=1;boom(a.x,a.y,26);if(OPC.sacudida)C.shake=.25;banner(FT[a.f.t].n.toUpperCase()+' DERRIBADO');sfx('explosion')}}
+function herirCaza(a,d){a.f.hp=Math.max(0,a.f.hp-d);a.inv=.5;C.nums.push({x:a.x,y:a.y-14,v:Math.round(d),life:.6,col:'#ff4d6d'});if(a.f.hp<=0){a.dead=1;boom(a.x,a.y,26);if(OPC.sacudida)C.shake=.25;banner(nomCaza(a.f.t).toUpperCase()+' DERRIBADO');sfx('explosion')}}
 function cazas(dt){const p=C.pl,pil=P.trip.filter(c=>c.rol==='piloto'&&!c.herida),bon=1+pil.length*.25+(pil.some(c=>tieneRama(c,'as'))?.25:0),pista=C.combos.some(k=>k.a==='piloto');
  const s0=spr.ship[0],RO=Math.max(s0.width,s0.height)/2+16;
  for(const a of C.ft){const T2=FT[a.f.t];a.inv-=dt;a.cd-=dt;if(pista&&a.f.hp<fmax(a.f)&&C.t%5<dt)a.f.hp++;

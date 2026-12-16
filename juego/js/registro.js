@@ -96,8 +96,11 @@ function registrarBase(){
  regS('franco',42,35,FRANCO);regS('granadero',33,35,GRANADERO);reg('reparador',45,39,f=>SCN(REPARADOR(f),ESC_CAZA));
  regB('escupidor',36,26,ESCUPIDOR);regB('excavador',36,28,EXCAVADOR);reg('monticulo',28,15,MONTICULO);spr.bombardero=spr.fragata;flash.bombardero=flash.fragata;regB('escarcha',66,52,f=>T(ESCARCHA(f),0,6));gr('centinela',62,58,CENTINELA());
  /* un sprite por nivel de caza: el nivel 2 y el 3 llevan piezas extra */
- Object.entries(FT).forEach(([q,t])=>[1,2,3].forEach(nv=>reg1(spCaza(q,nv),33,30,SCN([...t.P,...piezasCaza(q,nv)],ESC_CAZA))))}
-const spCaza=(t,nv)=>'ft_'+t+(nv>1?nv:'');
+ regCazas('industrial')}
+/* cazas del jugador con el estilo de su nave: se registran la primera vez que hacen falta */
+function regCazas(est){Object.keys(FT).forEach(q=>[1,2,3].forEach(nv=>reg1(claveCaza(q,nv,est),33,30,SCN([...dibujoCaza(q,est),...piezasCazaEst(q,nv,est)],ESC_CAZA))))}
+const claveCaza=(t,nv,est)=>'ft_'+t+(nv>1?nv:'')+(est==='industrial'?'':'_'+est);
+const spCaza=(t,nv,est=estiloCaza())=>{const k=claveCaza(t,nv,est);if(!spr[k])regCazas(est);return k};
 function registrarCap(id){regS('cap',28,36,f=>capArte(id,f))}
 function artTrip(id,f){const T2=TRIPS[id],base=T2.arte==='tir'?TIR(f):CREWP[T2.arte](f);return SOB([...RE(base,T2.map),...(T2.extra?T2.extra(f):[])])}
 function registrarTrip(c){if(!spr['c_'+c.id])reg('c_'+c.id,31,35,f=>artTrip(c.id,f))}

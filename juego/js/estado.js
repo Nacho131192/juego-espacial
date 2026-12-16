@@ -36,7 +36,7 @@ const LEGADO_MEJ=[
  {id:'contactos',n:'Contactos',d:'Empiezas con +60 créditos.',coste:15},
  {id:'despensa',n:'Despensa llena',d:'Empiezas con +6 raciones y +2 combustible.',coste:15},
  {id:'chatarrero',n:'Chatarrero',d:'Empiezas con +30 chatarra y +10 piezas.',coste:20},
- {id:'escuadrilla',n:'Escuadrilla',d:'Empiezas con un Escarabajo extra.',coste:35},
+ {id:'escuadrilla',n:'Escuadrilla',d:'Empiezas con un caza pesado extra.',coste:35},
  {id:'veterano',n:'Veterano',d:'El capitán empieza con +6 vida máxima y +10% daño.',coste:40},
  {id:'leales',n:'Tripulación leal',d:'La moral de la tripulación inicial empieza al 100%.',coste:25},
  {id:'astillero',n:'Astillero de legado',d:'Antes de zarpar eliges un módulo de inicio para el carguero: torreta, escudo, blindaje o postquemador.',coste:35},

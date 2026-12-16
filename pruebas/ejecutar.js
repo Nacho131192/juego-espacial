@@ -38,7 +38,7 @@ const PRUEBAS={
   afirmar((await p.textContent('#inicio .version')).includes(v),'el título no muestra la versión');return p},
  'partida nueva: capitán, carguero y mapa':async b=>{const p=await abrir(b);await p.click('[data-a="nueva"]');await p.click('[data-a="sig"]');await p.click('[data-a="nave"][data-v="ballena"]');
   await p.click('[data-a="zarpar"]');await esperar(500);afirmar(await p.evaluate(()=>!!P&&P.nave.id==='ballena'),'no se creó la partida');return p},
- 'naves desbloqueables: licencia con renombre y trofeos, rasgos y un duelo con cada una':async b=>{const p=await abrir(b);
+ 'naves desbloqueables: licencia con renombre y trofeos, rasgos, cazas de su estilo y un duelo con cada una':async b=>{const p=await abrir(b);
   await p.evaluate(()=>{LEG.renombre=0;LEG.trofeos={};selCap='varo';selNave='morsa';irNueva(2)});await esperar(300);
   afirmar(await p.isDisabled('[data-a="zarpar"]'),'se puede zarpar con una nave bloqueada');afirmar(await p.isDisabled('[data-a="comprar"]'),'se puede comprar sin renombre');
   await p.evaluate(()=>{LEG.renombre=60;ganaTrofeos(2);irNueva(2)});await esperar(200);await p.click('[data-a="comprar"]');await esperar(300);
@@ -51,6 +51,9 @@ const PRUEBAS={
    if(id==='colmena')afirmar(e.flota===3,'la Colmena no empieza con tres cazas');if(id==='almirante')afirmar(e.canon===2,'el Almirante no lleva el láser pesado');
    await combatir(p,"combateDe('pecio',1)");await p.evaluate(()=>{C.pl.hab=0;HABPED=1});await esperar(300);afirmar(await p.evaluate(i=>C&&C.d.id===i,id),id+': el duelo no usa la nave')}
   afirmar(await p.evaluate(()=>{P.nave.id='samaritana';return topeRanura('torretas')===0}),'la Samaritana admite torretas');
+  /* cazas con el estilo de la nave: sprites de los nueve estilos y nombres propios */
+  afirmar(await p.evaluate(()=>Object.keys(NOM_CAZA).every(e=>Object.keys(FT).every(t=>[1,2,3].every(nv=>spr[spCaza(t,nv,e)]&&spr[spCaza(t,nv,e)][0].width>0)))),'falta el sprite de algún caza por estilo');
+  afirmar(await p.evaluate(()=>{P.nave.id='bandera';const a=nomCaza('avispa');P.nave.id='mula';return a==='Navaja'&&nomCaza('avispa')==='Avispa'}),'los nombres de los cazas no cambian con la nave');
   afirmar(await p.evaluate(()=>[13,14,15].every(()=>{P.nave.id='ballena';const a=stNave(P);P.nave.id='cuervo';const c=stNave(P);return Object.values(a).reduce((x,y)=>x+y)===13&&Object.values(c).reduce((x,y)=>x+y)===13})),'Ballena o Cuervo no suman 13');
   await p.evaluate(()=>{C=null});return p},
  'guardado: la partida se recupera al recargar':async b=>{const p=await abrir(b);await partida(p);await p.evaluate(()=>{P.rec.cr=777;guardar()});await p.reload();await p.waitForSelector('[data-a="cont"]');
