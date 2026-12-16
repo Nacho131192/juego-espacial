@@ -157,3 +157,48 @@ body.sinscan .crt::after{background:linear-gradient(165deg,rgba(255,255,255,.05)
  .np .rejilla-caps .tit .lbl:last-child{display:none}
  .np .ficha p,.np .tecnica p{font-size:max(1.25cqw,10px)}
 }
+
+/* ---------- mapa del sector: carta libre dentro del monitor ---------- */
+.mapa{position:absolute;inset:0;pointer-events:none}
+.mapa>*{pointer-events:auto}
+.barra-rec{position:absolute;left:0;right:0;top:0;height:4.4cqw;padding:0 1.9cqw;display:flex;align-items:center;gap:.78cqw;border-width:0 0 1px;z-index:2}
+.barra-rec .sector{font-size:max(.86cqw,8px);margin-right:.94cqw;white-space:nowrap}
+.barra-rec .etq b{font-family:"Jersey 10",sans-serif;font-weight:400;font-size:max(1.5cqw,12px);letter-spacing:0}
+.barra-rec .vitales{margin-left:auto;display:flex;gap:1.4cqw}
+.barra-rec .vitales b{font-family:"Jersey 10",sans-serif;font-weight:400;font-size:max(1.5cqw,12px);letter-spacing:0}
+/* el marco deja ver la carta (lienzo) y tapa el resto de la pantalla */
+.mapa .marco{position:absolute;left:1.56cqw;top:5.63cqw;width:71.25cqw;height:43.75cqw;border-radius:.8cqw;pointer-events:none;
+ box-shadow:0 0 0 .2cqw #05070a,0 0 0 .75cqw #262d37,0 0 0 .82cqw #3a434f,0 0 0 .9cqw #06080b,0 0 0 120cqw #05070a}
+.mapa .crt-capa{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(var(--fb) 1px,transparent 1px) 0 0/4.4cqw 4.4cqw,linear-gradient(90deg,var(--fb) 1px,transparent 1px) 0 0/4.4cqw 4.4cqw;
+ box-shadow:inset 0 0 0 2px #0a0d10,inset 0 0 5cqw rgba(0,0,0,.85),inset 0 0 12cqw var(--fb)}
+.mapa .crt-capa::after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),linear-gradient(165deg,rgba(255,255,255,.045),transparent 38%)}
+body.sinscan .mapa .crt-capa::after{background:linear-gradient(165deg,rgba(255,255,255,.04),transparent 38%)}
+.mapa .persec{position:absolute;left:1.25cqw;top:1.1cqw;width:17.2cqw;display:flex;flex-direction:column;gap:.3cqw;pointer-events:none}
+.mapa .leyenda{position:absolute;right:1.25cqw;top:1.1cqw}
+.lado-mapa{position:absolute;left:74.1cqw;top:5.63cqw;width:24.4cqw;height:43.75cqw;border-radius:.6cqw;padding:1.4cqw;display:flex;flex-direction:column;gap:.94cqw;overflow:auto}
+.lado-mapa h2{margin:0;font-size:3.1cqw;color:var(--tinta)}
+.lado-mapa p{margin:0;font-size:max(1.1cqw,10px);color:#c9c3b7;line-height:1.35}
+.lado-mapa p.vi{color:#c79bff}.lado-mapa p.oro{color:var(--oro)}
+.lado-mapa .ico{padding:.55cqw;border-radius:.8cqw}
+.lado-mapa .ico .crt{height:8.75cqw;display:flex;align-items:center;justify-content:center}
+.lado-mapa .costes{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.5cqw .8cqw;align-items:baseline;font-size:max(1.1cqw,10px)}
+.lado-mapa .acciones{margin-top:auto;display:flex;flex-direction:column;gap:.78cqw}
+.lado-mapa .acciones .tecla{justify-content:center}
+.lado-mapa .contratos{display:flex;flex-direction:column;gap:.3cqw;padding:.8cqw;font-size:max(1cqw,10px);color:#c9c3b7}
+.consola-mapa{position:absolute;left:0;right:0;bottom:0;height:max(5.6cqw,38px);padding:0 1.56cqw;display:flex;align-items:center;gap:.94cqw;border-width:1px 0 0}
+.consola-mapa .tecla{min-height:max(3.6cqw,32px)!important}
+#ui button.diario{flex:1;min-width:0;height:max(3.6cqw,32px);min-height:0;padding:.4cqw;border-radius:.6cqw;cursor:pointer;color:inherit;font:inherit;text-align:left}
+#ui button.diario .crt{display:flex;align-items:center;gap:.8cqw;padding:0 .94cqw;border-radius:.4cqw}
+.diario .ult{font-size:max(1.02cqw,10px);color:#c9c3b7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container (max-width:900px){
+ .barra-rec{gap:.5cqw;padding:0 1cqw}.barra-rec .sector{display:none}
+ .lado-mapa{padding:1cqw;gap:.6cqw}
+ .lado-mapa .ico{display:none}
+ .lado-mapa .costes .tenue{display:none}
+ .lado-mapa h2{font-size:max(2.6cqw,16px)}
+ .mapa .persec .lbl{white-space:nowrap}
+ .consola-mapa{gap:.6cqw;padding:0 1cqw}
+}
+#ui>.mapa{pointer-events:none}
+.lado-mapa .ico canvas{height:6.6cqw!important;width:auto!important;max-width:90%}

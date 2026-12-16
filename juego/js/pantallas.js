@@ -82,20 +82,40 @@ function continuarPartida(){if(P.pendiente)llegarNodo();else irMapa()}
 
 /* ================= MAPA ================= */
 function irMapa(){escena='mapa';mapaSel=null;pintarMapa();setTimeout(()=>escena==='mapa'&&consejos('mapa'),400)}
-function pintarMapa(){const M=P.mapa,cur=M.nodos[P.nodo],vec=vecinos(P.nodo),sel=mapaSel!=null?M.nodos[mapaSel]:null,c=costeSalto();
- const T2=sel?TIPOS[sel.tipo]:null;
- let det=`<div class="panel col"><span class="tag">SECTOR ${P.sector} DE 3</span><h3 class="au">${SECTORES[P.sector-1].n}</h3><span class="nota">${SECTORES[P.sector-1].d}</span>
-  <span class="tag" style="margin-top:.4cqw">PERSECUCIÓN DE OJO ROJO ${P.amenaza}%</span>${barra(P.amenaza,100,P.amenaza>70?'#ff4d6d':'#ff9a3c')}</div>`;
- if(sel){det+=`<div class="panel col"><span class="tag" style="color:${T2.col}">${T2.t}</span><h3>${sel.tipo==='planeta'?{rojo:'Planeta rojo',hielo:'Planeta helado',selva:'Planeta selvático'}[SECTORES[P.sector-1].planeta]:T2.n}</h3><span class="nota">${T2.d}</span><hr class="sep">
-  ${esAtajo(P.nodo,sel.id)?'<span class="nota vi">Ruta por la tormenta: te saltas una parada, pero gasta 2 combustibles y puede dañar el casco.</span>':''}${sel.objetivo?'<span class="nota au">Objetivo de un contrato.</span>':''}
-  <span class="tag">COSTE DEL SALTO</span><span class="nota">${costeSalto(sel.id).combustible} combustible · ${c.raciones} raciones · ${c.sueldos} CR de sueldos</span>
-  <button data-a="saltar">Saltar</button></div>`}
- else det+=`<div class="panel col"><span class="nota">${vec.length?'Elige un destino conectado en el mapa (los que parpadean).':''}</span>${cur.tipo==='estacion'&&P.nodo!==M.inicio?'<button class="sec" data-a="est">Volver a la estación</button>':''}${cur.tipo==='estacion'&&P.nodo===M.inicio&&P.sector===1&&!P.stats.saltos?'<button class="sec" data-a="est">Visitar la estación</button>':''}</div>`;
- if((P.contratos||[]).length)det+=`<div class="panel col"><span class="tag au">CONTRATOS</span>${P.contratos.map(k=>`<span class="nota">· ${k.n}${k.tipo==='entrega'?` (${P.rec.mineral}/${k.cant} mineral)`:''}</span>`).join('')}</div>`;
- det+=`<div class="panel col scroll fosforo" style="flex:1;min-height:0"><span class="tag">DIARIO DE A BORDO</span>${P.diario.slice(0,8).map(t=>`<span class="nota">· ${t}</span>`).join('')}</div>`;
- render(`${barraSup()}<div class="lado">${det}</div>
-  <div class="botones"><button class="sec" data-a="nave">Nave</button><button class="sec" data-a="trip">Tripulación (${P.trip.length})</button><button class="sec" data-a="hang">Hangar</button><button class="sec" data-a="cap">Capitán</button><button class="sec" data-a="menu">Menú</button></div>`,
-  {saltar:()=>{const msgs=saltar(mapaSel);sfx('salto');msgs.forEach(nota);mapaSel=null;llegarNodo(msgs)},est:()=>irEstacion(cur),nave:()=>irNave('mej'),trip:()=>irNave('trip'),hang:()=>irNave('hang'),cap:()=>irNave('cap'),menu:menuPausa},menuPausa)}
+/* barra de recursos de la consola (mapa) */
+function barraRec(){const r=P.rec,cm=cascoMax(P),vm=statsCap(P).vidaMax;const e=(v,n,c)=>`<span class="etq lbl" title="${RNOM[n]}"><b style="color:${c}">${v}</b> ${{cr:'cr',chatarra:'chatarra',piezas:'piezas',mineral:'mineral',artefactos:'artefactos',combustible:'combustible',raciones:'raciones'}[n]}</span>`;
+ return`<div class="barra-rec chapa"><span class="lbl fo sector">Sector ${['I','II','III'][P.sector-1]} · ${SECTORES[P.sector-1].n}</span>
+  ${e(r.cr,'cr','#f2c14e')}${e(r.chatarra,'chatarra','#c8cfe6')}${e(r.piezas,'piezas','#5ce1ff')}${e(r.mineral,'mineral','#c79bff')}${r.artefactos?e(r.artefactos,'artefactos','#5cff9a'):''}${e(r.combustible,'combustible',r.combustible<2?'#ff6464':'#ffa64d')}${e(r.raciones,'raciones','#8fe3a0')}
+  <span class="vitales"><span class="lbl">Casco <b style="color:${P.nave.casco<cm*.35?'#ff6464':'#5ce1ff'}">${P.nave.casco}/${cm}</b></span><span class="lbl">Vida <b style="color:#7ee0a0">${P.cap.vida}/${vm}</b></span></span></div>`}
+function pintarMapa(){const M=P.mapa,cur=M.nodos[P.nodo],vec=vecinos(P.nodo),sel=mapaSel!=null?M.nodos[mapaSel]:null,c=costeSalto(),S=SECTORES[P.sector-1];
+ const T2=sel?TIPOS[sel.tipo]:null,ame=P.amenaza,col=ame>70?'#ff6464':'#ff9a3c';
+ let lado;
+ if(sel){const cs=costeSalto(sel.id),nom=sel.tipo==='planeta'?{rojo:'Planeta rojo',hielo:'Planeta helado',selva:'Planeta selvático'}[S.planeta]:T2.n;
+  lado=`<span class="lbl">Destino seleccionado</span>
+   <div class="bisel ico"><div class="crt">${im(Object.assign(big(iconosMapa()[sel.tipo],96),{className:"ico-dest"}))}</div></div>
+   <div class="col" style="gap:.3cqw"><span class="lbl" style="color:${T2.col}">${T2.t}</span><h2 class="jt">${nom}</h2><p>${T2.d}</p>
+    ${esAtajo(P.nodo,sel.id)?'<p class="vi">Ruta por la tormenta: te saltas una parada, pero gasta 2 combustibles y puede dañar el casco.</p>':''}${sel.objetivo?'<p class="oro">Objetivo de un contrato.</p>':''}</div>
+   <div class="costes"><span class="lbl">Combustible</span><span><b>−${cs.combustible}</b> <span class="tenue">· te quedan ${Math.max(0,P.rec.combustible-cs.combustible)}</span></span>
+    <span class="lbl">Raciones</span><span><b>−${c.raciones}</b> <span class="tenue">· te quedan ${Math.max(0,P.rec.raciones-c.raciones)}</span></span>
+    ${c.sueldos?`<span class="lbl">Sueldos</span><span><b>−${c.sueldos}</b> cr</span>`:''}
+    <span class="lbl">Persecución</span><span class="rojo" style="font-weight:600">+${avancePersecucion()}% tras el salto</span></div>
+   <div class="acciones"><button class="tecla on" data-a="saltar"><span class="led on"></span>Saltar al destino</button><button class="tecla" data-a="desel">Cancelar</button></div>`}
+ else{lado=`<span class="lbl">Sector ${P.sector} de 3</span><h2 class="jt">${S.n}</h2><p>${S.d}</p>
+   <p class="tenue">${vec.length?'Elige uno de los destinos marcados en la carta para ver qué hay y cuánto cuesta el salto.':''}</p>
+   ${(P.contratos||[]).length?`<div class="contratos etq"><span class="lbl oro">Contratos</span>${P.contratos.map(k=>`<span>· ${k.n}${k.tipo==='entrega'?` (${P.rec.mineral}/${k.cant} mineral)`:''}</span>`).join('')}</div>`:''}
+   <div class="acciones">${cur.tipo==='estacion'&&(P.nodo!==M.inicio||(P.sector===1&&!P.stats.saltos))?`<button class="tecla" data-a="est"><span class="led on"></span>${P.nodo!==M.inicio?'Volver a la estación':'Visitar la estación'}</button>`:''}</div>`}
+ const ult=P.diario[0]||'Sin novedades.';
+ render(`<div class="mapa k">${barraRec()}
+  <div class="marco"><div class="crt-capa"></div>
+   <div id="persec" class="persec"><span class="lbl" style="color:${col}">Ojo Rojo te persigue · ${ame}%</span><div class="pista"><div class="medidor" style="width:${Math.min(100,ame)}%;background:repeating-linear-gradient(90deg,${col} 0 .47cqw,transparent .47cqw .62cqw)"></div></div></div>
+   <span class="lbl leyenda">Carta del sector</span></div>
+  <div class="lado-mapa chapa rem">${lado}</div>
+  <div class="consola-mapa chapa rem">
+   <button class="tecla" data-a="nave"><span class="led"></span>Nave</button><button class="tecla" data-a="trip"><span class="led${P.trip.some(c=>c.herida)?' r':' v'}"></span>Tripulación · ${P.trip.length}</button><button class="tecla" data-a="hang"><span class="led"></span>Hangar</button><button class="tecla" data-a="cap"><span class="led"></span>Capitán</button>
+   <button class="diario bisel" data-a="diario" aria-label="Diario de a bordo"><span class="crt"><span class="lbl fo">Diario</span><span class="ult">${ult}</span></span></button>
+   <button class="tecla" data-a="menu"><span class="led"></span>Menú<span class="k2">Esc</span></button></div></div>`,
+  {saltar:()=>{const msgs=saltar(mapaSel);sfx('salto');msgs.forEach(nota);mapaSel=null;llegarNodo(msgs)},desel:()=>{mapaSel=null;pintarMapa()},est:()=>irEstacion(cur),nave:()=>irNave('mej'),trip:()=>irNave('trip'),hang:()=>irNave('hang'),cap:()=>irNave('cap'),menu:menuPausa,
+   diario:()=>modal(`<span class="tag">DIARIO DE A BORDO</span><h3>Últimas entradas</h3><div class="col">${P.diario.slice(0,12).map(t=>`<span class="nota">· ${t}</span>`).join('')||'<span class="nota">Aún no hay nada escrito.</span>'}</div><button data-a="ok">Cerrar</button>`,{ok:cerrarModales})},menuPausa)}
 function mapaClick(x,y){const n=nodoEn(x,y);if(n&&vecinos(P.nodo).includes(n.id)){mapaSel=n.id;sfx('click');pintarMapa()}}
 function menuPausa(){modal(`<h3>Menú</h3><span class="nota">La partida se guarda sola en cada salto.</span><button data-a="seguir">Seguir jugando</button><button class="sec" data-a="opc">Opciones</button><button class="sec" data-a="ayuda">Cómo se juega</button><button class="sec" data-a="salir">Guardar y salir al título</button><button class="mal" data-a="rendir">Abandonar la partida</button>`,
  {seguir:cerrarModales,opc:()=>irOpciones(irMapa),ayuda:()=>irAyuda(irMapa),salir:()=>{guardar();irTitulo()},rendir:()=>{cerrarModales();modal(`<h3>¿Abandonar?</h3><p class="dim">La partida termina y cobras el renombre conseguido hasta ahora.</p><div class="fila"><button class="mal" data-a="si">Abandonar</button><button class="sec" data-a="no">No</button></div>`,{si:()=>irFin(false),no:cerrarModales})}})}

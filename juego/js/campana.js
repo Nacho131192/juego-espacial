@@ -232,10 +232,10 @@ EVENTOS.push(
 /* ---------- tutorial: consejos la primera vez que ves cada pantalla ---------- */
 /* cada consejo: [destino, texto]. Destino: selector de la interfaz, función que da {x,y} del lienzo, o null (centro) */
 const CONSEJOS={
- mapa:[[()=>{const v=vecinos(P.nodo).map(i=>P.mapa.nodos[i]);return v[0]&&{x:v[0].x,y:v[0].y,r:22}},'Este es el mapa del sector. Los destinos que parpadean están conectados contigo: tócalos para ver qué hay y cuánto cuesta el salto.'],
-  ['.lado .panel .bar','La banda de Ojo Rojo te persigue. Cada salto sube esta barra; si llega al 100%, te emboscan.'],
-  ['.top','Tus recursos. Cada salto gasta 1 combustible, raciones según la tripulación y sus sueldos.'],
-  ['.botones','Desde aquí mejoras la nave, gestionas la tripulación y el hangar, y ves las armas y sinergias del capitán.'],
+ mapa:[[()=>{const v=vecinos(P.nodo).map(i=>P.mapa.nodos[i]);if(!v[0])return null;const[x,y]=mapaPos(v[0]);return{x,y,r:22}},'Este es el mapa del sector. Los destinos que parpadean están conectados contigo: tócalos para ver qué hay y cuánto cuesta el salto.'],
+  ['#persec','La banda de Ojo Rojo te persigue. Cada salto sube esta barra; si llega al 100%, te emboscan.'],
+  ['.barra-rec','Tus recursos. Cada salto gasta 1 combustible, raciones según la tripulación y sus sueldos.'],
+  ['.consola-mapa','Desde aquí mejoras la nave, gestionas la tripulación y el hangar, y ves las armas y sinergias del capitán.'],
   [null,'Iconos: estación (tienda), carguero (abordaje), pecio (duelo de naves), planeta (desembarco), señal (evento), estrella roja (lugarteniente) y el jefe al final. Las líneas moradas son atajos por la tormenta.']],
  estacion:[['.tabs','La estación libre es tu puerto seguro: compra armas y objetos, repara, contrata tripulación, vende el botín y acepta contratos.'],
   ['.tabs [data-v=ctr]','Los contratos dan créditos, piezas y reputación. El objetivo aparece en el mapa con una bandera.'],
