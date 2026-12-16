@@ -246,9 +246,10 @@ function armasNave(dt){const p=C.pl,u=P.nave.up,D=C.d;p.cd-=dt;p.tc-=dt;
 
 function herirCaza(a,d){a.f.hp=Math.max(0,a.f.hp-d);a.inv=.5;C.nums.push({x:a.x,y:a.y-14,v:Math.round(d),life:.6,col:'#ff4d6d'});if(a.f.hp<=0){a.dead=1;boom(a.x,a.y,26);if(OPC.sacudida)C.shake=.25;banner(FT[a.f.t].n.toUpperCase()+' DERRIBADO');sfx('explosion')}}
 function cazas(dt){const p=C.pl,pil=P.trip.filter(c=>c.rol==='piloto'&&!c.herida),bon=1+pil.length*.25+(pil.some(c=>tieneRama(c,'as'))?.25:0),pista=C.combos.some(k=>k.a==='piloto');
+ const s0=spr.ship[0],RO=Math.max(s0.width,s0.height)/2+16;
  for(const a of C.ft){const T2=FT[a.f.t];a.inv-=dt;a.cd-=dt;if(pista&&a.f.hp<fmax(a.f)&&C.t%5<dt)a.f.hp++;
-  const e=near(a.x,a.y,C.en,170,o=>o.x>10&&o.x<CW-10&&o.y>10&&o.y<CH-10);let tx,ty;
-  if(e&&!T2.heal){a.ang+=dt*2.4;tx=e.x+Math.cos(a.ang)*44;ty=e.y+Math.sin(a.ang)*44}else{a.ang+=dt*1.2;tx=p.x+Math.cos(a.ang)*70;ty=p.y+Math.sin(a.ang)*54}
+  /* los cazas giran en formación alrededor de la nave (repartidos por igual) y disparan desde la órbita */
+  const e=near(a.x,a.y,C.en,170,o=>o.x>10&&o.x<CW-10&&o.y>10&&o.y<CH-10),i=C.ft.indexOf(a),an=C.t*.9+i*6.283/C.ft.length,tx=p.x+Math.cos(an)*RO,ty=p.y+Math.sin(an)*RO*.85;
   const dx=tx-a.x,dy=ty-a.y,dd=Math.hypot(dx,dy)||1,v=Math.min(T2.sp*(1+.1*(a.f.nv-1)),dd*3);a.vx+=(dx/dd*v-a.vx)*Math.min(1,dt*5);a.vy+=(dy/dd*v-a.vy)*Math.min(1,dt*5);a.x=Math.max(12,Math.min(CW-12,a.x+a.vx*dt));a.y=Math.max(12,Math.min(CH-12,a.y+a.vy*dt));
   if(T2.heal){if(a.cd<=0&&p.hp<p.max){p.hp=Math.min(p.max,p.hp+a.f.nv*1.5);a.cd=T2.cd;C.nums.push({x:p.x,y:p.y-34,v:a.f.nv,life:.6,col:'#9fffb0'})}}
   else if(e&&a.cd<=0&&Math.hypot(e.x-a.x,e.y-a.y)<150){disparo(a.x,a.y,e.x,e.y,{vel:320,col:T2.col,dmg:(T2.dmg+a.f.nv-1)*bon,area:T2.area?30:0});a.cd=T2.cd;sfx('caza',a.x)}}
