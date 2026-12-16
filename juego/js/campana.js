@@ -48,8 +48,12 @@ const RETR={
  escarcha:()=>raster(66,46,T(ESCARCHA(0),0,6)),
  almirante:()=>raster(32,30,SOB(BUSTO({piel:SK,pelo:'#e6e0d0',barba:1,ropa:'#e6e8f0',ropa2:'#a8b0cc',cuello:'#1a2a5a',som:'gorra',somC:'#1a2a5a',somC2:'#0e1a3a',galones:1}))),
  trip:id=>{const T2=TRIPS[id];return raster(32,30,SOB(RE(BUSTO(BTRIP[T2.arte==='tir'?4:T2.arte]),T2.map)))},
- voz:()=>rICN(ICN.evento)};
-const NOMBRE={ojo:'Ojo Rojo',brasa:'Madre Brasa',reina:'La Reina del Enjambre',escarcha:'Escarcha',almirante:'Almirante Hask',voz:'Diario de a bordo'};
+ voz:()=>rICN(ICN.evento),
+ /* personajes de las escenas de las naves */
+ duena:()=>raster(32,30,SOB(BUSTO({piel:'#e0b090',pelo:'#1a1018',fem:1,ropa:'#8a1a2a',ropa2:'#5a0e1a',cuello:'#e0b84a',galones:1}))),
+ capitana:()=>raster(32,30,SOB(BUSTO({piel:'#a8704a',pelo:'#d8d4cc',fem:1,ropa:'#e8ecef',ropa2:'#b8c0c8',cuello:'#3fbf8a',som:'capucha',somC:'#e8ecef',somC2:'#c9d1d7'}))),
+ cantor:()=>raster(32,30,SOB(BUSTO({piel:'#c8946a',pelo:'#2a2030',barba:1,ropa:'#4a3a5a',ropa2:'#32283e',cuello:'#c79bff',som:'capucha',somC:'#5a4a6a',somC2:'#3e304e'})))};
+const NOMBRE={ojo:'Ojo Rojo',brasa:'Madre Brasa',reina:'La Reina del Enjambre',escarcha:'Escarcha',almirante:'Almirante Hask',voz:'Diario de a bordo',duena:'La dueña de la Fortuna',capitana:'Capitana de la Samaritana',cantor:'Cantor de la Orden'};
 
 /* ---------- escenas de historia ---------- */
 /* q: quién habla (cap, trip = primer tripulante, o una clave de RETR); r: solo si hay alguien con ese rol */
@@ -73,6 +77,17 @@ const ESCENAS={
   {q:'cap',t:'Muy amable, Almirante. Prefiero el vacío.'},{q:'almirante',t:'Tengo órdenes de arriba, pirata. Y créeme: a ellos no querrás conocerlos.'},{q:'trip',r:'piloto',t:'La Frontera está llena de minas. Déjame los mandos y pasaremos.'}],
  lug3:[{q:'almirante',t:'Corbeta Centinela: detened a ese carguero. Lo quiero entero; a la tripulación, no tanto.'}],
  jefe3:[{q:'almirante',t:'Tres sectores de saqueo terminan aquí. Mi Acorazado no se ha rendido jamás.'},{q:'cap',t:'Nadie te ha pedido que te rindas.'}],
+ /* escenas al comprar la licencia de una nave (sin partida en marcha: solo voz y personajes, nunca cap ni trip) */
+ nave_morsa:[{q:'voz',t:'Los planos del rompehielos llegan con una nota del capataz de la mina: «Si la sacáis, no volváis al hielo».'},{q:'voz',t:'Nadie sabe qué rascaba las paredes. La Morsa, desde luego, no lo cuenta.'}],
+ nave_bandera:[{q:'ojo',t:'¿La insignia de la Hermandad, en manos del traidor? Ni siquiera yo me atreví a tocarla.'},{q:'voz',t:'La Bandera Negra es tuya. La Hermandad tardará mucho en perdonarlo.'}],
+ nave_samaritana:[{q:'capitana',t:'Cuídala. Ha curado a más gente que toda la Orden junta.'},{q:'voz',t:'La capitana se queda en tierra: dice que ya ha huido bastante.'}],
+ nave_sombra:[{q:'almirante',t:'Ese prototipo costó más que tu vida entera, pirata. Lo quiero de vuelta.'},{q:'voz',t:'La Sombra apaga sus luces y desaparece del radar de la Armada. A ratos, también del tuyo.'}],
+ nave_colmena:[{q:'voz',t:'La Armada vendió el portacazas por piezas. Tú lo has vuelto a montar: dos cascos y una cubierta de vuelo.'},{q:'voz',t:'Los tubos de lanzamiento todavía huelen a combustible militar.'}],
+ nave_remiendo:[{q:'voz',t:'Tres naves que nadie recuerda, soldadas en una. Arranca a la tercera.'},{q:'voz',t:'En una de sus placas hay una marca que la Carta del Vacío reconoce. Mejor no pensar en ello.'}],
+ nave_almirante:[{q:'almirante',t:'¿Mi crucero, en tus manos? …Al menos alguien lo hará volar otra vez.'},{q:'voz',t:'El puente aún conserva el sillón de Hask. Nadie de la tripulación se atreve a sentarse.'}],
+ nave_golondrina:[{q:'voz',t:'La Golondrina entrega lo que nadie más se atreve a llevar.'},{q:'voz',t:'En la guantera queda una carta sellada. Su destinatario murió hace años.'}],
+ nave_peregrina:[{q:'cantor',t:'La carta canta, capitán. Y la Peregrina sabe escuchar.'},{q:'voz',t:'Sus vidrieras muestran un leviatán que nadie ha visto nunca.'}],
+ nave_fortuna:[{q:'duena',t:'Te la llevas, sí. Pero la casa siempre gana, cariño. Siempre.'},{q:'voz',t:'La ruleta del casco sigue girando. Nadie sabe quién la mueve.'}],
  final:[{q:'voz',t:'El Acorazado se parte en dos. Al cruzar la Frontera, la Carta del Vacío cruje y su luz se divide en tres: un zumbido, un reflejo y un eco frío.'},
   {q:'voz',t:'En el cristal se encienden caras que nunca habías visto. Y bajo la luz aparecen marcas grabadas: la carta ya tuvo otros dueños.'},
   {q:'trip',t:'¿Tres rutas, capitán?'},{q:'cap',t:'Tres rutas. Y un tesoro al final de todas.'}]};

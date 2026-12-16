@@ -253,8 +253,53 @@ const EVENTOS=[
   {t:'Desmontar piezas',ef:P=>(dar(P,{piezas:10,chatarra:20}),'+10 piezas y +20 chatarra.')}]},
  {id:'abordado',t:'¡Te abordan!',d:'Piratas de Ojo Rojo se han enganchado a tu casco y entran por la esclusa.',op:[
   {t:'Defender la nave',ef:()=>({combate:'defensa',txt:'¡Todos a sus puestos!'})},
-  {t:'Sellar la bodega y entregar parte del botín',ef:P=>{const c=Math.round(P.rec.cr*.25);dar(P,{cr:-c});return'Se llevan '+c+' créditos y se marchan.'}}]}
+  {t:'Sellar la bodega y entregar parte del botín',ef:P=>{const c=Math.round(P.rec.cr*.25);dar(P,{cr:-c});return'Se llevan '+c+' créditos y se marchan.'}}]},
+ /* eventos de las naves bloqueadas (uno por nave; ver docs/historia.md §7): superarlos rebaja su licencia a la mitad.
+    Salen aparte del resto de eventos, con poca probabilidad, y solo mientras la nave siga bloqueada y sin rebaja.
+    gana: lo que pasa si se vence el combate del evento */
+ {id:'nv_morsa',nave:'morsa',u:1,t:'Mina helada abandonada',d:'Un rompehielos minero sigue amarrado a un asteroide de hielo. La mina se abandonó con prisa, y algo rasca las paredes por dentro.',op:[
+  {t:'Entrar a por los planos del rompehielos',ef:()=>({combate:'mercante',txt:'Algo vive en la mina.',gana:()=>rebajaNave('morsa')})},
+  {t:'Desguazar el exterior (+20 chatarra)',ef:P=>(dar(P,{chatarra:20}),'Arrancas lo que puedes sin entrar.')},
+  {t:'Seguir rumbo',ef:()=>'Hay cosas que mejor no despertar.'}]},
+ {id:'nv_bandera',nave:'bandera',u:1,t:'La insignia de la Hermandad',d:'Un emisario de la Hermandad de la Bandera Negra te reconoce: el traidor de Ojo Rojo. Su nave insignia está atracada cerca, con media tripulación de permiso.',op:[
+  {t:'Asaltar la insignia y robar sus cartas',ef:P=>(cambiaRep(P,'piratas',-10),{combate:'base',txt:'¡A por la Bandera Negra!',gana:()=>rebajaNave('bandera')})},
+  {t:'Pagar tributo a la Hermandad (60 créditos)',si:P=>P.rec.cr>=60,ef:P=>(dar(P,{cr:-60}),cambiaRep(P,'piratas',12),'El emisario sonríe. Por ahora, la Hermandad mira hacia otro lado.')},
+  {t:'Negarlo todo y marcharse',ef:()=>'El emisario apunta tu nombre en una libreta negra.'}]},
+ {id:'nv_samaritana',nave:'samaritana',u:1,t:'Nave hospital perseguida',d:'Una nave hospital blanca pide auxilio. Su capitana desertó de la Orden Peregrina para curar a cualquiera, y los Cantores la quieren de vuelta.',op:[
+  {t:'Defenderla de los Cantores',ef:()=>({combate:'emboscada',txt:'Las naves de la Orden abren fuego.',gana:P=>(moral(P,10),rebajaNave('samaritana'))})},
+  {t:'Darle 3 raciones y seguir',si:P=>P.rec.raciones>=3,ef:P=>(dar(P,{raciones:-3}),moral(P,8),'La capitana os bendice a todos, aunque ya no crea en nada.')},
+  {t:'No meterse en asuntos de la Orden',ef:()=>'Su señal de auxilio se apaga a tu espalda.'}]},
+ {id:'nv_sombra',nave:'sombra',u:1,t:'Eco fantasma',d:'El radar marca una nave que no está. Una baliza de la Armada repite: «Prototipo furtivo perdido en maniobras. Recompensa a quien lo devuelva».',op:[
+  {t:'Rastrear su estela (−2 combustible)',si:P=>P.rec.combustible>=2,ef:P=>(dar(P,{combustible:-2}),'Encuentras el prototipo a la deriva y copias sus planos antes de soltarlo. '+rebajaNave('sombra'))},
+  {t:'Avisar a la Armada (+40 créditos)',ef:P=>(dar(P,{cr:40}),cambiaRep(P,'armada',5),'La Armada paga, a regañadientes.')},
+  {t:'Ignorar el eco',ef:()=>'Lo que no se ve, no existe.'}]},
+ {id:'nv_colmena',nave:'colmena',u:1,t:'Subasta de chatarra militar',d:'La Armada subasta por piezas un portacazas dado de baja. Los planos de su cubierta de vuelo valen oro para cualquier hangar.',op:[
+  {t:'Pujar por los planos (80 créditos)',si:P=>P.rec.cr>=80,ef:P=>(dar(P,{cr:-80}),'Nadie más puja: los militares no saben lo que venden. '+rebajaNave('colmena'))},
+  {t:'Comprar piezas sueltas (30 créditos, +10 piezas)',si:P=>P.rec.cr>=30,ef:P=>(dar(P,{cr:-30,piezas:10}),'Te llevas una caja de repuestos de hangar.')},
+  {t:'Marcharse',ef:()=>'El subastador ya vende la siguiente pieza.'}]},
+ {id:'nv_remiendo',nave:'remiendo',u:1,t:'Cascos soldados',d:'Tres naves soldadas a medias flotan juntas. En una de las placas hay una marca grabada que nadie sabe leer.',op:[
+  {t:'Estudiar las soldaduras (−15 chatarra)',si:P=>P.rec.chatarra>=15,ef:P=>(dar(P,{chatarra:-15}),'Entiendes cómo las unieron. '+rebajaNave('remiendo'))},
+  {t:'Arrancar la placa de la marca (+1 artefacto)',ef:P=>(dar(P,{artefactos:1}),'La placa está fría al tacto. La Carta del Vacío vibra un instante.')},
+  {t:'Seguir rumbo',ef:()=>'Los tres cascos siguen girando, juntos.'}]},
+ {id:'nv_almirante',nave:'almirante',u:1,t:'El viejo crucero',d:'Un crucero de la Armada espera el desguace en un astillero militar. Dicen que Hask mandó retirarlo porque le trae malos recuerdos.',op:[
+  {t:'Asaltar el astillero',ef:P=>(cambiaRep(P,'armada',-10),{combate:'patrulla',txt:'La guardia del astillero despega.',gana:()=>rebajaNave('almirante')})},
+  {t:'Sobornar al capataz (100 créditos)',si:P=>P.rec.cr>=100,ef:P=>(dar(P,{cr:-100}),'El capataz «pierde» los planos en tu bodega. '+rebajaNave('almirante'))},
+  {t:'Dejarlo estar',ef:()=>'El crucero seguirá esperando.'}]},
+ {id:'nv_golondrina',nave:'golondrina',u:1,t:'Carta sin destino',d:'Una nave correo amarilla vaga con el piloto automático. En su saca hay una carta sellada que nunca llegó a su destino.',op:[
+  {t:'Entregar la carta (−1 combustible)',si:P=>P.rec.combustible>=1,ef:P=>(dar(P,{combustible:-1}),moral(P,5),'Llegas a tiempo, por poco. En agradecimiento te dan el cuaderno de la nave. '+rebajaNave('golondrina'))},
+  {t:'Abrir la carta (+30 créditos)',ef:P=>(dar(P,{cr:30}),'Dentro hay créditos… y una disculpa que ya nadie leerá.')},
+  {t:'Dejarla seguir su rumbo',ef:()=>'Quizá llegue algún día.'}]},
+ {id:'nv_peregrina',nave:'peregrina',u:1,t:'Rito de los Cantores',d:'Una nave templo de vidrieras canta hacia el vacío. Los Cantores te ofrecen un sitio en su rito si les dejas escuchar la Carta del Vacío.',op:[
+  {t:'Dejarles escuchar la carta',ef:P=>(moral(P,5),cambiaRep(P,'mercantes',3),'Lloran al oírla. Te regalan los planos de su templo. '+rebajaNave('peregrina'))},
+  {t:'Comprarles comida (15 créditos, +6 raciones)',si:P=>P.rec.cr>=15,ef:P=>(dar(P,{cr:-15,raciones:6}),'Pan de los Cantores. Sabe a incienso.')},
+  {t:'Seguir de largo',ef:()=>'Su canto te acompaña un buen rato.'}]},
+ {id:'nv_fortuna',nave:'fortuna',u:1,t:'La mesa de la Fortuna',d:'Un casino flotante con forma de ruleta te abre sus puertas. La dueña apuesta los planos de su nave contra tus créditos… y hace trampas.',op:[
+  {t:'Apostar 50 créditos',si:P=>P.rec.cr>=50,ef:P=>{dar(P,{cr:-50});return Math.random()<.5?'¡La bola cae en tu número! '+rebajaNave('fortuna'):'La casa gana. Siempre gana.'}},
+  {t:'Pillarla haciendo trampas',ef:()=>({combate:'mercante',txt:'Sus matones sacan las armas.',gana:()=>rebajaNave('fortuna')})},
+  {t:'Irse sin jugar',ef:()=>'La dueña te despide con una sonrisa de oro.'}]}
 ];
+/* comprueba si el evento de una nave puede salir (la nave sigue bloqueada y sin rebaja) */
+const eventoNaveOk=e=>typeof naveLibre==='function'&&!naveLibre(e.nave)&&!(LEG.rebajas||{})[e.nave];
 const rnd=n=>Math.random()*n|0;
 const pick=a=>a[Math.random()*a.length|0];
 function pesoAl(o){const t=Object.values(o).reduce((a,b)=>a+b,0);let r=Math.random()*t;for(const k in o){r-=o[k];if(r<=0)return k}return Object.keys(o)[0]}

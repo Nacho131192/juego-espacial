@@ -91,8 +91,8 @@ function irNueva(paso=cartaAbierta()?0:1){escena='titulo';
  const d=SHIPS.find(s=>s.id===selNave),st=Object.entries(d.st),pr=hayPreparativos(),libre=naveLibre(d.id),azar=d.id==='remiendo';
  /* ficha: atributos, rasgo de la nave y, si está bloqueada, su precio */
  const rasgo=d.rasgo?`<div class="rasgo"><span class="lbl ok">Ventaja</span><span>${d.rasgo.v}</span><span class="lbl rojo">Coste</span><span>${d.rasgo.c}</span></div>`:'';
- const compra=libre?'':`<div class="compra"><span class="lbl">Precio de la licencia</span><div class="precio"><span class="jt fo">${d.precio.ren}</span><span class="lbl">renombre</span><span class="jt" style="color:var(--oro)">${d.precio.tro}</span><span class="lbl">${d.precio.tro===1?'trofeo':'trofeos'}</span></div>
-   <button class="btnf" data-a="comprar" ${puedeComprarNave(d)?'':'disabled'}>Desbloquear</button><span class="tenue">Tienes ${LEG.renombre} de renombre y ${trofeos()} ${trofeos()===1?'trofeo':'trofeos'}. Los trofeos se ganan venciendo lugartenientes (1), jefes (3) y la campaña (5).</span></div>`;
+ const pl=d.precio?precioNave(d):null,compra=libre?'':`<div class="compra"><span class="lbl">Precio de la licencia${pl.rebaja?' · <span class="ok">a mitad de precio</span>':''}</span><div class="precio"><span class="jt fo">${pl.ren}</span><span class="lbl">renombre</span><span class="jt" style="color:var(--oro)">${pl.tro}</span><span class="lbl">${pl.tro===1?'trofeo':'trofeos'}</span></div>
+   <button class="btnf" data-a="comprar" ${puedeComprarNave(d)?'':'disabled'}>Desbloquear</button><span class="tenue">Tienes ${LEG.renombre} de renombre y ${trofeos()} ${trofeos()===1?'trofeo':'trofeos'}. Los trofeos se ganan venciendo lugartenientes (1), jefes (3) y la campaña (5).${pl.rebaja?'':' Si te cruzas con su historia en una partida, la licencia costará la mitad.'}</span></div>`;
  const casilla=s=>{const ok=naveLibre(s.id);return`<button class="casilla nav${selNave===s.id?' on':''}${ok?'':' bloq'}" data-a="nave" data-v="${s.id}" title="${s.n} · ${s.cls}">${im(imgNave(s.id,null,48,72))}<span class="col"><b>${s.n}</b><span class="lbl">${ok?(selNave===s.id?'Elegida':s.cls):'Bloqueada'}</span></span></button>`};
  render(`<div class="np k">${cabNueva(2,CAPITANES[selCap].n)}
   <div class="dique bisel${libre?'':' bloq'}"><div class="crt"><span class="lbl" style="left:1.7cqw;top:1.4cqw">Dique seco · vista cenital</span><span class="lbl fo" style="right:1.7cqw;top:1.4cqw">${libre?d.n:'Sin licencia'}</span><div class="eje"></div>${im(imgNave(d.id,null,96,144))}</div></div>
@@ -101,7 +101,7 @@ function irNueva(paso=cartaAbierta()?0:1){escena='titulo';
   <div class="naves">${SHIPS.map(casilla).join('')}</div>
   <div class="pie chapa rem"><button class="tecla" data-a="atras" style="width:12.5cqw"><span class="led"></span>Atrás<span class="k2">Esc</span></button><div class="rejilla"></div>
    <button class="tecla on" data-a="zarpar" style="width:23.4cqw" ${libre?'':'disabled'}><span class="led on"></span>${pr?'Siguiente: preparativos':'Zarpar con '+CAPITANES[selCap].n}<span class="k2">Intro</span></button></div></div>`,
-  {nave:v=>{selNave=v;irNueva(2)},atras:()=>irNueva(1),comprar:()=>{if(comprarNave(d.id)){sfx('compra');toast(d.n+' desbloqueada.')}irNueva(2)},
+  {nave:v=>{selNave=v;irNueva(2)},atras:()=>irNueva(1),comprar:()=>{if(comprarNave(d.id)){sfx('compra');charla('nave_'+d.id,()=>{toast(d.n+' desbloqueada.');irNueva(2)})}else irNueva(2)},
    zarpar:()=>{if(!naveLibre(selNave))return;pr?irPreparativos():zarparCon({})}},()=>irNueva(1))}
 
 function prepararPartida(){registrarCap(P.cap.id);registrarNave();P.trip.forEach(registrarTrip);ICONOS_MAPA=null}
@@ -236,12 +236,15 @@ function resultados(r,despues){escena='resultado';const b=r.botin||{},lst=Object
   bt.replaceWith(Object.assign(document.createElement('span'),{className:'nota '+(gana?'vd':'rd'),textContent:gana?'¡La ruleta sonríe! +'+c+' CR.':'La casa gana: pierdes los '+c+' CR del botín.'}))},pris:(v,bt)=>{const c=nuevoTrip(P,null,35);bt.replaceWith(Object.assign(document.createElement('span'),{className:'nota vd',textContent:c.n+' se une a ti ('+ROLES[c.rol].n.toLowerCase()+').'}))}},()=>despues(r))}
 
 /* ================= EVENTOS ================= */
-function abrirEvento(n,avisos=''){if(!n.ev){P.flags=P.flags||{};const ok=EVENTOS.filter(e=>(!e.si||e.si(P))&&(!e.sec||e.sec===P.sector)&&!(e.u&&P.flags['ev_'+e.id]));
-  const enc=ok.filter(e=>e.u&&e.sec);n.ev=(enc.length&&Math.random()<.5?pick(enc):pick(ok)).id;P.flags['ev_'+n.ev]=1;guardar()}
+function abrirEvento(n,avisos=''){if(!n.ev){P.flags=P.flags||{};const ok=EVENTOS.filter(e=>(!e.si||e.si(P))&&(!e.sec||e.sec===P.sector)&&!(e.u&&P.flags['ev_'+e.id])&&(!e.nave||eventoNaveOk(e)));
+  /* los eventos de naves bloqueadas salen aparte, una de cada cinco veces como mucho */
+  const nav=ok.filter(e=>e.nave),resto=ok.filter(e=>!e.nave),enc=resto.filter(e=>e.u&&e.sec);
+  n.ev=(nav.length&&Math.random()<.2?pick(nav):enc.length&&Math.random()<.5?pick(enc):pick(resto)).id;P.flags['ev_'+n.ev]=1;guardar()}
  const E=EVENTOS.find(e=>e.id===n.ev),ops=E.op.map((o,i)=>({o,i,ok:!o.si||o.si(P)})),dE=typeof E.d==='function'?E.d(P):E.d;
  modal(`${avisos}<span class="tag vi">EVENTO</span><h3>${E.t}</h3><p class="dim">${dE}</p><div class="col">${ops.map(x=>`<button class="${x.i?'sec':''}" data-a="op" data-v="${x.i}" ${x.ok?'':'disabled'}>${x.o.t}</button>`).join('')}</div>`,
   {op:v=>{const r=E.op[+v].ef(P);cerrarModales();
-   if(r&&r.combate){nota(E.t+': '+r.txt);toast(r.txt);combatir(combateDe(r.combate,P.sector),()=>{n.hecho=1;P.pendiente=null;guardar();irMapa()});return}
+   if(r&&r.combate){nota(E.t+': '+r.txt);toast(r.txt);combatir(combateDe(r.combate,P.sector),res=>{n.hecho=1;P.pendiente=null;
+    const t=r.gana&&!(res&&res.huida)?r.gana(P):null;guardar();irMapa();if(t){nota(E.t+': '+t);toast(t)}});return}
    nota(E.t+': '+r);n.hecho=1;P.pendiente=null;guardar();pintarMapa();modal(`<h3>${E.t}</h3><p>${r}</p><button data-a="ok">Continuar</button>`,{ok:()=>{cerrarModales();irMapa()}})}})}
 
 /* ================= ESTACIÓN ================= */

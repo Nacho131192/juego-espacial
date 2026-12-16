@@ -3,7 +3,7 @@ const K_PARTIDA='cv_partida_v1',K_LEGADO='cv_legado_v1',K_OPC='cv_opciones_v1';
 let P=null;
 const leer=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??def}catch(e){return def}};
 const escribir=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const LEG_NUEVO=()=>({renombre:0,total:0,caps:['varo','nera'],mej:[],rec:{partidas:0,victorias:0,sector:0,combates:0},marcaMax:0,maes:{},bit:{en:{},armas:[],objetos:[]},caido:null,cosm:[],pintura:'base',uniforme:'base',naves:[],trofeos:{},ganadas:{},fragmentos:[]});
+const LEG_NUEVO=()=>({renombre:0,total:0,caps:['varo','nera'],mej:[],rec:{partidas:0,victorias:0,sector:0,combates:0},marcaMax:0,maes:{},bit:{en:{},armas:[],objetos:[]},caido:null,cosm:[],pintura:'base',uniforme:'base',naves:[],trofeos:{},ganadas:{},fragmentos:[],rebajas:{}});
 let LEG=Object.assign(LEG_NUEVO(),leer(K_LEGADO,null)||{});
 /* naves desbloqueables y trofeos: cada campaña tiene sus propios trofeos (por ahora solo la de Ojo Rojo) */
 const CAMPANA='ojorojo';
@@ -23,9 +23,14 @@ const campanaEncendida=c=>!!c.id&&(c.lista||(c.req?campanaGanada(c.req):(LEG.fra
 const trofeos=()=>(LEG.trofeos&&LEG.trofeos[CAMPANA])||0;
 function ganaTrofeos(n){LEG.trofeos=LEG.trofeos||{};LEG.trofeos[CAMPANA]=(LEG.trofeos[CAMPANA]||0)+n;return n}
 const naveLibre=id=>{const d=SHIPS.find(s=>s.id===id);return!!d&&(!d.precio||(LEG.naves||[]).includes(id))};
-const puedeComprarNave=d=>!!d.precio&&LEG.renombre>=d.precio.ren&&trofeos()>=d.precio.tro;
-function comprarNave(id){const d=SHIPS.find(s=>s.id===id);if(!d||naveLibre(id)||!puedeComprarNave(d))return false;
- LEG.renombre-=d.precio.ren;LEG.trofeos[CAMPANA]-=d.precio.tro;LEG.naves=[...(LEG.naves||[]),id];guardarLegado();return true}
+/* precio de la licencia: a mitad si en una partida superaste el evento de esa nave */
+const precioNave=d=>{const k=(LEG.rebajas||{})[d.id]?.5:1;return{ren:Math.ceil(d.precio.ren*k),tro:Math.ceil(d.precio.tro*k),rebaja:k<1}};
+const puedeComprarNave=d=>{if(!d.precio)return false;const p=precioNave(d);return LEG.renombre>=p.ren&&trofeos()>=p.tro};
+function comprarNave(id){const d=SHIPS.find(s=>s.id===id);if(!d||naveLibre(id)||!puedeComprarNave(d))return false;const pr=precioNave(d);
+ LEG.renombre-=pr.ren;LEG.trofeos[CAMPANA]-=pr.tro;LEG.naves=[...(LEG.naves||[]),id];guardarLegado();return true}
+/* evento de nave superado: su licencia cuesta la mitad (se guarda al momento en el legado) */
+function rebajaNave(id){const d=SHIPS.find(s=>s.id===id);LEG.rebajas={...(LEG.rebajas||{}),[id]:1};guardarLegado();
+ return`Te llevas los planos de la ${d.n}: en el astillero, su licencia costará la mitad.`}
 /* ¿la nave de la partida es esta? (rasgos especiales de cada nave) */
 const naveEs=id=>!!(P&&P.nave&&P.nave.id===id);
 /* atributos de la nave: los de su ficha, o los que le tocaron al Remiendo en esta partida */

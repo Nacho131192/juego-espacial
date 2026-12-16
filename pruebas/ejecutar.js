@@ -41,7 +41,7 @@ const PRUEBAS={
  'naves desbloqueables: licencia con renombre y trofeos, rasgos, cazas de su estilo y un duelo con cada una':async b=>{const p=await abrir(b);
   await p.evaluate(()=>{LEG.renombre=0;LEG.trofeos={};selCap='varo';selNave='morsa';irNueva(2)});await esperar(300);
   afirmar(await p.isDisabled('[data-a="zarpar"]'),'se puede zarpar con una nave bloqueada');afirmar(await p.isDisabled('[data-a="comprar"]'),'se puede comprar sin renombre');
-  await p.evaluate(()=>{LEG.renombre=60;ganaTrofeos(2);irNueva(2)});await esperar(200);await p.click('[data-a="comprar"]');await esperar(300);
+  await p.evaluate(()=>{LEG.renombre=60;ganaTrofeos(2);irNueva(2)});await esperar(200);await p.click('[data-a="comprar"]');await esperar(300);await p.click('[data-c="saltar"]');await esperar(300);
   afirmar(await p.evaluate(()=>naveLibre('morsa')&&LEG.renombre===0&&trofeos()===0),'la compra no descuenta renombre y trofeos');
   afirmar(!(await p.isDisabled('[data-a="zarpar"]')),'tras comprarla no se puede zarpar');
   const nuevas=await p.evaluate(()=>SHIPS.filter(s=>s.precio).map(s=>s.id));afirmar(nuevas.length===10,'no hay 10 naves desbloqueables');
@@ -65,6 +65,19 @@ const PRUEBAS={
   await p.click('[data-a="cara"][data-v="0"]');await esperar(200);await p.click('[data-a="sig"]');await esperar(200);
   afirmar(await p.$('[data-a="cap"]'),'no se llega a elegir capitán');await p.click('[data-a="volver"]');await esperar(200);
   afirmar(await p.$('.carta-v'),'volver desde el capitán no regresa a la carta');return p},
+ 'eventos de naves: rebajan la licencia a la mitad y la compra muestra su escena':async b=>{const p=await abrir(b);await partida(p);
+  /* evento con pago: la Colmena */
+  await p.evaluate(()=>{P.rec.cr=300;const n=P.mapa.nodos[P.nodo];n.ev='nv_colmena';abrirEvento(n)});await esperar(300);await p.click('[data-a="op"][data-v="0"]');await esperar(300);
+  afirmar(await p.evaluate(()=>LEG.rebajas.colmena===1&&precioNave(SHIPS.find(s=>s.id==='colmena')).ren===35),'el evento de la Colmena no rebaja su licencia');
+  afirmar(await p.evaluate(()=>!eventoNaveOk({nave:'colmena'})),'el evento sigue saliendo con la nave ya rebajada');
+  /* evento con combate: la Morsa (solo se rebaja si se gana) */
+  await p.evaluate(()=>{cerrarModales();P.cap.vida=9999;const n=P.mapa.nodos[P.nodo];n.ev='nv_morsa';n.hecho=0;abrirEvento(n)});await esperar(300);await p.click('[data-a="op"][data-v="0"]');await esperar(500);await sinConsejos(p);
+  afirmar(await p.evaluate(()=>!LEG.rebajas.morsa),'la Morsa se rebaja antes de ganar el combate');afirmar(await ganar(p)==='resultado','el combate del evento no termina');
+  await p.click('[data-a="ok"]');await esperar(400);afirmar(await p.evaluate(()=>LEG.rebajas.morsa===1),'ganar el combate del evento no rebaja la Morsa');
+  /* compra con la rebaja y escena */
+  await p.evaluate(()=>{P=null;LEG.renombre=35;LEG.trofeos={ojorojo:2};selNave='colmena';irNueva(2)});await esperar(300);await p.click('[data-a="comprar"]');await esperar(500);
+  afirmar(await p.$('.charla'),'comprar la licencia no muestra la escena de la nave');afirmar(await p.evaluate(()=>naveLibre('colmena')&&LEG.renombre===0),'la compra rebajada no cobra bien');
+  await p.click('[data-c="saltar"]');await esperar(300);afirmar(await p.evaluate(()=>!document.querySelector('.charla')&&!!document.querySelector('.np')),'la escena no vuelve al carguero');return p},
  'guardado: la partida se recupera al recargar':async b=>{const p=await abrir(b);await partida(p);await p.evaluate(()=>{P.rec.cr=777;guardar()});await p.reload();await p.waitForSelector('[data-a="cont"]');
   await p.click('[data-a="cont"]');await esperar(400);afirmar(await p.evaluate(()=>P&&P.rec.cr===777),'no se recuperó la partida');return p},
  'combate de abordaje: se gana y salen los resultados':async b=>{const p=await abrir(b);await partida(p);await combatir(p,"combateDe('mercante',1)");afirmar(await ganar(p)==='resultado','el abordaje no terminó');return p},

@@ -173,7 +173,9 @@ Tras ganar la primera campaña aparece un paso nuevo en «Nueva partida», antes
 
 ---
 
-## 7. Naves: su pequeña historia (para eventos de desbloqueo)
+## 7. Naves: su pequeña historia · En el juego (versión 0.9.0)
+
+Cada nave bloqueada tiene un **evento en partida** (sale aparte de los demás, una de cada cinco veces como mucho). Superarlo **rebaja su licencia a la mitad**. Al comprar la licencia sale una **escena corta** con su historia. El código está en `EVENTOS` (`nv_*`, en `datos.js`) y en `ESCENAS` (`nave_*`, en `campana.js`). Personajes nuevos con retrato: la dueña de la Fortuna, la capitana de la Samaritana y un cantor de la Orden.
 
 | Nave | Gancho |
 |---|---|
@@ -182,7 +184,7 @@ Tras ganar la primera campaña aparece un paso nuevo en «Nueva partida», antes
 | Samaritana | Nave hospital de la Orden. Su capitana desertó para curar a quien lo necesitara. |
 | Sombra | Prototipo furtivo de la Armada, «perdido» en unas maniobras. |
 | Colmena | Portacazas dado de baja por la Armada y revendido por piezas. |
-| Remiendo | Hecha con restos de tres naves que nadie recuerda. Una de ellas lleva una marca precursora. |
+| Remiendo | Hecha con restos de tres naves que nadie recuerda. Una de ellas lleva una marca precursora: la carta la reconoce (pista de los precursores, sin explicar). |
 | Almirante | El viejo crucero de Hask. Él lo sabe. |
 | Golondrina | Nave correo que lleva a bordo una carta que nunca llegó a su destino. |
 | Peregrina | Nave templo de la Orden; sus vidrieras muestran un leviatán. |
