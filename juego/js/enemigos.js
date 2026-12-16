@@ -83,7 +83,9 @@ function avisosCombate(dt){if(C.grito){C.grito.t-=dt;if(C.grito.t<=0)C.grito=nul
  if(C.vapor&&C.vapor.t<2.2)grito('vapor','¡Fuga de vapor! ¡Apártate de la nube blanca!');
  if(C.gey)grito('geiser','¡El suelo va a reventar! ¡Apártate del brillo!');
  if(C.obj&&!C.obj.done&&C.inter<=0)grito('consola','¡Esa consola! ¡Quédate a su lado para hackearla!');
- if(C.puerta)grito('puerta','¡Sala limpia! ¡A la puerta del fondo!')}
+ if(C.puerta)grito('puerta','¡Sala limpia! ¡A la puerta del fondo!');
+ if(C.cfg.blanco&&C.t>1.5)grito('blanco','¡Ese grande es el objetivo del contrato! ¡A por él!');
+ if(C.rocks.length&&C.t>4)grito('rocas','¡Rocas a la deriva! Si las rompes a tiros, sueltan chatarra.')}
 
 /* proyectiles en arco (granadas y ácido) y charcos de ácido */
 function lanzarArco(x,y,tx,ty,tipo,dmg){tx=Math.max(14,Math.min(CW-14,tx));ty=Math.max(30,Math.min(CH-14,ty));C.arcos.push({x0:x,y0:y,tx,ty,t:0,dur:tipo==='granada'?1.15:.9,tipo,dmg,r:tipo==='granada'?30:20})}

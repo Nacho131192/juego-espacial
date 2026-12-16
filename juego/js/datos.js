@@ -206,7 +206,8 @@ function combateDe(tipo,s,extra={}){
   elite:sec.elite(s,sec),
   patrulla:{modo:'B',fondo:'nebulosa',oleadas:2,dur:20,en:{caza:2,caza2:2,kami:s>1?.4:0,fragata:s>1?.4:0,reparador:s>1?.6:.3},botin:'chatarra',titulo:'Patrulla de la Armada',rocas:2},
   defensa:{modo:'A',fondo:'propia',oleadas:2,dur:18,en:{pir:3,tir:1},botin:'cr',titulo:'Defiende tu nave'},
-  jefe:sec.combJefe(s,sec)
+  jefe:sec.combJefe(s,sec),
+  jefe2:sec.jefe2?sec.jefe2(s,sec):null
  }[tipo];
  /* cada campaña puede cambiar los enemigos y el título de los combates de siempre (js/campanas.js) */
  const ov=campActual().combates;

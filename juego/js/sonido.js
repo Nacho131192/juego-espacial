@@ -161,6 +161,8 @@ const MELOS={
  combate5:'0:4 0:2 2:2 4:4 2:4|3:4 3:2 4:2 5:4 4:4|0:4 4:2 5:2 7:4 5:4|4:4 3:4 2:4 0:4',
  mapa6:'0:4 2:4 4:4 7:4|6:8 4:8|5:4 4:4 2:4 4:4|0:12 .:4|2:4 4:4 5:4 7:4|9:8 7:8|5:4 4:4 2:4 1:4|0:12 .:4',
  combate6:'0:2 2:2 4:2 7:2 4:4 2:4|6:2 4:2 2:2 4:2 6:8|5:2 7:2 9:2 7:2 5:4 4:4|2:4 4:4 1:4 0:4',
+ mapa7:'0:16|1:12 .:4|0:8 4:8|3:12 .:4|0:16|5:12 .:4|4:8 1:8|0:12 .:4',
+ combate7:'0:4 1:4 0:4 4:4|3:4 1:4 0:8|0:4 1:4 3:4 5:4|4:8 1:4 0:4',
  combate4:'0:3 0:3 2:2 4:4 5:4|7:3 5:3 4:2 2:4 0:4|0:3 0:3 2:2 4:2 7:2 9:4|7:4 5:4 4:4 2:4',
  combate3:'0:2 0:2 2:2 4:4 7:4 4:2|5:2 5:2 7:2 9:4 7:4 5:2|3:2 3:2 5:2 7:4 8:4 7:2|6:4 8:4 11:4 6:4',
  jefe:'0:3 1:3 2:2 4:4 1:4|5:3 3:3 1:2 0:8|7:3 8:3 9:2 11:4 8:4|6:4 5:4 3:4 1:4',
@@ -170,7 +172,8 @@ const MELOS={
 const SECT_MUS=[{raiz:38,modo:'dorico',prog:[0,3,0,6],bpm:92,bpmC:120},{raiz:40,modo:'frigio',prog:[0,1,5,0],bpm:80,bpmC:112},{raiz:36,modo:'armonica',prog:[0,5,3,4],bpm:96,bpmC:126},
  /* 4: la Corriente de los Ecos (ruta del Leviatán): do# eólico, lento y frío */{raiz:37,modo:'eolico',prog:[0,5,3,6],bpm:72,bpmC:108},
  /* 5: el Santuario de los Cantores: fa dórico, solemne como un coro */{raiz:41,modo:'dorico',prog:[0,3,4,0],bpm:66,bpmC:104},
- /* 6: la Migración: mi bemol eólico, amplio y en marcha */{raiz:39,modo:'eolico',prog:[0,6,5,4],bpm:84,bpmC:118}];
+ /* 6: la Migración: mi bemol eólico, amplio y en marcha */{raiz:39,modo:'eolico',prog:[0,6,5,4],bpm:84,bpmC:118},
+ /* 7: el Cementerio: do frigio, casi quieto */{raiz:36,modo:'frigio',prog:[0,1,0,5],bpm:58,bpmC:100}];
 function leerMelodia(txt){const out=[];let st=0;for(const bar of txt.split('|')){let b=0;for(const tk of bar.trim().split(/\s+/)){const[d,l]=tk.split(':');const n=+l||1;if(d!=='.')out.push([st+b,+d,n]);b+=n}st+=16}return out}
 function temaDe(id){const s=Math.max(1,Math.min(SECT_MUS.length,+id.slice(-1)||1)),B=SECT_MUS[s-1];
  const base=id==='prologo'?{tipo:'cine',raiz:38,modo:'frigio',prog:[0,1,0,5],cpa:2,bpm:98,mel:MELOS.prologo}

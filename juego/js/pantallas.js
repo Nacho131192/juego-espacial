@@ -93,7 +93,7 @@ function irNueva(paso=cartaAbierta()?0:1){escena='titulo';
  /* ficha: atributos, rasgo de la nave y, si está bloqueada, su precio */
  const rasgo=d.rasgo?`<div class="rasgo"><span class="lbl ok">Ventaja</span><span>${d.rasgo.v}</span><span class="lbl rojo">Coste</span><span>${d.rasgo.c}</span></div>`:'';
  const pl=d.precio?precioNave(d):null,compra=libre?'':`<div class="compra"><span class="lbl">Precio de la licencia${pl.rebaja?' · <span class="ok">a mitad de precio</span>':''}</span><div class="precio"><span class="jt fo">${pl.ren}</span><span class="lbl">renombre</span><span class="jt" style="color:var(--oro)">${pl.tro}</span><span class="lbl">${pl.tro===1?'trofeo':'trofeos'}</span></div>
-   <button class="btnf" data-a="comprar" ${puedeComprarNave(d)?'':'disabled'}>Desbloquear</button><span class="tenue">Tienes ${LEG.renombre} de renombre y ${trofeos(campNave(d))} ${trofeos(campNave(d))===1?'trofeo':'trofeos'}${campNave(d)!==CAMPANA?' de '+campDe(campNave(d)).n:''}. Los trofeos se ganan venciendo lugartenientes (1), jefes (3) y la campaña (5).${pl.rebaja?'':' Si te cruzas con su historia en una partida, la licencia costará la mitad.'}</span></div>`;
+   <button class="btnf" data-a="comprar" ${puedeComprarNave(d)?'':'disabled'}>Desbloquear</button><span class="tenue">Tienes ${LEG.renombre} de renombre y ${trofeos(campNave(d))} ${trofeos(campNave(d))===1?'trofeo':'trofeos'}${campNave(d)!==CAMPANA?' de '+campDe(campNave(d)).n:''}. Los trofeos se ganan venciendo lugartenientes (1), jefes (3) y la campaña (5).${d.precio.req?(campanaGanada(d.precio.req)?'':' Solo se puede comprar después de ganar '+campDe(d.precio.req).n+'.'):pl.rebaja?'':' Si te cruzas con su historia en una partida, la licencia costará la mitad.'}</span></div>`;
  const casilla=s=>{const ok=naveLibre(s.id);return`<button class="casilla nav${selNave===s.id?' on':''}${ok?'':' bloq'}" data-a="nave" data-v="${s.id}" title="${s.n} · ${s.cls}">${im(imgNave(s.id,null,48,72))}<span class="col"><b>${s.n}</b><span class="lbl">${ok?(selNave===s.id?'Elegida':s.cls):'Bloqueada'}</span></span></button>`};
  render(`<div class="np k">${cabNueva(2,CAPITANES[selCap].n)}
   <div class="dique bisel${libre?'':' bloq'}"><div class="crt"><span class="lbl" style="left:1.7cqw;top:1.4cqw">Dique seco · vista cenital</span><span class="lbl fo" style="right:1.7cqw;top:1.4cqw">${libre?d.n:'Sin licencia'}</span><div class="eje"></div>${im(imgNave(d.id,null,96,144))}</div></div>
@@ -168,6 +168,10 @@ function llegarNodo(msgs=[]){escena='mapa';const n=P.mapa.nodos[P.nodo],pend=P.p
   {ir:()=>combatir(cfg,r=>tras(n,r)),pasar:()=>{n.hecho=1;P.pendiente=null;nota('Pasas de largo: '+T2.n.toLowerCase()+'.');guardar();cerrarModales();irMapa()}})}
 
 function tras(n,r){n.hecho=1;P.pendiente=null;
+ /* algunos jefes tienen un segundo combate (el Anciano te traga y hay que liberar su corazón) */
+ if(n.tipo==='jefe'&&secDe(P.sector).jefe2&&!n.jefe2){n.jefe2=1;guardar();charla(escId('jefe'+P.sector+'b'),()=>combatir(combateDe('jefe2',P.sector),r2=>tras(n,r2)));return}
+ /* la Ballena del vacío se cura y saca mineral en los pecios */
+ if(n.tipo==='pecio'&&naveEs('ballenavacio')){P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.15));dar(P,{mineral:6});toast('La Ballena del vacío se alimenta del pecio: +15% casco y +6 mineral.')}
  if(n.tipo==='jefe'){guardar();if(ultimoSector())charla(escId('final'),()=>campActual().victoria==='acorazado'?cinematicaVictoria(()=>irFin(true)):irFin(true));else charla(escId('vence'+P.sector),irSectorSuperado);return}
  const hech=revisaContratos(n,'ganar');guardar();irMapa();hech.forEach(t=>toast(t))}
 

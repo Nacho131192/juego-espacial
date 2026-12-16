@@ -44,7 +44,7 @@ const PRUEBAS={
   await p.evaluate(()=>{LEG.renombre=60;ganaTrofeos(2);irNueva(2)});await esperar(200);await p.click('[data-a="comprar"]');await esperar(300);await p.click('[data-c="saltar"]');await esperar(300);
   afirmar(await p.evaluate(()=>naveLibre('morsa')&&LEG.renombre===0&&trofeos()===0),'la compra no descuenta renombre y trofeos');
   afirmar(!(await p.isDisabled('[data-a="zarpar"]')),'tras comprarla no se puede zarpar');
-  const nuevas=await p.evaluate(()=>SHIPS.filter(s=>s.precio).map(s=>s.id));afirmar(nuevas.length===10,'no hay 10 naves desbloqueables');
+  const nuevas=await p.evaluate(()=>SHIPS.filter(s=>s.precio).map(s=>s.id));afirmar(nuevas.length===11,'no hay 11 naves desbloqueables');
   for(const id of nuevas){await partida(p,'varo',id);
    const e=await p.evaluate(()=>{const st=stNave(P),suma=Object.values(st).reduce((a,v)=>a+v,0);return{suma,min:Math.min(...Object.values(st)),max:Math.max(...Object.values(st)),flota:P.flota.length,canon:P.nave.up.canon,vis:!!VIS[P.nave.id]}});
    afirmar(e.suma===13&&e.min>=1&&e.max<=5,id+': los atributos no suman 13 entre 1 y 5');afirmar(e.vis,id+': no tiene anclajes de mejoras');
@@ -210,14 +210,14 @@ const PRUEBAS={
   r=await p.evaluate(()=>{cerrarModales();LEG.caido={sector:2,campana:'prueba',cap:'Varo',cr:10,chatarra:1,piezas:1};nuevaPartida('varo','mula',{});const otra=!P.caido&&!!LEG.caido;
    nuevaPartida('varo','mula',{campana:'prueba'});const suya=!!P.caido&&!LEG.caido;LEG.ganadas={ojorojo:1};selCamp=CAMPANAS.findIndex(c=>c.id==='enjambre');return{otra,suya,elegida:campanaElegida()}});
   afirmar(r.otra&&r.suya&&r.elegida==='ojorojo','el pecio o la carta no respetan la campaña: '+JSON.stringify(r));return p},
- 'ruta del Leviatán: la cara del Eco se elige, la corriente no gasta combustible y el sector 1 se juega entero':async b=>{const p=await abrir(b);
+ 'ruta del Leviatán: la cara del Eco se elige como ruta principal, la corriente no gasta combustible y el sector 1 se juega entero':async b=>{const p=await abrir(b);
   /* la carta: tras ganar la primera campaña, el Eco se puede elegir y marca la ruta principal en construcción */
   await p.evaluate(()=>{LEG.ganadas={ojorojo:1};LEG.prologo=1;OPC.consejos=false;guardarLegado();irNueva(0)});await esperar(300);
   await p.click('[data-a="cara"][data-v="3"]');await esperar(200);
-  afirmar(!(await p.isDisabled('[data-a="sig"]'))&&(await p.textContent('.ficha-ruta')).includes('en construcción'),'la cara del Eco no se puede elegir o no dice que está en construcción');
+  afirmar(!(await p.isDisabled('[data-a="sig"]'))&&(await p.textContent('.ficha-ruta')).includes('Ruta principal'),'la cara del Eco no se puede elegir o no dice que es la ruta principal');
   await p.evaluate(()=>{selCap='varo';selNave='mula';zarparCon({})});await esperar(500);await sinConsejos(p);await p.evaluate(()=>{cerrarModales()});
   let r=await p.evaluate(()=>({c:P.campana,n:numSectores(),sec:secDe(1).n,txt:document.getElementById('ui').textContent,corr:P.mapa.enl.filter(l=>l[3]).length}));
-  afirmar(r.c==='leviatan'&&r.n===3&&r.sec==='La Corriente de los Ecos'&&r.txt.includes('La capitana Ámbar te persigue')&&r.corr>=5,'la partida del Leviatán no empieza bien: '+JSON.stringify({...r,txt:r.txt.slice(0,90)}));
+  afirmar(r.c==='leviatan'&&r.n===4&&r.sec==='La Corriente de los Ecos'&&r.txt.includes('La capitana Ámbar te persigue')&&r.corr>=5,'la partida del Leviatán no empieza bien: '+JSON.stringify({...r,txt:r.txt.slice(0,90)}));
   /* la corriente: saltar por ella no gasta combustible; por otra ruta, sí */
   r=await p.evaluate(()=>{const ini=P.nodo,l=P.mapa.enl.find(q=>q[0]===ini&&q[3]),o=P.mapa.enl.find(q=>q[0]===ini&&!q[3]&&!q[2]);const c0=P.rec.combustible;saltar(l[1]);const c1=P.rec.combustible;
    let c2=null;if(o){P.nodo=ini;saltar(o[1]);c2=P.rec.combustible}return{gratis:c1===c0,cuesta:o?c2===c1-1:true,coste:costeSalto(l[1]).combustible}});
@@ -253,7 +253,7 @@ const PRUEBAS={
   /* los avisos gritados: salen al engancharte un arpón y se apuntan en el legado */
   afirmar(await p.evaluate(()=>!!(LEG.gritos&&LEG.gritos.arpon)),'el arpón no avisa gritando');
   afirmar(await p.evaluate(()=>['lev_inicio','lev_lug1','lev_jefe1','lev_vence1'].every(k=>ESCENAS[k]&&ESCENAS[k].length)),'faltan escenas del Leviatán');return p},
- 'ruta del Leviatán: sectores 2 y 3 con Cantores, manada, fauna, sus jefes y el final provisional':async b=>{const p=await abrir(b);
+ 'ruta del Leviatán: sectores 2 y 3 con Cantores, manada, fauna y sus jefes':async b=>{const p=await abrir(b);
   await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'leviatan'});prepararPartida();irMapa()});await sinConsejos(p);
   /* del sector 1 al 2: escena, carta de navegación y su aviso */
   await p.evaluate(()=>irSectorSuperado());await esperar(400);await p.click('[data-a="ok"]');await esperar(300);await p.click('.cine-trans');await esperar(200);await p.click('.cine-trans');await esperar(500);await sinConsejos(p);
@@ -295,11 +295,46 @@ const PRUEBAS={
     for(let i=0;i<900;i++){pasoCombate(1/60);if(j.abierta)v.abre=1;else if(v.abre)v.cierra=1;if(j.mulDano&&!v.mul.includes(j.mulDano))v.mul.push(j.mulDano);if(C.pl.x<60||C.pl.x>CW-60||C.pl.y<60||C.pl.y>CH-60){C.pl.x=CW/2;C.pl.y=CH-90}}return v});
    afirmar(!r.nada&&r.k===k&&(k!=='fauces'||(r.abre&&r.cierra&&r.mul.length===2)),'el jefe del sector 3 no hace lo suyo: '+JSON.stringify(r));
    await p.evaluate(()=>{if(C&&C.jefe)C.jefe.hp=0});await esperar(3500);const est=await ganar(p,20000);afirmar(est==='resultado',`el combate ${k} se quedó ${est}`);await p.evaluate(()=>{cerrarModales();C=null})}
-  /* el sector 3 es el último por ahora: vencer a las Fauces lleva al final provisional */
-  r=await p.evaluate(()=>({ult:ultimoSector(),esc:['lev_vence2','lev_lug2','lev_jefe2','lev_lug3','lev_jefe3','lev_final'].every(k=>ESCENAS[k]&&ESCENAS[k].length)}));
-  afirmar(r.ult&&r.esc,'el sector 3 no cierra la campaña o faltan escenas: '+JSON.stringify(r));
-  await p.evaluate(()=>{OPC.dialogos=false;irFin(true)});await esperar(800);
-  r=await p.evaluate(()=>({g:LEG.ganadas,tro:trofeos('leviatan')}));afirmar(r.g.leviatan===1&&r.tro>=5,'la victoria no se apunta al Leviatán: '+JSON.stringify(r));return p},
+  /* tras las Fauces se sigue al Cementerio */
+  r=await p.evaluate(()=>({ult:ultimoSector(),esc:['lev_vence2','lev_lug2','lev_jefe2','lev_lug3','lev_jefe3','lev_vence3'].every(k=>ESCENAS[k]&&ESCENAS[k].length)}));
+  afirmar(!r.ult&&r.esc,'el sector 3 no sigue al Cementerio o faltan escenas: '+JSON.stringify(r));
+  await p.evaluate(()=>irSectorSuperado());await esperar(400);await p.click('[data-a="ok"]');await esperar(300);await p.click('.cine-trans');await esperar(200);await p.click('.cine-trans');await esperar(500);
+  afirmar(await p.evaluate(()=>P.sector===4&&ultimoSector()&&secDe(4).n==='El Cementerio'),'no se llega al Cementerio');return p},
+ 'ruta del Leviatán: el Cementerio, Ojo Rojo reconstruido, el Anciano liberado, el fragmento y la Ballena del vacío':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;LEG.fragmentos=[];nuevaPartida('varo','mula',{campana:'leviatan'});prepararPartida();P.sector=4;P.mapa=generarSector(4);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;ICONOS_MAPA=null;irMapa()});await sinConsejos(p);
+  let r=await p.evaluate(()=>({n:secDe(4).n,barra:document.querySelector('#persec').textContent,restos:P.mapa.nodos.filter(q=>q.tipo==='restos').length,planetas:P.mapa.nodos.filter(q=>q.tipo==='planeta').length,emb:combateDe('emboscada',4).titulo,ult:ultimoSector()}));
+  afirmar(r.n==='El Cementerio'&&r.barra.includes('Ojo Rojo y Ámbar te persiguen')&&r.restos>=2&&!r.planetas&&r.emb==='¡Ojo Rojo y Ámbar!'&&r.ult,'el Cementerio no empieza bien: '+JSON.stringify(r));
+  /* los restos de leviatán se exploran por dentro: bolsas de gas que se hinchan y revientan */
+  await p.evaluate(()=>{const n=P.mapa.nodos.find(q=>q.tipo==='restos');LLEGADAS.restos(n,'')});await esperar(300);afirmar(await p.isVisible('[data-a="op"][data-v="0"]'),'los restos no ofrecen entrar');await p.evaluate(()=>cerrarModales());
+  await combatir(p,'combateDe("planeta",4)');
+  r=await p.evaluate(()=>{C.inter=0;C.pl.hp=C.pl.max=9999;const v={fondo:C.cfg.fondo,bolsa:0,revienta:0,fauna:Object.keys(C.cfg.en)};for(let i=0;i<900;i++){C.timer=99;pasoCombate(1/60);if((C.bolsas||[]).length)v.bolsa=1;if((C.gases||[]).length)v.revienta=1}return v});
+  afirmar(r.fondo==='hueso'&&r.bolsa&&r.revienta&&r.fauna.includes('remora'),'el interior del leviatán no funciona: '+JSON.stringify(r));await p.evaluate(()=>{cerrarModales();C=null});
+  /* Ojo Rojo reconstruido: garfio, láser del ojo y embestida */
+  await combatir(p,"combateDe('elite',4)");await esperar(1500);
+  r=await p.evaluate(()=>{const j=C.jefe;if(!j)return{nada:1};C.pl.hp=C.pl.max=9999;const v={k:j.k,arpon:0,laser:0,embiste:0};
+   for(let i=0;i<1500;i++){j.hp=Math.max(j.hp,j.max*.6);pasoCombate(1/60);if((C.arpones||[]).length)v.arpon=1;if(j.las&&j.las.f===2)v.laser=1;if(j.em===2)v.embiste=1;if(C.pl.x<60||C.pl.x>CW-60||C.pl.y<60||C.pl.y>CH-60){C.pl.x=CW/2;C.pl.y=CH/2+60}}return v});
+  afirmar(!r.nada&&r.k==='ojorec'&&r.arpon&&r.laser&&r.embiste,'Ojo Rojo reconstruido no hace lo suyo: '+JSON.stringify(r));
+  await p.evaluate(()=>{if(C&&C.jefe)C.jefe.hp=0});await esperar(3500);let est=await ganar(p,20000);afirmar(est==='resultado','el combate de Ojo Rojo se quedó '+est);await p.evaluate(()=>{cerrarModales();C=null});
+  /* el Anciano: coraza de cristales, canto en ondas, llamada con arpones y se derrumba al quedarle una cuarta parte */
+  await combatir(p,"combateDe('jefe',4)");await esperar(1500);
+  r=await p.evaluate(()=>{const j=C.jefe;if(!j)return{nada:1};C.pl.hp=C.pl.max=9999;const v={k:j.k,cris:0,coraza:0,ondas:0,arpon:0,fases:[]};const fase=()=>{if(j.fase&&!v.fases.includes(j.fase))v.fases.push(j.fase)};
+   for(let i=0;i<120;i++){pasoCombate(1/60);fase()}v.cris=(j.cris||[]).length;v.coraza=j.mulDano;for(const c of j.cris)c.hp=0;
+   for(let i=0;i<500;i++){j.hp=Math.max(j.hp,j.max*.7);pasoCombate(1/60);fase();if((C.ondas||[]).length)v.ondas=1}
+   j.hp=j.max*.5;for(let i=0;i<500;i++){j.hp=Math.max(j.hp,j.max*.4);pasoCombate(1/60);fase();if((C.arpones||[]).length)v.arpon=1}
+   j.hp=j.max*.2;pasoCombate(1/60);v.cae=j.hp<=0;return v});
+  afirmar(!r.nada&&r.k==='anciano'&&r.cris===5&&r.coraza<.1&&r.ondas&&r.arpon&&r.fases.join()==='1,2,3'&&r.cae,'el Anciano no hace lo suyo: '+JSON.stringify(r));
+  await esperar(3500);est=await ganar(p,20000);afirmar(est==='resultado','el combate del Anciano se quedó '+est);await p.evaluate(()=>{cerrarModales();C=null});
+  /* vencer al Anciano lleva a su corazón (segundo combate); romper el arpón del Comprador cierra la campaña con el fragmento del Eco */
+  await p.evaluate(()=>{const n=P.mapa.nodos[P.mapa.jefe];P.nodo=n.id;tras(n,{})});await esperar(1500);
+  r=await p.evaluate(()=>({j:C&&C.cfg.jefe,fondo:C&&C.cfg.fondo}));afirmar(r.j==='arponcomp'&&r.fondo==='hueso','no se entra al corazón del Anciano: '+JSON.stringify(r));
+  await p.evaluate(()=>{C.pl.hp=C.pl.max=9999;if(C.jefe)C.jefe.hp=0});await esperar(3500);est=await ganar(p,20000);afirmar(est==='resultado','el combate del corazón se quedó '+est);
+  await p.click('[data-a="ok"]');await esperar(1500);
+  r=await p.evaluate(()=>({frag:LEG.fragmentos,g:LEG.ganadas,eco:CAMPANAS.find(c=>c.id==='leviatan').obras}));afirmar(r.frag.includes('eco')&&r.g.leviatan===1&&!r.eco,'la campaña no se cierra con el fragmento: '+JSON.stringify(r));
+  /* la Ballena del vacío: solo tras ganar la campaña, con 300 de renombre y 15 trofeos del Leviatán; no gasta combustible ni monta blindaje */
+  r=await p.evaluate(()=>{cerrarModales();const d=SHIPS.find(s=>s.id==='ballenavacio');LEG.ganadas={ojorojo:1};LEG.renombre=999;LEG.trofeos={leviatan:99,ojorojo:0};const antes=puedeComprarNave(d);
+   LEG.ganadas.leviatan=1;const despues=puedeComprarNave(d),ok=comprarNave('ballenavacio');const v={antes,despues,ok,ren:LEG.renombre,tro:LEG.trofeos.leviatan,libre:naveLibre('ballenavacio'),estilo:estiloCaza('ballenavacio')};
+   nuevaPartida('varo','ballenavacio',{campana:'leviatan'});prepararPartida();v.coste=costeSalto(vecinos(P.nodo)[0]).combustible;v.blindaje=topeRanura('blindaje');return v});
+  afirmar(!r.antes&&r.despues&&r.ok&&r.ren===699&&r.tro===84&&r.libre&&r.estilo==='leviatan'&&r.coste===0&&r.blindaje===0,'la Ballena del vacío no funciona: '+JSON.stringify(r));return p},
  'avisos gritados: los enemigos y peligros de siempre avisan de qué hacer, una vez por combate':async b=>{const p=await abrir(b);await partida(p);
   await combatir(p,'combateDe("mercante",2)');
   const r=await p.evaluate(()=>{LEG.gritos={};C.inter=0;C.en=[];C.pl.hp=C.pl.max=9999;C.pl.x=CW/2;C.pl.y=CH/2;

@@ -24,7 +24,7 @@ const numSectores=(Q=P)=>sectoresDe(Q).length;
 const ultimoSector=(Q=P)=>!!Q&&Q.sector>=numSectores(Q);
 /* estilo de espacio del sector (los fondos y la carta de navegación solo saben dibujar tres) */
 const estiloSector=s=>(P&&secDe(s)&&secDe(s).esp)||Math.max(1,Math.min(3,s));
-const pers=()=>campActual().perseguidor;
+const pers=()=>{const s=P&&secDe(P.sector);return(s&&s.perseguidor)||campActual().perseguidor};
 const minus=t=>t[0].toLowerCase()+t.slice(1);
 /* clave de una escena de la campaña: «jefe1» es «jefe1» en la de Ojo Rojo y, por ejemplo, «lev_jefe1» en otra */
 const escId=k=>campActual().esc+k;

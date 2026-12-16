@@ -148,7 +148,7 @@ function actualizaLev(dt){const p=C.pl;if(!p)return;const rj=radioJugador();
  if(C.estacas){for(const s of C.estacas){s.t-=dt;s.arm-=dt;s.cd-=dt;if(s.arm<=0&&s.cd<=0&&Math.hypot(p.x-s.x,(p.y-s.y)*1.3)<14){s.cd=1;herirJugador(3,s.x,s.y);p.lento=Math.max(p.lento,.8)}}C.estacas=C.estacas.filter(s=>s.t>0)}
  actualizaLev2(dt)}
 /* en el suelo: nubes de gas y arpones clavados */
-function dibujaSueloLev(g){const T=C.t;
+function dibujaSueloLev(g){const T=C.t;dibujaSueloLev3(g);
  for(const n of C.gases||[]){const a=Math.min(1,n.t/.8);g.globalAlpha=.32*a;g.fillStyle='#7a8a4a';g.beginPath();g.ellipse(n.x,n.y,n.r,n.r*.65,0,0,6.283);g.fill();
   g.globalAlpha=.45*a;g.fillStyle='#b8d080';for(let i=0;i<6;i++){const k=i*1.3+T*.8;g.beginPath();g.ellipse(n.x+Math.cos(k)*n.r*.5,n.y+Math.sin(k*1.2)*n.r*.3,5,3,0,0,6.283);g.fill()}g.globalAlpha=1}
  for(const s of C.estacas||[]){const lista=s.arm<=0;g.globalAlpha=lista?1:.5;g.strokeStyle=LMAD;g.lineWidth=1.4;g.beginPath();g.moveTo(s.x,s.y);g.lineTo(s.x+3,s.y-12);g.stroke();
@@ -271,7 +271,7 @@ Object.assign(LLEGADAS,{
    {t:'Seguir el viaje',ef:()=>'Lo ves alejarse con la manada.'}],img)}});
 const LCAR1='#c9c1aa',LCAR2='#b5ad95',LCAR3='#a89e86',LCAR4='#d8d0ba';
 /* iconos de los destinos nuevos (los añade iconosMapa) */
-const ICONOS_LEV=()=>({
+let ICONOS_LEV=()=>({
  templo:raster(36,32,[['e',18,26,16,5,LCAR3],['e',18,24,14,4,LCAR1],['r',10,12,16,12,'#4a3a5a'],['p',[8,12,18,3,28,12],'#6a5a7a'],['r',16,16,4,8,'#ffe3a0',{glow:1}],['e',18,6,1.4,1.4,'#c79bff',{glow:1}],['r',11,15,2,3,'#c79bff',{glow:1}],['r',23,15,2,3,'#c79bff',{glow:1}]]),
  manada:raster(40,26,[['p',[2,8,7,13,2,18,5,13],LCAR3],['e',20,13,13,7,LCAR1],['e',30,12,7,6,LCAR4],['p',[16,17,12,24,22,19],LCAR3],['e',32,10,1.4,1.4,LOJO,{glow:1}],...[0,1,2].map(i=>['e',14+i*5,7,1,1,LOJO,{glow:1}])])});
 /* el cantor aliado: flota junto al capitán, cura cada pocos segundos y dispara luz a los enemigos */
@@ -314,7 +314,7 @@ const ESC_FAUCES=1.6;
 /* si muere una cría, la manada (y la Orden) se enfadan */
 function criaMuere(){P.amenaza+=12;cambiaOrden(-8);banner('LA MANADA SE ENFADA',1.6);grito('criaMuerta','¡Hemos matado a una cría! La manada nos va a seguir…')}
 function registrarLev3(){regB('remora',30,17,REMORA);regB('cria',36,21,CRIA);reg('polipo',21,23,f=>SOB(POLIPO(f),.72));regB('pez',13,9,PEZ);
- reg1('fauces',Math.ceil(90*ESC_FAUCES),Math.ceil(64*ESC_FAUCES),SCN(FAUCES(0),ESC_FAUCES));reg1('faucesA',Math.ceil(90*ESC_FAUCES),Math.ceil(64*ESC_FAUCES),SCN(FAUCES(1),ESC_FAUCES))}
+ reg1('fauces',Math.ceil(90*ESC_FAUCES),Math.ceil(64*ESC_FAUCES),SCN(FAUCES(0),ESC_FAUCES));reg1('faucesA',Math.ceil(90*ESC_FAUCES),Math.ceil(64*ESC_FAUCES),SCN(FAUCES(1),ESC_FAUCES));registrarLev4()}
 Object.assign(JEFE_ICONO,{contramaestre:()=>raster(36,42,SOB(SC(CONTRAMAESTRE(0),.62))),fauces:()=>raster(60,42,SC(FAUCES(1),.62))});
 Object.assign(ENEM,{
  remora:{k:'remora',vida:8,vel:62,dano:1,xp:1,ia:'remora',r:11,d:'Se te pega y te chupa la vida. Corre para quitártela de encima.'},
@@ -365,12 +365,13 @@ function moverManada(){const M=P.mapa;if(!M||!M.nodos.some(n=>n.tipo==='manada')
 /* destinos especiales de cada sector: templos en el 2, manada (y un templo) en el 3 */
 function destinosLev(s,nodos){const libres=()=>nodos.filter(q=>q.col>=2&&q.col<=5&&['mercante','pecio','planeta','evento','tormenta'].includes(q.tipo));
  const poner=(t,k)=>{for(let i=0;i<k;i++){const L=libres();if(L.length)pick(L).tipo=t}};
- if(s===2)poner('templo',2);if(s===3){poner('manada',3);poner('templo',1)}}
+ if(s===2)poner('templo',2);if(s===3){poner('manada',3);poner('templo',1)}
+ if(s===4){for(const q of nodos)if(q.tipo==='planeta')q.tipo='restos';poner('restos',2)}}
 
 /* lo de los sectores 2 y 3 que pasa en cada fotograma de combate */
-function actualizaLev2(dt){cantorEnCombate(dt);
+function actualizaLev2(dt){cantorEnCombate(dt);actualizaLev3(dt);
 }
-function dibujaAireLev2(g){const T=C.t,p=C.pl;
+function dibujaAireLev2(g){const T=C.t,p=C.pl;dibujaAireLev3(g);
  for(const e of C.en)if(e.k==='contramaestre'&&e.barre>0){g.globalAlpha=.25+.3*((T*10|0)%2);g.strokeStyle='#ff4d6d';g.lineWidth=2;g.beginPath();g.ellipse(e.x,e.y,72,54,0,0,6.283);g.stroke();g.globalAlpha=1}
  const K=C.cantor;if(K&&spr.cantorAl){const s=spr.cantorAl[(T*3|0)%2];g.save();g.globalAlpha=.9;if(p.x<K.x){g.translate(K.x,0);g.scale(-1,1);g.translate(-K.x,0)}g.drawImage(s,K.x-s.width/2|0,K.y-s.height/2|0);g.restore();
   g.globalAlpha=.25+.1*Math.sin(T*3);g.fillStyle='#e8c8ff';g.beginPath();g.ellipse(K.x,K.y+16,10,3,0,0,6.283);g.fill();g.globalAlpha=1}
@@ -425,3 +426,165 @@ EVENTOS.push(
  {id:'lev_canto_manada',camp:'leviatan',sec:3,u:1,t:'El canto de la manada',d:'Toda la manada canta a la vez. La Carta del Vacío responde con un brillo que ilumina el puente.',op:[
   {t:'Seguir el canto',ef:P=>(dar(P,{combustible:3}),'El canto marca una corriente escondida: +3 combustible.')},
   {t:'Grabarlo en la bitácora',ef:P=>(moral(P,10),'La tripulación pone la grabación cada noche. Duerme mejor.')}]});
+
+/* =====================================================================================
+   Sector 4: el Cementerio (fase 4). Restos de leviatán por dentro, Ojo Rojo reconstruido,
+   el Leviatán Anciano (se le libera, no se le mata) y el final de la ruta.
+   ===================================================================================== */
+/* Ojo Rojo reconstruido por el Comprador: placa de metal en media cara y un garfio de grúa en el brazo */
+const OJOREC=f=>T([
+ ...OJO(f),['p',[18.6,10,25,9,25.6,19,20,20.4],'#6a6e76'],['e',23.2,14,2.6,2,'#2a2c32'],['e',23.2,14,1.8,1.4,'#ff4d6d',{glow:1}],['r',22.6,13.5,.8,.5,'#ffffff',{glow:1}],
+ ['r',6,26,8,15,LHIE],['r',7,40,6,3,LHIE2],['p',[5,43,8,52,10,45],LACE],['p',[10,43,13,52,15,45],LACE],
+ ...DT([['l',19,10.4,24.6,9.4,.5,'#a8aeb8',1],...[[19.6,12],[20,18],[24,18],[24.4,10.6]].map(([x,y])=>['r',x,y,.6,.6,'#c8cfd8',1]),['l',7,27,7,39,.5,'#8a8f98',1],['l',10,28,10,38,.6,LHIE2,.2],['r',6,32,8,.6,'#c8a040',1]])],1,0);
+/* el Leviatán Anciano: coraza de hueso, cristales azules y cuatro ojos (morro abajo) */
+const ANCIANO=f=>[
+ ['p',[50,12,30+f,0,34,8,50,18,66,8,70-f,0],LCAR3],
+ ['p',[28,32,4,40+f,8,50,30,42],LCAR3],['p',[72,32,96,40+f,92,50,70,42],'#968c76'],
+ ['p',[50,10,66,16,76,32,74,48,66,58,50,62,34,58,26,48,24,32,34,16],LCAR3,{g:'c'}],['p',[50,10,66,16,76,32,74,48,66,58,50,62],'#968c76',{g:'c'}],
+ ['p',[36,52,64,52,66,62,58,71,50,73,42,71,34,62],LCAR1,{g:'c'}],['p',[50,52,64,52,66,62,58,71,50,73],LCAR2,{g:'c'}],
+ ...[0,1,2,3,4,5].map(i=>['p',[46,14+i*6.4,50,11+i*6.4,54,14+i*6.4,50,17.6+i*6.4],'#ece6da']),...[0,1,2,3].flatMap(i=>[['e',38,22+i*8,3.4,2,'#d8d0ba'],['e',62,22+i*8,3.4,2,'#c9c1aa']]),
+ ['e',42,60,1.8,1.8,LOJO,{glow:1}],['e',58,60,1.8,1.8,LOJO,{glow:1}],['e',45,65,1.3,1.3,LOJO,{glow:1}],['e',55,65,1.3,1.3,LOJO,{glow:1}],['r',40,69,20,2,'#5a4030'],
+ ['l',22,30,32,36,1.2,LHIE],['l',76,46,68,50,1.2,LHIE],['l',36,50,30,58,1.2,LHIE],['l',60,40,70,30,1.4,'#c8a040'],['e',70,30,1,1,'#ffd34d',{glow:1}],
+ ...DT([['l',26,26,36,12,.6,'#f0ead8',.95],['l',32,58,44,70,.6,'#f0ead8',.8],...[0,1,2,3,4,5,6].map(i=>['l',41+i*3,69,41+i*3,71,.5,'#3a2a20',.15]),
+  ['l',22,30,18,28,.5,LCAB,.8],['l',76,46,80,46,.5,LCAB,.8],['l',36,50,40,47,.5,LCAB,.8],['l',58,26,64,30,.6,'#8e8670',.3],['l',38,40,44,44,.6,'#8e8670',.3]])];
+const ESC_ANCIANO=1.6;
+/* cristal de la coraza: hay que romperlos para hacerle daño */
+const CRISTAL=f=>[['p',[3,14,0,6,4,0,8,6,6,14],'#5ac8e8'],['p',[4,0,8,6,6,14,4,14],'#3a98c0'],['e',4,6,1.2+f*.3,1.2+f*.3,'#e8fbff',{glow:1}],...DT([['l',2,12,3.4,2,.5,'#e8fbff',.9]])];
+/* el corazón del Anciano con el arpón de oro del Comprador clavado */
+const ARPONCOMP=f=>[['e',30,30,22+f,19+f,'#7a3a44'],['e',27,27,15,12,'#9a4a56',{t:.7}],['e',30,30,22+f,19+f,'#5a2a34',{t:.15,g:'v'}],
+ ...[0,1,2,3,4].map(i=>{const a=i*1.25+.3;return['l',30+Math.cos(a)*10,30+Math.sin(a)*8,30+Math.cos(a)*24,30+Math.sin(a)*21,1.2,'#4a1a24']}),
+ ['l',6,6,40,40,2.2,'#c8a040'],['p',[38,36,48,46,42,38],'#e0c060'],['p',[2,2,10,4,4,10],'#8a6a2a'],['e',14,14,2.4,2.4,'#ffd34d',{glow:1}],['e',22,22,1.6,1.6,'#ffd34d',{glow:1}],
+ ...DT([['l',7,6,39,38,.6,'#fff0b0',.9],['l',20,22,26,20,.6,'#c86a7a',.6],['l',32,40,40,36,.6,'#c86a7a',.6]])];
+/* la Ballena del vacío (nave que se compra con trofeos del Leviatán): diseño de herramientas/naves/disenos.js */
+const BALLENA_VACIO=()=>[
+ ['p',[17,40,2,54,5,59,17,52],'#a89e86'],['p',[53,40,68,54,65,59,53,52],'#928872'],
+ ['p',[35,78,20,92,35,86,50,92],'#a89e86'],
+ ['e',35,44,19,38,'#c9c1aa',{g:'h'}],['p',[35,6,52,30,54,50,48,70,35,82],'#b5ad95',{g:'h'}],
+ ['e',26,16,2.6,2.6,'#7fe3ff',{glow:1}],['e',44,16,2.6,2.6,'#7fe3ff',{glow:1}],
+ ['r',28,38,14,15,'#5a4030'],['r',30,40,10,3,'#ffcf8a',{glow:1}],['r',29,46,12,6,'#4a3226'],
+ ...DT([...[0,1,2,3,4,5].map(i=>['l',19+i*.6,26+i*9,51-i*.6,26+i*9,.6,'#8e8670',.2]),['l',28,45,16,40,.8,'#3a2a20',.1],['l',42,45,54,40,.8,'#3a2a20',.1],
+  ['l',28,50,18,60,.8,'#3a2a20',.1],['l',42,50,52,60,.8,'#3a2a20',.1],...[[22,32],[48,32],[24,60],[46,60],[35,70],[30,24],[40,24]].map(([x,y])=>['e',x,y,1,1,'#7fe3ff',1]),
+  ['l',20,24,18,48,.6,'#f0ead8',.95],['l',30,6,22,14,.6,'#f0ead8',.9]])];
+SHIPS.push({id:'ballenavacio',n:'Ballena del vacío',cls:'Leviatán domesticado',d:'Una cría de leviatán que nadie reclamó. Los Cantores la criaron; ahora te lleva a ti.',w:70,h:92,hull:'#c9c1aa',
+ st:{Casco:4,Bodega:3,Hangar:2,Velocidad:2,Armas:2},eng:[[30,88],[40,88]],tur:[[20,40],[50,40]],nose:[35,4],hook:[35,80],
+ rasgo:{v:'No gasta combustible al saltar, y en los pecios se cura y saca mineral.',c:'Su casco vivo no admite blindaje.'},precio:{ren:300,tro:15,camp:'leviatan',req:'leviatan'},P:BALLENA_VACIO});
+Object.assign(ESTILO_NAVE,{ballenavacio:'leviatan'});
+/* dónde se ven sus mejoras (ver js/mejoras.js) */
+Object.assign(VIS,{ballenavacio:{aux:[[24,80],[46,80]],esc:[[22,22],[48,22],[35,6]],bl:[[18,30,18,58],[52,30,52,58]],pods:[[12,48],[58,48],[14,60],[56,60]],
+ win:[[28,30,42,30]],ant:[[35,10]],med:[[30,56]],dock:[[50,40]],arm:[[24,34],[46,34]],franja:[[22,64,48,64]]}});
+function registrarLev4(){regS('ojorec',62,72,OJOREC);reg1('anciano',Math.ceil(100*ESC_ANCIANO),Math.ceil(74*ESC_ANCIANO),SCN(ANCIANO(0),ESC_ANCIANO));
+ regB('cristal',9,15,CRISTAL);regB('arponcomp',52,52,ARPONCOMP)}
+Object.assign(JEFE_ICONO,{anciano:()=>raster(48,36,SC(ANCIANO(0),.46))});
+Object.assign(ENEM,{
+ ojorec:{k:'ojorec',vida:600,vel:36,dano:7,xp:20,ia:'jefe_ojorec',r:26,jefe:1,lug:1,n:'OJO ROJO, RECONSTRUIDO',alMorir:()=>banner('¡OJO ROJO HUYE EN UNA CÁPSULA!',2)},
+ anciano:{k:'anciano',vida:1400,vel:0,dano:8,xp:30,ia:'jefe_anciano',r:70,jefe:1,nave:1,n:'EL LEVIATÁN ANCIANO'},
+ cristal:{k:'cristal',vida:40,vel:0,dano:0,xp:2,ia:'cristal',r:10,fija:1,d:'Los cristales de la coraza del Anciano: rómpelos para poder herirlo.'},
+ arponcomp:{k:'arponcomp',vida:700,vel:0,dano:6,xp:30,ia:'jefe_arpon',r:30,jefe:1,fija:1,n:'EL ARPÓN DEL COMPRADOR'}});
+const CRIS_POS=[[-46,-20],[46,-20],[-56,24],[56,24],[0,-44]];
+Object.assign(IA_NUEVAS,{
+ /* Ojo Rojo reconstruido: garfio que te arrastra, láser del ojo y embestidas; herido, llama a sus piratas */
+ jefe_ojorec(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;
+  const r=embestida(e,dt,ang,vel,{dur:.45,vel:300,r:24,k:1.4,rec:.5});if(r)return r;
+  const L=e.las||(e.las={t:3,f:0});L.t-=dt;
+  if(L.f===0&&L.t<=0){L.f=1;L.t=1.1;sfx('alarma');grito('ojoLaser','¡Su ojo se carga! ¡Sal de la línea roja!')}
+  if(L.f===1){if(L.t>.3)L.a=Math.atan2(p.y-e.y,p.x-e.x);if(L.t<=0){L.f=2;L.t=.5;sfx('laser')}return[ang,0]}
+  if(L.f===2){const cx=Math.cos(L.a),cy=Math.sin(L.a),px=p.x-e.x,py=p.y-e.y;if(px*cx+py*cy>0&&Math.abs(px*cy-py*cx)<9)herirJugador(e.dano*1.4,p.x,p.y);if(L.t<=0){L.f=0;L.t=fu?3.5:5}return[ang,0]}
+  e.carga=(e.carga??2.5)-dt;if(e.carga<=0&&dT<220){empiezaEmbestida(e,ang,.6);e.carga=fu?3:4;grito('ojoCarga','¡Ojo Rojo va a embestir! ¡Sal de la línea!');return[ang,0]}
+  if(e.cd<=0&&!C.tiron&&dT>80){lanzaArpon(e,ang,260,e.dano);e.cd=fu?2.8:3.6}
+  if(fu&&e.t%8<dt)for(let i=0;i<2;i++)spawnEn('pir',e.x+(i?30:-30),e.y+20);
+  return[ang,dT<90?vel*.4:vel]},
+ /* cristal de la coraza: va pegado al Anciano */
+ cristal(e,dt,tg,dT,ang,vel){return[ang,0]},
+ /* el Leviatán Anciano. Fase 1: coraza (solo se le hiere rompiendo los cristales). Fase 2: canto en ondas con un hueco.
+    Fase 3: llama a la fauna y los arpones que lleva clavados te enganchan. Al quedarle una cuarta parte, se derrumba */
+ jefe_anciano(e,dt,tg,dT,ang,vel){const p=C.pl;ang=0;vel=0;e.x=CW/2+Math.sin(e.t*.25)*120;e.y=104+Math.sin(e.t*.5)*10;
+  if(!e.cris){e.cris=CRIS_POS.map(([dx,dy])=>{const c=spawnEn('cristal',e.x+dx,e.y+dy);c.dx=dx;c.dy=dy;return c})}
+  for(const c of e.cris)if(c.hp>0){c.x=e.x+c.dx;c.y=e.y+c.dy}
+  const vivos=e.cris.filter(c=>c.hp>0).length,fa=vivos?1:e.hp>e.max*.6?2:3;
+  if(fa!==e.fase){if(e.fase)banner(fa===2?'LA CORAZA SE ROMPE: EL ANCIANO CANTA':'EL ANCIANO LLAMA A LA MANADA',1.8);e.fase=fa}
+  e.mulDano=fa===1?.08:1;
+  if(fa===1){if(e.t>1)grito('coraza','¡Su coraza no cede! ¡Rompe los cristales azules!');if(e.cd<=0){for(let i=-2;i<=2;i++)disparoEn(e.x,e.y+50,p.x,p.y,e.dano*.5,'#7fe3ff',120,i*.2);e.cd=2.8}}
+  if(fa>=2){e.ond=(e.ond??1)-dt;if(e.ond<=0){e.ond=fa===2?2.6:3.4;(C.ondas||(C.ondas=[])).push({x:e.x,y:e.y+30,r:40,gap:Math.atan2(p.y-e.y-30,p.x-e.x)+(Math.random()-.5)*1.4,ga:.7,dmg:e.dano});sfx('escudo');grito('canto','¡Su canto! ¡Pasa por el hueco de la onda!')}}
+  if(fa===3){e.ll=(e.ll??1.5)-dt;if(e.ll<=0){e.ll=6;spawnEn('pez',e.x-80,e.y+40);spawnEn('polipo',e.x+80,e.y+40);grito('llamada','¡Llama a la manada! ¡Y esos arpones clavados se mueven!')}
+   if(e.cd<=0&&!C.tiron){for(const s of[-1,1])lanzaArponDesde(e,e.x+s*50,e.y+40,Math.atan2(p.y-e.y-40,p.x-e.x-s*50),230,e.dano*.7);e.cd=3.4}}
+  if(e.hp<=e.max*.25)e.hp=0;
+  return[ang,vel]},
+ /* el arpón del Comprador, clavado en el corazón: anillos de luz dorada, rémoras y, herido, tira de ti */
+ jefe_arpon(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;e.x=CW/2;e.y=CH/2-30;
+  if(!e.avisado){e.avisado=1;grito('arponComp','¡El arpón del Comprador! ¡Rómpelo y el Anciano quedará libre!')}
+  if(e.cd<=0){const n=fu?20:14;for(let i=0;i<n;i++)disparoEn(e.x,e.y,e.x+Math.cos(i/n*6.28+e.t),e.y+Math.sin(i/n*6.28+e.t),e.dano*.6,'#ffd34d',100);e.cd=fu?2.4:3.2;sfx('escudo')}
+  if(e.t%6<dt)for(let i=0;i<2;i++)spawnEn('remora',e.x+(i?60:-60),e.y+40);
+  if(fu){e.lat=(e.lat??3)-dt;if(e.lat<=0&&!C.tiron){e.lat=5;C.tiron={e,t:.6};grito('latido','¡El latido te arrastra hacia el arpón! ¡Embiste para soltarte!')}}
+  return[ang,0]}});
+
+/* el interior de un leviatán muerto: bolsas de gas que se hinchan y revientan */
+function actualizaLev3(dt){const p=C.pl;
+ if(C.cfg.fondo==='hueso'){C.bolT=(C.bolT??4)-dt;if(C.bolT<=0&&C.inter<=0){C.bolT=3.5+Math.random()*2;const x=60+Math.random()*(CW-120),y=70+Math.random()*(CH-140);(C.bolsas||(C.bolsas=[])).push({x,y,t:2.4})}
+  for(const b of C.bolsas||[]){b.t-=dt;if(Math.hypot(p.x-b.x,p.y-b.y)<90)grito('bolsa','¡Una bolsa de gas va a reventar! ¡Aléjate!');
+   if(b.t<=0){b.fin=1;boom(b.x,b.y,14);sfx('explosion',b.x);if(Math.hypot(p.x-b.x,(p.y-b.y)*1.3)<36)herirJugador(4+C.cfg.sector,b.x,b.y);(C.gases||(C.gases=[])).push({x:b.x,y:b.y,r:30,t:3})}}
+  if(C.bolsas)C.bolsas=C.bolsas.filter(b=>!b.fin)}
+ if(C.ondas){for(const o of C.ondas){o.r+=85*dt;const d=Math.hypot(p.x-o.x,p.y-o.y);let da=Math.abs(((Math.atan2(p.y-o.y,p.x-o.x)-o.gap)%6.283+9.425)%6.283-3.1416);
+   if(Math.abs(d-o.r)<8&&da>o.ga/2)herirJugador(o.dmg,p.x,p.y)}C.ondas=C.ondas.filter(o=>o.r<720)}}
+function dibujaSueloLev3(g){const T=C.t;
+ for(const b of C.bolsas||[]){const k=1-b.t/2.4,r=8+k*10;g.globalAlpha=.85;g.fillStyle='#6a3a4a';g.beginPath();g.ellipse(b.x,b.y,r,r*.7,0,0,6.283);g.fill();g.fillStyle='#b87a8a';g.beginPath();g.ellipse(b.x-r*.3,b.y-r*.25,r*.35,r*.25,0,0,6.283);g.fill();
+  g.strokeStyle=(T*10|0)%2?'#ff4d6d':'#ffcf5a';g.globalAlpha=.3+.4*k;g.lineWidth=1;g.beginPath();g.ellipse(b.x,b.y,36,27,0,0,6.283);g.stroke();g.globalAlpha=1}}
+function dibujaAireLev3(g){for(const o of C.ondas||[]){g.save();g.globalAlpha=.65;g.strokeStyle='#7fe3ff';g.lineWidth=3;g.beginPath();g.arc(o.x,o.y,o.r,o.gap+o.ga/2,o.gap-o.ga/2+6.283);g.stroke();
+  g.globalAlpha=.25;g.lineWidth=8;g.stroke();g.restore()}}
+
+/* restos de leviatán: destinos del sector 4, se entra a buscar dentro del cadáver */
+Object.assign(TIPOS,{restos:{n:'Restos de leviatán',t:'CADÁVER',col:'#d8d0ba',d:'Un leviatán muerto, grande como una estación. Dentro hay mineral, artefactos… y cosas que comen.'}});
+Object.assign(LLEGADAS,{restos:(n,av)=>{const img=ICONOS_MAPA&&ICONOS_MAPA.restos;
+ nodoOpciones(n,av,'CADÁVER','#d8d0ba','Restos de leviatán','Un leviatán muerto flota entre los huesos de otros. Su boca está abierta, y dentro brilla algo azul.',[
+  {t:'Entrar en el cadáver (fauna y bolsas de gas; mineral y un artefacto)',ef:()=>({combate:combateDe('planeta',P.sector,{titulo:'Dentro del leviatán muerto'}),txt:'¡Adentro!',txtFin:'Sales del cadáver cubierto de algo que prefieres no saber qué es, pero con un artefacto en la bodega.',trasGanar:()=>dar(P,{artefactos:1})})},
+  {t:'Rebuscar entre los huesos de fuera (+6 mineral, +4 chatarra)',ef:()=>(dar(P,{mineral:6,chatarra:4}),'Arrancas lo que puedes de las costillas sin entrar.')},
+  {t:'Seguir el viaje',ef:()=>'El cadáver se queda atrás, girando despacio.'}],img)}});
+const iconosLev3=ICONOS_LEV;
+ICONOS_LEV=()=>({...iconosLev3(),restos:raster(40,28,[['e',20,16,17,8,'#3a3430'],...[0,1,2,3,4].map(i=>['l',9+i*5,10,8+i*5,22,1.4,LCAR1]),['l',4,16,36,16,1.6,LCAR4],['e',34,14,5,4,LCAR4],['e',35,13,1.2,1.2,LOJO,{glow:1}],['e',18,16,2,2,'#7fe3ff',{glow:1}]])});
+
+/* ---------- el sector 4 de la campaña ---------- */
+CAMP_DATOS.leviatan.escala=[1.1,1.5,1.85,2.2];
+CAMP_DATOS.leviatan.fin={t:'El Anciano canta de nuevo',d:'Has liberado al guardián del cementerio y la carta guarda el fragmento del Eco. Más allá, el Arca espera.'};
+/* al ganar la campaña, la carta guarda el fragmento del Eco (cuenta para encender el Arca) */
+CAMP_DATOS.leviatan.alGanar=()=>{LEG.fragmentos=LEG.fragmentos||[];if(!LEG.fragmentos.includes('eco')){LEG.fragmentos.push('eco');P.fragNuevo='eco'}};
+CAMP_DATOS.leviatan.sectores.push(
+ {n:'El Cementerio',d:'Huesos del tamaño de lunas y un silencio que pesa. Aquí vienen a morir los leviatanes; aquí manda el Anciano.',planeta:'hueso',pc:['#a89e86','#8e8670','#c9c1aa'],jefe:'anciano',esp:7,mus:7,
+  aviso:'Los restos de leviatán se pueden explorar por dentro. Ojo Rojo ha vuelto y se suma a la persecución.',
+  perseguidor:{n:'Ojo Rojo y la flota de Ámbar',corto:'Ojo Rojo',de:'de Ojo Rojo',barra:'Ojo Rojo y Ámbar te persiguen',alcanza:'¡Ojo Rojo y las balleneras de Ámbar te han alcanzado!',
+   emboscada:()=>({en:{caza:2,caza2:1,ballenera:1.4,minador:.4},titulo:'¡Ojo Rojo y Ámbar!'})},
+  elite:()=>({modo:'A',fondo:'base',oleadas:1,dur:999,en:{pir:2,arponero:1},jefe:'ojorec',botin:'cr',titulo:'Ojo Rojo, reconstruido'}),
+  combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{pez:1},jefe:'anciano',botin:'mineral',titulo:'El Leviatán Anciano'}),
+  /* al derrumbarse, el Anciano te traga: segundo combate en su corazón */
+  jefe2:()=>({modo:'C',fondo:'hueso',oleadas:1,dur:999,en:{remora:1,polipo:.8,pez:1},jefe:'arponcomp',botin:'mineral',titulo:'El corazón del Anciano'})});
+CAMP_DATOS.leviatan.sectores[3].destinos=n=>destinosLev(4,n);
+/* en el Cementerio, los desembarcos son dentro de leviatanes muertos */
+const planetaLev3=CAMP_DATOS.leviatan.combates.planeta;
+CAMP_DATOS.leviatan.combates.planeta=s=>s===4?{en:{remora:1.4,polipo:1.2,pez:1.4},titulo:'Dentro del leviatán muerto',geiser:0}:planetaLev3(s);
+
+/* escenas del sector 4 y el final */
+Object.assign(ESCENAS,{
+ lev_vence3:[{q:'voz',t:'Las Fauces se parten en dos y el horno se apaga. Los leviatanes pasan junto a los restos sin mirarlos.'},
+  {q:'voz',t:'La manada entra en el Cementerio: huesos del tamaño de lunas y un silencio que pesa.'},
+  {q:'salmodia',t:'Allí manda el Anciano, capitán. Ningún vivo pasa sin su permiso. Y últimamente… no da permiso a nadie.'}],
+ lev_lug4:[{q:'ojo',t:'¿Me echabas de menos, contramaestre? El Comprador me ha dejado como nuevo. Bueno… casi.'},
+  {q:'cap',t:'Te prefería con los dos ojos de verdad.'},{q:'ojo',t:'Y yo te prefería colgado del palo mayor. Esta vez la carta vuelve a su dueño.'}],
+ lev_jefe4:[{q:'voz',t:'En el centro del cementerio, el Leviatán Anciano abre sus cuatro ojos. Lleva clavados cien arpones… y uno brilla en oro.'},
+  {q:'salmodia',t:'Está enloquecido, capitán. Algo le duele por dentro. No lo mates: líbralo.'},{q:'cap',t:'Pues habrá que entrar a sacarlo.'}],
+ lev_jefe4b:[{q:'voz',t:'El Anciano se derrumba… y abre la boca. La corriente te arrastra dentro.'},
+  {q:'voz',t:'En su corazón late clavado un arpón de oro con una marca que conoces: los dos puntos de luz del Comprador.'},
+  {q:'comprador',t:'Mi mejor anzuelo. Con él, el Anciano me guardaba el cementerio. Lástima.'}],
+ lev_final:[{q:'voz',t:'El arpón de oro se parte. El Anciano deja de gritar y, por primera vez en siglos, canta.'},
+  {q:'voz',t:'Te devuelve al vacío con suavidad. La Carta del Vacío arde: el fragmento del Eco se funde con ella.'},
+  {q:'salmodia',t:'El cementerio es solo la antesala, capitán. Más allá duerme el Arca, sellada hasta que reúnas los tres fragmentos.'},
+  {q:'voz',t:'Al marcharte ves un hueco entre los huesos: un leviatán que debería estar aquí y no está. El que duerme en la Frontera.'},
+  {q:'cap',t:'Uno que no quiso morir. Ya iremos a saludarlo.'}],
+ nave_ballenavacio:[{q:'salmodia',t:'Es una cría que nadie reclamó. Cuídala y te llevará más lejos que cualquier motor.'},{q:'voz',t:'La Ballena del vacío canta bajito cuando la carta brilla.'}]});
+
+/* eventos del sector 4 */
+EVENTOS.push(
+ {id:'lev_osario',camp:'leviatan',sec:4,u:1,t:'Mineros de hueso',d:'Unos balleneros arrancan marfil de un cráneo del tamaño de una luna. Trabajan para el Comprador.',op:[
+  {t:'Echarlos de ahí',ef:()=>({combate:'mercante',txt:'¡Fuera del cementerio!',gana:P=>(dar(P,{cr:50,mineral:8}),cambiaOrden(6),'Se marchan dejando su paga y su marfil: +50 créditos y +8 mineral.')})},
+  {t:'Comprarles marfil (40 CR, +18 mineral)',si:P=>P.rec.cr>=40,ef:P=>(dar(P,{cr:-40,mineral:18}),cambiaOrden(-6),'Te venden hueso de leviatán. Los Cantores no lo verían con buenos ojos.')},
+  {t:'Seguir de largo',ef:()=>'El ruido de los taladros se pierde entre los huesos.'}]},
+ {id:'lev_silencio',camp:'leviatan',sec:4,u:1,t:'El silencio del cementerio',d:'Por un momento, la carta deja de sonar. No se oye nada: ni los motores, ni la tripulación, ni el vacío.',op:[
+  {t:'Apagar los motores y escuchar',ef:P=>(moral(P,8),P.amenaza=Math.max(0,P.amenaza-15),'En el silencio, Ojo Rojo y Ámbar pierden tu rastro. Y la tripulación respira hondo.')},
+  {t:'Seguir adelante',ef:()=>'Al rato, la carta vuelve a cantar, más bajo que antes.'}]});
