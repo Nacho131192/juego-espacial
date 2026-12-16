@@ -35,7 +35,7 @@ const LOGROS={
  partidas10:{n:'Siempre vuelve',d:'Juega 10 partidas.',ren:20,pr:()=>[LEG.rec.partidas||0,10]},
  sector3:{n:'Hasta la frontera',d:'Llega al tercer sector.',ren:15,pr:()=>[Math.max(LEG.rec.sector||0,enCurso()?P.sector:0),3]},
  capitanes:{n:'Mesa de capitanes',d:'Desbloquea a todos los capitanes.',ren:20,pr:()=>[LEG.caps.length,Object.keys(CAPITANES).length]},
- naves:{n:'Coleccionista de cascos',d:'Juega una partida con cada nave.',ren:30,pr:()=>[(LEG.rec.naves||[]).length,SHIPS.length]},
+ naves:{n:'Coleccionista de cascos',d:'Juega una partida con cada carguero de serie.',ren:30,pr:()=>[(LEG.rec.naves||[]).filter(id=>SHIPS.some(s=>s.id===id&&!s.precio)).length,SHIPS.filter(s=>!s.precio).length]},
  nivel10:{n:'Lobo de mar',d:'Sube a tu capitán a nivel 10 en una partida.',ren:20,ok:()=>enCurso()&&P.cap.nivel>=10},
  veterano:{n:'Mano derecha',d:'Sube a un tripulante a nivel 5.',ren:20,ok:()=>enCurso()&&P.trip.some(c=>c.nv>=5)},
  tripulacion:{n:'Barco lleno',d:'Lleva 5 tripulantes a la vez.',ren:15,ok:()=>enCurso()&&P.trip.length>=5},

@@ -102,7 +102,7 @@ function irPreparativos(){escena='titulo';const mm=LEG.marcaMax||0,hr=huecosReli
   {sec:v=>{prepSec=v;irPreparativos()},marca:v=>{PREP.marca=+v;irPreparativos()},leg:v=>{PREP.leg=PREP.leg===v?null:v;irPreparativos()},reto:v=>{PREP.reto=PREP.reto===v?null:v;irPreparativos()},hab:v=>{PREP.hab=v===C2.hab?null:v;irPreparativos()},mod:v=>{PREP.modulo=PREP.modulo===v?null:v;irPreparativos()},
    rel:v=>{const x=pool[+v];if(sel(x))PREP.reliq=PREP.reliq.filter(r=>!(r.k===x.k&&r.id===x.id));else if(PREP.reliq.length<hr)PREP.reliq.push(x);irPreparativos()},
    atras:()=>irNueva(2),zarpar:()=>zarparCon(PREP)},()=>irNueva(2))}
-function zarparCon(prep){nuevaPartida(selCap,selNave,prep);prepararPartida();nota('Zarpas desde la estación libre del '+SECTORES[0].n+'.');
+function zarparCon(prep){if(!naveLibre(selNave))selNave='mula';nuevaPartida(selCap,selNave,prep);prepararPartida();nota('Zarpas desde la estación libre del '+SECTORES[0].n+'.');
  if(P.marca)nota(MARCAS[P.marca].n+' de Ojo Rojo: la travesía será más dura.');if(P.reto)nota('Condición: '+RETOS[P.reto].n.toLowerCase()+'.');if(P.caido)nota('Corre el rumor de que los restos de tu nave anterior siguen a la deriva '+enSector(P.caido.sector)+'.');
  sfx('salto');const empezar=()=>{irMapa();charla('inicio',()=>toast('Partida guardada automáticamente en cada salto.'))};if(!LEG.prologo){escena='mapa';pintarMapa();ofrecerPrologo(empezar)}else empezar()}
 

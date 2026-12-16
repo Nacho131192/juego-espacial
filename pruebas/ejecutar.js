@@ -38,6 +38,21 @@ const PRUEBAS={
   afirmar((await p.textContent('#inicio .version')).includes(v),'el título no muestra la versión');return p},
  'partida nueva: capitán, carguero y mapa':async b=>{const p=await abrir(b);await p.click('[data-a="nueva"]');await p.click('[data-a="sig"]');await p.click('[data-a="nave"][data-v="ballena"]');
   await p.click('[data-a="zarpar"]');await esperar(500);afirmar(await p.evaluate(()=>!!P&&P.nave.id==='ballena'),'no se creó la partida');return p},
+ 'naves desbloqueables: licencia con renombre y trofeos, rasgos y un duelo con cada una':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{LEG.renombre=0;LEG.trofeos={};selCap='varo';selNave='morsa';irNueva(2)});await esperar(300);
+  afirmar(await p.isDisabled('[data-a="zarpar"]'),'se puede zarpar con una nave bloqueada');afirmar(await p.isDisabled('[data-a="comprar"]'),'se puede comprar sin renombre');
+  await p.evaluate(()=>{LEG.renombre=60;ganaTrofeos(2);irNueva(2)});await esperar(200);await p.click('[data-a="comprar"]');await esperar(300);
+  afirmar(await p.evaluate(()=>naveLibre('morsa')&&LEG.renombre===0&&trofeos()===0),'la compra no descuenta renombre y trofeos');
+  afirmar(!(await p.isDisabled('[data-a="zarpar"]')),'tras comprarla no se puede zarpar');
+  const nuevas=await p.evaluate(()=>SHIPS.filter(s=>s.precio).map(s=>s.id));afirmar(nuevas.length===10,'no hay 10 naves desbloqueables');
+  for(const id of nuevas){await partida(p,'varo',id);
+   const e=await p.evaluate(()=>{const st=stNave(P),suma=Object.values(st).reduce((a,v)=>a+v,0);return{suma,min:Math.min(...Object.values(st)),max:Math.max(...Object.values(st)),flota:P.flota.length,canon:P.nave.up.canon,vis:!!VIS[P.nave.id]}});
+   afirmar(e.suma===13&&e.min>=1&&e.max<=5,id+': los atributos no suman 13 entre 1 y 5');afirmar(e.vis,id+': no tiene anclajes de mejoras');
+   if(id==='colmena')afirmar(e.flota===3,'la Colmena no empieza con tres cazas');if(id==='almirante')afirmar(e.canon===2,'el Almirante no lleva el láser pesado');
+   await combatir(p,"combateDe('pecio',1)");await p.evaluate(()=>{C.pl.hab=0;HABPED=1});await esperar(300);afirmar(await p.evaluate(i=>C&&C.d.id===i,id),id+': el duelo no usa la nave')}
+  afirmar(await p.evaluate(()=>{P.nave.id='samaritana';return topeRanura('torretas')===0}),'la Samaritana admite torretas');
+  afirmar(await p.evaluate(()=>[13,14,15].every(()=>{P.nave.id='ballena';const a=stNave(P);P.nave.id='cuervo';const c=stNave(P);return Object.values(a).reduce((x,y)=>x+y)===13&&Object.values(c).reduce((x,y)=>x+y)===13})),'Ballena o Cuervo no suman 13');
+  await p.evaluate(()=>{C=null});return p},
  'guardado: la partida se recupera al recargar':async b=>{const p=await abrir(b);await partida(p);await p.evaluate(()=>{P.rec.cr=777;guardar()});await p.reload();await p.waitForSelector('[data-a="cont"]');
   await p.click('[data-a="cont"]');await esperar(400);afirmar(await p.evaluate(()=>P&&P.rec.cr===777),'no se recuperó la partida');return p},
  'combate de abordaje: se gana y salen los resultados':async b=>{const p=await abrir(b);await partida(p);await combatir(p,"combateDe('mercante',1)");afirmar(await ganar(p)==='resultado','el abordaje no terminó');return p},

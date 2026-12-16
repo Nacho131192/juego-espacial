@@ -106,19 +106,32 @@ body.sinscan .crt::after{background:linear-gradient(165deg,rgba(255,255,255,.05)
 .np .aviso span:nth-child(2){font-size:max(1.1cqw,10px);color:#c9c3b7}
 .np .aviso .btnf{margin-left:auto}
 /* carguero */
-.np .dique{position:absolute;left:2.5cqw;top:7.2cqw;width:50cqw;height:32.8cqw}
+.np .dique{position:absolute;left:2.5cqw;top:7.2cqw;width:37cqw;height:26.6cqw}
+.np .dique.bloq canvas{filter:grayscale(.85) brightness(.55) drop-shadow(0 0 1.4cqw rgba(0,0,0,.9))!important}
 .np .dique .crt{background:linear-gradient(var(--fb) 1px,transparent 1px) 0 0/1.9cqw 1.9cqw,linear-gradient(90deg,var(--fb) 1px,transparent 1px) 0 0/1.9cqw 1.9cqw,radial-gradient(130% 100% at 50% 40%,#0f1417,#06080a 75%)}
 .np .dique .eje{position:absolute;left:50%;top:3cqw;bottom:3cqw;width:1px;background:linear-gradient(transparent,var(--f2),transparent)}
-.np .dique canvas{position:absolute;left:50%;top:50%;height:26cqw;transform:translate(-50%,-50%);filter:drop-shadow(0 0 1.4cqw rgba(0,0,0,.9))}
+.np .dique canvas{position:absolute;left:50%;top:50%;height:21.5cqw;transform:translate(-50%,-50%);filter:drop-shadow(0 0 1.4cqw rgba(0,0,0,.9))}
 .np .dique .lbl{position:absolute}
-.np .tecnica{position:absolute;left:55cqw;top:7.2cqw;width:42.5cqw;height:32.8cqw;border-radius:.6cqw;padding:2cqw 2.3cqw;display:flex;flex-direction:column;gap:.94cqw}
-.np .tecnica h2{margin:0;font-size:4.5cqw;color:var(--tinta)}
+.np .tecnica{position:absolute;left:41.5cqw;top:7.2cqw;right:2.5cqw;height:26.6cqw;border-radius:.6cqw;padding:1.6cqw 2cqw;display:grid;grid-template-columns:minmax(0,1fr) 21cqw;gap:2cqw}
+.np .tecnica .txt,.np .tecnica .der{display:flex;flex-direction:column;gap:.7cqw;min-width:0}
+.np .rasgo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.5cqw .9cqw;align-items:baseline;margin-top:auto;padding-top:.8cqw;border-top:1px solid var(--m3);font-size:max(1.1cqw,10px);color:#cfc9bd}
+.np .rasgo .ok{color:var(--ok)}.np .rasgo .rojo{color:var(--rojo)}
+.np .compra{display:flex;flex-direction:column;gap:.5cqw;margin-top:auto}
+.np .compra .precio{display:flex;align-items:baseline;gap:.6cqw}.np .compra .precio .lbl+.jt{margin-left:.8cqw}
+.np .compra .jt{font-size:2cqw}.np .compra .tenue{font-size:max(.85cqw,8px);line-height:1.3}
+.np .pista.azar .medidor{background:repeating-linear-gradient(90deg,var(--f) 0 .5cqw,transparent .5cqw .9cqw)}
+.np .tecnica h2{margin:0;font-size:3.6cqw;color:var(--tinta);line-height:1}
 .np .tecnica p{margin:0;color:#cfc9bd;font-size:max(1.25cqw,11px)}
-.np .barras{display:grid;grid-template-columns:7.5cqw minmax(0,1fr) 2.2cqw;gap:.94cqw 1.1cqw;align-items:center;margin-top:.6cqw}
+.np .barras{display:grid;grid-template-columns:6.4cqw minmax(0,1fr) 1.6cqw;gap:.8cqw .9cqw;align-items:center;margin-top:.4cqw}
 .np .barras .jt{font-size:1.7cqw}
-.np .naves{position:absolute;left:2.5cqw;right:2.5cqw;top:41.6cqw;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.94cqw}
-#ui .np button.casilla.nav{height:7.2cqw;flex-direction:row;justify-content:flex-start;gap:.94cqw;padding:0 1.1cqw;text-align:left}
-#ui .np button.casilla.nav canvas{width:3.75cqw}
+.np .naves{position:absolute;left:2.5cqw;right:2.5cqw;top:34.8cqw;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.8cqw}
+#ui .np button.casilla.nav{height:6.6cqw;flex-direction:row;justify-content:flex-start;gap:.6cqw;padding:0 .7cqw;text-align:left;min-width:0}
+#ui .np button.casilla.nav .col{min-width:0}
+#ui .np button.casilla.nav b{font-size:max(1.05cqw,9px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ui .np button.casilla.nav .lbl{display:block;max-width:100%;font-size:max(.62cqw,7px);color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ui .np button.casilla.nav.bloq canvas{filter:grayscale(1) brightness(.5)}
+#ui .np button.casilla.nav.bloq:not(.on){opacity:.75}
+#ui .np button.casilla.nav canvas{width:2.6cqw;flex:none}
 .np .casilla .col{display:flex;flex-direction:column;align-items:flex-start;gap:.1cqw}
 .np .casilla b{font-size:max(1.25cqw,11px)}
 .np .arma{margin-top:auto;display:flex;gap:1.1cqw;align-items:center;padding:.94cqw;color:var(--tinta)}
@@ -156,6 +169,14 @@ body.sinscan .crt::after{background:linear-gradient(165deg,rgba(255,255,255,.05)
  .np .pie .tecla{width:auto!important}
  .np .rejilla-caps .tit .lbl:last-child{display:none}
  .np .ficha p,.np .tecnica p{font-size:max(1.25cqw,10px)}
+ /* carguero: en pantallas bajas sobra la descripción y la letra pequeña */
+ .np .tecnica{overflow:hidden;gap:1.4cqw;grid-template-columns:minmax(0,1fr) 23cqw}
+ .np .tecnica p,.np .compra .tenue,.np .dique .lbl:first-of-type{display:none}
+ .np .rasgo{font-size:max(1cqw,8px);gap:.3cqw .7cqw;margin-top:0}
+ .np .barras{grid-template-columns:auto minmax(0,1fr) auto;gap:.5cqw .7cqw}
+ #ui .np button.casilla.nav .lbl{display:none}
+ #ui .np button.casilla.nav b{font-size:max(1cqw,8px)}
+ #ui .np button.casilla.nav canvas{width:2.2cqw}
 }
 
 /* ---------- mapa del sector: carta libre dentro del monitor ---------- */

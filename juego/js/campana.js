@@ -105,7 +105,9 @@ function ofertasContrato(n){if(n.ofertas)return n.ofertas;const s=P.sector,o=[];
  if(comb.length){const m=pick(comb),q=pick(PIRNOM);o.push({tipo:'caza',fac:'armada',n:'Recompensa: '+q,d:`${q} se esconde en un nodo marcado del mapa. Gana ese combate.`,nodo:m.id,cr:90+40*s,piezas:8,blanco:q})}
  o.push({tipo:'entrega',fac:'mercantes',n:'Entrega de mineral',d:'Trae mineral a cualquier estación de este sector.',cant:8+4*s,cr:40+30*s,piezas:4});
  if(ref)o.push({tipo:'contrabando',fac:'piratas',n:'Carga sin preguntas',d:'Lleva un paquete sellado al refugio pirata del sector. A la Armada no le gustará.',nodo:ref.id,cr:80+40*s,piezas:6});
- n.ofertas=o.sort(()=>Math.random()-.5).slice(0,3);guardar();return n.ofertas}
+ n.ofertas=o.sort(()=>Math.random()-.5).slice(0,3);
+ /* la Golondrina, nave correo, siempre tiene una entrega en el tablón */
+ if(naveEs('golondrina')&&!n.ofertas.some(c=>c.tipo==='entrega'))n.ofertas[n.ofertas.length-1]=o.find(c=>c.tipo==='entrega');guardar();return n.ofertas}
 function aceptarContrato(c){P.contratos=P.contratos||[];c.acept=1;P.contratos.push({...c,uid:Date.now()%1e7});if(c.nodo!=null)P.mapa.nodos[c.nodo].objetivo=1;nota('Contrato aceptado: '+c.n+'.')}
 function cumplirContrato(c){P.contratos=P.contratos.filter(x=>x!==c);dar(P,{cr:c.cr,piezas:c.piezas});cambiaRep(P,c.fac,12);if(c.fac==='piratas')cambiaRep(P,'armada',-6);if(c.tipo==='caza')cambiaRep(P,'piratas',-6);
  if(c.nodo!=null&&!P.contratos.some(x=>x.nodo===c.nodo))delete P.mapa.nodos[c.nodo].objetivo;sfx('victoria');const t=`Contrato cumplido: ${c.n}. +${c.cr} CR, +${c.piezas} piezas, +12 reputación con ${FACN[c.fac].toLowerCase()}.`;nota(t);return t}
@@ -130,7 +132,7 @@ let DESCUENTO=1;
 const LLEGADAS={
  caido:(n,av)=>llegadaCaido(n,av),
  tormenta:(n,av)=>nodoOpciones(n,av,'PELIGRO','#ffd34d','Tormenta iónica','Rayos violetas recorren una nube de polvo cargado. Dentro brillan restos de naves antiguas.',[
-  {t:'Atravesar el ojo de la tormenta',ef:()=>{if(Math.random()<.55){dar(P,{artefactos:1,mineral:6+rnd(8)});return'Sales chamuscado pero con un artefacto antiguo y mineral.'}const d=Math.round(cascoMax(P)*.15);P.nave.casco=Math.max(1,P.nave.casco-d);return'Un rayo atraviesa el casco: −'+d+' casco.'}},
+  {t:'Atravesar el ojo de la tormenta',ef:()=>{if(Math.random()<.55){dar(P,{artefactos:1,mineral:6+rnd(8)});return'Sales chamuscado pero con un artefacto antiguo y mineral.'}const d=Math.round(cascoMax(P)*.15*danoTormenta());P.nave.casco=Math.max(1,P.nave.casco-d);return'Un rayo atraviesa el casco: −'+d+' casco.'}},
   {t:'Cargar el escudo con la tormenta (+2 combustible)',ok:P.nave.up.escudo>0,ef:()=>{dar(P,{combustible:2});return'El escudo absorbe la energía y la conviertes en combustible.'}},
   {t:'Esperar a que amaine (−2 raciones)',ef:()=>{dar(P,{raciones:-2});P.amenaza+=8;return'Esperas a cubierto. La banda de Ojo Rojo gana terreno.'}}],rICN(ICN.tormenta)),
  refugio:(n,av)=>{if(P.rep.piratas<-25){nodoOpciones(n,av,'HOSTIL','#ff4d6d','Refugio pirata','Los vigías te reconocen: has hundido demasiados barcos de la Hermandad. Las torretas te apuntan.',[

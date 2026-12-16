@@ -103,6 +103,8 @@ const GM1='#71747d',GM2='#4c4f58',GM3='#35373f',GM4='#8f929a',RUST='#8a5534',HAZ
 const AR1='#5f6c7c',AR2='#424d5c',AR3='#2e3642',AR4='#8a97a6',ARY='#d0a82a',ARE='#9fe8ff';
 const BRZ='#8c6c44',BRZ2='#5e4a32',IVO='#cfc4a8',ORO='#c8a04a';
 const CC=['#7a6548','#4e6163','#6c3b33'];
+/* cazas aparcados en la cubierta de vuelo de la Colmena */
+const cazaCub=(x,y,col='#c8cfe6')=>['p',[x,y,x+3.2,y+6,x,y+4.6,x-3.2,y+6],col];
 const SHIPS=[
 /* industrial: cabina tractora que arrastra un tren de tres contenedores enganchados */
 {id:'mula',n:'Mula',cls:'Carguero ligero',d:'Equilibrada. Contenedores modulares que se pueden cambiar por camarotes o armas.',w:64,h:82,hull:'#74777f',st:{Casco:3,Bodega:3,Hangar:2,Velocidad:3,Armas:2},eng:[[25,80],[37,80]],tur:[[19,12],[45,12]],nose:[32,2],hook:[32,74],P:()=>{const H='#74777f';return[
@@ -118,7 +120,7 @@ const SHIPS=[
   ['l',20,30,20,32,.5,RUST,.45],['l',44,48,44,50,.5,RUST,.45],['l',24,14,27,18,.5,RUST,.35],
   ['r',24,77,4,2,ENG,1],['r',36,77,4,2,ENG,1],['r',10,74,1,1,'#ff5a4a',1],['r',53,74,1,1,'#6aff9a',1]])]}},
 /* naval: portacazas con cubierta de vuelo e isla de mando */
-{id:'ballena',n:'Ballena',cls:'Carguero pesado',d:'Lenta, pero su bodega gigante lleva una escuadrilla entera de cazas.',w:76,h:92,hull:'#857660',st:{Casco:5,Bodega:5,Hangar:4,Velocidad:1,Armas:1},eng:[[22.5,90],[32,91],[44,91],[53.5,90]],tur:[[22,26],[54,26]],nose:[38,3],hook:[38,84],P:()=>{const H='#857660';return[
+{id:'ballena',n:'Ballena',cls:'Carguero pesado',d:'Lenta, pero su bodega gigante lleva una escuadrilla entera de cazas.',w:76,h:92,hull:'#857660',st:{Casco:4,Bodega:4,Hangar:3,Velocidad:1,Armas:1},eng:[[22.5,90],[32,91],[44,91],[53.5,90]],tur:[[22,26],[54,26]],nose:[38,3],hook:[38,84],P:()=>{const H='#857660';return[
  ['p',[16,70,4,80,5,84,18,78],GM2],['p',[60,70,72,80,71,84,58,78],GM2],
  ['r',20,82,7,9,GM3],['r',29.5,83,7,9,GM3],['r',41.5,83,7,9,GM3],['r',51,82,7,9,GM3],
  ['p',[18,78,58,78,60,85,16,85],GM2,{g:'e'}],
@@ -137,7 +139,7 @@ const SHIPS=[
   ['l',20,79,56,79,.5,'#8a8d96',.8],['l',17,72,6,80,.5,RUST,.5],['l',59,73,70,80,.5,RUST,.4],['l',17,46,17,52,.5,RUST,.4],['l',59,28,59,34,.5,RUST,.4],
   ['r',21.5,88,4,2,ENG,1],['r',31,89,4,2,ENG,1],['r',43,89,4,2,ENG,1],['r',52.5,88,4,2,ENG,1],['r',4,81,1,1,'#ff5a4a',1],['r',71,81,1,1,'#6aff9a',1],['r',37.7,2,.6,.6,'#ff5a4a',1],['r',54.7,32,.6,.6,'#ff5a4a',1]])]}},
 /* naval: casco estrecho, espolón blindado y baterías laterales */
-{id:'cuervo',n:'Cuervo',cls:'Carguero corsario',d:'Carguero reconvertido para el abordaje: proa blindada y cañones laterales de serie.',w:68,h:86,hull:'#50535c',st:{Casco:3,Bodega:2,Hangar:2,Velocidad:3,Armas:5},eng:[[28.5,84],[37.5,84]],tur:[[10,48],[58,48]],nose:[34,0],hook:[34,72],P:()=>{const H='#50535c';return[
+{id:'cuervo',n:'Cuervo',cls:'Carguero corsario',d:'Carguero reconvertido para el abordaje: proa blindada y cañones laterales de serie.',w:68,h:86,hull:'#50535c',st:{Casco:3,Bodega:2,Hangar:1,Velocidad:2,Armas:5},eng:[[28.5,84],[37.5,84]],tur:[[10,48],[58,48]],nose:[34,0],hook:[34,72],P:()=>{const H='#50535c';return[
  ['p',[24,60,11,74,13,77,26,70],GM2,{g:'fl'}],['p',[44,60,57,74,55,77,42,70],GM2,{g:'fr'}],
  ['r',26,72,7,12,GM3],['r',35,72,7,12,GM3],
  ...[0,1,2].map(i=>['r',2,41+i*5,7,2,GM3]),...[0,1,2].map(i=>['r',59,41+i*5,7,2,GM3]),
@@ -181,7 +183,110 @@ const SHIPS=[
   ['l',25,13,25,22,.5,'#7fb8c8',1],['r',24.5,13,.6,2,'#dff4ff',1],['l',22,30,15,30,.5,ORO,.8],['l',30,30,37,30,.5,ORO,.8],
   ['l',20,48,9,58,.5,ORO,.8],['l',32,48,43,58,.5,ORO,.6],['l',4.5,52,4.5,82,.5,'#f2ead6',.95],['l',40.5,52,40.5,82,.5,'#f2ead6',.8],['l',11.5,52,11.5,82,.5,'#8a7f68',.3],['l',47.5,52,47.5,82,.5,'#8a7f68',.3],
   ['r',4,56,8,.6,ORO,.85],['r',40,56,8,.6,ORO,.85],['r',4,76,8,.6,ORO,.85],['r',40,76,8,.6,ORO,.85],['l',8,43,4.5,50,.5,'#f2ead6',.95],['l',44,43,40.5,50,.5,'#f2ead6',.8],['r',6,60,4,10,BRZ2,.35],['r',42,60,4,10,BRZ2,.35],['r',22,79,8,.6,ORO,.8],
-  ['r',5.5,84,4,2,'#ffd88a',1],['r',41.5,84,4,2,'#ffd88a',1],['r',23.5,89,5,2,'#ffd88a',1],['r',3,70,1,1,'#ff5a4a',1],['r',48,70,1,1,'#6aff9a',1]])]}}];
+  ['r',5.5,84,4,2,'#ffd88a',1],['r',41.5,84,4,2,'#ffd88a',1],['r',23.5,89,5,2,'#ffd88a',1],['r',3,70,1,1,'#ff5a4a',1],['r',48,70,1,1,'#6aff9a',1]])]}},
+/* naves desbloqueables: se pagan con renombre y trofeos; cada una destaca en algo y flojea en otra cosa (13 puntos de atributos) */
+{id:'morsa',n:'Morsa',cls:'Rompehielos minero',d:'Proa de espolón dentada: embiste sin miedo y aguanta lo que le echen.',w:70,h:86,hull:'#5a6a7a',st:{Casco:5,Bodega:3,Hangar:1,Velocidad:2,Armas:2},eng:[[25,84],[43,84]],tur:[[20,40],[50,40]],nose:[35,4],hook:[35,78],
+ rasgo:{v:'Embestir hace daño y los choques le quitan la mitad de casco.',c:'La persecución avanza un 15% más rápido.'},precio:{ren:60,tro:2},P:()=>[
+ ['p',[8,40,2,46,2,62,8,66],GM2],['p',[62,40,68,46,68,62,62,66],GM3],
+ ['r',21,74,10,9,GM3],['r',39,74,10,9,GM3],
+ ['p',[14,24,56,24,62,34,62,72,54,78,16,78,8,72,8,34],'#5a6a7a',{g:'h'}],['p',[35,24,56,24,62,34,62,72,54,78,35,78],'#4e5d6c',{g:'h'}],
+ ['p',[10,27,60,27,55,11,15,11],'#b9c3cd',{g:'r'}],['p',[35,11,55,11,60,27,35,27],'#a3aeb9',{g:'r'}],
+ ['p',[15,11,18,3,21,11,24,3,27,11,30,3,33,11,36,3,39,11,42,3,45,11,48,3,51,11,52,4,55,11],'#e3e9ee',{g:'r'}],
+ ['r',12,23,46,4,'#1c1d20'],['r',26,31,18,14,AR3],['r',28,34,14,4,GLASS],
+ ['r',13,49,17,22,'#485868'],['r',40,49,17,22,'#3e4c5c'],['r',31,52,8,16,GM2],
+ ['r',23,81,6,3,ENG,{glow:1}],['r',41,81,6,3,ENG,{glow:1}],
+ ...DT([...[0,1,2,3,4,5,6,7,8,9,10].map(i=>['l',13+i*4.2,23,15+i*4.2,27,1.2,HAZ,1]),
+  ...[0,1,2].flatMap(i=>[['l',13,55+i*6,30,55+i*6,.5,'#2a3440',.1],['l',40,55+i*6,57,55+i*6,.5,'#2a3440',.1]]),
+  ...[0,1,2,3,4].map(i=>['r',29+i*2.6,35,1.4,1.4,'#ffd99a',1]),['l',8,34,8,72,.6,'#8fa0b0',.95],['l',15,11,10,27,.6,'#ffffff',.9],
+  ...[0,1,2,3].map(i=>['e',16+i*12.5,30,.9,.9,GM3,.3]),['l',20,46,24,50,.5,RUST,.4],['l',50,40,52,44,.5,RUST,.4],['r',9,70,1.2,1.2,'#ff5a4a',1],['r',60,70,1.2,1.2,'#6aff9a',1]])]},
+{id:'bandera',n:'Bandera Negra',cls:'Fragata pirata',d:'Baterías en las dos bandas y una tripulación que vive para el abordaje.',w:64,h:90,hull:'#2a2228',st:{Casco:3,Bodega:2,Hangar:1,Velocidad:2,Armas:5},eng:[[31,88]],tur:[[12,46],[52,46]],nose:[32,2],hook:[32,80],
+ rasgo:{v:'La andanada dispara por las dos bandas y aborda con un tripulante más.',c:'Los sueldos cuestan un 25% más.'},precio:{ren:80,tro:3},P:()=>[
+ ['p',[21,26,4,32,4,60,21,55],'#1d1519'],['p',[43,26,60,32,60,60,43,55],'#161012'],
+ ...[0,1,2].flatMap(i=>[['r',13,26+i*12,9,3,GM2],['r',42,26+i*12,9,3,GM3]]),
+ ['p',[32,2,42,18,45,72,37,84,27,84,19,72,22,18],'#2a2228',{g:'h'}],['p',[32,2,42,18,45,72,37,84,32,84],'#221b20',{g:'h'}],
+ ['r',30,12,4,64,'#8a2a32'],['r',24,68,16,12,'#3a2a2e'],['r',26,70,12,3,GLASS],
+ ['e',32,42,5,5,'#ece6da'],['r',29.5,40,2,2,'#1a1a1a'],['r',32.5,40,2,2,'#1a1a1a'],['r',30,44,4,1.5,'#1a1a1a'],
+ ['r',28,84,8,4,'#ff7a4a',{glow:1}],
+ ...DT([...[0,1,2,3,4].flatMap(i=>[['l',6+i*3,31+i*.5,6+i*3,59-i*.8,.6,ORO,.9],['l',58-i*3,31+i*.5,58-i*3,59-i*.8,.6,'#9a7a34',.6]]),
+  ['l',32,2,22,18,.6,'#5a4a50',.95],['l',22,18,19,72,.6,'#4a3a40',.8],...[0,1,2].flatMap(i=>[['r',12,26.5+i*12,1.5,2,'#1a1a1a',.1],['r',50.5,26.5+i*12,1.5,2,'#1a1a1a',.1]]),
+  ...[0,1,2,3,4,5].map(i=>['r',27+i*2,71,1.2,1,'#ffcf8a',1]),['l',30,12,30,76,.5,'#c84a52',.9],['l',32,6,32,0,.8,'#8a8f98',.6],['r',32,0,5,3,'#111',.2]])]},
+{id:'samaritana',n:'Samaritana',cls:'Nave hospital',d:'Casco blanco y quirófano a bordo: aquí no se deja a nadie atrás.',w:60,h:86,hull:'#e8ecef',st:{Casco:5,Bodega:3,Hangar:2,Velocidad:2,Armas:1},eng:[[29,85],[8,70],[50,70]],tur:[[18,40],[42,40]],nose:[30,4],hook:[30,76],
+ rasgo:{v:'La tripulación se cura entre saltos y la moral nunca baja de 50.',c:'No puede montar torretas.'},precio:{ren:60,tro:2},P:()=>[
+ ['e',9,52,6,17,'#c9d1d7'],['e',51,52,6,17,'#aeb7be'],['r',13,48,6,5,GM2],['r',41,48,6,5,GM3],
+ ['r',23,76,14,8,GM3],
+ ['e',30,42,17,38,'#e8ecef',{g:'h'}],['p',[30,4,46,30,46,60,30,80],'#d3dade',{g:'h'}],
+ ['e',30,10,7,5,GLASS],['e',30,30,8,8,'#3fbf8a'],['e',30,30,6,6,'#e8ecef'],['r',29,25,2,10,'#3fbf8a',{n:1}],['r',25,29,10,2,'#3fbf8a',{n:1}],
+ ['r',26,82,8,3,'#9fe8ff',{glow:1}],['r',7,67,4,3,'#9fe8ff',{glow:1}],['r',49,67,4,3,'#9fe8ff',{glow:1}],
+ ...DT([...[0,1,2,3].flatMap(i=>[0,1,2].map(j=>['r',21+j*7.5,46+i*6,3,2,'#7fd8ff',1])),...[0,1,2].map(i=>['r',8,42+i*6,2,1.5,'#7fd8ff',1]),...[0,1,2].map(i=>['r',50,42+i*6,2,1.5,'#7fd8ff',1]),
+  ['l',14,20,14,62,.6,'#ffffff',.95],['l',30,40,30,76,.5,'#9aa6ae',.2],['l',17,44,43,44,.5,'#9aa6ae',.2],['r',13,16,1.4,1.4,'#ff5a4a',1],['r',46,16,1.4,1.4,'#6aff9a',1]])]},
+{id:'sombra',n:'Sombra',cls:'Corbeta furtiva',d:'Casco negro de ángulos que se tragan el radar.',w:56,h:88,hull:'#1b1f26',st:{Casco:2,Bodega:3,Hangar:1,Velocidad:5,Armas:2},eng:[[27,78]],tur:[[18,52],[38,52]],nose:[28,2],hook:[28,70],
+ rasgo:{v:'La persecución avanza a la mitad y cada combate empieza oculta 3 s.',c:'Las emboscadas la pillan sin escudo.'},precio:{ren:90,tro:4},P:()=>[
+ ['p',[8,60,1,72,13,72],'#1b1f26'],['p',[48,60,55,72,43,72],'#15181e'],
+ ['p',[28,2,48,60,40,80,28,74,16,80,8,60],'#1b1f26',{g:'h'}],['p',[28,2,28,74,16,80,8,60],'#262c35',{g:'h'}],['p',[28,2,34,34,28,48,22,34],'#323944',{g:'h'}],
+ ['p',[24,20,32,20,30,28,26,28],GLASS],['r',23,76,10,2,'#5ad0ff',{glow:1}],['r',14,62,2,1.5,'#5ad0ff',{glow:1}],['r',40,62,2,1.5,'#5ad0ff',{glow:1}],
+ ...DT([['l',28,2,28,74,.5,'#0d0f13',.05],['l',15,46,41,46,.5,'#0d0f13',.05],['l',12,58,44,58,.5,'#0d0f13',.05],['l',22,34,15,46,.5,'#3c4450',.7],['l',34,34,41,46,.5,'#3c4450',.5],
+  ['l',28,2,8,60,.5,'#4a5260',.9],['r',27,12,2,1,'#5ad0ff',1],['r',25,23,6,1,'#7fdcff',.95]])]},
+{id:'colmena',n:'Colmena',cls:'Portacazas catamarán',d:'Dos cascos unidos por una cubierta de vuelo con tubos de lanzamiento.',w:76,h:92,hull:'#5b6470',st:{Casco:3,Bodega:1,Hangar:5,Velocidad:2,Armas:2},eng:[[11.5,89],[62.5,89]],tur:[[16,36],[60,36]],nose:[38,16],hook:[38,76],
+ rasgo:{v:'Empieza con tres cazas y repararlos cuesta la mitad.',c:'El cañón de proa no se puede mejorar.'},precio:{ren:70,tro:3},P:()=>[
+ ['r',8,80,9,8,GM3],['r',59,80,9,8,GM3],['r',18,80,6,6,GM2],['r',52,80,6,6,GM2],
+ ['r',22,22,32,50,'#3a4049',{g:'d'}],['r',22,18,32,6,'#2e333b',{g:'d'}],
+ ['p',[6,14,16,4,24,14,26,82,6,82],'#5b6470',{g:'l'}],['p',[16,4,24,14,26,82,16,82],'#4e5662',{g:'l'}],
+ ['p',[52,14,60,4,70,14,70,82,50,82],'#525a66',{g:'r'}],['p',[60,4,70,14,70,82,60,82],'#464e5a',{g:'r'}],
+ ['r',27,12,7,10,'#15181d'],['r',42,12,7,10,'#15181d'],['r',28.5,13,4,3,'#ffb547',{glow:1}],['r',43.5,13,4,3,'#ffb547',{glow:1}],
+ cazaCub(30.5,30),cazaCub(45.5,30),cazaCub(30.5,44,'#f2c14e'),cazaCub(45.5,44),
+ ['r',9,20,12,10,AR3],['r',10,22,10,3,GLASS],
+ ['r',10,86,5,3,ENG,{glow:1}],['r',61,86,5,3,ENG,{glow:1}],
+ ...DT([...[0,1,2,3,4,5].map(i=>['r',37.5,26+i*7.5,1,3.5,'#ece6da',.9]),['l',22,22,22,72,.5,'#f2c14e',.9],['l',54,22,54,72,.5,'#f2c14e',.6],
+  ...[0,1,2].map(i=>['l',23,58+i*4,53,58+i*4,.5,'#20252c',.1]),['l',16,4,6,14,.6,'#9aa2ae',.95],['l',6,14,6,82,.6,'#8a929e',.85],['l',60,4,52,14,.6,'#8a929e',.8],
+  ...[0,1,2,3,4].map(i=>['r',11+i*1.8,23,1,1.2,'#ffd99a',1]),['r',7,78,1.2,1.2,'#ff5a4a',1],['r',68,78,1.2,1.2,'#6aff9a',1]])]},
+{id:'remiendo',n:'Remiendo',cls:'Chatarra con motor',d:'Hecha con piezas de tres naves distintas. Nadie sabe qué hará hoy.',w:70,h:86,hull:'#74777f',st:{Casco:3,Bodega:3,Hangar:2,Velocidad:3,Armas:2},eng:[[19.5,84],[39.5,81],[47,86]],tur:[[22,46],[46,40]],nose:[23,10],hook:[33,74],
+ rasgo:{v:'Reparar con chatarra cuesta la mitad.',c:'Sus atributos se reparten al azar en cada partida.'},precio:{ren:50,tro:1},P:()=>[
+ ['p',[12,46,3,52,12,57],GM4],['p',[54,38,67,48,67,60,54,56],'#6c3b33'],
+ ['r',16,74,9,8,GM3],['r',38,74,5,6,GM2],['r',45,74,6,9,GM3],
+ ['r',12,22,22,52,'#74777f'],['r',34,28,20,46,'#9a5a32'],
+ ['p',[12,22,23,8,34,22],GM4],['p',[34,28,44,16,54,28],'#b0703e'],
+ ['r',15,30,13,9,'#5a7a4a'],['r',37,46,14,8,'#a8a38a'],['r',16,52,10,13,'#4e6163'],['r',20,12,6,4,GLASS],['r',40,22,8,3,GLASS],
+ ['r',18,81,5,3,ENG,{glow:1}],['r',39,79,3,2,'#ffd38a',{glow:1}],['r',46,82,4,4,'#ff8a4a',{glow:1}],
+ ...DT([['l',34,24,34,74,.6,'#2a2a2a',.05],['l',30,40,38,44,.8,'#1a1a1a',.15],['l',30,46,38,50,.8,'#c8a040',.8],['l',29,60,38,64,.8,'#1a1a1a',.15],
+  ...[[14,25],[31,25],[14,70],[31,70],[37,31],[51,31],[37,70],[51,70],[17,31],[26,38]].map(([x,y])=>['e',x,y,.8,.8,'#2a2a2a',.2]),['l',12,22,12,74,.6,'#9a9da5',.9],['l',34,28,34,74,.5,'#c88a5a',.8],['l',55,44,64,52,.5,RUST,.5]])]},
+{id:'almirante',n:'Almirante',cls:'Crucero de la Armada',d:'Un crucero dado de baja… más o menos legalmente.',w:76,h:94,hull:'#5f6c7c',st:{Casco:5,Bodega:2,Hangar:1,Velocidad:1,Armas:4},eng:[[28,93],[46,93]],tur:[[22,42],[54,42]],nose:[38,1],hook:[38,84],
+ rasgo:{v:'Sale con el láser pesado en el cañón de proa.',c:'Cada salto gasta 2 de combustible.'},precio:{ren:150,tro:10},P:()=>[
+ ['r',24,84,10,8,AR3],['r',42,84,10,8,AR3],
+ ['p',[38,1,56,16,60,72,50,88,26,88,16,72,20,16],AR1,{g:'h'}],['p',[38,1,56,16,60,72,50,88,38,88],AR2,{g:'h'}],
+ ...[[28,26],[48,26],[28,52],[48,52]].flatMap(([x,y])=>[['r',x-1,y-12,2,10,AR4],['e',x,y,5,5,AR3],['e',x,y,3,3,AR2]]),
+ ['r',32,34,12,14,AR3],['r',34,37,8,3,GLASS],['p',[34,4,42,4,42,10,34,10],'#121212'],
+ ['e',46,68,6,4,'#1e1e22'],['r',22,62,9,7,'#5a5f66'],
+ ['r',26,90,6,3,ARE,{glow:1}],['r',44,90,6,3,ARE,{glow:1}],
+ ...DT([['l',38,1,20,16,.7,ARY,1],['l',38,1,56,16,.7,ARY,.8],['l',20,16,16,72,.6,ARY,.8],['l',56,16,60,72,.6,ARY,.6],['l',16,72,26,88,.6,ARY,.6],['l',60,72,50,88,.6,ARY,.5],
+  ...[0,1,2,3].map(i=>['r',35+i*2,38,1.2,1,'#ffd37a',1]),['e',37,6.5,1.2,1.2,'#ece6da',1],['l',43,64,50,70,.6,'#0e0e10',.05],['l',22,65,31,65,.5,'#2a2d32',.1],['l',26,62,26,69,.5,'#2a2d32',.1]])]},
+{id:'golondrina',n:'Golondrina',cls:'Correo rápido',d:'Nave correo que cruza tormentas que nadie más se atreve a cruzar.',w:56,h:84,hull:'#f2d04a',st:{Casco:1,Bodega:2,Hangar:2,Velocidad:5,Armas:3},eng:[[27,79]],tur:[[13,58],[43,58]],nose:[28,4],hook:[28,56],
+ rasgo:{v:'Los atajos por la tormenta no gastan combustible extra y siempre le ofrecen una entrega.',c:'Las tormentas le hacen el doble de daño.'},precio:{ren:80,tro:3},P:()=>[
+ ['p',[21,44,2,68,6,72,21,60],'#d8b23a'],['p',[35,44,54,68,50,72,35,60],'#c09a2a'],
+ ['p',[23,62,19,74,25,70],'#c09a2a'],['p',[33,62,37,74,31,70],'#a8862a'],
+ ['r',24,58,8,10,GM3],
+ ['p',[28,4,36,58,28,54,20,58],'#f2d04a',{g:'h'}],['p',[28,4,36,58,28,54],'#dcb83a',{g:'h'}],
+ ['e',28,22,3,5,GLASS],['r',25,68,6,5,ENG,{glow:1}],['r',26,73,4,6,'#ffe3a0',{glow:1}],
+ ...DT([['r',27,10,2,42,'#fff6d8',.95],['l',28,4,20,58,.6,'#fff0a0',1],['l',21,44,2,68,.5,'#fff0a0',.9],['e',27,20,1,1.5,'#9fe8ff',1],['r',6,66,1.2,1.2,'#ff5a4a',1],['r',49,66,1.2,1.2,'#6aff9a',1]])]},
+{id:'peregrina',n:'Peregrina',cls:'Nave templo',d:'Vidrieras encendidas y una tripulación de creyentes.',w:64,h:90,hull:'#4a3a5a',st:{Casco:3,Bodega:5,Hangar:1,Velocidad:2,Armas:2},eng:[[25,88],[37,88]],tur:[[13,62],[51,62]],nose:[32,4],hook:[32,80],
+ rasgo:{v:'Nadie deserta y los sueldos cuestan la mitad.',c:'Los precios del mercado suben un 10%.'},precio:{ren:70,tro:2},P:()=>[
+ ['p',[18,36,8,46,8,68,18,64],'#3a2e48'],['p',[46,36,56,46,56,68,46,64],'#32283e'],
+ ['r',22,80,8,6,GM3],['r',34,80,8,6,GM3],
+ ['r',18,26,28,56,'#4a3a5a',{g:'h'}],['r',32,26,14,56,'#3e304e',{g:'h'}],
+ ['p',[18,26,22,8,26,26],'#6a5a7a'],['p',[27,26,32,2,37,26],'#7a6a8a'],['p',[38,26,42,8,46,26],'#5a4a6a'],
+ ...[0,1].flatMap(r=>[['r',21,32+r*14,5,9,'#c79bff',{glow:1}],['r',29.5,32+r*14,5,9,'#ffb547',{glow:1}],['r',38,32+r*14,5,9,'#7fd8ff',{glow:1}]]),
+ ['e',32,68,5,5,'#ffe3a0',{glow:1}],['r',24,85,4,3,'#c79bff',{glow:1}],['r',36,85,4,3,'#c79bff',{glow:1}],
+ ...DT([['l',18,26,18,82,.6,'#7a6a8a',.95],...[0,1,2].map(i=>['l',18,30+i*15,46,30+i*15,.5,'#2a2038',.1]),['l',32,63,32,73,.5,'#c8a040',.8],['l',27,68,37,68,.5,'#c8a040',.8],
+  ['l',32,2,32,-2,.6,'#e0c060',.9],['l',30,0,34,0,.6,'#e0c060',.9],['r',9,62,1.2,1.2,'#c79bff',1],['r',54,62,1.2,1.2,'#c79bff',1]])]},
+{id:'fortuna',n:'Fortuna',cls:'Casino flotante',d:'Una ruleta con motores. La casa siempre gana… casi.',w:66,h:86,hull:'#7a1a2a',st:{Casco:1,Bodega:5,Hangar:2,Velocidad:3,Armas:2},eng:[[23,83],[41,83]],tur:[[12,38],[54,38]],nose:[33,6],hook:[33,72],
+ rasgo:{v:'Tras cada combate puede apostar el botín: doble o nada.',c:'El botín normal de créditos baja un 15%.'},precio:{ren:120,tro:4},P:()=>[
+ ['r',20,74,8,8,GM3],['r',38,74,8,8,GM3],
+ ['p',[30,16,33,3,36,16],'#f2c14e'],
+ ['e',33,44,28,30,'#c9a24a',{g:'h'}],['e',33,44,25,27,'#7a1a2a',{g:'h'}],['p',[33,17,58,44,33,71],'#62141f',{g:'h'}],
+ ['e',33,44,14,15,'#1a1a1a'],...[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4,b=a+Math.PI/8;return['p',[33,44,33+Math.cos(a)*13,44+Math.sin(a)*14,33+Math.cos(b)*13,44+Math.sin(b)*14],'#c8323a']}),
+ ['e',33,44,5,5.5,'#f2c14e'],['e',33,44,2,2.2,'#7a1a2a'],
+ ['r',22,80,4,3,ENG,{glow:1}],['r',40,80,4,3,ENG,{glow:1}],
+ ...[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>{const a=i*Math.PI/6;return['e',33+Math.cos(a)*26.5,44+Math.sin(a)*28.5,1.1,1.1,'#fff3b0',{glow:1}]}),
+ ...DT([['l',14,24,10,44,.6,'#ffe9a0',.95],['l',33,3,30,16,.5,'#fff3b0',.95],['l',33,58,33,70,.5,'#2a0a10',.1]])]}];
 /* detalle fino que solo se aprecia con las naves ampliadas: remaches, juntas, rejillas y tuberías */
 const fila=(x0,y0,x1,y1,n,col,t=.9,w=.5)=>Array.from({length:n},(_,i)=>{const k=n>1?i/(n-1):0;return['r',x0+(x1-x0)*k-w/2,y0+(y1-y0)*k-w/2,w,w,col,t]});
 const rejilla=(x,y,w,h,n,col='#16181e')=>Array.from({length:n},(_,i)=>['r',x,y+i*(h/n),w,.5,col,.1]);

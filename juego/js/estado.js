@@ -3,8 +3,24 @@ const K_PARTIDA='cv_partida_v1',K_LEGADO='cv_legado_v1',K_OPC='cv_opciones_v1';
 let P=null;
 const leer=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??def}catch(e){return def}};
 const escribir=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const LEG_NUEVO=()=>({renombre:0,total:0,caps:['varo','nera'],mej:[],rec:{partidas:0,victorias:0,sector:0,combates:0},marcaMax:0,maes:{},bit:{en:{},armas:[],objetos:[]},caido:null,cosm:[],pintura:'base',uniforme:'base'});
+const LEG_NUEVO=()=>({renombre:0,total:0,caps:['varo','nera'],mej:[],rec:{partidas:0,victorias:0,sector:0,combates:0},marcaMax:0,maes:{},bit:{en:{},armas:[],objetos:[]},caido:null,cosm:[],pintura:'base',uniforme:'base',naves:[],trofeos:{}});
 let LEG=Object.assign(LEG_NUEVO(),leer(K_LEGADO,null)||{});
+/* naves desbloqueables y trofeos: cada campaña tiene sus propios trofeos (por ahora solo la de Ojo Rojo) */
+const CAMPANA='ojorojo';
+const trofeos=()=>(LEG.trofeos&&LEG.trofeos[CAMPANA])||0;
+function ganaTrofeos(n){LEG.trofeos=LEG.trofeos||{};LEG.trofeos[CAMPANA]=(LEG.trofeos[CAMPANA]||0)+n;return n}
+const naveLibre=id=>{const d=SHIPS.find(s=>s.id===id);return!!d&&(!d.precio||(LEG.naves||[]).includes(id))};
+const puedeComprarNave=d=>!!d.precio&&LEG.renombre>=d.precio.ren&&trofeos()>=d.precio.tro;
+function comprarNave(id){const d=SHIPS.find(s=>s.id===id);if(!d||naveLibre(id)||!puedeComprarNave(d))return false;
+ LEG.renombre-=d.precio.ren;LEG.trofeos[CAMPANA]-=d.precio.tro;LEG.naves=[...(LEG.naves||[]),id];guardarLegado();return true}
+/* ¿la nave de la partida es esta? (rasgos especiales de cada nave) */
+const naveEs=id=>!!(P&&P.nave&&P.nave.id===id);
+/* atributos de la nave: los de su ficha, o los que le tocaron al Remiendo en esta partida */
+/* tope de las ranuras según la nave: la Colmena no mejora el cañón y la Samaritana no monta torretas */
+const topeRanura=k=>naveEs('colmena')&&k==='canon'?1:naveEs('samaritana')&&k==='torretas'?0:9;
+const stNave=Q=>{Q=Q||P;return Q.nave.st||(SHIPS.find(s=>s.id===Q.nave.id)||SHIPS[0]).st};
+/* el Remiendo reparte 13 puntos al azar (entre 1 y 5 por atributo) */
+function statsAzar(){const k=['Casco','Bodega','Hangar','Velocidad','Armas'],o={};k.forEach(x=>o[x]=1);let r=8;while(r>0){const x=pick(k);if(o[x]<5){o[x]++;r--}}return o}
 let OPC=Object.assign({sonido:.6,musica:.5,ambiente:.5,sacudida:true,numeros:true,escaneo:true,consejos:true,dialogos:true},leer(K_OPC,{}));
 /* cada guardado local avisa a la nube (js/nube.js) para que suba una copia */
 const avisaNube=()=>{if(typeof nubeCambio==='function')nubeCambio()};
@@ -39,12 +55,15 @@ function nuevaPartida(capId,naveId,prep={}){
   rec:{cr:120+(C.bonus.cr||0)+(has('contactos')?60:0),chatarra:40+(has('chatarrero')?30:0),piezas:15+(has('chatarrero')?10:0),mineral:0,combustible:8+(has('despensa')?2:0),raciones:12+(has('despensa')?6:0),artefactos:0},
   rep:{piratas:0,mercantes:0,armada:0},amenaza:10,mapa:null,nodo:0,pendiente:null,
   stats:{combates:0,kills:0,saltos:0,jefes:0},totalIni:LEG.total,diario:[],flags:{},contratos:[]};
- if(SHIPS.find(s=>s.id===naveId).st.Hangar>=2)P.flota.push({t:'escarabajo',nv:1,hp:14});
+ if(naveId==='remiendo')P.nave.st=statsAzar();
+ if(naveId==='almirante')P.nave.up.canon=2;
+ if(stNave(P).Hangar>=2)P.flota.push({t:'escarabajo',nv:1,hp:14});
+ if(naveId==='colmena')P.flota.push({t:'avispa',nv:1,hp:6});
  if(has('escuadrilla'))P.flota.push({t:'escarabajo',nv:1,hp:14});
  P.cap.vida=P.cap.vidaMax;P.nave.casco=cascoMax(P);
  const pool=['rook','ondo','ixa','brask'];
  for(const id of pool.sort(()=>Math.random()-.5).slice(0,2+(C.bonus.trip||0)))nuevoTrip(P,id,has('leales')?100:70);
- aplicarLegado(P,prep);aplicarSellos(P);
+ aplicarLegado(P,prep);aplicarSellos(P);if(naveId==='samaritana')P.nave.up.torretas=0;
  if(prep.leg&&legTiene(prep.leg)&&P.reto!=='solitario'){if(P.trip.length>=capTrip(P))P.trip.pop();embarcarLegendario(P,prep.leg)}
  P.mapa=generarSector(1);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;
  guardar();return P}
@@ -52,7 +71,7 @@ function nuevaPartida(capId,naveId,prep={}){
 /* ---------- utilidades de estado ---------- */
 function dar(P,o){for(const k in o){if(k==='cr'&&o[k]>0)o[k]=Math.round(o[k]*(1+P.cap.st.suerte*.5));P.rec[k]=Math.max(0,(P.rec[k]||0)+o[k])}}
 function cambiaRep(P,f,v){P.rep[f]=Math.max(-100,Math.min(100,P.rep[f]+v))}
-function moral(P,v){P.trip.forEach(c=>c.moral=Math.max(0,Math.min(100,c.moral+v)))}
+function moral(P,v){const min=P.nave&&P.nave.id==='samaritana'?50:0;P.trip.forEach(c=>c.moral=Math.max(min,Math.min(100,c.moral+v)))}
 const moralMedia=P=>P.trip.length?P.trip.reduce((a,c)=>a+c.moral,0)/P.trip.length:100;
 let _uid=1;
 function nuevoTrip(P,id,mor=60){
@@ -66,7 +85,7 @@ function statsCap(P){const s={...P.cap.st};for(const o of P.cap.objetos){const e
  s.vel=CAPITANES[P.cap.id].vel*(1+s.velP);
  if(P.trip.some(c=>tieneRama(c,'armero')&&!c.herida))s.dano+=.1;
  return s}
-const precioMod=P=>(1-P.rep.mercantes/250)*marcaPrecio();
+const precioMod=P=>(1-P.rep.mercantes/250)*marcaPrecio()*(P.nave.id==='peregrina'?1.1:1);
 function pagarPrecio(P,cr){cr=Math.round(cr*precioMod(P));if(P.rec.cr<cr)return false;P.rec.cr-=cr;return true}
 function nota(t){if(!P)return;P.diario.unshift(t);P.diario=P.diario.slice(0,30)}
 
@@ -74,6 +93,6 @@ function nota(t){if(!P)return;P.diario.unshift(t);P.diario=P.diario.slice(0,30)}
 function finPartida(victoria){
  const base=(P.sector-1)*20+P.stats.combates*2+P.stats.jefes*15+(victoria?40:0),ren=Math.round(base*multMarca(P.marca||0));
  P.marcaNueva=legadoFin(victoria,ren);P.retoNuevo=retoFin(victoria);
- LEG.renombre+=ren;LEG.total+=ren;LEG.rec.partidas++;if(victoria)LEG.rec.victorias++;LEG.rec.sector=Math.max(LEG.rec.sector,P.sector);LEG.rec.combates+=P.stats.combates;
+ if(victoria)P.trofeosFin=ganaTrofeos(5);LEG.renombre+=ren;LEG.total+=ren;LEG.rec.partidas++;if(victoria)LEG.rec.victorias++;LEG.rec.sector=Math.max(LEG.rec.sector,P.sector);LEG.rec.combates+=P.stats.combates;
  LEG.rec.kills=(LEG.rec.kills||0)+P.stats.kills;LEG.rec.naves=LEG.rec.naves||[];if(!LEG.rec.naves.includes(P.nave.id))LEG.rec.naves.push(P.nave.id);
  P.fin=1;comprobarLogros(true);guardarLegado();borrarPartida();return ren}

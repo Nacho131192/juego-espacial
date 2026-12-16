@@ -130,11 +130,11 @@ const SALAS=[
  {k:'enfermeria',n:'Enfermería',ef:['Sin enfermería','Curas 30% de vida tras cada combate','Curas toda la vida y las heridas'],cost:[[80,8],[120,14]]},
  {k:'puente',n:'Puente',ef:['','Persecución normal','Persecución −25%','Persecución −50%'],cost:[0,0,[110,10],[165,17]]}
 ];
-const cascoMax=P=>{const d=SHIPS.find(s=>s.id===P.nave.id);return 40+d.st.Casco*15+P.nave.up.blindaje*15};
+const cascoMax=P=>40+stNave(P).Casco*15+P.nave.up.blindaje*15;
 const capTrip=P=>P.reto==='solitario'?0:[0,3,5,7][P.nave.salas.camarotes];
 const capArmas=P=>1+P.nave.salas.armeria;
-const capGrupo=P=>P.nave.salas.esclusa;
-const capHangar=P=>SHIPS.find(s=>s.id===P.nave.id).st.Hangar;
+const capGrupo=P=>(P.nave.id==='bandera'?1:0)+P.nave.salas.esclusa;
+const capHangar=P=>stNave(P).Hangar;
 
 /* ---------- enemigos ---------- */
 const ENEM={
@@ -227,7 +227,7 @@ const EVENTOS=[
   {t:'Llevarlos a puerto',ef:P=>(cambiaRep(P,'mercantes',8),moral(P,8),'La tripulación aprueba la decisión. +moral.')},
   {t:'Venderlos a los piratas',ef:P=>(dar(P,{cr:70}),cambiaRep(P,'piratas',10),moral(P,-15),'Dinero fácil. La tripulación te mira mal.')}]},
  {id:'tormenta',t:'Tormenta de iones',d:'Una tormenta bloquea la ruta más corta.',op:[
-  {t:'Atravesarla',ef:P=>{const d=8+rnd(10);P.nave.casco=Math.max(1,P.nave.casco-d);return'El casco cruje: −'+d+' casco.'}},
+  {t:'Atravesarla',ef:P=>{const d=(8+rnd(10))*danoTormenta();P.nave.casco=Math.max(1,P.nave.casco-d);return'El casco cruje: −'+d+' casco.'}},
   {t:'Rodearla (−1 combustible)',si:P=>P.rec.combustible>=1,ef:P=>(dar(P,{combustible:-1}),'Rodeas la tormenta sin daños.')}]},
  {id:'cofre',t:'Contenedor a la deriva',d:'Un contenedor sellado flota entre restos.',op:[
   {t:'Abrirlo',ef:P=>{if(Math.random()<.65){const c=40+rnd(50),p=4+rnd(8);dar(P,{cr:c,piezas:p});return'Dentro hay '+c+' créditos y '+p+' piezas.'}const d=10;P.nave.casco=Math.max(1,P.nave.casco-d);return'¡Estaba minado! −'+d+' casco.'}},
