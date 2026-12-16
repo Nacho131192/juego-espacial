@@ -1,6 +1,6 @@
 # Campaña del Leviatán · Plan
 
-**Estado:** fase 0 terminada: los diseños están elegidos (ver «Elección»). El siguiente paso es la fase 1, preparar el juego para tener varias campañas.
+**Estado:** fases 0 y 1 terminadas (versión 0.11.0). Los diseños están elegidos (ver «Elección») y el juego ya admite varias campañas (ver «Base de varias campañas»). El siguiente paso es la fase 2, el sector 1 completo.
 
 Este documento es la referencia de la campaña. La historia general (precursores, la Carta del Vacío, facciones, ganchos) está en [historia.md](historia.md); este plan debe respetarla.
 
@@ -120,8 +120,22 @@ Este documento es la referencia de la campaña. La historia general (precursores
 
 ---
 
+## Base de varias campañas (fase 1, hecha)
+- `juego/js/campanas.js` tiene cada campaña como datos (`CAMP_DATOS`): sectores, escala de vida de los enemigos por sector, perseguidor (nombre, texto de la barra, aviso al alcanzarte y emboscada propia), prefijo de sus escenas y cinemática final.
+- Cada sector trae su lugarteniente (`elite`), su jefe (`combJefe`) y su estilo de fondo (`esp`, de 1 a 3).
+- La partida guarda su campaña en `P.campana`. Se elige con la cara de la carta al empezar; una cara dormida da la de Ojo Rojo.
+- Los trofeos se guardan por campaña. Una nave puede pedir trofeos de otra campaña con `precio.camp`: la Ballena del vacío usará `camp:'leviatan'`.
+- El pecio del caído espera en la campaña donde cayó.
+- La carta de navegación entre sectores dibuja tantos sectores como tenga la campaña.
+- Las escenas de una campaña nueva llevan su prefijo, por ejemplo `lev_jefe1` o `lev_final`. La de Ojo Rojo sigue usando `jefe1`, `final`…
+- La prueba «varias campañas» juega entera una campaña de prueba de cuatro sectores y comprueba que la de Ojo Rojo no cambia.
+- **Para la fase 2:** añadir `leviatan` a `CAMP_DATOS` y poner `lista:1` a su cara en `CAMPANAS` (`js/estado.js`). Faltan cosas que la base todavía no cambia por campaña: la música (con un 4.º sector suena la del 3.º), los eventos que nombran a Ojo Rojo (por ejemplo «¡Te abordan!») y la descripción de las marcas de dificultad en el legado.
+
 ## Próximo paso
-**Fase 0:** preparar un catálogo con varias alternativas de diseño para:
+**Fase 2:** el sector 1 completo (Corriente de los Ecos, balleneros, arponero mayor, capitana ballenera y la corriente), con los diseños elegidos abajo y la paleta óxido y cuero.
+
+## Fase 0 · catálogo de diseños (hecha)
+Se preparó un catálogo con varias alternativas de diseño para:
 - los enemigos balleneros: arponero, despiezador, gasero y balleneras;
 - la fauna: rémoras, crías, parásitos y peces de hueso;
 - los jefes y lugartenientes de la lista de arriba.

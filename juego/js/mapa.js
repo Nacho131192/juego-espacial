@@ -26,16 +26,16 @@ const esAtajo=(a,b)=>P.mapa.enl.some(([x,y,t])=>x===a&&y===b&&t);
 
 /* iconos de nodo (se generan una vez por sector) */
 let ICONOS_MAPA=null,FONDO_MAPA={};
-function iconosMapa(){const sec=SECTORES[P.sector-1],k=P.sector;if(ICONOS_MAPA&&ICONOS_MAPA.k===k)return ICONOS_MAPA;
+function iconosMapa(){const sec=secDe(P.sector),k=(P.campana||CAMPANA)+P.sector;if(ICONOS_MAPA&&ICONOS_MAPA.k===k)return ICONOS_MAPA;
  const merc=SC(RE(shipP({canon:1,torretas:0,blindaje:0,garfio:0},SHIPS[0],undefined,null),{'#74777f':'#8a7a5a','#7a6548':'#8a6a3a','#4e6163':'#6a5a40','#6c3b33':'#7a5a3a'}),.42/ESC_NAVE);
  const pec=[...SC(greyP(shipP({canon:1,torretas:0,blindaje:0,garfio:0},SHIPS[1],undefined,null)),.36/ESC_NAVE),['e',14,20,2,2,'#ff9a3c',{glow:1}]];
  const jefeP={ojo:()=>raster(34,40,SC(OJO(0),.55)),reina:()=>raster(48,36,SC(T(REINA(0),0,3),.58)),acorazado:()=>raster(64,42,SC(ACORAZADO(),.5))};
- ICONOS_MAPA={k,estacion:rICN(ICN.estacion),mercante:raster(28,44,merc),pecio:raster(28,40,pec),caido:raster(28,40,[...pec.slice(0,-1),['e',14,20,2.4,2.4,'#6cc8dc',{glow:1}]]),planeta:planet(13,sec.pc),base:rICN(ICN.base),evento:rICN(ICN.evento),jefe:jefeP[sec.jefe](),
+ ICONOS_MAPA={k,estacion:rICN(ICN.estacion),mercante:raster(28,44,merc),pecio:raster(28,40,pec),caido:raster(28,40,[...pec.slice(0,-1),['e',14,20,2.4,2.4,'#6cc8dc',{glow:1}]]),planeta:planet(13,sec.pc),base:rICN(ICN.base),evento:rICN(ICN.evento),jefe:(jefeP[sec.jefe]||(()=>big(spr[sec.jefe][0],48,40)))(),
   tormenta:rICN(ICN.tormenta),negro:rICN(ICN.negro),astillero:rICN(ICN.astillero),refugio:rICN(ICN.refugio),elite:rICN(ICN.elite),patrulla:raster(30,28,SC(CAZA_A(),.8))};
  for(const k of DESTINOS_NUEVOS)ICONOS_MAPA[k]=rICN(ICN[k]);
  return ICONOS_MAPA}
 /* el fondo del mapa usa el mismo espacio sobrio que los combates de su sector */
-function fondoMapa(){const k=P.sector;if(!FONDO_MAPA[k])FONDO_MAPA[k]=escenaEspacio(k,'mapa',k);return FONDO_MAPA[k]}
+function fondoMapa(){const s=P.sector,k=estiloSector(s)+'|'+s;if(!FONDO_MAPA[k])FONDO_MAPA[k]=escenaEspacio(estiloSector(s),'mapa',s);return FONDO_MAPA[k]}
 
 let mapaSel=null,mapaHover=null;
 /* posición en pantalla de un destino: la carta se encoge un poco para caber dentro del monitor de la consola */
@@ -86,7 +86,7 @@ function saltar(id){const c=costeSalto(id),msgs=[];
  if(!naveEs('peregrina'))for(const x of[...P.trip])if(x.moral<20&&Math.random()<.35){P.trip=P.trip.filter(y=>y!==x);msgs.push(x.n+' deserta en una cápsula de escape.')}
  P.amenaza+=avancePersecucion();P.stats.saltos++;
  P.nodo=id;const n=P.mapa.nodos[id];n.visto=1;
- let emb=false;if(P.amenaza>=100){P.amenaza=35;emb=true;msgs.push('¡La banda de Ojo Rojo te ha alcanzado!')}
+ let emb=false;if(P.amenaza>=100){P.amenaza=35;emb=true;msgs.push(pers().alcanza)}
  if((P.contratos||[]).some(k=>k.tipo==='escolta')&&Math.random()<.18&&!emb){emb=true;msgs.push('Piratas atraídos por el carguero que escoltas.')}
  if(P.rep.armada<-40&&Math.random()<.2&&!emb){emb=true;msgs.push('Una patrulla de la Armada te intercepta.')}
  P.pendiente={nodo:id,emboscada:emb};guardar();return msgs}

@@ -5,7 +5,7 @@ const leer=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d
 const escribir=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const LEG_NUEVO=()=>({renombre:0,total:0,caps:['varo','nera'],mej:[],rec:{partidas:0,victorias:0,sector:0,combates:0},marcaMax:0,maes:{},bit:{en:{},armas:[],objetos:[]},caido:null,cosm:[],pintura:'base',uniforme:'base',naves:[],trofeos:{},ganadas:{},fragmentos:[],rebajas:{}});
 let LEG=Object.assign(LEG_NUEVO(),leer(K_LEGADO,null)||{});
-/* naves desbloqueables y trofeos: cada campaña tiene sus propios trofeos (por ahora solo la de Ojo Rojo) */
+/* campaña por defecto (la de Ojo Rojo); cada partida guarda la suya en P.campana y sus datos están en js/campanas.js */
 const CAMPANA='ojorojo';
 /* campañas de la Carta del Vacío (docs/historia.md): cada una cuelga de una cara del cristal.
    Las que aún no existen se ven como luces dormidas; las dos grietas quedan reservadas para el futuro. */
@@ -20,14 +20,17 @@ const CAMPANAS=[
 const campanaGanada=id=>!!((LEG.ganadas||{})[id]||(id==='ojorojo'&&LEG.rec.victorias>0));
 const cartaAbierta=()=>campanaGanada('ojorojo');
 const campanaEncendida=c=>!!c.id&&(c.lista||(c.req?campanaGanada(c.req):(LEG.fragmentos||[]).length>=(c.frag||0)));
-const trofeos=()=>(LEG.trofeos&&LEG.trofeos[CAMPANA])||0;
-function ganaTrofeos(n){LEG.trofeos=LEG.trofeos||{};LEG.trofeos[CAMPANA]=(LEG.trofeos[CAMPANA]||0)+n;return n}
+/* trofeos: cada campaña tiene los suyos; los que ganas van a la campaña de la partida */
+const trofeos=(camp=CAMPANA)=>(LEG.trofeos&&LEG.trofeos[camp])||0;
+function ganaTrofeos(n,camp=(P&&P.campana)||CAMPANA){LEG.trofeos=LEG.trofeos||{};LEG.trofeos[camp]=(LEG.trofeos[camp]||0)+n;return n}
+/* con qué trofeos se paga una nave: los de su campaña (por defecto, los de Ojo Rojo) */
+const campNave=d=>(d&&d.precio&&d.precio.camp)||CAMPANA;
 const naveLibre=id=>{const d=SHIPS.find(s=>s.id===id);return!!d&&(!d.precio||(LEG.naves||[]).includes(id))};
 /* precio de la licencia: a mitad si en una partida superaste el evento de esa nave */
 const precioNave=d=>{const k=(LEG.rebajas||{})[d.id]?.5:1;return{ren:Math.ceil(d.precio.ren*k),tro:Math.ceil(d.precio.tro*k),rebaja:k<1}};
-const puedeComprarNave=d=>{if(!d.precio)return false;const p=precioNave(d);return LEG.renombre>=p.ren&&trofeos()>=p.tro};
+const puedeComprarNave=d=>{if(!d.precio)return false;const p=precioNave(d);return LEG.renombre>=p.ren&&trofeos(campNave(d))>=p.tro};
 function comprarNave(id){const d=SHIPS.find(s=>s.id===id);if(!d||naveLibre(id)||!puedeComprarNave(d))return false;const pr=precioNave(d);
- LEG.renombre-=pr.ren;LEG.trofeos[CAMPANA]-=pr.tro;LEG.naves=[...(LEG.naves||[]),id];guardarLegado();return true}
+ LEG.renombre-=pr.ren;LEG.trofeos[campNave(d)]-=pr.tro;LEG.naves=[...(LEG.naves||[]),id];guardarLegado();return true}
 /* evento de nave superado: su licencia cuesta la mitad (se guarda al momento en el legado) */
 function rebajaNave(id){const d=SHIPS.find(s=>s.id===id);LEG.rebajas={...(LEG.rebajas||{}),[id]:1};guardarLegado();
  return`Te llevas los planos de la ${d.n}: en el astillero, su licencia costará la mitad.`}
@@ -72,7 +75,7 @@ function nuevaPartida(capId,naveId,prep={}){
   flota:[{t:'avispa',nv:1,hp:6}],trip:[],
   rec:{cr:120+(C.bonus.cr||0)+(has('contactos')?60:0),chatarra:40+(has('chatarrero')?30:0),piezas:15+(has('chatarrero')?10:0),mineral:0,combustible:8+(has('despensa')?2:0),raciones:12+(has('despensa')?6:0),artefactos:0},
   rep:{piratas:0,mercantes:0,armada:0},amenaza:10,mapa:null,nodo:0,pendiente:null,
-  stats:{combates:0,kills:0,saltos:0,jefes:0},totalIni:LEG.total,campana:CAMPANA,diario:[],flags:{},contratos:[]};
+  stats:{combates:0,kills:0,saltos:0,jefes:0},totalIni:LEG.total,campana:prep.campana&&CAMP_DATOS[prep.campana]?prep.campana:CAMPANA,diario:[],flags:{},contratos:[]};
  if(naveId==='remiendo')P.nave.st=statsAzar();
  if(naveId==='almirante')P.nave.up.canon=2;
  if(stNave(P).Hangar>=2)P.flota.push({t:'escarabajo',nv:1,hp:14});

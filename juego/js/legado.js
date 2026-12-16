@@ -16,7 +16,7 @@ const MARCAS=[
  {n:'Marca V',d:'Los jefes y lugartenientes tienen un 40% más de vida.'}];
 const marca=()=>(P&&P.marca)||0;
 /* «en el Cinturón…», «en la Nebulosa…» */
-const enSector=s=>{const n=SECTORES[s-1].n;return(/^[^ ]*a$/i.test(n.split(' ')[0])?'en la ':'en el ')+n}
+const enSector=(s,camp)=>{const n=campDe(camp).sectores[s-1].n;return(/^[^ ]*a$/i.test(n.split(' ')[0])?'en la ':'en el ')+n}
 const multMarca=m=>1+.25*m;
 /* modificadores que leen el combate, el mapa y las tiendas */
 const marcaVida=()=>marca()>=1?1.2:1;
@@ -102,8 +102,10 @@ function irPreparativos(){escena='titulo';const mm=LEG.marcaMax||0,hr=huecosReli
   {sec:v=>{prepSec=v;irPreparativos()},marca:v=>{PREP.marca=+v;irPreparativos()},leg:v=>{PREP.leg=PREP.leg===v?null:v;irPreparativos()},reto:v=>{PREP.reto=PREP.reto===v?null:v;irPreparativos()},hab:v=>{PREP.hab=v===C2.hab?null:v;irPreparativos()},mod:v=>{PREP.modulo=PREP.modulo===v?null:v;irPreparativos()},
    rel:v=>{const x=pool[+v];if(sel(x))PREP.reliq=PREP.reliq.filter(r=>!(r.k===x.k&&r.id===x.id));else if(PREP.reliq.length<hr)PREP.reliq.push(x);irPreparativos()},
    atras:()=>irNueva(2),zarpar:()=>zarparCon(PREP)},()=>irNueva(2))}
-function zarparCon(prep){if(!naveLibre(selNave))selNave='mula';nuevaPartida(selCap,selNave,prep);prepararPartida();nota('Zarpas desde la estación libre del '+SECTORES[0].n+'.');
- if(P.marca)nota(MARCAS[P.marca].n+' de Ojo Rojo: la travesía será más dura.');if(P.reto)nota('Condición: '+RETOS[P.reto].n.toLowerCase()+'.');if(P.caido)nota('Corre el rumor de que los restos de tu nave anterior siguen a la deriva '+enSector(P.caido.sector)+'.');
+/* la campaña es la cara de la carta elegida al empezar (si está encendida); si no, la de Ojo Rojo */
+const campanaElegida=()=>{const c=cartaAbierta()&&CAMPANAS[selCamp];return c&&estadoCara(c).ok&&CAMP_DATOS[c.id]?c.id:CAMPANA};
+function zarparCon(prep){if(!naveLibre(selNave))selNave='mula';nuevaPartida(selCap,selNave,{...prep,campana:campanaElegida()});prepararPartida();nota('Zarpas desde la estación libre del '+secDe(1).n+'.');
+ if(P.marca)nota(MARCAS[P.marca].n+' '+pers().de+': la travesía será más dura.');if(P.reto)nota('Condición: '+RETOS[P.reto].n.toLowerCase()+'.');if(P.caido)nota('Corre el rumor de que los restos de tu nave anterior siguen a la deriva '+enSector(P.caido.sector)+'.');
  sfx('salto');const empezar=()=>{irMapa();charla('inicio',()=>verCapitulo(()=>toast('Partida guardada automáticamente en cada salto.')))};if(!LEG.prologo){escena='mapa';pintarMapa();ofrecerPrologo(empezar)}else empezar()}
 
 /* se llama al final de nuevaPartida: aplica maestría, marca, módulo, reliquias y pecio pendiente */
@@ -116,7 +118,8 @@ function aplicarLegado(P,prep={}){const n=nivelMaes(P.cap.id),st=P.cap.st;
   else if(r.k==='obj'&&OBJETOS[r.id]&&!P.cap.objetos.includes(r.id))P.cap.objetos.push(r.id)}
  if(prep.reto&&retosDisponibles())aplicarReto(P,prep.reto);
  if(prep.hab&&HAB[prep.hab]&&HAB[prep.hab].cap===P.cap.id&&habAltLibre(P.cap.id))P.hab=prep.hab;
- P.caido=LEG.caido||null;LEG.caido=null;guardarLegado()}
+ /* el pecio del caído espera en la campaña donde cayó */
+ if(LEG.caido&&(LEG.caido.campana||CAMPANA)===(P.campana||CAMPANA)){P.caido=LEG.caido;LEG.caido=null}else P.caido=null;guardarLegado()}
 
 /* ---------- pecio del caído ---------- */
 /* al generar un sector, si tu nave anterior se hundió en él, sus restos aparecen en mitad del mapa */
@@ -137,10 +140,10 @@ function legadoFin(victoria,ren){
  anotarEquipo();guardarVeteranos();
  LEG.maes=LEG.maes||{};LEG.maes[P.cap.id]=(LEG.maes[P.cap.id]||0)+ren;
  /* llegar al último sector con la marca más alta desbloquea la siguiente */
- let nueva=null;if((victoria||P.sector>=3)&&(P.marca||0)>=(LEG.marcaMax||0)&&(LEG.marcaMax||0)<5){LEG.marcaMax=(LEG.marcaMax||0)+1;nueva=MARCAS[LEG.marcaMax].n}
+ let nueva=null;if((victoria||ultimoSector())&&(P.marca||0)>=(LEG.marcaMax||0)&&(LEG.marcaMax||0)<5){LEG.marcaMax=(LEG.marcaMax||0)+1;nueva=MARCAS[LEG.marcaMax].n}
  if(victoria)LEG.caido=null;
  else{const r=P.rec,eq=[...P.cap.armas.map(a=>({k:'arma',id:a.id,t:a.t})),...P.cap.objetos.map(id=>({k:'obj',id}))];
-  LEG.caido={sector:P.sector,cap:CAPITANES[P.cap.id].n,cr:Math.round(r.cr*.5),chatarra:Math.round(r.chatarra*.5),piezas:Math.round(r.piezas*.5),cosa:eq.length?pick(eq):null}}
+  LEG.caido={sector:P.sector,campana:P.campana||CAMPANA,cap:CAPITANES[P.cap.id].n,cr:Math.round(r.cr*.5),chatarra:Math.round(r.chatarra*.5),piezas:Math.round(r.piezas*.5),cosa:eq.length?pick(eq):null}}
  return nueva}
 
 /* ---------- pantalla de la bitácora ---------- */
@@ -189,5 +192,5 @@ function aplicarReto(P,id){if(!RETOS[id])return;P.reto=id;
  if(id==='sinblanca'){P.rec.cr=0;P.rec.chatarra=0;P.rec.piezas=0}}
 /* filtra el surtido de una estación según el reto */
 function surtidoReto(s){if(reto()==='sinmercado')return[];if(reto()==='acero')s=s.filter(it=>it.k!=='arma'||(ARMAS[it.id].et||[]).includes('filo'));return s.filter((it,i)=>s.findIndex(o=>o.k===it.k&&o.id===it.id)===i)}
-function retoFin(victoria){const id=P.reto;if(!id||!(victoria||P.sector>=3))return null;LEG.retos=LEG.retos||[];if(LEG.retos.includes(id))return null;
+function retoFin(victoria){const id=P.reto;if(!id||!(victoria||ultimoSector()))return null;LEG.retos=LEG.retos||[];if(LEG.retos.includes(id))return null;
  LEG.retos.push(id);LEG.renombre+=PREMIO_RETO;LEG.total+=PREMIO_RETO;return RETOS[id].n}

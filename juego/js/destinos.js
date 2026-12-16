@@ -41,7 +41,7 @@ Object.assign(LLEGADAS,{
   {t:'Apostar 40 CR por un luchador',ok:P.rec.cr>=40,ef:()=>{dar(P,{cr:-40});if(Math.random()<.5){dar(P,{cr:90});return'Tu luchador gana por los pelos. Cobras 90 CR.'}return'Tu luchador muerde el polvo. Pierdes la apuesta.'}},
   {t:'Seguir el viaje',ef:()=>'Te marchas antes de que alguien te desafíe.'}],rICN(ICN.arena))},
  faro:(n,av)=>nodoOpciones(n,av,'RUINA','#6cc8dc','Faro abandonado','La lámpara sigue girando, aunque nadie la vigila desde hace años. En la sala de control hay un diario y piezas de sobra.',[
-  {t:'Desviar la señal del faro (−8 piezas): la banda de Ojo Rojo pierde tu rastro',ok:P.rec.piezas>=8,ef:()=>{dar(P,{piezas:-8});P.amenaza=Math.max(0,P.amenaza-30);return'El faro emite tu firma en dirección contraria. La persecución baja un 30%.'}},
+  {t:'Desviar la señal del faro (−8 piezas): '+minus(pers().n)+' pierde tu rastro',ok:P.rec.piezas>=8,ef:()=>{dar(P,{piezas:-8});P.amenaza=Math.max(0,P.amenaza-30);return'El faro emite tu firma en dirección contraria. La persecución baja un 30%.'}},
   {t:'Desmontar el faro',ef:()=>{dar(P,{piezas:10+rnd(8),chatarra:15+rnd(10)});return'Te llevas todo lo que se puede desatornillar.'}},
   {t:'Leer el diario del farero',ef:()=>{if(Math.random()<.5){dar(P,{artefactos:1});return'Entre las páginas hay un mapa de restos antiguos. Encuentras un artefacto.'}return'«El canto vuelve cada noche. Viene de más allá de la Frontera.» Nada más.'}}],rICN(ICN.faro)),
  contrab:(n,av)=>{const objs=Object.keys(OBJETOS).filter(k=>!P.cap.objetos.includes(k)),o=objs.length?pick(objs):null,pr=Math.round(95*precioMod(P)),min=P.rec.mineral;
@@ -51,7 +51,7 @@ Object.assign(LLEGADAS,{
    {t:'Llenar los depósitos: +3 combustible (45 CR)',ok:P.rec.cr>=45,ef:()=>{dar(P,{cr:-45,combustible:3});return'Combustible de origen dudoso, pero arde.'}},
    {t:'Seguir el viaje',ef:()=>'Te marchas sin hacer negocios.'}],rICN(ICN.contrab))},
  nebciega:(n,av)=>nodoOpciones(n,av,'PELIGRO','#5cd48a','Nebulosa ciega','Los sensores solo muestran ruido. Si tú no ves nada, tus perseguidores tampoco.',[
-  {t:'Esconderse dentro (−2 raciones)',ok:P.rec.raciones>=2,ef:()=>{dar(P,{raciones:-2});P.amenaza=Math.max(0,P.amenaza-35);return'Esperáis a oscuras. La banda de Ojo Rojo pasa de largo: −35% persecución.'}},
+  {t:'Esconderse dentro (−2 raciones)',ok:P.rec.raciones>=2,ef:()=>{dar(P,{raciones:-2});P.amenaza=Math.max(0,P.amenaza-35);return'Esperáis a oscuras. '+pers().n+' pasa de largo: −35% persecución.'}},
   {t:'Buscar restos a ciegas',ef:()=>Math.random()<.6?(dar(P,{mineral:8+rnd(8),chatarra:10+rnd(10)}),'Tanteando en la niebla encuentras un pecio lleno de mineral.'):{combate:combateDe('emboscada',P.sector,{titulo:'Algo se mueve en la niebla'}),txt:'¡No estabas solo!',txtFin:'Los atacantes se pierden en la niebla.'}},
   {t:'Atravesarla sin parar',ef:()=>'Sales al otro lado sin novedad.'}],rICN(ICN.nebciega)),
  leviatan:(n,av)=>llegadaLeviatan(n,av)});

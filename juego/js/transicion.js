@@ -24,12 +24,14 @@ function mostrarSello(K){const hud=UI.querySelector('.hud');if(!hud)return;const
  d.innerHTML=`<b>¡${K.nombre} ${K.fem?'derrotada':'derrotado'}!</b><span>${K.lug?'Élite abatida':'Sector '+C.cfg.sector+' superado'}</span>`;hud.appendChild(d)}
 
 /* ---------- 2 y 3) carta de navegación y salto hiperespacial ---------- */
-const ROMANOS=['','I','II','III','IV'];
+const ROMANOS=['','I','II','III','IV','V','VI'];
+/* sitio de cada sector en la carta de navegación: con tres, los de siempre; con más, en zigzag de izquierda a derecha */
+const posCarta=n=>n===3?[[120,236],[322,140],[520,214]]:Array.from({length:n},(_,i)=>[120+i*400/(n-1),i%2?140:226]);
 function transicionSector(de,a,cb){const[c,x]=cv2(W,H);c.className='cine-trans';JUEGO.appendChild(c);escena='transicion';
- const S=SECTORES,pos=[[120,236],[322,140],[520,214]],T_CARTA=3.6,T_HIPER=3,T_LLEGA=2.6,TOT=T_CARTA+T_HIPER+T_LLEGA;
+ const S=sectoresDe(),pos=posCarta(S.length),T_CARTA=3.6,T_HIPER=3,T_LLEGA=2.6,TOT=T_CARTA+T_HIPER+T_LLEGA;
  const est=Array.from({length:140},()=>({x:Math.random()*W,y:Math.random()*H,z:.3+Math.random()*1.7}));
  const tunel=Array.from({length:170},()=>({a:Math.random()*6.283,d:Math.random(),v:.4+Math.random()*.8,c:Math.random()*3|0}));
- const nave=spr.ship&&spr.ship[0],fondoN=escenaEspacio(a,'mapa',a),col=S[a-1].pc;
+ const nave=spr.ship&&spr.ship[0],fondoN=escenaEspacio(estiloSector(a),'mapa',a),col=S[a-1].pc;
  let t0=performance.now(),salto=0,vivo=1,sonoS=0,sonoL=0;
  const cerrar=()=>{if(!vivo)return;vivo=0;c.remove();removeEventListener('keydown',tecla);cb()};
  const toque=()=>{const t=(performance.now()-t0)/1000+salto;if(t<T_CARTA+T_HIPER)salto+=T_CARTA+T_HIPER-t;else cerrar()};
@@ -42,7 +44,7 @@ function transicionSector(de,a,cb){const[c,x]=cv2(W,H);c.className='cine-trans';
   x.strokeStyle='#0f1820';x.lineWidth=.5;for(let X=0;X<=W;X+=32){x.beginPath();x.moveTo(X,0);x.lineTo(X,H);x.stroke()}for(let Y=0;Y<=H;Y+=32){x.beginPath();x.moveTo(0,Y);x.lineTo(W,Y);x.stroke()}
   for(const s of est){x.fillStyle=s.z>1.4?'#9aa6b2':'#3a4450';x.fillRect(s.x,s.y,.6,.6)}
   /* rutas: las ya recorridas firmes, la nueva se dibuja punteada poco a poco */
-  for(let i=0;i<2;i++){const[x0,y0]=pos[i],[x1,y1]=pos[i+1];let k=i+1<de?1:i+1===de?ease((t-.9)/1.2):0;if(!k&&i+1>de){x.setLineDash([2,4]);x.strokeStyle='#26323c';x.lineWidth=1;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();x.setLineDash([]);continue}
+  for(let i=0;i<S.length-1;i++){const[x0,y0]=pos[i],[x1,y1]=pos[i+1];let k=i+1<de?1:i+1===de?ease((t-.9)/1.2):0;if(!k&&i+1>de){x.setLineDash([2,4]);x.strokeStyle='#26323c';x.lineWidth=1;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();x.setLineDash([]);continue}
    x.setLineDash([4,3]);x.strokeStyle='#e0a040';x.lineWidth=1.2;x.beginPath();x.moveTo(x0,y0);x.lineTo(x0+(x1-x0)*k,y0+(y1-y0)*k);x.stroke();x.setLineDash([])}
   /* sectores */
   S.forEach((s,i)=>{const[X,Y]=pos[i],g=x.createRadialGradient(X-4,Y-4,1,X,Y,14);g.addColorStop(0,s.pc[2]);g.addColorStop(.6,s.pc[0]);g.addColorStop(1,'#0a0c10');

@@ -24,7 +24,7 @@ function irTitulo(){escena='titulo';C=null;const hp=hayPartida(),gp=hp?leer(K_PA
   <div class="vent chapa arr"></div><div class="vent chapa ti"></div><div class="vent chapa td"></div><div class="vent chapa li"></div><div class="vent chapa ld"></div>
   <div class="estado"><span class="led on"></span><span class="lbl" style="color:#8a93a0">Ventanal de proa</span><span class="led"></span></div><span class="lbl version">Versión ${VERSION}</span>
   <div class="rotulo"><span class="lbl fo sub">Piratas · Abordajes · Botín</span><h1 class="jt">Capitán<br>del vacío</h1>
-   <div class="regla"><div class="linea" style="flex:1"></div><span class="lbl">${gp&&gp.sector?'Sector '+['I','II','III'][gp.sector-1]+' · '+SECTORES[gp.sector-1].n:'Tres sectores · un solo capitán'}</span></div></div>
+   <div class="regla"><div class="linea" style="flex:1"></div><span class="lbl">${gp&&gp.sector&&secDe(gp.sector,gp)?'Sector '+ROMANOS[gp.sector]+' · '+secDe(gp.sector,gp).n:'Tres sectores · un solo capitán'}</span></div></div>
   <div class="reticula esqs"><span class="esq a"></span><span class="esq b"></span><span class="esq c"></span><span class="esq d"></span>
    <div class="arr"><span class="lbl fo">Carguero propio</span><span class="lbl">· en órbita</span></div></div>
   <div class="franja"></div>
@@ -92,7 +92,7 @@ function irNueva(paso=cartaAbierta()?0:1){escena='titulo';
  /* ficha: atributos, rasgo de la nave y, si está bloqueada, su precio */
  const rasgo=d.rasgo?`<div class="rasgo"><span class="lbl ok">Ventaja</span><span>${d.rasgo.v}</span><span class="lbl rojo">Coste</span><span>${d.rasgo.c}</span></div>`:'';
  const pl=d.precio?precioNave(d):null,compra=libre?'':`<div class="compra"><span class="lbl">Precio de la licencia${pl.rebaja?' · <span class="ok">a mitad de precio</span>':''}</span><div class="precio"><span class="jt fo">${pl.ren}</span><span class="lbl">renombre</span><span class="jt" style="color:var(--oro)">${pl.tro}</span><span class="lbl">${pl.tro===1?'trofeo':'trofeos'}</span></div>
-   <button class="btnf" data-a="comprar" ${puedeComprarNave(d)?'':'disabled'}>Desbloquear</button><span class="tenue">Tienes ${LEG.renombre} de renombre y ${trofeos()} ${trofeos()===1?'trofeo':'trofeos'}. Los trofeos se ganan venciendo lugartenientes (1), jefes (3) y la campaña (5).${pl.rebaja?'':' Si te cruzas con su historia en una partida, la licencia costará la mitad.'}</span></div>`;
+   <button class="btnf" data-a="comprar" ${puedeComprarNave(d)?'':'disabled'}>Desbloquear</button><span class="tenue">Tienes ${LEG.renombre} de renombre y ${trofeos(campNave(d))} ${trofeos(campNave(d))===1?'trofeo':'trofeos'}${campNave(d)!==CAMPANA?' de '+campDe(campNave(d)).n:''}. Los trofeos se ganan venciendo lugartenientes (1), jefes (3) y la campaña (5).${pl.rebaja?'':' Si te cruzas con su historia en una partida, la licencia costará la mitad.'}</span></div>`;
  const casilla=s=>{const ok=naveLibre(s.id);return`<button class="casilla nav${selNave===s.id?' on':''}${ok?'':' bloq'}" data-a="nave" data-v="${s.id}" title="${s.n} · ${s.cls}">${im(imgNave(s.id,null,48,72))}<span class="col"><b>${s.n}</b><span class="lbl">${ok?(selNave===s.id?'Elegida':s.cls):'Bloqueada'}</span></span></button>`};
  render(`<div class="np k">${cabNueva(2,CAPITANES[selCap].n)}
   <div class="dique bisel${libre?'':' bloq'}"><div class="crt"><span class="lbl" style="left:1.7cqw;top:1.4cqw">Dique seco · vista cenital</span><span class="lbl fo" style="right:1.7cqw;top:1.4cqw">${libre?d.n:'Sin licencia'}</span><div class="eje"></div>${im(imgNave(d.id,null,96,144))}</div></div>
@@ -111,10 +111,10 @@ function continuarPartida(){if(P.pendiente)llegarNodo();else irMapa()}
 function irMapa(){escena='mapa';mapaSel=null;pintarMapa();setTimeout(()=>escena==='mapa'&&consejos('mapa'),400)}
 /* barra de recursos de la consola (mapa) */
 function barraRec(){const r=P.rec,cm=cascoMax(P),vm=statsCap(P).vidaMax;const e=(v,n,c)=>`<span class="etq lbl" title="${RNOM[n]}"><b style="color:${c}">${v}</b> ${{cr:'cr',chatarra:'chatarra',piezas:'piezas',mineral:'mineral',artefactos:'artefactos',combustible:'combustible',raciones:'raciones'}[n]}</span>`;
- return`<div class="barra-rec chapa k"><span class="lbl fo sector">Sector ${['I','II','III'][P.sector-1]} · ${SECTORES[P.sector-1].n}</span>
+ return`<div class="barra-rec chapa k"><span class="lbl fo sector">Sector ${ROMANOS[P.sector]} · ${secDe(P.sector).n}</span>
   ${e(r.cr,'cr','#f2c14e')}${e(r.chatarra,'chatarra','#c8cfe6')}${e(r.piezas,'piezas','#5ce1ff')}${e(r.mineral,'mineral','#c79bff')}${r.artefactos?e(r.artefactos,'artefactos','#5cff9a'):''}${e(r.combustible,'combustible',r.combustible<2?'#ff6464':'#ffa64d')}${e(r.raciones,'raciones','#8fe3a0')}
   <span class="vitales"><span class="lbl">Casco <b style="color:${P.nave.casco<cm*.35?'#ff6464':'#5ce1ff'}">${P.nave.casco}/${cm}</b></span><span class="lbl">Vida <b style="color:#7ee0a0">${P.cap.vida}/${vm}</b></span></span></div>`}
-function pintarMapa(){const M=P.mapa,cur=M.nodos[P.nodo],vec=vecinos(P.nodo),sel=mapaSel!=null?M.nodos[mapaSel]:null,c=costeSalto(),S=SECTORES[P.sector-1];
+function pintarMapa(){const M=P.mapa,cur=M.nodos[P.nodo],vec=vecinos(P.nodo),sel=mapaSel!=null?M.nodos[mapaSel]:null,c=costeSalto(),S=secDe(P.sector);
  const T2=sel?TIPOS[sel.tipo]:null,ame=P.amenaza,col=ame>70?'#ff6464':'#ff9a3c';
  let lado;
  if(sel){const cs=costeSalto(sel.id),nom=sel.tipo==='planeta'?{rojo:'Planeta rojo',hielo:'Planeta helado',selva:'Planeta selvático'}[S.planeta]:T2.n;
@@ -127,14 +127,14 @@ function pintarMapa(){const M=P.mapa,cur=M.nodos[P.nodo],vec=vecinos(P.nodo),sel
     ${c.sueldos?`<span class="lbl">Sueldos</span><span><b>−${c.sueldos}</b> cr</span>`:''}
     <span class="lbl">Persecución</span><span class="rojo" style="font-weight:600">+${avancePersecucion()}% tras el salto</span></div>
    <div class="acciones"><button class="tecla on" data-a="saltar"><span class="led on"></span>Saltar al destino</button><button class="tecla" data-a="desel">Cancelar</button></div>`}
- else{lado=`<span class="lbl">Sector ${P.sector} de 3</span><h2 class="jt">${S.n}</h2><p>${S.d}</p>
+ else{lado=`<span class="lbl">Sector ${P.sector} de ${numSectores()}</span><h2 class="jt">${S.n}</h2><p>${S.d}</p>
    <p class="tenue">${vec.length?'Elige uno de los destinos marcados en la carta para ver qué hay y cuánto cuesta el salto.':''}</p>
    ${(P.contratos||[]).length?`<div class="contratos etq"><span class="lbl oro">Contratos</span>${P.contratos.map(k=>`<span>· ${k.n}${k.tipo==='entrega'?` (${P.rec.mineral}/${k.cant} mineral)`:''}</span>`).join('')}</div>`:''}
    <div class="acciones">${cur.tipo==='estacion'&&(P.nodo!==M.inicio||(P.sector===1&&!P.stats.saltos))?`<button class="tecla" data-a="est"><span class="led on"></span>${P.nodo!==M.inicio?'Volver a la estación':'Visitar la estación'}</button>`:''}</div>`}
  const ult=P.diario[0]||'Sin novedades.';
  render(`<div class="mapa k">${barraRec()}
   <div class="marco"><div class="crt-capa"></div>
-   <div id="persec" class="persec"><span class="lbl" style="color:${col}">Ojo Rojo te persigue · ${ame}%</span><div class="pista"><div class="medidor" style="width:${Math.min(100,ame)}%;background:repeating-linear-gradient(90deg,${col} 0 .47cqw,transparent .47cqw .62cqw)"></div></div></div>
+   <div id="persec" class="persec"><span class="lbl" style="color:${col}">${pers().barra} · ${ame}%</span><div class="pista"><div class="medidor" style="width:${Math.min(100,ame)}%;background:repeating-linear-gradient(90deg,${col} 0 .47cqw,transparent .47cqw .62cqw)"></div></div></div>
    <span class="lbl leyenda">Carta del sector</span></div>
   <div class="lado-mapa chapa rem">${lado}</div>
   <div class="consola-mapa chapa rem">
@@ -158,16 +158,16 @@ function llegarNodo(msgs=[]){escena='mapa';const n=P.mapa.nodos[P.nodo],pend=P.p
  if(n.tipo==='estacion'){n.hecho=1;P.pendiente=null;const hech=revisaContratos(n,'llegar');guardar();irEstacion(n);hech.forEach(t=>toast(t));return}
  if(n.tipo==='evento'){abrirEvento(n,avisos);return}
  if(LLEGADAS[n.tipo]){LLEGADAS[n.tipo](n,avisos);return}
- if(n.tipo==='jefe'&&!(P.flags&&P.flags['vis_jefe'+P.sector])){charla('jefe'+P.sector,()=>llegarNodo(msgs));return}
+ if(n.tipo==='jefe'&&!(P.flags&&P.flags['vis_'+escId('jefe'+P.sector)])){charla(escId('jefe'+P.sector),()=>llegarNodo(msgs));return}
  const T2=TIPOS[n.tipo],cfg=combateDe(n.tipo,P.sector);const ct=(P.contratos||[]).find(k=>k.tipo==='caza'&&k.nodo===n.id);if(ct)cfg.blanco=ct.blanco;
- const img=n.tipo==='jefe'?im(big(spr[SECTORES[P.sector-1].jefe==='acorazado'?'acorazado':SECTORES[P.sector-1].jefe][0],120,90),14):im(big(iconosMapa()[n.tipo],60),7);
+ const img=n.tipo==='jefe'?im(big(spr[secDe(P.sector).jefe][0],120,90),14):im(big(iconosMapa()[n.tipo],60),7);
  modal(`${avisos}<div class="fila" style="align-items:flex-start">${img}<div class="col" style="flex:1"><span class="tag" style="color:${T2.col}">${T2.t}</span><h3>${cfg.titulo}</h3><span class="nota">${T2.d}</span>
   <span class="nota">${{A:'Combate a pie con tu tripulación.',B:'Duelo de naves: usa tu casco, tus armas de nave y tus cazas.',C:'Combate a pie en la superficie. Cuidado con los géiseres.'}[cfg.modo]} ${cfg.jefe?'':cfg.oleadas+' oleadas.'}</span></div></div>
   <div class="fila"><button data-a="ir">${n.tipo==='jefe'?'Enfrentarse al jefe':cfg.modo==='B'?'Entrar en combate':'¡Al abordaje!'}</button>${n.tipo!=='jefe'?'<button class="sec" data-a="pasar">Pasar de largo</button>':''}</div>`,
   {ir:()=>combatir(cfg,r=>tras(n,r)),pasar:()=>{n.hecho=1;P.pendiente=null;nota('Pasas de largo: '+T2.n.toLowerCase()+'.');guardar();cerrarModales();irMapa()}})}
 
 function tras(n,r){n.hecho=1;P.pendiente=null;
- if(n.tipo==='jefe'){guardar();if(P.sector>=3)charla('final',()=>cinematicaVictoria(()=>irFin(true)));else charla('vence'+P.sector,irSectorSuperado);return}
+ if(n.tipo==='jefe'){guardar();if(ultimoSector())charla(escId('final'),()=>campActual().victoria==='acorazado'?cinematicaVictoria(()=>irFin(true)):irFin(true));else charla(escId('vence'+P.sector),irSectorSuperado);return}
  const hech=revisaContratos(n,'ganar');guardar();irMapa();hech.forEach(t=>toast(t))}
 
 /* ================= COMBATE ================= */
@@ -343,15 +343,15 @@ function irNave(tab=tabNave,volver){escena='nave';tabNave=tab;if(volver!==undefi
    fusion:v=>{const[i,j]=v.split(':').map(Number),a=P.cap.armas;a[i].t++;a.splice(j,1);sfx('nivel');toast(ARMAS[a[i].id].n+' sube a '+TIER[a[i].t]);guardar();irNave()}},()=>{volverNave=null;guardar();back()})}
 
 /* ================= SECTOR SUPERADO, FIN ================= */
-function irSectorSuperado(){escena='titulo';const v=P.sector,s=SECTORES[v],J=SECTORES[v-1].jefe,o=P.statsSec||{combates:0,kills:0,saltos:0},
+function irSectorSuperado(){escena='titulo';const v=P.sector,s=secDe(v+1),J=secDe(v).jefe,o=P.statsSec||{combates:0,kills:0,saltos:0},
   cifras=[['COMBATES',P.stats.combates-(o.combates||0)],['BAJAS',P.stats.kills-(o.kills||0)],['SALTOS',P.stats.saltos-(o.saltos||0)]];
- render(`<div class="capa"><div class="modal panel superado"><span class="tag vd">SECTOR ${v} SUPERADO</span><h2>${SECTORES[v-1].n} es tuyo</h2>
+ render(`<div class="capa"><div class="modal panel superado"><span class="tag vd">SECTOR ${v} SUPERADO</span><h2>${secDe(v).n} es tuyo</h2>
   <div class="fila" style="align-items:stretch;flex-wrap:nowrap"><div class="vencido">${im(big(spr[J][0],96),10)}<i class="tacha"></i></div>
    <div class="col" style="flex:1"><div class="grid g3">${cifras.map(([n,c],i)=>`<div class="carta"><span class="tag">${n}</span><b class="cuenta au" data-n="${Math.max(0,c)}" data-i="${i}">0</b></div>`).join('')}</div>
    <p class="dim" style="margin:0">Siguiente: <b class="au">${s.n}</b>. ${s.d}</p><span class="nota">Reparas el 40% del casco y cargas 2 de combustible en el salto largo. Los enemigos serán más duros.</span></div></div>
   <button data-a="ok" class="brilla">Saltar al sector ${v+1}</button></div></div>`,
   {ok:()=>{fallanContratos();P.sector++;P.mapa=generarSector(P.sector);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;P.amenaza=10;P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.4));P.rec.combustible+=2;P.pendiente=null;ICONOS_MAPA=null;
-   P.statsSec={...P.stats};nota('Llegas al '+SECTORES[P.sector-1].n+'.');guardar();UI.innerHTML='';transicionSector(P.sector-1,P.sector,irMapa)}});
+   P.statsSec={...P.stats};nota('Llegas al '+secDe(P.sector).n+'.');guardar();UI.innerHTML='';transicionSector(P.sector-1,P.sector,irMapa)}});
  animarCuentas()}
 /* las cifras marcadas con .cuenta suben contando, una detrás de otra (data-n: valor, data-i: orden, data-pre/data-suf: texto alrededor) */
 function animarCuentas(){const t0=performance.now(),els=[...UI.querySelectorAll('.cuenta')];if(!els.length)return;const pasoN=()=>{const t=(performance.now()-t0)/1000;let sigue=0;
@@ -368,7 +368,7 @@ function pantallaFin(victoria,st,sec,capId,tot0,ren){
   :`<div class="fila" style="flex-wrap:nowrap;align-items:center"><div class="retrato-roto">${im(retratoCap(capId,72),8)}<i></i></div><div class="col" style="gap:.3cqw"><h2 class="rd">Tu viaje acaba aquí</h2><p class="dim" style="margin:0">Tu nave se pierde en el vacío. Pero tu nombre sigue corriendo de boca en boca.</p></div></div>`}
   <div class="grid g4">${cifra('SECTOR',sec,0,' / 3')}${cifra('COMBATES',st.combates,1)}${cifra('ENEMIGOS',st.kills,2)}${cifra('SALTOS',st.saltos,3)}</div>
   <h3 class="au"><span class="cuenta" data-n="${ren}" data-i="4" data-pre="+">+0</span> de renombre${P.marca?` (${MARCAS[P.marca].n}: ×${multMarca(P.marca).toFixed(2).replace('.',',')})`:''}</h3><span class="nota">Gástalo en el legado: capitanes nuevos y ventajas para las próximas partidas.</span>
-  ${P.retoNuevo?`<span class="nota au">Condición superada: ${P.retoNuevo.toLowerCase()} (+${PREMIO_RETO} de renombre).</span>`:''}${P.cartaNueva?'<span class="nota au">La Carta del Vacío se ha agrietado: en «Nueva partida» podrás elegir su ruta.</span>':''}${P.marcaNueva?`<span class="nota au">Desbloqueas la ${P.marcaNueva.replace('Marca','marca')} de Ojo Rojo.</span>`:''}${!victoria&&LEG.caido?`<span class="nota">Los restos de tu nave quedan a la deriva ${enSector(LEG.caido.sector)}. En la próxima partida podrás recuperar parte del botín.</span>`:''}<span class="tag au">${CAPITANES[capId].n.toUpperCase()} · ${textoMaes(capId)}</span>${htmlRangoFin(tot0)}
+  ${P.retoNuevo?`<span class="nota au">Condición superada: ${P.retoNuevo.toLowerCase()} (+${PREMIO_RETO} de renombre).</span>`:''}${P.cartaNueva?'<span class="nota au">La Carta del Vacío se ha agrietado: en «Nueva partida» podrás elegir su ruta.</span>':''}${P.marcaNueva?`<span class="nota au">Desbloqueas la ${P.marcaNueva.replace('Marca','marca')} de Ojo Rojo.</span>`:''}${!victoria&&LEG.caido?`<span class="nota">Los restos de tu nave quedan a la deriva ${enSector(LEG.caido.sector,LEG.caido.campana)}. En la próxima partida podrás recuperar parte del botín.</span>`:''}<span class="tag au">${CAPITANES[capId].n.toUpperCase()} · ${textoMaes(capId)}</span>${htmlRangoFin(tot0)}
   <div class="fila"><button data-a="leg"${victoria?' class="brilla"':''}>Ir al legado</button><button class="sec" data-a="tit">Volver al título</button></div></div></div>`,{leg:irLegado,tit:irTitulo});P=null;animarCuentas();animarRango()}
 
 /* ================= LEGADO, OPCIONES, AYUDA ================= */
@@ -378,7 +378,7 @@ function irLegado(tab='ven'){escena='titulo';
  if(tab==='cap')body=`<span class="nota">La maestría sube con el renombre que gana cada capitán.</span><div class="grid g4">${Object.entries(CAPITANES).map(([id,c])=>{const t=LEG.caps.includes(id);return`<div class="carta${t?'':' bloq'}">${im(retratoCap(id,72),7)}<b>${c.n}</b>${t?`<span class="tag au">${textoMaes(id)}</span><span class="nota">${MAES_BONUS.slice(0,nivelMaes(id)).join(' · ')||'Gana renombre con este capitán para subir su maestría.'}</span>`:c.coste?`<button data-a="cap" data-v="${id}" ${LEG.renombre<c.coste?'disabled':''}>${c.coste} renombre</button>`:`<span class="tag">${c.de||''}</span>`}</div>`}).join('')}</div>`;
  if(tab==='des')body=`${H('Marcas de Ojo Rojo')}<span class="nota">${LEG.marcaMax?`Tienes desbloqueadas hasta la ${MARCAS[LEG.marcaMax].n.replace('Marca','marca')}. Elígela en los preparativos antes de zarpar: cada marca suma un 25% de renombre.`:'Llega al último sector para desbloquear la marca I: una travesía más dura que da más renombre.'} Cada vez que llegas al último sector con tu marca más alta, se desbloquea la siguiente.</span>
   ${H('Cadena del Leviatán')}<span class="nota">${textoLev()}</span>
-  ${LEG.caido?`${H('Pecio del caído')}<span class="nota au">Los restos de ${LEG.caido.cap} siguen a la deriva ${enSector(LEG.caido.sector)}. Búscalos en tu próxima partida.</span>`:''}
+  ${LEG.caido?`${H('Pecio del caído')}<span class="nota au">Los restos de ${LEG.caido.cap} siguen a la deriva ${enSector(LEG.caido.sector,LEG.caido.campana)}. Búscalos en tu próxima partida.</span>`:''}
   ${H('Reserva del mercado')}<div class="grid g3">${Object.keys(ARMAS).filter(k=>ARMAS[k].res).map(k=>{const A=ARMAS[k],ok=LEG.total>=A.res||(LEG.planos||[]).includes(k);return`<div class="item">${im(big(icono(A.icono),36),3.6)}<div class="col" style="gap:.1cqw"><b>${A.n}</b>${etiq(k)}<span class="nota">${ok?'Ya aparece en las tiendas.':'Se desbloquea con '+A.res+' de renombre total.'}</span></div><span class="tag ${ok?'vd':''}">${ok?'EN VENTA':LEG.total+'/'+A.res}</span></div>`}).join('')}</div>
   ${H('Tripulantes legendarios')}<div class="grid g4">${LEGENDARIOS.map(id=>{const T2=TRIPS[id],t=legTiene(id);return`<div class="carta${t?'':' bloq'}">${im(big(raster(31,35,artTrip(id,0)),76),6)}<b class="${t?'au':'dim'}">${T2.n}</b><span class="tag" style="color:${ROLES[T2.rol].col}">${ROLES[T2.rol].n.toUpperCase()}</span><span class="nota">${t?T2.d:'Sale en los cofres de botín de hierro y de oro.'}</span></div>`}).join('')}</div>
   ${H('Veteranos')}${(LEG.vet||[]).length?`<div class="grid g3">${LEG.vet.map(v=>`<div class="item"><div class="col" style="gap:.1cqw"><b>${v.n||'Tripulante'}</b><span class="nota">Nivel ${v.nv}. Sirvió con ${v.cap||'otro capitán'}. Puede aparecer en las estaciones para volver a contratarlo.</span></div></div>`).join('')}</div>`:'<span class="nota">Los tripulantes de nivel 2 o más que lleguen al segundo sector contigo podrán volver en otras partidas.</span>'}`;
@@ -409,7 +409,7 @@ function irOpciones(volver){const esc0=escena;
 const AYUDA={
  bas:['Lo básico',[
   ['Objetivo','Cruza tres sectores y derrota a sus jefes: Ojo Rojo, la Reina del Enjambre y el Acorazado del Almirante.'],
-  ['Mapa','Elige el siguiente destino entre los conectados. Cada salto gasta combustible, raciones y sueldos. La banda de Ojo Rojo te persigue: si la barra llega al 100%, te embosca.'],
+  ['Mapa','Elige el siguiente destino entre los conectados. Cada salto gasta combustible, raciones y sueldos. '+pers().n+' te persigue: si la barra llega al 100%, te embosca.'],
   ['Destinos','Mercantes, pecios y planetas dan combate y botín. Las estaciones venden, reparan y contratan. Además: tormentas, mercado negro, astillero, refugio pirata, élites, arena de combate, faro abandonado, contrabandistas y nebulosa ciega. Cada uno ofrece sus propias decisiones.'],
   ['Contratos y reputación','Acepta contratos en las estaciones. Mercantes, piratas y Armada recuerdan lo que haces: cambian precios, refugios y patrullas.'],
   ['Muerte','Si caes, la partida termina, pero ganas renombre para el legado del capitán.'],

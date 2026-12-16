@@ -182,6 +182,34 @@ const PRUEBAS={
   const L=await p.evaluate(()=>{LEG.legend=[...LEGENDARIOS];nuevaPartida('varo','mula',{leg:'gorrak'});const g=P.trip.find(c=>c.id==='gorrak');
    return{g:!!g&&g.nv===3&&tieneRama(g,'rompe')&&tieneRama(g,'muro'),hp:g&&tripHpMax(g),rand:[...Array(40)].every(()=>!TRIPS[nuevoTrip({trip:[]}).id].leg)}});
   afirmar(L.g&&L.hp>=18+12+25,'el legendario no embarca bien: '+JSON.stringify(L));afirmar(L.rand,'un legendario sale al azar como tripulante normal');return p},
+ 'varias campañas: una de prueba de cuatro sectores se juega entera y la de Ojo Rojo no cambia':async b=>{const p=await abrir(b);
+  /* campaña de prueba hecha con contenido que ya existe: cuatro sectores, su perseguidor y una escena propia */
+  await p.evaluate(()=>{CAMP_DATOS.prueba={n:'Campaña de prueba',escala:[1,1.3,1.6,1.9],esc:'pru_',
+   perseguidor:{n:'La flota de prueba',corto:'la flota',de:'de la flota de prueba',barra:'La flota de prueba te persigue',alcanza:'¡La flota de prueba te ha alcanzado!',emboscada:()=>({titulo:'Emboscada de prueba'})},
+   sectores:[1,2,0,1].map((k,i)=>({...SECTORES[k],n:'Sector de prueba '+(i+1)}))};ESCENAS.pru_jefe1=[{q:'voz',t:'Jefe de prueba.'}]});
+  /* la de siempre: tres sectores y Ojo Rojo detrás */
+  await partida(p);let r=await p.evaluate(()=>({c:P.campana,n:numSectores(),barra:document.querySelector('#persec').textContent,j:combateDe('jefe',3).jefe}));
+  afirmar(r.c==='ojorojo'&&r.n===3&&r.barra.includes('Ojo Rojo te persigue')&&r.j==='acorazado','la campaña de Ojo Rojo ha cambiado: '+JSON.stringify(r));
+  /* la de prueba: cuatro sectores, su perseguidor, su emboscada, sus escenas y su escala */
+  await p.evaluate(()=>{nuevaPartida('varo','mula',{campana:'prueba'});prepararPartida();irMapa()});await sinConsejos(p);
+  r=await p.evaluate(()=>({c:P.campana,n:numSectores(),txt:document.getElementById('ui').textContent,emb:combateDe('emboscada',2).titulo,j4:combateDe('jefe',4).jefe,esc:escId('jefe1'),sec:secDe(1).n}));
+  afirmar(r.c==='prueba'&&r.n===4&&r.txt.includes('Sector 1 de 4')&&r.txt.includes('La flota de prueba te persigue')&&r.emb==='Emboscada de prueba'&&r.j4==='reina'&&r.esc==='pru_jefe1'&&r.sec==='Sector de prueba 1','la campaña de prueba no se lee bien: '+JSON.stringify({...r,txt:r.txt.slice(0,120)}));
+  /* se pasa de sector en sector hasta el cuarto, con la carta de navegación de cuatro */
+  for(let s=1;s<4;s++){await p.evaluate(()=>{OPC.dialogos=false;irSectorSuperado()});await esperar(400);await p.click('[data-a="ok"]');await esperar(300);
+   await p.click('.cine-trans');await esperar(200);await p.click('.cine-trans');await esperar(500);await sinConsejos(p);
+   afirmar(await p.evaluate(n=>escena==='mapa'&&P.sector===n&&!document.querySelector('.cine-trans'),s+1),'no se llega al sector '+(s+1))}
+  r=await p.evaluate(()=>({ult:ultimoSector(),txt:document.getElementById('ui').textContent}));afirmar(r.ult&&r.txt.includes('Sector IV')&&r.txt.includes('Sector 4 de 4'),'el cuarto sector no se muestra bien');
+  /* un combate del cuarto sector, con su escala de vida */
+  await combatir(p,'combateDe("mercante",4)');afirmar(await p.evaluate(()=>escala().v>=1.9),'el cuarto sector no usa su escala');const est=await ganar(p);afirmar(est==='resultado','el combate del cuarto sector se quedó '+est);
+  /* los trofeos van a su campaña y la victoria se apunta a ella */
+  r=await p.evaluate(()=>{cerrarModales();C=null;const o=trofeos('ojorojo');ganaTrofeos(3);return{o0:o,o1:trofeos('ojorojo'),pr:trofeos('prueba')}});
+  afirmar(r.o0===r.o1&&r.pr===3,'los trofeos no van a su campaña: '+JSON.stringify(r));
+  await p.evaluate(()=>irFin(true));await esperar(800);r=await p.evaluate(()=>({g:LEG.ganadas,pr:trofeos('prueba')}));
+  afirmar(r.g&&r.g.prueba===1&&r.pr===8,'la victoria no se apunta a su campaña: '+JSON.stringify(r));
+  /* el pecio del caído espera en su campaña, y la cara dormida del Leviatán no se puede elegir todavía */
+  r=await p.evaluate(()=>{cerrarModales();LEG.caido={sector:2,campana:'prueba',cap:'Varo',cr:10,chatarra:1,piezas:1};nuevaPartida('varo','mula',{});const otra=!P.caido&&!!LEG.caido;
+   nuevaPartida('varo','mula',{campana:'prueba'});const suya=!!P.caido&&!LEG.caido;LEG.ganadas={ojorojo:1};selCamp=CAMPANAS.findIndex(c=>c.id==='leviatan');return{otra,suya,elegida:campanaElegida()}});
+  afirmar(r.otra&&r.suya&&r.elegida==='ojorojo','el pecio o la carta no respetan la campaña: '+JSON.stringify(r));return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);

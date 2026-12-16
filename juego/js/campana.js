@@ -151,13 +151,13 @@ const LLEGADAS={
  tormenta:(n,av)=>nodoOpciones(n,av,'PELIGRO','#ffd34d','Tormenta iónica','Rayos violetas recorren una nube de polvo cargado. Dentro brillan restos de naves antiguas.',[
   {t:'Atravesar el ojo de la tormenta',ef:()=>{if(Math.random()<.55){dar(P,{artefactos:1,mineral:6+rnd(8)});return'Sales chamuscado pero con un artefacto antiguo y mineral.'}const d=Math.round(cascoMax(P)*.15*danoTormenta());P.nave.casco=Math.max(1,P.nave.casco-d);return'Un rayo atraviesa el casco: −'+d+' casco.'}},
   {t:'Cargar el escudo con la tormenta (+2 combustible)',ok:P.nave.up.escudo>0,ef:()=>{dar(P,{combustible:2});return'El escudo absorbe la energía y la conviertes en combustible.'}},
-  {t:'Esperar a que amaine (−2 raciones)',ef:()=>{dar(P,{raciones:-2});P.amenaza+=8;return'Esperas a cubierto. La banda de Ojo Rojo gana terreno.'}}],rICN(ICN.tormenta)),
+  {t:'Esperar a que amaine (−2 raciones)',ef:()=>{dar(P,{raciones:-2});P.amenaza+=8;return'Esperas a cubierto. '+pers().n+' gana terreno.'}}],rICN(ICN.tormenta)),
  refugio:(n,av)=>{if(P.rep.piratas<-25){nodoOpciones(n,av,'HOSTIL','#ff4d6d','Refugio pirata','Los vigías te reconocen: has hundido demasiados barcos de la Hermandad. Las torretas te apuntan.',[
    {t:'Asaltar el refugio',ef:()=>({combate:combateDe('base',P.sector,{titulo:'Asalto al refugio'}),txt:'¡Al asalto!',txtFin:'El refugio queda en tus manos.'})},
    {t:'Retirarse (−1 combustible)',ok:P.rec.combustible>=1,ef:()=>{dar(P,{combustible:-1});return'Te retiras antes de que abran fuego.'}}],rICN(ICN.refugio));return}
   const usado=n.usado=n.usado||[];const done=revisaContratos(n,'llegar');
   const ops=[{t:'Descansar en la taberna (30 CR): curas al capitán, las heridas y +moral',ok:P.rec.cr>=30&&!usado.includes(0),ef:()=>{usado.push(0);dar(P,{cr:-30});P.cap.vida=statsCap(P).vidaMax;P.trip.forEach(c=>c.herida=0);moral(P,15);guardar();LLEGADAS.refugio(n,'');}},
-   {t:'Sobornar a los vigías de Ojo Rojo (40 CR): −30% persecución',ok:P.rec.cr>=40&&!usado.includes(1),ef:()=>{usado.push(1);dar(P,{cr:-40});P.amenaza=Math.max(0,P.amenaza-30);guardar();LLEGADAS.refugio(n,'')}},
+   {t:'Sobornar a los vigías '+pers().de+' (40 CR): −30% persecución',ok:P.rec.cr>=40&&!usado.includes(1),ef:()=>{usado.push(1);dar(P,{cr:-40});P.amenaza=Math.max(0,P.amenaza-30);guardar();LLEGADAS.refugio(n,'')}},
    {t:'Reclutar a un bucanero (50 CR)',ok:P.rec.cr>=50&&P.trip.length<capTrip(P)&&!usado.includes(2),ef:()=>{usado.push(2);dar(P,{cr:-50});const c=nuevoTrip(P,null,55);toast(c.n+' se une a ti.');guardar();LLEGADAS.refugio(n,'')}},
    {t:'Zarpar',ef:()=>{cambiaRep(P,'piratas',2);return'La Hermandad te despide con un brindis.'}}];
   cerrarModales();nodoOpciones(n,av+(done.length?`<div class="panel" style="padding:.6cqw">${done.map(t=>`<span class="nota vd">${t}</span>`).join('<br>')}</div>`:''),'REFUGIO','#ff9a3c','Refugio pirata','Un asteroide hueco lleno de tabernas, apuestas y gente que no hace preguntas. Aquí la reputación pirata vale más que el dinero.',ops,rICN(ICN.refugio))},
@@ -169,7 +169,7 @@ const LLEGADAS={
    {t:`Pagar el peaje (${peaje} CR)`,ok:P.rec.cr>=peaje,ef:()=>{dar(P,{cr:-peaje});cambiaRep(P,'armada',3);return'Pagas y te dejan pasar.'}},
    {t:'Enseñar papeles falsos',ok:P.rep.armada>=-10,ef:()=>{if(Math.random()<.6){cambiaRep(P,'armada',2);return'El oficial bosteza y te deja pasar.'}cambiaRep(P,'armada',-8);return{combate:combateDe('patrulla',s),txt:'¡Los papeles no cuelan!',txtFin:'La patrulla se retira con daños.'}}},
    {t:'Abrir fuego',ef:()=>{cambiaRep(P,'armada',-10);return{combate:combateDe('patrulla',s),txt:'¡Fuego a discreción!',txtFin:'La patrulla huye.'}}}],img)},
- elite:(n,av)=>charlaUna('lug'+P.sector,()=>{const cfg=combateDe('elite',P.sector),J=ENEM[cfg.jefe];
+ elite:(n,av)=>charlaUna(escId('lug'+P.sector),()=>{const cfg=combateDe('elite',P.sector),J=ENEM[cfg.jefe];
   modal(`${av}<div class="fila" style="align-items:flex-start">${im(big(spr[cfg.jefe][0],100,90),11)}<div class="col" style="flex:1"><span class="tag rd">LUGARTENIENTE</span><h3>${J.n.split(',')[0]}</h3><span class="nota">Un jefe intermedio. Más duro que un combate normal.</span><span class="nota vd">Recompensa: un artefacto y eliges un objeto gratis.</span></div></div>
    <div class="fila"><button data-a="ir">Luchar</button><button class="sec" data-a="pasar">Pasar de largo</button></div>`,
    {ir:()=>combatir(cfg,r=>{elegirPremio(()=>{n.hecho=1;P.pendiente=null;guardar();irMapa()})}),pasar:()=>{cerrarNodo(n,'Evitas al lugarteniente.','Pasas de largo')}})})};
@@ -252,7 +252,7 @@ EVENTOS.push(
 /* cada consejo: [destino, texto]. Destino: selector de la interfaz, función que da {x,y} del lienzo, o null (centro) */
 const CONSEJOS={
  mapa:[[()=>{const v=vecinos(P.nodo).map(i=>P.mapa.nodos[i]);if(!v[0])return null;const[x,y]=mapaPos(v[0]);return{x,y,r:22}},'Este es el mapa del sector. Los destinos que parpadean están conectados contigo: tócalos para ver qué hay y cuánto cuesta el salto.'],
-  ['#persec','La banda de Ojo Rojo te persigue. Cada salto sube esta barra; si llega al 100%, te emboscan.'],
+  ['#persec',pers().n+' te persigue. Cada salto sube esta barra; si llega al 100%, te emboscan.'],
   ['.barra-rec','Tus recursos. Cada salto gasta 1 combustible, raciones según la tripulación y sus sueldos.'],
   ['.consola-mapa','Desde aquí mejoras la nave, gestionas la tripulación y el hangar, y ves las armas y sinergias del capitán.'],
   [null,'Iconos: estación (tienda), carguero (abordaje), pecio (duelo de naves), planeta (desembarco), señal (evento), estrella roja (lugarteniente) y el jefe al final. Las líneas moradas son atajos por la tormenta.']],
