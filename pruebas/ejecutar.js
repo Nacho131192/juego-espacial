@@ -318,6 +318,8 @@ const PRUEBAS={
   /* el Anciano: coraza de cristales, canto en ondas, llamada con arpones y se derrumba al quedarle una cuarta parte */
   await combatir(p,"combateDe('jefe',4)");await esperar(1500);
   r=await p.evaluate(()=>{const j=C.jefe;if(!j)return{nada:1};C.pl.hp=C.pl.max=9999;const v={k:j.k,cris:0,coraza:0,ondas:0,arpon:0,fases:[]};const fase=()=>{if(j.fase&&!v.fases.includes(j.fase))v.fases.push(j.fase)};
+   /* la IA del jefe no actúa hasta que termina de entrar: se espera a que acabe para no depender de la velocidad del ordenador */
+   for(let i=0;i<600&&j.entra;i++)pasoCombate(1/60);
    for(let i=0;i<120;i++){pasoCombate(1/60);fase()}v.cris=(j.cris||[]).length;v.coraza=j.mulDano;for(const c of j.cris)c.hp=0;
    for(let i=0;i<500;i++){j.hp=Math.max(j.hp,j.max*.7);pasoCombate(1/60);fase();if((C.ondas||[]).length)v.ondas=1}
    j.hp=j.max*.5;for(let i=0;i<500;i++){j.hp=Math.max(j.hp,j.max*.4);pasoCombate(1/60);fase();if((C.arpones||[]).length)v.arpon=1}
