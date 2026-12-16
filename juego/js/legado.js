@@ -26,7 +26,7 @@ const marcaPersecucion=()=>marca()>=2?1.25:1;
 const marcaPrecio=()=>marca()>=4?1.2:1;
 
 /* ---------- maestría por capitán ---------- */
-const MAES_UMBRAL=[30,80,150,250,400];
+const MAES_UMBRAL=[30,80,150,250,300];
 const MAES_BONUS=['+3 vida máxima','+40 créditos al zarpar y habilidad alternativa','+5% daño','+5% crítico','+8% velocidad'];
 const nivelMaes=id=>{const xp=(LEG.maes||{})[id]||0;return MAES_UMBRAL.filter(u=>xp>=u).length};
 function textoMaes(id){const n=nivelMaes(id),xp=(LEG.maes||{})[id]||0,sig=MAES_UMBRAL[n];
