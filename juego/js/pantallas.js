@@ -3,7 +3,7 @@ const UI=document.getElementById('ui');
 let escena='titulo',ACC={},alEsc=null,IMGS=[];
 const im=(c,w)=>{if(w)c.style.width=w+'cqw';IMGS.push(c);return`<i data-im="${IMGS.length-1}"></i>`};
 const ponerImgs=el=>{el.querySelectorAll('[data-im]').forEach(n=>n.replaceWith(IMGS[+n.dataset.im]))};
-function render(html,acc={},esc=null){/* un consejo del tutorial no sobrevive a un cambio de pantalla */if(typeof CONSJ!=='undefined'&&CONSJ&&CONSJ.esc!==escena)cerrarConsejo();UI.innerHTML=html;ponerImgs(UI);IMGS=[];ACC=acc;alEsc=esc}
+function render(html,acc={},esc=null){/* un consejo del tutorial no sobrevive a un cambio de pantalla */if(typeof CONSJ!=='undefined'&&CONSJ&&CONSJ.esc!==escena)cerrarConsejo();document.body.classList.toggle('sinscan',OPC.escaneo===false);UI.innerHTML=html;ponerImgs(UI);IMGS=[];ACC=acc;alEsc=esc}
 function modal(html,acc={},clase='modal panel'){if(typeof CONSJ!=='undefined'&&CONSJ)cerrarConsejo();const d=document.createElement('div');d.className='capa';d.innerHTML=`<div class="${clase}">${html}</div>`;ponerImgs(d);IMGS=[];UI.appendChild(d);Object.assign(ACC,acc);const f=d.querySelector('button:not([disabled])');f&&f.focus();return d}
 const cerrarModales=()=>UI.querySelectorAll('.capa').forEach(c=>c.remove());
 UI.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;audio();sfx('click');const f=ACC[b.dataset.a];f&&f(b.dataset.v,b)});
@@ -18,26 +18,64 @@ function barraSup(){const r=P.rec;return`<div class="top"><b class="au">${SECTOR
  <span class="res" style="margin-left:auto">CASCO <b class="${P.nave.casco<cascoMax(P)*.35?'rd':'cy'}">${P.nave.casco}/${cascoMax(P)}</b></span><span class="res">VIDA <b class="vd">${P.cap.vida}/${statsCap(P).vidaMax}</b></span></div>`}
 
 /* ================= TÍTULO ================= */
-function irTitulo(){escena='titulo';C=null;
- render(`<div id="titulo"><span class="sub">PIRATAS · ABORDAJES · BOTÍN</span><h1>CAPITÁN<br>DEL VACÍO</h1>
-  <div class="menu panel">${hayPartida()?'<button data-a="cont">Continuar</button>':''}<button data-a="nueva" class="${hayPartida()?'sec':''}">Nueva partida</button><button class="sec" data-a="legado">Legado del capitán</button><button class="sec" data-a="bitacora">Bitácora</button><button class="sec" data-a="ayuda">Cómo se juega</button><button class="sec" data-a="opc">Opciones</button><button class="sec solo-tactil" data-a="full">Pantalla completa</button></div>
-  <button class="sec cuenta" data-a="cuenta">${SES?'Cuenta: '+SES.usuario:'Entrar o crear cuenta'}</button>
-  <div class="pie">Renombre: ${LEG.renombre} · Partidas: ${LEG.rec.partidas} · Victorias: ${LEG.rec.victorias}<br><span id="nubeEst">${textoNube()}</span></div></div>`,
+/* el ventanal de proa: el lienzo dibuja el espacio y la nave; encima van el marco, el rótulo y la mesa de mando */
+function irTitulo(){escena='titulo';C=null;const hp=hayPartida(),gp=hp?leer(K_PARTIDA,null):null;
+ const tecla=(a,t,on,k2='',cls='')=>`<button class="tecla${on?' on':''}${cls?' '+cls:''}" data-a="${a}"><span class="led${on?' on':''}"></span>${t}${k2?`<span class="k2">${k2}</span>`:''}</button>`;
+ render(`<div id="inicio" class="k"><div class="sombra"></div>
+  <div class="vent chapa arr"></div><div class="vent chapa ti"></div><div class="vent chapa td"></div><div class="vent chapa li"></div><div class="vent chapa ld"></div>
+  <div class="estado"><span class="led on"></span><span class="lbl" style="color:#8a93a0">Ventanal de proa</span><span class="led"></span></div>
+  <div class="rotulo"><span class="lbl fo sub">Piratas · Abordajes · Botín</span><h1 class="jt">Capitán<br>del vacío</h1>
+   <div class="regla"><div class="linea" style="flex:1"></div><span class="lbl">${gp&&gp.sector?'Sector '+['I','II','III'][gp.sector-1]+' · '+SECTORES[gp.sector-1].n:'Tres sectores · un solo capitán'}</span></div></div>
+  <div class="reticula esqs"><span class="esq a"></span><span class="esq b"></span><span class="esq c"></span><span class="esq d"></span>
+   <div class="arr"><span class="lbl fo">Carguero propio</span><span class="lbl">· en órbita</span></div></div>
+  <div class="franja"></div>
+  <div class="mesa chapa rem">
+   <div class="bisel"><div class="crt"><span class="lbl hoja">Hoja de servicio</span><div class="cifras">
+    <div><span class="lbl">Renombre</span><span class="jt fo">${LEG.renombre}</span></div>
+    <div><span class="lbl">Partidas</span><span class="jt fo">${LEG.rec.partidas}</span></div>
+    <div><span class="lbl">Victorias</span><span class="jt fo">${LEG.rec.victorias}</span></div></div></div></div>
+   <div class="teclas">${hp?tecla('cont','Continuar',1,gp&&gp.sector?'Sector '+gp.sector:''):''}${tecla('nueva','Nueva partida',!hp)}${tecla('legado','Legado')}${tecla('bitacora','Bitácora')}${tecla('ayuda','Cómo se juega')}${tecla('opc','Opciones')}${tecla('full','Pantalla completa',0,'','solo-tactil')}</div>
+   <div class="bisel"><div class="crt"><div class="estado-cuenta" style="display:flex;align-items:center;gap:.6cqw"><span class="led ${SES?'v':'r'}"></span><span class="lbl">${SES?'Sesión: '+SES.usuario:'Sin sesión'}</span></div>
+    <span class="cuenta-txt" id="nubeEst">${textoNube()}</span>
+    <div class="cuenta-bts"><button class="btnf" data-a="cuenta">${SES?'Cuenta':'Entrar o registrarse'}</button></div></div></div>
+  </div></div>`,
  {cont:()=>{cargar();prepararPartida();continuarPartida()},nueva:()=>{if(hayPartida()){modal(`<h3>¿Empezar de cero?</h3><p class="dim">Hay una partida en curso. Si empiezas otra, se pierde.</p><div class="fila"><button class="mal" data-a="si">Sí, empezar otra</button><button class="sec" data-a="no">Cancelar</button></div>`,{si:()=>{borrarPartida();irNueva()},no:cerrarModales})}else irNueva()},
   legado:irLegado,bitacora:()=>irBitacora(),ayuda:irAyuda,opc:()=>irOpciones(irTitulo),full:pantallaCompleta,cuenta:irCuenta})}
 
 /* ================= NUEVA PARTIDA ================= */
 let selCap='varo',selNave='mula';
+/* cabecera con los pasos y consola inferior, comunes a capitán y carguero */
+function cabNueva(paso,dcha){const pr=hayPreparativos(),ps=['Capitán','Carguero',...(pr?['Preparativos']:[])];
+ return`<div class="cab chapa"><span class="lbl">Nueva partida</span><div class="pasos">${ps.map((n,i)=>`${i?'<i></i>':''}<span class="led ${i+1<paso?'v':i+1===paso?'on':''}"></span><span class="lbl${i+1===paso?' fo':''}">${i+1} · ${n}</span>`).join('')}</div>
+  <span class="etq lbl" style="margin-left:auto">${dcha}</span></div>`}
 function irNueva(paso=1){escena='titulo';
- if(paso===1){const cards=Object.entries(CAPITANES).map(([id,c])=>{const lock=!LEG.caps.includes(id);return`<div class="carta${selCap===id?' on':''}${lock?' bloq':''}">${im(retratoCap(id,90),9)}<b class="${lock?'dim':'au'}">${c.n}</b><span class="nota">${c.d}</span>
-  <div class="stats"><span class="dim">Vida</span><span>${c.vida}</span><span class="dim">Arma</span><span>${ARMAS[c.arma].n}</span></div>${lock?'':`<span class="tag au">${textoMaes(id)}</span>`}
-  ${lock?!c.coste?`<span class="tag">${c.de||''}</span>`:`<button data-a="desb" data-v="${id}" ${LEG.renombre<c.coste?'disabled':''}>Desbloquear · ${c.coste} renombre</button>`:`<button data-a="cap" data-v="${id}" class="${selCap===id?'':'sec'}">${selCap===id?'Elegido':'Elegir'}</button>`}</div>`}).join('');
-  render(`<div class="vista" style="padding-top:2cqw"><div class="cab"><h2>Elige capitán</h2><span class="tag">PASO 1 DE 2 · RENOMBRE ${LEG.renombre}</span></div><div class="grid g4">${cards}</div><div class="fila"><button class="sec" data-a="volver">Volver</button><button data-a="sig">Siguiente: elegir carguero</button></div></div>`,
-   {cap:v=>{selCap=v;irNueva(1)},desb:v=>{const c=CAPITANES[v];if(c.coste&&LEG.renombre>=c.coste){LEG.renombre-=c.coste;LEG.caps.push(v);guardarLegado();selCap=v;irNueva(1)}},volver:irTitulo,sig:()=>irNueva(2)},irTitulo);return}
- const cards=SHIPS.map(s=>`<div class="carta${selNave===s.id?' on':''}">${im(imgNave(s.id,null,96,144),11)}<b class="au">${s.n}</b><span class="tag">${s.cls.toUpperCase()}</span><span class="nota">${s.d}</span>
-  <div class="stats">${Object.entries(s.st).map(([k,v])=>`<span class="dim">${k}</span><span class="pips">${pips(v,5)}</span>`).join('')}</div><button data-a="nave" data-v="${s.id}" class="${selNave===s.id?'':'sec'}">${selNave===s.id?'Elegida':'Elegir'}</button></div>`).join('');
- render(`<div class="vista" style="padding-top:2cqw"><div class="cab"><h2>Elige carguero</h2><span class="tag">PASO 2 DE ${hayPreparativos()?3:2}</span></div><div class="grid g5">${cards}</div><div class="fila"><button class="sec" data-a="atras">Atrás</button>${hayPreparativos()?'<button data-a="zarpar">Siguiente: preparativos</button>':`<button data-a="zarpar">Zarpar con ${CAPITANES[selCap].n}</button>`}</div></div>`,
-  {nave:v=>{selNave=v;irNueva(2)},atras:()=>irNueva(1),zarpar:()=>hayPreparativos()?irPreparativos():zarparCon({})},()=>irNueva(1))}
+ if(paso===1){const ids=Object.keys(CAPITANES),c=CAPITANES[selCap],lock=!LEG.caps.includes(selCap),A=ARMAS[c.arma],libres=ids.filter(id=>LEG.caps.includes(id)).length;
+  const casilla=id=>{const q=CAPITANES[id],l=!LEG.caps.includes(id);return`<button class="casilla${selCap===id?' on':''}${l?' bloq':''}" data-a="cap" data-v="${id}">${im(retratoCap(id,90))}<span>${q.n}</span>
+   <span class="lbl" style="font-size:max(.62cqw,7px);color:inherit">${selCap===id&&!l?'Elegido':l?(q.coste?q.coste+' renombre':'Bloqueado'):'Disponible'}</span></button>`};
+  const accion=lock?(c.coste?`<div class="aviso chapa"><span class="led${LEG.renombre>=c.coste?' on':''}"></span><span>${LEG.renombre>=c.coste?'Tienes renombre suficiente para desbloquearlo.':'Te falta renombre para desbloquearlo.'}</span><button class="btnf${LEG.renombre>=c.coste?' on':''}" data-a="desb" data-v="${selCap}" ${LEG.renombre<c.coste?'disabled':''}>Desbloquear · ${c.coste}</button></div>`
+   :`<div class="aviso chapa"><span class="led r"></span><span>${c.de||'Se desbloquea más adelante.'}</span></div>`):'';
+  render(`<div class="np k">${cabNueva(1,'Renombre <b class="oro">'+LEG.renombre+'</b>')}
+   <div class="expediente bisel"><div class="crt">
+    <div style="display:flex;flex-direction:column;gap:.94cqw"><div class="retrato esqs"><span class="esq a"></span><span class="esq b"></span><span class="esq c"></span><span class="esq d"></span>${im(retratoCap(selCap,180))}</div></div>
+    <div class="ficha"><span class="lbl fo">${lock?'Expediente sellado':c.fem?'Capitana elegida':'Capitán elegido'}</span><h2 class="jt">${c.n}</h2><p>${c.d}</p>
+     <div class="datos"><span class="lbl">Vida</span><div style="display:flex;align-items:center;gap:.8cqw"><div class="pista" style="flex:1"><div class="medidor" style="width:${Math.min(100,c.vida/40*100)}%"></div></div><span class="jt fo" style="font-size:2cqw">${c.vida}</span></div>
+      ${lock?'':`<span class="lbl">Maestría</span><span>${textoMaes(selCap).replace(/^MAESTR[IÍ]A\s*/i,'')}</span>`}</div>
+     <div class="arma etq"><div class="bisel"><div class="crt">${im(big(icono(A.icono),48),4.4)}</div></div><div style="display:flex;flex-direction:column;gap:.2cqw"><span class="lbl">Arma inicial</span><b>${A.n}</b><span class="tenue">${A.d||''}</span></div></div></div>
+   </div></div>
+   <div class="rejilla-caps"><div class="tit"><span class="lbl">Registro de capitanes</span><span class="lbl">${libres} de ${ids.length} disponibles</span></div>
+    <div class="caps">${ids.map(casilla).join('')}</div>${accion}</div>
+   <div class="pie chapa rem"><button class="tecla" data-a="volver" style="width:12.5cqw"><span class="led"></span>Volver<span class="k2">Esc</span></button><div class="rejilla"></div>
+    <button class="tecla on" data-a="sig" style="width:21.9cqw" ${lock?'disabled':''}><span class="led on"></span>Siguiente: carguero<span class="k2">Intro</span></button></div></div>`,
+   {cap:v=>{selCap=v;irNueva(1)},desb:v=>{const q=CAPITANES[v];if(q.coste&&LEG.renombre>=q.coste){LEG.renombre-=q.coste;LEG.caps.push(v);guardarLegado();selCap=v;sfx('compra');irNueva(1)}},volver:irTitulo,sig:()=>{if(LEG.caps.includes(selCap))irNueva(2)}},irTitulo);return}
+ const d=SHIPS.find(s=>s.id===selNave),st=Object.entries(d.st),pr=hayPreparativos();
+ render(`<div class="np k">${cabNueva(2,CAPITANES[selCap].n)}
+  <div class="dique bisel"><div class="crt"><span class="lbl" style="left:1.7cqw;top:1.4cqw">Dique seco · vista cenital</span><span class="lbl fo" style="right:1.7cqw;top:1.4cqw">${d.n}</span><div class="eje"></div>${im(imgNave(d.id,null,96,144))}</div></div>
+  <div class="tecnica chapa rem"><span class="lbl fo">${d.cls}</span><h2 class="jt">${d.n}</h2><p>${d.d}</p>
+   <div class="barras">${st.map(([k,v])=>`<span class="lbl">${k}</span><div class="pista"><div class="medidor" style="width:${v*20}%"></div></div><span class="jt fo">${v}</span>`).join('')}</div></div>
+  <div class="naves">${SHIPS.map(s=>`<button class="casilla nav${selNave===s.id?' on':''}" data-a="nave" data-v="${s.id}">${im(imgNave(s.id,null,48,72))}<span class="col"><b>${s.n}</b><span class="lbl" style="font-size:max(.62cqw,7px);color:inherit">${selNave===s.id?'Elegido':s.cls}</span></span></button>`).join('')}</div>
+  <div class="pie chapa rem"><button class="tecla" data-a="atras" style="width:12.5cqw"><span class="led"></span>Atrás<span class="k2">Esc</span></button><div class="rejilla"></div>
+   <button class="tecla on" data-a="zarpar" style="width:23.4cqw"><span class="led on"></span>${pr?'Siguiente: preparativos':'Zarpar con '+CAPITANES[selCap].n}<span class="k2">Intro</span></button></div></div>`,
+  {nave:v=>{selNave=v;irNueva(2)},atras:()=>irNueva(1),zarpar:()=>pr?irPreparativos():zarparCon({})},()=>irNueva(1))}
 
 function prepararPartida(){registrarCap(P.cap.id);registrarNave();P.trip.forEach(registrarTrip);ICONOS_MAPA=null}
 function continuarPartida(){if(P.pendiente)llegarNodo();else irMapa()}

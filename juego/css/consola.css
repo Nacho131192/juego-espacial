@@ -1,0 +1,159 @@
+/* Capitán del vacío: piezas de la interfaz «consola de puente».
+   Chapa de metal con remaches, pantallas de fósforo ámbar, teclas físicas con piloto y medidores.
+   Medidas en cqw (ancho de la pantalla de juego); los textos pequeños tienen un mínimo en px para el móvil. */
+@font-face{font-family:"IBM Plex Sans Condensed";src:url(../fuentes/plexcond400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Condensed";src:url(../fuentes/plexcond600.woff2) format("woff2");font-weight:600;font-display:swap}
+#juego{--f:#ffb547;--f2:#b7782a;--fg:rgba(255,176,70,.45);--fb:rgba(255,176,70,.09);--m1:#161a21;--m2:#20252e;--m3:#2c333e;--m4:#465060;--tinta:#ece6da;--tenue:#a29d92;--rojo:#ff6464;--oro:#f2c14e;--ok:#7ee0a0}
+.k{font-family:"IBM Plex Sans Condensed",system-ui,sans-serif;font-size:max(1.17cqw,11px);line-height:1.4;color:var(--tinta)}
+.k canvas{image-rendering:pixelated}
+.k .lbl{font-family:Silkscreen,monospace;font-size:max(.78cqw,8px);letter-spacing:.14em;text-transform:uppercase;line-height:1.5;color:var(--tenue)}
+.k .jt{font-family:"Jersey 10",sans-serif;font-weight:400;line-height:.9}
+.k .fo{color:var(--f);text-shadow:0 0 .55cqw var(--fg)}
+.k .oro{color:var(--oro)}.k .rojo{color:var(--rojo)}.k .ok{color:var(--ok)}.k .tenue{color:var(--tenue)}
+
+/* chapa de metal; .rem le pone un remache en cada esquina */
+.chapa{position:relative;background:linear-gradient(180deg,var(--m3),var(--m2) 10%,var(--m1));border:1px solid #06080b;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 1cqw 2.6cqw rgba(0,0,0,.6)}
+.rem::before{content:"";position:absolute;inset:.47cqw;pointer-events:none;z-index:2;
+ background:radial-gradient(circle,#7a8492 0 22%,#0a0c10 32%,transparent 40%) left top/.55cqw .55cqw no-repeat,radial-gradient(circle,#7a8492 0 22%,#0a0c10 32%,transparent 40%) right top/.55cqw .55cqw no-repeat,radial-gradient(circle,#7a8492 0 22%,#0a0c10 32%,transparent 40%) left bottom/.55cqw .55cqw no-repeat,radial-gradient(circle,#7a8492 0 22%,#0a0c10 32%,transparent 40%) right bottom/.55cqw .55cqw no-repeat}
+.franja{background:repeating-linear-gradient(-45deg,#c99a32 0 .55cqw,#121417 .55cqw 1.1cqw)}
+.rejilla{background:repeating-linear-gradient(90deg,#06080b 0 .23cqw,transparent .23cqw .55cqw)}
+.etq{display:inline-block;padding:.23cqw .62cqw;background:#0b0e12;border:1px solid #000;box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.06)}
+
+/* pantalla de fósforo dentro de su bisel */
+.bisel{position:relative;padding:.7cqw;background:linear-gradient(180deg,#2b323d,#14181e);border:1px solid #05070a;border-radius:1.1cqw;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 1.2cqw 3cqw rgba(0,0,0,.7)}
+.crt{position:relative;height:100%;background:radial-gradient(130% 100% at 50% 40%,#0f1417,#06080a 75%);border:1px solid #000;border-radius:.7cqw;box-shadow:inset 0 0 0 2px #0a0d10,inset 0 0 4cqw rgba(0,0,0,.85),inset 0 0 9cqw var(--fb);overflow:hidden}
+.crt::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:repeating-linear-gradient(0deg,rgba(0,0,0,.26) 0 1px,transparent 1px 3px),linear-gradient(165deg,rgba(255,255,255,.055),transparent 38%)}
+body.sinscan .crt::after{background:linear-gradient(165deg,rgba(255,255,255,.05),transparent 38%)}
+
+/* teclas físicas con piloto */
+#ui button.tecla{display:flex;align-items:center;gap:.86cqw;min-height:max(4.2cqw,32px);padding:0 1.25cqw;background:linear-gradient(180deg,#343c48,#232931);border:1px solid #06080b;border-radius:.4cqw;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 .31cqw 0 #0a0c10,0 .55cqw 1.1cqw rgba(0,0,0,.55);color:#dcd6ca;font:600 max(1.1cqw,11px)/1 "IBM Plex Sans Condensed",sans-serif;letter-spacing:.03em;text-transform:uppercase;text-align:left;white-space:nowrap}
+#ui button.tecla:active{transform:translateY(.23cqw);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 .08cqw 0 #0a0c10}
+#ui button.tecla.on{background:linear-gradient(180deg,color-mix(in srgb,var(--f) 22%,#2b313a),color-mix(in srgb,var(--f) 9%,#1c2027));border-color:var(--f2);color:var(--f);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 .31cqw 0 #0a0c10,0 0 1.7cqw var(--fg)}
+#ui button.tecla[disabled]{opacity:.45;filter:grayscale(.6)}
+.tecla .k2{margin-left:auto;font:max(.78cqw,8px) Silkscreen,monospace;letter-spacing:.1em;color:#7e8896}
+.tecla.on .k2{color:var(--f2)}
+.led{display:inline-block;flex:none;width:max(.55cqw,5px);height:max(.55cqw,5px);border-radius:50%;background:#1a1e24;box-shadow:inset 0 1px 1px #000,0 1px 0 rgba(255,255,255,.08)}
+.led.on{background:var(--f);box-shadow:0 0 .47cqw var(--f),0 0 1.1cqw var(--fg)}
+.led.r{background:var(--rojo);box-shadow:0 0 .55cqw var(--rojo)}
+.led.v{background:var(--ok);box-shadow:0 0 .55cqw var(--ok)}
+
+/* botón dibujado dentro de una pantalla */
+#ui button.btnf{display:inline-flex;align-items:center;justify-content:center;gap:.6cqw;min-height:max(2.7cqw,30px);padding:0 1cqw;border:1px solid var(--f2);border-radius:0;background:transparent;box-shadow:none;color:var(--f);font:max(.72cqw,8px) Silkscreen,monospace;letter-spacing:.14em;text-transform:uppercase}
+#ui button.btnf.on{background:var(--f);color:#0a0907;border-color:var(--f);box-shadow:0 0 1.4cqw var(--fg)}
+#ui button.btnf[disabled]{border-color:#3a3f48;color:#6c7079;background:transparent}
+
+/* medidor segmentado y marcos con esquinas */
+.pista{position:relative;height:max(.62cqw,5px);background:repeating-linear-gradient(90deg,#1b2129 0 .47cqw,transparent .47cqw .62cqw)}
+.medidor{height:100%;background:repeating-linear-gradient(90deg,var(--f) 0 .47cqw,transparent .47cqw .62cqw);filter:drop-shadow(0 0 .3cqw var(--fg))}
+.esqs{position:relative}
+.esqs>.esq{position:absolute;width:1.1cqw;height:1.1cqw;border:0 solid var(--f);filter:drop-shadow(0 0 .3cqw var(--fg));pointer-events:none}
+.esq.a{left:-1px;top:-1px;border-width:2px 0 0 2px}.esq.b{right:-1px;top:-1px;border-width:2px 2px 0 0}.esq.c{left:-1px;bottom:-1px;border-width:0 0 2px 2px}.esq.d{right:-1px;bottom:-1px;border-width:0 2px 2px 0}
+.linea{height:1px;background:linear-gradient(90deg,var(--f2),transparent)}
+
+/* ---------- pantalla de inicio: el ventanal de proa ---------- */
+#inicio{position:absolute;inset:0;overflow:hidden}
+#inicio .sombra{position:absolute;inset:0;background:radial-gradient(120% 90% at 60% 40%,transparent 55%,rgba(0,0,0,.65));pointer-events:none}
+#inicio .vent{position:absolute;pointer-events:none}
+#inicio .vent.arr{left:0;top:0;width:100%;height:2.35cqw;border-width:0 0 1px}
+#inicio .vent.ti{left:0;top:0;width:18cqw;height:18cqw;clip-path:polygon(0 0,100% 0,0 100%)}
+#inicio .vent.td{right:0;top:0;width:18cqw;height:18cqw;clip-path:polygon(0 0,100% 0,100% 100%)}
+#inicio .vent.li{left:0;top:0;width:1.7cqw;height:100%}
+#inicio .vent.ld{right:0;top:0;width:1.7cqw;height:100%}
+#inicio .estado{position:absolute;left:50%;top:.55cqw;transform:translateX(-50%);display:flex;gap:1.4cqw;align-items:center;white-space:nowrap}
+#inicio .rotulo{position:absolute;left:7.5cqw;top:7.2cqw;display:flex;flex-direction:column;gap:1.1cqw}
+#inicio .rotulo h1{margin:0;font-size:10cqw;color:#f1e7d2;text-shadow:0 .4cqw 0 #000,0 0 3cqw rgba(0,0,0,.6)}
+#inicio .rotulo .sub{font-size:max(.94cqw,8px);letter-spacing:.32em}
+#inicio .rotulo .regla{display:flex;align-items:center;gap:.94cqw;width:32.8cqw;white-space:nowrap}
+#inicio .reticula{position:absolute;left:50cqw;top:13.3cqw;width:36.7cqw;height:23.4cqw;pointer-events:none}
+#inicio .reticula .arr{position:absolute;left:0;top:-2cqw;display:flex;gap:.8cqw}
+#inicio .reticula .aba{position:absolute;right:0;bottom:-1.9cqw}
+#inicio .franja{position:absolute;left:5.5cqw;right:5.5cqw;bottom:16.1cqw;height:.47cqw;clip-path:polygon(1% 0,99% 0,100% 100%,0 100%)}
+#inicio .mesa{position:absolute;left:0;right:0;bottom:0;height:16.1cqw;clip-path:polygon(5% 0,95% 0,100% 100%,0 100%);padding:2cqw 7.5cqw 1.7cqw;display:grid;grid-template-columns:18.4cqw minmax(0,1fr) 18.4cqw;gap:2cqw}
+#inicio .mesa .bisel{height:11.9cqw}
+#inicio .mesa .crt{padding:1.1cqw 1.25cqw;display:flex;flex-direction:column;gap:.5cqw}
+#inicio .cifras{display:flex;flex-direction:column;gap:.15cqw;margin-top:.3cqw}
+#inicio .cifras div{display:flex;justify-content:space-between;align-items:baseline;gap:.5cqw}
+#inicio .cifras .jt{font-size:2.4cqw}
+#inicio .teclas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1cqw;align-content:center}
+#inicio .cuenta-txt{font-size:max(1cqw,10px);color:#b9b3a7;line-height:1.3}
+#inicio .cuenta-bts{margin-top:auto;display:flex;gap:.5cqw}
+#inicio .cuenta-bts .btnf{flex:1;letter-spacing:.06em;padding:0 .4cqw}
+
+/* ---------- nueva partida ---------- */
+.np{position:absolute;inset:0;background:radial-gradient(90% 80% at 50% 0%,#151a22,#05070a 70%)}
+.np .cab{position:absolute;left:0;right:0;top:0;height:5cqw;padding:0 2.5cqw;display:flex;align-items:center;justify-content:flex-start;gap:1.7cqw;border-width:0 0 1px;z-index:1}
+.np .pasos{display:flex;align-items:center;gap:.8cqw}
+.np .pasos i{width:3.1cqw;height:1px;background:var(--m4)}
+.np .pie{position:absolute;left:0;right:0;bottom:0;height:6.6cqw;padding:0 2.5cqw;display:flex;align-items:center;gap:1.25cqw;border-width:1px 0 0}
+.np .pie .rejilla{flex:1;height:.8cqw;opacity:.7}
+.np .expediente{position:absolute;left:2.5cqw;top:7.2cqw;width:43.75cqw;height:40.6cqw}
+.np .expediente .crt{padding:2cqw 2.2cqw;display:grid;grid-template-columns:17.2cqw minmax(0,1fr);gap:1.9cqw}
+.np .retrato{height:19.5cqw;display:flex;align-items:flex-end;justify-content:center;border:1px solid color-mix(in srgb,var(--f) 30%,#000);background:radial-gradient(60% 50% at 50% 60%,var(--fb),transparent)}
+.np .retrato canvas{width:17.8cqw;display:block}
+.np .ficha{display:flex;flex-direction:column;gap:1.1cqw;min-width:0}
+.np .ficha h2{margin:0;font-size:3.6cqw;color:var(--tinta)}
+.np .ficha p{margin:0;color:#cfc9bd;font-size:max(1.25cqw,11px)}
+.np .datos{display:grid;grid-template-columns:7cqw minmax(0,1fr);gap:.8cqw 1.1cqw;align-items:center;margin-top:.47cqw}
+.np .rejilla-caps{position:absolute;left:48.75cqw;top:7.2cqw;width:48.75cqw;display:flex;flex-direction:column;gap:.94cqw}
+.np .rejilla-caps .tit{display:flex;justify-content:space-between;align-items:baseline}
+.np .caps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.94cqw}
+#ui .np button.casilla{height:12.2cqw;border-radius:.47cqw;padding:.8cqw;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.3cqw;color:var(--tinta);font:600 max(1.1cqw,10px)/1.2 "IBM Plex Sans Condensed",sans-serif;text-align:center;background:linear-gradient(180deg,var(--m3),var(--m2) 10%,var(--m1));border:1px solid #06080b;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 .4cqw 1cqw rgba(0,0,0,.5);min-height:0}
+#ui .np button.casilla canvas{width:7.5cqw;display:block}
+#ui .np button.casilla.on{color:var(--f);border-color:var(--f2);box-shadow:0 0 0 1px var(--f2),0 0 1.9cqw var(--fg)}
+#ui .np button.casilla.bloq{color:var(--tenue)}
+#ui .np button.casilla.bloq canvas{filter:grayscale(1) brightness(.45)}
+.np .aviso{border-radius:.47cqw;padding:.94cqw 1.25cqw;display:flex;align-items:center;gap:1.1cqw}
+.np .aviso span:nth-child(2){font-size:max(1.1cqw,10px);color:#c9c3b7}
+.np .aviso .btnf{margin-left:auto}
+/* carguero */
+.np .dique{position:absolute;left:2.5cqw;top:7.2cqw;width:50cqw;height:32.8cqw}
+.np .dique .crt{background:linear-gradient(var(--fb) 1px,transparent 1px) 0 0/1.9cqw 1.9cqw,linear-gradient(90deg,var(--fb) 1px,transparent 1px) 0 0/1.9cqw 1.9cqw,radial-gradient(130% 100% at 50% 40%,#0f1417,#06080a 75%)}
+.np .dique .eje{position:absolute;left:50%;top:3cqw;bottom:3cqw;width:1px;background:linear-gradient(transparent,var(--f2),transparent)}
+.np .dique canvas{position:absolute;left:50%;top:50%;height:26cqw;transform:translate(-50%,-50%);filter:drop-shadow(0 0 1.4cqw rgba(0,0,0,.9))}
+.np .dique .lbl{position:absolute}
+.np .tecnica{position:absolute;left:55cqw;top:7.2cqw;width:42.5cqw;height:32.8cqw;border-radius:.6cqw;padding:2cqw 2.3cqw;display:flex;flex-direction:column;gap:.94cqw}
+.np .tecnica h2{margin:0;font-size:4.5cqw;color:var(--tinta)}
+.np .tecnica p{margin:0;color:#cfc9bd;font-size:max(1.25cqw,11px)}
+.np .barras{display:grid;grid-template-columns:7.5cqw minmax(0,1fr) 2.2cqw;gap:.94cqw 1.1cqw;align-items:center;margin-top:.6cqw}
+.np .barras .jt{font-size:1.7cqw}
+.np .naves{position:absolute;left:2.5cqw;right:2.5cqw;top:41.6cqw;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.94cqw}
+#ui .np button.casilla.nav{height:7.2cqw;flex-direction:row;justify-content:flex-start;gap:.94cqw;padding:0 1.1cqw;text-align:left}
+#ui .np button.casilla.nav canvas{width:3.75cqw}
+.np .casilla .col{display:flex;flex-direction:column;align-items:flex-start;gap:.1cqw}
+.np .casilla b{font-size:max(1.25cqw,11px)}
+.np .arma{margin-top:auto;display:flex;gap:1.1cqw;align-items:center;padding:.94cqw;color:var(--tinta)}
+.np .arma .bisel{padding:.4cqw;border-radius:.6cqw;flex:none}
+.np .arma .crt{width:5.8cqw;height:5.2cqw;display:flex;align-items:center;justify-content:center}
+.np .arma .tenue{font-size:max(1cqw,10px);line-height:1.3}
+
+/* pantallas pequeñas (móvil en horizontal): menos aire y textos que caben */
+@container (max-width:900px){
+ .k .lbl{letter-spacing:.07em;font-size:max(.78cqw,7px)}
+ #ui button.tecla{padding:0 .8cqw;gap:.6cqw;font-size:max(1.25cqw,9.5px);letter-spacing:0}
+ #ui button.tecla .k2{display:none}
+ #ui button.tecla{white-space:normal;line-height:1.1;overflow:hidden}
+ #inicio .mesa{padding:1.6cqw 4.5cqw 1.4cqw;grid-template-columns:15cqw minmax(0,1fr) 15cqw;gap:1.2cqw}
+ #inicio .teclas{gap:.7cqw}
+ #inicio .cuenta-txt,#inicio .estado-cuenta,#inicio .hoja{display:none!important}
+ #inicio .teclas{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #inicio .franja{bottom:19cqw}
+ #inicio .mesa{height:19cqw}
+ #inicio .mesa .bisel{height:14.5cqw}
+ #inicio .mesa .crt{padding:.8cqw}
+ #inicio .cifras .jt{font-size:max(2.4cqw,15px)}
+ #inicio .cuenta-bts{flex-direction:column;margin:auto 0;gap:.6cqw}
+ #inicio .cuenta-bts .btnf{flex:none}
+ #inicio .rotulo .regla .lbl{display:none}
+ .np .datos{grid-template-columns:auto minmax(0,1fr)}
+ .np .arma .tenue,.np .arma .lbl{display:none}
+ .np .arma b{font-size:max(1cqw,9px)}
+ #ui .np button.casilla{justify-content:center;gap:.2cqw}
+ #ui .np button.casilla canvas{width:5.6cqw}
+ #ui .np button.casilla>span:not(.lbl){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:max(1.1cqw,9px)}
+ #ui .np button.casilla .lbl{display:none}
+ #ui .np button.casilla.nav canvas{width:3cqw}
+ .np .casilla b{font-size:max(1.25cqw,10px)}
+ .np .pie .tecla{width:auto!important}
+ .np .rejilla-caps .tit .lbl:last-child{display:none}
+ .np .ficha p,.np .tecnica p{font-size:max(1.25cqw,10px)}
+}
