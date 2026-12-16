@@ -78,6 +78,16 @@ const PRUEBAS={
   await p.evaluate(()=>{P=null;LEG.renombre=35;LEG.trofeos={ojorojo:2};selNave='colmena';irNueva(2)});await esperar(300);await p.click('[data-a="comprar"]');await esperar(500);
   afirmar(await p.$('.charla'),'comprar la licencia no muestra la escena de la nave');afirmar(await p.evaluate(()=>naveLibre('colmena')&&LEG.renombre===0),'la compra rebajada no cobra bien');
   await p.click('[data-c="saltar"]');await esperar(300);afirmar(await p.evaluate(()=>!document.querySelector('.charla')&&!!document.querySelector('.np')),'la escena no vuelve al carguero');return p},
+ 'arcos de capitanes: capítulo al zarpar, evento final y repaso en la bitácora':async b=>{const p=await abrir(b);
+  afirmar(await p.evaluate(()=>Object.keys(CAPITANES).every(id=>ARCOS[id]&&ARCOS[id].cap.length===3)),'algún capitán no tiene sus tres capítulos');
+  await p.evaluate(()=>{OPC.consejos=false;LEG.prologo=1;LEG.maes={nera:500};selCap='nera';selNave='mula';zarparCon({})});await esperar(600);
+  for(let i=0;i<6&&await p.$('.charla');i++){await p.click('.charla [data-c="saltar"]');await esperar(300)}
+  afirmar(await p.evaluate(()=>LEG.arcos.nera.vis===1),'al zarpar no se ve el primer capítulo');
+  await p.evaluate(()=>{LEG.arcos.nera.vis=3;const n=P.mapa.nodos[P.nodo];n.ev='arco_nera';abrirEvento(n)});await esperar(300);
+  afirmar(await p.evaluate(()=>eventoArcoOk({cap:'nera'})),'el evento final no está disponible con maestría 5');
+  await p.click('[data-a="op"][data-v="1"]');await esperar(300);afirmar(await p.evaluate(()=>LEG.arcos.nera.fin===2&&!eventoArcoOk({cap:'nera'})),'la decisión del arco no se guarda');
+  await p.evaluate(()=>{cerrarModales();P=null;irBitacora('hist')});await esperar(300);await p.click('[data-a="arco"][data-v="nera:2"]');await esperar(400);
+  afirmar(await p.$('.charla'),'el repaso del capítulo no se abre');await p.click('.charla [data-c="saltar"]');await esperar(200);return p},
  'guardado: la partida se recupera al recargar':async b=>{const p=await abrir(b);await partida(p);await p.evaluate(()=>{P.rec.cr=777;guardar()});await p.reload();await p.waitForSelector('[data-a="cont"]');
   await p.click('[data-a="cont"]');await esperar(400);afirmar(await p.evaluate(()=>P&&P.rec.cr===777),'no se recuperó la partida');return p},
  'combate de abordaje: se gana y salen los resultados':async b=>{const p=await abrir(b);await partida(p);await combatir(p,"combateDe('mercante',1)");afirmar(await ganar(p)==='resultado','el abordaje no terminó');return p},

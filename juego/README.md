@@ -28,6 +28,7 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/mejoras.js` | Piezas que se montan en las naves según sus mejoras (motor, escudo, blindaje, salas, pintura) y niveles de los cazas |
 | `js/cazas.js` | Cazas con el estilo de su nave: dibujo, nombre y piezas de mejora de los nueve estilos (cinco humanos y cuatro alienígenas) |
 | `js/legado.js` | Mecánicas de legado: marcas de Ojo Rojo, pecio del caído, reliquias, astillero, maestría, bitácora, veteranos, condiciones y habilidades alternativas |
+| `js/arcos.js` | Arcos personales de los capitanes: capítulos por maestría, evento final y pestaña «Historias» de la bitácora |
 | `js/destinos.js` | Destinos del mapa (arena, faro, contrabandistas, nebulosa ciega), armas de la reserva del mercado y cadena del Leviatán |
 | `js/nube.js` | Cuentas y guardado en la nube (Supabase) |
 | `js/registro.js` | Registro de sprites e iconos |

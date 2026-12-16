@@ -159,7 +159,23 @@ Tras ganar la primera campaña aparece un paso nuevo en «Nueva partida», antes
 | **El Archivero** | Reservado | Jefe del Velo; quizá no sea un combate. |
 | **Los portadores anteriores** | Fase 1 (insinuado) | La carta tuvo otros dueños. Uno fracasó y otro sigue vivo: rival futuro o precuela. |
 
-### Capitanes: arcos personales (reservados; se cierran a medias)
+### Capitanes: arcos personales · En el juego (versión 0.10.0)
+Tres capítulos por capitán, que se desbloquean con la maestría (niveles 1, 3 y 5) y se ven al empezar la siguiente partida con él. Con la maestría 5 aparece su **evento personal**: una decisión que se guarda en `LEG.arcos[id].fin` para enlazarla en el futuro. Todo está en `js/arcos.js`; los capítulos se repasan en la bitácora, pestaña «Historias».
+
+| Capitán | Arco | Lo que queda abierto |
+|---|---|---|
+| Capitán Varo | El hombre sin pasado: la carta le resulta familiar, un minero dice que pasó por Kessa hace veinte años sin envejecer, y una de las marcas de la carta es su cicatriz. Evento: una baliza con su propia voz («no la lleves al Arca… no otra vez»). | Es uno de los portadores anteriores, y quizá no la primera vez que empieza. |
+| Nera la Roja | La Viuda Roja: su nave se hundió con bandera falsa, en un encargo pagado por el Comprador. Evento: el pecio de la Viuda. | Por qué quería el Comprador hundirla. |
+| Ilse la Contrabandista | La deuda: era con Okoro, que se la vendió a la dueña de la Fortuna; esta se la perdona a cambio de la carta. Evento: la cobradora. | La deuda nunca se cierra; la dueña quiere la carta. |
+| Doc Marrow | Órdenes de arriba: operó a Hask y a un almirante del alto mando, al que le implantó algo que brillaba como la carta. Hask le avisa: «ellos también lo saben». Evento: el expediente. | Quiénes son «ellos»; el implante precursor del alto mando. |
+| Hessel Garra | Piezas ajenas: lo montó el mismo cirujano que a Ojo Rojo, y el Comprador habla con él: «tus piezas son mías». Evento: arrancar o no el chip de rastreo. | El Comprador vendrá a por sus piezas. |
+| Madre Okoro | La partida pendiente: la dueña de la Fortuna fue su aprendiz y le robó sus rutas. Evento: la partida en su mesa. | Siempre habrá revancha. |
+| Zhe la Silente | La voz perdida: los cristales del Velo se quedaron su voz, que suena en la carta y «habla sin ella». Evento: una esquirla con su eco. | Su voz está en el corazón del Velo (enlaza con esa campaña). |
+| Barón Vantor | Las tierras del Barón: la Orden se las quitó porque bajo ellas duerme un leviatán; la profecía dice que el quinto canto lo entonará su sangre. Evento: peregrinación en sus tierras. | El quinto canto (gancho 8). |
+
+El Comprador ya tiene retrato: una silueta a contraluz con dos puntos de luz dorada. Nunca se le ve la cara.
+
+### Arcos (planteamiento original)
 | Capitán | Hilo |
 |---|---|
 | Capitán Varo | El «de siempre»: no tiene pasado conocido. **Reservado:** que sea uno de los portadores anteriores sin saberlo. |
@@ -205,7 +221,7 @@ Cada nave bloqueada tiene un **evento en partida** (sale aparte de los demás, u
 | 6 | «Hay otra que canta» | Al vencer a la Colmena Madre. | Otra colmena, u otra arma precursora. | Reservado |
 | 7 | El leviatán que falta | Un hueco en el cementerio. Es el que duerme en la Frontera (cadena del Leviatán). | Un leviatán vivo, o una cría; aliado o amenaza. | Plantado (cadena del Leviatán) |
 | 8 | La profecía peregrina | «Cinco cantos»; solo se cumplen cuatro. | La Orden como protagonista de algo posterior. | Reservado |
-| 9 | Arcos de capitán | Se cierran a medias. | Una última escena de cada capitán. | Reservado |
+| 9 | Arcos de capitán | Se cierran a medias; la decisión del evento final queda guardada. | Una última escena de cada capitán, según lo que eligió. | En el juego |
 | 10 | Páginas de la bitácora | El diario precursor se completa por partes («12 de 15 páginas»). | Las páginas que faltan llegan con contenido nuevo. | Reservado |
 
 ---

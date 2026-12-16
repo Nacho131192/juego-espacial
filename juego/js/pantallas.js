@@ -236,10 +236,11 @@ function resultados(r,despues){escena='resultado';const b=r.botin||{},lst=Object
   bt.replaceWith(Object.assign(document.createElement('span'),{className:'nota '+(gana?'vd':'rd'),textContent:gana?'¡La ruleta sonríe! +'+c+' CR.':'La casa gana: pierdes los '+c+' CR del botín.'}))},pris:(v,bt)=>{const c=nuevoTrip(P,null,35);bt.replaceWith(Object.assign(document.createElement('span'),{className:'nota vd',textContent:c.n+' se une a ti ('+ROLES[c.rol].n.toLowerCase()+').'}))}},()=>despues(r))}
 
 /* ================= EVENTOS ================= */
-function abrirEvento(n,avisos=''){if(!n.ev){P.flags=P.flags||{};const ok=EVENTOS.filter(e=>(!e.si||e.si(P))&&(!e.sec||e.sec===P.sector)&&!(e.u&&P.flags['ev_'+e.id])&&(!e.nave||eventoNaveOk(e)));
+function abrirEvento(n,avisos=''){if(!n.ev){P.flags=P.flags||{};const ok=EVENTOS.filter(e=>(!e.si||e.si(P))&&(!e.sec||e.sec===P.sector)&&!(e.u&&P.flags['ev_'+e.id])&&(!e.nave||eventoNaveOk(e))&&(!e.cap||eventoArcoOk(e)));
   /* los eventos de naves bloqueadas salen aparte, una de cada cinco veces como mucho */
-  const nav=ok.filter(e=>e.nave),resto=ok.filter(e=>!e.nave),enc=resto.filter(e=>e.u&&e.sec);
-  n.ev=(nav.length&&Math.random()<.2?pick(nav):enc.length&&Math.random()<.5?pick(enc):pick(resto)).id;P.flags['ev_'+n.ev]=1;guardar()}
+  /* el evento personal del capitán (final de su arco) sale la mitad de las veces mientras esté disponible */
+  const per=ok.filter(e=>e.cap),nav=ok.filter(e=>e.nave),resto=ok.filter(e=>!e.nave&&!e.cap),enc=resto.filter(e=>e.u&&e.sec);
+  n.ev=(per.length&&Math.random()<.5?pick(per):nav.length&&Math.random()<.2?pick(nav):enc.length&&Math.random()<.5?pick(enc):pick(resto)).id;P.flags['ev_'+n.ev]=1;guardar()}
  const E=EVENTOS.find(e=>e.id===n.ev),ops=E.op.map((o,i)=>({o,i,ok:!o.si||o.si(P)})),dE=typeof E.d==='function'?E.d(P):E.d;
  modal(`${avisos}<span class="tag vi">EVENTO</span><h3>${E.t}</h3><p class="dim">${dE}</p><div class="col">${ops.map(x=>`<button class="${x.i?'sec':''}" data-a="op" data-v="${x.i}" ${x.ok?'':'disabled'}>${x.o.t}</button>`).join('')}</div>`,
   {op:v=>{const r=E.op[+v].ef(P);cerrarModales();

@@ -104,7 +104,7 @@ function irPreparativos(){escena='titulo';const mm=LEG.marcaMax||0,hr=huecosReli
    atras:()=>irNueva(2),zarpar:()=>zarparCon(PREP)},()=>irNueva(2))}
 function zarparCon(prep){if(!naveLibre(selNave))selNave='mula';nuevaPartida(selCap,selNave,prep);prepararPartida();nota('Zarpas desde la estación libre del '+SECTORES[0].n+'.');
  if(P.marca)nota(MARCAS[P.marca].n+' de Ojo Rojo: la travesía será más dura.');if(P.reto)nota('Condición: '+RETOS[P.reto].n.toLowerCase()+'.');if(P.caido)nota('Corre el rumor de que los restos de tu nave anterior siguen a la deriva '+enSector(P.caido.sector)+'.');
- sfx('salto');const empezar=()=>{irMapa();charla('inicio',()=>toast('Partida guardada automáticamente en cada salto.'))};if(!LEG.prologo){escena='mapa';pintarMapa();ofrecerPrologo(empezar)}else empezar()}
+ sfx('salto');const empezar=()=>{irMapa();charla('inicio',()=>verCapitulo(()=>toast('Partida guardada automáticamente en cada salto.')))};if(!LEG.prologo){escena='mapa';pintarMapa();ofrecerPrologo(empezar)}else empezar()}
 
 /* se llama al final de nuevaPartida: aplica maestría, marca, módulo, reliquias y pecio pendiente */
 function aplicarLegado(P,prep={}){const n=nivelMaes(P.cap.id),st=P.cap.st;
@@ -151,12 +151,13 @@ function irBitacora(tab='en'){escena='titulo';const b=bit();
    return`<div class="item">${caja(s,v&&s)}<div class="col" style="gap:.1cqw"><b>${v?ENOM[k][0]:'???'}</b><span class="nota">${v?ENOM[k][1]:'Aún no te has cruzado con él.'}</span></div><span class="tag">${v?v+' BAJAS':''}</span></div>`}).join('')}</div>`}
  else if(tab==='armas'){const ks=Object.keys(ARMAS);body=`<span class="nota">${ks.filter(k=>b.armas.includes(k)).length} de ${ks.length} descubiertas.</span><div class="grid g3">${ks.map(k=>{const A=ARMAS[k],ok=b.armas.includes(k);
    return`<div class="item">${caja(icono(A.icono),ok)}<div class="col" style="gap:.1cqw"><b>${ok?A.n:'???'}</b>${ok?etiq(k)+`<span class="nota">${A.d}</span>`:'<span class="nota">Aún no la has tenido.</span>'}</div><span></span></div>`}).join('')}</div>`}
+ else if(tab==='hist')body=htmlHistorias();
  else{const ks=Object.keys(OBJETOS);body=`<span class="nota">${ks.filter(k=>b.objetos.includes(k)).length} de ${ks.length} descubiertos.</span><div class="grid g3">${ks.map(k=>{const O=OBJETOS[k],ok=b.objetos.includes(k);
    return`<div class="item">${caja(icono(O.icono),ok)}<div class="col" style="gap:.1cqw"><b>${ok?O.n:'???'}</b><span class="nota">${ok?O.d:'Aún no lo has tenido.'}</span></div><span></span></div>`}).join('')}</div>`}
- const T={en:'Enemigos',armas:'Armas',obj:'Objetos'};
+ const T={en:'Enemigos',armas:'Armas',obj:'Objetos',hist:'Historias'};
  render(`<div class="vista" style="padding-top:2cqw"><div class="cab"><div><span class="tag">REGISTRO DE TODAS TUS PARTIDAS</span><h2>Bitácora</h2></div><button data-a="volver">Volver</button></div>
   <div class="tabs">${Object.entries(T).map(([k,n])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div><div class="cuerpo col">${body}</div></div>`,
-  {volver:irTitulo,tab:v=>irBitacora(v)},irTitulo)}
+  {volver:irTitulo,tab:v=>irBitacora(v),arco:repasarCapitulo},irTitulo)}
 
 /* ---------- tripulantes veteranos ---------- */
 /* quien sobrevive a una travesía larga (sector 2 o más, nivel 2 o más) puede volver a aparecer en las estaciones */
