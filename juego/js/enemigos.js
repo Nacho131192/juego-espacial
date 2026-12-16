@@ -42,6 +42,49 @@ const IA_NUEVAS={
   e.tt-=dt;if(e.tt<=0){enterrar(e);sfx('excava',e.x)}return[ang,vel*.7]}};
 function enterrar(e){e.st=0;e.bajo=1;e.sk='monticulo';e.t=0}
 
+/* =====================================================================================
+   Avisos gritados: cada mecánica o enemigo nuevo se explica jugando, con un bocadillo
+   como si alguien de la tripulación gritara. Sale una vez por combate y solo las primeras
+   partidas (GRITO_VECES por aviso, guardado en el legado).
+   ===================================================================================== */
+const GRITO_VECES=3;
+function grito(k,txt){if(!C||!C.pl)return;C.gritosVistos=C.gritosVistos||{};if(C.gritosVistos[k])return;C.gritosVistos[k]=1;
+ LEG.gritos=LEG.gritos||{};if((LEG.gritos[k]||0)>=GRITO_VECES)return;LEG.gritos[k]=(LEG.gritos[k]||0)+1;guardarLegado();
+ const q=C.ship?null:C.al.find(a=>!a.ko);C.grito={k,txt,t:3.4,q,quien:q?q.c.n:(C.ship?'Puente':'Tripulación')};sfx('alarma')}
+function dibujaGrito(g){const G=C.grito;if(!G)return;const o=G.q&&!G.q.ko?G.q:C.pl;
+ g.save();g.globalCompositeOperation='source-over';g.font='8px "Jersey 10"';const tx=G.txt,w=Math.min(250,g.measureText(tx).width+12),h=22,x=Math.max(6,Math.min(CW-w-6,o.x-w/2)),y=Math.max(6,o.y-62),a=Math.min(1,G.t/.3);
+ g.globalAlpha=a;g.fillStyle=OUT;g.fillRect(x-1,y-1,w+2,h+2);g.fillStyle='#f0ead8';g.fillRect(x,y,w,h);
+ const cx=Math.max(x+6,Math.min(x+w-6,o.x));g.beginPath();g.moveTo(cx-4,y+h);g.lineTo(cx+4,y+h);g.lineTo(o.x,Math.min(o.y-20,y+h+8));g.fill();
+ g.fillStyle='#a83a2a';g.font='6px Silkscreen';g.textAlign='left';g.fillText(G.quien.toUpperCase(),x+5,y+8);g.fillStyle='#1a1020';g.font='8px "Jersey 10"';g.fillText(tx,x+5,y+18,w-10);g.restore()}
+
+/* avisos de lo que ya había antes de la ruta del Leviatán: enemigos que hacen algo más que daño, peligros de las salas y jefes.
+   Se miran en cada fotograma; grito() se encarga de que cada uno salga una sola vez por combate */
+function avisosCombate(dt){if(C.grito){C.grito.t-=dt;if(C.grito.t<=0)C.grito=null}const p=C.pl;if(!p)return;
+ const cerca=(e,d)=>Math.hypot(e.x-p.x,e.y-p.y)<d;
+ for(const e of C.en){if(e.hp<=0||e.bajo&&e.k!=='excavador')continue;
+  switch(e.k){
+   case'escudero':if(cerca(e,220))grito('escudero','¡Lleva escudo! ¡Rodéalo o usa explosivos!');break;
+   case'kami':if(e.st===1)grito('kami','¡Un kamikaze! ¡Cuando parpadea, apártate!');break;
+   case'cura':if(cerca(e,320))grito('cura','¡Un curandero! ¡Cura a los demás: a por él primero!');break;
+   case'nodriza':if(cerca(e,260))grito('nodriza','¡Una nodriza! Al morir suelta larvas: ¡no te quedes encima!');break;
+   case'minador':if(C.en.some(o=>o.k==='mina'))grito('minas','¡Está sembrando minas! ¡No las toques!');break;
+   case'bombardero':if(C.en.some(o=>o.k==='mina'))grito('bombardero','¡Ese bombardero deja minas detrás! ¡No cruces su estela!');break;
+   case'franco':if(e.st===1)grito('franco','¡Francotirador! ¡Sal de la línea roja antes de que dispare!');break;
+   case'reparador':if(cerca(e,400))grito('reparador','¡Un dron reparador! ¡Arregla las naves: derríbalo primero!');break;
+   case'excavador':if(e.st===1)grito('excavador','¡Algo excava bajo tus pies! ¡Sal del círculo!');break;
+   case'brasa':if(e.tel!==undefined)grito('brasa','¡Madre Brasa va a embestir! ¡Sal de la línea roja!');break;
+   case'centinela':if(e.las&&e.las.f===1)grito('centinela','¡Va a disparar el láser! ¡Sal de la línea!');break;
+   case'escarcha':if(p.lento>0)grito('escarcha','¡Su hielo nos congela y nos frena! ¡Esquiva los cristales!');break;
+   case'ojo':if(e.t%5<.6&&e.t>1)grito('ojo','¡Ojo Rojo se lanza a por ti! ¡No te quedes delante!');break;
+   case'reina':if(e.t%5.5<.3&&e.t>1)grito('reina','¡La Reina llama a sus crías! ¡Que no te rodeen!');break}}
+ if(C.arcos.some(a=>a.tipo==='granada'))grito('granada','¡Granada! ¡Sal del círculo rojo!');
+ if(C.charcos.length)grito('acido','¡Ácido! ¡No pises los charcos verdes!');
+ if(C.brecha)grito('brecha','¡Brecha en el casco! ¡Aléjate o te succiona!');
+ if(C.vapor&&C.vapor.t<2.2)grito('vapor','¡Fuga de vapor! ¡Apártate de la nube blanca!');
+ if(C.gey)grito('geiser','¡El suelo va a reventar! ¡Apártate del brillo!');
+ if(C.obj&&!C.obj.done&&C.inter<=0)grito('consola','¡Esa consola! ¡Quédate a su lado para hackearla!');
+ if(C.puerta)grito('puerta','¡Sala limpia! ¡A la puerta del fondo!')}
+
 /* proyectiles en arco (granadas y ácido) y charcos de ácido */
 function lanzarArco(x,y,tx,ty,tipo,dmg){tx=Math.max(14,Math.min(CW-14,tx));ty=Math.max(30,Math.min(CH-14,ty));C.arcos.push({x0:x,y0:y,tx,ty,t:0,dur:tipo==='granada'?1.15:.9,tipo,dmg,r:tipo==='granada'?30:20})}
 function actualizaNuevos(dt){const p=C.pl;
@@ -51,7 +94,7 @@ function actualizaNuevos(dt){const p=C.pl;
   else{C.charcos.push({x:a.tx,y:a.ty,r:a.r,t:3.4,dmg:Math.max(1,a.dmg*.6)});for(let i=0;i<8;i++){const g=Math.random()*6.28;C.fx.push({x:a.tx,y:a.ty,vx:Math.cos(g)*40,vy:Math.sin(g)*24-10,life:.3,col:'#9fff6a'})}}}
  C.arcos=C.arcos.filter(a=>!a.fin);
  for(const c of C.charcos){c.t-=dt;if(Math.hypot((p.x-c.x)/c.r,(p.y-c.y)/(c.r*.6))<1)herirJugador(c.dmg,p.x,p.y)}
- C.charcos=C.charcos.filter(c=>c.t>0);actualizaLev(dt)}
+ C.charcos=C.charcos.filter(c=>c.t>0);actualizaLev(dt);avisosCombate(dt)}
 
 /* dibujo: lo que va en el suelo (charcos y avisos) y lo que va en el aire (proyectiles y líneas de mira) */
 function dibujaSueloNuevos(g){const T=C.t;dibujaSueloLev(g);
@@ -67,4 +110,6 @@ function dibujaAireNuevos(g){const T=C.t;dibujaAireLev(g);
   else{g.fillStyle='#3a8a2a';g.beginPath();g.arc(x,y,3,0,6.283);g.fill();g.fillStyle='#c8ff9a';g.fillRect(x-1.2,y-1.2,1.5,1.5)}}
  /* línea de mira del francotirador: tenue mientras apunta, intensa en el último instante */
  for(const e of C.en)if(e.k==='franco'&&e.st===1&&e.hp>0){const fij=e.tt<=.3,x0=e.x+Math.cos(e.mira)*16,y0=e.y-4+Math.sin(e.mira)*16;
-  g.globalAlpha=fij?.85:.3+.15*Math.sin(T*20);g.strokeStyle='#ff4d6d';g.lineWidth=fij?1.2:.6;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0+Math.cos(e.mira)*520,y0+Math.sin(e.mira)*520);g.stroke();g.globalAlpha=1}}
+  g.globalAlpha=fij?.85:.3+.15*Math.sin(T*20);g.strokeStyle='#ff4d6d';g.lineWidth=fij?1.2:.6;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0+Math.cos(e.mira)*520,y0+Math.sin(e.mira)*520);g.stroke();g.globalAlpha=1}
+ /* el aviso gritado va encima de todo */
+ dibujaGrito(g)}

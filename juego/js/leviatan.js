@@ -209,21 +209,6 @@ EVENTOS.push(
   {t:'Pasar de largo',ef:()=>'Los dejas trabajar. El ruido de las sierras te sigue un buen rato.'}]});
 
 /* =====================================================================================
-   Avisos gritados: cada mecánica o enemigo nuevo se explica jugando, con un bocadillo
-   como si alguien de la tripulación gritara. Sale una vez por combate y solo las primeras
-   partidas (GRITO_VECES por aviso, guardado en el legado).
-   ===================================================================================== */
-const GRITO_VECES=3;
-function grito(k,txt){if(!C||!C.pl)return;C.gritosVistos=C.gritosVistos||{};if(C.gritosVistos[k])return;C.gritosVistos[k]=1;
- LEG.gritos=LEG.gritos||{};if((LEG.gritos[k]||0)>=GRITO_VECES)return;LEG.gritos[k]=(LEG.gritos[k]||0)+1;guardarLegado();
- const q=C.ship?null:C.al.find(a=>!a.ko);C.grito={k,txt,t:3.4,q,quien:q?q.c.n:(C.ship?'Puente':'Tripulación')};sfx('alarma')}
-function dibujaGrito(g){const G=C.grito;if(!G)return;const o=G.q&&!G.q.ko?G.q:C.pl;
- g.save();g.globalCompositeOperation='source-over';g.font='8px "Jersey 10"';const tx=G.txt,w=Math.min(250,g.measureText(tx).width+12),h=22,x=Math.max(6,Math.min(CW-w-6,o.x-w/2)),y=Math.max(6,o.y-62),a=Math.min(1,G.t/.3);
- g.globalAlpha=a;g.fillStyle=OUT;g.fillRect(x-1,y-1,w+2,h+2);g.fillStyle='#f0ead8';g.fillRect(x,y,w,h);
- const cx=Math.max(x+6,Math.min(x+w-6,o.x));g.beginPath();g.moveTo(cx-4,y+h);g.lineTo(cx+4,y+h);g.lineTo(o.x,Math.min(o.y-20,y+h+8));g.fill();
- g.fillStyle='#a83a2a';g.font='6px Silkscreen';g.textAlign='left';g.fillText(G.quien.toUpperCase(),x+5,y+8);g.fillStyle='#1a1020';g.font='8px "Jersey 10"';g.fillText(tx,x+5,y+18,w-10);g.restore()}
-
-/* =====================================================================================
    Sector 2: el Santuario de los Cantores
    ===================================================================================== */
 /* confianza de la Orden Peregrina (de −100 a 100): mejora lo que ofrecen sus templos */
@@ -383,13 +368,13 @@ function destinosLev(s,nodos){const libres=()=>nodos.filter(q=>q.col>=2&&q.col<=
  if(s===2)poner('templo',2);if(s===3){poner('manada',3);poner('templo',1)}}
 
 /* lo de los sectores 2 y 3 que pasa en cada fotograma de combate */
-function actualizaLev2(dt){if(C.grito){C.grito.t-=dt;if(C.grito.t<=0)C.grito=null}cantorEnCombate(dt);
+function actualizaLev2(dt){cantorEnCombate(dt);
 }
 function dibujaAireLev2(g){const T=C.t,p=C.pl;
  for(const e of C.en)if(e.k==='contramaestre'&&e.barre>0){g.globalAlpha=.25+.3*((T*10|0)%2);g.strokeStyle='#ff4d6d';g.lineWidth=2;g.beginPath();g.ellipse(e.x,e.y,72,54,0,0,6.283);g.stroke();g.globalAlpha=1}
  const K=C.cantor;if(K&&spr.cantorAl){const s=spr.cantorAl[(T*3|0)%2];g.save();g.globalAlpha=.9;if(p.x<K.x){g.translate(K.x,0);g.scale(-1,1);g.translate(-K.x,0)}g.drawImage(s,K.x-s.width/2|0,K.y-s.height/2|0);g.restore();
   g.globalAlpha=.25+.1*Math.sin(T*3);g.fillStyle='#e8c8ff';g.beginPath();g.ellipse(K.x,K.y+16,10,3,0,0,6.283);g.fill();g.globalAlpha=1}
- dibujaGrito(g)}
+}
 
 /* ---------- los sectores 2 y 3 de la campaña ---------- */
 CAMP_DATOS.leviatan.escala=[1.1,1.5,1.85];

@@ -242,7 +242,7 @@ const PRUEBAS={
   /* el viejo Tobías y la capitana Ámbar: atacan, cambian de fase y terminan al vencer */
   for(const t of['elite','jefe']){await combatir(p,`combateDe('${t}',1)`);await esperar(1500);
    r=await p.evaluate(()=>{const j=C.jefe;if(!j)return{nada:1};C.pl.hp=C.pl.max=9999;const v={k:j.k,arpon:0,estaca:0,embiste:0,fases:new Set()};
-    for(let i=0;i<1500;i++){pasoCombate(1/60);if((C.arpones||[]).length)v.arpon=1;if((C.estacas||[]).length)v.estaca=1;if(j.em===2)v.embiste=1;if(j.fase)v.fases.add(j.fase);if(i===500)j.hp=j.max*.5;if(i===1000)j.hp=j.max*.2;
+    for(let i=0;i<1500;i++){if(i<500)j.hp=Math.max(j.hp,j.max*.7);else if(i<1000)j.hp=Math.max(j.hp,j.max*.25);pasoCombate(1/60);if((C.arpones||[]).length)v.arpon=1;if((C.estacas||[]).length)v.estaca=1;if(j.em===2)v.embiste=1;if(j.fase)v.fases.add(j.fase);if(i===500)j.hp=j.max*.5;if(i===1000)j.hp=j.max*.2;
      if(C.pl.x<60||C.pl.x>CW-60||C.pl.y<60||C.pl.y>CH-60){C.pl.x=CW/2;C.pl.y=CH/2+60}}v.fases=[...v.fases];return v});
    afirmar(!r.nada,'no aparece el jefe del combate '+t);
    afirmar(t==='elite'?r.k==='tobias'&&r.arpon&&r.estaca:r.k==='ambar'&&r.embiste&&r.arpon&&r.fases.length===3,'el jefe no hace lo suyo: '+JSON.stringify(r));
@@ -300,6 +300,17 @@ const PRUEBAS={
   afirmar(r.ult&&r.esc,'el sector 3 no cierra la campaña o faltan escenas: '+JSON.stringify(r));
   await p.evaluate(()=>{OPC.dialogos=false;irFin(true)});await esperar(800);
   r=await p.evaluate(()=>({g:LEG.ganadas,tro:trofeos('leviatan')}));afirmar(r.g.leviatan===1&&r.tro>=5,'la victoria no se apunta al Leviatán: '+JSON.stringify(r));return p},
+ 'avisos gritados: los enemigos y peligros de siempre avisan de qué hacer, una vez por combate':async b=>{const p=await abrir(b);await partida(p);
+  await combatir(p,'combateDe("mercante",2)');
+  const r=await p.evaluate(()=>{LEG.gritos={};C.inter=0;C.en=[];C.pl.hp=C.pl.max=9999;C.pl.x=CW/2;C.pl.y=CH/2;
+   spawnEn('escudero',CW/2+60,CH/2);spawnEn('cura',CW/2-60,CH/2);const f=spawnEn('franco',CW/2,CH/2-150);f.st=1;f.tt=2;f.mira=Math.PI/2;const k=spawnEn('kami',CW/2+120,CH/2);k.st=1;k.tt=2;
+   C.brecha={L:LOCKS[0],t:2};C.charcos.push({x:100,y:100,r:20,t:3,dmg:1});C.arcos.push({x0:50,y0:50,tx:300,ty:200,t:0,dur:1,tipo:'granada',dmg:1,r:30});
+   for(let i=0;i<3;i++){C.timer=99;pasoCombate(1/60)}const vistos=Object.keys(LEG.gritos);
+   const antes={...LEG.gritos};for(let i=0;i<30;i++){C.timer=99;pasoCombate(1/60)}const repite=Object.keys(LEG.gritos).some(k=>LEG.gritos[k]!==antes[k]);
+   return{vistos,repite,bocadillo:!!C.grito&&!!C.grito.quien}});
+  for(const k of['escudero','cura','franco','kami','brecha','acido','granada'])afirmar(r.vistos.includes(k),'no avisa de: '+k+' ('+r.vistos.join(', ')+')');
+  afirmar(!r.repite&&r.bocadillo,'el aviso se repite en el mismo combate o no sale el bocadillo: '+JSON.stringify(r));
+  await esperar(600);return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);

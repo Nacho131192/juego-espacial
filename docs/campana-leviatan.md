@@ -183,10 +183,16 @@ Todo está en `juego/js/leviatan.js`.
 Pedidos el 16-12-2026, para hacerlos al terminar todas las campañas y no antes:
 1. **Cinemáticas** acordes con la historia y las campañas.
 2. **Resolución de los píxeles:** revisar el tamaño de todas las imágenes, por si se sube un poco la calidad del grafismo sin dejar de ser pixel art.
-3. **Revisión paso a paso** de todo. Ya hay un punto apuntado: en el mapa del sector, el jefe final no debe salir como el personaje flotando en el espacio. Debe salir su nave si el combate es en el espacio, o un planeta si es en tierra.
+3. **Abordajes nuevos:** diseñar interiores de abordaje acordes con cada campaña (balleneras y factorías, templos, el interior del leviatán…). Ahora se usan los de siempre.
+4. **Revisión paso a paso** de todo. Ya hay un punto apuntado: en el mapa del sector, el jefe final no debe salir como el personaje flotando en el espacio. Debe salir su nave si el combate es en el espacio, o un planeta si es en tierra.
 
 ## Regla para mecánicas y enemigos nuevos
 Cada mecánica o enemigo nuevo se explica jugando, con un **aviso gritado**: un bocadillo como si alguien de la tripulación gritara, en el momento justo. Por ejemplo: «¡Una rémora! ¡Corre para quitártela!». Sale las primeras veces y no hay pantallas de instrucciones.
+
+El sistema está en `juego/js/enemigos.js` (`grito`, `avisosCombate`) y vale para todo el juego. También avisa de lo que ya había antes:
+- enemigos: escudero, kamikaze, curandero, nodriza, minas del minador y del bombardero, francotirador, dron reparador y excavador;
+- jefes: la embestida de Madre Brasa, el láser de la Centinela, el hielo de Escarcha, la carga de Ojo Rojo y las crías de la Reina;
+- peligros: granadas, ácido, brecha en el casco, fuga de vapor, géiser, la consola que se hackea y la puerta de la sala limpia.
 
 ## Próximo paso
 **Fase 3:** los sectores 2 (el Santuario de los Cantores, con la ayuda de los Cantores y el Contramaestre) y 3 (la Migración, con la factoría ballenera «las Fauces» y los nodos que se mueven).
