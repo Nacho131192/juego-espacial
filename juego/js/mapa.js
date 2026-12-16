@@ -19,10 +19,13 @@ function generarSector(s){
  /* atajos: saltan una columna a cambio de más combustible y riesgo */
  for(let i=0;i<1+rnd(2);i++){const c=1+rnd(4),a=pick(col(c)),b=pick(col(c+2));if(a&&b&&!enl.some(([x,y])=>x===a.id&&y===b.id))enl.push([a.id,b.id,1])}
  nodos.forEach(n=>{if(n.tipo==='evento')n.ev=null});
+ /* la corriente (ruta del Leviatán): un camino de rutas del inicio al jefe a favor de la migración; saltar por ellas no gasta combustible */
+ if(P&&secDe(s)&&secDe(s).corriente){let cur=ini;while(cur.col<COLS-1){const sal=enl.filter(l=>l[0]===cur.id&&!l[2]);if(!sal.length)break;const l=pick(sal);l[3]=1;cur=nodos[l[1]]}}
  const M={s,nodos,enl,inicio:ini.id,jefe:jefe.id};colocarCaido(M,s);colocarLeviatan(M,s);return M}
 
 const vecinos=id=>P.mapa.enl.filter(([a])=>a===id).map(([,b])=>b);
 const esAtajo=(a,b)=>P.mapa.enl.some(([x,y,t])=>x===a&&y===b&&t);
+const esCorriente=(a,b)=>P.mapa.enl.some(([x,y,,c])=>x===a&&y===b&&c);
 
 /* iconos de nodo (se generan una vez por sector) */
 let ICONOS_MAPA=null,FONDO_MAPA={};
@@ -30,7 +33,7 @@ function iconosMapa(){const sec=secDe(P.sector),k=(P.campana||CAMPANA)+P.sector;
  const merc=SC(RE(shipP({canon:1,torretas:0,blindaje:0,garfio:0},SHIPS[0],undefined,null),{'#74777f':'#8a7a5a','#7a6548':'#8a6a3a','#4e6163':'#6a5a40','#6c3b33':'#7a5a3a'}),.42/ESC_NAVE);
  const pec=[...SC(greyP(shipP({canon:1,torretas:0,blindaje:0,garfio:0},SHIPS[1],undefined,null)),.36/ESC_NAVE),['e',14,20,2,2,'#ff9a3c',{glow:1}]];
  const jefeP={ojo:()=>raster(34,40,SC(OJO(0),.55)),reina:()=>raster(48,36,SC(T(REINA(0),0,3),.58)),acorazado:()=>raster(64,42,SC(ACORAZADO(),.5))};
- ICONOS_MAPA={k,estacion:rICN(ICN.estacion),mercante:raster(28,44,merc),pecio:raster(28,40,pec),caido:raster(28,40,[...pec.slice(0,-1),['e',14,20,2.4,2.4,'#6cc8dc',{glow:1}]]),planeta:planet(13,sec.pc),base:rICN(ICN.base),evento:rICN(ICN.evento),jefe:(jefeP[sec.jefe]||(()=>big(spr[sec.jefe][0],48,40)))(),
+ ICONOS_MAPA={k,estacion:rICN(ICN.estacion),mercante:raster(28,44,merc),pecio:raster(28,40,pec),caido:raster(28,40,[...pec.slice(0,-1),['e',14,20,2.4,2.4,'#6cc8dc',{glow:1}]]),planeta:planet(13,sec.pc),base:rICN(ICN.base),evento:rICN(ICN.evento),jefe:(jefeP[sec.jefe]||JEFE_ICONO[sec.jefe]||(()=>big(spr[sec.jefe][0],48,40)))(),
   tormenta:rICN(ICN.tormenta),negro:rICN(ICN.negro),astillero:rICN(ICN.astillero),refugio:rICN(ICN.refugio),elite:rICN(ICN.elite),patrulla:raster(30,28,SC(CAZA_A(),.8))};
  for(const k of DESTINOS_NUEVOS)ICONOS_MAPA[k]=rICN(ICN[k]);
  return ICONOS_MAPA}
@@ -48,8 +51,10 @@ function dibujaMapa(g,t){const M=P.mapa,I=iconosMapa(),cur=M.nodos[P.nodo],vec=v
   const gr=g.createRadialGradient(cx,cy,0,cx,cy,rr);gr.addColorStop(0,'rgba(255,181,71,.07)');gr.addColorStop(1,'rgba(255,181,71,0)');g.fillStyle=gr;g.fill();
   g.font='5px Silkscreen';g.textAlign='center';g.fillStyle='rgba(255,181,71,.8)';g.fillText('ALCANCE DEL MOTOR · 1 SALTO',Math.max(cx,70),Math.min(cy+rr+7,300));g.restore()}
  /* rutas */
- for(const[a,b,at]of M.enl){const A=M.nodos[a],B=M.nodos[b],[ax,ay]=mapaPos(A),[bx,by]=mapaPos(B),n=Math.hypot(bx-ax,by-ay)/4|0,on=a===P.nodo,sel=on&&b===mapaSel,hecho=A.hecho&&B.visto;
-  const col=sel?'#ffe0a0':on?(at?'#c08aff':'#ffb547'):at?'#4a3a6a':hecho?'#6a7380':'#28323e',w=on?1.6:1.2;
+ for(const[a,b,at,co]of M.enl){const A=M.nodos[a],B=M.nodos[b],[ax,ay]=mapaPos(A),[bx,by]=mapaPos(B),n=Math.hypot(bx-ax,by-ay)/4|0,on=a===P.nodo,sel=on&&b===mapaSel,hecho=A.hecho&&B.visto;
+  const col=sel?'#ffe0a0':co?(on?'#9ff0ff':'#3a9ab8'):on?(at?'#c08aff':'#ffb547'):at?'#4a3a6a':hecho?'#6a7380':'#28323e',w=on||co?1.6:1.2;
+  /* la corriente brilla en azul */
+  if(co){g.save();g.globalAlpha=.18+.08*Math.sin(t*2+a);g.strokeStyle='#7fe3ff';g.lineWidth=4;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();g.restore()}
   for(let i=1;i<n;i++){if(on?((i+(t*6|0))%3===0):i%2)continue;g.fillStyle=col;g.fillRect(ax+(bx-ax)*i/n-w/2,ay+(by-ay)*i/n-w/2+(at?Math.sin(i*.9)*1.5:0),w,w)}}
  /* destinos */
  g.save();g.textAlign='center';g.font='5px Silkscreen';
@@ -70,14 +75,15 @@ function nodoEn(x,y){const M=P.mapa;let b=null,bd=24;for(const n of M.nodos){con
 /* coste y efectos de un salto */
 /* rasgos de nave: el Almirante gasta el doble; la Golondrina cruza las tormentas sin gastar de más; Bandera Negra paga más sueldos y la Peregrina la mitad */
 function costeSalto(dest){const n=P.trip.length+1,atajo=dest!=null&&esAtajo(P.nodo,dest),id=P.nave.id,ks=id==='bandera'?1.25:id==='peregrina'?.5:1;
- return{combustible:(id==='almirante'?2:1)+(atajo&&id!=='golondrina'?1:0),atajo,raciones:Math.ceil(n/2),sueldos:CAPITANES[P.cap.id].bonus.mecenas?0:Math.round(P.trip.reduce((a,c)=>a+c.sueldo,0)*ks)}}
+ const corriente=dest!=null&&esCorriente(P.nodo,dest);
+ return{combustible:corriente?0:(id==='almirante'?2:1)+(atajo&&id!=='golondrina'?1:0),atajo,corriente,raciones:Math.ceil(n/2),sueldos:CAPITANES[P.cap.id].bonus.mecenas?0:Math.round(P.trip.reduce((a,c)=>a+c.sueldo,0)*ks)}}
 /* daño de las tormentas: la Golondrina, tan ligera, recibe el doble */
 const danoTormenta=()=>naveEs('golondrina')?2:1;
 function avancePersecucion(){let v=16-stNave(P).Velocidad*1.6-P.nave.up.motor*1.2;v*=[1,1,.75,.5][P.nave.salas.puente];if(P.nave.up.garfio)v*=.85;if(P.trip.some(c=>c.rama==='navegante'))v*=.75;if(P.rep.piratas>30)v*=.6;v*=marcaPersecucion();if(naveEs('morsa'))v*=1.15;if(naveEs('sombra'))v*=.5;return Math.max(3,Math.round(v))}
 function saltar(id){const c=costeSalto(id),msgs=[];
  if(c.atajo&&Math.random()<.3){const d=Math.round(cascoMax(P)*.08*danoTormenta());P.nave.casco=Math.max(1,P.nave.casco-d);msgs.push('La ruta por la tormenta castiga el casco: −'+d+'.')}
  for(let i=1;i<c.combustible;i++)if(P.rec.combustible>=1)P.rec.combustible--;
- if(P.rec.combustible>=1)P.rec.combustible--;else{const d=Math.round(cascoMax(P)*.15);P.nave.casco=Math.max(1,P.nave.casco-d);moral(P,-10);msgs.push('Sin combustible: avanzas a la deriva. −'+d+' casco y −moral.')}
+ if(c.corriente){}else if(P.rec.combustible>=1)P.rec.combustible--;else{const d=Math.round(cascoMax(P)*.15);P.nave.casco=Math.max(1,P.nave.casco-d);moral(P,-10);msgs.push('Sin combustible: avanzas a la deriva. −'+d+' casco y −moral.')}
  if(P.rec.raciones>=c.raciones)P.rec.raciones-=c.raciones;else{P.rec.raciones=0;moral(P,-15);P.cap.vida=Math.max(1,P.cap.vida-4);msgs.push('No hay raciones para todos: −moral y −4 vida.')}
  if(c.sueldos){if(P.rec.cr>=c.sueldos)P.rec.cr-=c.sueldos;else{P.rec.cr=0;moral(P,-10);msgs.push('No puedes pagar los sueldos: −moral.')}}
  if(CAPITANES[P.cap.id].bonus.curaSalto)P.trip.forEach(x=>{if(x.herida&&Math.random()<.3){x.herida=0;msgs.push('Doc Marrow cura la herida de '+x.n+'.')}});

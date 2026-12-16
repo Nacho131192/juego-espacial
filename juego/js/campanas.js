@@ -10,7 +10,11 @@
      esc: prefijo de sus escenas en ESCENAS (vacío = las de siempre) · victoria: cinemática final (opcional) */
 const CAMP_DATOS={
  ojorojo:{n:'La Carta del Vacío',sectores:SECTORES,escala:[1,1.5,1.85],esc:'',victoria:'acorazado',
+  fin:{t:'El Almirante ha caído',d:'Eres la leyenda más temida de los tres sectores. Las cantinas cantarán tu nombre.'},
   perseguidor:{n:'La banda de Ojo Rojo',corto:'Ojo Rojo',de:'de Ojo Rojo',barra:'Ojo Rojo te persigue',alcanza:'¡La banda de Ojo Rojo te ha alcanzado!'}}};
+/* texto de la pantalla de victoria si la campaña no trae el suyo */
+const FIN_GENERICO={t:'Campaña superada',d:'La carta guarda una luz más.'};
+for(const c of Object.values(CAMP_DATOS))c.fin=c.fin||FIN_GENERICO;
 const campDe=id=>CAMP_DATOS[id||CAMPANA]||CAMP_DATOS[CAMPANA];
 /* la campaña de la partida en curso (o la de Ojo Rojo si no hay partida) */
 const campActual=()=>campDe(P&&P.campana);

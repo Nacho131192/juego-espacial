@@ -55,7 +55,8 @@ let selCamp=0;
 function estadoCara(c){if(!c.id)return{t:'Sin luz',d:'Nadie sabe qué marca esta cara.',ok:0};
  if(c.frag&&!campanaEncendida(c))return{t:`Sellada · ${(LEG.fragmentos||[]).length} de ${c.frag} fragmentos`,d:c.d,ok:0};
  if(!c.lista)return{t:'Dormida',d:c.d+' Esta ruta aún no se puede seguir.',ok:0};
- return{t:campanaGanada(c.id)?'Completada · rejugable':'Disponible',d:c.d,ok:1}}
+ if(c.obras)return{t:(c.principal?'Ruta principal':'Ruta')+' · en construcción',d:c.d+' '+c.obras,ok:1};
+ return{t:campanaGanada(c.id)?'Completada · rejugable':c.principal?'Ruta principal':'Disponible',d:c.d,ok:1}}
 function cristalCara(c,on){const col=COL_CARA[c.cara];
  if(!col)return`<svg viewBox="0 0 40 52"><polygon points="20,2 36,18 20,50 4,18" fill="#2a2f38"/><polygon points="20,2 36,18 20,22" fill="#3a414c"/><polyline points="14,10 22,24 17,34 24,44" fill="none" stroke="#0a0c10" stroke-width="2"/><polyline points="15,10 23,24 18,34 25,44" fill="none" stroke="#8a93a0" stroke-opacity=".35" stroke-width=".6"/></svg>`;
  return`<svg viewBox="0 0 40 52"${on?` style="filter:drop-shadow(0 0 .9cqw ${col})"`:''}><polygon points="20,2 36,18 20,50 4,18" fill="${col}" opacity="${on?1:.3}"/><polygon points="20,2 36,18 20,22" fill="#fff" opacity="${on?.35:.08}"/><polygon points="4,18 20,22 20,50" fill="#000" opacity=".3"/><polyline points="4,18 20,2 36,18" fill="none" stroke="#fff" stroke-opacity="${on?.7:.15}" stroke-width=".8"/></svg>`}
@@ -121,7 +122,7 @@ function pintarMapa(){const M=P.mapa,cur=M.nodos[P.nodo],vec=vecinos(P.nodo),sel
   lado=`<span class="lbl">Destino seleccionado</span>
    <div class="bisel ico"><div class="crt">${im(Object.assign(big(iconosMapa()[sel.tipo],96),{className:"ico-dest"}))}</div></div>
    <div class="col" style="gap:.3cqw"><span class="lbl" style="color:${T2.col}">${T2.t}</span><h2 class="jt">${nom}</h2><p>${T2.d}</p>
-    ${esAtajo(P.nodo,sel.id)?`<p class="vi">Ruta por la tormenta: te saltas una parada${naveEs('golondrina')?'':', pero gasta más combustible'} y puede dañar el casco${danoTormenta()>1?' (doble daño en tu nave)':''}.</p>`:''}${sel.objetivo?'<p class="oro">Objetivo de un contrato.</p>':''}</div>
+    ${esAtajo(P.nodo,sel.id)?`<p class="vi">Ruta por la tormenta: te saltas una parada${naveEs('golondrina')?'':', pero gasta más combustible'} y puede dañar el casco${danoTormenta()>1?' (doble daño en tu nave)':''}.</p>`:''}${esCorriente(P.nodo,sel.id)?'<p class="vi">Ruta de la corriente: vas a favor de la migración y el salto no gasta combustible.</p>':''}${sel.objetivo?'<p class="oro">Objetivo de un contrato.</p>':''}</div>
    <div class="costes"><span class="lbl">Combustible</span><span><b>−${cs.combustible}</b> <span class="tenue">· te quedan ${Math.max(0,P.rec.combustible-cs.combustible)}</span></span>
     <span class="lbl">Raciones</span><span><b>−${c.raciones}</b> <span class="tenue">· te quedan ${Math.max(0,P.rec.raciones-c.raciones)}</span></span>
     ${c.sueldos?`<span class="lbl">Sueldos</span><span><b>−${c.sueldos}</b> cr</span>`:''}
@@ -236,7 +237,7 @@ function resultados(r,despues){escena='resultado';const b=r.botin||{},lst=Object
   bt.replaceWith(Object.assign(document.createElement('span'),{className:'nota '+(gana?'vd':'rd'),textContent:gana?'¡La ruleta sonríe! +'+c+' CR.':'La casa gana: pierdes los '+c+' CR del botín.'}))},pris:(v,bt)=>{const c=nuevoTrip(P,null,35);bt.replaceWith(Object.assign(document.createElement('span'),{className:'nota vd',textContent:c.n+' se une a ti ('+ROLES[c.rol].n.toLowerCase()+').'}))}},()=>despues(r))}
 
 /* ================= EVENTOS ================= */
-function abrirEvento(n,avisos=''){if(!n.ev){P.flags=P.flags||{};const ok=EVENTOS.filter(e=>(!e.si||e.si(P))&&(!e.sec||e.sec===P.sector)&&!(e.u&&P.flags['ev_'+e.id])&&(!e.nave||eventoNaveOk(e))&&(!e.cap||eventoArcoOk(e)));
+function abrirEvento(n,avisos=''){if(!n.ev){P.flags=P.flags||{};const ok=EVENTOS.filter(e=>(!e.camp||e.camp===(P.campana||CAMPANA))&&(!e.si||e.si(P))&&(!e.sec||e.sec===P.sector)&&!(e.u&&P.flags['ev_'+e.id])&&(!e.nave||eventoNaveOk(e))&&(!e.cap||eventoArcoOk(e)));
   /* los eventos de naves bloqueadas salen aparte, una de cada cinco veces como mucho */
   /* el evento personal del capitán (final de su arco) sale la mitad de las veces mientras esté disponible */
   const per=ok.filter(e=>e.cap),nav=ok.filter(e=>e.nave),resto=ok.filter(e=>!e.nave&&!e.cap),enc=resto.filter(e=>e.u&&e.sec);
@@ -364,7 +365,7 @@ function pantallaFin(victoria,st,sec,capId,tot0,ren){
  const ceniza=victoria?'':`<div class="ceniza">${Array.from({length:22},(_,i)=>`<i style="left:${(i*41)%100}%;animation-delay:${(i*.47)%5}s;animation-duration:${6+(i%4)*1.5}s"></i>`).join('')}</div>`;
  const confeti=victoria?`<div class="confeti">${Array.from({length:36},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i*.23)%3.2}s;animation-duration:${3+(i%5)*.6}s;background:${['#e0a040','#ffd34d','#fff0b0','#c8881e'][i%4]}"></i>`).join('')}</div>`:'';
  render(`<div class="capa">${confeti}${ceniza}<div class="modal panel${victoria?' victoria':' derrota'}"><span class="tag ${victoria?'au':'rd'}">${victoria?'VICTORIA':'FIN DE LA PARTIDA'}</span>
-  ${victoria?`<div class="fila" style="flex-wrap:nowrap;align-items:center"><div class="medalla">${im(retratoCap(capId,72),8)}<i></i></div><div class="col" style="gap:.3cqw"><h2 class="dorado">El Almirante ha caído</h2><p class="dim" style="margin:0">Eres la leyenda más temida de los tres sectores. Las cantinas cantarán tu nombre.</p></div></div>`
+  ${victoria?`<div class="fila" style="flex-wrap:nowrap;align-items:center"><div class="medalla">${im(retratoCap(capId,72),8)}<i></i></div><div class="col" style="gap:.3cqw"><h2 class="dorado">${(campActual().fin||FIN_GENERICO).t}</h2><p class="dim" style="margin:0">${(campActual().fin||FIN_GENERICO).d}</p></div></div>`
   :`<div class="fila" style="flex-wrap:nowrap;align-items:center"><div class="retrato-roto">${im(retratoCap(capId,72),8)}<i></i></div><div class="col" style="gap:.3cqw"><h2 class="rd">Tu viaje acaba aquí</h2><p class="dim" style="margin:0">Tu nave se pierde en el vacío. Pero tu nombre sigue corriendo de boca en boca.</p></div></div>`}
   <div class="grid g4">${cifra('SECTOR',sec,0,' / 3')}${cifra('COMBATES',st.combates,1)}${cifra('ENEMIGOS',st.kills,2)}${cifra('SALTOS',st.saltos,3)}</div>
   <h3 class="au"><span class="cuenta" data-n="${ren}" data-i="4" data-pre="+">+0</span> de renombre${P.marca?` (${MARCAS[P.marca].n}: ×${multMarca(P.marca).toFixed(2).replace('.',',')})`:''}</h3><span class="nota">Gástalo en el legado: capitanes nuevos y ventajas para las próximas partidas.</span>

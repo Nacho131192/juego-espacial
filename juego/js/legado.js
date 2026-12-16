@@ -106,7 +106,7 @@ function irPreparativos(){escena='titulo';const mm=LEG.marcaMax||0,hr=huecosReli
 const campanaElegida=()=>{const c=cartaAbierta()&&CAMPANAS[selCamp];return c&&estadoCara(c).ok&&CAMP_DATOS[c.id]?c.id:CAMPANA};
 function zarparCon(prep){if(!naveLibre(selNave))selNave='mula';nuevaPartida(selCap,selNave,{...prep,campana:campanaElegida()});prepararPartida();nota('Zarpas desde la estación libre del '+secDe(1).n+'.');
  if(P.marca)nota(MARCAS[P.marca].n+' '+pers().de+': la travesía será más dura.');if(P.reto)nota('Condición: '+RETOS[P.reto].n.toLowerCase()+'.');if(P.caido)nota('Corre el rumor de que los restos de tu nave anterior siguen a la deriva '+enSector(P.caido.sector)+'.');
- sfx('salto');const empezar=()=>{irMapa();charla('inicio',()=>verCapitulo(()=>toast('Partida guardada automáticamente en cada salto.')))};if(!LEG.prologo){escena='mapa';pintarMapa();ofrecerPrologo(empezar)}else empezar()}
+ sfx('salto');const empezar=()=>{irMapa();charla(escId('inicio'),()=>verCapitulo(()=>toast('Partida guardada automáticamente en cada salto.')))};if(!LEG.prologo){escena='mapa';pintarMapa();ofrecerPrologo(empezar)}else empezar()}
 
 /* se llama al final de nuevaPartida: aplica maestría, marca, módulo, reliquias y pecio pendiente */
 function aplicarLegado(P,prep={}){const n=nivelMaes(P.cap.id),st=P.cap.st;

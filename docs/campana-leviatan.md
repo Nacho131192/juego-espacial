@@ -1,6 +1,6 @@
 # Campaña del Leviatán · Plan
 
-**Estado:** fases 0 y 1 terminadas (versión 0.11.0). Los diseños están elegidos (ver «Elección») y el juego ya admite varias campañas (ver «Base de varias campañas»). El siguiente paso es la fase 2, el sector 1 completo.
+**Estado:** fases 0, 1 y 2 terminadas (versión 0.12.0). El sector 1 se juega entero, con un final provisional (ver «Sector 1 en el juego»). El siguiente paso es la fase 3, los sectores 2 y 3.
 
 Este documento es la referencia de la campaña. La historia general (precursores, la Carta del Vacío, facciones, ganchos) está en [historia.md](historia.md); este plan debe respetarla.
 
@@ -131,8 +131,31 @@ Este documento es la referencia de la campaña. La historia general (precursores
 - La prueba «varias campañas» juega entera una campaña de prueba de cuatro sectores y comprueba que la de Ojo Rojo no cambia.
 - **Para la fase 2:** añadir `leviatan` a `CAMP_DATOS` y poner `lista:1` a su cara en `CAMPANAS` (`js/estado.js`). Faltan cosas que la base todavía no cambia por campaña: la música (con un 4.º sector suena la del 3.º), los eventos que nombran a Ojo Rojo (por ejemplo «¡Te abordan!») y la descripción de las marcas de dificultad en el legado.
 
+## Sector 1 en el juego (fase 2, hecha)
+Todo está en `juego/js/leviatan.js`.
+- **La cara del Eco** se enciende en la carta como «ruta principal · en construcción». Por ahora la campaña tiene un solo sector y termina con un final provisional (`lev_final`).
+- **Perseguidor:** la flota de la capitana Ámbar. Sus emboscadas son de balleneras.
+- **Combates:** abordajes, asaltos, defensas y pecios llevan balleneros. Los planetas siguen con los bichos de siempre, y las patrullas de la Armada no cambian.
+- **Enemigos:**
+  - Arponero: su arpón con cable te arrastra; una embestida rompe el cable.
+  - Despiezador: avisa, embiste con la sierra y se queda vendido.
+  - Gasero: lanza nubes que te frenan.
+  - Ballenera: en el espacio, tira de tu nave.
+- **El viejo Tobías Espina** (lugarteniente): abanicos de arpones, arpones clavados en el suelo que hieren y frenan y, herido, despiezadores de refuerzo.
+- **La capitana Ámbar** (jefa) tiene tres fases:
+  - carga con la lanza;
+  - arpón y carga encadenados;
+  - llama a su tripulación.
+- **La corriente:** un camino de rutas azules del inicio al jefe. Saltar por ellas no gasta combustible.
+- **Fondo y música:** fondo espacial nuevo (estilo 4: costillas de leviatán y luz fría) y música propia del sector (`SECT_MUS[3]`, `mapa4`, `combate4`).
+- **Historia:** escenas `lev_inicio`, `lev_lug1`, `lev_jefe1` y `lev_final`; retratos de Ámbar y Tobías; tres eventos propios (cría herida, eco en la carta y balleneros despiezando). Los eventos con `camp` solo salen en su campaña: «¡Te abordan!» y «Emisarios de Ojo Rojo» ya no salen en el Leviatán.
+- **Pendiente para más adelante:**
+  - Los abordajes usan los interiores de nave de siempre.
+  - Los nombres de los destinos del mapa siguen siendo los de siempre («Carguero mercante», «Base pirata»).
+  - El equilibrio está sin probar a mano: la vida de enemigos y jefes es una primera estimación.
+
 ## Próximo paso
-**Fase 2:** el sector 1 completo (Corriente de los Ecos, balleneros, arponero mayor, capitana ballenera y la corriente), con los diseños elegidos abajo y la paleta óxido y cuero.
+**Fase 3:** los sectores 2 (el Santuario de los Cantores, con la ayuda de los Cantores y el Contramaestre) y 3 (la Migración, con la factoría ballenera «las Fauces» y los nodos que se mueven).
 
 ## Fase 0 · catálogo de diseños (hecha)
 Se preparó un catálogo con varias alternativas de diseño para:
@@ -165,4 +188,6 @@ Dibujados con el motor del juego (`gfx.js` y `arte.js`), como el catálogo de na
 
 ## Preguntas abiertas
 - Cómo ayudan exactamente los Cantores en el sector 2: curación, información del mapa o un aliado en combate.
-- Nombres propios de la capitana ballenera, del arponero mayor y de la Gran Cantora.
+- Nombre propio de la Gran Cantora.
+
+**Decidido (16-12-2026):** la capitana ballenera es **la capitana Ámbar** y el arponero mayor, **el viejo Tobías Espina**. La cara del Eco se enciende en la carta desde la fase 2, marcada como «ruta principal · en construcción».

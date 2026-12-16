@@ -208,7 +208,9 @@ function combateDe(tipo,s,extra={}){
   defensa:{modo:'A',fondo:'propia',oleadas:2,dur:18,en:{pir:3,tir:1},botin:'cr',titulo:'Defiende tu nave'},
   jefe:sec.combJefe(s,sec)
  }[tipo];
- return{...C,sector:s,tipo,...extra}
+ /* cada campaña puede cambiar los enemigos y el título de los combates de siempre (js/campanas.js) */
+ const ov=campActual().combates;
+ return{...C,...(ov&&ov[tipo]?ov[tipo](s,sec):{}),sector:s,tipo,...extra}
 }
 
 /* ---------- eventos ---------- */
@@ -254,7 +256,7 @@ const EVENTOS=[
   {t:'Reparar el casco',ef:P=>{const m=cascoMax(P),c=Math.round(m*.35);P.nave.casco=Math.min(m,P.nave.casco+c);return'+'+c+' casco.'}},
   {t:'Reparar los cazas',ef:P=>{P.flota.forEach(f=>f.hp=fmax(f));return'Todos tus cazas quedan como nuevos.'}},
   {t:'Desmontar piezas',ef:P=>(dar(P,{piezas:10,chatarra:20}),'+10 piezas y +20 chatarra.')}]},
- {id:'abordado',t:'¡Te abordan!',d:'Piratas de Ojo Rojo se han enganchado a tu casco y entran por la esclusa.',op:[
+ {id:'abordado',camp:'ojorojo',t:'¡Te abordan!',d:'Piratas de Ojo Rojo se han enganchado a tu casco y entran por la esclusa.',op:[
   {t:'Defender la nave',ef:()=>({combate:'defensa',txt:'¡Todos a sus puestos!'})},
   {t:'Sellar la bodega y entregar parte del botín',ef:P=>{const c=Math.round(P.rec.cr*.25);dar(P,{cr:-c});return'Se llevan '+c+' créditos y se marchan.'}}]},
  /* eventos de las naves bloqueadas (uno por nave; ver docs/historia.md §7): superarlos rebaja su licencia a la mitad.

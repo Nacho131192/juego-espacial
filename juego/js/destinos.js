@@ -64,7 +64,7 @@ const LEV_PARTES=[
  {sector:3,req:()=>(LEG.rec.victorias||0)>=1}];
 const PREMIO_LEV=100;
 /* coloca el eco en el sector que toca, una vez por partida */
-function colocarLeviatan(M,s){const k=LEG.lev||0,pt=LEV_PARTES[k];if(!P||!pt||pt.sector!==s||!pt.req()||(P.flags&&P.flags.levHecho))return;
+function colocarLeviatan(M,s){if((P&&P.campana||CAMPANA)!==CAMPANA)return;const k=LEG.lev||0,pt=LEV_PARTES[k];if(!P||!pt||pt.sector!==s||!pt.req()||(P.flags&&P.flags.levHecho))return;
  const cand=M.nodos.filter(q=>q.col>=3&&q.col<=5&&['mercante','pecio','planeta','evento','tormenta'].includes(q.tipo));if(cand.length)pick(cand).tipo='leviatan'}
 function avanzaLev(txt){LEG.lev=(LEG.lev||0)+1;P.flags=P.flags||{};P.flags.levHecho=1;guardarLegado();return txt}
 function llegadaLeviatan(n,av){const k=LEG.lev||0,img=rICN(ICN.leviatan);

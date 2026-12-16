@@ -240,7 +240,7 @@ EVENTOS.push(
  {id:'bruja',t:'La bruja del asteroide',d:'Una anciana con implantes en los ojos lee el futuro en restos de motor.',op:[
   {t:'Pagarle 35 créditos',si:P=>P.rec.cr>=35,ef:P=>{dar(P,{cr:-35});const m=pick(MEJORAS);for(const k in m.ef){if(k==='vidaMax'){P.cap.vidaMax+=m.ef[k];P.cap.vida+=m.ef[k]}else P.cap.st[k]=(P.cap.st[k]||0)+m.ef[k]}return'«Veo… '+m.n.toLowerCase()+'». Y lo notas: '+m.d}},
   {t:'Reírse y marcharse',ef:()=>'La bruja te sonríe sin dientes.'}]},
- {id:'emisarios',sec:1,u:1,t:'Emisarios de Ojo Rojo',d:'Una lancha con bandera blanca: Ojo Rojo ofrece una tregua a cambio de 100 créditos.',op:[
+ {id:'emisarios',camp:'ojorojo',sec:1,u:1,t:'Emisarios de Ojo Rojo',d:'Una lancha con bandera blanca: Ojo Rojo ofrece una tregua a cambio de 100 créditos.',op:[
   {t:'Pagar la tregua (100 CR)',si:P=>P.rec.cr>=100,ef:P=>(dar(P,{cr:-100}),P.amenaza=Math.max(0,P.amenaza-40),'La persecución afloja… por ahora.')},
   {t:'Enviar la respuesta a cañonazos',ef:P=>(cambiaRep(P,'piratas',-5),{combate:'emboscada',txt:'Los emisarios traían escolta.'})}]},
  {id:'huevos',sec:2,t:'Huevos en la bodega',d:'Algo ha puesto huevos entre las cajas de la bodega. Laten.',op:[

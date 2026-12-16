@@ -206,13 +206,57 @@ const PRUEBAS={
   afirmar(r.o0===r.o1&&r.pr===3,'los trofeos no van a su campaña: '+JSON.stringify(r));
   await p.evaluate(()=>irFin(true));await esperar(800);r=await p.evaluate(()=>({g:LEG.ganadas,pr:trofeos('prueba')}));
   afirmar(r.g&&r.g.prueba===1&&r.pr===8,'la victoria no se apunta a su campaña: '+JSON.stringify(r));
-  /* el pecio del caído espera en su campaña, y la cara dormida del Leviatán no se puede elegir todavía */
+  /* el pecio del caído espera en su campaña, y una cara dormida (el Enjambre) no se puede elegir todavía */
   r=await p.evaluate(()=>{cerrarModales();LEG.caido={sector:2,campana:'prueba',cap:'Varo',cr:10,chatarra:1,piezas:1};nuevaPartida('varo','mula',{});const otra=!P.caido&&!!LEG.caido;
-   nuevaPartida('varo','mula',{campana:'prueba'});const suya=!!P.caido&&!LEG.caido;LEG.ganadas={ojorojo:1};selCamp=CAMPANAS.findIndex(c=>c.id==='leviatan');return{otra,suya,elegida:campanaElegida()}});
+   nuevaPartida('varo','mula',{campana:'prueba'});const suya=!!P.caido&&!LEG.caido;LEG.ganadas={ojorojo:1};selCamp=CAMPANAS.findIndex(c=>c.id==='enjambre');return{otra,suya,elegida:campanaElegida()}});
   afirmar(r.otra&&r.suya&&r.elegida==='ojorojo','el pecio o la carta no respetan la campaña: '+JSON.stringify(r));return p},
+ 'ruta del Leviatán: la cara del Eco se elige, la corriente no gasta combustible y el sector 1 se juega hasta su final provisional':async b=>{const p=await abrir(b);
+  /* la carta: tras ganar la primera campaña, el Eco se puede elegir y marca la ruta principal en construcción */
+  await p.evaluate(()=>{LEG.ganadas={ojorojo:1};LEG.prologo=1;OPC.consejos=false;guardarLegado();irNueva(0)});await esperar(300);
+  await p.click('[data-a="cara"][data-v="3"]');await esperar(200);
+  afirmar(!(await p.isDisabled('[data-a="sig"]'))&&(await p.textContent('.ficha-ruta')).includes('en construcción'),'la cara del Eco no se puede elegir o no dice que está en construcción');
+  await p.evaluate(()=>{selCap='varo';selNave='mula';zarparCon({})});await esperar(500);await sinConsejos(p);await p.evaluate(()=>{cerrarModales()});
+  let r=await p.evaluate(()=>({c:P.campana,n:numSectores(),sec:secDe(1).n,txt:document.getElementById('ui').textContent,corr:P.mapa.enl.filter(l=>l[3]).length}));
+  afirmar(r.c==='leviatan'&&r.n===1&&r.sec==='La Corriente de los Ecos'&&r.txt.includes('La capitana Ámbar te persigue')&&r.corr>=5,'la partida del Leviatán no empieza bien: '+JSON.stringify({...r,txt:r.txt.slice(0,90)}));
+  /* la corriente: saltar por ella no gasta combustible; por otra ruta, sí */
+  r=await p.evaluate(()=>{const ini=P.nodo,l=P.mapa.enl.find(q=>q[0]===ini&&q[3]),o=P.mapa.enl.find(q=>q[0]===ini&&!q[3]&&!q[2]);const c0=P.rec.combustible;saltar(l[1]);const c1=P.rec.combustible;
+   let c2=null;if(o){P.nodo=ini;saltar(o[1]);c2=P.rec.combustible}return{gratis:c1===c0,cuesta:o?c2===c1-1:true,coste:costeSalto(l[1]).combustible}});
+  afirmar(r.gratis&&r.cuesta,'la corriente no funciona: '+JSON.stringify(r));
+  /* los combates del Leviatán llevan balleneros, y cada uno hace lo suyo (se avanza el combate fotograma a fotograma) */
+  const paso=(n)=>p.evaluate(n=>{for(let i=0;i<n;i++)pasoCombate(1/60);return true},n);
+  r=await p.evaluate(()=>({m:combateDe('mercante',1),e:combateDe('emboscada',1),pe:combateDe('pecio',1)}));
+  afirmar(r.m.en.arponero&&r.m.titulo==='Abordaje a la ballenera'&&r.e.en.ballenera&&r.pe.en.ballenera,'los combates no llevan balleneros: '+JSON.stringify(r));
+  await combatir(p,'combateDe("mercante",1)');
+  r=await p.evaluate(()=>{C.pl.hp=C.pl.max=9999;C.inter=0;C.en=[];C.pl.x=CW/2;C.pl.y=CH/2;
+   const a=spawnEn('arponero',CW/2+150,CH/2),d=spawnEn('despiezador',CW/2-60,CH/2),g=spawnEn('gasero',CW/2,CH/2-130);a.cd=0;d.cd=0;g.cd=0;
+   const v={arpon:0,tiron:0,embiste:0,gas:0,lento:0};for(let i=0;i<900;i++){C.timer=99;pasoCombate(1/60);if((C.arpones||[]).length)v.arpon=1;if(C.tiron)v.tiron=1;if(d.em===2)v.embiste=1;if((C.gases||[]).length)v.gas=1;if(C.pl.lento>0)v.lento=1;
+    if(C.pl.x<60||C.pl.x>CW-60||C.pl.y<60||C.pl.y>CH-60){C.pl.x=CW/2;C.pl.y=CH/2}}return v});
+  afirmar(r.arpon&&r.tiron&&r.embiste&&r.gas&&r.lento,'algún ballenero no hace lo suyo: '+JSON.stringify(r));
+  await p.evaluate(()=>{cerrarModales();C=null});
+  /* la ballenera tira de tu nave en el espacio */
+  await combatir(p,'combateDe("pecio",1)');
+  r=await p.evaluate(()=>{C.pl.hp=C.pl.max=9999;C.inter=0;C.en=[];const e=spawnEn('ballenera',CW/2,90);e.cd=0;C.pl.x=CW/2;C.pl.y=CH-120;let t=0,y0=C.pl.y,mov=0;
+   for(let i=0;i<700;i++){C.timer=99;pasoCombate(1/60);if(C.tiron){t=1;mov=Math.max(mov,y0-C.pl.y)}}return{t,mov:Math.round(mov)}});
+  afirmar(r.t&&r.mov>5,'la ballenera no arrastra la nave: '+JSON.stringify(r));
+  await p.evaluate(()=>{cerrarModales();C=null});
+  /* el viejo Tobías y la capitana Ámbar: atacan, cambian de fase y terminan al vencer */
+  for(const t of['elite','jefe']){await combatir(p,`combateDe('${t}',1)`);await esperar(1500);
+   r=await p.evaluate(()=>{const j=C.jefe;if(!j)return{nada:1};C.pl.hp=C.pl.max=9999;const v={k:j.k,arpon:0,estaca:0,embiste:0,fases:new Set()};
+    for(let i=0;i<1500;i++){pasoCombate(1/60);if((C.arpones||[]).length)v.arpon=1;if((C.estacas||[]).length)v.estaca=1;if(j.em===2)v.embiste=1;if(j.fase)v.fases.add(j.fase);if(i===500)j.hp=j.max*.5;if(i===1000)j.hp=j.max*.2;
+     if(C.pl.x<60||C.pl.x>CW-60||C.pl.y<60||C.pl.y>CH-60){C.pl.x=CW/2;C.pl.y=CH/2+60}}v.fases=[...v.fases];return v});
+   afirmar(!r.nada,'no aparece el jefe del combate '+t);
+   afirmar(t==='elite'?r.k==='tobias'&&r.arpon&&r.estaca:r.k==='ambar'&&r.embiste&&r.arpon&&r.fases.length===3,'el jefe no hace lo suyo: '+JSON.stringify(r));
+   await p.evaluate(()=>{if(C&&C.jefe)C.jefe.hp=0});await esperar(3500);const est=await ganar(p,20000);afirmar(est==='resultado',`el combate ${t} se quedó ${est}`);await p.evaluate(()=>{cerrarModales();C=null})}
+  /* los eventos propios salen en su campaña y los de Ojo Rojo no */
+  r=await p.evaluate(()=>{const ok=EVENTOS.filter(e=>(!e.camp||e.camp===P.campana));return{lev:ok.some(e=>e.id==='lev_cria'),ojo:ok.some(e=>e.id==='abordado'||e.id==='emisarios')}});
+  afirmar(r.lev&&!r.ojo,'los eventos no respetan la campaña: '+JSON.stringify(r));
+  /* vencer a la jefa lleva al final provisional y la victoria se apunta al Leviatán */
+  await p.evaluate(()=>{OPC.dialogos=false;const n=P.mapa.nodos[P.mapa.jefe];P.nodo=n.id;n.hecho=1;P.stats.jefes++;irFin(true)});await esperar(800);
+  r=await p.evaluate(()=>({g:LEG.ganadas,tro:trofeos('leviatan'),ojo:trofeos('ojorojo')}));afirmar(r.g.leviatan===1&&r.tro>=5,'la victoria no se apunta al Leviatán: '+JSON.stringify(r));
+  afirmar(await p.evaluate(()=>['lev_inicio','lev_lug1','lev_jefe1','lev_final'].every(k=>ESCENAS[k]&&ESCENAS[k].length)),'faltan escenas del Leviatán');return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
-   for(const s of[1,2,3])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);
+   for(const s of[1,2,3,4])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);
    let max=0,maxK='';for(const k of ks){const t0=performance.now();construirEscenario(k);const d=performance.now()-t0;if(d>max){max=d;maxK=k}}return{n:ks.length,max:Math.round(max),maxK}});
   p.nota=`${t.n} escenarios; el más lento ${t.maxK}: ${t.max} ms${LENTO?' (CPU ×4 más lenta)':''}`;afirmar(t.max<(LENTO?2500:800),'un escenario tarda demasiado: '+p.nota);return p},
  'móvil: en horizontal se llega a todos los botones':async b=>{let p;for(const d of['iPhone SE landscape','iPhone 12 landscape','Pixel 5 landscape']){p=await abrir(b,devices[d]);
