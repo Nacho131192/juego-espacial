@@ -4,9 +4,11 @@ Lista de cosas que se dejan para más adelante, apuntada el 16-12-2026, al termi
 
 ## Para cuando estén todas las campañas
 1. **Cinemáticas** acordes con la historia y con cada campaña.
-2. **Resolución de los píxeles:** revisar el tamaño de todas las imágenes, por si se sube un poco la calidad del grafismo sin dejar de ser pixel art. Si se cambia, hay que hacerlo para todo a la vez, para no mezclar resoluciones.
-3. **Abordajes nuevos:** diseñar interiores de abordaje acordes con cada campaña. Por ejemplo: balleneras y factorías, templos de los Cantores o el interior del leviatán. Ahora se usan los de siempre.
-4. **Revisión paso a paso** de todo. Ya hay un punto apuntado: en el mapa del sector, el jefe final no debe salir como el personaje flotando en el espacio. Debe salir su nave si el combate es en el espacio, o un planeta si es en tierra.
+2. **Abordajes nuevos:** diseñar interiores de abordaje acordes con cada campaña. Por ejemplo: balleneras y factorías, templos de los Cantores o el interior del leviatán. Ahora se usan los de siempre.
+3. **Revisión paso a paso** de todo. Ya hay un punto apuntado: en el mapa del sector, el jefe final no debe salir como el personaje flotando en el espacio. Debe salir su nave si el combate es en el espacio, o un planeta si es en tierra.
+
+## Hecho desde que se apuntó la lista
+- **Resolución de los píxeles** (versión 0.15.0): se adelantó antes de seguir con las campañas, para que los diseños nuevos ya se hagan con el aspecto final. La densidad pasa de R=2 a R=3 (`juego/js/gfx.js`): cada píxel lógico se pinta con 3×3 píxeles reales, y el juego sigue midiendo 640×360. Personajes y naves ganan detalle fino, y el tramado de fondos y luces sale más fino. R=4 se descartó porque en un móvil de gama media el escenario más lento tardaba unos 3 s (el límite de la prueba es 2,5 s). Con R=3 tarda unos 1,8 s.
 
 ## Más adelante, sin fecha
 - **Equilibrio:** probar jugando la vida y el daño de los enemigos y jefes nuevos de la ruta del Leviatán. Ahora son una primera estimación. El simulador `node pruebas/equilibrio.js` puede ayudar.

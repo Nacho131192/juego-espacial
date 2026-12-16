@@ -9,7 +9,7 @@ function hsl2hex(h,s,l){h=((h%360)+360)%360;s=Math.max(0,Math.min(1,s));l=Math.m
 const toward=(h,t,a)=>{const d=((t-h+540)%360)-180;return h+Math.sign(d)*Math.min(Math.abs(d),a)};
 const RC={};function ramp(c){if(RC[c])return RC[c];const[h,s,l]=rgb2hsl(hex(c));return RC[c]=[-.27,-.13,0,.11,.21].map(d=>hsl2hex(d<0?toward(h,235,-d*45):toward(h,50,d*35),s*(d<0?.95:.85),l+d)).map(hex)}
 const NC={};function nucleo(c){if(NC[c])return NC[c];const[h,s,l]=rgb2hsl(hex(c));return NC[c]=hex(hsl2hex(h,s,Math.min(.9,l+.17)))}
-const R=2;/* densidad: cada pixel logico son RxR pixeles reales */
+const R=3;/* densidad: cada pixel logico son RxR pixeles reales */
 function cv2(w,h){const c=document.createElement('canvas');c.width=w*R;c.height=h*R;Object.defineProperty(c,'width',{value:w});Object.defineProperty(c,'height',{value:h});c._r=R;const x=c.getContext('2d');x.setTransform(R,0,0,R,0,0);x.imageSmoothingEnabled=false;return[c,x]}
 const _di=CanvasRenderingContext2D.prototype.drawImage;
 CanvasRenderingContext2D.prototype.drawImage=function(im,...a){const r=im&&im._r;if(r){if(a.length===2)return _di.call(this,im,a[0],a[1],im.width,im.height);if(a.length===8)return _di.call(this,im,a[0]*r,a[1]*r,a[2]*r,a[3]*r,a[4],a[5],a[6],a[7])}return _di.apply(this,[im,...a])};
