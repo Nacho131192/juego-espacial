@@ -106,6 +106,32 @@ Todos con su aviso gritado. Nombres provisionales.
 
 ---
 
+## Armas temáticas
+
+Tres armas del capitán hechas con restos del Enjambre, con una **etiqueta nueva, «Colmena»**, y su sinergia (las armas y sinergias están en `ARMAS`, `ETIQ` y `SINERGIAS`, en `juego/js/datos.js`; las nuevas, en un archivo propio como `armas2.js`). Nombres y números provisionales.
+
+| Arma | Qué hace | Etiquetas |
+|---|---|---|
+| **Lanzalarvas** | Dispara larvas domesticadas que persiguen al enemigo más cercano y lo muerden unos segundos antes de morir. | Colmena |
+| **Aguijón de reina** | Estoque: una estocada larga que envenena y salta a un segundo enemigo cercano. | Colmena, Filo |
+| **Mortero de esporas** | Una bola que revienta en una nube: frena y envenena a lo que queda dentro. | Colmena, Explosivo |
+
+- **Sinergia «Colmena»:** con 2 armas, el veneno dura el doble; con 3, los enemigos envenenados sueltan al morir una larva aliada que muerde a otro.
+- **Cómo se consiguen (propuesta):** durante la campaña salen en cofres, en el botín de los nidos y en las tiendas de las colonias. Al ganarla, pasan a las tiendas de todo el juego.
+- Cada arma lleva su icono y su aviso de la primera vez que se coge.
+
+## Escenarios
+
+| Dónde | Escenario | Cómo es |
+|---|---|---|
+| Tierra, sector 1 | **La colonia** | Campos de cultivo cubiertos de membrana, cúpulas rotas, tractores volcados, luz ámbar enferma. |
+| Tierra, sector 2 | **La galería** | Túneles de roca, raíces de colmena, huevos en las paredes; oscuro (ver «Oscuridad»). |
+| Tierra, sector 3 | **El interior de la colmena** | Paredes que laten, celdas hexagonales, membranas que se abren y se cierran. |
+| Abordaje | **La nave colonial infestada** | Interior de nave con capullos, membrana en las puertas y luces de emergencia. Sustituye a los interiores de siempre en los abordajes de esta campaña (adelanta el pendiente «abordajes nuevos» de pendientes.md). |
+| Espacio | **3 fondos** | Colonias en órbita con humo y cuarentena (balizas rojas de la Armada); el cinturón de asteroides huecos; la colmena del tamaño de una luna. |
+
+Los escenarios de tierra son nuevos tipos para el generador de `juego/js/escenarios.js`, como el `hueso` del Leviatán.
+
 ## Recompensas
 
 - **Trofeos propios** de la campaña (`LEG.trofeos.enjambre`), con uno por colonos salvados.
@@ -128,11 +154,12 @@ Todos con su aviso gritado. Nombres provisionales.
 5. El latido del mapa (sector 3).
 6. 8 enemigos nuevos y la nave incineradora.
 7. 2 lugartenientes de tierra, 1 de espacio, 2 jefes y la Colmena Madre en dos combates.
-8. 3 escenarios de tierra nuevos (colonia, galería, interior de la colmena) y 3 fondos de espacio.
-9. La música de los tres sectores.
-10. Eventos propios (cuarentena, colonos, Enjambre), escenas `enj_` y retratos (las reinas, la comandante).
-11. La Semilla del Enjambre en el astillero.
-12. Documentación: este plan al día y historia.md (cambiar «Campos de Ámbar», y marcar el Leviatán como hecho, que sigue como «Reservado»).
+8. 3 escenarios de tierra nuevos (colonia, galería, interior de la colmena), el interior de abordaje de la nave colonial infestada y 3 fondos de espacio.
+9. Las 3 armas temáticas, la etiqueta «Colmena» y su sinergia.
+10. La música de los tres sectores.
+11. Eventos propios (cuarentena, colonos, Enjambre), escenas `enj_` y retratos (las reinas, la comandante).
+12. La Semilla del Enjambre en el astillero.
+13. Documentación: este plan al día y historia.md (cambiar «Campos de Ámbar», y marcar el Leviatán como hecho, que sigue como «Reservado»).
 
 ---
 
@@ -140,9 +167,9 @@ Todos con su aviso gritado. Nombres provisionales.
 
 | Fase | Contenido | Resultado |
 |---|---|---|
-| **0 · Diseño** | Catálogo con 2 o 3 alternativas de cada enemigo, lugarteniente y jefe, paleta del Enjambre y elección de la Semilla. En `herramientas/enjambre/`, como el del Leviatán. | Catálogo elegido |
-| **1 · Sector 1** | Entrada de la campaña, la marea, las Colonias Caídas, rescates, cuarentena, enemigos de tierra, el Pastor y la Reina Hiladora. Final provisional. | La campaña se puede jugar (un sector) |
-| **2 · Sector 2** | Las Galerías, oscuridad, rutas ocultas, langostas y sacos de esporas, la Reina Zumbadora y el Gusano. | Dos sectores jugables |
+| **0 · Diseño** | Catálogo con 2 o 3 alternativas de cada enemigo, lugarteniente y jefe, iconos de las armas, paleta del Enjambre y elección de la Semilla. En `herramientas/enjambre/`, como el del Leviatán. | Catálogo elegido |
+| **1 · Sector 1** | Entrada de la campaña, la marea, las Colonias Caídas, rescates, cuarentena, enemigos de tierra, la colonia y la nave colonial infestada, el Pastor y la Reina Hiladora, lanzalarvas y aguijón de reina. Final provisional. | La campaña se puede jugar (un sector) |
+| **2 · Sector 2** | Las Galerías, oscuridad, rutas ocultas, langostas y sacos de esporas, la galería, la Reina Zumbadora y el Gusano, mortero de esporas y la sinergia «Colmena». | Dos sectores jugables |
 | **3 · Sector 3 y final** | La Colmena Madre, el latido, la comandante de la cuarentena, la Colmena Madre en dos combates, escenas finales, fragmento, Semilla y trofeos. | Campaña completa |
 
 Cada fase termina con las pruebas (`npm run pruebas`), versión subida y commit. Las pruebas nuevas siguen el modelo de las del Leviatán en `pruebas/ejecutar.js`: cada sector se juega entero y cada jefe hace lo suyo.
