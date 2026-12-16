@@ -48,7 +48,8 @@ const PRUEBAS={
   const L=await p.evaluate(()=>({caido:!!LEG.caido,maes:LEG.maes.varo,marca:LEG.marcaMax,vet:(LEG.vet||[]).length}));
   afirmar(L.caido&&L.maes>0&&L.marca===1&&L.vet>0,'el legado no se actualizó: '+JSON.stringify(L));
   await p.evaluate(()=>{LEG.renombre=999;LEG.mej.push('astillero','reliquia');LEG.sellos={recluta:3,piezas:20};guardarLegado();selCap='varo';selNave='mula';irPreparativos()});
-  for(const[a,v]of[['marca','1'],['mod','escudo'],['rel','0']])await p.click(`[data-a="${a}"][data-v="${v}"]`);await p.click('[data-a="zarpar"]');await esperar(600);
+  /* cada bloque de la lista de despegue muestra sus opciones a la derecha */
+  for(const[sec,a,v]of[['marca','marca','1'],['mod','mod','escudo'],['reliq','rel','0']]){await p.click(`[data-a="sec"][data-v="${sec}"]`);await p.click(`[data-a="${a}"][data-v="${v}"]`)}await p.click('[data-a="zarpar"]');await esperar(600);
   const N=await p.evaluate(()=>({marca:P.marca,escudo:P.nave.up.escudo,caido:!!P.caido&&P.caido.sector===3,sellos:P.trip.some(c=>c.nv===3)&&!Object.keys(LEG.sellos).length}));afirmar(N.marca===1&&N.escudo===1&&N.caido&&N.sellos,'los preparativos no se aplicaron: '+JSON.stringify(N));return p},
  'destinos: cada destino especial abre sus opciones':async b=>{const p=await abrir(b);await partida(p);
   for(const t of['arena','faro','contrab','nebciega','leviatan','tormenta','refugio','negro','astillero']){await p.evaluate(t=>{cerrarModales();irMapa();const n=P.mapa.nodos[3];n.tipo=t;n.hecho=0;P.nodo=3;P.rec.cr=500;llegarNodo([])},t);await esperar(300);
