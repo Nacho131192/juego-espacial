@@ -35,13 +35,6 @@ button:focus-visible{outline:.25cqw solid var(--cy);outline-offset:.2cqw}
 .stats{display:grid;grid-template-columns:auto 1fr;gap:.1cqw 1cqw;font-size:1.5cqw}
 .scroll{overflow:auto}
 .sep{border:0;border-top:.15cqw solid var(--ln);margin:.3cqw 0}
-/* título */
-#titulo{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding-left:7cqw;gap:1cqw;background:linear-gradient(90deg,#05070acc 0,#05070a66 45%,transparent 70%)}
-#titulo h1{font-size:8.4cqw;font-weight:400;color:#d8e2ea;text-shadow:.35cqw .35cqw 0 #3a2410,.7cqw .7cqw 0 #030405;letter-spacing:.05em;line-height:.95}
-#titulo .sub{font:1.3cqw Silkscreen,monospace;color:var(--cy);letter-spacing:.2em}
-#titulo .menu{display:flex;flex-direction:column;gap:.7cqw;width:22cqw;margin-top:1.5cqw}
-#titulo .menu button{text-align:left;font-size:2.1cqw}
-#titulo .pie{position:absolute;bottom:1.5cqw;left:7cqw;font-size:1cqw;color:var(--dim)}
 /* barra superior */
 .top{position:absolute;left:0;right:0;top:0;display:flex;gap:1.2cqw;align-items:center;padding:.6cqw 1cqw;background:linear-gradient(#05070ae6,#05070a99);border-bottom:.2cqw solid var(--ln);font:1.15cqw Silkscreen,monospace;flex-wrap:wrap}
 .top b{font-family:"Jersey 10";font-size:1.8cqw;font-weight:400}
@@ -118,12 +111,10 @@ body.tactil button{min-height:4.6cqw}
  button{font-size:2cqw}
  .modal{width:min(84cqw,100%)}
  .pausa{font-size:1.6cqw}
- #titulo .pie{font-size:1.5cqw}
  .toast{font-size:2cqw}
  .hud .tl{width:30cqw}
 }
 /* cuenta y formulario */
-#titulo .cuenta{position:absolute;right:2cqw;top:2cqw;font-size:1.7cqw}
 .campo{display:flex;flex-direction:column;gap:.3cqw;font-size:1.7cqw;color:var(--dim)}
 .campo input{font:400 2cqw "Jersey 10",sans-serif;color:var(--ink);background:#080b0e;border:.25cqw solid var(--ln);padding:.5cqw .8cqw;outline:none;user-select:text;-webkit-user-select:text;touch-action:manipulation}
 .campo input:focus{border-color:var(--cy)}
@@ -186,9 +177,6 @@ button[disabled]{background:#1a232c;color:#4c5a66;border-color:#030405;box-shado
 .vista{background:linear-gradient(#05070aea,#05070ad8),repeating-linear-gradient(90deg,transparent 0 9.9cqw,#1a232c88 9.9cqw 10cqw),repeating-linear-gradient(transparent 0 9.9cqw,#1a232c88 9.9cqw 10cqw)}
 .vista h2{color:#d8e2ea;text-shadow:.2cqw .2cqw 0 #030405}
 h3{color:#9fb4c4}
-/* título: consola de mando */
-#titulo .menu{padding:1.6cqw 1.4cqw 1.3cqw;width:25cqw}
-#titulo .menu::before{width:auto;height:auto;background:none;box-shadow:none;border-radius:0;animation:none;white-space:nowrap;content:"CONSOLA DE MANDO";position:absolute;left:1.4cqw;top:.45cqw;font:.85cqw Silkscreen,monospace;letter-spacing:.2em;color:var(--dim)}
 /* consejos del tutorial */
 #consejo{position:absolute;z-index:20;max-width:34cqw;pointer-events:auto;font-size:1.6cqw;padding:1.6cqw 1.5cqw 1.1cqw;display:flex;flex-direction:column;gap:.6cqw}
 #consejo .fila{justify-content:flex-end}#consejo p{margin:0;line-height:1.25}
@@ -222,20 +210,15 @@ h3{color:#9fb4c4}
  .stats{font-size:max(1.8cqw,11px)}
  .top{font-size:max(1.45cqw,10px)}
  .hud{font-size:max(1.6cqw,10px)}.hud .ayuda{font-size:max(1.4cqw,9.5px)}
- #titulo .pie{font-size:max(1.5cqw,10px)}#titulo .sub{font-size:max(1.3cqw,9px)}#titulo .menu::before{font-size:max(.85cqw,7.5px)}
  #consejo{font-size:max(2.3cqw,12px)}#consejo button{font-size:max(2.1cqw,12.5px);min-height:30px}
  .dialogo .txt{font-size:max(2.4cqw,13px)}
  .toast{font-size:max(2cqw,12px)}
 }
 body.tactil button{min-height:max(4.6cqw,34px);font-size:max(2cqw,13px)}
-/* poca altura (móvil en horizontal): el menú del título en dos columnas para que quepa con botones grandes */
-@container (max-height:430px){#titulo h1{font-size:7cqw}#titulo .menu{display:grid;grid-template-columns:1fr 1fr;width:48cqw}}
 /* altura real visible en el móvil (sin la barra del navegador) y sin la barra de inicio del iPhone */
 @supports (height:100dvh){#juego{width:min(100vw,calc((100dvh - env(safe-area-inset-bottom,0px))*1.7778));height:min(56.25vw,calc(100dvh - env(safe-area-inset-bottom,0px)))}}
 /* en pantallas táctiles la barra del jefe sube por encima de las etiquetas de los cazas y del botón de pausa */
 body.tactil .hud .jefe{bottom:9.5cqw;left:24cqw;right:24cqw}
-/* táctil: menú del título en dos columnas siempre (con botones grandes no cabe en una) */
-body.tactil #titulo .menu{display:grid;grid-template-columns:1fr 1fr;width:48cqw}
 /* táctil: pausa, deslizadores de volumen y campos de la cuenta con tamaño de dedo */
 body.tactil .hud .pausa{min-height:max(5.5cqw,36px)}
 body.tactil input[type=range]{height:32px}

@@ -13,9 +13,8 @@ const pips=(l,mx)=>'■'.repeat(l)+'□'.repeat(Math.max(0,mx-l));
 const RCOL={cr:'#ffd34d',chatarra:'#8a93b0',piezas:'#5ce1ff',mineral:'#b07bff',combustible:'#ff9a3c',raciones:'#7ad48c',artefactos:'#5cff9a'};
 const RNOM={cr:'CRÉDITOS',chatarra:'CHATARRA',piezas:'PIEZAS',mineral:'MINERAL',combustible:'COMBUSTIBLE',raciones:'RACIONES',artefactos:'ARTEFACTOS'};
 const res=(k,v)=>`<span class="res" title="${RNOM[k]}"><i style="background:${RCOL[k]}"></i>${v}</span>`;
-function barraSup(){const r=P.rec;return`<div class="top"><b class="au">${SECTORES[P.sector-1].n.toUpperCase()}</b>
- ${res('cr',r.cr+' CR')}${res('chatarra',r.chatarra)}${res('piezas',r.piezas)}${res('mineral',r.mineral)}${r.artefactos?res('artefactos',r.artefactos):''}${res('combustible',r.combustible+' COMB.')}${res('raciones',r.raciones+' RAC.')}
- <span class="res" style="margin-left:auto">CASCO <b class="${P.nave.casco<cascoMax(P)*.35?'rd':'cy'}">${P.nave.casco}/${cascoMax(P)}</b></span><span class="res">VIDA <b class="vd">${P.cap.vida}/${statsCap(P).vidaMax}</b></span></div>`}
+/* barra de recursos de las vistas: la misma de la consola del mapa */
+function barraSup(){return barraRec()}
 
 /* ================= TÍTULO ================= */
 /* el ventanal de proa: el lienzo dibuja el espacio y la nave; encima van el marco, el rótulo y la mesa de mando */
@@ -84,7 +83,7 @@ function continuarPartida(){if(P.pendiente)llegarNodo();else irMapa()}
 function irMapa(){escena='mapa';mapaSel=null;pintarMapa();setTimeout(()=>escena==='mapa'&&consejos('mapa'),400)}
 /* barra de recursos de la consola (mapa) */
 function barraRec(){const r=P.rec,cm=cascoMax(P),vm=statsCap(P).vidaMax;const e=(v,n,c)=>`<span class="etq lbl" title="${RNOM[n]}"><b style="color:${c}">${v}</b> ${{cr:'cr',chatarra:'chatarra',piezas:'piezas',mineral:'mineral',artefactos:'artefactos',combustible:'combustible',raciones:'raciones'}[n]}</span>`;
- return`<div class="barra-rec chapa"><span class="lbl fo sector">Sector ${['I','II','III'][P.sector-1]} · ${SECTORES[P.sector-1].n}</span>
+ return`<div class="barra-rec chapa k"><span class="lbl fo sector">Sector ${['I','II','III'][P.sector-1]} · ${SECTORES[P.sector-1].n}</span>
   ${e(r.cr,'cr','#f2c14e')}${e(r.chatarra,'chatarra','#c8cfe6')}${e(r.piezas,'piezas','#5ce1ff')}${e(r.mineral,'mineral','#c79bff')}${r.artefactos?e(r.artefactos,'artefactos','#5cff9a'):''}${e(r.combustible,'combustible',r.combustible<2?'#ff6464':'#ffa64d')}${e(r.raciones,'raciones','#8fe3a0')}
   <span class="vitales"><span class="lbl">Casco <b style="color:${P.nave.casco<cm*.35?'#ff6464':'#5ce1ff'}">${P.nave.casco}/${cm}</b></span><span class="lbl">Vida <b style="color:#7ee0a0">${P.cap.vida}/${vm}</b></span></span></div>`}
 function pintarMapa(){const M=P.mapa,cur=M.nodos[P.nodo],vec=vecinos(P.nodo),sel=mapaSel!=null?M.nodos[mapaSel]:null,c=costeSalto(),S=SECTORES[P.sector-1];
@@ -167,17 +166,43 @@ function hudCombate(init){if(!C)return;const p=C.pl;
  const g2=document.getElementById('hgrupo');const comb=C.combos.map(k=>`<span class="chip vi">${k.n.toUpperCase()}</span>`).join('');if(g2.dataset.h!==gr+comb){g2.dataset.h=gr+comb;g2.innerHTML=gr+comb}
  const bn=document.getElementById('hban');if(C.ban>0){bn.style.display='block';set('hban',C.banTxt)}else bn.style.display='none'}
 function pausaCombate(){if(!C||C.estado!=='jugando')return;C.estado='pausa';
- modal(`<h3>Pausa</h3><span class="nota">${C.cfg.titulo} · ${C.cfg.jefe?'jefe':'oleada '+C.ola+' de '+C.cfg.oleadas}</span><button data-a="seguir">Seguir</button><button class="sec" data-a="opc2">Sonido: ${OPC.sonido?'sí':'no'}</button>${C.ship&&!C.cfg.jefe?`<button class="sec" data-a="huir" ${P.rec.combustible<1?'disabled':''}>Huir del combate (−1 combustible, sin botín)</button>`:''}<button class="mal" data-a="rendir">Rendirse (fin de la partida)</button>`,
-  {seguir:()=>{cerrarModales();C.estado='jugando';alEsc=pausaCombate},opc2:(v,b)=>{OPC.sonido=OPC.sonido?0:.6;guardarOpc();b.textContent='Sonido: '+(OPC.sonido?'sí':'no')},
+ const p=C.pl,b=C.botin,bot=Object.keys(b).filter(k=>b[k]).map(k=>`<span class="lbl">${RNOM[k].toLowerCase()} <b style="color:${RCOL[k]}">+${b[k]}</b></span>`).join('')||'<span class="lbl">Botín · nada aún</span>';
+ const grupo=C.ship?C.ft.map(a=>`<span class="miembro">${im(big(spr[spCaza(a.f.t,a.f.nv)][0],32),2.2)}${FT[a.f.t].n} <span class="tenue">${Math.ceil(a.f.hp)}/${fmax(a.f)}</span></span>`).join('')||'<span class="tenue">Sin cazas</span>'
+  :C.al.map(a=>`<span class="miembro">${a.c.n.split(' ')[0]} <span class="${a.ko?'rojo':'tenue'}">${a.ko?'K.O.':Math.ceil(a.hp)+'/'+a.max}</span></span>`).join('')||'<span class="tenue">Vas solo</span>';
+ modal(`<div class="pausa-izq"><span class="lbl">Combate detenido · ${C.cfg.titulo}</span><h2 class="jt fo">Pausa</h2>
+   <button class="tecla on" data-a="seguir"><span class="led on"></span>Seguir<span class="k2">Esc</span></button>
+   <button class="tecla" data-a="opc2"><span class="led${OPC.sonido?' on':''}"></span>Sonido: ${OPC.sonido?'sí':'no'}</button>
+   ${C.ship&&!C.cfg.jefe?`<button class="tecla huir" data-a="huir" ${P.rec.combustible<1?'disabled':''}><span class="led r"></span>Huir · −1 combustible, sin botín</button>`:''}
+   <button class="tecla rendir" data-a="rendir"><span class="led"></span>Rendirse · fin de la partida</button></div>
+  <div class="bisel"><div class="crt"><span class="lbl">Estado</span>
+   <div class="dato"><span class="lbl">${C.cfg.jefe?'Combate':'Oleada'}</span><span class="jt fo">${C.cfg.jefe?'Jefe':C.ola+' / '+C.cfg.oleadas}</span></div>
+   ${C.cfg.jefe?'':`<div class="dato"><span class="lbl">Tiempo restante</span><span class="jt fo">${Math.max(0,Math.ceil(C.timer))}</span></div>`}
+   <div class="dato"><span class="lbl">${C.ship?'Casco':'Vida'} ${Math.ceil(p.hp)}/${Math.round(p.max)}</span><div class="pista"><div class="medidor" style="width:${Math.max(0,Math.min(100,p.hp/p.max*100))}%"></div></div></div>
+   <div class="dato"><span class="lbl">${C.ship?'Escuadrilla':'Grupo'}</span>${grupo}</div>
+   <div class="dato bot">${bot}</div></div></div>`,
+{seguir:()=>{cerrarModales();C.estado='jugando';alEsc=pausaCombate},opc2:(v,b)=>{OPC.sonido=OPC.sonido?0:.6;guardarOpc();b.innerHTML=`<span class="led${OPC.sonido?' on':''}"></span>Sonido: ${OPC.sonido?'sí':'no'}`},
    huir:()=>{P.rec.combustible--;P.nave.casco=Math.round(C.pl.hp);const f=C.fin;C=null;cerrarModales();nota('Huyes del combate.');f({victoria:true,huida:true,botin:{},heridos:[],subidas:[]})},
-   rendir:()=>{cerrarModales();C.estado='jugando';terminar(false)}});alEsc=ACC.seguir}
+   rendir:()=>{cerrarModales();C.estado='jugando';terminar(false)}},'modal panel k pausa-c');alEsc=ACC.seguir}
 function mostrarSubida(op,cb){modal(`<span class="tag au">¡SUBES A NIVEL ${P.cap.nivel}!</span><h3>Elige una mejora</h3><div class="grid g3">${op.map((m,i)=>`<button class="mej" data-a="m" data-v="${i}"><b>${m.n}</b><span>${m.d}</span></button>`).join('')}</div>`,{m:v=>{cerrarModales();cb(op[+v]);alEsc=pausaCombate}});alEsc=null}
 function resultados(r,despues){escena='resultado';const b=r.botin||{},lst=Object.keys(b).filter(k=>b[k]);
  let pris='';if(r.cfg&&r.cfg.prisioneros&&!r.huida)pris=P.trip.length<capTrip(P)?'<button class="sec" data-a="pris">Reclutar a un prisionero</button>':'<span class="nota">Hay prisioneros, pero no te quedan camarotes libres.</span>';
- render(`<div class="capa"><div class="modal panel"><span class="tag vd">${r.huida?'HUIDA':'VICTORIA'}</span><h2>${r.huida?'Te escapas':'Combate ganado'}</h2>
-  ${lst.length?`<div class="grid g3">${lst.map(k=>`<div class="carta"><span class="tag">${RNOM[k]}</span><b style="color:${RCOL[k]};font-size:2cqw">+${b[k]}</b></div>`).join('')}</div>`:'<span class="nota">Sin botín.</span>'}
-  ${r.kills?`<span class="nota">Enemigos abatidos: ${r.kills}</span>`:''}${r.subidas.map(s=>`<span class="nota cy">${s}</span>`).join('')}${r.heridos.map(s=>`<span class="nota rd">${s} queda herido (−25% daño hasta que lo curen).</span>`).join('')}
-  ${pris}<button data-a="ok">Continuar</button></div></div>`,{ok:()=>{despues(r)},pris:(v,bt)=>{const c=nuevoTrip(P,null,35);bt.replaceWith(Object.assign(document.createElement('span'),{className:'nota vd',textContent:c.n+' se une a ti ('+ROLES[c.rol].n.toLowerCase()+').'}))}},()=>despues(r))}
+ const ship=r.cfg&&r.cfg.modo==='B',caz=ship?P.flota.slice(0,capHangar(P)):[];
+ const filas=[...caz.map(f=>`<span class="miembro">${im(big(spr[spCaza(f.t,f.nv)][0],32),2.6)}${FT[f.t].n}<span class="lbl ${f.hp<=0?'rojo':f.hp<fmax(f)?'oro':'ok'}">${f.hp<=0?'Derribado':f.hp<fmax(f)?f.hp+' / '+fmax(f):'Ileso'}</span></span>`),
+  ...r.subidas.map(t=>`<span class="miembro"><span class="led on"></span><span class="fo">${t}</span></span>`),
+  ...r.heridos.map(t=>`<span class="miembro"><span class="led r"></span><span>${t} queda herido (−25% daño hasta que lo curen).</span></span>`)];
+ render(`<div class="capa resultados k"><div class="res-cab"><span class="lbl">Informe de combate${r.cfg&&r.cfg.titulo?' · '+r.cfg.titulo:''}</span><h1 class="jt fo">${r.huida?'Huida':'Victoria'}</h1></div>
+  <div class="res-cuerpo">
+   <div class="bisel"><div class="crt"><span class="lbl">Cifras</span>
+    <div class="cifra"><span class="lbl">Bajas</span><span class="jt fo">${r.kills||0}</span></div>
+    ${r.cfg&&!r.cfg.jefe&&r.cfg.oleadas?`<div class="cifra"><span class="lbl">Oleadas</span><span class="jt fo">${r.huida?'—':r.cfg.oleadas+' / '+r.cfg.oleadas}</span></div>`:''}
+    <div class="cifra"><span class="lbl">${ship?'Casco':'Vida'}</span><span class="jt fo">${ship?P.nave.casco+' / '+cascoMax(P):P.cap.vida+' / '+statsCap(P).vidaMax}</span></div></div></div>
+   <div class="botin chapa rem"><span class="lbl">${lst.length?'Botín cargado en bodega':'Sin botín'}</span>
+    <div class="botin-rej">${lst.map(k=>`<div class="etq"><i style="background:${RCOL[k]};box-shadow:0 0 .6cqw ${RCOL[k]}"></i><span class="jt" style="color:${RCOL[k]}">+${b[k]}</span><span class="lbl">${RNOM[k].toLowerCase()}</span></div>`).join('')}</div>
+    ${pris?`<div class="pris">${pris}</div>`:''}</div>
+   <div class="bisel"><div class="crt"><span class="lbl">${ship?'Escuadrilla y tripulación':'Tripulación'}</span>${filas.join('')||'<span class="tenue">Sin novedades.</span>'}</div></div>
+  </div>
+  <button class="tecla on continuar" data-a="ok"><span class="led on"></span>Continuar<span class="k2">Intro</span></button></div>`,
+{ok:()=>{despues(r)},pris:(v,bt)=>{const c=nuevoTrip(P,null,35);bt.replaceWith(Object.assign(document.createElement('span'),{className:'nota vd',textContent:c.n+' se une a ti ('+ROLES[c.rol].n.toLowerCase()+').'}))}},()=>despues(r))}
 
 /* ================= EVENTOS ================= */
 function abrirEvento(n,avisos=''){if(!n.ev){P.flags=P.flags||{};const ok=EVENTOS.filter(e=>(!e.si||e.si(P))&&(!e.sec||e.sec===P.sector)&&!(e.u&&P.flags['ev_'+e.id]));
@@ -331,23 +356,20 @@ function irLegado(tab='ven'){escena='titulo';
    comprar:v=>{const m=LEGADO_MEJ.find(x=>x.id===v);if(LEG.renombre>=m.coste&&!(m.req&&!LEG.mej.includes(m.req))){LEG.renombre-=m.coste;LEG.mej.push(v);guardarLegado();sfx('compra');irLegado('ven')}},
    cap:v=>{const c=CAPITANES[v];if(c.coste&&LEG.renombre>=c.coste){LEG.renombre-=c.coste;LEG.caps.push(v);guardarLegado();sfx('compra');irLegado('cap');comprobarLogros()}}},irTitulo)}
 function irOpciones(volver){const esc0=escena;
- const html=`<h3>Opciones</h3><div class="col">
-  <label class="fila">Efectos <input type="range" min="0" max="1" step=".1" value="${OPC.sonido}" id="vol" style="flex:1"></label>
-  <label class="fila">Música <input type="range" min="0" max="1" step=".1" value="${OPC.musica??.5}" id="volm" style="flex:1"></label>
-  <label class="fila">Ambiente <input type="range" min="0" max="1" step=".1" value="${OPC.ambiente??.5}" id="vola" style="flex:1"></label>
-  <button class="sec" data-a="t" data-v="sacudida">Sacudida de pantalla: ${OPC.sacudida?'sí':'no'}</button>
-  <button class="sec" data-a="t" data-v="numeros">Números de daño: ${OPC.numeros?'sí':'no'}</button>
-  <button class="sec" data-a="t" data-v="escaneo">Líneas de pantalla antigua: ${OPC.escaneo?'sí':'no'}</button>
-  <button class="sec" data-a="t" data-v="consejos">Consejos del tutorial: ${OPC.consejos!==false?'sí':'no'}</button>
-  <button class="sec" data-a="t" data-v="dialogos">Escenas de historia: ${OPC.dialogos!==false?'sí':'no'}</button>
-  <button class="sec" data-a="rep">Repetir el tutorial (prólogo y consejos)</button>
-  <button class="sec" data-a="full">Pantalla completa</button>
-  <button class="mal" data-a="borrar">Borrar todo el progreso</button><button data-a="ok">Listo</button></div>`;
- const acc={t:(v,b)=>{OPC[v]=OPC[v]===false?true:!OPC[v];guardarOpc();b.textContent=b.textContent.split(':')[0]+': '+(OPC[v]?'sí':'no')},full:pantallaCompleta,
-  rep:(v,b)=>{LEG.consejos=[];LEG.prologo=0;OPC.consejos=true;guardarOpc();guardarLegado();b.textContent='Hecho: verás los consejos otra vez y el prólogo en la próxima partida';b.disabled=true},
+ const canal=(id,n,v)=>`<div class="canal"><label class="lbl" for="${id}">${n}</label><span class="bisel lect"><span class="crt"><span class="jt fo" id="${id}n">${Math.round(v*100)}</span></span></span><input type="range" min="0" max="1" step=".1" value="${v}" id="${id}"></div>`;
+ const sw=(k,n,d,on)=>`<div class="interruptor"><div class="col" style="gap:.1cqw"><b>${n}</b><span class="nota">${d}</span></div><button class="btnf sw${on?' on':''}" role="switch" aria-checked="${on}" aria-label="${n}" data-a="t" data-v="${k}"><span class="led${on?' on':''}"></span>${on?'Sí':'No'}</button></div>`;
+ const html=`<div class="cab-opc"><span class="lbl">Configuración de la consola</span><h3>Opciones</h3></div>
+  <div class="opc-cuerpo"><div class="mezcla chapa"><span class="lbl">Audio · mesa de mezclas</span>${canal('vol','Efectos',OPC.sonido)}${canal('volm','Música',OPC.musica??.5)}${canal('vola','Ambiente',OPC.ambiente??.5)}</div>
+   <div class="switches chapa"><span class="lbl">Pantalla y ayudas</span>
+    ${sw('sacudida','Sacudida de pantalla','Golpes, explosiones y caídas de jefes.',!!OPC.sacudida)}${sw('numeros','Números de daño','Cifras flotantes al golpear.',!!OPC.numeros)}
+    ${sw('escaneo','Efecto de monitor','Líneas de barrido sobre las pantallas.',!!OPC.escaneo)}${sw('consejos','Consejos del tutorial','Avisos la primera vez que ves algo.',OPC.consejos!==false)}
+    ${sw('dialogos','Escenas de historia','Diálogos y viñetas durante el viaje.',OPC.dialogos!==false)}</div></div>
+  <div class="opc-pie"><button class="sec" data-a="rep">Repetir el tutorial</button><button class="sec" data-a="full">Pantalla completa</button><button class="mal" data-a="borrar">Borrar todo el progreso</button><button class="tecla on" data-a="ok" style="margin-left:auto"><span class="led on"></span>Listo<span class="k2">Esc</span></button></div>`;
+ const acc={t:(v,b)=>{OPC[v]=OPC[v]===false?true:!OPC[v];guardarOpc();const on=!!OPC[v];b.classList.toggle('on',on);b.setAttribute('aria-checked',on);b.innerHTML=`<span class="led${on?' on':''}"></span>${on?'Sí':'No'}`;if(v==='escaneo')document.body.classList.toggle('sinscan',!on)},full:pantallaCompleta,
+  rep:(v,b)=>{LEG.consejos=[];LEG.prologo=0;OPC.consejos=true;guardarOpc();guardarLegado();b.textContent='Hecho: verás de nuevo los consejos y el prólogo';b.disabled=true},
   borrar:()=>{modal(`<h3>¿Borrar todo?</h3><p class="dim">Se pierden en este dispositivo la partida en curso, el renombre y los desbloqueos, y se cierra la sesión. La copia de la nube no se borra.</p><div class="fila"><button class="mal" data-a="si">Borrar</button><button class="sec" data-a="no2">Cancelar</button></div>`,{si:()=>{[K_PARTIDA,K_LEGADO,K_MARCA,K_SES].forEach(k=>localStorage.removeItem(k));location.reload()},no2:()=>{UI.querySelector('.capa:last-child').remove()}})},
   ok:()=>{cerrarModales();if(volver===irTitulo)irTitulo();else if(esc0==='mapa')irMapa();else volver&&volver()}};
- const d=modal(html,acc);d.querySelector('#vol').addEventListener('input',e=>{OPC.sonido=+e.target.value;guardarOpc();audio();volumenes();sfx('moneda')});d.querySelector('#volm').addEventListener('input',e=>{OPC.musica=+e.target.value;guardarOpc();audio();volumenes()});d.querySelector('#vola').addEventListener('input',e=>{OPC.ambiente=+e.target.value;guardarOpc();audio();volAmbiente()});alEsc=acc.ok}
+ const d=modal(html,acc,'modal panel k opciones');for(const id of['vol','volm','vola']){const r=d.querySelector('#'+id);r.addEventListener('input',()=>{d.querySelector('#'+id+'n').textContent=Math.round(r.value*100)})}d.querySelector('#vol').addEventListener('input',e=>{OPC.sonido=+e.target.value;guardarOpc();audio();volumenes();sfx('moneda')});d.querySelector('#volm').addEventListener('input',e=>{OPC.musica=+e.target.value;guardarOpc();audio();volumenes()});d.querySelector('#vola').addEventListener('input',e=>{OPC.ambiente=+e.target.value;guardarOpc();audio();volAmbiente()});alEsc=acc.ok}
 /* ayuda por pestañas: se cambia de pestaña dentro del mismo cuadro, sin volver a pintarlo */
 const AYUDA={
  bas:['Lo básico',[
