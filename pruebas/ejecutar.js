@@ -56,6 +56,15 @@ const PRUEBAS={
   afirmar(await p.evaluate(()=>{P.nave.id='bandera';const a=nomCaza('avispa');P.nave.id='mula';return a==='Navaja'&&nomCaza('avispa')==='Avispa'}),'los nombres de los cazas no cambian con la nave');
   afirmar(await p.evaluate(()=>[13,14,15].every(()=>{P.nave.id='ballena';const a=stNave(P);P.nave.id='cuervo';const c=stNave(P);return Object.values(a).reduce((x,y)=>x+y)===13&&Object.values(c).reduce((x,y)=>x+y)===13})),'Ballena o Cuervo no suman 13');
   await p.evaluate(()=>{C=null});return p},
+ 'carta del vacío: tras la primera victoria se elige ruta y las dormidas no dejan seguir':async b=>{const p=await abrir(b);
+  await p.click('[data-a="nueva"]');await esperar(200);afirmar(!(await p.$('.carta-v')),'la carta aparece sin haber ganado la campaña');
+  await partida(p);await p.evaluate(()=>{P.sector=3;irFin(true)});await esperar(600);afirmar(await p.evaluate(()=>cartaAbierta()&&LEG.ganadas.ojorojo===1),'ganar no abre la carta');
+  await p.evaluate(()=>irTitulo());await esperar(200);await p.click('[data-a="nueva"]');await esperar(300);
+  afirmar(await p.evaluate(()=>document.querySelectorAll('.carta-v .placa').length===7),'la carta no muestra sus siete caras');
+  await p.click('[data-a="cara"][data-v="1"]');await esperar(200);afirmar(await p.isDisabled('[data-a="sig"]'),'una ruta dormida deja seguir');
+  await p.click('[data-a="cara"][data-v="0"]');await esperar(200);await p.click('[data-a="sig"]');await esperar(200);
+  afirmar(await p.$('[data-a="cap"]'),'no se llega a elegir capitán');await p.click('[data-a="volver"]');await esperar(200);
+  afirmar(await p.$('.carta-v'),'volver desde el capitán no regresa a la carta');return p},
  'guardado: la partida se recupera al recargar':async b=>{const p=await abrir(b);await partida(p);await p.evaluate(()=>{P.rec.cr=777;guardar()});await p.reload();await p.waitForSelector('[data-a="cont"]');
   await p.click('[data-a="cont"]');await esperar(400);afirmar(await p.evaluate(()=>P&&P.rec.cr===777),'no se recuperó la partida');return p},
  'combate de abordaje: se gana y salen los resultados':async b=>{const p=await abrir(b);await partida(p);await combatir(p,"combateDe('mercante',1)");afirmar(await ganar(p)==='resultado','el abordaje no terminó');return p},
@@ -120,8 +129,8 @@ const PRUEBAS={
   /* antes de la pantalla de victoria sale el cofre de oro: tocar lo abre del todo y se elige un premio */
   afirmar(await p.evaluate(()=>!!document.querySelector('.cofre-capa')),'al ganar no sale el cofre de botín');
   await p.click('.cofre-capa');await p.waitForSelector('.cofre-premio',{timeout:3000});await esperar(700);
-  const antes=await p.evaluate(()=>JSON.stringify([LEG.renombre,LEG.sellos,LEG.planos,LEG.cosm]));await p.click('.cofre-premio >> nth=0');await esperar(1400);
-  afirmar(await p.evaluate(a=>JSON.stringify([LEG.renombre,LEG.sellos,LEG.planos,LEG.cosm])!==a,antes),'el premio del cofre no se guarda');
+  const antes=await p.evaluate(()=>JSON.stringify([LEG.renombre,LEG.sellos,LEG.planos,LEG.cosm,LEG.legend,LEG.pintura,LEG.uniforme]));await p.click('.cofre-premio >> nth=0');await esperar(1400);
+  afirmar(await p.evaluate(a=>JSON.stringify([LEG.renombre,LEG.sellos,LEG.planos,LEG.cosm,LEG.legend,LEG.pintura,LEG.uniforme])!==a,antes),'el premio del cofre no se guarda');
   afirmar(await p.evaluate(()=>!!document.querySelector('.victoria')&&!document.querySelector('.cine-trans')),'la victoria no llega a su pantalla');
   /* prólogo: la cinemática sale al empezar la primera partida y «Saltar» lleva al mapa */
   await p.evaluate(()=>{cerrarModales();OPC.dialogos=true;LEG.prologo=0;nuevaPartida('varo','mula',{});prepararPartida();ofrecerPrologo(()=>irMapa())});await esperar(300);await p.click('[data-a="sin"]');await esperar(600);

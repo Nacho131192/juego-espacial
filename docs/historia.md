@@ -45,7 +45,7 @@ Fueron una civilización antigua que dominó la galaxia mucho antes que los huma
 
 ## 3. Estructura de campañas
 
-### 3.1 La carta como menú
+### 3.1 La carta como menú · En el juego (diseño de placas)
 Tras ganar la primera campaña aparece un paso nuevo en «Nueva partida», antes de elegir capitán: el cristal de la carta con sus caras.
 
 | Cara | Campaña | Estado en el menú |
@@ -70,7 +70,7 @@ Tras ganar la primera campaña aparece un paso nuevo en «Nueva partida», antes
 
 ## 4. Campañas
 
-### 4.1 La Carta del Vacío (Ojo Rojo) · En el juego, con cambios en la fase 1
+### 4.1 La Carta del Vacío (Ojo Rojo) · En el juego (fase 1 hecha, versión 0.8.0)
 **Premisa:** eras el contramaestre de Ojo Rojo en Puerto Garfio. Le robas un carguero y la Carta del Vacío.
 
 | Sector | Jefe | Estado |
@@ -79,7 +79,7 @@ Tras ganar la primera campaña aparece un paso nuevo en «Nueva partida», antes
 | Nebulosa del Velo (afueras) | La Reina (de avanzadilla) | En el juego; cambia el sentido |
 | Frontera de la Armada | El Acorazado del Almirante Hask | En el juego |
 
-**Cambios de la fase 1:**
+**Cambios de la fase 1 (ya en el juego):**
 1. **Diario de Ojo Rojo** (`vence1`). Ya no solo dice «la carta sigue por el Velo»: deja claro que Ojo Rojo iba a vender la carta a alguien que pagaba una fortuna, **el Comprador**, y que no sabía lo que tenía.
    - Propuesta: *«En su camarote encuentras un diario. Ojo Rojo iba a vender la carta a alguien a quien solo llama "el Comprador". La última entrada: "Paga demasiado. Algo no cuadra". La carta sigue hacia la Nebulosa del Velo.»*
 2. **La Reina** es una reina de avanzadilla que anidó en las afueras del Velo siguiendo la luz de la carta. La Colmena Madre está en otra parte.
@@ -90,6 +90,8 @@ Tras ganar la primera campaña aparece un paso nuevo en «Nueva partida», antes
 4. **Final** (`final`). La carta se agrieta y su luz se divide en tres.
    - Propuesta: *«El Acorazado se parte en dos. Al cruzar la Frontera, la Carta del Vacío cruje y su luz se divide en tres: un zumbido, un reflejo y un eco frío. Y en el cristal, caras que nunca habías visto encenderse.»*
    - Tripulante: *«¿Tres rutas, capitán?»* Capitán: *«Tres rutas. Y un tesoro al final de todas.»*
+
+5. **Cadena del Leviatán** (destino «Eco del Leviatán»). Al final, la carta ya no «queda en silencio»: guarda la nota del Leviatán, *un eco frío que apunta más allá de la Frontera* (la luz del Eco). El Leviatán que duerme en la Frontera es **el leviatán que falta** (gancho 7): no fue a morir al cementerio.
 
 **Pregunta que resuelve:** ¿quién manda en el Cinturón? **Pregunta que abre:** ¿qué es la carta y quién la quiere de verdad?
 
@@ -140,7 +142,7 @@ Tras ganar la primera campaña aparece un paso nuevo en «Nueva partida», antes
 | **La Armada** | El poder oficial de la Frontera. Disciplina, cuñas grises, oro. | Ballena, Almirante, Colmena · Halcón, Ariete, Mortero, Socorro | Rival de fondo en todas las campañas: también busca los fragmentos. **Reservado:** Hask obedece a alguien de más arriba. |
 | **La Hermandad de la Bandera Negra** | El consejo de capitanes piratas al que respondía Ojo Rojo. | Cuervo, Bandera Negra, Sombra · Navaja, Calavera, Polvorín, Matasanos | Te quieren cobrar la traición, o reclutarte. La Bandera Negra fue su nave insignia. |
 | **El Gremio** | Mercaderes y contrabandistas de lujo, con casinos y rutas privadas. | Garza, Golondrina, Fortuna · Vencejo, Cofre, Joyero, Mariposa | Venden a todos. Madre Okoro fue de las suyas, e Ilse les debe dinero. |
-| **La Orden Peregrina** | Un culto que venera a los leviatanes como dioses. Tiene templos y naves hospital. | Samaritana, Peregrina · Novicia, Custodia, Incensario, Ángel | Aliada o enemiga según lo que hagas en la ruta del Leviatán. **Reservado:** su profecía habla de cinco cantos y solo se cumplen cuatro. |
+| **La Orden Peregrina** («los Cantores») | Un culto que venera a los leviatanes como dioses. Tiene templos y naves hospital. Todo el mundo los llama los Cantores; ya salen en la cadena del Leviatán. | Samaritana, Peregrina · Novicia, Custodia, Incensario, Ángel | Aliada o enemiga según lo que hagas en la ruta del Leviatán. **Reservado:** su profecía habla de cinco cantos y solo se cumplen cuatro. |
 | **El taller** | Chatarreros, mineros, cargueros de siempre. | Mula, Tortuga, Remiendo, Morsa · Avispa, Escarabajo, Tábano, Libélula | La gente corriente del vacío; el punto de partida. |
 
 ---
@@ -193,13 +195,13 @@ Tras ganar la primera campaña aparece un paso nuevo en «Nueva partida», antes
 
 | # | Gancho | Cómo empieza | Hacia dónde puede ir | Estado |
 |---|---|---|---|---|
-| 1 | **Las caras agrietadas de la carta** | Dos caras oscuras en el menú de campañas, sin explicación. | Cualquier campaña nueva: precuela, de la Armada, de la Hermandad… | **Fase 1** |
-| 2 | **El Comprador** | El diario de Ojo Rojo: «Paga demasiado. Algo no cuadra». | Villano o facción para después del Arca. | **Fase 1** |
-| 3 | **Los portadores anteriores** | Grabadas en la carta hay marcas de otros dueños; el capitán las ve al cruzar la Frontera. | El Archivo del Velo; un rival que también quiere la carta. | **Fase 1** (insinuado) |
-| 4 | **La puerta del Arca** | El final de la primera campaña: «un tesoro al final de todas». | El final del arco: los precursores huyeron de algo. | **Fase 1** (insinuado) |
-| 5 | Por encima de Hask | «Tengo órdenes de arriba». | Campaña dentro de la Armada; el alto mando sabe de los precursores. | Fase 1 (una frase) |
+| 1 | **Las caras agrietadas de la carta** | Dos caras oscuras en el menú de campañas, sin explicación. | Cualquier campaña nueva: precuela, de la Armada, de la Hermandad… | En el juego |
+| 2 | **El Comprador** | El diario de Ojo Rojo: «Paga demasiado. Algo no cuadra». | Villano o facción para después del Arca. | En el juego |
+| 3 | **Los portadores anteriores** | Grabadas en la carta hay marcas de otros dueños; el capitán las ve al cruzar la Frontera. | El Archivo del Velo; un rival que también quiere la carta. | En el juego (insinuado) |
+| 4 | **La puerta del Arca** | El final de la primera campaña: «un tesoro al final de todas». | El final del arco: los precursores huyeron de algo. | En el juego (insinuado) |
+| 5 | Por encima de Hask | «Tengo órdenes de arriba». | Campaña dentro de la Armada; el alto mando sabe de los precursores. | En el juego (una frase) |
 | 6 | «Hay otra que canta» | Al vencer a la Colmena Madre. | Otra colmena, u otra arma precursora. | Reservado |
-| 7 | El leviatán que falta | Un hueco en el cementerio. | Un leviatán vivo, o una cría; aliado o amenaza. | Reservado |
+| 7 | El leviatán que falta | Un hueco en el cementerio. Es el que duerme en la Frontera (cadena del Leviatán). | Un leviatán vivo, o una cría; aliado o amenaza. | Plantado (cadena del Leviatán) |
 | 8 | La profecía peregrina | «Cinco cantos»; solo se cumplen cuatro. | La Orden como protagonista de algo posterior. | Reservado |
 | 9 | Arcos de capitán | Se cierran a medias. | Una última escena de cada capitán. | Reservado |
 | 10 | Páginas de la bitácora | El diario precursor se completa por partes («12 de 15 páginas»). | Las páginas que faltan llegan con contenido nuevo. | Reservado |

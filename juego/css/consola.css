@@ -394,3 +394,30 @@ body.sinscan .mapa .crt-capa::after{background:linear-gradient(165deg,rgba(255,2
  #ui .prep button.opcion .jt{font-size:max(2.3cqw,14px)}
 }
 #inicio .version{position:absolute;right:2.6cqw;top:.55cqw;color:#6c7480;font-size:max(.7cqw,7px)}
+
+/* ---------- Nueva partida · ruta: las siete caras de la Carta del Vacío como placas ---------- */
+.carta-v .placas{position:absolute;left:2.5cqw;right:2.5cqw;top:7.2cqw;height:27cqw;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.9cqw}
+#ui .carta-v button.placa{all:unset;box-sizing:border-box;cursor:pointer;border-radius:.6cqw;display:block;min-width:0}
+#ui .carta-v button.placa .crt{display:flex;flex-direction:column;align-items:center;gap:1cqw;padding:2cqw .8cqw;height:100%;text-align:center}
+#ui .carta-v button.placa svg{width:7cqw;flex:none}
+#ui .carta-v button.placa b{font:600 max(1.1cqw,9px)/1.2 "IBM Plex Sans Condensed",sans-serif;color:var(--tinta)}
+#ui .carta-v button.placa .lbl{font-size:max(.62cqw,7px)}
+#ui .carta-v button.placa.apagada b{color:#8a93a0}
+#ui .carta-v button.placa.apagada .led{opacity:.4}
+#ui .carta-v button.placa.on{box-shadow:0 0 0 2px var(--f),0 0 2cqw #ffb54755}
+#ui .carta-v button.placa:hover:not(.on),#ui .carta-v button.placa:focus-visible{box-shadow:0 0 0 1px var(--f2)}
+.carta-v .ficha-ruta{position:absolute;left:2.5cqw;right:2.5cqw;top:35.6cqw;height:13cqw;border-radius:.6cqw;padding:1.6cqw 2.3cqw;display:grid;grid-template-columns:minmax(0,1fr) 26cqw;gap:2cqw;align-items:center}
+.carta-v .ficha-ruta .txt{display:flex;flex-direction:column;gap:.6cqw;min-width:0}
+.carta-v .ficha-ruta h2{margin:0;font-size:3.6cqw;color:var(--tinta);line-height:1}
+.carta-v .ficha-ruta p{margin:0;color:#cfc9bd;font-size:max(1.25cqw,10px)}
+.carta-v .frag{display:flex;flex-direction:column;gap:1cqw}
+.carta-v .rombos{display:flex;gap:.8cqw;align-items:center}
+.carta-v .rombos i{width:1.6cqw;height:1.6cqw;transform:rotate(45deg);border:1px solid #e0b84a66;background:#14181e}
+.carta-v .rombos i.on{background:#e0b84a;box-shadow:0 0 .8cqw #e0b84a}
+.carta-v .frag .tenue{font-size:max(.9cqw,8px);line-height:1.3}
+@container (max-width:900px){
+ #ui .carta-v button.placa .crt{padding:1.2cqw .4cqw;gap:.6cqw}
+ #ui .carta-v button.placa .lbl{display:none}
+ .carta-v .frag .tenue{display:none}
+ .carta-v .ficha-ruta p{font-size:max(1.1cqw,9px)}
+}

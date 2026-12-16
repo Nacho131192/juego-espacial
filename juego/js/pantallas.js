@@ -44,10 +44,31 @@ function irTitulo(){escena='titulo';C=null;const hp=hayPartida(),gp=hp?leer(K_PA
 /* ================= NUEVA PARTIDA ================= */
 let selCap='varo',selNave='mula';
 /* cabecera con los pasos y consola inferior, comunes a capitán y carguero */
-function cabNueva(paso,dcha){const pr=hayPreparativos(),ps=['Capitán','Carguero',...(pr?['Preparativos']:[])];
- return`<div class="cab chapa"><span class="lbl">Nueva partida</span><div class="pasos">${ps.map((n,i)=>`${i?'<i></i>':''}<span class="led ${i+1<paso?'v':i+1===paso?'on':''}"></span><span class="lbl${i+1===paso?' fo':''}">${i+1} · ${n}</span>`).join('')}</div>
+/* pasos de «Nueva partida»: la ruta (cara de la carta) solo aparece cuando la carta se ha agrietado */
+function cabNueva(paso,dcha){const pr=hayPreparativos(),ru=cartaAbierta()?1:0,ps=[...(ru?['Ruta']:[]),'Capitán','Carguero',...(pr?['Preparativos']:[])],pa=paso+ru;
+ return`<div class="cab chapa"><span class="lbl">Nueva partida</span><div class="pasos">${ps.map((n,i)=>`${i?'<i></i>':''}<span class="led ${i+1<pa?'v':i+1===pa?'on':''}"></span><span class="lbl${i+1===pa?' fo':''}">${i+1} · ${n}</span>`).join('')}</div>
   <span class="etq lbl" style="margin-left:auto">${dcha}</span></div>`}
-function irNueva(paso=1){escena='titulo';
+/* colores de las caras de la Carta del Vacío */
+const COL_CARA={roja:'#ff5a4a',zumbido:'#b98bff',reflejo:'#7ddcf7',eco:'#9fe8d8',dorada:'#e0b84a'};
+let selCamp=0;
+/* estado de una cara: disponible, completada, dormida (su campaña aún no existe), sellada o sin luz */
+function estadoCara(c){if(!c.id)return{t:'Sin luz',d:'Nadie sabe qué marca esta cara.',ok:0};
+ if(c.frag&&!campanaEncendida(c))return{t:`Sellada · ${(LEG.fragmentos||[]).length} de ${c.frag} fragmentos`,d:c.d,ok:0};
+ if(!c.lista)return{t:'Dormida',d:c.d+' Esta ruta aún no se puede seguir.',ok:0};
+ return{t:campanaGanada(c.id)?'Completada · rejugable':'Disponible',d:c.d,ok:1}}
+function cristalCara(c,on){const col=COL_CARA[c.cara];
+ if(!col)return`<svg viewBox="0 0 40 52"><polygon points="20,2 36,18 20,50 4,18" fill="#2a2f38"/><polygon points="20,2 36,18 20,22" fill="#3a414c"/><polyline points="14,10 22,24 17,34 24,44" fill="none" stroke="#0a0c10" stroke-width="2"/><polyline points="15,10 23,24 18,34 25,44" fill="none" stroke="#8a93a0" stroke-opacity=".35" stroke-width=".6"/></svg>`;
+ return`<svg viewBox="0 0 40 52"${on?` style="filter:drop-shadow(0 0 .9cqw ${col})"`:''}><polygon points="20,2 36,18 20,50 4,18" fill="${col}" opacity="${on?1:.3}"/><polygon points="20,2 36,18 20,22" fill="#fff" opacity="${on?.35:.08}"/><polygon points="4,18 20,22 20,50" fill="#000" opacity=".3"/><polyline points="4,18 20,2 36,18" fill="none" stroke="#fff" stroke-opacity="${on?.7:.15}" stroke-width=".8"/></svg>`}
+function irNueva(paso=cartaAbierta()?0:1){escena='titulo';
+ if(paso===0){const c=CAMPANAS[selCamp]||CAMPANAS[0],e=estadoCara(c),nf=(LEG.fragmentos||[]).length;
+  const placa=(q,i)=>{const s=estadoCara(q),on=s.ok;return`<button class="placa bisel${i===selCamp?' on':''}${on?'':' apagada'}" data-a="cara" data-v="${i}"><span class="crt">${cristalCara(q,on)}<span class="led ${on?'on':''}"></span><b>${q.n||'Cara agrietada'}</b><span class="lbl">${s.t}</span></span></button>`};
+  render(`<div class="np carta-v k">${cabNueva(0,'Carta del Vacío')}
+   <div class="placas">${CAMPANAS.map(placa).join('')}</div>
+   <div class="ficha-ruta chapa rem"><div class="txt"><span class="lbl" style="color:${COL_CARA[c.cara]||'#8a93a0'}">${e.t}</span><h2 class="jt">${c.n||'Cara agrietada'}</h2><p>${e.d}</p></div>
+    <div class="frag"><div class="rombos"><span class="lbl">Fragmentos</span>${[0,1,2].map(i=>`<i class="${i<nf?'on':''}"></i>`).join('')}</div><span class="tenue">Cada fragmento que llevas hace brillar más la carta: las rutas siguientes serán más duras.</span></div></div>
+   <div class="pie chapa rem"><button class="tecla" data-a="volver" style="width:12.5cqw"><span class="led"></span>Volver<span class="k2">Esc</span></button><div class="rejilla"></div>
+    <button class="tecla on" data-a="sig" style="width:23.4cqw" ${e.ok?'':'disabled'}><span class="led on"></span>Siguiente: capitán<span class="k2">Intro</span></button></div></div>`,
+   {cara:v=>{selCamp=+v;sfx('click');irNueva(0)},volver:irTitulo,sig:()=>{if(estadoCara(CAMPANAS[selCamp]).ok)irNueva(1)}},irTitulo);return}
  if(paso===1){const ids=Object.keys(CAPITANES),c=CAPITANES[selCap],lock=!LEG.caps.includes(selCap),A=ARMAS[c.arma],libres=ids.filter(id=>LEG.caps.includes(id)).length;
   const casilla=id=>{const q=CAPITANES[id],l=!LEG.caps.includes(id);return`<button class="casilla${selCap===id?' on':''}${l?' bloq':''}" data-a="cap" data-v="${id}">${im(retratoCap(id,90))}<span>${q.n}</span>
    <span class="lbl" style="font-size:max(.62cqw,7px);color:inherit">${selCap===id&&!l?'Elegido':l?(q.coste?q.coste+' renombre':'Bloqueado'):'Disponible'}</span></button>`};
@@ -65,7 +86,7 @@ function irNueva(paso=1){escena='titulo';
     <div class="caps">${ids.map(casilla).join('')}</div>${accion}</div>
    <div class="pie chapa rem"><button class="tecla" data-a="volver" style="width:12.5cqw"><span class="led"></span>Volver<span class="k2">Esc</span></button><div class="rejilla"></div>
     <button class="tecla on" data-a="sig" style="width:21.9cqw" ${lock?'disabled':''}><span class="led on"></span>Siguiente: carguero<span class="k2">Intro</span></button></div></div>`,
-   {cap:v=>{selCap=v;irNueva(1)},desb:v=>{const q=CAPITANES[v];if(q.coste&&LEG.renombre>=q.coste){LEG.renombre-=q.coste;LEG.caps.push(v);guardarLegado();selCap=v;sfx('compra');irNueva(1)}},volver:irTitulo,sig:()=>{if(LEG.caps.includes(selCap))irNueva(2)}},irTitulo);return}
+   {cap:v=>{selCap=v;irNueva(1)},desb:v=>{const q=CAPITANES[v];if(q.coste&&LEG.renombre>=q.coste){LEG.renombre-=q.coste;LEG.caps.push(v);guardarLegado();selCap=v;sfx('compra');irNueva(1)}},volver:()=>cartaAbierta()?irNueva(0):irTitulo(),sig:()=>{if(LEG.caps.includes(selCap))irNueva(2)}},()=>cartaAbierta()?irNueva(0):irTitulo());return}
  if(!SHIPS.some(s=>s.id===selNave))selNave='mula';
  const d=SHIPS.find(s=>s.id===selNave),st=Object.entries(d.st),pr=hayPreparativos(),libre=naveLibre(d.id),azar=d.id==='remiendo';
  /* ficha: atributos, rasgo de la nave y, si está bloqueada, su precio */
@@ -343,7 +364,7 @@ function pantallaFin(victoria,st,sec,capId,tot0,ren){
   :`<div class="fila" style="flex-wrap:nowrap;align-items:center"><div class="retrato-roto">${im(retratoCap(capId,72),8)}<i></i></div><div class="col" style="gap:.3cqw"><h2 class="rd">Tu viaje acaba aquí</h2><p class="dim" style="margin:0">Tu nave se pierde en el vacío. Pero tu nombre sigue corriendo de boca en boca.</p></div></div>`}
   <div class="grid g4">${cifra('SECTOR',sec,0,' / 3')}${cifra('COMBATES',st.combates,1)}${cifra('ENEMIGOS',st.kills,2)}${cifra('SALTOS',st.saltos,3)}</div>
   <h3 class="au"><span class="cuenta" data-n="${ren}" data-i="4" data-pre="+">+0</span> de renombre${P.marca?` (${MARCAS[P.marca].n}: ×${multMarca(P.marca).toFixed(2).replace('.',',')})`:''}</h3><span class="nota">Gástalo en el legado: capitanes nuevos y ventajas para las próximas partidas.</span>
-  ${P.retoNuevo?`<span class="nota au">Condición superada: ${P.retoNuevo.toLowerCase()} (+${PREMIO_RETO} de renombre).</span>`:''}${P.marcaNueva?`<span class="nota au">Desbloqueas la ${P.marcaNueva.replace('Marca','marca')} de Ojo Rojo.</span>`:''}${!victoria&&LEG.caido?`<span class="nota">Los restos de tu nave quedan a la deriva ${enSector(LEG.caido.sector)}. En la próxima partida podrás recuperar parte del botín.</span>`:''}<span class="tag au">${CAPITANES[capId].n.toUpperCase()} · ${textoMaes(capId)}</span>${htmlRangoFin(tot0)}
+  ${P.retoNuevo?`<span class="nota au">Condición superada: ${P.retoNuevo.toLowerCase()} (+${PREMIO_RETO} de renombre).</span>`:''}${P.cartaNueva?'<span class="nota au">La Carta del Vacío se ha agrietado: en «Nueva partida» podrás elegir su ruta.</span>':''}${P.marcaNueva?`<span class="nota au">Desbloqueas la ${P.marcaNueva.replace('Marca','marca')} de Ojo Rojo.</span>`:''}${!victoria&&LEG.caido?`<span class="nota">Los restos de tu nave quedan a la deriva ${enSector(LEG.caido.sector)}. En la próxima partida podrás recuperar parte del botín.</span>`:''}<span class="tag au">${CAPITANES[capId].n.toUpperCase()} · ${textoMaes(capId)}</span>${htmlRangoFin(tot0)}
   <div class="fila"><button data-a="leg"${victoria?' class="brilla"':''}>Ir al legado</button><button class="sec" data-a="tit">Volver al título</button></div></div></div>`,{leg:irLegado,tit:irTitulo});P=null;animarCuentas();animarRango()}
 
 /* ================= LEGADO, OPCIONES, AYUDA ================= */
