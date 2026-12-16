@@ -31,6 +31,11 @@ async function combatir(p,expr){await p.evaluate(e=>{cerrarModales();C=null;P.ca
 const PRUEBAS={
  'arranque: el título carga y muestra el menú':async b=>{const p=await abrir(b);
   for(const a of['nueva','legado','bitacora','ayuda','opc'])afirmar(await p.isVisible(`[data-a="${a}"]`),'no se ve el botón '+a);return p},
+ 'versión: cada archivo del juego lleva la versión actual y se ve en el título':async b=>{const p=await abrir(b);
+  const fs=require('fs'),html=fs.readFileSync(path.resolve(__dirname,'../juego/index.html'),'utf8'),v=await p.evaluate(()=>VERSION);
+  const sin=[...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)].map(m=>m[1]).filter(u=>!u.endsWith('?v='+v));
+  afirmar(/^0\.\d+\.\d+$/.test(v),'la versión no es 0.x: '+v);afirmar(!sin.length,'archivos sin ?v='+v+': '+sin.join(', ')+' (usa node herramientas/version.js)');
+  afirmar((await p.textContent('#inicio .version')).includes(v),'el título no muestra la versión');return p},
  'partida nueva: capitán, carguero y mapa':async b=>{const p=await abrir(b);await p.click('[data-a="nueva"]');await p.click('[data-a="sig"]');await p.click('[data-a="nave"][data-v="ballena"]');
   await p.click('[data-a="zarpar"]');await esperar(500);afirmar(await p.evaluate(()=>!!P&&P.nave.id==='ballena'),'no se creó la partida');return p},
  'guardado: la partida se recupera al recargar':async b=>{const p=await abrir(b);await partida(p);await p.evaluate(()=>{P.rec.cr=777;guardar()});await p.reload();await p.waitForSelector('[data-a="cont"]');

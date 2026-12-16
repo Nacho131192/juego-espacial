@@ -18,6 +18,7 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 
 | Archivo | Qué contiene |
 |---|---|
+| `js/version.js` | Versión del juego (0.x en desarrollo); la sube `herramientas/version.js` |
 | `js/gfx.js` | Motor de pixel art: rasterizado, sombreado, densidad x2 |
 | `js/arte.js` | Sprites hechos con primitivas (personajes, naves, cazas, jefes) |
 | `js/fondos.js` | Fondos de combate y mapa |

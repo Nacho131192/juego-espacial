@@ -6,6 +6,19 @@ Juego de un capitán que viaja por el espacio abordando naves, planetas y bases 
 
 `maquetas/index.html`: se abre directamente en el navegador. Incluye tres variantes jugables del combate, el mapa de sector y la pantalla de taller y tripulación.
 
+## Versión
+
+El juego usa versiones `0.MENOR.PARCHE` mientras esté en desarrollo; no pasa a 1.0 hasta que se decida publicarlo. La versión se ve en la pantalla de inicio y va en cada archivo de `juego/index.html` (`?v=0.5.0`), para que el navegador descargue siempre la versión nueva entera y no mezcle archivos viejos con nuevos.
+
+Antes de cada subida:
+
+```
+node herramientas/version.js parche    # arreglos y ajustes: 0.5.0 → 0.5.1
+node herramientas/version.js menor     # algo nuevo: 0.5.3 → 0.6.0
+```
+
+Hay una prueba que falla si algún archivo se queda sin la versión actual.
+
 ## Pruebas automáticas
 
 `pruebas/ejecutar.js` abre el juego en un Chromium sin ventana, juega los flujos importantes (partida nueva, guardado, los tres tipos de combate, los seis jefes, legado, destinos, mejoras de la nave, escenarios y pantallas de móvil) y falla si algo se atasca o salta un error.

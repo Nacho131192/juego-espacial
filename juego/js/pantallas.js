@@ -22,7 +22,7 @@ function irTitulo(){escena='titulo';C=null;const hp=hayPartida(),gp=hp?leer(K_PA
  const tecla=(a,t,on,k2='',cls='')=>`<button class="tecla${on?' on':''}${cls?' '+cls:''}" data-a="${a}"><span class="led${on?' on':''}"></span>${t}${k2?`<span class="k2">${k2}</span>`:''}</button>`;
  render(`<div id="inicio" class="k"><div class="sombra"></div>
   <div class="vent chapa arr"></div><div class="vent chapa ti"></div><div class="vent chapa td"></div><div class="vent chapa li"></div><div class="vent chapa ld"></div>
-  <div class="estado"><span class="led on"></span><span class="lbl" style="color:#8a93a0">Ventanal de proa</span><span class="led"></span></div>
+  <div class="estado"><span class="led on"></span><span class="lbl" style="color:#8a93a0">Ventanal de proa</span><span class="led"></span></div><span class="lbl version">Versión ${VERSION}</span>
   <div class="rotulo"><span class="lbl fo sub">Piratas · Abordajes · Botín</span><h1 class="jt">Capitán<br>del vacío</h1>
    <div class="regla"><div class="linea" style="flex:1"></div><span class="lbl">${gp&&gp.sector?'Sector '+['I','II','III'][gp.sector-1]+' · '+SECTORES[gp.sector-1].n:'Tres sectores · un solo capitán'}</span></div></div>
   <div class="reticula esqs"><span class="esq a"></span><span class="esq b"></span><span class="esq c"></span><span class="esq d"></span>

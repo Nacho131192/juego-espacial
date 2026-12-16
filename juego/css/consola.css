@@ -372,3 +372,4 @@ body.sinscan .mapa .crt-capa::after{background:linear-gradient(165deg,rgba(255,2
  #ui .prep button.opcion .txt{font-size:max(1.02cqw,9.5px)}
  #ui .prep button.opcion .jt{font-size:max(2.3cqw,14px)}
 }
+#inicio .version{position:absolute;right:2.6cqw;top:.55cqw;color:#6c7480;font-size:max(.7cqw,7px)}
