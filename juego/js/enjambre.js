@@ -101,7 +101,7 @@ GANCHOS.push({
 /* eventos de la cuarentena: la Armada quiere a tus colonos. Entregarlos los pierde, pero te deja en paz unos saltos */
 const cuarentenaOk=P=>!(P.calma>0)&&colonos()>0;
 const opsCuarentena=(txt)=>[
- {t:'Entregar a los colonos',ef:P=>{const k=colonos();P.colonos=0;P.calma=3;moral(P,-8);return'Los soldados se llevan a '+k+' colonos a la nave de cuarentena. Nadie de la tripulación te mira. La Armada te dejará en paz un tiempo.'}},
+ {t:'Entregar a los colonos',ef:P=>{const k=colonos();P.colonos=0;P.calma=3;moral(P,-8);LEG.entregados=(LEG.entregados||0)+k;guardarLegado();return'Los soldados se llevan a '+k+' colonos a la nave de cuarentena. Nadie de la tripulación te mira. La Armada te dejará en paz un tiempo.'}},
  {t:'Negarse',ef:()=>({combate:'patrulla',txt:'¡La Armada abre fuego!',gana:P=>(moral(P,6),'La patrulla se retira. Los colonos te dan las gracias en voz baja.')})},
  {t:'Sobornar al oficial (60 CR)',si:P=>P.rec.cr>=60,ef:P=>(dar(P,{cr:-60}),P.calma=2,txt)}];
 EVENTOS.push(

@@ -63,7 +63,8 @@ function dibujaMapa(g,t){const M=P.mapa,I=iconosMapa(),cur=M.nodos[P.nodo],vec=v
  for(const l of M.enl){const[a,b,at,co]=l;if(!rutaOk(l)){ganchoSec('dibujaRuta',g,l,t);continue}const A=M.nodos[a],B=M.nodos[b],[ax,ay]=mapaPos(A),[bx,by]=mapaPos(B),n=Math.hypot(bx-ax,by-ay)/4|0,on=a===P.nodo,sel=on&&b===mapaSel,hecho=A.hecho&&B.visto;
   const col=sel?'#ffe0a0':co?(on?'#9ff0ff':'#3a9ab8'):on?(at?'#c08aff':'#ffb547'):at?'#4a3a6a':hecho?'#6a7380':'#28323e',w=on||co?1.6:1.2;
   /* la corriente brilla en azul */
-  if(co){g.save();g.globalAlpha=.18+.08*Math.sin(t*2+a);g.strokeStyle='#7fe3ff';g.lineWidth=4;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();g.restore()}
+  /* (y las rutas de cristal del Velo, en violeta) */
+  const cri=l[4]&&l[4].cristal;if(co||cri){g.save();g.globalAlpha=.18+.08*Math.sin(t*2+a);g.strokeStyle=cri?'#c79bff':'#7fe3ff';g.lineWidth=4;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();g.restore()}
   for(let i=1;i<n;i++){if(on?((i+(t*6|0))%3===0):i%2)continue;g.fillStyle=col;g.fillRect(ax+(bx-ax)*i/n-w/2,ay+(by-ay)*i/n-w/2+(at?Math.sin(i*.9)*1.5:0),w,w)}}
  /* destinos */
  g.save();g.textAlign='center';g.font='5px Silkscreen';
@@ -79,7 +80,9 @@ function dibujaMapa(g,t){const M=P.mapa,I=iconosMapa(),cur=M.nodos[P.nodo],vec=v
    g.beginPath();g.arc(x,y,r+(s2?1:0),0,6.283);g.stroke();g.shadowBlur=0;g.globalAlpha=1;
    const nom=mk&&mk.oculto?'¿?':(n.tipo==='planeta'?'PLANETA':TIPOS[n.tipo].n.toUpperCase());g.fillStyle='#000a';g.fillText(nom,x+.5,y+r+7.5);g.fillStyle=s2?'#ffe0a0':'#ffb547';g.fillText(nom,x,y+r+7)}}
  g.restore();
- const me=spr.ship[0],q=.5/ESC_NAVE;g.drawImage(me,cx-me.width*q/2|0,cy-me.height*q-12|0,me.width*q,me.height*q)}
+ const me=spr.ship[0],q=.5/ESC_NAVE;g.drawImage(me,cx-me.width*q/2|0,cy-me.height*q-12|0,me.width*q,me.height*q);
+ /* lo que cada campaña quiera añadir a la carta (la resonancia del Velo…) */
+ ganchoSec('dibujaMapaExtra',g,t)}
 function nodoEn(x,y){const M=P.mapa;let b=null,bd=24;for(const n of M.nodos){const[nx,ny]=mapaPos(n),d=Math.hypot(nx-x,ny-y);if(d<bd){bd=d;b=n}}return b}
 
 /* coste y efectos de un salto */

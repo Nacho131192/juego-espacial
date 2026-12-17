@@ -619,6 +619,32 @@ const PRUEBAS={
   afirmar(!c.antes&&c.res==='ok','los espejos no superan la prueba al alinearlos: '+JSON.stringify(c));
   afirmar(d.res==='ok','el orden correcto no supera la prueba');
   afirmar(e.curan,'romper un cristal fuera de orden no los cura a todos: '+JSON.stringify(e));return p},
+ 'campaña del Velo: memoria, verdad y resonancia':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'velo'});prepararPartida();irMapa()});await sinConsejos(p);
+  /* memoria: repetir la secuencia supera; equivocarse falla */
+  const mem=async(bien)=>{await p.evaluate(()=>{window.MR=null;pruebaMemoria(4,ok=>{window.MR=ok;cerrarModales()})});await esperar(3300);
+   const seq=await p.evaluate(()=>MEM_ACTUAL.seq);for(let i=0;i<seq.length;i++){const v=bien||i<2?seq[i]:(seq[i]+1)%5;await p.click(`[data-a="mem"][data-v="${v}"]`);await esperar(120)}await esperar(500);return p.evaluate(()=>window.MR)};
+  const r={memoriaBien:await mem(true),memoriaMal:await mem(false)};
+  /* verdad: hay preguntas aunque no haya legado; la verdad sube la resonancia, la mentira la baja y trae ecos */
+  Object.assign(r,await p.evaluate(()=>({preguntasNuevo:preguntasVerdad()})));
+  const verdad=async(decir)=>{await p.evaluate(()=>{cerrarModales();C=null;const n=P.mapa.nodos.find(q=>q.tipo==='prueba');n.hecho=0;n.prueba='verdad';P.nodo=n.id;P.resonancia=40;llegarNodo([])});await esperar(300);
+   const t=await p.evaluate(d=>{const n=P.mapa.nodos[P.nodo],Q=preguntasVerdad().find(q=>q.q===n.pregunta);return Q?Q[d]:null},decir);
+   const bs=await p.$$('[data-a="op"]');for(const x of bs)if((await x.textContent()).includes(t)){await x.click();break}await esperar(600);return p.evaluate(()=>({res:P.resonancia,ecos:!!C}))};
+  const v1=await verdad('verdad'),v2=await verdad('mentira');r.verdadSube=v1.res>40&&!v1.ecos;r.mentiraBaja=v2.res<40;r.mentiraEcos=v2.ecos;
+  /* las rutas de cristal dependen de la resonancia */
+  Object.assign(r,await p.evaluate(()=>{cerrarModales();C=null;const l=P.mapa.enl.find(q=>q[4]&&q[4].cristal);P.nodo=l[0];P.resonancia=60;const con=vecinos(P.nodo).includes(l[1]);P.resonancia=20;const sin=vecinos(P.nodo).includes(l[1]);
+   P.resonancia=77;guardar();return{rutasCristalCon60:con,rutasCristalCon20:sin,resonancia:77}}));
+  await p.reload();await p.waitForSelector('[data-a="cont"]');await p.click('[data-a="cont"]');await esperar(400);r.resonanciaTrasRecargar=await p.evaluate(()=>P.resonancia);
+  /* en el móvil, los botones de la prueba de memoria se alcanzan y se pueden pulsar */
+  const m=await abrir(b,devices['iPhone SE landscape']);await m.evaluate(()=>{OPC.consejos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'velo'});prepararPartida();irMapa();cerrarModales();pruebaMemoria(6,()=>{})});await esperar(400);
+  r.botonesMemoriaEnMovil=await m.evaluate(()=>{const J=document.getElementById('juego').getBoundingClientRect();return[...document.querySelectorAll('[data-a="mem"]')].every(e=>{const q=e.getBoundingClientRect();return q.left>=J.left-1&&q.right<=J.right+1&&q.top>=J.top-1&&q.bottom<=J.bottom+1&&Math.min(q.width,q.height)>=30})});
+  await m.cerrar();ULTIMA=p;
+  afirmar(r.memoriaBien&&!r.memoriaMal,'la prueba de memoria no distingue la secuencia: '+JSON.stringify(r));
+  afirmar(r.preguntasNuevo.length>=3,'un jugador sin legado se queda sin preguntas de verdad');
+  afirmar(r.verdadSube&&r.mentiraBaja&&r.mentiraEcos,'la verdad y la mentira no cuentan como deben: '+JSON.stringify({v1,v2}));
+  afirmar(r.rutasCristalCon60&&!r.rutasCristalCon20,'las rutas de cristal no dependen de la resonancia');
+  afirmar(r.resonanciaTrasRecargar===r.resonancia,'la resonancia se pierde al recargar');
+  afirmar(r.botonesMemoriaEnMovil,'los botones de la prueba de memoria no se alcanzan en el móvil');return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);

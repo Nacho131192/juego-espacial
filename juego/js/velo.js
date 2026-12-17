@@ -126,3 +126,61 @@ function trazaRayo(E){let[x,y]=E.em,dx=1,dy=0;const pts=[[x,y]];E.acierto=0;
   if(!best){const lim=dx>0?CW-20:dx<0?20:dy>0?CH-20:20;pts.push(dx?[lim,y]:[x,lim]);break}
   x=best.x;y=best.y;pts.push([x,y]);[dx,dy]=best.o==='/'?[-dy,-dx]:[dy,dx]}
  return pts}
+
+/* =====================================================================================
+   La resonancia, y las pruebas de memoria y de verdad
+   ===================================================================================== */
+/* resonancia con los cristales (0 a 100, empieza en 20): la suben las pruebas y la verdad; la bajan los fallos, las mentiras y arrancar cristales */
+const resV=()=>P&&P.resonancia!=null?P.resonancia:20;
+function cambiaRes(v){if(!P)return;P.resonancia=Math.max(0,Math.min(100,resV()+v))}
+const nivelRes=()=>resV()>=90?3:resV()>=60?2:1;
+/* rutas de cristal (se ven y se usan con resonancia 60) y cristales que curan (con 90) */
+function rutasCristal(M){const col=c=>M.nodos.filter(n=>n.col===c&&n.tipo!=='jefe');let k=0;
+ for(const c of[1,2,3,4].sort(()=>Math.random()-.5)){if(k>=2)break;const a=pick(col(c)),b=pick(col(c+2));if(a&&b&&!M.enl.some(l=>l[0]===a.id&&l[1]===b.id)){M.enl.push([a.id,b.id,0,0,{cristal:1}]);k++}}
+ const L=M.nodos.filter(n=>n.col>=2&&n.col<=5&&!['estacion','elite','jefe'].includes(n.tipo));for(let i=0;i<2&&L.length;i++)L.splice(Math.random()*L.length|0,1)[0].cura=1}
+const rutaVisibleVel=l=>!(l[4]&&l[4].cristal)||nivelRes()>=2;
+function curaCristal(msgs,n){if(nivelRes()>=3&&n.cura&&!n.curado){n.curado=1;P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.25));msgs.push('Un cristal del Velo resuena con la carta y repara el casco: +25%.')}}
+MARCAS_MAPA.curaVel=(g,x,y,r,t)=>{g.save();g.globalAlpha=.6+.3*Math.sin(t*3);g.fillStyle='#7dffb0';g.beginPath();g.moveTo(x-r,y-r-4);g.lineTo(x-r+3,y-r);g.lineTo(x-r,y-r+4);g.lineTo(x-r-3,y-r);g.fill();g.restore()};
+/* barra de resonancia en la carta del sector */
+function barraRes(g,t){const v=resV(),x=346,y=60,w=110,n=nivelRes();g.save();g.font='5px Silkscreen';g.textAlign='left';g.fillStyle='#000a';g.fillText('RESONANCIA · '+v+' · NIVEL '+n,x+.5,y-3.5);g.fillStyle='#c79bff';g.fillText('RESONANCIA · '+v+' · NIVEL '+n,x,y-4);
+ g.fillStyle='#1a1428';g.fillRect(x,y,w,4);const gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,'#6a5ad0');gr.addColorStop(1,'#7ddcf7');g.fillStyle=gr;g.fillRect(x,y,w*v/100,4);
+ for(const k of[30,60,90]){g.fillStyle=v>=k?'#ffffff':'#4a4060';g.fillRect(x+w*k/100-.5,y-1,1,6)}g.globalAlpha=.4+.2*Math.sin(t*2);g.fillStyle='#ffffff';g.fillRect(x+w*v/100-1,y,1,4);g.restore()}
+/* se añaden a los enganches de cada sector del Velo */
+const enganchesVel0=enganchesVel;
+enganchesVel=function(sec,i){enganchesVel0(sec,i);const ts=sec.trasSalto,mk=sec.marcaNodo;Object.assign(sec,{mapaListo:M=>{rutasCristal(M);if(sec.mapaListo2)sec.mapaListo2(M)},rutaVisible:rutaVisibleVel,
+ trasSalto:(msgs,n)=>{ts(msgs,n);curaCristal(msgs,n)},marcaNodo:n=>mk(n)||(nivelRes()>=3&&n.cura&&!n.curado?{icono:'curaVel'}:null),dibujaMapaExtra:barraRes})};
+CAMP_DATOS.velo.sectores.forEach(enganchesVel);
+
+/* ---------- la prueba de memoria: la carta enseña una secuencia de sus caras y hay que repetirla ---------- */
+const CARAS_MEM=[{n:'Roja',col:'#ff4d6d'},{n:'Zumbido',col:'#7dff9a'},{n:'Reflejo',col:'#7ddcf7'},{n:'Eco',col:'#c8a860'},{n:'Dorada',col:'#ffd34d'}];
+let MEM_ACTUAL=null;
+function pruebaMemoria(largo,fin){const seq=Array.from({length:largo},()=>Math.random()*CARAS_MEM.length|0),M={seq,i:0,fase:'mirar',fin};MEM_ACTUAL=M;
+ const d=modal(`<span class="tag" style="color:#7ddcf7">PRUEBA · MEMORIA</span><h3>Las caras de la carta</h3><p class="dim">La carta se enciende cara a cara. Mira el orden y repítelo: ${largo} caras.</p>
+  <div class="fila mem" style="justify-content:center;gap:1.4cqw">${CARAS_MEM.map((c,i)=>`<button class="sec" data-a="mem" data-v="${i}" style="min-width:8cqw;min-height:8cqw;border-color:${c.col};color:${c.col}">${c.n}</button>`).join('')}</div>
+  <p class="nota" id="memEstado">Mira…</p>`,{mem:v=>{if(M.fase!=='repetir')return;const ok=+v===M.seq[M.i];luz(+v,ok?.25:.5);
+   if(!ok){M.fase='fin';setTimeout(()=>M.fin(false),300);return}if(++M.i>=M.seq.length){M.fase='fin';setTimeout(()=>M.fin(true),300)}}});
+ const bs=[...d.querySelectorAll('[data-a="mem"]')],luz=(i,s)=>{const b=bs[i];if(!b)return;b.style.background=CARAS_MEM[i].col;b.style.color='#05060a';setTimeout(()=>{b.style.background='';b.style.color=CARAS_MEM[i].col},s*1000)};
+ seq.forEach((c,k)=>setTimeout(()=>{if(MEM_ACTUAL===M&&M.fase==='mirar'){luz(c,.45);sfx('click')}},400+k*650));
+ setTimeout(()=>{if(MEM_ACTUAL===M&&M.fase==='mirar'){M.fase='repetir';const e=d.querySelector('#memEstado');if(e)e.textContent='Ahora tú: repite el orden.'}},400+seq.length*650);return M}
+PRUEBAS_VEL.memoria=(n,av)=>{const img=ICONOS_MAPA&&ICONOS_MAPA.prueba;
+ nodoOpciones(n,av,'PRUEBA · MEMORIA','#7ddcf7','Sala de prueba: la memoria','Los cristales enseñan tu propia carta, ampliada, flotando en el aire. «¿Recuerdas lo que llevas?», preguntan.',[
+  {t:'Aceptar la prueba',ef:()=>{cerrarModales();pruebaMemoria(3+P.sector,ok=>{cerrarModales();cerrarNodo(n,ok?pruebaSuperada('memoria'):pruebaFallada('memoria'),'Prueba de memoria')});return undefined}},
+  {t:'Marcharse sin hacerla',ef:()=>'Los cristales se apagan. Ni te aprueban ni te suspenden: te ignoran.'}],img)};
+
+/* ---------- la prueba de verdad: los cristales ya saben la respuesta ---------- */
+function preguntasVerdad(){const L=[],cap=P.cap.id,e=LEG.arcos&&LEG.arcos[cap],fr=(LEG.fragmentos||[]);
+ L.push({q:'¿Cómo llegó la Carta del Vacío a tus manos?',verdad:'Se la robé a Ojo Rojo. Era su contramaestre.',mentira:'Me la encontré en un pecio.'});
+ if(LEG.entregados>0)L.push({q:'¿Entregaste colonos a la cuarentena de la Armada?',verdad:'Sí. Para que nos dejaran en paz.',mentira:'Nunca. Los salvé a todos.'});
+ else if((LEG.ganadas||{}).enjambre)L.push({q:'¿Entregaste colonos a la cuarentena de la Armada?',verdad:'No. Los saqué de allí.',mentira:'Sí. A todos los que pude.'});
+ if(e&&e.fin&&ARCOS[cap]){const A=ARCOS[cap].ev,otra=A.op.find((o,k)=>k!==e.fin-1);if(otra)L.push({q:'«'+A.t+'». ¿Qué hiciste?',verdad:A.op[e.fin-1].t+'.',mentira:otra.t+'.'})}
+ if(fr.length)L.push({q:'¿Qué otras luces lleva ya tu carta?',verdad:fr.map(f=>({eco:'El Eco',zumbido:'El Zumbido',reflejo:'El Reflejo'}[f]||f)).join(' y ')+'.',mentira:'Ninguna. Es la primera.'});
+ /* de respaldo, sobre la partida en curso: siempre hay respuesta */
+ L.push({q:'¿Cuánto dinero llevas en la bodega?',verdad:P.rec.cr+' créditos.',mentira:(P.rec.cr+60+rnd(80))+' créditos.'},
+  {q:'¿Cuántos saltos llevas en este viaje?',verdad:P.stats.saltos+(P.stats.saltos===1?' salto.':' saltos.'),mentira:(P.stats.saltos+3+rnd(4))+' saltos.'},
+  {q:'¿Cuánta gente viaja contigo?',verdad:P.trip.length+(P.trip.length===1?' tripulante.':' tripulantes.'),mentira:(P.trip.length+2)+' tripulantes.'});
+ return L}
+let ecosVel=s=>guardianesVel(s);
+PRUEBAS_VEL.verdad=(n,av)=>{const L=preguntasVerdad(),Q=L.length>3&&Math.random()<.6?L[rnd(L.length-3)]:pick(L),orden=Math.random()<.5?[0,1]:[1,0],ops=[Q.verdad,Q.mentira],img=ICONOS_MAPA&&ICONOS_MAPA.prueba;
+ n.pregunta=Q.q;
+ nodoOpciones(n,av,'PRUEBA · VERDAD','#7ddcf7','Sala de prueba: la verdad','Los cristales se vuelven espejos y en cada uno estás tú. Una voz pregunta: «'+Q.q+'» Los cristales ya saben la respuesta.',
+  orden.map(k=>({t:'«'+ops[k]+'»',ef:()=>k===0?pruebaSuperada('verdad'):(cambiaRes(-15),P.pruebasMal=(P.pruebasMal||0)+1,{combate:combateDe('planeta',P.sector,{modo:'C',fondo:SUELO_VEL(P.sector),en:ecosVel(P.sector),titulo:'La sala se llena de ecos',oleadas:1,dur:25,geiser:0,botin:'cr',mult:.5}),txt:'¡Mientes! ¡Ecos!',txtFin:'Los ecos se deshacen. Los cristales no olvidan.'})})),img)};
