@@ -228,7 +228,7 @@ Paleta: **obsidiana y oro** (lo precursor es casi negro y la luz también es dor
 | Mapa: control de la Armada | B · corbeta de guardia |
 | Mapa: cerradura | B · tres ranuras |
 
-**Ojo con la paleta:** con obsidiana y oro, la luz precursora es dorada, no cian. En las cerraduras y en el coloso, las gemas de los fragmentos (verde, azul y cian) se mantienen, porque identifican cada fragmento. La nave Arca y los cazas precursores ya existentes son de bronce y cian; en la fase 1 se decide si se pasan a esta paleta.
+**Ojo con la paleta:** con obsidiana y oro, la luz precursora es dorada, no cian. En las cerraduras y en el coloso, las gemas de los fragmentos (verde, azul y cian) tienen que mantener su color, porque identifican cada fragmento. En el catálogo, la del Eco sale dorada con esta paleta (usa la luz precursora); en el juego se le fija el cian. La nave Arca y los cazas precursores ya existentes son de bronce y cian; en la fase 1 se decide si se pasan a esta paleta.
 
 ## Decisiones de Nacho (17-12-2026)
 
