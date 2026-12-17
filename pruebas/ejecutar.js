@@ -798,11 +798,129 @@ const PRUEBAS={
   afirmar(r.finalGuardado==='calido','el final no se guarda en el legado: '+JSON.stringify(r));
   afirmar(r.fragmentos.includes('reflejo')&&r.trofeos>=7,'no se gana el fragmento del Reflejo (o el trofeo del final cálido): '+JSON.stringify(r));
   afirmar(r.prismaBloqueada&&r.prismaTrasGanar&&r.prismaDevuelve&&r.blindaje===0,'la Prisma no respeta su requisito o su rasgo: '+JSON.stringify(r));return p},
+ 'campaña del Arca: la cara dorada, la llave, las puertas y los controles':async b=>{const p=await abrir(b);
+  /* con dos fragmentos la cara dorada sigue sellada; con los tres, se enciende y lleva al Arca */
+  await p.evaluate(()=>{LEG.ganadas={ojorojo:1};LEG.fragmentos=['eco','zumbido'];LEG.prologo=1;OPC.consejos=false;OPC.dialogos=false;guardarLegado();irNueva(0)});await esperar(300);
+  await p.click('[data-a="cara"][data-v="4"]');await esperar(200);const selladaCon2=await p.isDisabled('[data-a="sig"]');
+  await p.evaluate(()=>{LEG.fragmentos=['eco','zumbido','reflejo'];guardarLegado();irNueva(0)});await esperar(300);
+  await p.click('[data-a="cara"][data-v="4"]');await esperar(200);const abiertaCon3=!(await p.isDisabled('[data-a="sig"]'));
+  await p.evaluate(()=>{selCap='varo';selNave='mula';zarparCon({})});await esperar(500);await sinConsejos(p);await p.evaluate(()=>cerrarModales());
+  const r=await p.evaluate(()=>{const M=P.mapa,v={camp:P.campana,barra:document.getElementById('ui').textContent.includes('Hask'),llave:llave()};
+   const pu=M.enl.filter(l=>l[4]&&l[4].puerta);v.puertas=pu.length;
+   /* una puerta nunca es la única salida de un destino, y cerrada no se puede usar */
+   v.nuncaUnica=pu.every(l=>M.enl.some(q=>q[0]===l[0]&&q!==l&&!(q[4]&&q[4].puerta)));
+   v.cerradaNoSeUsa=pu.every(l=>!M.enl.filter(q=>q[0]===l[0]&&rutaOk(q)).includes(l));
+   v.controles=M.nodos.filter(n=>n.tipo==='control').length;
+   /* abrir una puerta gasta una carga y deja pasar; detrás hay premio */
+   const l=pu[0];P.nodo=l[0];P.llave=1;const cr0=P.rec.cr,ar0=P.rec.artefactos;clickPuerta(M.nodos[l[1]]);document.querySelector('[data-a="op"][data-v="0"]').click();
+   v.abiertaUsa=vecinos(l[0]).includes(l[1])&&P.llave===0&&mapaSel===l[1];
+   const msgs=[];premioPuerta(msgs,M.nodos[l[1]]);v.premio=P.rec.cr>cr0&&P.rec.artefactos>ar0&&msgs.length===1;
+   /* sin cargas, el botón de abrir no se puede pulsar */
+   const l2=pu[1];if(l2){P.nodo=l2[0];clickPuerta(M.nodos[l2[1]]);v.sinCargaBloqueado=document.querySelector('[data-a="op"][data-v="0"]').disabled;cerrarModales()}else v.sinCargaBloqueado=true;
+   /* el lugarteniente da una carga; nunca más de tres */
+   P.llave=2;CAMP_DATOS.arca.sectores[0].trasGanar({tipo:'elite'},{});v.cargaLug=P.llave===3;CAMP_DATOS.arca.sectores[0].trasGanar({tipo:'elite'},{});v.tope=P.llave===3;
+   return v});
+  /* el control: abrir paso con la llave gasta una carga y baja la persecución */
+  await p.evaluate(()=>{const n=P.mapa.nodos.find(n=>n.tipo==='control');P.nodo=n.id;P.llave=1;P.amenaza=30;llegarNodo([])});await esperar(300);
+  r.controlOps=await p.$$eval('.modal [data-a="op"]',bs=>bs.length);await p.click('.modal [data-a="op"][data-v="2"]');await esperar(200);
+  Object.assign(r,await p.evaluate(()=>({controlLlave:P.llave===0&&P.amenaza<30})));
+  await p.evaluate(()=>{cerrarModales();guardar()});const antes=await p.evaluate(()=>JSON.stringify(P.mapa.enl.filter(l=>l[4]&&l[4].puerta).map(l=>[l[0],l[1],l[4]])));
+  await p.reload();await p.waitForSelector('[data-a="cont"]');await p.click('[data-a="cont"]');await esperar(400);
+  r.trasRecargar=antes===await p.evaluate(()=>JSON.stringify(P.mapa.enl.filter(l=>l[4]&&l[4].puerta).map(l=>[l[0],l[1],l[4]])));
+  afirmar(selladaCon2&&abiertaCon3,'la cara dorada no pide los tres fragmentos: '+JSON.stringify({selladaCon2,abiertaCon3}));
+  afirmar(r.camp==='arca'&&r.barra&&r.llave===1,'la cara dorada no lleva al Arca con la Armada de Hask y una carga: '+JSON.stringify(r));
+  afirmar(r.puertas>=1&&r.nuncaUnica&&r.cerradaNoSeUsa,'las puertas precursoras están mal puestas: '+JSON.stringify(r));
+  afirmar(r.abiertaUsa&&r.premio&&r.sinCargaBloqueado,'abrir una puerta no funciona como debe: '+JSON.stringify(r));
+  afirmar(r.cargaLug&&r.tope,'las cargas de la llave no suben con el lugarteniente o pasan de tres: '+JSON.stringify(r));
+  afirmar(r.controles>=2&&r.controlOps===3&&r.controlLlave,'los controles de la Armada no funcionan: '+JSON.stringify(r));
+  afirmar(r.trasRecargar,'las puertas se pierden al recargar');return p},
+ 'campaña del Arca: el pulso de la llave':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'arca'});prepararPartida();irMapa()});await sinConsejos(p);
+  await combatir(p,'combateDe("planeta",1)');
+  const r=await p.evaluate(()=>{const v={boton:!!document.getElementById('hpul')};C.en=[];C.spawn=999;const pl=C.pl;
+   const paso=n=>{for(let i=0;i<n;i++){C.timer=99;C.spawn=999;pl.hp=9999;pasoCombate(1/60)}};
+   /* el daño carga la barra */
+   const a=spawnEn('vigia',pl.x+60,pl.y);a.hp=a.max=999;golpe(a,80);v.cargaMitad=C.pulso.c>.4&&C.pulso.c<.6;golpe(a,200);v.llena=C.pulso.c>=1;
+   /* el pulso: aturde a los cercanos (más a los bichos), frena a todos y devuelve balas */
+   const cerca=spawnEn('garra',pl.x+40,pl.y),bicho=spawnEn('bug',pl.x-40,pl.y),lejos=spawnEn('vigia',pl.x+500>CW?20:pl.x+500,pl.y);for(const e of[cerca,bicho,lejos])e.hp=e.max=999;
+   lanzarPulso();v.aturde=cerca.aturdido===2.5&&bicho.aturdido===5&&!(lejos.aturdido>0);v.frena=lejos.frenado>0;v.vacia=C.pulso.c===0;
+   paso(20);v.aturdidoQuieto=cerca.aturdido>0&&cerca.vx===0&&cerca.vy===0;
+   const d0=C.devueltas||0;C.eb.push({x:pl.x+20,y:pl.y,vx:-60,vy:0,dmg:4,col:'#f00',life:2});paso(2);v.devuelve=(C.devueltas||0)>d0;
+   /* sin la barra llena no hay pulso */
+   const p0=C.pulsosLlave;lanzarPulso();v.sinCargaNada=C.pulsosLlave===p0;return v});
+  /* la tecla Q también lo lanza */
+  await p.evaluate(()=>{C.pulso.c=1});await p.keyboard.press('q');r.tecla=await p.evaluate(()=>C.pulsosLlave===2);
+  /* fuera del Arca no hay pulso ni botón */
+  await p.evaluate(()=>{cerrarModales();C=null;nuevaPartida('varo','mula',{campana:'velo'});prepararPartida();irMapa()});await combatir(p,'combateDe("planeta",1)');
+  r.fueraNoHay=await p.evaluate(()=>!document.getElementById('hpul')&&!hayPulso());
+  afirmar(r.boton&&r.cargaMitad&&r.llena,'la barra del pulso no se carga con el daño: '+JSON.stringify(r));
+  afirmar(r.aturde&&r.frena&&r.vacia&&r.aturdidoQuieto,'el pulso no aturde o no frena como debe: '+JSON.stringify(r));
+  afirmar(r.devuelve,'el escudo del Reflejo no devuelve las balas');
+  afirmar(r.sinCargaNada&&r.tecla,'el pulso se lanza sin carga o la tecla Q no funciona: '+JSON.stringify(r));
+  afirmar(r.fueraNoHay,'el pulso aparece fuera del Arca');return p},
+ 'campaña del Arca: cada enemigo hace lo suyo':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'arca'});prepararPartida();irMapa()});await sinConsejos(p);
+  let r=await p.evaluate(()=>({pl:combateDe('planeta',1).en,pe:combateDe('pecio',1).en,emb:CAMP_DATOS.arca.perseguidor.emboscada().en}));
+  afirmar(r.pl.vigia&&r.pl.garra&&r.pl.selloP&&r.pe.orbe&&r.pe.heraldom&&r.emb.fragluz,'los combates del Arca no llevan sus enemigos: '+JSON.stringify(r));
+  await combatir(p,'combateDe("planeta",1)');
+  r=await p.evaluate(()=>{const v={gritos:[]};const g0=grito;grito=(k,t)=>{if(!v.gritos.includes(k))v.gritos.push(k);return g0(k,t)};
+   const reset=()=>{C.en=[];C.eb=[];C.bl=[];C.ondasK=[];C.agarre=null;C.lanzado=null;C.spawn=999;C.timer=99;C.inter=0;C.pl.hp=C.pl.max=9999;C.pl.x=CW/2;C.pl.y=CH/2;C.pl.inv=0};
+   const paso=(n,f)=>{for(let i=0;i<n;i++){C.timer=99;C.spawn=999;C.pl.hp=9999;pasoCombate(1/60);if(f)f()}};
+   /* vigía: apunta y después dispara una ráfaga */
+   reset();const vg=spawnEn('vigia',CW/2+150,CH/2);vg.hp=vg.max=999;vg.cd=0;paso(5);v.vigiaApunta=vg.st===1;return new Promise(ok=>{paso(70);setTimeout(()=>{v.vigiaDispara=C.eb.length>=2;
+   /* garra: agarra y lanza */
+   reset();const ga=spawnEn('garra',CW/2+10,CH/2);ga.hp=ga.max=999;ga.cd=0;paso(3);v.garraAgarra=!!C.agarre;let lanz=0;paso(60,()=>{if(C.lanzado)lanz=1});v.garraLanza=lanz;
+   /* sello: protege a los cercanos (un cuarto del daño) y deja de hacerlo al romperse */
+   reset();const se=spawnEn('selloP',CW/2+100,CH/2),pr=spawnEn('granaderoP',CW/2+140,CH/2);pr.hp=pr.max=999;paso(2);v.selloProtege=pr.mulDano===.25;se.hp=0;paso(2);v.selloRoto=pr.mulDano===undefined;
+   /* granadero y orbe: ondas de anillos */
+   reset();const gr=spawnEn('granaderoP',CW/2+120,CH/2);gr.hp=gr.max=999;gr.cd=0;paso(3);v.granaderoOnda=(C.ondasK||[]).length>0;
+   reset();const ob=spawnEn('orbe',CW/2+60,CH/2);ob.hp=ob.max=999;ob.on=0;paso(3);v.orbeOnda=(C.ondasK||[]).length>0;
+   v.gritos=v.gritos.sort();ok(v)},400)})});
+  /* en el espacio: el dron dispara y la fragata carga su rayo */
+  await combatir(p,'combateDe("pecio",1)');
+  Object.assign(r,await p.evaluate(()=>{const v={};C.en=[];C.eb=[];C.spawn=999;const pl=C.pl;pl.hp=pl.max=9999;
+   const paso=n=>{for(let i=0;i<n;i++){C.timer=99;C.spawn=999;pasoCombate(1/60)}};
+   const h=spawnEn('heraldom',pl.x+150,pl.y-80);h.hp=h.max=999;h.cd=0;paso(3);v.heraldoDispara=C.eb.length>0;
+   C.en=[];C.eb=[];const f=spawnEn('fragluz',pl.x,60);f.hp=f.max=999;f.las={t:0,f:0};pl.x=f.x;pl.y=f.y+160;let h0=pl.hp=pl.max=500;pl.inv=0;
+   for(let i=0;i<120;i++){C.timer=99;C.spawn=999;pl.x=f.x;pl.y=f.y+160;pl.inv=0;pasoCombate(1/60)}v.fragataRayo=pl.hp<h0;return v}));
+  afirmar(r.vigiaApunta&&r.vigiaDispara,'el vigía no apunta o no dispara: '+JSON.stringify(r));
+  afirmar(r.garraAgarra&&r.garraLanza,'la garra no agarra o no lanza: '+JSON.stringify(r));
+  afirmar(r.selloProtege&&r.selloRoto,'el sello no protege (o no deja de proteger al romperse): '+JSON.stringify(r));
+  afirmar(r.granaderoOnda&&r.orbeOnda,'el granadero o el orbe no sueltan ondas: '+JSON.stringify(r));
+  afirmar(r.heraldoDispara&&r.fragataRayo,'el dron o la fragata de luz no atacan: '+JSON.stringify(r));
+  afirmar(['vigia','garra','sello','granaderoP','orbe'].every(k=>r.gritos.includes(k)),'faltan avisos gritados: '+JSON.stringify(r.gritos));return p},
+ 'campaña del Arca: el sector 1 se juega entero':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;LEG.fragmentos=['eco','zumbido','reflejo'];LEG.colonosMax=12;LEG.entregados=0;nuevaPartida('varo','mula',{campana:'arca'});prepararPartida();irMapa()});await sinConsejos(p);
+  const paso=n=>p.evaluate(n=>{for(let i=0;i<n;i++){if(C&&C.estado==='jugando'){C.timer=99;C.pl.hp=9999;pasoCombate(1/60)}}return true},n);
+  let r=await p.evaluate(()=>{const v={lug:combateDe('elite',1).jefe,jefe:combateDe('jefe',1).jefe,escenas:['arc_inicio','arc_lug1','arc_jefe1','arc_vence1','arc_final'].every(k=>ESCENAS[k]&&ESCENAS[k].length),
+   lineaColonos:ESCENAS.arc_inicio.some(l=>l.t.includes('colonos'))};
+   /* la dificultad del Arca no suma el 15 % por fragmento */
+   C={cfg:{sector:1},ola:1};v.escala=escala().v;C=null;v.esperada=CAMP_DATOS.arca.escala[0]*marcaVida();
+   /* los colonos que salvaste te esperan en la Antesala */
+   const msgs=[],c0=P.rec.combustible;colonosArca(msgs);v.colonos=msgs.length===1&&P.rec.combustible>c0;colonosArca(msgs);v.colonosUnaVez=msgs.length===1;return v});
+  /* el Heraldo: inmune mientras queden portales; expuesto al romperlos */
+  await combatir(p,'combateDe("elite",1)');await paso(30);
+  Object.assign(r,await p.evaluate(()=>{const e=C.jefe,v={};e.entra=0;for(let i=0;i<2;i++){C.timer=99;C.pl.hp=9999;pasoCombate(1/60)}v.portales=e.portales.length===3;const h=e.hp;golpe(e,50);v.inmune=e.hp===h;
+   e.portales.forEach(o=>o.hp=0);for(let i=0;i<3;i++){C.timer=99;C.pl.hp=9999;pasoCombate(1/60)}v.expuesto=e.expuesto>0&&e.veces===1;const h2=e.hp;golpe(e,50);v.herible=e.hp<h2;
+   e.expuesto=.01;for(let i=0;i<3;i++){C.timer=99;C.pl.hp=9999;pasoCombate(1/60)}v.vuelvenPortales=e.portales.filter(o=>o.hp>0).length>=2;return v}));
+  afirmar(await ganar(p)==='resultado','el combate del Heraldo no termina');await p.evaluate(()=>{cerrarModales();C=null});
+  /* la nave insignia: herida, el escudo precursor solo se rompe por detrás */
+  await combatir(p,'combateDe("jefe",1)');await paso(30);
+  Object.assign(r,await p.evaluate(()=>{const e=C.jefe,pl=C.pl,v={};e.entra=0;C.en=C.en.filter(o=>o===e);C.spawn=999;e.ca=99;e.hp=e.max*.4;C.timer=99;pasoCombate(1/60);
+   pl.x=e.x;pl.y=e.y+140;C.timer=99;pasoCombate(1/60);v.escudo=!!e.escudo;let h=e.hp;golpe(e,40);v.deFrenteNo=e.hp===h;
+   pl.x=e.x;pl.y=e.y-80;C.timer=99;pasoCombate(1/60);h=e.hp;golpe(e,40);v.porDetrasSi=e.hp<h;return v}));
+  afirmar(await ganar(p)==='resultado','el combate de la nave insignia no termina');
+  afirmar(r.lug==='heraldo'&&r.jefe==='insigniaH'&&r.escenas&&r.lineaColonos,'faltan el Heraldo, la nave de Hask o las escenas: '+JSON.stringify(r));
+  afirmar(Math.abs(r.escala-r.esperada)<1e-9,'el Arca suma el 15 % por fragmento: '+JSON.stringify(r));
+  afirmar(r.colonos&&r.colonosUnaVez,'los colonos salvados no ayudan en la Antesala (o lo hacen dos veces): '+JSON.stringify(r));
+  afirmar(r.portales&&r.inmune&&r.expuesto&&r.herible&&r.vuelvenPortales,'el Heraldo no depende de sus portales: '+JSON.stringify(r));
+  afirmar(r.escudo&&r.deFrenteNo&&r.porDetrasSi,'el escudo de la nave insignia no se rompe solo por detrás: '+JSON.stringify(r));return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);
    /* escenarios del Enjambre */ks.push('pla|colonia|0|2','pla|colonia|1|2','esc|colonial||0','esc|colonial|bodega|0','esp|8|pecio|1');ks.push('pla|galeria|0|2','pla|galeria|1|2','esp|9|pecio|1');ks.push('pla|colmena|0|2','pla|colmena|1|2','esp|10|pecio|1');
    /* escenarios del Velo */ks.push('pla|niebla|0|2','pla|niebla|1|2','esc|laboratorio||0','esc|laboratorio|puente|0','esp|11|pecio|1');ks.push('pla|cristal|0|2','pla|cristal|1|2','esp|12|pecio|1');ks.push('pla|archivo|0|2','pla|archivo|1|2','esp|13|pecio|1');
+   /* escenarios del Arca */ks.push('pla|antesala|0|2','pla|antesala|1|2','esp|14|pecio|1');
    let max=0,maxK='';for(const k of ks){const t0=performance.now();construirEscenario(k);const d=performance.now()-t0;if(d>max){max=d;maxK=k}}return{n:ks.length,max:Math.round(max),maxK}});
   p.nota=`${t.n} escenarios; el más lento ${t.maxK}: ${t.max} ms${LENTO?' (CPU ×4 más lenta)':''}`;afirmar(t.max<(LENTO?2500:800),'un escenario tarda demasiado: '+p.nota);return p},
  'móvil: en horizontal se llega a todos los botones':async b=>{let p;for(const d of['iPhone SE landscape','iPhone 12 landscape','Pixel 5 landscape']){p=await abrir(b,devices[d]);

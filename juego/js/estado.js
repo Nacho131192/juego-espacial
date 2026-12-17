@@ -14,12 +14,12 @@ const CAMPANAS=[
  {id:'enjambre',cara:'zumbido',n:'El canto del Enjambre',d:'La colmena entera ha despertado y la carta la atrae como una baliza.',req:'ojorojo',lista:1},
  {id:'velo',cara:'reflejo',n:'El corazón del Velo',d:'Los cristales del Velo leen la carta y ponen sus pruebas.',req:'ojorojo',lista:1},
  {id:'leviatan',cara:'eco',n:'La ruta del Leviatán',d:'Los leviatanes moribundos nadan hacia su cementerio.',req:'ojorojo',lista:1,principal:1},
- {id:'arca',cara:'dorada',n:'El Arca',d:'Con los tres fragmentos, la última luz se enciende.',frag:3},
+ {id:'arca',cara:'dorada',n:'El Arca',d:'Con los tres fragmentos, la última luz se enciende.',frag:3,lista:1,obras:'Por ahora solo se juega el sector 1, la Antesala.'},
  {id:null,cara:'grieta'},{id:null,cara:'grieta'}];
 /* la carta se agrieta al ganar la primera campaña (también cuenta en legados de antes de las campañas) */
 const campanaGanada=id=>!!((LEG.ganadas||{})[id]||(id==='ojorojo'&&LEG.rec.victorias>0));
 const cartaAbierta=()=>campanaGanada('ojorojo');
-const campanaEncendida=c=>!!c.id&&(c.lista||(c.req?campanaGanada(c.req):(LEG.fragmentos||[]).length>=(c.frag||0)));
+const campanaEncendida=c=>!!c.id&&(c.frag?(LEG.fragmentos||[]).length>=c.frag:(c.lista||(c.req?campanaGanada(c.req):true)));
 /* trofeos: cada campaña tiene los suyos; los que ganas van a la campaña de la partida */
 const trofeos=(camp=CAMPANA)=>(LEG.trofeos&&LEG.trofeos[camp])||0;
 function ganaTrofeos(n,camp=(P&&P.campana)||CAMPANA){LEG.trofeos=LEG.trofeos||{};LEG.trofeos[camp]=(LEG.trofeos[camp]||0)+n;return n}

@@ -1,0 +1,315 @@
+/* Capitán del vacío: el Arca (docs/campana-arca.md)
+   La campaña final. Con los tres fragmentos, la carta vuelve a ser una llave entera: abre puertas precursoras en el mapa
+   (gastando cargas) y, en combate, lanza el pulso de la llave (botón propio, tecla Q). Todos los que querían la carta
+   convergen: la Armada de Hask (sector 1), Ojo Rojo y el Comprador (sector 2) y todos a la vez (sector 3).
+   Fase 1: el sector 1, la Antesala. Los dibujos salen del catálogo de la fase 0 (herramientas/arca/), elegidos por
+   Nacho, con la paleta obsidiana y oro. */
+
+/* ---------- colores: paleta «obsidiana y oro» del catálogo ---------- */
+const K1='#1c1a22',K2='#141218',K3='#2a2630',K4='#3a3442',KO='#e0b84a',KO2='#a8842e',KO3='#c9a24a',KL='#ffd86a',KB='#fff4d0';
+const AA1='#5a6470',AA2='#3e4650',AA3='#2a3038',AAO='#c9a227';
+const CN1='#18161c',CN2='#24222a',CN3='#34303c',CNO='#e0b84a';
+/* los colores de los tres fragmentos (no cambian con la paleta) */
+const COL_FRAG={zumbido:'#7dff9a',reflejo:'#7ddcf7',eco:'#7fe3ff'},NOM_FRAG_A={zumbido:'Zumbido',reflejo:'Reflejo',eco:'Eco'};
+const REG_ARC=[];
+function registrarArc(){for(const f of REG_ARC)f()}
+
+/* ---------- piezas comunes de los dibujos ---------- */
+const anilloK=(cx,cy,rx,ry,w,col,a0=0,a1=360)=>{const L=[],n=Math.max(8,Math.round((a1-a0)/15));for(let i=0;i<n;i++){const t0=(a0+(a1-a0)*i/n)*Math.PI/180,t1=(a0+(a1-a0)*(i+1)/n)*Math.PI/180;
+ L.push(['l',cx+Math.cos(t0)*rx,cy+Math.sin(t0)*ry,cx+Math.cos(t1)*rx,cy+Math.sin(t1)*ry,w,col])}return L};
+const luzK=(x,y,r=1.4,col=KL)=>[['e',x,y,r,r,col,{glow:1}],['e',x,y,r*.45,r*.45,'#ffffff',{glow:1}]];
+const glifoK=(x,y,w=3,h=4,col=KO)=>[['r',x,y,w,h,col],['r',x+w/2-.4,y+.8,.8,h-1.6,K2]];
+const marcaC=(x,y,s=2.4)=>[['e',x-s/2,y,.9,.9,'#ffd86a',{glow:1}],['e',x+s/2,y,.9,.9,'#ffd86a',{glow:1}]];
+const sinPanuelo=P=>P.filter(p=>!p.includes('#a8283e')&&!p.includes('#7a1a2a'));
+const soldadoA=f=>RE(sinPanuelo(sinEspada(PIR(f))),{'#c8324e':AA1,'#a8283e':AA2,'#e6e0d0':'#8a929e','#7a5034':AA2,'#3a2c44':AA3});
+const gorraA=(x,y)=>[['r',x-4.4,y,8.8,2.2,AA2],['r',x-3.6,y-2.4,7.2,2.6,AA1],['r',x-4.4,y+1.4,8.8,.8,AAO]];
+
+/* ---------- los dibujos elegidos del catálogo (herramientas/arca/disenos.js) ---------- */
+/* vigia B (26×34) */
+const VIGIA=f=>[
+  ['e',13,32,7,1.6,'#0a0806'],['p',[9,8,17,8,19,14,17,26,9,26,7,14],K1,{g:'c'}],['p',[13,8,17,8,19,14,17,26,13,26],K2,{g:'c'}],
+  ['p',[7,14,2,11-f,4,18],KO2],['p',[19,14,24,11-f,22,18],KO],['p',[10,26,13,30,16,26],K3],...luzK(13,29,.8),
+  ...anilloK(13,15,7,2.4,.9,KO2,180,360),['e',13,15,3.4,3.4,K3],...luzK(13,15,2.2),...anilloK(13,15,7,2.4,.9,KO,0,180),
+  ...DT([['l',9,8,7,14,.5,KO3,.9],['r',11,10,4,.5,KB,.7]])];
+/* mano B (28×28) */
+const GARRA=f=>[
+  ['e',14,26,8,1.6,'#0a0806'],...anilloK(14,13,11,11,1.4,KO2,0,360),...anilloK(14,13,11,11,.6,KO,200+f*20,320+f*20),
+  ...[0,1,2].map(i=>{const a=i*2.094-1.57+f*.1,x=14+Math.cos(a)*9,y=13+Math.sin(a)*9;return['p',[x,y,14+Math.cos(a+.3)*3,13+Math.sin(a+.3)*3,14+Math.cos(a-.3)*3,13+Math.sin(a-.3)*3],i?K1:K3]}),
+  ['e',14,13,3,3,K2],...luzK(14,13,2)];
+/* sello A (24×40) */
+const SELLOP=f=>[
+  ['e',12,38,10,2.4,'#0a0806'],['r',4,33,16,5,K3],['p',[7,8,17,8,18,34,6,34],K1,{g:'o'}],['p',[12,8,17,8,18,34,12,34],K2,{g:'o'}],['p',[7,8,12,1,17,8],KO,{g:'o'}],
+  ...[0,1,2,3].map(i=>glifoK(10,12+i*5.4,4,3.4,i%2?KO2:KO)).flat(),...luzK(12,5,1.6+f*.4),...anilloK(12,5,6+f,2,.5,KL,180,360),
+  ...DT([['l',7,8,6,34,.5,KO3,.9],['l',12,1,7,8,.5,KB,.9]])];
+/* granadero B (32×35) */
+const GRANADEROP=f=>[
+  ...anilloK(6,16,4,8,1.2,KO2,90,270),...soldadoA(f),['r',10.5,4,5,2.4,AA2],['r',10,5.8,6,.8,AAO],['r',3,12,5,10,K1],...anilloK(6,16,4,8,1.2,KO,270,450),...luzK(5.5,16,1.2),
+  ['r',19,17,8,2.4,AA3],...luzK(27,18.2,1,KL)];
+/* heraldom B (20×20) */
+const HERALDOM=f=>[
+  ...anilloK(10,10,9,9,1.6,KO2,0,360),...anilloK(10,10,9,9,.7,KO,f*40,f*40+140),['e',10,10,4.4,4.4,K1],['e',10,10,3,3,K3],...luzK(10,10,1.6)];
+/* orbe A (22×22) */
+const ORBE=f=>[
+  ...anilloK(11,11,10,3.4,1,KO2,180,360),['e',11,11,7,7,K1],['e',10,10,5,5,K3],...luzK(11,11,1.8+f*.5),...anilloK(11,11,10,3.4,1,KO,0,180),...anilloK(11,11,3.4,10,.8,KO3,270,450),
+  ...DT([['l',7,7,9,6,.5,KB,.8]])];
+/* fragata A (40×48) */
+const FRAGLUZ=f=>[
+  ...[12,24].flatMap(x=>[['r',x,0,5,5,AA3],['r',x+1,.4,3,2,'#9fd8ff',{glow:1}]]),['p',[6,5,34,5,38,20,26,36,14,36,2,20],AA1,{g:'h'}],['p',[20,5,34,5,38,20,26,36,20,36],AA2,{g:'h'}],
+  ['r',17,10,6,32,KO2],['r',18,10,4,32,K1],['r',16,40,8,4,KO],...luzK(20,44,f?2.2:1.2),['r',6,18,9,1.4,AAO],['r',25,18,9,1.4,AAO],...DT([['l',6,5,2,20,.5,'#8a96a6',.95],['l',18,12,18,40,.5,KO,.8]])];
+/* heraldo B (48×60) */
+const HERALDO=f=>[
+  ['e',24,58,15,2.4,'#0a0806'],['l',19,44,16+f,57,2.6,K3],['l',29,44,32-f,57,2.6,K3],['p',[16,18,32,18,30,46,18,46],K1,{g:'m'}],['p',[24,18,32,18,30,46,24,46],K2,{g:'m'}],
+  ['e',24,10,7,7,K3],...luzK(24,10,2.8),...anilloK(24,10,8,8,.6,KO,200,340),
+  ...[[-1,20],[1,20],[-1,32],[1,32]].flatMap(([s,y],i)=>{const x=24+s*10,ex=24+s*19,ey=y-6+(i>1?10:0);return[['l',x,y,ex,ey,2,K3],...anilloK(ex,ey,4.4,4.4,1.2,i%2?KO:KO2,0,360),...luzK(ex,ey,1)]}),
+  ['r',17,28,14,1.4,KO],...glifoK(22,34,4,6),...DT([['l',16,18,18,46,.5,KO3,.9]])];
+/* insignia B (60×90) */
+const INSIGNIAH=f=>[
+  ...[16,26,34,42].map(x=>['r',x,0,5,6,AA3]),['p',[10,6,50,6,56,26,50,60,36,72,24,72,10,60,4,26],AA1,{g:'h'}],['p',[30,6,50,6,56,26,50,60,36,72,30,72],AA2,{g:'h'}],
+  ['r',26,40,8,46,KO2],['r',27,40,6,46,K1],['p',[25,86,30,90,35,86],KO],...luzK(30,84,f?2.4:1.4),...[0,1,2].map(i=>['r',24,46+i*12,12,1.4,KO]),
+  ['r',22,12,16,20,AA3],['r',24,14,12,3,AAO],...[0,1,2].flatMap(i=>[['r',5,24+i*10,5,4,AA3],['r',50,24+i*10,5,4,AA3]]),...DT([['l',10,6,4,26,.6,'#8a96a6',.95]])];
+/* puerta B (30×30) */
+const ICO_PUERTA=()=>[...anilloK(15,15,11,11,2.4,KO2),...anilloK(15,15,11,11,1,KO),['r',12,12,6,7,K1],['r',13.4,9,3.2,4,KO2],...luzK(15,15.4,1.2)];
+/* control B (30×30) */
+const ICO_CONTROL=()=>[['p',[15,28,26,12,24,4,6,4,4,12],AA1],['p',[15,28,24,4,15,4],AA2],['r',8,10,14,1.4,AAO],['e',15,24,2,2,'#9fd8ff',{glow:1}]];
+/* cerradura B (30×30) */
+const ICO_CERRADURA=()=>[['e',15,15,12,12,KO2],['e',15,15,10,10,K1],...[['#7dff9a',-90],['#7ddcf7',30],['#7fe3ff',150]].map(([c,a])=>['e',15+Math.cos(a*Math.PI/180)*6,15+Math.sin(a*Math.PI/180)*6,2,2,c,{glow:1}]),['e',15,15,2,2,KO]];
+
+/* =====================================================================================
+   La campaña: datos, la llave (cargas y puertas), los controles de la Armada y el perseguidor
+   ===================================================================================== */
+Object.assign(TIPOS,{control:{n:'Control de la Armada',t:'CONTROL',col:'#c9a227',d:'La flota de Hask bloquea el paso. Pagar, luchar o abrirse paso con una carga de la llave.'}});
+/* las cargas de la llave: empiezas con una, ganas una por lugarteniente vencido y por control superado a la fuerza; tres como máximo */
+const LLAVE_MAX=3;
+const llave=()=>P?(P.llave??(P.llave=1)):0;
+function cambiaLlave(v){if(P)P.llave=Math.max(0,Math.min(LLAVE_MAX,llave()+v))}
+/* las puertas precursoras: rutas cerradas con la marca de un fragmento. Nunca la única salida de un destino */
+const FRAGS=['zumbido','reflejo','eco'];
+function ponPuertas(M){const sal=id=>M.enl.filter(l=>l[0]===id&&!(l[4]&&l[4].puerta));
+ const cand=M.enl.filter(l=>!l[2]&&M.nodos[l[1]].tipo!=='jefe'&&M.nodos[l[0]].tipo!=='jefe').sort(()=>Math.random()-.5);let k=0;
+ for(const l of cand){if(k>=3)break;if(sal(l[0]).length<2)continue;marcasRuta(l).puerta=FRAGS[k%3];M.nodos[l[1]].trasPuerta=1;k++}}
+const rutaPuerta=(a,b)=>P.mapa.enl.find(l=>l[0]===a&&l[1]===b);
+const rutaVisibleArc=l=>!(l[4]&&l[4].puerta&&!l[4].abierta);
+/* la puerta en la carta: una línea de oro discontinua con el anillo cerrado en medio */
+function dibujaPuerta(g,l,t){if(!l[4]||!l[4].puerta)return;const M=P.mapa,[ax,ay]=mapaPos(M.nodos[l[0]]),[bx,by]=mapaPos(M.nodos[l[1]]),cerca=l[0]===P.nodo;
+ g.save();g.globalAlpha=cerca?.85:.4;g.strokeStyle=KO2;g.lineWidth=1;g.setLineDash([2,2]);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();g.setLineDash([]);
+ const mx=(ax+bx)/2,my=(ay+by)/2,img=ICONOS_MAPA&&ICONOS_MAPA.puertaK;if(img)g.drawImage(img,mx-6,my-6,12,12);
+ g.fillStyle=COL_FRAG[l[4].puerta];g.globalAlpha=(cerca?.7:.35)+.3*Math.sin(t*3);g.fillRect(mx-1,my+6,2,2);g.restore()}
+/* las cargas de la llave en la carta del sector */
+function barraLlave(g,t){const x=346,y=60,n=llave();g.save();g.font='5px Silkscreen';g.textAlign='left';g.fillStyle='#000a';g.fillText('LLAVE · '+n+' DE '+LLAVE_MAX+' CARGAS',x+.5,y-3.5);g.fillStyle=KO;g.fillText('LLAVE · '+n+' DE '+LLAVE_MAX+' CARGAS',x,y-4);
+ for(let i=0;i<LLAVE_MAX;i++){const cx=x+5+i*12,on=i<n;g.globalAlpha=on?.95:.35;g.strokeStyle=on?KO:'#5a5040';g.lineWidth=1.4;g.beginPath();g.arc(cx,y+4,3.6,0,6.283);g.stroke();
+  if(on){g.fillStyle=KL;g.globalAlpha=.6+.3*Math.sin(t*3+i);g.fillRect(cx-1,y+3,2,2)}}g.restore()}
+/* pulsar una puerta cerrada desde la carta: abrirla gasta una carga */
+function clickPuerta(n){const l=rutaPuerta(P.nodo,n.id);if(!l||!l[4]||!l[4].puerta||l[4].abierta)return false;const f=l[4].puerta,c=llave();
+ modal(`<span class="tag" style="color:${KO}">PUERTA PRECURSORA</span><h3>Una puerta con la marca del ${NOM_FRAG_A[f]}</h3><p class="dim">Un anillo de oro cierra la ruta. Al acercar la carta, la marca del ${NOM_FRAG_A[f]} se enciende. Abrirla gasta una carga de la llave (tienes ${c}). Detrás suele haber algo que los precursores quisieron guardar.</p>
+  ${opciones([{t:'Abrir la puerta (1 carga)',ok:c>0},{t:'Dejarla cerrada'}])}`,{op:v=>{cerrarModales();if(+v===0&&llave()>0){cambiaLlave(-1);l[4].abierta=1;sfx('moneda');nota('La puerta del '+NOM_FRAG_A[f]+' se abre con la llave.');mapaSel=n.id}pintarMapa()}});return true}
+/* llegar detrás de una puerta: lo que guardaron los precursores */
+function premioPuerta(msgs,n){if(n&&n.trasPuerta&&!n.premio){n.premio=1;dar(P,{cr:40+rnd(30),artefactos:1});msgs.push('Detrás de la puerta, un cofre precursor: créditos y un artefacto.')}}
+/* los controles de la Armada: dos o tres en columnas distintas */
+function destinosArc(nodos){const cols=[1,2,3,4,5,6].sort(()=>Math.random()-.5),k=2+(Math.random()<.5?1:0);let n=0;
+ for(const c of[...cols,...cols]){if(n>=k)break;const L=nodos.filter(q=>q.col===c&&['mercante','pecio','evento','tormenta','patrulla'].includes(q.tipo));if(L.length){pick(L).tipo='control';n++}}}
+Object.assign(LLEGADAS,{control:(n,av)=>{const s=P.sector,peaje=50+20*s,img=ICONOS_MAPA&&ICONOS_MAPA.control;
+ nodoOpciones(n,av,'CONTROL','#c9a227','Control de la Armada','Una corbeta de guardia y dos fragatas cierran el paso. «Por orden del almirante Hask, toda nave que se acerque al Arca será inspeccionada».',[
+  {t:`Pagar el peaje (${peaje} CR)`,ok:P.rec.cr>=peaje,ef:()=>{dar(P,{cr:-peaje});return'Pagas. El oficial anota tu matrícula: Hask sabrá que has pasado.'}},
+  {t:'Abrirse paso a cañonazos',ef:()=>({combate:combateDe('patrulla',s,{en:{caza:1.4,caza2:.8,fragluz:.7},titulo:'El control de la Armada',armada:1}),txt:'¡Fuego a discreción!',txtFin:'El control queda atrás, humeando.',trasGanar:()=>cambiaLlave(1)})},
+  {t:`Abrir paso con la llave (1 carga, tienes ${llave()})`,ok:llave()>0,ef:()=>{cambiaLlave(-1);P.amenaza=Math.max(0,P.amenaza-8);return'Acercas la carta. Los sistemas de la corbeta se apagan uno a uno y pasas entre las fragatas a oscuras. (−8% persecución)'}}],img)}});
+/* tras ganar a un lugarteniente, la llave gana una carga */
+const trasGanarArc=(n,r)=>{if(n&&n.tipo==='elite')cambiaLlave(1)};
+
+CAMP_DATOS.arca={n:'El Arca',escala:[1.15,1.8,2.1],danoBase:1.05,sinFrag:1,esc:'arc_',
+ fin:{t:'La Antesala queda atrás',d:'La flota de Hask se retira. Más allá, los Anillos giran alrededor del Arca.'},
+ perseguidor:{n:'La Armada de Hask',corto:'Hask',de:'de la Armada',barra:'La Armada de Hask te persigue',alcanza:'¡La Armada de Hask te ha alcanzado!',
+  emboscada:()=>({en:{caza:1.4,caza2:.8,fragluz:.5,heraldom:.4},titulo:'¡La Armada de Hask!',armada:1})},
+ combates:{},
+ sectores:[{n:'La Antesala',d:'Más allá del cementerio: ruinas precursoras de obsidiana y oro, y la flota de la Armada bloqueando el paso.',planeta:'antesala',pc:['#2a2630','#3a3442','#c9a24a'],jefe:'insigniaH',esp:14,mus:14,
+  aviso:'La Armada de Hask bloquea la Antesala con controles. Con la llave abres las puertas precursoras de la carta, y en combate lanzas el pulso de la llave (tecla Q o el botón dorado).',
+  destinos:destinosArc,mapaListo:ponPuertas,rutaVisible:rutaVisibleArc,dibujaRuta:dibujaPuerta,dibujaMapaExtra:barraLlave,clickBloqueado:clickPuerta,
+  trasSalto:(msgs,n)=>premioPuerta(msgs,n),trasGanar:trasGanarArc}]};
+
+/* =====================================================================================
+   El pulso de la llave: una barra que se llena al hacer daño; llena, el botón (o la tecla Q) suelta el pulso
+   con un efecto de cada fragmento a la vez:
+     Zumbido: aturde a los enemigos cercanos (los bichos del Enjambre, más tiempo)
+     Reflejo: un escudo breve que devuelve las balas enemigas
+     Eco:     una onda que frena a todos los enemigos
+   ===================================================================================== */
+const PULSO_DANO=160;           /* daño que hay que hacer para llenar la barra (estimación) */
+const BICHOS_ENJ=['bug','larva','zangano','ariete','portaesporas','brote','colono','tejedora','langosta','sacoesp','nodriza','escupidor','excavador'];
+const hayPulso=()=>!!(P&&P.campana==='arca');
+const pulso=()=>C&&(C.pulso||(C.pulso={c:0}));
+/* el daño a los enemigos carga el pulso */
+const _golpeArc=golpe;
+golpe=function(e,d,...r){const h=e.hp;_golpeArc(e,d,...r);if(C&&hayPulso()&&e.hp<h&&!e.E.aliado){const q=pulso();if(q.c<1){q.c=Math.min(1,q.c+(h-Math.max(0,e.hp))/PULSO_DANO);if(q.c>=1){sfx('moneda');grito('pulsoListo','¡La llave está cargada! ¡Suelta el pulso con la Q o el botón dorado!')}}}};
+function lanzarPulso(){if(!C||C.estado!=='jugando'||!hayPulso())return;const q=pulso();if(q.c<1)return;q.c=0;const p=C.pl;
+ /* Zumbido */
+ for(const e of C.en)if(e.hp>0&&!e.E.jefe&&Math.hypot(e.x-p.x,e.y-p.y)<(C.ship?200:160))e.aturdido=BICHOS_ENJ.includes(e.k)?5:2.5;
+ /* Reflejo */
+ C.reflejo=3;
+ /* Eco */
+ for(const e of C.en)if(e.hp>0)e.frenado=e.E.jefe?2.5:4;
+ C.ondasPulso=[{x:p.x,y:p.y,r:6,t:0}];sfx('escudo');banner('PULSO DE LA LLAVE',1);C.pulsosLlave=(C.pulsosLlave||0)+1}
+GANCHOS.push({
+ actualiza(dt){if(!hayPulso())return;const p=C.pl;if(!p)return;pulso();
+  /* el escudo del Reflejo devuelve las balas que se acercan */
+  if(C.reflejo>0){C.reflejo-=dt;const R=C.ship?46:30;for(const b of C.eb)if(b.life>0&&Math.hypot(b.x-p.x,b.y-p.y)<R){b.life=0;C.bl.push({x:b.x,y:b.y,vx:-b.vx*1.3,vy:-b.vy*1.3,col:'#7ddcf7',life:1.2,dmg:Math.max(2,b.dmg*1.5)*C.cs.dano,perf:1,hit:[]});C.devueltas=(C.devueltas||0)+1}}
+  for(const o of C.ondasPulso||[]){o.t+=dt;o.r+=420*dt}if(C.ondasPulso)C.ondasPulso=C.ondasPulso.filter(o=>o.t<.9);
+  const hb=document.getElementById('hpul');if(hb){const c=pulso().c;hb.style.setProperty('--c',c);hb.classList.toggle('lista',c>=1)}},
+ dibujaAire(g){if(!hayPulso()||!C.pl)return;const p=C.pl;g.save();g.globalCompositeOperation='source-over';
+  for(const o of C.ondasPulso||[]){const a=Math.max(0,1-o.t/.9);for(const[col,dr]of[[COL_FRAG.zumbido,0],[COL_FRAG.reflejo,10],[COL_FRAG.eco,20]]){g.globalAlpha=.6*a;g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(o.x,o.y,Math.max(1,o.r-dr),0,6.283);g.stroke()}}
+  if(C.reflejo>0){const R=C.ship?46:30;g.globalAlpha=.35+.2*Math.sin(C.t*14);g.strokeStyle=COL_FRAG.reflejo;g.lineWidth=1.6;g.beginPath();g.arc(p.x,p.y-4,R,0,6.283);g.stroke()}
+  for(const e of C.en)if(e.hp>0&&e.aturdido>0){g.globalAlpha=.8;g.fillStyle=COL_FRAG.zumbido;for(let i=0;i<3;i++){const a=C.t*5+i*2.09;g.fillRect(e.x+Math.cos(a)*10-1,e.y-e.E.r-6+Math.sin(a)*3-1,2,2)}}
+  g.restore()}});
+
+/* =====================================================================================
+   Enemigos del sector 1: defensas precursoras y la Armada de Hask con piezas precursoras
+   ===================================================================================== */
+/* el portal del Heraldo: un anillo de oro con la luz dentro */
+const PORTALK=f=>[['e',12,27,8,1.6,'#0a0806'],...anilloK(12,13,9,11,2,KO2),...anilloK(12,13,9,11,.8,KO,f*30,f*30+200),['e',12,13,6.4,8.4,'#120e16'],['e',12,13,4,6,KL,{glow:1}],['e',12,13,2,3,'#ffffff',{glow:1}]];
+REG_ARC.push(()=>{regB('vigia',26,34,VIGIA);regB('garra',28,28,GARRA);reg('selloP',24,40,f=>SOB(SELLOP(f),.85));regS('granaderoP',32,35,GRANADEROP);
+ reg('heraldom',Math.ceil(20*ESC_NAVE),Math.ceil(20*ESC_NAVE),f=>SCN(HERALDOM(f),ESC_NAVE));reg('orbe',Math.ceil(22*ESC_NAVE),Math.ceil(22*ESC_NAVE),f=>SCN(ORBE(f),ESC_NAVE));
+ reg('fragluz',Math.ceil(40*ESC_NAVE),Math.ceil(48*ESC_NAVE),f=>SCN(FRAGLUZ(f),ESC_NAVE));reg('portalK',24,30,PORTALK)});
+ICONOS_EXTRA.push(()=>({control:raster(30,30,ICO_CONTROL()),puertaK:raster(30,30,ICO_PUERTA()),cerraduraK:raster(30,30,ICO_CERRADURA())}));
+Object.assign(ENEM,{
+ vigia:{k:'vigia',vida:14,vel:30,dano:3,xp:2,ia:'vigia',r:11,vuela:1,cd:3.6,dist:180,d:'Autómata precursor: apunta (se ve la línea) y dispara una ráfaga. Sal de la línea.'},
+ garra:{k:'garra',vida:16,vel:40,dano:4,xp:2,ia:'garra',r:12,vuela:1,d:'Te agarra y te lanza lejos. Que no se te acerque.'},
+ selloP:{k:'selloP',vida:40,vel:0,dano:0,xp:3,ia:'selloP',r:12,fija:1,d:'Fijo: protege con un escudo a los enemigos cercanos. Rómpelo primero.'},
+ granaderoP:{k:'granaderoP',vida:14,vel:26,dano:3,xp:2,ia:'granaderoP',r:12,cd:4.5,dist:150,d:'Soldado de Hask: suelta ondas de anillos que empujan.'},
+ heraldom:{k:'heraldom',vida:14,vel:70,dano:3,xp:1,ia:'heraldom',r:12,nave:1,cd:2.2,d:'Dron precursor: vuela en grupo y dispara de lejos.'},
+ orbe:{k:'orbe',vida:22,vel:14,dano:5,xp:2,ia:'orbe',r:14,nave:1,d:'Mina precursora: abre anillos de luz que hay que esquivar.'},
+ fragluz:{k:'fragluz',vida:60,vel:30,dano:6,xp:4,ia:'fragluz',r:28,nave:1,cd:4,d:'Fragata de Hask: carga un rayo largo (se ve la línea). Sal de la línea.'},
+ portalK:{k:'portalK',vida:26,vel:0,dano:0,xp:1,ia:'portalK',r:12,fija:1,d:'Portal del Heraldo: mientras quede uno abierto, el Heraldo no recibe daño.'}});
+/* ondas de anillos (granadero y orbe): dañan y empujan al pasar por encima */
+function ondaK(x,y,max,dmg,col,v=110){(C.ondasK||(C.ondasK=[])).push({x,y,r:4,max,dmg,col,v,hit:0})}
+Object.assign(IA_NUEVAS,{
+ vigia(e,dt,tg,dT,ang,vel){const p=C.pl,E=e.E;
+  if(e.st===1){e.tt-=dt;if(e.tt>.25)e.mira=Math.atan2(p.y-e.y,p.x-e.x);if(e.tt<=0){e.st=0;e.cd=E.cd;for(let i=0;i<3;i++)setTimeout(()=>{if(!C||e.hp<=0)return;disparoEn(e.x,e.y-6,e.x+Math.cos(e.mira)*100,e.y-6+Math.sin(e.mira)*100,e.dano,KL,230)},i*110)}return[ang,0]}
+  if(dT<E.dist-30)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;
+  if(e.cd<=0&&dT<E.dist+140){e.st=1;e.tt=.9;sfx('apunta',e.x);grito('vigia','¡Un vigía apunta! ¡Sal de la línea dorada antes de que dispare!')}return[ang+Math.sin(C.t+e.wob)*.3,vel]},
+ /* la garra: se acerca, te agarra un momento y te lanza */
+ garra(e,dt,tg,dT,ang,vel){const p=C.pl;
+  if(C.agarre&&C.agarre.e===e){const A=C.agarre;A.t-=dt;p.x=e.x;p.y=e.y+8;if(A.t<=0){const a=Math.random()*6.283;C.lanzado={vx:Math.cos(a)*380,vy:Math.sin(a)*380,t:.3};C.agarre=null;C.agarreCd=2.5;herirJugador(e.dano*.8,p.x,p.y);e.cd=4}return[ang,0]}
+  if(dT<22&&e.cd<=0&&!C.agarre&&!(C.agarreCd>0)&&!(p.dash)){C.agarre={e,t:.7};C.agarres=(C.agarres||0)+1;grito('garra','¡Una garra nos ha atrapado! ¡Rómpela antes de que se acerque!');return[ang,0]}
+  return[ang+Math.sin(C.t*2+e.wob)*.4,vel]},
+ selloP(e,dt){grito('sello','¡Un sello protege a los demás! ¡Rómpelo primero!');return[0,0]},
+ granaderoP(e,dt,tg,dT,ang,vel){const E=e.E;if(dT<E.dist-20)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;
+  if(e.cd<=0&&dT<E.dist+90){e.cd=E.cd;ondaK(e.x,e.y,150,e.dano,KO);sfx('escudo',e.x);grito('granaderoP','¡Ondas de anillos! ¡Pasa entre ellas o te empujarán!')}return[ang,vel]},
+ heraldom(e,dt,tg,dT,ang,vel){const p=C.pl;e.orb=(e.orb??Math.random()*6.283)+dt*.9;const tx=p.x+Math.cos(e.orb)*160,ty=p.y+Math.sin(e.orb)*110;ang=Math.atan2(ty-e.y,tx-e.x);e.mira=Math.atan2(p.y-e.y,p.x-e.x);
+  if(e.cd<=0&&dT<300){disparoEn(e.x,e.y,p.x,p.y,e.dano,KL,190);e.cd=e.E.cd}return[ang,Math.min(vel,Math.hypot(tx-e.x,ty-e.y)*2)]},
+ orbe(e,dt,tg,dT,ang,vel){e.on=(e.on??2+Math.random()*2)-dt;if(e.on<=0){e.on=4;ondaK(e.x,e.y,170,e.dano,KL,90);sfx('escudo',e.x);grito('orbe','¡Un orbe abre anillos de luz! ¡Cruza el anillo por donde no brille!')}return[ang,vel]},
+ /* la fragata de luz: arriba, carga el rayo largo con la línea a la vista y dispara */
+ fragluz(e,dt,tg,dT,ang,vel){const p=C.pl,L=e.las||(e.las={t:2+Math.random()*2,f:0});e.mira=Math.PI/2;
+  if(e.y>110)ang=-Math.PI/2;else ang=p.x>e.x?0:Math.PI;vel*=.6;L.t-=dt;
+  if(L.f===0&&L.t<=0){L.f=1;L.t=1.1;sfx('alarma',e.x);grito('fragluz','¡La fragata carga el cañón de luz! ¡Apártate de la línea!')}
+  if(L.f===1){vel=0;if(L.t>.3)L.a=Math.atan2(p.y-e.y,p.x-e.x);if(L.t<=0){L.f=2;L.t=.5;sfx('laser',e.x)}}
+  else if(L.f===2){vel=0;const cx=Math.cos(L.a),cy=Math.sin(L.a),px=p.x-e.x,py=p.y-e.y;if(px*cx+py*cy>0&&Math.abs(px*cy-py*cx)<14&&!(L.dio)){L.dio=1;herirJugador(e.dano*1.6,p.x,p.y)}if(L.t<=0){L.f=0;L.t=e.E.cd;L.dio=0}}
+  return[ang,vel]},
+ portalK(e,dt){e.sp2=(e.sp2??2+Math.random()*2)-dt;if(e.sp2<=0&&C.en.filter(o=>o.k==='vigia').length<6){e.sp2=6;spawnEn('vigia',e.x,e.y+10)}return[0,0]}});
+GANCHOS.push({
+ actualiza(dt){const p=C.pl;if(!p)return;
+  /* ondas de anillos */
+  if(C.agarreCd>0)C.agarreCd-=dt;if(C.ondaCd>0)C.ondaCd-=dt;
+  if(C.ondasK){for(const o of C.ondasK){o.r+=o.v*dt;const d=Math.hypot(p.x-o.x,p.y-o.y)||1;if(Math.abs(d-o.r)<7&&!o.hit&&!(p.inv>0&&p.dash)&&!(C.ondaCd>0)){o.hit=1;C.ondaCd=1.5;herirJugador(o.dmg*.7,p.x,p.y);C.lanzado={vx:(p.x-o.x)/d*260,vy:(p.y-o.y)/d*260,t:.2}}}C.ondasK=C.ondasK.filter(o=>o.r<o.max)}
+  /* te lanzan: la garra o las ondas */
+  if(C.lanzado){const L=C.lanzado;L.t-=dt;p.x=Math.max(10,Math.min(CW-10,p.x+L.vx*dt));p.y=Math.max(20,Math.min(CH-10,p.y+L.vy*dt));if(L.t<=0)C.lanzado=null}
+  if(C.agarre&&(C.agarre.e.hp<=0)){C.agarre=null}
+  /* los sellos protegen a los enemigos cercanos: un cuarto del daño */
+  const sellos=C.en.filter(o=>o.k==='selloP'&&o.hp>0);
+  for(const o of C.en){if(o.E.jefe||o.k==='selloP'||o.hp<=0)continue;const prot=sellos.some(s=>Math.hypot(s.x-o.x,s.y-o.y)<110);
+   if(prot&&o.mulDano==null){o.mulDano=.25;o._mdS=1}else if(!prot&&o._mdS){o.mulDano=undefined;o._mdS=0}}},
+ dibujaSuelo(g){for(const o of C.ondasK||[]){g.save();g.globalAlpha=.65*(1-o.r/o.max);g.strokeStyle=o.col;g.lineWidth=2;g.beginPath();g.arc(o.x,o.y,o.r,0,6.283);g.stroke();g.globalAlpha*=.4;g.lineWidth=6;g.stroke();g.restore()}},
+ dibujaAire(g){const T=C.t;
+  for(const e of C.en){if(e.hp<=0)continue;
+   if(e.k==='vigia'&&e.st===1){g.save();g.globalAlpha=e.tt<=.25?.85:.3+.15*Math.sin(T*20);g.strokeStyle=KL;g.lineWidth=e.tt<=.25?1.2:.6;g.beginPath();g.moveTo(e.x,e.y-6);g.lineTo(e.x+Math.cos(e.mira)*520,e.y-6+Math.sin(e.mira)*520);g.stroke();g.restore()}
+   if(e.k==='fragluz'&&e.las&&e.las.f){const L=e.las;g.save();if(L.f===1){g.globalAlpha=.3+.2*Math.sin(T*20);g.strokeStyle=KL;g.lineWidth=.8}else{g.globalCompositeOperation='lighter';g.globalAlpha=.9;g.strokeStyle=KL;g.lineWidth=6}
+    g.beginPath();g.moveTo(e.x,e.y+24);g.lineTo(e.x+Math.cos(L.a)*700,e.y+24+Math.sin(L.a)*700);g.stroke();if(L.f===2){g.strokeStyle='#ffffff';g.lineWidth=2;g.stroke()}g.restore()}
+   if(e.k==='selloP'){g.save();g.globalAlpha=.25+.1*Math.sin(T*4);g.strokeStyle=KL;g.lineWidth=.8;for(const o of C.en)if(o._mdS&&Math.hypot(e.x-o.x,e.y-o.y)<110){g.beginPath();g.moveTo(e.x,e.y-14);g.lineTo(o.x,o.y-6);g.stroke()}g.restore()}}}});
+
+/* =====================================================================================
+   Sector 1: el Heraldo (lugarteniente), la nave insignia de Hask (jefe), escenas, escenarios y música
+   ===================================================================================== */
+REG_ARC.push(()=>{regS('heraldo',48,60,HERALDO);reg1('insigniaH',Math.ceil(60*ESC_NAVE),Math.ceil(90*ESC_NAVE),SCN(INSIGNIAH(0),ESC_NAVE))});
+Object.assign(JEFE_ICONO,{heraldo:()=>raster(30,38,SOB(SC(HERALDO(0),.62))),insigniaH:()=>raster(30,44,SC(INSIGNIAH(0),.48))});
+Object.assign(RETR,{heraldo:()=>raster(32,30,T(SC(HERALDO(0),.55),2.8,-1))});
+Object.assign(NOMBRE,{heraldo:'El Heraldo'});
+BOCAS.insigniaH=[[0,56]];
+Object.assign(ENEM,{
+ heraldo:{k:'heraldo',vida:520,vel:22,dano:6,xp:20,ia:'jefe_heraldo',r:22,jefe:1,lug:1,n:'EL HERALDO'},
+ insigniaH:{k:'insigniaH',vida:760,vel:0,dano:7,xp:30,ia:'jefe_insigniaH',r:42,jefe:1,nave:1,n:'LA NAVE INSIGNIA DE HASK',alMorir:()=>banner('¡HASK SE RETIRA EN SU LANZADERA!',2.2)}});
+const PORTALES_POS=()=>[[110,210],[CW/2,270],[CW-110,210]];
+Object.assign(IA_NUEVAS,{
+ /* el Heraldo: abre portales de los que salen vigías. Mientras quede uno, no recibe daño; rotos todos, queda expuesto un rato */
+ jefe_heraldo(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;e.x=CW/2+Math.sin(e.t*.5)*140;e.y=110+Math.sin(e.t*.9)*8;e.face=p.x>e.x?1:-1;
+  if(!e.portales){e.portales=PORTALES_POS().map(([x,y])=>spawnEn('portalK',x,y));e.expuesto=0;grito('heraldo','¡Sus portales lo protegen! ¡Rómpelos para poder herirlo!')}
+  const vivos=e.portales.filter(o=>o.hp>0);
+  if(!vivos.length&&!(e.expuesto>0)){e.expuesto=9;e.veces=(e.veces||0)+1;banner('EL HERALDO ESTÁ EXPUESTO',1.4);sfx('escudo')}
+  if(e.expuesto>0){e.expuesto-=dt;if(e.expuesto<=0){e.portales=PORTALES_POS().slice(0,fu?3:2).map(([x,y])=>spawnEn('portalK',x,y))}}
+  e.mulDano=vivos.length?0:1.3;
+  if(e.cd<=0){for(const[sx,sy]of[[-30,-8],[30,-8],[-30,12],[30,12]])disparoEn(e.x+sx,e.y+sy,p.x,p.y,e.dano*.45,KL,150,(Math.random()-.5)*.2);e.cd=fu?1.8:2.6}
+  return[0,0]},
+ /* la nave insignia: andanadas laterales, la lanza de proa y cazas. Herida, el escudo precursor solo se rompe por detrás */
+ jefe_insigniaH(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;e.x=CW/2+Math.sin(e.t*.35)*170;e.y=160+Math.sin(e.t*.6)*8;e.mira=Math.PI/2;
+  if(fu&&!e.escudo){e.escudo=1;banner('¡ESCUDO PRECURSOR!',1.6);sfx('escudo')}
+  if(e.escudo){e.detras=p.y<e.y-20;e.mulDano=e.detras?1.4:0;grito('escudoH','¡Escudo precursor! ¡Solo se rompe por detrás: pásale por encima!')}
+  if(e.cd<=0){for(const s of[-1,1])for(let i=0;i<5;i++)disparoEn(e.x+s*34,e.y-20+i*10,e.x+s*100,e.y-20+i*10+(i-2)*18,e.dano*.5,'#ff9a3c',150);e.cd=fu?1.8:2.6}
+  const L=e.lz||(e.lz={t:3,f:0});L.t-=dt;
+  if(L.f===0&&L.t<=0){L.f=1;L.t=1.1;sfx('alarma');grito('lanzaH','¡Carga la lanza de proa! ¡Sal de la línea!')}
+  if(L.f===1){if(L.t>.3)L.a=Math.atan2(p.y-e.y-56,p.x-e.x);if(L.t<=0){L.f=2;L.t=.5;L.dio=0;sfx('laser')}}
+  else if(L.f===2){const cx=Math.cos(L.a),cy=Math.sin(L.a),px=p.x-e.x,py=p.y-e.y-56;if(px*cx+py*cy>0&&Math.abs(px*cy-py*cx)<16&&!L.dio){L.dio=1;herirJugador(e.dano*1.6,p.x,p.y)}if(L.t<=0){L.f=0;L.t=fu?3.4:4.6}}
+  e.ca=(e.ca??4)-dt;if(e.ca<=0){e.ca=fu?6:8;for(const s of[-1,1])spawnEn(Math.random()<.5?'caza':'caza2',e.x+s*60,e.y+30)}
+  return[0,0]}});
+GANCHOS.push({dibujaAire(g){const e=C.en.find(o=>o.k==='insigniaH'&&o.hp>0);if(!e)return;const T=C.t;g.save();
+ if(e.lz&&e.lz.f){const L=e.lz,y0=e.y+56;if(L.f===1){g.globalAlpha=.3+.2*Math.sin(T*20);g.strokeStyle=KL;g.lineWidth=.8}else{g.globalCompositeOperation='lighter';g.globalAlpha=.9;g.strokeStyle=KL;g.lineWidth=8}
+  g.beginPath();g.moveTo(e.x,y0);g.lineTo(e.x+Math.cos(L.a)*700,y0+Math.sin(L.a)*700);g.stroke();if(L.f===2){g.strokeStyle='#ffffff';g.lineWidth=2.4;g.stroke()}g.globalCompositeOperation='source-over'}
+ if(e.escudo){g.globalAlpha=.35+.15*Math.sin(T*6);g.strokeStyle=KL;g.lineWidth=2;g.beginPath();g.ellipse(e.x,e.y+10,70,56,0,.15,Math.PI-.15);g.stroke();
+  if(e.detras){g.globalAlpha=.6;g.strokeStyle='#7dffb0';g.beginPath();g.ellipse(e.x,e.y-30,40,10,0,0,6.283);g.stroke()}}
+ g.restore()}});
+/* ---------- los combates de la Antesala ---------- */
+Object.assign(CAMP_DATOS.arca.sectores[0],{
+ elite:()=>({modo:'C',fondo:'antesala',oleadas:1,dur:999,en:{vigia:.4},jefe:'heraldo',botin:'cr',titulo:'El Heraldo',geiser:0}),
+ combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:1,heraldom:.5},jefe:'insigniaH',botin:'chatarra',titulo:'La nave insignia de Hask',armada:1,rocas:2})});
+Object.assign(CAMP_DATOS.arca.combates,{
+ mercante:()=>({en:{tir:1.4,escudero:.8,granaderoP:1,bruto:.3},titulo:'Abordaje a un carguero de la Armada'}),
+ base:()=>({en:{tir:1.2,escudero:.7,granaderoP:.35,vigia:.3},titulo:'Asalto al puesto de la Armada en las ruinas',prisioneros:0}),
+ planeta:()=>({en:{vigia:1.2,garra:.5,selloP:.25,granaderoP:.3},titulo:'Las ruinas de la Antesala',geiser:0}),
+ pecio:()=>({en:{heraldom:1,orbe:.7,caza:.8},titulo:'Restos de leviatán ante el Arca'}),
+ defensa:()=>({en:{tir:1.6,granaderoP:1},titulo:'La Armada te aborda'})});
+/* ---------- continuidad: los colonos que salvaste en el Enjambre ---------- */
+function colonosArca(msgs){if(P.sector===1&&!P.colArca&&(LEG.colonosMax||0)>0){P.colArca=1;dar(P,{combustible:2,raciones:4});P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.2));
+ msgs.push('Una nave de colonos de las Colonias Caídas te espera en la Antesala: son los que salvaste del Enjambre. Te dan combustible, raciones y repuestos (+20% casco).')}}
+const tsArc=CAMP_DATOS.arca.sectores[0].trasSalto;CAMP_DATOS.arca.sectores[0].trasSalto=(msgs,n)=>{tsArc(msgs,n);colonosArca(msgs)};
+/* ---------- escenas ---------- */
+Object.defineProperty(ESCENAS,'arc_inicio',{enumerable:true,configurable:true,get:()=>[
+ {q:'voz',t:'Con los tres fragmentos, la carta deja de ser un mapa. Las tres luces se juntan en una sola, dorada, y apuntan más allá del cementerio de los leviatanes.'},
+ {q:'voz',t:'La llave está entera. Y canta tan fuerte que la oye toda la Frontera.'},
+ ...((LEG.colonosMax||0)>0?[{q:'trip',t:'Capitán, una señal amiga: los colonos que sacamos de las Colonias Caídas. Nos esperan en la Antesala.'}]:[]),
+ ...((LEG.entregados||0)>0?[{q:'almirante',t:'Gracias por los colonos que nos entregaste, capitán. Sirvieron de mucho. Ahora entrégame la llave.'}]:[{q:'almirante',t:'Aquí el almirante Hask. Sabía que vendrías. Entrégame la llave y nadie más tendrá que morir por ella.'}]),
+ ...(LEG.finales&&LEG.finales.velo==='calido'?[{q:'voz',t:'En la carta, el Reflejo late con calma: los cristales del Velo están contigo.'}]:[]),
+ {q:'cap',t:'Ni hablar. Todo el mundo a sus puestos: vamos a la Antesala.'}]});
+Object.assign(ESCENAS,{
+ arc_lug1:[{q:'voz',t:'Entre las ruinas, una figura de obsidiana se levanta. Cuatro brazos, cuatro anillos de oro, y un ojo que se enciende al oír la llave.'},
+  {q:'heraldo',t:'…La llave. Ha vuelto. Que se abran los caminos.'},{q:'cap',t:'Eso suena a que no nos va a dejar pasar.'}],
+ arc_jefe1:[{q:'voz',t:'La nave insignia de Hask cierra el paso. Bajo la proa brilla una lanza de oro que no es de la Armada.'},
+  {q:'almirante',t:'Tecnología precursora, capitán. Me la dieron de arriba. Ríndete o te atravieso.'},{q:'cap',t:'¿De arriba de dónde, almirante?'},{q:'almirante',t:'De donde tú no vas a llegar.'}],
+ arc_vence1:[{q:'voz',t:'La nave insignia se aparta, ardiendo. Una lanzadera sale disparada del puente: Hask huye.'},
+  {q:'almirante',t:'Esto no ha terminado. Nos veremos en el Arca.'},{q:'voz',t:'Más allá, unos anillos gigantes giran despacio alrededor de algo que no se deja ver.'}],
+ arc_final:[{q:'voz',t:'La nave insignia se aparta, ardiendo. Una lanzadera sale disparada del puente: Hask huye.'},
+  {q:'voz',t:'Fin provisional: el Arca sigue en el sector 2, los Anillos, que todavía está en construcción.'}]});
+/* ---------- escenarios: las ruinas de la Antesala (tierra) y el espacio ante el Arca ---------- */
+PLA_EXTRA.antesala={rp:['#24222a','#2a2830','#302e36','#38353e','#423e48'],sinNido:1,dib(x,rnd,pools,jefe){
+ /* polvo de hueso: costillas de leviatán medio enterradas */
+ for(let i=0;i<5;i++){const X=60+rnd()*(W-120),Y=60+rnd()*(H-120),s=rnd()<.5?1:-1;x.strokeStyle='#8a8070';x.lineWidth=2.4;for(let k=0;k<4;k++){x.beginPath();x.arc(X+k*9*s,Y,14+k*2,Math.PI*1.1,Math.PI*1.9);x.stroke()}x.strokeStyle='#b8ab8a';x.lineWidth=.6;for(let k=0;k<4;k++){x.beginPath();x.arc(X+k*9*s,Y,14+k*2,Math.PI*1.15,Math.PI*1.5);x.stroke()}}
+ /* pilares de obsidiana rotos con glifos de oro */
+ for(const[X,Y]of sitiosE(rnd,6)){const h=18+rnd()*22;siluetaE(x,[[X-6,Y],[X-5,Y-h],[X+1,Y-h-5],[X+5,Y-h+3],[X+6,Y]],K3,'#06050a');x.fillStyle=K4;x.fillRect(X-5,Y-h+2,3,h-2);
+  for(let k=0;k<3;k++){x.fillStyle=KO2;x.fillRect(X-1.5,Y-h+6+k*6,3,3);x.fillStyle=K2;x.fillRect(X-.3,Y-h+6.6+k*6,.6,1.8)}pools.push([X,Y-h/2,22,KL,.22])}
+ /* líneas de glifos en el suelo */
+ for(let i=0;i<4;i++){let X=rnd()*W,Y=rnd()*H;x.strokeStyle=KO2;alfa(x,.35,()=>{x.lineWidth=.8;x.beginPath();x.moveTo(X,Y);for(let s=0;s<5;s++){X+=(rnd()<.5?1:0)*30;Y+=(rnd()<.5?1:0)*20;x.lineTo(X,Y)}x.stroke()})}
+ for(let i=0;i<5;i++)pools.push([rnd()*W,rnd()*H,36,KO,.15])}};
+ESP_EXTRA[14]={neb:[['#0e0c12','#14111a','#1a1622','#221c2c'],['#14100c','#1c160e','#241c12','#2c2216']],pc:['#2a2630','#3a3442','#c9a24a'],dib(x,rnd,pools){
+ /* costillares de leviatanes muertos a la deriva */
+ for(let i=0;i<3;i++){const X=rnd()*W,Y=rnd()*H,R=30+rnd()*30;x.strokeStyle='#4a4438';x.lineWidth=2;for(let k=0;k<5;k++){x.beginPath();x.arc(X+k*8,Y,R-k*3,Math.PI*1.15,Math.PI*1.85);x.stroke()}}
+ /* el Arca, lejos: un arco de oro enorme que asoma por un borde */
+ const cx=W*(rnd()<.5?.12:.88),cy=-40;x.strokeStyle=KO2;x.lineWidth=3;alfa(x,.5,()=>{x.beginPath();x.ellipse(cx,cy,180,120,0,0,Math.PI);x.stroke();x.lineWidth=1;x.strokeStyle=KO;x.beginPath();x.ellipse(cx,cy,170,112,0,0,Math.PI);x.stroke()});pools.push([cx,cy+90,80,KO,.18]);
+ /* luces de la flota de la Armada */
+ for(let i=0;i<9;i++){const X=rnd()*W,Y=rnd()*H;x.fillStyle=rnd()<.6?'#9fd8ff':KL;x.fillRect(X,Y,1,1);pools.push([X,Y,8,'#9fd8ff',.3])}}};
+SECT_MUS[13]={raiz:36,modo:'frigio',prog:[0,1,4,0],bpm:66,bpmC:112};
+Object.assign(MELOS,{mapa14:'0:8 1:8|3:12 .:4|5:8 3:8|1:12 .:4|0:8 3:8|5:8 7:8|5:4 3:4 1:8|0:16',
+ combate14:'0:2 0:2 3:4 1:2 0:2 7:4|5:2 3:2 1:4 0:8|0:2 3:2 5:2 7:2 8:4 7:4|5:4 3:4 1:8'});

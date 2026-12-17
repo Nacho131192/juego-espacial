@@ -8,7 +8,8 @@
          TRIP=brask,gorm node pruebas/equilibrio.js 6 2-2       (tripulación fija, por identificador)
          LEG=1 node pruebas/equilibrio.js 6 2-2                 (cuántos tripulantes son legendarios)
          NAVE=morsa node pruebas/equilibrio.js 6 1-1             (otra nave)
-         CAMPANA=enjambre node pruebas/equilibrio.js 4 2-2-jefe  (otra campaña: enjambre, velo, leviatan)
+         CAMPANA=enjambre node pruebas/equilibrio.js 4 2-2-jefe  (otra campaña: enjambre, velo, leviatan, arca)
+         DEPURA=1 …  (además, imprime el resultado de cada partida: tiempo, vida y bajas)
    Los tiempos del juego (ráfagas, final del combate…) se pasan a un reloj simulado para que ocurran a su hora. */
 const path=require('path');
 let chromium;try{({chromium}=require('playwright'))}catch(e){console.error('Falta Playwright: npm install  y  npx playwright install chromium');process.exit(2)}
@@ -50,6 +51,7 @@ const TIPOS=['mercante','base','pecio','planeta','emboscada','patrulla','elite',
   const ok=r.filter(x=>x&&x.v),err=r.find(x=>x&&x.error);
   const med=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
   const valor=x=>(x.botin.cr||0)+(x.botin.chatarra||0)*1.5+(x.botin.piezas||0)*6+(x.botin.mineral||0)*2;
+  if(process.env.DEPURA)console.log(JSON.stringify(r));
   filas.push({sector:s,equipo:eq,tipo,victorias:ok.length+'/'+r.length,seg:med(ok.map(x=>x.t)).toFixed(0),vida:(med(ok.map(x=>x.hp))*100).toFixed(0)+'%',botin:med(ok.map(valor)).toFixed(0),bajas:med(ok.map(x=>x.kills)).toFixed(0),nota:(r.some(x=>x&&!x.v&&x.jefe!=null)?'al perder, al jefe le queda '+(med(r.filter(x=>x&&!x.v&&x.jefe!=null).map(x=>x.jefe))*100).toFixed(0)+'% · ':'')+(err?err.error:r.some(x=>x&&x.atascado)?'atascado':'')});
   const f=filas[filas.length-1];console.log(`sector ${s} · equipo ${eq} · ${tipo.padEnd(9)} victorias ${f.victorias.padEnd(5)} ${f.seg.padStart(4)} s  vida ${f.vida.padStart(4)}  botín ${f.botin.padStart(4)}  bajas ${f.bajas.padStart(3)} ${f.nota}`)}
  await b.close()})();

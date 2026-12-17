@@ -1,6 +1,6 @@
 # Campaña del Arca · Plan
 
-**Estado:** plan validado (17-12-2026); las decisiones están en «Decisiones de Nacho». Todavía no hay nada construido. Fase 0 hecha: catálogo en `herramientas/arca/` y elección de Nacho abajo («Fase 0 · catálogo de diseños»). Lo siguiente es la fase 1.
+**Estado:** en construcción (versión 0.22.0). Fase 0 hecha (catálogo elegido por Nacho) y fase 1 hecha: el sector 1, la Antesala, se juega entero (ver «Fase 1 en el juego»). Faltan las fases 2 y 3.
 
 Este documento es la referencia de la campaña. La historia general está en [historia.md](historia.md) (§4.5) y este plan debe respetarla. El modelo de trabajo es el de las otras campañas ([Leviatán](campana-leviatan.md), [Enjambre](campana-enjambre.md), [Velo](campana-velo.md)): la base de varias campañas ya existe (`juego/js/campanas.js`).
 
@@ -196,6 +196,28 @@ En ningún caso se dice qué hay al otro lado ni de qué huían.
 La llave va en la fase 1 porque es la pieza nueva y la que más hay que probar jugando.
 
 ---
+
+## Fase 1 en el juego (17-12-2026)
+Todo vive en `juego/js/arca.js`. Pruebas: las que empiezan por «campaña del Arca» en `pruebas/ejecutar.js`.
+
+- **La cara dorada:** se enciende con los tres fragmentos (`LEG.fragmentos`); con menos sale «Sellada · N de 3 fragmentos». En el menú pone «en construcción» hasta que estén los tres sectores.
+- **La llave en el mapa:** empiezas con una carga y llevas tres como máximo. Ganas una al vencer al lugarteniente y otra al abrirte paso a cañonazos en un control. Las cargas se ven arriba a la derecha de la carta.
+- **Puertas precursoras:** tres rutas por sector, cada una con la marca de un fragmento. Se ven como una línea de oro discontinua con un anillo cerrado. Al pulsar el destino de detrás, se ofrece abrirla con una carga. Nunca es la única salida de un destino. Detrás hay un cofre precursor (créditos y un artefacto).
+- **Controles de la Armada:** dos o tres por sector. Se puede pagar el peaje, abrirse paso a cañonazos (gana una carga) o pasar con la llave (gasta una carga y baja la persecución un 8 %).
+- **El pulso de la llave:** botón dorado encima del de la habilidad, o tecla Q. La barra se llena al hacer daño (160 de daño, estimación). Llena, el pulso hace tres cosas a la vez: el **Zumbido** aturde a los enemigos cercanos (2,5 s; los bichos del Enjambre, 5 s), el **Reflejo** pone un escudo de 3 s que devuelve las balas y el **Eco** frena a todos los enemigos (4 s; a los jefes, 2,5 s). Solo existe en esta campaña.
+- **Perseguidor:** la Armada de Hask, con cazas y fragatas de luz.
+- **Enemigos:** vigía (apunta con una línea dorada y dispara una ráfaga), garra (te agarra y te lanza), sello (protege a los cercanos, que solo reciben un cuarto del daño, hasta que lo rompes), granadero precursor (ondas de anillos que empujan), heraldo menor (dron que rodea y dispara), orbe (mina que abre anillos de luz) y fragata de luz (carga un rayo largo). Cada uno con su aviso gritado.
+- **Lugarteniente, el Heraldo:** abre tres portales de los que salen vigías. Mientras quede uno, no recibe daño. Rotos todos, queda expuesto 9 s y vuelve a abrir portales.
+- **Jefe, la nave insignia de Hask:** andanadas laterales, la lanza de proa (se ve la línea antes del rayo) y cazas. Herida, activa un escudo precursor que solo se rompe por detrás: hay que pasarle por encima. Al perder, Hask huye en una lanzadera.
+- **Continuidad:** si salvaste colonos en el Enjambre (`LEG.colonosMax`), en el primer salto una nave de colonos te da combustible, raciones y casco. La escena de entrada cambia si entregaste colonos a la Armada y si el Velo acabó en el final cálido. El Leviatán guarda ya la confianza de la Orden al ganar (`LEG.ordenMax`), para los Cantores del sector 2.
+- **Dificultad:** escala propia (`escala` 1,15 / 1,8 / 2,1 y daño base ×1,05), sin el +15 % por fragmento. Se empezó con 1,5 y ×1,3, pero el simulador perdía hasta los combates normales con el equipo inicial; también se suavizaron la garra (no encadena agarres) y las ondas de los granaderos (una cada 1,5 s).
+- **Escenarios:** las ruinas de la Antesala (pilares de obsidiana con glifos y costillas de leviatán) y el espacio ante el Arca (estilo 14, con el arco dorado del Arca al fondo); música propia.
+- **Cazas precursores:** pasados a obsidiana y oro, como pidió Nacho. La nave Arca sigue en bronce y cian; se decidirá en la fase 3, cuando se pueda ganar.
+- **Final provisional:** al vencer a la nave insignia, una escena dice que la campaña sigue en el sector 2.
+
+**Números:** todo es una primera estimación: vidas, daños, la carga del pulso, las cargas de la llave y los peajes.
+
+**Simulador** (`CAMPANA=arca node pruebas/equilibrio.js`, equipo inicial, sector 1): mercante 6/6, ruinas (planeta) 4/6, pecio 4/4, emboscada 2/4, base 0 a 1 de cada 3 (la de Ojo Rojo, 1 o 2 de cada 4: es el combate más largo), el Heraldo 0/4 y la nave insignia 0/4. Los dos jefes tienen mecánica (portales y escudo por detrás) que el piloto automático no sabe resolver, como pasaba con el Faro o el Coro: hay que probarlos jugando.
 
 ## Fase 0 · catálogo de diseños (hecha)
 El catálogo está en `herramientas/arca/` (`disenos.js` y `catalogo.html`): dos alternativas de cada enemigo, lugarteniente, jefe e icono, y tres paletas. Esta vez la elección es de Nacho, antes de implementar.

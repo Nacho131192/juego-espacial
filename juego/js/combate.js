@@ -49,7 +49,7 @@ function entraSala(prim){const k=C.cfg.salas[C.sala],p=C.pl;C.salas=1;C.fondoK=c
  C.obj=C.cfg.obj&&k==='puente'?{x:CW/2+170,y:CH/2-92,p:0,done:0}:null;
  banner(SALAN[k]+(prim?'':' · OLEADA '+(C.ola+1)),2);
  if(k==='puente')for(const X of[CW/2-130,CW/2+130]){const t=spawnEn('torreta',X,92);t.fija=1}}
-function escala(){const s=C.cfg.sector;return{v:campActual().escala[s-1]*(P&&P.campana&&P.campana!==CAMPANA?1+.15*(P.fragIni||0):1)*(1+.1*(C.ola-1))*marcaVida(),d:(1+.3*(s-1))*marcaDano()}}
+function escala(){const s=C.cfg.sector;return{v:campActual().escala[s-1]*(P&&P.campana&&P.campana!==CAMPANA&&!campActual().sinFrag?1+.15*(P.fragIni||0):1)*(1+.1*(C.ola-1))*marcaVida(),d:(campActual().danoBase||1)*(1+.3*(s-1))*marcaDano()}}
 function spawnEn(k,x,y,elite){const E=ENEM[k],sc=escala(),m=(elite?3:1)*(E.jefe?marcaJefe():1);
  const e={k,E,x,y,hp:E.vida*sc.v*m,max:E.vida*sc.v*m,dano:E.dano*sc.d*(elite?1.3:1),sp:E.vel*(E.jefe?1:1+.03*C.ola)*(C.cfg.modo==='C'&&['bug','larva','nodriza'].includes(k)?1+.15*(C.cfg.sector-1):1),fl:0,wob:Math.random()*6,face:1,cd:E.cd?Math.random()*E.cd:0,hitcd:0,t:0,vx:0,vy:0,elite:!!elite,st:0,qt:0,quema:0};
  if(spr[k+'A']&&esArmada(C.cfg))e.sk=k+'A';C.en.push(e);return e}
@@ -286,6 +286,8 @@ function enemigos(dt){const p=C.pl,ship=C.ship;
   /* objetivo: el más cercano entre jugador, aliados y cazas */
   let tg=p,dmin=Math.hypot(p.x-e.x,p.y-e.y);for(const o of[...C.al.filter(a=>!a.ko),...C.ft]){const d=Math.hypot(o.x-e.x,o.y-e.y);if(d<dmin*.8){dmin=d;tg=o}}
   if(e.entra){e.y+=30*dt;if(e.y>(E.nave?70:60))e.entra=0;continue}
+  /* aturdido (el pulso de la llave): ni se mueve ni ataca */
+  if(e.aturdido>0&&!E.jefe){e.aturdido-=dt;e.vx=e.vy=0;continue}
   let ang=Math.atan2(tg.y-e.y,tg.x-e.x),vel=e.sp;const dT=Math.hypot(tg.x-e.x,tg.y-e.y);
   if(C.humo&&!E.jefe&&Math.hypot(e.x-C.humo.x,e.y-C.humo.y)<C.humo.r){vel*=.4;ang+=Math.sin(e.t*5+e.wob)*1.6}
   if(E.ia==='melee'){ang+=Math.sin(C.t*3+e.wob)*.3}
@@ -322,6 +324,7 @@ function enemigos(dt){const p=C.pl,ship=C.ship;
   else if(E.ia==='jefe_acor'){ang=0;vel=0;e.x=CW/2+Math.sin(e.t*.4)*180;e.y=84+Math.sin(e.t*.7)*10;
    if(e.cd<=0){if((e.t|0)%10<5){for(let i=-2;i<=2;i++)disparoEn(e.x,e.y+38,p.x,p.y,e.dano*.6,'#ff9a3c',160,i*.14)}else{for(let i=0;i<18;i++)disparoEn(e.x,e.y+20,e.x+Math.cos(i/18*6.28),e.y+20+Math.sin(i/18*6.28),e.dano*.6,'#ff4d6d',110)}e.cd=e.hp<e.max*.5?1.3:2}
    if(e.t%6<dt)for(let i=0;i<2;i++)spawnEn(Math.random()<.5?'caza':'caza2',e.x+(i?62:-62),e.y+38)}
+  if(e.frenado>0){e.frenado-=dt;vel*=.4}
   e.vx=Math.cos(ang)*vel;e.vy=Math.sin(ang)*vel;e.x+=e.vx*dt;e.y+=e.vy*dt;if(e.vx)e.face=e.vx>0?1:-1;
   /* las naves que disparan giran la proa hacia su blanco poco a poco (máx. 2,2 rad/s) */
   if(E.nave&&E.ia==='tirador'&&!E.jefe){const obj=Math.atan2(p.y-e.y,p.x-e.x);if(e.mira===undefined)e.mira=obj;let da=((obj-e.mira+Math.PI*3)%(Math.PI*2))-Math.PI;e.mira+=Math.max(-2.2*dt,Math.min(2.2*dt,da))}

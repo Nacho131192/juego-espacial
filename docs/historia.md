@@ -127,7 +127,7 @@ Tras ganar la primera campaña aparece un paso nuevo en «Nueva partida», antes
 - **Resuelve:** qué es el «tesoro del Leviatán»: el cementerio es la antesala del Arca.
 - **Abre (reservado):** **el leviatán que falta.** En el cementerio hay un hueco: uno no fue a morir, o un huevo eclosionó.
 
-### 4.5 El Arca · Reservado (final del arco)
+### 4.5 El Arca · En construcción (sector 1 en el juego, versión 0.22.0)
 > Plan detallado y validado: [campana-arca.md](campana-arca.md). Jefe final: el Guardián del Arca (Hask es lugarteniente). Final con decisión: cruzar o sellar.
 - **Requisito:** los tres fragmentos.
 - **Premisa:** más allá del cementerio está el Arca, sellada. Todos los que querían la carta llegan a la vez.

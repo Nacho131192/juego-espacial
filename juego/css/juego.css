@@ -130,6 +130,10 @@ body.tactil button{min-height:4.6cqw}
 .hud .sin span{background:#000a;border-left:.3cqw solid;padding:.1cqw .5cqw}
 body.tactil .hud .hab{right:2cqw;bottom:13cqw;width:11cqw;height:11cqw;border-radius:50%;flex-direction:column;justify-content:center;padding:0;gap:.2cqw;font-size:1.5cqw}
 body.tactil .hud .hab .rel{width:5cqw;height:5cqw}body.tactil .hud .hab b{display:none}
+/* el pulso de la llave (campaña del Arca): encima del botón de la habilidad, en oro */
+.hud .hab.pulso{bottom:9.6cqw;border-color:#a8842e}.hud .hab.pulso .rel{background:conic-gradient(#ffd86a calc(var(--c,0)*360deg),#1a1620 0)}.hud .hab.pulso b{color:#ffd86a}
+.hud .hab.pulso.lista{border-color:#ffd86a;box-shadow:0 0 .9cqw #ffd86a88}.hud .hab.pulso.lista .rel{background:#ffd86a}
+body.tactil .hud .hab.pulso{right:14cqw;bottom:13cqw;width:9cqw;height:9cqw}
 /* ---------- consola de puente (marco metálico con remaches) ---------- */
 .consola{position:relative;background:linear-gradient(#1a2040,#121735);border:.3cqw solid #05070a;box-shadow:inset 0 0 0 .25cqw #3a4470,inset 0 0 0 .45cqw #0b0e22,0 .5cqw 0 #05070a;padding:1.4cqw 1.6cqw}
 .consola::before,.consola::after{content:"";position:absolute;top:.5cqw;width:.6cqw;height:.6cqw;background:#8a94b8;box-shadow:0 0 0 .12cqw #05070a,inset -.12cqw -.12cqw 0 #3e4870}

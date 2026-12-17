@@ -545,7 +545,9 @@ ICONOS_LEV=()=>({...iconosLev3(),restos:raster(40,28,[['e',20,16,17,8,'#3a3430']
 CAMP_DATOS.leviatan.escala=[1.1,1.5,1.85,2.2];
 CAMP_DATOS.leviatan.fin={t:'El Anciano canta de nuevo',d:'Has liberado al guardián del cementerio y la carta guarda el fragmento del Eco. Más allá, el Arca espera.'};
 /* al ganar la campaña, la carta guarda el fragmento del Eco (cuenta para encender el Arca) */
-CAMP_DATOS.leviatan.alGanar=()=>{LEG.fragmentos=LEG.fragmentos||[];if(!LEG.fragmentos.includes('eco')){LEG.fragmentos.push('eco');P.fragNuevo='eco'}};
+CAMP_DATOS.leviatan.alGanar=()=>{LEG.fragmentos=LEG.fragmentos||[];if(!LEG.fragmentos.includes('eco')){LEG.fragmentos.push('eco');P.fragNuevo='eco'}
+ /* la confianza de la Orden al ganar: el Arca la lee (Cantores aliados) */
+ LEG.ordenMax=Math.max(LEG.ordenMax??-100,orden())};
 CAMP_DATOS.leviatan.sectores.push(
  {n:'El Cementerio',d:'Huesos del tamaño de lunas y un silencio que pesa. Aquí vienen a morir los leviatanes; aquí manda el Anciano.',planeta:'hueso',pc:['#a89e86','#8e8670','#c9c1aa'],jefe:'anciano',esp:7,mus:7,
   aviso:'Los restos de leviatán se pueden explorar por dentro. Ojo Rojo ha vuelto y se suma a la persecución.',
