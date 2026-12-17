@@ -52,3 +52,57 @@ Object.assign(ESCENAS,{
  enj_inicio:[{q:'voz',t:'La Reina cayó en las afueras del Velo. Y al morir cantó. Desde entonces, la colmena entera está despierta.'},
   {q:'voz',t:'Las colonias de la Frontera han dejado de contestar. La Armada las ha puesto en cuarentena. Y la Carta del Vacío zumba como un panal.'},
   {q:'cap',t:'La carta los llama, y ellos tienen algo nuestro. Vamos a buscarlo antes de que la marea se lo trague todo.'}]});
+
+/* =====================================================================================
+   Sector 1: colonias que se defienden, se pierden o se entregan a la cuarentena
+   ===================================================================================== */
+Object.assign(TIPOS,{
+ colonia:{n:'Colonia asediada',t:'RESCATE',col:'#e8b860',d:'Supervivientes atrincherados. Defiéndelos hasta que despegue su lanzadera. Si la dejas atrás, caerá.'},
+ nido:{n:'Colonia perdida',t:'NIDO',col:'#b07bff',d:'Una colonia que nadie defendió. Ahora es un nido del Enjambre.'}});
+ICONOS_EXTRA.push(()=>({
+ colonia:raster(34,28,[['e',17,24,16,4,'#3a2a1a'],['r',4,14,26,10,'#5a4a3a'],['e',17,14,11,9,'#6a5a48'],['e',17,14,9,7,'#8ab4c8',{t:.6}],['e',14,11,3,2,'#e8f4fa',{t:.9}],
+  ['r',7,17,4,4,'#ffcf5a',{glow:1}],['r',23,17,4,4,'#ffcf5a',{glow:1}],['l',29,6,29,24,1,'#8a8a78'],['r',29,6,4,3,'#c8324e'],['e',5,22,3,2,QMEM],['e',30,23,2.4,1.6,QMEM]]),
+ nido:raster(34,28,[['e',17,24,16,4,QMEM2],['p',[3,24,8,12,16,6,24,8,31,24],Q3],['e',17,12,9,7,'#5a4a3a',{t:.5}],...[[11,18],[22,15],[16,10]].flatMap(([x,y])=>[['e',x,y,2.6,2,Q5],['e',x,y,1.4,1,QVE,{glow:1}]])])}));
+/* colonos salvados: un total que puede bajar si se entregan a la Armada */
+const colonos=()=>(P&&P.colonos)||0;
+function sumaColonos(v){P.colonos=Math.max(0,colonos()+v)}
+function coloniaPerdida(n){n.tipo='nido';n.perdida=1;P.amenaza+=8}
+/* colonias del sector 1: dos o tres, cada una en una columna distinta */
+function destinosEnj(s,nodos){
+ if(s===1){const cols=[2,3,4,5].sort(()=>Math.random()-.5).slice(0,2+(Math.random()<.5?1:0));
+  for(const c of cols){const L=nodos.filter(q=>q.col===c&&['mercante','pecio','planeta','evento','tormenta','base'].includes(q.tipo));if(L.length)pick(L).tipo='colonia'}}}
+/* las colonias que se quedan atrás sin entrar caen */
+function coloniasAtras(msgs){const col=P.mapa.nodos[P.nodo].col;
+ for(const n of P.mapa.nodos)if(n.tipo==='colonia'&&!n.hecho&&n.col<col){coloniaPerdida(n);msgs.push('La colonia que dejaste atrás ha caído: ahora es un nido. La marea sube.')}}
+/* la defensa: aguantar en tierra hasta que despegue la lanzadera de los colonos */
+const enTierraEnj=s=>({bug:1.4,larva:1,escupidor:.6});
+function defensaColonia(n){const s=P.sector,cfg=combateDe('planeta',s,{modo:'C',fondo:'colonia',oleadas:1,dur:45,lanzadera:45,en:enTierraEnj(s),botin:'cr',titulo:'Defensa de la colonia',geiser:0,mult:.8});
+ if(n.infestado)combateInfestado(cfg,n);return cfg}
+Object.assign(LLEGADAS,{
+ colonia:(n,av)=>{const img=ICONOS_MAPA&&ICONOS_MAPA.colonia;
+  nodoOpciones(n,av,'RESCATE','#e8b860','Colonia asediada','Una cúpula agrietada con las luces encendidas. Por la radio, una voz cansada: «Tenemos una lanzadera. Si nos cubrís hasta que despegue, nos vamos de aquí».'+(n.infestado?' La marea ya ha llegado: hay un nido entre las casas.':''),[
+   {t:'Defender la colonia hasta que despegue la lanzadera (45 s)',ef:()=>({combate:defensaColonia(n),txt:'¡A cubrir la lanzadera!',txtFin:'La lanzadera despega entre vítores. Los colonos se quedan contigo hasta un lugar seguro.',
+    trasGanar:()=>{const k=4+rnd(5);sumaColonos(k);dar(P,{cr:30+rnd(25)});P.amenaza=Math.max(0,P.amenaza-10);limpiaInfestado(n);
+     let t='Has salvado a '+k+' colonos (llevas '+colonos()+').';if(Math.random()<.3&&P.trip.length<capTrip(P)){const c=nuevoTrip(P,null,70);t+=' '+c.n+' se queda en tu tripulación.'}toast(t)}})},
+   {t:'Pasar de largo (la colonia caerá y la marea subirá)',ef:()=>{coloniaPerdida(n);return'Te alejas. Por la radio, la voz deja de hablar. La colonia es ahora un nido.'}}],img)}});
+CAMP_DATOS.enjambre.sectores[0].destinos=n=>destinosEnj(1,n);
+CAMP_DATOS.enjambre.sectores[0].trasSalto2=msgs=>coloniasAtras(msgs);
+/* en el combate de defensa: la lanzadera en el suelo y su cuenta atrás */
+GANCHOS.push({
+ actualiza(){if(C.cfg.lanzadera&&!C.lanzIni){C.lanzIni=1;banner('DEFIENDE LA COLONIA: LA LANZADERA DESPEGA EN '+C.cfg.lanzadera+' s',2.6);grito('lanzadera','¡Aguanta hasta que despegue la lanzadera! ¡Mira la cuenta atrás!')}},
+ dibujaSuelo(g){if(!C.cfg.lanzadera)return;const x=CW/2,y=CH/2-40,t=Math.max(0,Math.ceil(C.timer)),sube=C.estado!=='jugando'?Math.min(60,(C.t-(C.finT||(C.finT=C.t)))*80):0;
+  g.fillStyle='#0008';g.beginPath();g.ellipse(x,y+14,22,5,0,0,6.283);g.fill();g.save();g.translate(0,-sube);
+  g.fillStyle=OUT;g.fillRect(x-17,y-11,34,24);g.fillStyle='#8a8a78';g.fillRect(x-16,y-10,32,22);g.fillStyle='#5a5a4a';g.fillRect(x-16,y+4,32,8);g.fillStyle='#8ab4c8';g.fillRect(x-10,y-6,20,5);
+  g.fillStyle=(C.t*4|0)%2?'#ffcf5a':'#a87428';g.fillRect(x-14,y+8,4,2);g.fillRect(x+10,y+8,4,2);if(sube){g.fillStyle='#ffb35a';g.fillRect(x-8,y+12,16,6+Math.random()*6)}g.restore();
+  if(C.estado==='jugando'){g.font='8px Silkscreen';g.textAlign='center';g.fillStyle='#000a';g.fillText(t+' s',x+1,y-15);g.fillStyle='#ffcf5a';g.fillText(t+' s',x,y-16)}}});
+
+/* eventos de la cuarentena: la Armada quiere a tus colonos. Entregarlos los pierde, pero te deja en paz unos saltos */
+const cuarentenaOk=P=>!(P.calma>0)&&colonos()>0;
+const opsCuarentena=(txt)=>[
+ {t:'Entregar a los colonos',ef:P=>{const k=colonos();P.colonos=0;P.calma=3;moral(P,-8);return'Los soldados se llevan a '+k+' colonos a la nave de cuarentena. Nadie de la tripulación te mira. La Armada te dejará en paz un tiempo.'}},
+ {t:'Negarse',ef:()=>({combate:'patrulla',txt:'¡La Armada abre fuego!',gana:P=>(moral(P,6),'La patrulla se retira. Los colonos te dan las gracias en voz baja.')})},
+ {t:'Sobornar al oficial (60 CR)',si:P=>P.rec.cr>=60,ef:P=>(dar(P,{cr:-60}),P.calma=2,txt)}];
+EVENTOS.push(
+ {id:'enj_cuarentena',camp:'enjambre',u:1,si:cuarentenaOk,t:'Control de cuarentena',d:'Una corbeta de la Armada te corta el paso: «Por orden del Almirantazgo, todo civil salido de una colonia infestada queda bajo custodia. Entréguelos».',op:opsCuarentena('El oficial cuenta los créditos y mira hacia otro lado. «Yo no he visto a nadie».')},
+ {id:'enj_registro',camp:'enjambre',u:1,si:cuarentenaOk,t:'Registro de bodega',d:'Una lanzadera de la Armada se acopla sin pedir permiso. Buscan colonos «contaminados» para la incineradora.',op:opsCuarentena('El sargento se guarda el sobre. «Bodega vacía. Siguiente».')},
+ {id:'enj_lista',camp:'enjambre',u:1,si:cuarentenaOk,t:'La lista de la cuarentena',d:'Por la radio, la Armada lee una lista de colonias «para limpieza». La tuya, la de los colonos que llevas, está en ella.',op:opsCuarentena('Un técnico de comunicaciones borra tu nave del registro. Por un precio.')});

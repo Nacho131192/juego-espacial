@@ -393,6 +393,30 @@ const PRUEBAS={
   const antes=await p.evaluate(()=>{guardar();return P.mapa.nodos.filter(n=>n.infestado).length});await p.reload();await p.waitForSelector('[data-a="cont"]');await p.click('[data-a="cont"]');await esperar(400);
   r.trasRecargar=await p.evaluate(()=>P.mapa.nodos.filter(n=>n.infestado).length);
   afirmar(r.trasRecargar===antes&&antes>0,'los destinos infestados no sobreviven a recargar');return p},
+ 'campaña del Enjambre: colonias que se defienden, se pierden y se entregan':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'enjambre'});prepararPartida();irMapa()});await sinConsejos(p);
+  let r=await p.evaluate(()=>{const L=P.mapa.nodos.filter(n=>n.tipo==='colonia');return{colonias:L.length,columnasDistintas:new Set(L.map(n=>n.col)).size===L.length,antes:colonos(),m0:P.amenaza}});
+  /* defender una colonia: combate con la lanzadera y su cuenta atrás */
+  const id=await p.evaluate(()=>{const n=P.mapa.nodos.find(n=>n.tipo==='colonia');P.amenaza=50;P.nodo=n.id;P.cap.vida=9999;llegarNodo([]);return n.id});await esperar(300);
+  await p.click('[data-a="op"][data-v="0"]');await esperar(600);await sinConsejos(p);
+  const lanz=await p.evaluate(()=>C&&C.cfg.lanzadera===45&&C.cfg.fondo==='colonia'&&C.timer>30);afirmar(lanz,'la defensa no tiene lanzadera con cuenta atrás');
+  afirmar(await ganar(p)==='resultado','la defensa de la colonia no termina');await p.click('[data-a="ok"]');await esperar(400);
+  Object.assign(r,await p.evaluate(()=>({trasDefender:colonos(),mareaBaja:P.amenaza<50})));await p.evaluate(()=>cerrarModales());
+  /* dejar atrás otra colonia: se convierte en nido y la marea sube */
+  Object.assign(r,await p.evaluate(()=>{const n=P.mapa.nodos.find(q=>q.tipo==='colonia'&&!q.hecho);if(!n)return{dejadaEsNido:false};const m=P.amenaza,dest=P.mapa.nodos.find(q=>q.col===n.col+1);
+   P.nodo=P.mapa.nodos.find(q=>q.col===n.col&&q.id!==n.id)?.id??P.nodo;P.mapa.enl.push([P.nodo,dest.id]);const mm=P.amenaza;saltar(dest.id);P.pendiente=null;
+   return{dejadaEsNido:n.tipo==='nido',mareaSube:P.amenaza>=mm+8}}));
+  /* la cuarentena: entregar a los colonos los pierde y da calma */
+  await p.evaluate(()=>{const n=P.mapa.nodos[P.nodo];n.ev='enj_cuarentena';n.hecho=0;abrirEvento(n)});await esperar(300);await p.click('[data-a="op"][data-v="0"]');await esperar(300);
+  Object.assign(r,await p.evaluate(()=>({trasEntregar:colonos(),calma:P.calma})));
+  /* los colonos se guardan con la partida */
+  await p.evaluate(v=>{cerrarModales();P.colonos=v;guardar()},r.trasDefender);await p.reload();await p.waitForSelector('[data-a="cont"]');await p.click('[data-a="cont"]');await esperar(400);
+  r.trasRecargar=await p.evaluate(()=>colonos());
+  afirmar(r.colonias>=2&&r.columnasDistintas,'las colonias no están en columnas distintas: '+JSON.stringify(r));
+  afirmar(r.trasDefender>r.antes&&r.mareaBaja,'defender la colonia no suma colonos ni baja la marea: '+JSON.stringify(r));
+  afirmar(r.dejadaEsNido&&r.mareaSube,'una colonia dejada atrás no se convierte en nido: '+JSON.stringify(r));
+  afirmar(r.trasEntregar===0&&r.calma===3,'entregar los colonos no los pierde o no da calma: '+JSON.stringify(r));
+  afirmar(r.trasRecargar===r.trasDefender,'los colonos no sobreviven a recargar');return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);
