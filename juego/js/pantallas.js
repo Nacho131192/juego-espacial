@@ -160,6 +160,8 @@ function llegarNodo(msgs=[]){escena='mapa';const n=P.mapa.nodos[P.nodo],pend=P.p
  if(n.tipo==='evento'){abrirEvento(n,avisos);return}
  if(LLEGADAS[n.tipo]){LLEGADAS[n.tipo](n,avisos);return}
  if(n.tipo==='jefe'&&!(P.flags&&P.flags['vis_'+escId('jefe'+P.sector)])){charla(escId('jefe'+P.sector),()=>llegarNodo(msgs));return}
+ /* algunos jefes no empiezan con un combate (el Archivero examina si la resonancia es alta) */
+ if(n.tipo==='jefe'&&ganchoSec('llegaJefe',n,avisos))return;
  const T2=TIPOS[n.tipo],cfg=combateDe(n.tipo,P.sector);ganchoSec('ajustaCombate',cfg,n);const ct=(P.contratos||[]).find(k=>k.tipo==='caza'&&k.nodo===n.id);if(ct)cfg.blanco=ct.blanco;
  const img=n.tipo==='jefe'?im(big(spr[secDe(P.sector).jefe][0],120,90),14):im(big(iconosMapa()[n.tipo],60),7);
  modal(`${avisos}<div class="fila" style="align-items:flex-start">${img}<div class="col" style="flex:1"><span class="tag" style="color:${T2.col}">${T2.t}</span><h3>${cfg.titulo}</h3><span class="nota">${T2.d}</span>

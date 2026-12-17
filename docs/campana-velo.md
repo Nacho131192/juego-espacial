@@ -1,6 +1,6 @@
 # Campaña del Velo · Plan
 
-**Estado:** en construcción en la rama `campanas/enjambre-velo`, después de la del Enjambre ([campana-enjambre.md](campana-enjambre.md)). Fase 0 hecha (catálogo y elección, abajo).
+**Estado:** campaña completa (versión 0.21.0, rama `campanas/enjambre-velo`). Las fases 0 a 3 están hechas: los tres sectores se juegan de principio a fin y el final da el fragmento del Reflejo (ver «Hecho»).
 
 Este documento es la referencia de la campaña. La historia general está en [historia.md](historia.md) (§4.3) y este plan debe respetarla. El modelo de trabajo es el de la [campaña del Leviatán](campana-leviatan.md): la base de varias campañas ya existe (`juego/js/campanas.js`).
 
@@ -203,6 +203,22 @@ Las pruebas van en la fase 1 porque son la pieza más nueva y más arriesgada: c
 - Números: vidas, daños, cuánto sube y baja la resonancia, cuántas salas por sector.
 - Las preguntas de las pruebas de verdad, a partir de lo que ya guarda el juego (`P` y `LEG`).
 - Textos de escenas, eventos y avisos, con el tono de las otras campañas.
+
+## Hecho (17-12-2026)
+Todo vive en `juego/js/velo.js`, con los enganches genéricos de `juego/js/campanas.js`. Pruebas: las que empiezan por «campaña del Velo» en `pruebas/ejecutar.js`.
+
+- **Las pruebas:** salas de prueba en el mapa, de tres tipos. Destreza (tres reglas: llegar sin disparar, rayo con espejos, romper cristales en orden), memoria (una secuencia de símbolos que hay que repetir) y verdad (preguntas sobre lo que de verdad ha pasado en tus partidas, a partir de `P` y `LEG`). Superarla sube la resonancia y a veces (30 %) da un arma de cristal; fallarla la baja.
+- **La resonancia:** barra de 0 a 100. Con 60 se ven las rutas de cristal (atajos violetas) y el final bueno queda abierto; con 90 cura la nave en cada salto.
+- **La expedición de Venn:** el perseguidor. Con amenaza alta saquea destinos por delante (quedan marcados como saqueados).
+- **Sector 1 · Bancos de niebla:** el mapa se ve solo cerca de la nave. Fauna y guardianes (astilla, guardián prismático, lente, cascarón, fantasma de niebla), soldados criogénicos y científicos, la nave laboratorio. Lugarteniente: Venn en su corbeta (rayo tractor). Jefe: el Faro (haz que barre la sala; solo se le hiere de espaldas).
+- **Sector 2 · las Salas de Cristal:** ecos (sombras que repiten tu recorrido) y la espina de cristal (se divide). Lugarteniente: el Espejo (tu capitán en cristal; se divide y tiene copias falsas). Jefe: el Coro (cristales que cantan una secuencia y hay que romperlos en ese orden; si fallas tres veces seguidas, el que toca brilla sin parar).
+- **Sector 3 · el Archivo:** memorias de los portadores anteriores en algunos destinos. Lugarteniente: Venn en armadura (huye herido). Jefe: el Archivero. Con 60 de resonancia o más, el encuentro es un examen final y no un combate; con menos, es un combate en fases.
+- **Armas de cristal:** lanza de prisma, lanzaesquirlas y espejo orbital. Sinergia: con dos, los golpes de cristal rebotan; con tres, cada tercer golpe parte en esquirlas.
+- **Escenarios:** la niebla, el laboratorio, la sala de cristal y el Archivo; tres fondos de espacio (estilos 11, 12 y 13) y tres músicas.
+- **Final:** dos versiones. Cálido (resonancia alta): Zhe recupera su voz si la llevas, y el Archivero cuenta que Varo fue un portador que fracasó y que otro sigue vivo. Frío: el fragmento se entrega sin conversación. Da el fragmento del Reflejo (`LEG.fragmentos`), `LEG.finales.velo` y dos trofeos más en el final cálido. Con Zhe, desbloquea el epílogo de su arco («La voz recuperada»).
+- **La Prisma:** 300 de renombre y 15 trofeos del Velo, tras ganar la campaña. Devuelve parte de las balas que recibe. Cazas del Velo (Astilla y Cascarón sustituyen a Esquirla y Geoda).
+
+**Números:** vidas, daños, tiempos, la subida y bajada de la resonancia y los umbrales (60 y 90) son una primera estimación. El simulador (`CAMPANA=velo node pruebas/equilibrio.js`) no sabe resolver las mecánicas de los jefes (el Faro de espaldas, el orden del Coro), así que sus derrotas ahí no dicen mucho: hay que probarlos jugando.
 
 ## Fase 0 · catálogo de diseños (hecha)
 Como en el Enjambre, la elección la hace quien implementa y se puede cambiar después. El catálogo está en `herramientas/velo/` (`disenos.js` y `catalogo.html`): dos alternativas de casi todo (la corbeta de Venn tiene una, variante de la corbeta científica), tres paletas de cristal y sprites del juego como referencia. Los enemigos que el plan llamaba Esquirla y Geoda se llaman **Astilla** y **Cascarón**. El eco y el Espejo se dibujan en el catálogo con el pirata de referencia; en el juego toman la forma del capitán que juegas.

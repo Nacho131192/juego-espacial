@@ -44,7 +44,7 @@ const PRUEBAS={
   await p.evaluate(()=>{LEG.renombre=60;ganaTrofeos(2);irNueva(2)});await esperar(200);await p.click('[data-a="comprar"]');await esperar(300);await p.click('[data-c="saltar"]');await esperar(300);
   afirmar(await p.evaluate(()=>naveLibre('morsa')&&LEG.renombre===0&&trofeos()===0),'la compra no descuenta renombre y trofeos');
   afirmar(!(await p.isDisabled('[data-a="zarpar"]')),'tras comprarla no se puede zarpar');
-  const nuevas=await p.evaluate(()=>SHIPS.filter(s=>s.precio).map(s=>s.id));afirmar(nuevas.length===12,'no hay 12 naves desbloqueables');
+  const nuevas=await p.evaluate(()=>SHIPS.filter(s=>s.precio).map(s=>s.id));afirmar(nuevas.length===13,'no hay 13 naves desbloqueables');
   for(const id of nuevas){await partida(p,'varo',id);
    const e=await p.evaluate(()=>{const st=stNave(P),suma=Object.values(st).reduce((a,v)=>a+v,0);return{suma,min:Math.min(...Object.values(st)),max:Math.max(...Object.values(st)),flota:P.flota.length,canon:P.nave.up.canon,vis:!!VIS[P.nave.id]}});
    afirmar(e.suma===13&&e.min>=1&&e.max<=5,id+': los atributos no suman 13 entre 1 y 5');afirmar(e.vis,id+': no tiene anclajes de mejoras');
@@ -758,6 +758,41 @@ const PRUEBAS={
   afirmar(r.varoSeVe&&r.memoriaSube,'la memoria no muestra a Varo o no sube la resonancia: '+JSON.stringify(r));
   afirmar(r.lug==='vennarmadura'&&r.vennDevuelve,'Venn en armadura no devuelve las balas de frente: '+JSON.stringify(r));
   afirmar(est==='resultado'&&r.vennHuye&&r.noMuerto,'Venn no huye al caer (o queda como muerto): '+JSON.stringify(r));return p},
+ 'campaña del Velo: el Archivero, los dos finales, el fragmento y la Prisma':async b=>{const p=await abrir(b);
+  const empieza=cap=>p.evaluate(c=>{cerrarModales();C=null;OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida(c,'mula',{campana:'velo'});prepararPartida();P.sector=3;P.mapa=generarSector(3);P.nodo=P.mapa.jefe;P.cap.vida=9999;irMapa()},cap);
+  await empieza('varo');await sinConsejos(p);
+  /* con resonancia 70 el Archivero examina; con 40, combate */
+  await p.evaluate(()=>{P.resonancia=70;P.flags['vis_vel_jefe3']=1;llegarNodo([])});await esperar(300);const r={con70EsPrueba:(await p.textContent('.modal h3')).includes('examen')};
+  await p.evaluate(()=>{cerrarModales();P.resonancia=40;llegarNodo([])});await esperar(300);r.con40EsCombate=!!(await p.$('[data-a="ir"]'));
+  /* fallar el examen lleva a un combate corto (solo el núcleo) y al final frío */
+  await p.evaluate(()=>{cerrarModales();P.resonancia=70;examenFinal(P.mapa.nodos[P.mapa.jefe])});await esperar(800);await sinConsejos(p);
+  await p.evaluate(()=>{C.pl.hp=C.pl.max=9999;cierraPrueba(false)});await esperar(1800);await p.click('[data-a="ok"]');await esperar(800);await sinConsejos(p);
+  r.fallarLlevaACombateCorto=await p.evaluate(()=>{if(!C)return false;for(let i=0;i<400&&C.jefe&&C.jefe.entra;i++)pasoCombate(1/60);C.timer=99;pasoCombate(1/60);return!!C.cfg.corto&&C.jefe&&C.jefe.k==='archivero'&&C.jefe.hp<=C.jefe.max*.34});
+  await p.evaluate(()=>{C.pl.hp=C.pl.max=9999;C.jefe.hp=0});await esperar(3500);await ganar(p,20000);await p.click('[data-a="ok"]');await esperar(1500);
+  r.finalTrasFallar=await p.evaluate(()=>(LEG.finales||{}).velo);
+  /* los dos finales revelan qué es la carta; Zhe solo recupera la voz en el cálido */
+  Object.assign(r,await p.evaluate(()=>{const v={};P=P||{};nuevaPartida('zhe','mula',{campana:'velo'});P.finalVelo='calido';const cal=ESCENAS.vel_final;P.finalVelo='frio';const fri=ESCENAS.vel_final;
+   v.ambosRevelanLlave=[cal,fri].every(L=>L.some(l=>l.t.includes('llave del Arca')));LEG.arcos=LEG.arcos||{};delete(LEG.arcos.zhe||{}).voz;
+   P.finalVelo='frio';CAMP_DATOS.velo.alGanar();const sinVoz=!estadoArco('zhe').voz;P.finalVelo='calido';CAMP_DATOS.velo.alGanar();v.zheVozSoloEnCalido=sinVoz&&estadoArco('zhe').voz===1&&cal.some(l=>l.t.includes('Es mi voz'));return v}));
+  /* el final cálido: destreza, memoria de seis caras y verdad superadas */
+  await empieza('varo');await p.evaluate(()=>{LEG.finales={};LEG.fragmentos=[];P.resonancia=80;examenFinal(P.mapa.nodos[P.mapa.jefe])});await esperar(800);await sinConsejos(p);
+  await p.evaluate(()=>{C.pl.hp=C.pl.max=9999;cierraPrueba(true)});await esperar(1800);await p.click('[data-a="ok"]');await esperar(4800);
+  const seq=await p.evaluate(()=>MEM_ACTUAL.seq);for(const v of seq){await p.click(`[data-a="mem"][data-v="${v}"]`);await esperar(120)}await esperar(700);
+  const k=await p.evaluate(()=>MEM_VERDAD.orden.indexOf(0));await p.click(`[data-a="op"][data-v="${k}"]`);await esperar(1500);
+  Object.assign(r,await p.evaluate(()=>({finalGuardado:(LEG.finales||{}).velo,fragmentos:LEG.fragmentos||[],trofeos:trofeos('velo')})));
+  /* la Prisma: solo tras ganar la campaña; su escudo devuelve las balas */
+  Object.assign(r,await p.evaluate(()=>{cerrarModales();C=null;const d=SHIPS.find(s=>s.id==='prisma');LEG.ganadas={ojorojo:1};LEG.renombre=999;LEG.trofeos={velo:99};const bloq=!puedeComprarNave(d);
+   LEG.ganadas.velo=1;const tras=puedeComprarNave(d)&&comprarNave('prisma')&&naveLibre('prisma');nuevaPartida('varo','prisma',{campana:'velo'});prepararPartida();return{prismaBloqueada:bloq,prismaTrasGanar:tras,blindaje:topeRanura('blindaje')}}));
+  await combatir(p,'combateDe("pecio",1)');
+  r.prismaDevuelve=await p.evaluate(()=>{C.en=[];C.spawn=999;const e=spawnEn('caza',C.pl.x+100,C.pl.y);e.hp=e.max=999;C.pl.shield=1;C.pl.inv=0;herirJugador(5,C.pl.x,C.pl.y);return(C.prismaDevuelve||0)>0});
+  await p.evaluate(()=>{C=null});
+  afirmar(r.con70EsPrueba&&r.con40EsCombate,'el Archivero no depende de la resonancia: '+JSON.stringify(r));
+  afirmar(r.fallarLlevaACombateCorto&&r.finalTrasFallar==='frio','fallar la prueba final no lleva al combate corto y al final frío: '+JSON.stringify(r));
+  afirmar(r.ambosRevelanLlave,'algún final no revela qué es la carta');
+  afirmar(r.zheVozSoloEnCalido,'Zhe recupera la voz fuera del final cálido');
+  afirmar(r.finalGuardado==='calido','el final no se guarda en el legado: '+JSON.stringify(r));
+  afirmar(r.fragmentos.includes('reflejo')&&r.trofeos>=7,'no se gana el fragmento del Reflejo (o el trofeo del final cálido): '+JSON.stringify(r));
+  afirmar(r.prismaBloqueada&&r.prismaTrasGanar&&r.prismaDevuelve&&r.blindaje===0,'la Prisma no respeta su requisito o su rasgo: '+JSON.stringify(r));return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);

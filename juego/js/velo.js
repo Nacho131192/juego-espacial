@@ -352,22 +352,22 @@ Object.assign(RETR,{venn:()=>raster(32,30,SOB(BUSTO({piel:'#e0b49a',pelo:'#8a8a9
  faro:()=>raster(32,30,T(SC(FARO(0),.5),3,-1)),cristales:()=>raster(32,30,[['p',[16,2,26,15,16,28,6,15],V1,{g:'c'}],['p',[16,2,16,28,6,15],V2,{g:'c'}],['p',[16,2,21,12,16,16,11,12],V3,{g:'c'}],['e',16,15,2.4,2.4,VN,{glow:1}]])});
 Object.assign(NOMBRE,{venn:'El capitán Daro Venn',faro:'El Faro',cristales:'Los cristales del Velo'});
 Object.assign(ENEM,{
- corbetavenn:{k:'corbetavenn',vida:620,vel:26,dano:6,xp:20,ia:'jefe_corbetavenn',r:40,jefe:1,lug:1,nave:1,n:'LA CORBETA DEL CAPITÁN VENN'},
+ corbetavenn:{k:'corbetavenn',vida:520,vel:26,dano:6,xp:20,ia:'jefe_corbetavenn',r:40,jefe:1,lug:1,nave:1,n:'LA CORBETA DEL CAPITÁN VENN'},
  lanzaderaCi:{k:'lanzaderaCi',vida:12,vel:60,dano:0,xp:1,ia:'cientifico',r:12,nave:1,d:'Una lanzadera de la expedición: recoge los restos y huye.'},
- faro:{k:'faro',vida:820,vel:0,dano:7,xp:30,ia:'jefe_faro',r:26,jefe:1,fija:1,n:'EL FARO'}});
+ faro:{k:'faro',vida:700,vel:0,dano:7,xp:30,ia:'jefe_faro',r:26,jefe:1,fija:1,n:'EL FARO'}});
 Object.assign(IA_NUEVAS,{
  /* la corbeta de Venn: rayo tractor, rocas lanzadas contra ti y lanzaderas que recogen los restos */
  jefe_corbetavenn(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;ang=0;vel=0;e.x=CW/2+Math.sin(e.t*.35)*180;e.y=90+Math.sin(e.t*.6)*8;e.mira=Math.PI/2;
-  e.tr=(e.tr??1.5)-dt;if(e.tr<=0&&!C.tractor){e.tr=fu?4:5.5;C.tractor={e,t:2.2};sfx('escudo',e.x);grito('tractorVenn','¡El rayo tractor de Venn nos arrastra! ¡Tira en dirección contraria!')}
+  e.tr=(e.tr??1.5)-dt;if(e.tr<=0&&!C.tractor){e.tr=fu?5.5:7;C.tractor={e,t:2};sfx('escudo',e.x);grito('tractorVenn','¡El rayo tractor de Venn nos arrastra! ¡Tira en dirección contraria!')}
   e.ro=(e.ro??3)-dt;if(e.ro<=0){e.ro=fu?3:4.5;const r=C.rocks.length?C.rocks[Math.random()*C.rocks.length|0]:null;if(r){const a=Math.atan2(p.y-r.y,p.x-r.x);r.vx=Math.cos(a)*150;r.vy=Math.sin(a)*150;r.lanzada=1.4;grito('rocas','¡Nos lanza rocas con el rayo! ¡Esquívalas!')}}
   e.la=(e.la??4)-dt;if(e.la<=0){e.la=7;const o=spawnEn('lanzaderaCi',e.x+(Math.random()<.5?-50:50),e.y+30);o.hp=o.max=o.max*1.5}
   if(e.cd<=0){for(let i=-1;i<=1;i++)disparoEn(e.x+i*20,e.y+40,p.x,p.y,e.dano*.5,'#9fd8ff',160,i*.12);e.cd=fu?1.6:2.4}return[ang,vel]},
  /* el Faro: su haz gira; dentro del haz te hace daño y los guardianes te ven. Solo se le hiere con el haz de espaldas */
  jefe_faro(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;e.x=CW/2;e.y=120;e.haz=(e.haz??Math.PI/2)+dt*(fu?.85:.6);
-  const ap=Math.atan2(p.y-e.y,p.x-e.x),dif=Math.abs(((ap-e.haz)%6.283+9.425)%6.283-3.1416);e.dentro=dif<.28&&dT<520;e.espaldas=dif>Math.PI/2;e.mulDano=e.espaldas?1.2:0;
+  const ap=Math.atan2(p.y-e.y,p.x-e.x),dif=Math.abs(((ap-e.haz)%6.283+9.425)%6.283-3.1416);e.dentro=dif<.28&&dT<520;e.espaldas=dif>Math.PI/2;e.mulDano=e.espaldas?1.4:0;
   if(e.dentro){e.tk=(e.tk||0)-dt;if(e.tk<=0){e.tk=.45;herirJugador(e.dano*.6,p.x,p.y)}for(const o of C.en)if(o!==e&&!o.E.jefe&&o.hp>0){o.visto=1.5}grito('haz','¡Sal del haz del Faro! ¡Hiérelo en la base cuando mire a otro lado!')}
   for(const o of C.en)if(o.visto>0){o.visto-=dt;o.sp=o.E.vel*1.6}else if(o!==e&&o.E&&!o.E.jefe)o.sp=o.E.vel;
-  e.gu=(e.gu??3)-dt;if(e.gu<=0){e.gu=fu?5:7;for(let i=0;i<2;i++)spawnEn(i?'astilla':'prismatico',e.x+(i?90:-90),e.y+40)}
+  e.gu=(e.gu??3)-dt;if(e.gu<=0){e.gu=fu?5:7;for(let i=0;i<2;i++)spawnEn(i?'astilla':'lente',e.x+(i?90:-90),e.y+40)}
   if(e.cd<=0){for(let i=0;i<8;i++)disparoEn(e.x,e.y+10,e.x+Math.cos(i/8*6.28+e.t),e.y+10+Math.sin(i/8*6.28+e.t),e.dano*.4,'#fff0a0',90);e.cd=fu?2:3}return[0,0]}});
 GANCHOS.push({
  /* rocas lanzadas por el rayo tractor: dañan al chocar */
@@ -432,6 +432,7 @@ function rastroEn(t){const R=C.rastro||[];for(let i=R.length-1;i>=0;i--)if(R[i].
 const colArma=()=>{const a=P&&P.cap.armas[0];return(a&&ARMAS[a.id]&&ARMAS[a.id].col)||'#ff4d6d'};
 Object.assign(IA_NUEVAS,{
  eco(e,dt){if(!e.ini){e.ini=1;e.sk=spEco(P.cap.id);e.ox=(Math.random()-.5)*30;e.oy=(Math.random()-.5)*20;grito('eco','¡Ecos! ¡Repiten lo que haces un poco después: no vuelvas por donde has venido!')}
+  /* no hace daño por contacto: solo dispara (va por donde ya has pasado) */e.hitcd=1;
   const q=rastroEn(C.t-1.2);const nx=q.x+e.ox,ny=q.y+e.oy;e.face=nx>e.x?1:nx<e.x?-1:e.face;e.x=nx;e.y=ny;
   if(e.cd<=0){e.cd=1.5;disparoEn(e.x,e.y-6,C.pl.x,C.pl.y,e.dano,colArma(),150)}return[0,0]},
  /* el Espejo: tu capitán en cristal, con tu arma y tu embestida; a media vida se divide en dos reflejos y solo uno es el bueno */
@@ -455,12 +456,13 @@ GANCHOS.push({
  actualiza(dt){if(!C.pl)return;(C.rastro||(C.rastro=[])).push({t:C.t,x:C.pl.x,y:C.pl.y});if(C.rastro.length>240)C.rastro.shift();
   for(const e of C.en)if(e.congelado>0){e.congelado-=dt;e.x-=e.vx*dt;e.y-=e.vy*dt;e.cd=Math.max(e.cd,.2)}},
  baja(e){if(e.k!=='cantor'||!e.coro)return;const J=e.coro;if(J.hp<=0)return;
-  if(e.idx===J.seq[J.sig]){J.sig++;sfx('moneda');if(J.sig>=3){J.seq=null;J.hp=Math.max(0,J.hp-J.max*.34);boom(J.x,J.y,30);sfx('explosion');banner('EL CORO SE RESQUEBRAJA',1.6);J.can=[]}}
-  else{J.mal=(J.mal||0)+1;J.sig=0;banner('FUERA DE ORDEN: EL CORO SE CURA',1.8);grito('coroMal','¡Ese no tocaba! ¡Los cristales se han curado!');J.hp=Math.min(J.max,J.hp+J.max*.05);
+  if(e.idx===J.seq[J.sig]){J.sig++;J.seguidos=0;sfx('moneda');if(J.sig>=3){J.seq=null;J.hp=Math.max(0,J.hp-J.max*.34);boom(J.x,J.y,30);sfx('explosion');banner('EL CORO SE RESQUEBRAJA',1.6);J.can=[]}}
+  else{J.mal=(J.mal||0)+1;J.sig=0;banner('FUERA DE ORDEN: EL CORO SE CURA',1.8);grito('coroMal','¡Ese no tocaba! ¡Los cristales se han curado!');J.seguidos=(J.seguidos||0)+1;
    const vivos=J.can.filter(c=>c.hp>0&&c!==e).map(c=>c.idx);for(const c of J.can)if(c.hp>0)c.hp=c.max;
    for(const i of[0,1,2].filter(i=>!vivos.includes(i))){const[dx,dy]=CANT_POS[i],c=spawnEn('cantor',J.x+dx,J.y+dy);c.idx=i;c.sk='coro';c.coro=J;J.can.push(c)}J.canta=0}},
  dibujaSuelo(g){const J=C.en.find(o=>o.k==='coro');if(!J||!J.seq)return;const k=Math.floor(J.canta/.8);
-  for(const c of C.en)if(c.k==='cantor'&&c.hp>0){const lit=k<3&&J.seq[k]===c.idx;g.strokeStyle=lit?'#ffffff':VO;g.globalAlpha=lit?1:.5;g.lineWidth=lit?2:1;g.beginPath();g.ellipse(c.x,c.y+16,16,7,0,0,6.283);g.stroke();
+  /* tras tres fallos seguidos, el cristal que toca brilla sin parar (ayuda) */
+  for(const c of C.en)if(c.k==='cantor'&&c.hp>0){const lit=k<3&&J.seq[k]===c.idx||(J.seguidos>=3&&J.seq[J.sig]===c.idx);g.strokeStyle=lit?'#ffffff':VO;g.globalAlpha=lit?1:.5;g.lineWidth=lit?2:1;g.beginPath();g.ellipse(c.x,c.y+16,16,7,0,0,6.283);g.stroke();
    if(lit){g.globalAlpha=.3;g.fillStyle=['#ff7ab6','#7ddcf7','#ffd34d'][c.idx];g.fill();c.sk='coroL'}else c.sk='coro';g.globalAlpha=1}}});
 
 /* ---------- armas de cristal ---------- */
@@ -603,3 +605,85 @@ enganchesVel(CAMP_DATOS.velo.sectores[2],2);
 Object.assign(ESCENAS,{
  vel_lug3:[{q:'venn',t:'¿Le gusta? Cristal del Velo, tallado en mi propio laboratorio. Los cristales gritaban al arrancarlos. Ahora gritarán por mí.'},
   {q:'cristales',t:'Ese hombre nos lleva puestos. No lo perdonaremos.'},{q:'cap',t:'Yo tampoco.'}]});
+
+/* =====================================================================================
+   Sector 3: el Archivero (examen o combate), los dos finales, el fragmento del Reflejo y la Prisma
+   ===================================================================================== */
+/* archivero A (96×80) */
+const ARCHIVERO=f=>[
+  ...[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4+f*.05,x=48+Math.cos(a)*40,y=40+Math.sin(a)*32;return['r',x-4,y-6,8,12,i%2?V1:V4]}),
+  ['p',[48,6,70,22,72,48,60,66,48,72,36,66,24,48,26,22],V1,{g:'c'}],['p',[48,6,48,72,36,66,24,48,26,22],V2,{g:'c'}],['p',[48,6,60,22,48,30,36,22],V3,{g:'c'}],
+  ['e',40,36,4,2,'#ffffff',{glow:1}],['e',56,36,4,2,'#ffffff',{glow:1}],['r',42,54,12,1.6,V4],...nucleoV(48,46,4),...DT([['l',48,6,26,22,.6,VB,1],['l',26,22,24,48,.6,VB,.8]])];
+const PRISMA=()=>[
+ ['p',[6,20,13,12,14,22],'#9a6ae8'],['p',[54,66,47,74,46,64],'#6ad0f0'],['p',[50,14,56,10,54,18],'#bfe9f7'],
+ ['p',[30,2,52,38,30,88,8,38],'#4a98c0',{g:'c'}],['p',[30,2,30,88,8,38],'#6a5ad0',{g:'c'}],['p',[30,2,41,38,30,56,19,38],'#a8e0f4',{g:'c'}],['p',[30,56,41,38,52,38,30,88],'#3a7aa8',{g:'c'}],
+ ['e',30,40,6,6,'#7ddcf7',{glow:1}],['e',30,40,3,3,'#ffffff',{glow:1}],['r',28,84,4,4,'#bfe9f7',{glow:1}],
+ ...DT([['l',30,2,8,38,.6,'#e8fbff',1],['l',8,38,52,38,.5,'#e8fbff',.85],['l',30,2,30,88,.5,'#e8fbff',.8],['l',19,38,30,88,.5,'#c8f0fb',.7],['l',41,38,30,88,.4,'#c8f0fb',.6],
+  ['l',30,2,52,38,.5,'#c8f0fb',.7],['l',14,30,24,20,.4,'#ffffff',1],['l',36,62,40,54,.4,'#ffffff',.8]])];
+REG_VEL.push(()=>reg1('archivero',96,80,ARCHIVERO(0)));
+Object.assign(JEFE_ICONO,{archivero:()=>raster(48,40,SC(ARCHIVERO(0),.5))});
+Object.assign(RETR,{archivero:()=>raster(32,30,T(SC(ARCHIVERO(0),.4),-3,-2))});
+Object.assign(NOMBRE,{archivero:'El Archivero'});
+Object.assign(ENEM,{archivero:{k:'archivero',vida:1300,vel:0,dano:7,xp:30,ia:'jefe_archivero',r:42,jefe:1,fija:1,n:'EL ARCHIVERO'}});
+Object.assign(IA_NUEVAS,{
+ /* el Archivero en combate, en tres fases: guardianes, ecos de los portadores y el núcleo (solo entonces recibe todo el daño) */
+ jefe_archivero(e,dt,tg,dT,ang,vel){const p=C.pl;e.x=CW/2;e.y=110;if(C.cfg.corto&&!e.corto){e.corto=1;e.hp=e.max*.33}
+  const fa=e.hp>e.max*.66?1:e.hp>e.max*.33?2:3;if(fa!==e.fase){if(e.fase)banner(fa===2?'EL ARCHIVO LLAMA A LOS PORTADORES':'EL NÚCLEO DEL ARCHIVO SE ABRE',1.8);e.fase=fa;(e.fases||(e.fases=[])).push(fa)}
+  e.mulDano=fa===3?1:.5;
+  if(fa===1){e.gu=(e.gu??1)-dt;if(e.gu<=0){e.gu=5;for(const k of['astilla','prismatico','lente'])if(C.en.length<12)spawnEn(k,e.x+(Math.random()-.5)*300,e.y+80)}grito('archGuard','¡El Archivero llama a sus guardianes!')}
+  if(fa===2){e.ec=(e.ec??1)-dt;if(e.ec<=0){e.ec=6;for(let i=0;i<3;i++)spawnEn('eco',p.x,p.y)}grito('archEcos','¡Los ecos de los que llevaron la carta antes que tú!')}
+  if(fa===3&&e.cd<=0){for(let i=0;i<16;i++)disparoEn(e.x,e.y,e.x+Math.cos(i/16*6.28+e.t),e.y+Math.sin(i/16*6.28+e.t),e.dano*.5,'#c79bff',100);e.cd=2.2;grito('archNucleo','¡El núcleo está abierto! ¡Ahora le entra todo el daño!')}
+  if(fa<3&&e.cd<=0){for(let i=-2;i<=2;i++)disparoEn(e.x,e.y+30,p.x,p.y,e.dano*.4,'#7ddcf7',140,i*.15);e.cd=2.8}
+  return[0,0]}});
+/* el final: el Archivero examina (resonancia 60 o más) o lucha (menos de 60). El final cálido o frío se guarda */
+function finArchivero(n,tipo){P.finalVelo=tipo;cerrarModales();C=null;tras(n,{})}
+function examenFinal(n){const fallo=()=>{toast('El Archivero no te aprueba. Te defiendes.');combatir(combateDe('jefe',P.sector,{corto:1,titulo:'El núcleo del Archivo'}),()=>finArchivero(n,'frio'))};
+ /* 1, destreza */
+ const regla=pick(Object.keys(REGLAS));combatir(cfgDestreza(regla,P.sector),()=>{if(P.ultimaPrueba!=='ok'){fallo();return}
+  /* 2, memoria de seis caras */
+  pruebaMemoria(6,ok=>{cerrarModales();if(!ok){fallo();return}
+   /* 3, verdad */
+   const L=preguntasVerdad(),Q=L.length>3?L[rnd(L.length-3)]:pick(L),orden=Math.random()<.5?[0,1]:[1,0],ops=[Q.verdad,Q.mentira];
+   modal(`<span class="tag" style="color:#7ddcf7">EL EXAMEN · VERDAD</span><h3>La última pregunta</h3><p class="dim">El rostro de cristal te mira de cerca. «${Q.q}»</p>${opciones(orden.map(k=>({t:'«'+ops[k]+'»'})))}`,
+    {op:v=>{const k=orden[+v];cerrarModales();if(k===0){cambiaRes(8);finArchivero(n,'calido')}else{cambiaRes(-15);fallo()}}});MEM_VERDAD={Q,orden}})})}
+let MEM_VERDAD=null;
+CAMP_DATOS.velo.sectores[2].llegaJefe=(n,av)=>{if(resV()<60)return false;const img=JEFE_ICONO.archivero&&JEFE_ICONO.archivero();
+ nodoOpciones(n,av,'EL ARCHIVERO','#c79bff','El examen del Archivero','Un rostro de cristal del tamaño de una sala se vuelve hacia ti. «Te hemos escuchado por el camino. No vamos a luchar contigo: vamos a examinarte. Destreza, memoria y verdad. Si fallas, te defenderás».',[
+  {t:'Aceptar el examen',ef:()=>{cerrarModales();examenFinal(n);return undefined}},
+  {t:'Preferir luchar',ef:()=>{cerrarModales();toast('¡Que sea a la fuerza!');combatir(combateDe('jefe',P.sector),r=>{P.finalVelo='frio';tras(n,r)});return undefined}}],img);return true};
+Object.assign(CAMP_DATOS.velo.sectores[2],{jefe:'archivero',
+ combJefe:()=>({modo:'C',fondo:'archivo',oleadas:1,dur:999,en:{astilla:1},jefe:'archivero',botin:'mineral',titulo:'El Archivero',geiser:0})});
+/* sin examen (o eligiendo luchar), el final es el frío; al ganar se cierra la campaña */
+const trasGanarVel=CAMP_DATOS.velo.sectores[2].trasGanar;
+CAMP_DATOS.velo.sectores[2].trasGanar=(n,r)=>{if(n.tipo==='jefe'&&!P.finalVelo)P.finalVelo='frio';if(trasGanarVel)trasGanarVel(n,r)};
+CAMP_DATOS.velo.fin={t:'El Archivo te entrega el Reflejo',d:'Ya sabes qué es la carta. Y que no eres el primero que la lleva.'};
+CAMP_DATOS.velo.alGanar=()=>{LEG.fragmentos=LEG.fragmentos||[];if(!LEG.fragmentos.includes('reflejo')){LEG.fragmentos.push('reflejo');P.fragNuevo='reflejo'}
+ const f=P.finalVelo||'frio';LEG.finales=LEG.finales||{};LEG.finales.velo=f;
+ if(f==='calido'){ganaTrofeos(2,'velo');if(P.cap.id==='zhe'){estadoArco('zhe').voz=1}}};
+/* el final, según el examen, el capitán y lo que ya sabías de su historia */
+delete ESCENAS.vel_final;
+Object.defineProperty(ESCENAS,'vel_final',{enumerable:true,configurable:true,get:()=>{const f=P&&P.finalVelo||'frio',cap=P?P.cap.id:'varo',vis=((LEG.arcos||{})[cap]||{}).vis||0,L=[];
+ L.push({q:'archivero',t:f==='calido'?'Has escuchado, has recordado y has dicho la verdad. Te diremos lo que guardamos.':'Has roto lo que guardábamos. Aun así, te diremos lo que es tuyo.'},
+  {q:'archivero',t:'Esa carta no es un mapa. Es un pedazo de una llave: la llave del Arca. La hicieron los que vinieron antes de todos, y la partieron para que nadie abriera la puerta solo.'});
+ if(f==='calido'){L.push({q:'archivero',t:'No eres el primero que la lleva. Uno llegó a la puerta y falló, y empezó de nuevo sin recordar nada. Otro la llevó después, sigue vivo y aún la busca.'});
+  if(cap==='varo'){L.push({q:'voz',t:'El cristal enseña al primero. Tiene la cara de Varo y su cicatriz.'},{q:'cap',t:'…Entonces la baliza decía la verdad. No otra vez.'});if(vis>=3)L.push({q:'cap',t:'La marca de la carta y la de mi mano. Siempre fueron la misma.'})}
+  if(cap==='zhe'){L.push({q:'voz',t:'Del fondo del Archivo sale una voz de mujer y vuelve a su dueña.'},{q:'cap',t:'…¿Me oís? Es mi voz. Me la han devuelto.'});if(vis>=3)L.push({q:'cap',t:'Hablaba sin mí. Ahora habla conmigo.'})}}
+ else L.push({q:'voz',t:'El Archivo enseña dos siluetas que llevaron la carta antes que tú. No dice quiénes eran.'});
+ L.push({q:'voz',t:'El fragmento del Reflejo se funde con la carta. Ya sabes qué llevas. Y que alguien más lo sabe.'});return L}});
+Object.assign(ESCENAS,{
+ vel_jefe3:[{q:'voz',t:'En el centro del Archivo, entre estanterías de cristal que suben hasta perderse, hay un rostro sereno hecho de luz.'},{q:'archivero',t:'Llega la llave rota. Otra vez.'}],
+ /* epílogo de Zhe (bitácora, «Historias»): sale si recuperó la voz */
+ arco_zhe_3:[{q:'voz',t:'Desde que salió del Velo, Zhe habla poco. Pero habla.'},{q:'cap',t:'Me guardaron la voz todos estos años. Dicen que la cuidaron bien.'},{q:'voz',t:'La tripulación todavía se gira cuando la oye reír.'}]});
+
+/* la Prisma: se compra tras ganar la campaña, con trofeos del Velo. Su escudo devuelve las balas que para */
+SHIPS.push({id:'prisma',n:'Prisma',cls:'Cristal vivo',d:'Un cristal del Velo tallado como una nave. Los archiveros la hicieron para quien escuchara.',w:60,h:90,hull:'#4a98c0',
+ st:{Casco:3,Bodega:2,Hangar:2,Velocidad:3,Armas:3},eng:[[24,86],[36,86]],tur:[[16,40],[44,40]],nose:[30,4],hook:[30,80],
+ rasgo:{v:'Su escudo devuelve a un enemigo cercano las balas que para.',c:'Su casco de cristal no admite blindaje.'},precio:{ren:300,tro:15,camp:'velo',req:'velo'},P:PRISMA});
+Object.assign(ESTILO_NAVE,{prisma:'velo'});
+Object.assign(VIS,{prisma:{aux:[[22,78],[38,78]],esc:[[18,26],[42,26],[30,6]],bl:[[12,32,12,56],[48,32,48,56]],pods:[[10,42],[50,42],[12,56],[48,56]],
+ win:[[25,24,35,24]],ant:[[30,8]],med:[[26,54]],dock:[[42,44]],arm:[[20,36],[40,36]],franja:[[18,66,42,66]]}});
+Object.assign(ESCENAS,{nave_prisma:[{q:'cristales',t:'La tallamos para quien supiera escuchar. Escúchala tú ahora.'},{q:'voz',t:'Cuando el escudo para una bala, la Prisma suena como una campana.'}]});
+/* el escudo de la Prisma: al parar una bala, la devuelve al enemigo más cercano */
+const herirJugador0=herirJugador;
+herirJugador=function(d,x,y){const p=C&&C.pl,devuelve=C&&C.ship&&p&&p.inv<=0&&p.shield>=1&&naveEs('prisma');herirJugador0(d,x,y);
+ if(devuelve){const o=near(p.x,p.y,C.en,500);if(o){disparo(p.x,p.y,o.x,o.y,{vel:320,col:'#7ddcf7',dmg:Math.max(4,d*1.5),perf:1});C.prismaDevuelve=(C.prismaDevuelve||0)+1}}};

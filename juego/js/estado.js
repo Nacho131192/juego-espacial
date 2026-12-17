@@ -12,7 +12,7 @@ const CAMPANA='ojorojo';
 const CAMPANAS=[
  {id:'ojorojo',cara:'roja',n:'La Carta del Vacío',d:'Ojo Rojo, la Reina y el Almirante Hask: la ruta que empezó todo.',lista:1},
  {id:'enjambre',cara:'zumbido',n:'El canto del Enjambre',d:'La colmena entera ha despertado y la carta la atrae como una baliza.',req:'ojorojo',lista:1},
- {id:'velo',cara:'reflejo',n:'El corazón del Velo',d:'Los cristales del Velo leen la carta y ponen sus pruebas.',req:'ojorojo',lista:1,obras:'Se pueden jugar los dos primeros sectores; el Archivo está en construcción.'},
+ {id:'velo',cara:'reflejo',n:'El corazón del Velo',d:'Los cristales del Velo leen la carta y ponen sus pruebas.',req:'ojorojo',lista:1},
  {id:'leviatan',cara:'eco',n:'La ruta del Leviatán',d:'Los leviatanes moribundos nadan hacia su cementerio.',req:'ojorojo',lista:1,principal:1},
  {id:'arca',cara:'dorada',n:'El Arca',d:'Con los tres fragmentos, la última luz se enciende.',frag:3},
  {id:null,cara:'grieta'},{id:null,cara:'grieta'}];
@@ -38,7 +38,7 @@ function rebajaNave(id){const d=SHIPS.find(s=>s.id===id);LEG.rebajas={...(LEG.re
 const naveEs=id=>!!(P&&P.nave&&P.nave.id===id);
 /* atributos de la nave: los de su ficha, o los que le tocaron al Remiendo en esta partida */
 /* tope de las ranuras según la nave: la Colmena no mejora el cañón y la Samaritana no monta torretas */
-const topeRanura=k=>naveEs('ballenavacio')&&k==='blindaje'?0:(naveEs('colmena')||naveEs('semilla'))&&k==='canon'?1:naveEs('samaritana')&&k==='torretas'?0:9;
+const topeRanura=k=>(naveEs('ballenavacio')||naveEs('prisma'))&&k==='blindaje'?0:(naveEs('colmena')||naveEs('semilla'))&&k==='canon'?1:naveEs('samaritana')&&k==='torretas'?0:9;
 const stNave=Q=>{Q=Q||P;return Q.nave.st||(SHIPS.find(s=>s.id===Q.nave.id)||SHIPS[0]).st};
 /* el Remiendo reparte 13 puntos al azar (entre 1 y 5 por atributo) */
 function statsAzar(){const k=['Casco','Bodega','Hangar','Velocidad','Armas'],o={};k.forEach(x=>o[x]=1);let r=8;while(r>0){const x=pick(k);if(o[x]<5){o[x]++;r--}}return o}

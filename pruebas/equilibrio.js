@@ -8,6 +8,7 @@
          TRIP=brask,gorm node pruebas/equilibrio.js 6 2-2       (tripulación fija, por identificador)
          LEG=1 node pruebas/equilibrio.js 6 2-2                 (cuántos tripulantes son legendarios)
          NAVE=morsa node pruebas/equilibrio.js 6 1-1             (otra nave)
+         CAMPANA=enjambre node pruebas/equilibrio.js 4 2-2-jefe  (otra campaña: enjambre, velo, leviatan)
    Los tiempos del juego (ráfagas, final del combate…) se pasan a un reloj simulado para que ocurran a su hora. */
 const path=require('path');
 let chromium;try{({chromium}=require('playwright'))}catch(e){console.error('Falta Playwright: npm install  y  npx playwright install chromium');process.exit(2)}
@@ -32,7 +33,7 @@ const TIPOS=['mercante','base','pecio','planeta','emboscada','patrulla','elite',
     /* reloj simulado para los setTimeout del juego */
     let simT=0;const Q=[],stOrig=window.setTimeout;window.setTimeout=(fn,ms)=>{Q.push({t:simT+(ms||0)/1000,fn});return 0};
     let R=null;const tOrig=window.terminar;window.terminar=v=>{if(C&&C.estado!=='fin')R={v,t:simT,hp:Math.max(0,C.pl.hp)/C.pl.max,botin:{...C.botin},kills:C.kills,jefe:C.cfg.jefe?(C.jefe?Math.max(0,C.jefe.hp)/C.jefe.max:0):null};tOrig(v)};
-    try{OPC.consejos=false;LEG.prologo=1;nuevaPartida(OPCS.cap,OPCS.nave,{});prepararPartida();
+    try{OPC.consejos=false;LEG.prologo=1;nuevaPartida(OPCS.cap,OPCS.nave,OPCS.camp?{campana:OPCS.camp}:{});prepararPartida();
      const E=EQ,arma0=OPCS.arma||CAPITANES[P.cap.id].arma;P.cap.armas=E.armas.map(([id,t])=>({id:id===0?arma0:id,t}));
      Object.assign(P.nave.up,E.up);Object.assign(P.nave.salas,E.salas);P.flota=E.cazas.map(([t,nv])=>{const f={t,nv,hp:0};f.hp=fmax(f);return f});
      P.trip=[];for(let i=0;i<E.trip[0];i++){const LL=OPCS.legId?[OPCS.legId]:LEGENDARIOS,c=i<OPCS.leg&&LL[i]?(LEG.legend=[...LEGENDARIOS],embarcarLegendario(P,LL[i])):nuevoTrip(P,OPCS.trip[i]||null);c.nv=Math.max(c.nv,E.trip[1])}
@@ -45,7 +46,7 @@ const TIPOS=['mercante','base','pecio','planeta','emboscada','patrulla','elite',
     }catch(e){R={error:e.message}}
     window.setTimeout=stOrig;window.terminar=tOrig;window.__auto=false;cerrarModales&&cerrarModales();
     res.push(R||{v:false,t:simT,atascado:1})}
-   return res},[tipo,s,{...EQUIPOS[eq],armas:EQUIPOS[eq].armas(0)},N,{cap:process.env.CAP||'varo',nave:process.env.NAVE||'mula',arma:process.env.ARMA||'',leg:+process.env.LEG||0,legId:process.env.LEGID||'',trip:(process.env.TRIP||'').split(',').filter(Boolean)}]);
+   return res},[tipo,s,{...EQUIPOS[eq],armas:EQUIPOS[eq].armas(0)},N,{camp:process.env.CAMPANA||'',cap:process.env.CAP||'varo',nave:process.env.NAVE||'mula',arma:process.env.ARMA||'',leg:+process.env.LEG||0,legId:process.env.LEGID||'',trip:(process.env.TRIP||'').split(',').filter(Boolean)}]);
   const ok=r.filter(x=>x&&x.v),err=r.find(x=>x&&x.error);
   const med=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
   const valor=x=>(x.botin.cr||0)+(x.botin.chatarra||0)*1.5+(x.botin.piezas||0)*6+(x.botin.mineral||0)*2;

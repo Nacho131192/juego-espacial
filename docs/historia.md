@@ -105,14 +105,16 @@ Tras ganar la primera campaña aparece un paso nuevo en «Nueva partida», antes
 - **Resuelve:** por qué el Enjambre quiere la luz: la carta es parte de la llave de su jaula.
 - **Abre (en el juego):** *«Hay otra que canta».* La señal que llamaba a la Colmena Madre no venía de la carta, sino de mucho más lejos.
 
-### 4.3 El corazón del Velo · Reservado
+### 4.3 El corazón del Velo · En el juego (versión 0.21.0)
+> El plan detallado está en [campana-velo.md](campana-velo.md). Donde haya diferencias con este apartado, manda ese documento.
 - **Premisa:** los cristales del Velo leen la carta y ponen pruebas antes de entregar su fragmento. Hay menos combate y más decisiones, acertijos y eventos.
 - **Sectores propuestos:** Bancos de niebla (las afueras, ya conocidas), las Salas de Cristal, el Archivo.
 - **Perseguidor:** una expedición de la Armada que sigue tu rastro para estudiar los cristales, al mando de un oficial de Hask.
 - **Jefe final:** el Archivero, una inteligencia de cristal. Puede no ser un combate, o serlo solo si fallas sus pruebas.
 - **Recompensas:** la nave Prisma y los cazas del Velo (Esquirla, Geoda, Drusa, Halo).
 - **Resuelve:** qué es la carta (un fragmento de la llave del Arca) y quién la hizo.
-- **Abre (fase 1 lo insinúa, aquí se desarrolla):** **los portadores anteriores.** El Archivo guarda la memoria de otros que llevaron la carta. Uno fracasó y otro sigue vivo.
+- **Abre (fase 1 lo insinúa, aquí se desarrolla):** **los portadores anteriores.** El Archivo guarda la memoria de otros que llevaron la carta. Uno fracasó (en el final cálido se sabe que fue Varo) y otro sigue vivo (sin resolver).
+- **En el juego:** el Archivero puede no ser un combate (examen final con resonancia 60 o más). Zhe recupera la voz en el final cálido.
 
 ### 4.4 La ruta del Leviatán · En el juego (versión 0.14.0)
 > **Campaña principal del juego.** El plan detallado y actualizado está en [campana-leviatan.md](campana-leviatan.md): 4 sectores y Cantores aliados. Donde haya diferencias con este apartado, manda ese documento.
@@ -158,8 +160,8 @@ Tras ganar la primera campaña aparece un paso nuevo en «Nueva partida», antes
 | **La Reina** | En el juego | Reina de avanzadilla del Enjambre (fase 1). |
 | **El Comprador** | Fase 1 (solo nombrado) | Nunca se le ve; como mucho se le oye por un comunicador. Paga por la carta, reconstruye a Ojo Rojo y financia a los balleneros. Es la facción o el villano para después del Arca. |
 | **La Colmena Madre** | En el juego | Jefa final del Enjambre, en dos combates (fuera y su corazón). |
-| **El Archivero** | Reservado | Jefe del Velo; quizá no sea un combate. |
-| **Los portadores anteriores** | Fase 1 (insinuado) | La carta tuvo otros dueños. Uno fracasó y otro sigue vivo: rival futuro o precuela. |
+| **El Archivero** | En el juego | Jefe del Velo. Con resonancia alta es un examen y no un combate. |
+| **Los portadores anteriores** | En el juego (Velo) | La carta tuvo otros dueños. Uno fracasó (Varo, contado por el Archivero) y otro sigue vivo: rival futuro o precuela. |
 
 ### Capitanes: arcos personales · En el juego (versión 0.10.0)
 Tres capítulos por capitán, que se desbloquean con la maestría (niveles 1, 3 y 5) y se ven al empezar la siguiente partida con él. Con la maestría 5 aparece su **evento personal**: una decisión que se guarda en `LEG.arcos[id].fin` para enlazarla en el futuro. Todo está en `js/arcos.js`; los capítulos se repasan en la bitácora, pestaña «Historias».
@@ -172,7 +174,7 @@ Tres capítulos por capitán, que se desbloquean con la maestría (niveles 1, 3 
 | Doc Marrow | Órdenes de arriba: operó a Hask y a un almirante del alto mando, al que le implantó algo que brillaba como la carta. Hask le avisa: «ellos también lo saben». Evento: el expediente. | Quiénes son «ellos»; el implante precursor del alto mando. |
 | Hessel Garra | Piezas ajenas: lo montó el mismo cirujano que a Ojo Rojo, y el Comprador habla con él: «tus piezas son mías». Evento: arrancar o no el chip de rastreo. | El Comprador vendrá a por sus piezas. |
 | Madre Okoro | La partida pendiente: la dueña de la Fortuna fue su aprendiz y le robó sus rutas. Evento: la partida en su mesa. | Siempre habrá revancha. |
-| Zhe la Silente | La voz perdida: los cristales del Velo se quedaron su voz, que suena en la carta y «habla sin ella». Evento: una esquirla con su eco. | Su voz está en el corazón del Velo (enlaza con esa campaña). |
+| Zhe la Silente | La voz perdida: los cristales del Velo se quedaron su voz, que suena en la carta y «habla sin ella». Evento: una esquirla con su eco. | Su voz está en el corazón del Velo: la recupera en el final cálido de esa campaña (epílogo de su arco). |
 | Barón Vantor | Las tierras del Barón: la Orden se las quitó porque bajo ellas duerme un leviatán; la profecía dice que el quinto canto lo entonará su sangre. Evento: peregrinación en sus tierras. | El quinto canto (gancho 8). |
 
 El Comprador ya tiene retrato: una silueta a contraluz con dos puntos de luz dorada. Nunca se le ve la cara.
@@ -217,7 +219,7 @@ Cada nave bloqueada tiene un **evento en partida** (sale aparte de los demás, u
 |---|---|---|---|---|
 | 1 | **Las caras agrietadas de la carta** | Dos caras oscuras en el menú de campañas, sin explicación. | Cualquier campaña nueva: precuela, de la Armada, de la Hermandad… | En el juego |
 | 2 | **El Comprador** | El diario de Ojo Rojo: «Paga demasiado. Algo no cuadra». | Villano o facción para después del Arca. | En el juego |
-| 3 | **Los portadores anteriores** | Grabadas en la carta hay marcas de otros dueños; el capitán las ve al cruzar la Frontera. | El Archivo del Velo; un rival que también quiere la carta. | En el juego (insinuado) |
+| 3 | **Los portadores anteriores** | Grabadas en la carta hay marcas de otros dueños; el capitán las ve al cruzar la Frontera. | El Archivo del Velo; un rival que también quiere la carta. | En parte: el Archivo del Velo lo cuenta (Varo fracasó). Falta el que sigue vivo. |
 | 4 | **La puerta del Arca** | El final de la primera campaña: «un tesoro al final de todas». | El final del arco: los precursores huyeron de algo. | En el juego (insinuado) |
 | 5 | Por encima de Hask | «Tengo órdenes de arriba». | Campaña dentro de la Armada; el alto mando sabe de los precursores. | En el juego (una frase) |
 | 6 | «Hay otra que canta» | Al vencer a la Colmena Madre. | Otra colmena, u otra arma precursora. | En el juego (final del Enjambre) |

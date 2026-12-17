@@ -295,17 +295,17 @@ Object.assign(RETR,{
 Object.assign(NOMBRE,{pastor:'El Pastor',hiladora:'La Reina Hiladora',colona:'Ione, alcaldesa de la colonia'});
 
 Object.assign(ENEM,{
- pastor:{k:'pastor',vida:520,vel:18,dano:6,xp:20,ia:'jefe_pastor',r:22,jefe:1,lug:1,n:'EL PASTOR'},
+ pastor:{k:'pastor',vida:420,vel:18,dano:6,xp:20,ia:'jefe_pastor',r:22,jefe:1,lug:1,n:'EL PASTOR'},
  hiladora:{k:'hiladora',vida:720,vel:30,dano:7,xp:30,ia:'jefe_hiladora',r:30,jefe:1,n:'LA REINA HILADORA'}});
 Object.assign(IA_NUEVAS,{
  /* el Pastor: lleva a su rebaño de colonos, que lo protegen (mientras vivan, apenas le entra daño); herido, te los lanza */
  jefe_pastor(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;
-  if(!e.reb){e.reb=[];for(let i=0;i<4;i++){const c=spawnEn('colono',e.x+Math.cos(i*1.57)*30,e.y+Math.sin(i*1.57)*20);c.reb=e;e.reb.push(c)}grito('pastor','¡El Pastor se esconde tras su rebaño! ¡Quítale los colonos de encima!')}
-  e.reb=e.reb.filter(c=>c.hp>0);e.mulDano=e.reb.length?.35:1;
+  if(!e.reb){e.reb=[];for(let i=0;i<3;i++){const c=spawnEn('colono',e.x+Math.cos(i*1.57)*30,e.y+Math.sin(i*1.57)*20);c.reb=e;e.reb.push(c)}grito('pastor','¡El Pastor se esconde tras su rebaño! ¡Quítale los colonos de encima!')}
+  e.reb=e.reb.filter(c=>c.hp>0);e.mulDano=e.reb.length?.5:1;
   for(const[i,c]of e.reb.entries())if(!c.lanzado){const a=e.t*.8+i*6.283/Math.max(1,e.reb.length);c.x+=(e.x+Math.cos(a)*34-c.x)*Math.min(1,dt*3);c.y+=(e.y+Math.sin(a)*24-c.y)*Math.min(1,dt*3)}
   if(fu){e.lz=(e.lz??1)-dt;if(e.lz<=0){e.lz=3;const c=e.reb.find(q=>!q.lanzado)||spawnEn('colono',e.x,e.y);c.lanzado=.7;c.la=Math.atan2(p.y-c.y,p.x-c.x);grito('lanzaColonos','¡Te lanza a los colonos! ¡Apártate!')}
    if(e.t%9<dt)for(let i=0;i<2;i++){const c=spawnEn('colono',e.x+(i?40:-40),e.y+10);c.reb=e;e.reb.push(c)}}
-  if(e.cd<=0){const a0=Math.atan2(p.y-e.y,p.x-e.x);for(let i=-1;i<=1;i++)disparoEn(e.x+e.face*16,e.y-20,p.x,p.y,e.dano*.6,'#7dff9a',120,i*.25);e.cd=fu?2.2:3}
+  if(e.cd<=0){const a0=Math.atan2(p.y-e.y,p.x-e.x);for(let i=-1;i<=1;i++)disparoEn(e.x+e.face*16,e.y-20,p.x,p.y,e.dano*.6,'#7dff9a',120,i*.25);e.cd=fu?3:3.6}
   return[ang,dT<90?0:vel]},
  /* la Reina Hiladora, en tres fases: redes en abanico; una telaraña que cierra media sala; crías que bajan del techo */
  jefe_hiladora(e,dt,tg,dT,ang,vel){const p=C.pl,fa=e.hp>e.max*.66?1:e.hp>e.max*.33?2:3;
@@ -674,8 +674,8 @@ Object.assign(JEFE_ICONO,{colmenamadre:()=>raster(52,38,SC(COLMENAMADRE(0),.46))
 Object.assign(RETR,{colmenamadre:()=>raster(32,30,T(SC(COLMENAMADRE(0),.36),-4,-1))});
 Object.assign(NOMBRE,{colmenamadre:'La Colmena Madre'});
 Object.assign(ENEM,{
- colmenamadre:{k:'colmenamadre',vida:1500,vel:0,dano:8,xp:30,ia:'jefe_colmenamadre',r:72,jefe:1,nave:1,n:'LA COLMENA MADRE'},
- nidosup:{k:'nidosup',vida:45,vel:0,dano:0,xp:2,ia:'nidosup',r:13,fija:1,vuela:1,d:'Los nidos de la superficie de la Colmena Madre: rómpelos para poder herirla.'},
+ colmenamadre:{k:'colmenamadre',vida:1150,vel:0,dano:8,xp:30,ia:'jefe_colmenamadre',r:72,jefe:1,nave:1,n:'LA COLMENA MADRE'},
+ nidosup:{k:'nidosup',vida:28,vel:0,dano:0,xp:2,ia:'nidosup',r:13,fija:1,vuela:1,d:'Los nidos de la superficie de la Colmena Madre: rómpelos para poder herirla.'},
  corazoncolmena:{k:'corazoncolmena',vida:800,vel:0,dano:6,xp:30,ia:'jefe_corazon',r:28,jefe:1,fija:1,n:'EL CORAZÓN DE LA COLMENA'}});
 const NIDOS_POS=[[-58,-22],[58,-22],[-62,28],[62,28],[0,-50]];
 Object.assign(IA_NUEVAS,{
@@ -687,8 +687,8 @@ Object.assign(IA_NUEVAS,{
   const vivos=e.nidos.filter(n=>n.hp>0).length,fa=vivos?1:e.hp>e.max*.55?2:3;
   if(fa!==e.fase){if(e.fase)banner(fa===2?'LOS NIDOS CAEN: LA COLMENA ABRE SUS BOCAS':'LA COLMENA MADRE LATE',1.8);e.fase=fa;(e.fases||(e.fases=[])).push(fa)}
   e.mulDano=fa===1?0:1;
-  if(fa===1){if(e.t>1)grito('nidosSup','¡No le entra nada! ¡Revienta los nidos de su superficie!');if(e.cd<=0){for(let i=-2;i<=2;i++)disparoEn(e.x,e.y+60,p.x,p.y,e.dano*.5,'#7dff9a',120,i*.2);e.cd=2.6}}
-  if(fa>=2){e.bo=(e.bo??1)-dt;if(e.bo<=0){e.bo=fa===2?4:5;for(const s of[-1,1]){if(C.en.filter(o=>o.k==='langosta').length<12){const o=spawnEn('langosta',e.x+s*80,e.y+50);o.band=1;o.hijo=1;o.giro=s}}grito('bocas','¡Salen langostas por sus bocas!')}
+  if(fa===1){if(e.t>1)grito('nidosSup','¡No le entra nada! ¡Revienta los nidos de su superficie!');if(e.cd<=0){for(let i=-2;i<=2;i++)disparoEn(e.x,e.y+60,p.x,p.y,e.dano*.5,'#7dff9a',120,i*.2);e.cd=3.2}}
+  if(fa>=2){e.bo=(e.bo??1)-dt;if(e.bo<=0){e.bo=fa===2?5:6;for(const s of[-1,1]){if(C.en.filter(o=>o.k==='langosta').length<8){const o=spawnEn('langosta',e.x+s*80,e.y+50);o.band=1;o.hijo=1;o.giro=s}}grito('bocas','¡Salen langostas por sus bocas!')}
    if(e.cd<=0){const n=14;for(let i=0;i<n;i++)disparoEn(e.x,e.y+20,e.x+Math.cos(i/n*6.28+e.t),e.y+20+Math.sin(i/n*6.28+e.t),e.dano*.5,'#c0a0ff',100);e.cd=fa===2?2.8:2.2}}
   if(fa===3){e.lt=(e.lt??2)-dt;e.sk=e.lt<.5?'colmenamadreL':'colmenamadre';if(e.lt<=0){e.lt=4;(C.empujes||(C.empujes=[])).push({x:e.x,y:e.y,r:60,dmg:e.dano*.8,hit:0});sfx('escudo');grito('latidoCM','¡La colmena late! ¡La onda empuja: aléjate!')}}
   if(e.hp<=e.max*.25)e.hp=0;

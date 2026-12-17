@@ -144,7 +144,7 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);d
    /* coraza frontal (el ariete): de frente no entra nada mientras no esté vuelto */
    if((e.E.frente||e.E.refleja)&&!(e.vuelto>0)&&b.vx*Math.cos(e.dir||0)+b.vy*Math.sin(e.dir||0)<0){d=0;C.fx.push({x:b.x,y:b.y,vx:-b.vx*.1,vy:-b.vy*.1,life:.15,col:'#c0a0ff',big:1});
     /* el guardián prismático devuelve la bala */
-    if(e.E.refleja){C.eb.push({x:b.x,y:b.y,vx:-b.vx*.7,vy:-b.vy*.7,dmg:Math.max(1,b.dmg*.5),col:'#a8e0f4',life:2});C.reflejadas=(C.reflejadas||0)+1}}
+    if(e.E.refleja&&(C.reflejadas=(C.reflejadas||0)+1)%2){C.eb.push({x:b.x,y:b.y,vx:-b.vx*.7,vy:-b.vy*.7,dmg:Math.max(1,b.dmg*.35),col:'#a8e0f4',life:2})}}
    golpe(e,d,b.col,cr,b.llama||b.fuego);b.hit.push(e);if(b.ven)envenenar(e,b.ven);if(b.alGolpe)b.alGolpe(e,b);
    if((b.tira||b.empuja)&&!e.E.jefe&&!e.E.fija){const p2=C.pl,dx=p2.x-e.x,dy=p2.y-e.y,dd=Math.hypot(dx,dy)||1;if(b.tira){const k=Math.min(70,Math.max(0,dd-26))/dd;e.x+=dx*k;e.y+=dy*k}else{e.x-=dx/dd*14;e.y-=dy/dd*14}}if(b.area)explosion(b.x,b.y,b.area,b.dmg*.5,e,b.fuego);
    if(b.reb&&b.hit.length>=b.perf){const o=near(b.x,b.y,C.en,120,q=>q!==e&&q.hp>0);if(o){b.reb=0;b.perf++;const v=Math.hypot(b.vx,b.vy),a=Math.atan2(o.y-b.y,o.x-b.x);b.vx=Math.cos(a)*v;b.vy=Math.sin(a)*v;b.life=Math.max(b.life,.6)}}

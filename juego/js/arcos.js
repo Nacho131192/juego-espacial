@@ -82,7 +82,7 @@ const eventoArcoOk=e=>!!P&&P.cap.id===e.cap&&nivelMaes(e.cap)>=5&&estadoArco(e.c
 function htmlHistorias(){const ids=Object.keys(ARCOS).filter(id=>CAPITANES[id]);
  return`<span class="nota">Cada capitán desbloquea su historia con la maestría (niveles 1, 3 y 5). Los capítulos se ven al empezar una partida con él.</span><div class="grid g2">${ids.map(id=>{const A=ARCOS[id],e=estadoArco(id);
   return`<div class="carta"><div class="fila" style="flex-wrap:nowrap;align-items:center">${im(retratoCap(id,48),5)}<div class="col" style="gap:.1cqw"><b>${CAPITANES[id].n}</b><span class="tag">${A.n.toUpperCase()} · ${e.vis} DE ${A.cap.length}${e.fin?' · DECIDIDO':''}</span></div></div>
-   ${A.cap.map((c,i)=>i<e.vis?`<button class="sec" data-a="arco" data-v="${id}:${i}">${i+1}. ${c.t}</button>`:`<span class="nota">${i+1}. ??? · maestría ${c.nv}</span>`).join('')}</div>`}).join('')}</div>`}
+   ${A.cap.map((c,i)=>i<e.vis?`<button class="sec" data-a="arco" data-v="${id}:${i}">${i+1}. ${c.t}</button>`:`<span class="nota">${i+1}. ??? · maestría ${c.nv}</span>`).join('')}${e.voz&&ESCENAS['arco_'+id+'_'+A.cap.length]?`<button class="sec" data-a="arco" data-v="${id}:${A.cap.length}">Epílogo · La voz recuperada</button>`:''}</div>`}).join('')}</div>`}
 /* repaso de un capítulo desde la bitácora (sin partida: el retrato del capitán sale de CHARLA_CAP) */
 let CHARLA_CAP=null;
 function repasarCapitulo(v){const[id,i]=v.split(':');CHARLA_CAP=id;charla(`arco_${id}_${i}`,()=>{CHARLA_CAP=null})}
