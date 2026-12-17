@@ -128,6 +128,7 @@ Tras ganar la primera campaña aparece un paso nuevo en «Nueva partida», antes
 - **Abre (reservado):** **el leviatán que falta.** En el cementerio hay un hueco: uno no fue a morir, o un huevo eclosionó.
 
 ### 4.5 El Arca · Reservado (final del arco)
+> Plan detallado, por validar: [campana-arca.md](campana-arca.md).
 - **Requisito:** los tres fragmentos.
 - **Premisa:** más allá del cementerio está el Arca, sellada. Todos los que querían la carta llegan a la vez.
 - **Sectores propuestos:** la Antesala, los Anillos, el Corazón del Arca.
