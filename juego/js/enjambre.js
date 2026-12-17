@@ -549,3 +549,49 @@ Object.assign(ESCENAS,{
   {q:'voz',t:'Pero la carta no calla. Su zumbido apunta a una luna que late: la Colmena Madre. Y en su órbita brillan las luces de la Armada.'}],
  enj_final:[{q:'voz',t:'El Gusano se hunde por última vez y no vuelve a salir. Las Galerías quedan en silencio.'},
   {q:'voz',t:'Fin provisional: el canto del Enjambre sigue en el sector 3, la Colmena Madre, que todavía está en construcción.'}]});
+
+/* =====================================================================================
+   Sector 3: la Colmena Madre. El latido del mapa, el interior de la colmena y su espacio
+   ===================================================================================== */
+/* el camino seguro al jefe (rutas que el latido nunca cierra), guardado como índices de M.enl */
+function caminoSeguro(M){const s=[];let cur=M.nodos[M.inicio];
+ while(cur&&cur.id!==M.jefe){const sal=M.enl.map((l,i)=>[l,i]).filter(([l])=>l[0]===cur.id&&!l[2]);if(!sal.length)break;const[l,i]=pick(sal);s.push(i);cur=M.nodos[l[1]]}
+ return s}
+const abierta=l=>!(l[4]&&l[4].cerrada);
+/* ¿se llega al jefe desde aquí por rutas abiertas? */
+function llegaAlJefe(M,desde){const vis=new Set([desde]),q=[desde];while(q.length){const a=q.shift();if(a===M.jefe)return true;for(const l of M.enl)if(l[0]===a&&abierta(l)&&!vis.has(l[1])){vis.add(l[1]);q.push(l[1])}}return false}
+/* el latido: cada tres saltos, las membranas que estaban cerradas se abren y se cierran otras dos a cuatro rutas por delante */
+function latido(M,msgs){const col=M.nodos[P.nodo].col,seg=new Set(M.seguro||[]);
+ for(const l of M.enl)if(l[4]&&l[4].cerrada)l[4].cerrada=0;
+ const cand=M.enl.map((l,i)=>[l,i]).filter(([l,i])=>!seg.has(i)&&M.nodos[l[0]].col>=col).sort(()=>Math.random()-.5);let n=0;const obj=2+(Math.random()*3|0);
+ for(const[l]of cand){if(n>=obj)break;marcasRuta(l).cerrada=1;
+  const salidas=M.enl.filter(q=>q[0]===P.nodo&&abierta(q)).length;if(salidas<1||!llegaAlJefe(M,P.nodo)){l[4].cerrada=0;continue}n++}
+ M.latidos=(M.latidos||0)+1;if(msgs)msgs.push('La colmena late: unas membranas se cierran y otras se abren. Revisa las rutas.');return n}
+function latidoTrasSalto(msgs){const M=P.mapa;M.pulso=(M.pulso||0)+1;if(M.pulso%3===0)latido(M,msgs)}
+/* en el mapa, la ruta cerrada se ve tapada por una membrana que late */
+const dibujaMembrana=(g,l,t)=>{if(!l[4]||!l[4].cerrada)return;const M=P.mapa,[ax,ay]=mapaPos(M.nodos[l[0]]),[bx,by]=mapaPos(M.nodos[l[1]]),k=.5+.5*Math.sin(t*2.4+l[0]);
+ g.save();g.globalAlpha=.55;g.strokeStyle='#4a2a52';g.lineWidth=2.4;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
+ const mx=(ax+bx)/2,my=(ay+by)/2;g.globalAlpha=.85;g.fillStyle='#6a3a6a';g.beginPath();g.ellipse(mx,my,4+k,6+k,Math.atan2(by-ay,bx-ax),0,6.283);g.fill();g.fillStyle='#b07bff';g.fillRect(mx-.6,my-.6,1.2,1.2);g.restore()};
+const rutaVisibleColmena=l=>abierta(l);
+/* el interior de la colmena: celdas hexagonales, paredes que laten (venas) y luz verde */
+PLA_EXTRA.colmena={rp:['#241828','#2c1c30','#342238','#3c2840','#462e4a'],dib(x,rnd,pools,jefe){
+ const hex=(X,Y,r,c,b)=>{x.fillStyle=c;x.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3;x[i?'lineTo':'moveTo'](X+Math.cos(a)*r,Y+Math.sin(a)*r*.86)}x.closePath();x.fill();if(b){x.strokeStyle=b;x.lineWidth=.6;x.stroke()}};
+ for(let j=0;j<10;j++)for(let i=0;i<18;i++){if(rnd()<.55)continue;const X=i*38+(j%2)*19+10,Y=j*36+14;hex(X,Y,15,'#1c1220','#4a3050');if(rnd()<.35){hex(X,Y,9,'#2a3a24');x.fillStyle='#7dff9a';x.fillRect(X-1,Y-1,2,2);pools.push([X,Y,16,'#7dff9a',.3])}}
+ for(let i=0;i<12;i++){let X=rnd()*W,Y=rnd()*H;x.strokeStyle='#5a2a4a';x.lineWidth=1.6;x.beginPath();x.moveTo(X,Y);for(let k=0;k<5;k++){X+=(rnd()-.5)*70;Y+=(rnd()-.5)*50;x.lineTo(X,Y)}x.stroke();x.strokeStyle='#9a4a7a';x.lineWidth=.5;x.stroke()}
+ for(const[X,Y]of sitiosE(rnd,4))membranaE(x,X,Y,18+rnd()*14,rnd)}};
+/* espacio del sector 3: la colmena del tamaño de una luna, con enjambres como humo */
+ESP_EXTRA[10]={neb:[['#140c18','#1c1022','#24142c','#2c1836'],['#0c160e','#101e14','#14261a','#183020']],pc:['#3a2440','#4a2e52','#5a3864'],dib(x,rnd,pools,enc){
+ if(enc!=='jefe'){const X=W*.72,Y=H*.3,R=70;x.fillStyle='#1a1220';x.beginPath();x.arc(X,Y,R,0,6.283);x.fill();x.fillStyle='#22182a';x.beginPath();x.arc(X-14,Y-14,R*.8,0,6.283);x.fill();
+  for(let i=0;i<9;i++){const a=rnd()*6.28,r=rnd()*R*.8,hx=X+Math.cos(a)*r,hy=Y+Math.sin(a)*r;x.fillStyle='#0a060c';x.beginPath();x.ellipse(hx,hy,5,3.4,0,0,6.283);x.fill();x.fillStyle='#7dff9a';x.fillRect(hx-.5,hy-.4,1,.8);pools.push([hx,hy,12,'#7dff9a',.4])}}
+ for(let i=0;i<5;i++){const X0=rnd()*W,Y0=rnd()*H;for(let k=0;k<40;k++){x.fillStyle=rnd()<.5?'#3a2a4a':'#2a3a2a';x.fillRect(X0+(rnd()-.5)*60+k,Y0+Math.sin(k*.3)*10+(rnd()-.5)*12,.7,.7)}}}};
+SECT_MUS[9]={raiz:36,modo:'frigdom',prog:[0,1,0,6],bpm:62,bpmC:118};
+Object.assign(MELOS,{mapa10:'0:4 .:4 0:4 .:4|1:8 0:8|0:4 .:4 0:4 .:4|6:8 5:8|0:4 .:4 0:4 1:4|3:8 1:8|0:4 .:4 0:4 .:4|0:16',
+ combate10:'0:2 .:2 0:2 .:2 1:4 0:4|0:2 .:2 0:2 .:2 6:4 5:4|0:2 1:2 3:2 4:2 5:4 4:4|3:4 1:4 0:8'});
+CAMP_DATOS.enjambre.escala=[1.1,1.5,1.85];
+CAMP_DATOS.enjambre.sectores.push({n:'La Colmena Madre',d:'Una colmena viva del tamaño de una luna: paredes que laten, membranas y luz verde.',planeta:'colmena',pc:['#6a3a6a','#4a2a52','#9a5a8a'],jefe:'reina',esp:10,mus:10,latido:1,
+ aviso:'La Colmena Madre late: cada tres saltos, unas membranas cierran rutas y otras se abren. El camino al centro siempre queda.',
+ mapaListo:M=>{M.seguro=caminoSeguro(M);M.pulso=0},rutaVisible:rutaVisibleColmena,dibujaRuta:dibujaMembrana,trasSalto2:msgs=>latidoTrasSalto(msgs),
+ elite:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{langosta:1,caza:1},jefe:'centinela',botin:'chatarra',titulo:'La Armada en la órbita',rocas:2}),
+ combJefe:()=>({modo:'C',fondo:'colmena',oleadas:1,dur:999,en:{bug:1},jefe:'reina',botin:'mineral',titulo:'El corazón de la colmena',geiser:0})});
+enganchesEnj(CAMP_DATOS.enjambre.sectores[2]);
+CAMP_DATOS.enjambre.combates.planeta=s=>({en:enTierraEnj(s),titulo:['Desembarco en la colonia','Desembarco en las Galerías','Dentro de la colmena'][s-1]||'Desembarco'});

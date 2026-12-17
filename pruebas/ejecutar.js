@@ -529,10 +529,24 @@ const PRUEBAS={
   afirmar(r.fasesGusano.join()==='1,2,3','el Gusano no pasa por sus fases: '+r.fasesGusano.join());
   afirmar(r.co2Dobla&&r.co3Larva,'la sinergia Colmena no hace lo suyo: '+JSON.stringify(r));
   afirmar(est==='resultado','el sector 2 no termina');return p},
+ 'campaña del Enjambre: el latido abre y cierra rutas':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'enjambre'});prepararPartida();P.sector=3;P.mapa=generarSector(3);P.nodo=P.mapa.inicio;ICONOS_MAPA=null;irMapa()});await sinConsejos(p);
+  const r=await p.evaluate(()=>{const M=P.mapa,cerradas=()=>M.enl.filter(l=>l[4]&&l[4].cerrada),v={siempreHaySalida:true,caminoAlJefe:true};
+   const salta=()=>{const vs=vecinos(P.nodo);if(!vs.length){v.siempreHaySalida=false;return}saltar(vs.sort(()=>Math.random()-.5)[0]);P.pendiente=null;if(P.nodo!==M.jefe){if(!vecinos(P.nodo).length)v.siempreHaySalida=false;if(!llegaAlJefe(M,P.nodo))v.caminoAlJefe=false}};
+   for(let i=0;i<3;i++)salta();const pri=cerradas();v.cerradasTras3=pri.length;for(let i=0;i<3&&P.nodo!==M.jefe;i++)salta();
+   v.reabiertas=pri.length>0&&pri.some(l=>!l[4].cerrada);v.latidos=M.latidos;dibujaMapa(document.createElement('canvas').getContext('2d'),0);
+   /* el latido en un mapa nuevo, con el jugador al principio: se guarda con la partida */
+   P.mapa=generarSector(3);P.nodo=P.mapa.inicio;latido(P.mapa);v.antes=P.mapa.enl.filter(l=>l[4]&&l[4].cerrada).length;guardar();return v});
+  await p.reload();await p.waitForSelector('[data-a="cont"]');await p.click('[data-a="cont"]');await esperar(400);
+  r.trasRecargar=await p.evaluate(()=>P.mapa.enl.filter(l=>l[4]&&l[4].cerrada).length);
+  afirmar(r.cerradasTras3>=2,'el latido no cierra rutas: '+JSON.stringify(r));
+  afirmar(r.reabiertas,'el latido no vuelve a abrir las cerradas: '+JSON.stringify(r));
+  afirmar(r.siempreHaySalida&&r.caminoAlJefe,'el latido deja al jugador encerrado: '+JSON.stringify(r));
+  afirmar(r.antes>=2&&r.trasRecargar===r.antes,'el latido se pierde al recargar: '+JSON.stringify(r));return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);
-   /* escenarios del Enjambre */ks.push('pla|colonia|0|2','pla|colonia|1|2','esc|colonial||0','esc|colonial|bodega|0','esp|8|pecio|1');ks.push('pla|galeria|0|2','pla|galeria|1|2','esp|9|pecio|1');
+   /* escenarios del Enjambre */ks.push('pla|colonia|0|2','pla|colonia|1|2','esc|colonial||0','esc|colonial|bodega|0','esp|8|pecio|1');ks.push('pla|galeria|0|2','pla|galeria|1|2','esp|9|pecio|1');ks.push('pla|colmena|0|2','pla|colmena|1|2','esp|10|pecio|1');
    let max=0,maxK='';for(const k of ks){const t0=performance.now();construirEscenario(k);const d=performance.now()-t0;if(d>max){max=d;maxK=k}}return{n:ks.length,max:Math.round(max),maxK}});
   p.nota=`${t.n} escenarios; el más lento ${t.maxK}: ${t.max} ms${LENTO?' (CPU ×4 más lenta)':''}`;afirmar(t.max<(LENTO?2500:800),'un escenario tarda demasiado: '+p.nota);return p},
  'móvil: en horizontal se llega a todos los botones':async b=>{let p;for(const d of['iPhone SE landscape','iPhone 12 landscape','Pixel 5 landscape']){p=await abrir(b,devices[d]);
