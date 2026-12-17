@@ -3,7 +3,7 @@
 Lista de cosas que se dejan para más adelante, apuntada el 16-12-2026, al terminar la campaña del Leviatán (versión 0.14.0). El detalle de lo hecho está en [campana-leviatan.md](campana-leviatan.md) y la historia general, en [historia.md](historia.md).
 
 ## Para cuando estén todas las campañas
-1. **Cinemáticas** acordes con la historia y con cada campaña. El guion de las que hay y la lista de las que faltan están en [guion-cinematicas.md](guion-cinematicas.md).
+1. **Cinemáticas** acordes con la historia y con cada campaña. El guion de las que hay y la lista de las que faltan están en [guion-cinematicas.md](guion-cinematicas.md). El guion nuevo de todas, plano a plano y por validar, está en [guion/00-biblia.md](guion/00-biblia.md).
 2. **Abordajes nuevos:** diseñar interiores de abordaje acordes con cada campaña. Por ejemplo: balleneras y factorías, templos de los Cantores o el interior del leviatán. Ahora se usan los de siempre.
 3. **Revisión paso a paso** de todo. Ya hay un punto apuntado: en el mapa del sector, el jefe final no debe salir como el personaje flotando en el espacio. Debe salir su nave si el combate es en el espacio, o un planeta si es en tierra.
 

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba de cinemática · A1</title>
+<!-- Prueba aparte: carga el juego tal cual y añade encima la cinemática de prueba. No guarda nada. -->
+<base href="../../juego/">
+<link rel="stylesheet" href="css/juego.css">
+<link rel="stylesheet" href="css/consola.css">
+<style>
+#barra{position:fixed;left:0;right:0;top:0;z-index:1000;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 10px;background:#0c0d14ee;border-bottom:1px solid #2a2e40;font:13px system-ui,sans-serif;color:#d8dce8}
+#barra b{color:#e0b84a;margin-right:6px}
+#barra select,#barra button{font:13px system-ui,sans-serif;background:#1c2030;color:#d8dce8;border:1px solid #3a4058;border-radius:3px;padding:4px 9px;cursor:pointer}
+#barra button.p{background:#2a5a7a;border-color:#4a8ab0}
+#barra span{color:#8a90a8}
+</style>
+</head>
+<body>
+<div id="barra"><b>Prueba · cinemática A1</b>
+ <label>Capitán <select id="selCap"></select></label>
+ <button class="p" id="btnOp1">Ver opción 1 (nueva, por código)</button>
+ <button id="btnAct">Ver la actual</button>
+ <label>Ir al plano <select id="selPlano"></select></label>
+ <span id="estado"></span>
+</div>
+<div id="juego">
+ <canvas id="lienzo"></canvas>
+ <div id="ui"><div id="carga">CARGANDO…</div></div>
+</div>
+<div id="girar"><b>Gira el móvil</b><span></span><button class="sec">Seguir en vertical</button></div>
+<script src="js/version.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/arte.js"></script>
+<script src="js/mejoras.js"></script><script src="js/cazas.js"></script>
+<script src="js/fondos.js"></script>
+<script src="js/escenarios.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/campanas.js"></script>
+<script src="js/nube.js"></script>
+<script src="js/registro.js"></script>
+<script src="js/sonido.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/combate.js"></script>
+<script src="js/enemigos.js"></script>
+<script src="js/transicion.js"></script>
+<script src="js/pantallas.js"></script>
+<script src="js/campana.js"></script>
+<script src="js/leviatan.js"></script>
+<script src="js/enjambre.js"></script>
+<script src="js/velo.js"></script>
+<script src="js/arca.js"></script>
+<script src="js/legado.js"></script><script src="js/arcos.js"></script>
+<script src="js/cosmeticos.js"></script>
+<script src="js/logros.js"></script>
+<script src="js/cofre.js"></script>
+<script src="js/destinos.js"></script>
+<script src="js/armas2.js"></script>
+<script src="js/capitanes2.js"></script>
+<script src="js/legendarios.js"></script>
+<script src="js/modopruebas.js"></script>
+<script src="js/vinetas.js"></script>
+<script src="js/prologo.js"></script>
+<script src="js/principal.js"></script>
+<script src="../herramientas/cinematicas/a1-opcion1.js"></script>
+</body>
+</html>
