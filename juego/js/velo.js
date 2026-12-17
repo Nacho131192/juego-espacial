@@ -325,3 +325,79 @@ Object.assign(CAMP_DATOS.velo.combates,{
  pecio:()=>({en:{espina:1,corbeta:.6,caza:1.2},titulo:'Restos entre los cristales'}),
  defensa:()=>({en:{crio:2,tir:1},titulo:'La expedición te aborda'})});
 CAMP_DATOS.velo.perseguidor.emboscada=()=>({en:{caza:1.4,corbeta:.7,espina:.6},titulo:'¡La expedición de Venn!',armada:1});
+
+/* =====================================================================================
+   Sector 1: Venn en su corbeta (lugarteniente), el Faro (jefe) y las escenas
+   ===================================================================================== */
+/* venn A (32×36) */
+const VENN=f=>[
+  ['p',[6,20,10,20,9,32,5,32],VAR2],['p',[16,20,20,20,21,32,17,32],VAR2],...RE(sinEspada(PIR(f)),{'#c8324e':VAR1,'#a8283e':VAR2,'#e6e0d0':VAR1,'#7a5034':VAR3,'#3a2c44':'#22262c'}),
+  ['p',[8,4,18,3,20,6,7,6.4],VAR3],['r',9,1.6,9,3,VAR2],['r',12,2,2,1.4,VARO],['r',6,12,3,2,VARO],['r',17,12,3,2,VARO],['e',15.4,7,1.4,1.4,V3],['e',15.4,7,.6,.6,VN,{glow:1}],
+  ...DT([['l',6,22,6,30,.5,VARO,.9],['l',15.4,8.4,14,13,.4,VARO,1]])];
+/* corbetavenn A (64×60) */
+const CORBETAVENN=f=>[
+  ...[18,40].flatMap(x=>[['r',x,0,7,6,GM3],['r',x+1,.4,5,2,ENG,{glow:1}]]),['p',[10,6,54,6,60,26,42,52,22,52,4,26],VAR1,{g:'h'}],['p',[32,6,54,6,60,26,42,52,32,52],VAR2,{g:'h'}],
+  ['r',24,14,16,7,VAR3],['r',26,15.6,12,2,GLASS],['e',32,54,9,5,'#5a4a20'],['e',32,54,6,3,'#ffd34d',{glow:1}],['r',8,30,48,2,VARO],['p',[46,20,52,22,46,24],'#a83a3a'],
+  ...cristalV(14,38,2.6,4),...cristalV(50,38,2.6,4),...DT([['l',10,6,4,26,.5,'#8a96a6',.95],['l',4,26,22,52,.5,'#8a96a6',.8]])];
+/* faro A (52×70) */
+const FARO=f=>[
+  ['e',26,66,22,5,VO],...[0,1,2,3,4].map(i=>['p',[10+i*8,66,13+i*8,52,16+i*8,66],i%2?V1:V4]),['p',[20,62,22,24,30,24,32,62],V1,{g:'t'}],['p',[26,62,26,24,30,24,32,62],V4,{g:'t'}],
+  ['e',26,16,16,14,V2],['e',26,16,13,11,V3],['e',26,16,9,8,'#ffffff',{t:.95}],...nucleoV(26,16,4,'#fff0a0'),...DT([['l',14,10,22,4,.6,VB,1],['l',22,26,22,60,.5,VB,.7]])];
+/* la lanzadera de los científicos (en el espacio recoge los restos como el científico a pie) */
+const LANZADERACI=()=>[['p',[4,2,14,2,16,10,10,16,2,10],VAR1],['p',[9,2,14,2,16,10,10,16],VAR2],['r',6,5,6,3,GLASS],['e',9,14,2,1.4,VFR,{glow:1}]];
+REG_VEL.push(()=>{regS('venn',32,36,VENN);reg1('corbetavenn',Math.ceil(64*ESC_NAVE),Math.ceil(60*ESC_NAVE),SCN(CORBETAVENN(0),ESC_NAVE));regB('faro',52,70,FARO);
+ reg1('lanzaderaCi',Math.ceil(18*ESC_NAVE),Math.ceil(18*ESC_NAVE),SCN(LANZADERACI(),ESC_NAVE))});
+Object.assign(JEFE_ICONO,{faro:()=>raster(34,44,SC(FARO(0),.6)),corbetavenn:()=>raster(40,38,SC(CORBETAVENN(0),.6))});
+Object.assign(RETR,{venn:()=>raster(32,30,SOB(BUSTO({piel:'#e0b49a',pelo:'#8a8a90',barba:0,ropa:VAR1,ropa2:VAR2,cuello:VARO,som:'gorra',somC:VAR3,somC2:VARO}))),
+ faro:()=>raster(32,30,T(SC(FARO(0),.5),3,-1)),cristales:()=>raster(32,30,[['p',[16,2,26,15,16,28,6,15],V1,{g:'c'}],['p',[16,2,16,28,6,15],V2,{g:'c'}],['p',[16,2,21,12,16,16,11,12],V3,{g:'c'}],['e',16,15,2.4,2.4,VN,{glow:1}]])});
+Object.assign(NOMBRE,{venn:'El capitán Daro Venn',faro:'El Faro',cristales:'Los cristales del Velo'});
+Object.assign(ENEM,{
+ corbetavenn:{k:'corbetavenn',vida:620,vel:26,dano:6,xp:20,ia:'jefe_corbetavenn',r:40,jefe:1,lug:1,nave:1,n:'LA CORBETA DEL CAPITÁN VENN'},
+ lanzaderaCi:{k:'lanzaderaCi',vida:12,vel:60,dano:0,xp:1,ia:'cientifico',r:12,nave:1,d:'Una lanzadera de la expedición: recoge los restos y huye.'},
+ faro:{k:'faro',vida:820,vel:0,dano:7,xp:30,ia:'jefe_faro',r:26,jefe:1,fija:1,n:'EL FARO'}});
+Object.assign(IA_NUEVAS,{
+ /* la corbeta de Venn: rayo tractor, rocas lanzadas contra ti y lanzaderas que recogen los restos */
+ jefe_corbetavenn(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;ang=0;vel=0;e.x=CW/2+Math.sin(e.t*.35)*180;e.y=90+Math.sin(e.t*.6)*8;e.mira=Math.PI/2;
+  e.tr=(e.tr??1.5)-dt;if(e.tr<=0&&!C.tractor){e.tr=fu?4:5.5;C.tractor={e,t:2.2};sfx('escudo',e.x);grito('tractorVenn','¡El rayo tractor de Venn nos arrastra! ¡Tira en dirección contraria!')}
+  e.ro=(e.ro??3)-dt;if(e.ro<=0){e.ro=fu?3:4.5;const r=C.rocks.length?C.rocks[Math.random()*C.rocks.length|0]:null;if(r){const a=Math.atan2(p.y-r.y,p.x-r.x);r.vx=Math.cos(a)*150;r.vy=Math.sin(a)*150;r.lanzada=1.4;grito('rocas','¡Nos lanza rocas con el rayo! ¡Esquívalas!')}}
+  e.la=(e.la??4)-dt;if(e.la<=0){e.la=7;const o=spawnEn('lanzaderaCi',e.x+(Math.random()<.5?-50:50),e.y+30);o.hp=o.max=o.max*1.5}
+  if(e.cd<=0){for(let i=-1;i<=1;i++)disparoEn(e.x+i*20,e.y+40,p.x,p.y,e.dano*.5,'#9fd8ff',160,i*.12);e.cd=fu?1.6:2.4}return[ang,vel]},
+ /* el Faro: su haz gira; dentro del haz te hace daño y los guardianes te ven. Solo se le hiere con el haz de espaldas */
+ jefe_faro(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;e.x=CW/2;e.y=120;e.haz=(e.haz??Math.PI/2)+dt*(fu?.85:.6);
+  const ap=Math.atan2(p.y-e.y,p.x-e.x),dif=Math.abs(((ap-e.haz)%6.283+9.425)%6.283-3.1416);e.dentro=dif<.28&&dT<520;e.espaldas=dif>Math.PI/2;e.mulDano=e.espaldas?1.2:0;
+  if(e.dentro){e.tk=(e.tk||0)-dt;if(e.tk<=0){e.tk=.45;herirJugador(e.dano*.6,p.x,p.y)}for(const o of C.en)if(o!==e&&!o.E.jefe&&o.hp>0){o.visto=1.5}grito('haz','¡Sal del haz del Faro! ¡Hiérelo en la base cuando mire a otro lado!')}
+  for(const o of C.en)if(o.visto>0){o.visto-=dt;o.sp=o.E.vel*1.6}else if(o!==e&&o.E&&!o.E.jefe)o.sp=o.E.vel;
+  e.gu=(e.gu??3)-dt;if(e.gu<=0){e.gu=fu?5:7;for(let i=0;i<2;i++)spawnEn(i?'astilla':'prismatico',e.x+(i?90:-90),e.y+40)}
+  if(e.cd<=0){for(let i=0;i<8;i++)disparoEn(e.x,e.y+10,e.x+Math.cos(i/8*6.28+e.t),e.y+10+Math.sin(i/8*6.28+e.t),e.dano*.4,'#fff0a0',90);e.cd=fu?2:3}return[0,0]}});
+GANCHOS.push({
+ /* rocas lanzadas por el rayo tractor: dañan al chocar */
+ actualiza(dt){const p=C.pl;if(!p)return;for(const r of C.rocks)if(r.lanzada>0){r.lanzada-=dt;if(Math.hypot(r.x-p.x,r.y-p.y)<r.r.width/2+radioJugador()*.6&&!r.golpeo){r.golpeo=1;herirJugador(6,r.x,r.y)}if(r.lanzada<=0){r.vx*=.06;r.vy*=.06;r.golpeo=0}}},
+ /* la penumbra del Faro y su haz */
+ dibujaAire(g){const e=C.en.find(o=>o.k==='faro'&&o.hp>0);if(!e)return;const modo=g.globalCompositeOperation;g.save();g.globalCompositeOperation='source-over';
+  g.fillStyle='rgba(6,10,20,.55)';g.fillRect(-20,-20,CW+40,CH+40);g.globalCompositeOperation='lighter';const L=560;
+  const gr=g.createRadialGradient(e.x,e.y,10,e.x,e.y,L);gr.addColorStop(0,'rgba(255,240,180,.5)');gr.addColorStop(1,'rgba(255,240,180,0)');g.fillStyle=gr;g.beginPath();g.moveTo(e.x,e.y);g.arc(e.x,e.y,L,e.haz-.28,e.haz+.28);g.closePath();g.fill();
+  const p=C.pl,gp=g.createRadialGradient(p.x,p.y,0,p.x,p.y,60);gp.addColorStop(0,'rgba(120,140,170,.35)');gp.addColorStop(1,'rgba(120,140,170,0)');g.fillStyle=gp;g.beginPath();g.arc(p.x,p.y,60,0,6.283);g.fill();
+  g.globalCompositeOperation='source-over';const sf=spr.faro[0];g.globalAlpha=.75;g.drawImage(sf,e.x-sf.width/2|0,e.y-sf.height/2|0);g.globalAlpha=1;g.globalCompositeOperation='lighter';
+  if(e.espaldas){g.globalAlpha=.5+.3*Math.sin(C.t*8);g.strokeStyle='#7dffb0';g.lineWidth=1.2;g.beginPath();g.ellipse(e.x,e.y+30,26,10,0,0,6.283);g.stroke()}
+  g.restore();g.globalCompositeOperation=modo}});
+/* ---------- el sector 1 del Velo, con su lugarteniente y su jefe ---------- */
+Object.assign(CAMP_DATOS.velo.sectores[0],{jefe:'faro',
+ elite:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:1,espina:.6},jefe:'corbetavenn',botin:'chatarra',titulo:'La corbeta del capitán Venn',rocas:4,armada:1}),
+ combJefe:()=>({modo:'C',fondo:'niebla',oleadas:1,dur:999,en:{astilla:1},jefe:'faro',botin:'mineral',titulo:'El Faro',geiser:0})});
+/* al zarpar, los cristales comentan los fragmentos que ya lleva la carta */
+const NOM_FRAG={eco:'el Eco de los leviatanes',zumbido:'el Zumbido del Enjambre'};
+delete ESCENAS.vel_inicio;
+Object.defineProperty(ESCENAS,'vel_inicio',{enumerable:true,configurable:true,get:()=>[
+ {q:'voz',t:'Al cruzar la Frontera, una de las luces de la carta se volvió reflejo. Apunta al corazón del Velo, donde los cristales hablan.'},
+ {q:'cristales',t:'Llega la llave rota. La conocemos. La hemos visto antes, en otras manos.'},
+ ...(LEG.fragmentos||[]).filter(f=>NOM_FRAG[f]).map(f=>({q:'cristales',t:'Trae '+NOM_FRAG[f]+'. Una luz más. Pesa, ¿verdad?'})),
+ {q:'cap',t:'Entonces que nos examinen. Y rápido: la Armada también ha visto la luz.'}]});
+Object.assign(ESCENAS,{
+ vel_lug1:[{q:'venn',t:'Capitán Daro Venn, de la expedición del almirante Hask. Esa carta es propiedad de la Armada por orden de arriba.'},
+  {q:'cap',t:'¿De arriba de dónde?'},{q:'venn',t:'De donde usted no llega. Rayo tractor, alférez. Y recojan los restos: todo cristal es una muestra.'}],
+ vel_jefe1:[{q:'voz',t:'En el centro de la niebla, una lente del tamaño de una torre gira despacio. Su haz barre el hielo.'},
+  {q:'cristales',t:'El Faro guía y vigila. Si te ve, te juzga. Acércate por la sombra.'},{q:'cap',t:'Sombra. Entendido.'}],
+ vel_vence1:[{q:'voz',t:'El Faro se apaga y la niebla se abre. Detrás brillan salas talladas en cristal vivo.'},
+  {q:'cristales',t:'Has llegado lejos para ser tan joven en la carta. Las Salas te esperan.'}],
+ vel_final:[{q:'voz',t:'El Faro se apaga y la niebla se abre. Detrás brillan salas talladas en cristal vivo.'},
+  {q:'voz',t:'Fin provisional: el corazón del Velo sigue en el sector 2, que todavía está en construcción.'}]});

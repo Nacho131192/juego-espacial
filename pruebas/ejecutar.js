@@ -680,6 +680,30 @@ const PRUEBAS={
   for(const k of['astillaTres','prismaDevuelve','lenteApunta','lenteRayo','cerradoNoDana','abiertoDana','fantasmaInvisible','fantasmaCerca','crioFrena','cientificoHuye','espinaSeDivide','corbetaAtrapa'])afirmar(r[k],'un enemigo del Velo no hace lo suyo ('+k+'): '+JSON.stringify(r));
   afirmar(['astilla','prismatico','lente','cascaron','fantasma','crio','cientifico','espina','corbeta'].every(k=>r.gritos.includes(k)),'falta algún aviso gritado: '+r.gritos.join(','));
   await p.evaluate(()=>{C=null});return p},
+ 'campaña del Velo: el sector 1 se juega entero':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;LEG.fragmentos=['eco'];nuevaPartida('varo','mula',{campana:'velo'});prepararPartida();irMapa()});await sinConsejos(p);
+  const paso=n=>p.evaluate(n=>{for(let i=0;i<n;i++){if(C&&C.estado==='jugando'){C.timer=99;C.pl.hp=9999;pasoCombate(1/60)}}return true},n);
+  let r=await p.evaluate(()=>({lug:combateDe('elite',1).jefe,jefe:combateDe('jefe',1).jefe,escenas:['vel_inicio','vel_lug1','vel_jefe1','vel_vence1','vel_final'].every(k=>ESCENAS[k]&&ESCENAS[k].length),
+   lineaFragmento:ESCENAS.vel_inicio.some(l=>l.t.includes('Eco'))}));
+  /* la corbeta de Venn tira de la nave */
+  await combatir(p,'combateDe("elite",1)');await paso(280);
+  r.corbetaTira=await p.evaluate(()=>{const e=C.jefe;e.tr=0;C.tractor=null;let t=0;for(let i=0;i<90;i++){C.timer=99;C.pl.hp=9999;pasoCombate(1/60);if(C.tractor)t=1}return t&&!!C.atrapado});
+  afirmar(await ganar(p)==='resultado','el combate de la corbeta no termina');await p.evaluate(()=>{cerrarModales();C=null});
+  /* el Faro: su haz daña dentro y no fuera; solo recibe daño con el haz de espaldas */
+  await combatir(p,'combateDe("jefe",1)');await paso(280);
+  Object.assign(r,await p.evaluate(()=>{const e=C.jefe,p=C.pl,v={};C.en=C.en.filter(o=>o===e);C.spawn=999;e.gu=99;
+   const coloca=a=>{e.haz=a;p.x=e.x+Math.cos(e.haz)*120;p.y=e.y+Math.sin(e.haz)*120;p.inv=0};
+   coloca(Math.PI/2);e.tk=0;let h=p.hp=p.max=500;C.timer=99;pasoCombate(1/60);v.danaDentro=p.hp<h&&e.dentro;
+   e.haz=Math.PI/2;p.x=e.x-200;p.y=e.y+40;p.inv=0;h=p.hp=p.max=500;e.tk=0;C.timer=99;pasoCombate(1/60);v.noDanaFuera=!e.dentro;
+   coloca(Math.PI/2);C.timer=99;pasoCombate(1/60);h=e.hp;golpe(e,50);v.noHeridoDeFrente=e.hp===h;
+   e.haz=-Math.PI/2;p.x=e.x;p.y=e.y+120;C.timer=99;pasoCombate(1/60);h=e.hp;golpe(e,50);v.heridoDeEspaldas=e.hp<h;return v}));
+  await p.evaluate(()=>{C.pl.hp=C.pl.max=9999;C.jefe.hp=0});await esperar(3500);const est=await ganar(p,20000);
+  afirmar(r.lug==='corbetavenn'&&r.jefe==='faro'&&r.escenas,'el sector 1 del Velo no tiene su lugarteniente, su jefe o sus escenas: '+JSON.stringify(r));
+  afirmar(r.lineaFragmento,'los cristales no comentan los fragmentos que llevas');
+  afirmar(r.corbetaTira,'la corbeta no tira de la nave');
+  afirmar(r.danaDentro&&r.noDanaFuera,'el haz del Faro no daña dentro o daña fuera: '+JSON.stringify(r));
+  afirmar(r.noHeridoDeFrente&&r.heridoDeEspaldas,'el Faro recibe daño con el haz de frente: '+JSON.stringify(r));
+  afirmar(est==='resultado','el sector 1 del Velo no termina');return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);
