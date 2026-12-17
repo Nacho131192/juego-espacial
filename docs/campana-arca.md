@@ -1,10 +1,10 @@
 # Campaña del Arca · Plan
 
-**Estado:** plan por validar (17-12-2026). Todavía no hay nada construido.
+**Estado:** plan validado (17-12-2026); las decisiones están en «Decisiones de Nacho». Todavía no hay nada construido. El siguiente paso es la fase 0 (catálogo de diseños).
 
 Este documento es la referencia de la campaña. La historia general está en [historia.md](historia.md) (§4.5) y este plan debe respetarla. El modelo de trabajo es el de las otras campañas ([Leviatán](campana-leviatan.md), [Enjambre](campana-enjambre.md), [Velo](campana-velo.md)): la base de varias campañas ya existe (`juego/js/campanas.js`).
 
-Lo que pone **(propuesta)** es una decisión mía sin confirmar. Las preguntas que necesitan tu respuesta antes de empezar están al final, en «Decisiones para Nacho».
+Lo que pone **(propuesta)** es una decisión mía sin confirmar. Las ocho preguntas abiertas ya están decididas (ver «Decisiones de Nacho», al final).
 
 ---
 
@@ -68,7 +68,7 @@ Es lo que hace distinta a esta campaña. Con los tres fragmentos, la carta funci
 - **Reflejo:** un escudo breve que devuelve las balas.
 - **Eco:** una onda que frena a todos los enemigos.
 
-Se lanza con un botón propio, que también sale en el móvil. Es la alternativa más clara. La otra opción es que se lance solo al llenarse, sin botón; ver «Decisiones para Nacho».
+Se lanza con un botón propio, que también sale en el móvil (decidido).
 
 **La dificultad:** la regla general sube un 15 % la vida de los enemigos por cada fragmento que llevas. Aquí siempre llevas los tres, así que sería +45 % fijo. **(Propuesta)** El Arca no aplica esa regla y tiene su propia escala, como cualquier campaña final.
 
@@ -197,18 +197,18 @@ La llave va en la fase 1 porque es la pieza nueva y la que más hay que probar j
 
 ---
 
-## Decisiones para Nacho
+## Decisiones de Nacho (17-12-2026)
 
-Necesito tu respuesta a estas preguntas antes de empezar. Al lado de cada una va mi recomendación.
-
-1. **Jefe final.** ¿El Guardián del Arca como jefe final, con Hask de lugarteniente? *Recomendación: sí. Hask no puede morir, así que como jefe final quedaría flojo; el Guardián cierra la historia de la puerta.*
-2. **El pulso de la llave.** ¿Con un botón propio o automático al llenarse? *Recomendación: botón propio. Decidir cuándo usarlo es lo divertido, y en el móvil cabe al lado del de embestida.*
-3. **El final.** ¿Decisión entre cruzar y sellar, o un único final? *Recomendación: decisión. Encaja con el Velo (cálido o frío) y no obliga a enseñar nada.*
-4. **El portador que sigue vivo** (gancho 3). ¿Aparece en el Arca? *Recomendación: no del todo. Que el Comprador, en su última línea, diga algo que solo podría saber un portador anterior. Lo insinúa sin confirmarlo y lo deja para después.*
-5. **El leviatán que falta** (gancho 7). ¿Sale en el Arca? *Recomendación: no. Mejor guardarlo para después; el Arca ya tiene bastantes regresos.*
-6. **Dificultad.** ¿Escala propia, sin el +45 % por fragmentos? *Recomendación: sí.*
-7. **Epílogos de capitán.** Son 8 capitanes con dos variantes cada uno, unos 16 textos cortos. ¿Los quieres en esta campaña o en la revisión final? *Recomendación: en esta campaña, porque es donde tienen sentido.*
-8. **Nombres** (Heraldo, Vigía, Mano, Sello, Orbe, el Cazador del Comprador). ¿Te valen o prefieres proponer los tuyos?
+| # | Pregunta | Decisión |
+|---|---|---|
+| 1 | Jefe final | **El Guardián del Arca**, en dos combates. Hask es el lugarteniente del sector 3 y no muere. |
+| 2 | El pulso de la llave | **Con un botón propio** (en el móvil, al lado del de embestida). |
+| 3 | El final | **Con decisión:** cruzar o sellar. No se ve qué hay al otro lado. |
+| 4 | El portador que sigue vivo | **Solo insinuado:** la frase final del Comprador deja caer algo que solo sabría un portador anterior. No se confirma. |
+| 5 | El leviatán que falta | **Se guarda para después.** No sale en el Arca. |
+| 6 | Dificultad | **Escala propia**, sin el +45 % por fragmentos. |
+| 7 | Epílogos de capitán | **En esta campaña:** 8 capitanes con dos variantes cada uno, más uno genérico. |
+| 8 | Nombres | **Se quedan:** el Heraldo, Vigía, Mano, Sello, Orbe y el Cazador del Comprador. |
 
 ## Queda para quien lo construya
 
