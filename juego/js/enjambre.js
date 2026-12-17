@@ -362,6 +362,50 @@ Object.assign(ESCENAS,{
   {q:'pastor',t:'Todos… al redil. La madre canta. Todos… a casa.'},{q:'cap',t:'Esta gente no va a ninguna parte contigo.'}],
  enj_jefe1:[{q:'voz',t:'En el centro de la colonia, una telaraña cubre la torre de comunicaciones. Algo enorme se mueve dentro.'},
   {q:'hiladora',t:'Zzz… la luz de la carta. Nuestra hermana murió por ella. Nosotras cantaremos más alto.'},{q:'cap',t:'Pues que sea vuestra última canción.'}],
- enj_final:[{q:'voz',t:'La Reina Hiladora cae sobre su propia telaraña. Las colonias respiran, por ahora.'},
-  {q:'voz',t:'La carta zumba hacia el cinturón de asteroides huecos: las Galerías.'},
-  {q:'voz',t:'Fin provisional: el canto del Enjambre sigue en el sector 2, que todavía está en construcción.'}]});
+ enj_vence1:[{q:'voz',t:'La Reina Hiladora cae sobre su propia telaraña. Las colonias respiran, por ahora.'},
+  {q:'colona',t:'Gracias, capitán. Los que quedamos no lo olvidaremos. Pero el zumbido no ha parado: viene del cinturón.'},
+  {q:'voz',t:'La carta zumba hacia el cinturón de asteroides huecos: las Galerías. Allí no llega la luz.'}],
+ enj_final:[{q:'voz',t:'Fin provisional: el canto del Enjambre sigue en el sector 3, que todavía está en construcción.'}]});
+
+/* =====================================================================================
+   Sector 2: las Galerías. Oscuridad en los combates de tierra y rutas ocultas en el mapa
+   ===================================================================================== */
+/* ¿este combate es a oscuras? En tierra, en un sector con oscuridad (o si el combate lo pide) */
+const oscuroEnj=()=>!!C&&!C.ship&&!!(C.cfg.oscuridad||(P&&P.campana==='enjambre'&&secDe(C.cfg.sector)&&secDe(C.cfg.sector).oscuridad));
+const RADIO_LUZ=90;
+/* la oscuridad tapa todo salvo un círculo de luz alrededor del capitán; los ojos de los bichos, lo que brilla de los jefes
+   y los avisos de peligro se dibujan encima. El HUD va aparte (HTML) y no se tapa. */
+function dibujaOscuridad(g){if(!oscuroEnj())return;const p=C.pl;if(!p)return;const R2=RADIO_LUZ+Math.sin(C.t*3)*2;
+ const modo=g.globalCompositeOperation;g.globalCompositeOperation='source-over';
+ g.save();g.fillStyle='rgba(4,3,10,.95)';g.beginPath();g.rect(-20,-20,CW+40,CH+40);g.moveTo(p.x+R2,p.y-6);g.arc(p.x,p.y-6,R2,0,Math.PI*2,true);g.closePath();g.fill('evenodd');
+ const gr=g.createRadialGradient(p.x,p.y-6,R2*.55,p.x,p.y-6,R2);gr.addColorStop(0,'rgba(4,3,10,0)');gr.addColorStop(1,'rgba(4,3,10,.95)');g.fillStyle=gr;g.beginPath();g.arc(p.x,p.y-6,R2+.5,0,6.283);g.fill();g.restore();
+ if(!C.avOsc&&C.t>.8){C.avOsc=1;grito('oscuridad','¡Está todo a oscuras! ¡Fíjate en los ojos que brillan!')}
+ /* lo que se ve en la oscuridad */
+ for(const e of C.en){if(e.hp<=0||e.bajo)continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<R2-6)continue;
+  if(e.E.jefe){const s=spr[e.sk||e.k];if(s){g.save();g.globalAlpha=.5;const f=s[0];if(e.face<0&&!e.E.nave){g.translate(e.x,0);g.scale(-1,1);g.translate(-e.x,0)}g.drawImage(f,e.x-f.width/2|0,e.y-f.height/2|0);g.restore()}continue}
+  const y=e.y-(e.E.vuela?8:6),b=(C.t*2+e.wob)%3<.12;if(b)continue;g.fillStyle='#ffe94a';g.fillRect(e.x-3,y,1.6,1.2);g.fillRect(e.x+1.4,y,1.6,1.2);g.globalAlpha=.25;g.fillRect(e.x-5,y-2,10,5);g.globalAlpha=1}
+ for(const G of GANCHOS)if(G.dibujaLuz)G.dibujaLuz(g);g.globalCompositeOperation=modo}
+CAMP_DATOS.enjambre.dibujaAire=dibujaOscuridad;
+/* lo que hace daño se ve aunque esté a oscuras: redes, picados, brotes a punto de abrirse */
+GANCHOS.push({dibujaLuz(g){const T=C.t;
+ for(const r of C.redes||[]){g.globalAlpha=.4;g.strokeStyle='#e8e0f0';g.lineWidth=.6;g.beginPath();g.ellipse(r.x,r.y,r.r,r.r*.7,0,0,6.283);g.stroke();g.globalAlpha=1}
+ for(const e of C.en)if(e.k==='zangano'&&e.st===1){g.strokeStyle=(T*10|0)%2?'#ff4d6d':'#ffcf5a';g.lineWidth=1;g.beginPath();g.ellipse(e.tx,e.ty,16,11,0,0,6.283);g.stroke()}
+ for(const e of C.en)if(e.k==='brote'&&e.hp>0){g.fillStyle='#7dff9a';g.globalAlpha=.4+.4*Math.sin(T*6);g.fillRect(e.x-1,e.y-2,2,3);g.globalAlpha=1}
+ for(const e of C.en)if(e.em===1){g.globalAlpha=.3+.3*((T*10|0)%2);g.strokeStyle='#ff4d6d';g.lineWidth=2;g.beginPath();g.moveTo(e.x,e.y);g.lineTo(e.x+Math.cos(e.da)*140,e.y+Math.sin(e.da)*140);g.stroke();g.globalAlpha=1}}});
+
+/* rutas ocultas (túneles): una de cada tres rutas fuera del camino seguro al jefe no se ve hasta que estás en uno de sus extremos */
+function ocultaRutas(M){const seguro=new Set();let cur=M.nodos[M.inicio];
+ while(cur&&cur.id!==M.jefe){const sal=M.enl.filter(l=>l[0]===cur.id&&!l[2]);if(!sal.length)break;const l=pick(sal);seguro.add(l);cur=M.nodos[l[1]]}
+ for(const l of M.enl)if(!seguro.has(l)&&Math.random()<.3)marcasRuta(l).oculta=1;M.ult=M.inicio}
+const rutaVisibleEnj=l=>{const m=l[4];return!m||!m.oculta||!!m.vista||l[0]===P.nodo||l[1]===P.nodo};
+/* al recorrer una ruta oculta, queda descubierta */
+function descubreRuta(){const M=P.mapa,a=M.ult??M.inicio,l=M.enl.find(q=>q[0]===a&&q[1]===P.nodo);if(l&&l[4]&&l[4].oculta)l[4].vista=1;M.ult=P.nodo}
+/* en el mapa, la ruta oculta que acabas de dejar atrás se dibuja apenas, como un túnel */
+const dibujaTunel=(g,l,t)=>{const M=P.mapa,[ax,ay]=mapaPos(M.nodos[l[0]]),[bx,by]=mapaPos(M.nodos[l[1]]);g.save();g.globalAlpha=.08;g.strokeStyle='#8a7aa8';g.lineWidth=1;g.setLineDash([1,4]);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();g.restore()};
+CAMP_DATOS.enjambre.escala=[1.1,1.5];
+CAMP_DATOS.enjambre.sectores.push({n:'Las Galerías',d:'Asteroides huecos convertidos en nidos: túneles, raíces de colmena y ojos que brillan en la oscuridad.',planeta:'galeria',pc:['#5a4a6a','#3a2e4a','#7a6a8a'],jefe:'reina',esp:9,mus:9,oscuridad:1,
+ aviso:'En las Galerías, los combates en tierra son a oscuras. Y hay túneles que no se ven en el mapa hasta que estás a su lado.',
+ mapaListo:ocultaRutas,rutaVisible:rutaVisibleEnj,dibujaRuta:dibujaTunel,trasSalto2:()=>descubreRuta(),
+ elite:()=>({modo:'C',fondo:'galeria',oleadas:1,dur:999,en:{zangano:1,larva:1},jefe:'escarcha',botin:'mineral',titulo:'Algo vuela en la oscuridad',geiser:0}),
+ combJefe:()=>({modo:'C',fondo:'galeria',oleadas:1,dur:999,en:{bug:1},jefe:'reina',botin:'mineral',titulo:'El fondo de las Galerías',geiser:0})});
+enganchesEnj(CAMP_DATOS.enjambre.sectores[1]);

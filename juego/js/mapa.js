@@ -23,7 +23,9 @@ function generarSector(s){
  /* destinos especiales del sector (templos, manada…) */
  if(P&&secDe(s)&&secDe(s).destinos)secDe(s).destinos(nodos);
  if(P&&secDe(s)&&secDe(s).corriente){let cur=ini;while(cur.col<COLS-1){const sal=enl.filter(l=>l[0]===cur.id&&!l[2]);if(!sal.length)break;const l=pick(sal);l[3]=1;cur=nodos[l[1]]}}
- const M={s,nodos,enl,inicio:ini.id,jefe:jefe.id};colocarCaido(M,s);colocarLeviatan(M,s);return M}
+ const M={s,nodos,enl,inicio:ini.id,jefe:jefe.id};colocarCaido(M,s);colocarLeviatan(M,s);
+ /* la campaña puede tocar el mapa ya hecho (rutas ocultas, cerradas…) */
+ if(P&&secDe(s)&&secDe(s).mapaListo)secDe(s).mapaListo(M);return M}
 
 const vecinos=id=>P.mapa.enl.filter(l=>l[0]===id&&rutaOk(l)).map(([,b])=>b);
 const esAtajo=(a,b)=>P.mapa.enl.some(([x,y,t])=>x===a&&y===b&&t);

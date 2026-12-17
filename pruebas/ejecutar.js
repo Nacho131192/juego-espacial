@@ -475,6 +475,26 @@ const PRUEBAS={
   afirmar(r.armasEnTienda,'las armas del Enjambre no salen en la campaña (o salen fuera de ella)');
   afirmar(r.escenas.every(Boolean),'faltan escenas del sector 1');
   afirmar(est==='resultado','el sector 1 no termina');return p},
+ 'campaña del Enjambre: oscuridad en las galerías y rutas ocultas':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'enjambre'});prepararPartida();P.sector=2;P.mapa=generarSector(2);P.nodo=P.mapa.inicio;ICONOS_MAPA=null;irMapa()});await sinConsejos(p);
+  let r=await p.evaluate(()=>{const M=P.mapa,ocultas=M.enl.filter(l=>l[4]&&l[4].oculta),lejos=ocultas.filter(l=>l[0]!==P.nodo&&l[1]!==P.nodo&&!rutaOk(l));
+   const camino=()=>{const vis=new Set([M.inicio]),q=[M.inicio];while(q.length){const a=q.shift();if(a===M.jefe)return true;for(const l of M.enl)if(l[0]===a&&(!l[4]||!l[4].oculta)&&!vis.has(l[1])){vis.add(l[1]);q.push(l[1])}}return false};
+   const l=ocultas.find(q=>q[0]!==M.inicio)||ocultas[0];P.nodo=l[0];M.ult=l[0];const vistaAlLado=vecinos(P.nodo).includes(l[1]);P.pendiente=null;saltar(l[1]);P.pendiente=null;
+   dibujaMapa(document.createElement('canvas').getContext('2d'),0);return{ocultasAntes:lejos.length,vistaAlLado,caminoAlJefe:camino(),vistas:M.enl.filter(q=>q[4]&&q[4].vista).length}});
+  /* a oscuras: el centro se ve, las esquinas no, y los ojos de los bichos brillan */
+  await combatir(p,'combateDe("planeta",2)');
+  Object.assign(r,await p.evaluate(()=>{C.en=[];C.spawn=999;C.pl.x=CW/2;C.pl.y=CH/2;C.al.forEach(a=>{a.x=CW/2;a.y=CH/2+20});const e=spawnEn('bug',90,90);e.sp=0;e.cd=99;C.t=2;e.wob=1.5-C.t*2%3;
+   const[c,x]=cv2(W,H);dibujaCombate(x);const px=(X,Y)=>Array.from(c.getContext('2d').getImageData(Math.round(X*R),Math.round(Y*R),1,1).data);
+   const luz=v=>v[0]+v[1]+v[2],cen=px(CW/2+40,CH/2),esq=px(CW-30,CH-30),ojo=px(e.x-2.2,e.y-5.4);
+   return{oscuro:oscuroEnj(),centroClaro:luz(cen)>90,esquinaOscura:luz(esq)<40,ojosVisibles:ojo[0]>180&&ojo[1]>160&&ojo[2]<140,hudVisible:!!document.getElementById('hbot')&&!!document.getElementById('hbot').offsetParent,cen,esq,ojo}}));
+  await p.evaluate(()=>{C=null;cerrarModales();guardar()});await p.reload();await p.waitForSelector('[data-a="cont"]');await p.click('[data-a="cont"]');await esperar(400);
+  r.trasRecargar=await p.evaluate(()=>P.mapa.enl.filter(q=>q[4]&&q[4].vista).length);
+  afirmar(r.oscuro&&r.centroClaro&&r.esquinaOscura,'la oscuridad no deja solo un círculo de luz: '+JSON.stringify(r));
+  afirmar(r.hudVisible,'la oscuridad tapa el HUD');
+  afirmar(r.ojosVisibles,'los ojos de los enemigos no se ven en la oscuridad: '+JSON.stringify(r.ojo));
+  afirmar(r.ocultasAntes>0&&r.vistaAlLado,'las rutas ocultas no se ocultan o no aparecen al lado: '+JSON.stringify(r));
+  afirmar(r.caminoAlJefe,'las rutas ocultas dejan el jefe sin camino');
+  afirmar(r.vistas>0&&r.trasRecargar===r.vistas,'las rutas descubiertas se pierden al recargar: '+JSON.stringify(r));return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);
