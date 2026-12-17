@@ -61,7 +61,7 @@ const PRUEBAS={
   await partida(p);await p.evaluate(()=>{P.sector=3;irFin(true)});await esperar(600);afirmar(await p.evaluate(()=>cartaAbierta()&&LEG.ganadas.ojorojo===1),'ganar no abre la carta');
   await p.evaluate(()=>irTitulo());await esperar(200);await p.click('[data-a="nueva"]');await esperar(300);
   afirmar(await p.evaluate(()=>document.querySelectorAll('.carta-v .placa').length===7),'la carta no muestra sus siete caras');
-  await p.click('[data-a="cara"][data-v="1"]');await esperar(200);afirmar(await p.isDisabled('[data-a="sig"]'),'una ruta dormida deja seguir');
+  await p.click('[data-a="cara"][data-v="4"]');await esperar(200);afirmar(await p.isDisabled('[data-a="sig"]'),'una ruta dormida deja seguir');
   await p.click('[data-a="cara"][data-v="0"]');await esperar(200);await p.click('[data-a="sig"]');await esperar(200);
   afirmar(await p.$('[data-a="cap"]'),'no se llega a elegir capitán');await p.click('[data-a="volver"]');await esperar(200);
   afirmar(await p.$('.carta-v'),'volver desde el capitán no regresa a la carta');return p},
@@ -206,9 +206,9 @@ const PRUEBAS={
   afirmar(r.o0===r.o1&&r.pr===3,'los trofeos no van a su campaña: '+JSON.stringify(r));
   await p.evaluate(()=>irFin(true));await esperar(800);r=await p.evaluate(()=>({g:LEG.ganadas,pr:trofeos('prueba')}));
   afirmar(r.g&&r.g.prueba===1&&r.pr===8,'la victoria no se apunta a su campaña: '+JSON.stringify(r));
-  /* el pecio del caído espera en su campaña, y una cara dormida (el Enjambre) no se puede elegir todavía */
+  /* el pecio del caído espera en su campaña, y una cara dormida (el Arca) no se puede elegir todavía */
   r=await p.evaluate(()=>{cerrarModales();LEG.caido={sector:2,campana:'prueba',cap:'Varo',cr:10,chatarra:1,piezas:1};nuevaPartida('varo','mula',{});const otra=!P.caido&&!!LEG.caido;
-   nuevaPartida('varo','mula',{campana:'prueba'});const suya=!!P.caido&&!LEG.caido;LEG.ganadas={ojorojo:1};selCamp=CAMPANAS.findIndex(c=>c.id==='enjambre');return{otra,suya,elegida:campanaElegida()}});
+   nuevaPartida('varo','mula',{campana:'prueba'});const suya=!!P.caido&&!LEG.caido;LEG.ganadas={ojorojo:1};selCamp=CAMPANAS.findIndex(c=>c.id==='arca');return{otra,suya,elegida:campanaElegida()}});
   afirmar(r.otra&&r.suya&&r.elegida==='ojorojo','el pecio o la carta no respetan la campaña: '+JSON.stringify(r));return p},
  'ruta del Leviatán: la cara del Eco se elige como ruta principal, la corriente no gasta combustible y el sector 1 se juega entero':async b=>{const p=await abrir(b);
   /* la carta: tras ganar la primera campaña, el Eco se puede elegir y marca la ruta principal en construcción */
@@ -368,6 +368,31 @@ const PRUEBAS={
   afirmar(r.fac==='prueba','cfg.interior no cambia el interior');
   afirmar(r.sinErrorEstilo99===true,'un estilo de espacio sin definir rompe: '+r.sinErrorEstilo99);
   await p.evaluate(()=>{C=null});return p},
+ 'campaña del Enjambre: la cara del Zumbido se elige y la marea infesta y se limpia':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{LEG.ganadas={ojorojo:1};LEG.prologo=1;OPC.consejos=false;OPC.dialogos=false;guardarLegado();irNueva(0)});await esperar(300);
+  await p.click('[data-a="cara"][data-v="1"]');await esperar(200);const cara=!(await p.isDisabled('[data-a="sig"]'));
+  await p.evaluate(()=>{selCap='varo';selNave='mula';zarparCon({})});await esperar(500);await sinConsejos(p);await p.evaluate(()=>cerrarModales());
+  let r=await p.evaluate(()=>({cara:0,camp:P.campana,barra:document.getElementById('ui').textContent}));r.cara=cara;
+  /* con la marea al 60 %, un salto infesta destinos por delante, nunca el jefe, el inicio ni una estación */
+  Object.assign(r,await p.evaluate(()=>{const M=P.mapa;P.amenaza=60;P.mapa.nodos.forEach(n=>{if(n.tipo==='evento')n.tipo='mercante'});saltar(vecinos(P.nodo)[0]);P.pendiente=null;
+   const inf=M.nodos.filter(n=>n.infestado),camino=()=>{const vis=new Set([P.nodo]),q=[P.nodo];while(q.length){const a=q.shift();if(a===M.jefe)return true;for(const b of vecinos(a))if(!vis.has(b)){vis.add(b);q.push(b)}}return false};
+   return{infestados:inf.length,jefeInf:!!M.nodos[M.jefe].infestado,inicioInf:!!M.nodos[M.inicio].infestado,estacionInf:inf.some(n=>n.tipo==='estacion'),caminoAlJefe:camino(),amenaza0:P.amenaza}}));
+  /* ganar en un destino infestado lo limpia y baja la marea */
+  const id=await p.evaluate(()=>{const n=P.mapa.nodos.find(n=>n.infestado&&n.tipo!=='colonia');P.nodo=n.id;P.cap.vida=9999;P.nave.casco=9999;llegarNodo([]);return n.id});await esperar(300);
+  const tit=await p.textContent('.modal h3');await p.click('[data-a="ir"]');await esperar(500);await sinConsejos(p);
+  const nido=await p.evaluate(()=>C&&C.cfg.nido===1&&C.cfg.mas>1);afirmar(await ganar(p)==='resultado','el combate infestado no termina');
+  await p.click('[data-a="ok"]');await esperar(400);
+  Object.assign(r,await p.evaluate(i=>{const n=P.mapa.nodos[i];return{limpioTrasGanar:!n.infestado&&n.limpio===1,mareaBaja:P.amenaza<60}},id));r.tit=tit;r.nido=nido;
+  afirmar(r.cara&&r.camp==='enjambre','la cara del Zumbido no lleva al Enjambre: '+JSON.stringify(r).slice(0,200));
+  afirmar(r.barra.includes('La marea crece'),'la barra no habla de la marea');
+  afirmar(r.infestados>=2,'con la marea al 60 % no hay destinos infestados');
+  afirmar(!r.jefeInf&&!r.inicioInf&&!r.estacionInf,'se ha infestado el jefe, el inicio o una estación');
+  afirmar(r.caminoAlJefe,'la marea ha dejado el mapa sin camino al jefe');
+  afirmar(r.nido&&r.tit.includes('infestado'),'el combate en un destino infestado no lleva nido ni más enemigos');
+  afirmar(r.limpioTrasGanar&&r.mareaBaja,'ganar en un destino infestado no lo limpia ni baja la marea');
+  const antes=await p.evaluate(()=>{guardar();return P.mapa.nodos.filter(n=>n.infestado).length});await p.reload();await p.waitForSelector('[data-a="cont"]');await p.click('[data-a="cont"]');await esperar(400);
+  r.trasRecargar=await p.evaluate(()=>P.mapa.nodos.filter(n=>n.infestado).length);
+  afirmar(r.trasRecargar===antes&&antes>0,'los destinos infestados no sobreviven a recargar');return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);

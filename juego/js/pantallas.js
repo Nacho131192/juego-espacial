@@ -160,14 +160,14 @@ function llegarNodo(msgs=[]){escena='mapa';const n=P.mapa.nodos[P.nodo],pend=P.p
  if(n.tipo==='evento'){abrirEvento(n,avisos);return}
  if(LLEGADAS[n.tipo]){LLEGADAS[n.tipo](n,avisos);return}
  if(n.tipo==='jefe'&&!(P.flags&&P.flags['vis_'+escId('jefe'+P.sector)])){charla(escId('jefe'+P.sector),()=>llegarNodo(msgs));return}
- const T2=TIPOS[n.tipo],cfg=combateDe(n.tipo,P.sector);const ct=(P.contratos||[]).find(k=>k.tipo==='caza'&&k.nodo===n.id);if(ct)cfg.blanco=ct.blanco;
+ const T2=TIPOS[n.tipo],cfg=combateDe(n.tipo,P.sector);ganchoSec('ajustaCombate',cfg,n);const ct=(P.contratos||[]).find(k=>k.tipo==='caza'&&k.nodo===n.id);if(ct)cfg.blanco=ct.blanco;
  const img=n.tipo==='jefe'?im(big(spr[secDe(P.sector).jefe][0],120,90),14):im(big(iconosMapa()[n.tipo],60),7);
  modal(`${avisos}<div class="fila" style="align-items:flex-start">${img}<div class="col" style="flex:1"><span class="tag" style="color:${T2.col}">${T2.t}</span><h3>${cfg.titulo}</h3><span class="nota">${T2.d}</span>
   <span class="nota">${{A:'Combate a pie con tu tripulación.',B:'Duelo de naves: usa tu casco, tus armas de nave y tus cazas.',C:'Combate a pie en la superficie. Cuidado con los géiseres.'}[cfg.modo]} ${cfg.jefe?'':cfg.oleadas+' oleadas.'}</span></div></div>
   <div class="fila"><button data-a="ir">${n.tipo==='jefe'?'Enfrentarse al jefe':cfg.modo==='B'?'Entrar en combate':'¡Al abordaje!'}</button>${n.tipo!=='jefe'?'<button class="sec" data-a="pasar">Pasar de largo</button>':''}</div>`,
   {ir:()=>combatir(cfg,r=>tras(n,r)),pasar:()=>{n.hecho=1;P.pendiente=null;nota('Pasas de largo: '+T2.n.toLowerCase()+'.');guardar();cerrarModales();irMapa()}})}
 
-function tras(n,r){n.hecho=1;P.pendiente=null;
+function tras(n,r){n.hecho=1;P.pendiente=null;ganchoSec('trasGanar',n,r);
  /* algunos jefes tienen un segundo combate (el Anciano te traga y hay que liberar su corazón) */
  if(n.tipo==='jefe'&&secDe(P.sector).jefe2&&!n.jefe2){n.jefe2=1;guardar();charla(escId('jefe'+P.sector+'b'),()=>combatir(combateDe('jefe2',P.sector),r2=>tras(n,r2)));return}
  /* la Ballena del vacío se cura y saca mineral en los pecios */
