@@ -452,6 +452,7 @@ const PRUEBAS={
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);
+   /* escenarios del Enjambre */ks.push('pla|colonia|0|2','pla|colonia|1|2','esc|colonial||0','esc|colonial|bodega|0','esp|8|pecio|1');
    let max=0,maxK='';for(const k of ks){const t0=performance.now();construirEscenario(k);const d=performance.now()-t0;if(d>max){max=d;maxK=k}}return{n:ks.length,max:Math.round(max),maxK}});
   p.nota=`${t.n} escenarios; el más lento ${t.maxK}: ${t.max} ms${LENTO?' (CPU ×4 más lenta)':''}`;afirmar(t.max<(LENTO?2500:800),'un escenario tarda demasiado: '+p.nota);return p},
  'móvil: en horizontal se llega a todos los botones':async b=>{let p;for(const d of['iPhone SE landscape','iPhone 12 landscape','Pixel 5 landscape']){p=await abrir(b,devices[d]);

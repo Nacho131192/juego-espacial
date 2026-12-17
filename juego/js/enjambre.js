@@ -222,3 +222,44 @@ Object.assign(CAMP_DATOS.enjambre.combates,{
  base:()=>({en:{colono:2,ariete:1.2,portaesporas:1,tejedora:1,zangano:1.2,bug:.4},titulo:'Asalto a la colonia tomada',prisioneros:0}),
  planeta:()=>({en:enTierraEnj(1),titulo:'Desembarco en la colonia'}),
  defensa:()=>({en:{zangano:2,colono:1.5},titulo:'El Enjambre te aborda'})});
+
+/* =====================================================================================
+   Escenarios: la colonia (tierra), la nave colonial infestada (abordajes), el espacio y la música
+   ===================================================================================== */
+/* membrana del Enjambre en el suelo: manchas moradas con venas */
+function membranaE(x,X,Y,r,rnd){x.fillStyle='#2a1830';x.beginPath();x.ellipse(X,Y,r,r*.6,rnd()*3,0,6.283);x.fill();x.fillStyle='#3e2448';x.beginPath();x.ellipse(X-r*.15,Y-r*.1,r*.7,r*.4,0,0,6.283);x.fill();
+ x.strokeStyle='#6a3a6a';x.lineWidth=.6;for(let k=0;k<5;k++){x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X+(rnd()-.5)*r,Y+(rnd()-.5)*r*.5,X+Math.cos(k*1.3)*r*1.1,Y+Math.sin(k*1.3)*r*.66);x.stroke()}}
+function capulloE(x,X,Y,rnd,pools){x.fillStyle='#07080a';x.beginPath();x.ellipse(X,Y,6.6,9.6,0,0,6.283);x.fill();x.fillStyle='#d8cce0';x.beginPath();x.ellipse(X,Y,6,9,0,0,6.283);x.fill();
+ x.strokeStyle='#9a8aa8';x.lineWidth=.6;for(let k=-6;k<=6;k+=3){x.beginPath();x.moveTo(X-6,Y+k);x.quadraticCurveTo(X,Y+k+2,X+6,Y+k-1);x.stroke()}x.fillStyle='#7dff9a';x.fillRect(X-.6,Y-2,1.2,3);pools.push([X,Y,14,'#7dff9a',.25])}
+/* la colonia: surcos de cultivo bajo la membrana, cúpulas rotas, un tractor volcado y luz ámbar enferma */
+PLA_EXTRA.colonia={rp:['#3a2c1a','#44341e','#4e3c22','#584428','#624c2e'],dib(x,rnd,pools,jefe){
+ for(let k=0;k<9;k++){const Y=30+k*36+rnd()*8;x.strokeStyle='#2e2214';x.lineWidth=2;x.beginPath();x.moveTo(20,Y);for(let X=20;X<=W-20;X+=20)x.lineTo(X,Y+Math.sin(X*.03+k)*3);x.stroke();
+  x.strokeStyle='#6a5430';x.lineWidth=.6;x.beginPath();x.moveTo(20,Y-1.6);for(let X=20;X<=W-20;X+=20)x.lineTo(X,Y-1.6+Math.sin(X*.03+k)*3);x.stroke();
+  for(let X=30+rnd()*20;X<W-30;X+=18+rnd()*14){x.fillStyle=rnd()<.5?'#4a5a2a':'#3a3a22';x.fillRect(X,Y-4,1.4,4);x.fillRect(X-2,Y-3,4,1)}}
+ for(const[X,Y]of sitiosE(rnd,5))membranaE(x,X,Y,14+rnd()*20,rnd);
+ for(const[X,Y]of sitiosE(rnd,2)){const R=26+rnd()*10;x.fillStyle='#07080a';x.beginPath();x.arc(X,Y,R+1,Math.PI,0);x.fill();x.fillStyle='#4a5a64';x.beginPath();x.arc(X,Y,R,Math.PI,0);x.fill();
+  x.fillStyle='#6a8a98';x.beginPath();x.arc(X,Y,R-4,Math.PI,0);x.fill();x.fillStyle='#1a1418';x.beginPath();x.moveTo(X-R*.2,Y-R+2);x.lineTo(X+R*.3,Y-R*.4);x.lineTo(X-R*.05,Y-R*.3);x.lineTo(X+R*.15,Y);x.lineTo(X-R*.4,Y);x.fill();
+  x.strokeStyle='#a8c8d4';x.lineWidth=.6;x.beginPath();x.arc(X,Y,R-6,Math.PI*1.1,Math.PI*1.4);x.stroke();x.fillStyle='#3a2a1a';x.fillRect(X-R,Y,R*2,4);pools.push([X,Y-6,40,'#ffb35a',.35])}
+ {const[X,Y]=sitiosE(rnd,1)[0]||[120,120];x.fillStyle='#07080a';x.fillRect(X-1,Y-1,30,16);x.fillStyle='#8a6a2a';x.fillRect(X,Y,28,14);x.fillStyle='#6a4a1a';x.fillRect(X,Y+9,28,5);
+  for(const k of[4,22]){x.fillStyle='#07080a';x.beginPath();x.arc(X+k,Y-1,5,0,6.283);x.fill();x.fillStyle='#2a2420';x.beginPath();x.arc(X+k,Y-1,4.2,0,6.283);x.fill()}x.fillStyle='#9ab4c0';x.fillRect(X+4,Y+3,8,4)}
+ for(let i=0;i<4;i++)pools.push([40+rnd()*(W-80),40+rnd()*(H-80),70,'#d8a040',.22])}};
+/* la nave colonial infestada: gris de colonos, capullos junto a las paredes, membrana en las puertas y luces de emergencia */
+PAL.colonial={s:['#34383a','#303436','#2c3032'],junta:'#1a1c1e',brillo:'#4a5052',rem:'#5a6062',pared:'#202426',pared2:'#2a2e30',tubo:'#44504a',luz:'#ff6a4a',alerta:'#c9a227',acento:'#7dff9a',caja:['#5a6450','#6b5e4b','#4e5a52'],mancha:'#1a1418'};
+CUB_EXTRA.colonial=(x,p,rnd,sala,pools)=>{for(const[X,Y]of sitiosE(rnd,4))membranaE(x,X,Y,12+rnd()*16,rnd);
+ for(let i=0;i<7;i++){const lado=i%4,X=lado===0?30+rnd()*(W-60):lado===1?30+rnd()*(W-60):lado===2?30:W-30,Y=lado===0?32:lado===1?H-34:40+rnd()*(H-80);capulloE(x,X,Y,rnd,pools)}
+ for(const[X,Y]of[[60,60],[W-60,60],[60,H-60],[W-60,H-60]])pools.push([X,Y,60,'#ff4a3a',.3])};
+/* membrana pegada a los marcos de las puertas: deja ver el hueco por donde entran */
+CUB_EXTRA['colonial+']=(x)=>{for(const[X,Y]of LOCKS){const hz=X===W/2,w=hz?58:22,h=hz?22:58;x.save();x.globalAlpha=.8;x.fillStyle='#4a2a52';
+ for(const s of[-1,1]){x.beginPath();hz?x.ellipse(X+s*(w/2),Y,9,h/2+4,0,0,6.283):x.ellipse(X,Y+s*(h/2),w/2+4,9,0,0,6.283);x.fill()}
+ x.strokeStyle='#8a5a8a';x.lineWidth=.6;for(let k=0;k<4;k++){x.beginPath();hz?(x.moveTo(X-w/2,Y-h/2+k*6),x.lineTo(X-w/2+8,Y-h/2+k*6+3)):(x.moveTo(X-w/2+k*6,Y-h/2),x.lineTo(X-w/2+k*6+3,Y-h/2+8));x.stroke()}x.restore()}};
+CAMP_DATOS.enjambre.combates.mercante=()=>({en:{colono:2.4,zangano:1.6,ariete:.8,tejedora:.8,bug:.4},titulo:'Abordaje a la nave colonial',interior:'colonial'});
+/* espacio del sector 1: colonias en órbita con humo y balizas rojas de la cuarentena */
+ESP_EXTRA[8]={neb:[['#1c1610','#261e14','#30261a','#3a2e20'],['#141418','#1c1c22','#24242c','#2c2c36']],pc:['#5a4228','#6a4e30','#7a5a38'],dib(x,rnd,pools){
+ for(let i=0;i<3;i++){const X=60+rnd()*(W-120),Y=50+rnd()*(H-100),R=14+rnd()*10;x.strokeStyle='#2a2a30';x.lineWidth=3;x.beginPath();x.ellipse(X,Y,R,R*.35,0,0,6.283);x.stroke();
+  x.strokeStyle='#4a4a54';x.lineWidth=.8;x.stroke();x.fillStyle='#1e1e24';x.fillRect(X-3,Y-R*.6,6,R*1.2);for(const s of[-1,1]){x.fillStyle='#ff3a2a';x.fillRect(X+s*R-1,Y-1,2,2);pools.push([X+s*R,Y,14,'#ff3a2a',.45])}
+  for(let k=0;k<6;k++){x.fillStyle='#2a2622';x.globalAlpha=.5;x.beginPath();x.ellipse(X+k*6+rnd()*4,Y-6-k*5,4+k,3+k*.6,0,0,6.283);x.fill();x.globalAlpha=1}
+  for(let k=0;k<4;k++){x.fillStyle=rnd()<.5?'#ffcf5a':'#ff9a3c';x.fillRect(X-R*.6+rnd()*R*1.2,Y-1+rnd()*2,.8,.8)}}}};
+/* música del sector 1: fa# frigio, lenta y enferma */
+SECT_MUS[7]={raiz:42,modo:'frigio',prog:[0,1,4,0],bpm:74,bpmC:114};
+Object.assign(MELOS,{mapa8:'0:8 1:4 0:4|3:8 1:8|0:4 1:4 3:4 4:4|1:12 .:4|0:8 4:8|5:4 4:4 3:4 1:4|0:8 1:4 0:4|0:12 .:4',
+ combate8:'0:2 0:2 1:4 0:2 3:2 4:4|1:2 1:2 3:4 4:2 5:2 4:4|0:2 1:2 3:2 4:2 5:4 4:4|3:4 1:4 0:8'});

@@ -110,6 +110,8 @@ function escenaCubierta(fac,sala,seed){const p=PAL[fac]||PAL.mercante,rnd=rngE(s
   tuboSuelo(x,40,60,150,60,p);tuboSuelo(x,W-150,60,W-40,60,p);tuboSuelo(x,40,300,150,300,p);tuboSuelo(x,W-150,300,W-40,300,p);for(const[X,Y]of[[60,200],[530,160]])pilaE(x,X,Y,rnd,p,3)}
  if(CUB_EXTRA[fac])CUB_EXTRA[fac](x,p,rnd,sala,pools);
  paredesE(x,p);puertasE(x,p);lamparasE(x,p,pools);
+ /* lo que va encima de paredes y puertas (por ejemplo, membrana en las puertas) */
+ if(CUB_EXTRA[fac+'+'])CUB_EXTRA[fac+'+'](x,p,rnd,sala,pools);
  if(jefe)for(const X of[60,150,W-164,W-74])estandarteE(x,X,p);
  if(pir&&!jefe)for(const X of[200,W-214])alfa(x,.8,()=>{x.fillStyle='#5a1a1e';x.fillRect(X,WTE-1,10,16)});
  light(x,W,H,pools,jefe?.75:.55);return c}
