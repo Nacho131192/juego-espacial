@@ -1,6 +1,6 @@
 # Campaña del Arca · Plan
 
-**Estado:** plan validado (17-12-2026); las decisiones están en «Decisiones de Nacho». Todavía no hay nada construido. El siguiente paso es la fase 0 (catálogo de diseños).
+**Estado:** plan validado (17-12-2026); las decisiones están en «Decisiones de Nacho». Todavía no hay nada construido. Fase 0 en marcha: el catálogo está en `herramientas/arca/` y falta tu elección.
 
 Este documento es la referencia de la campaña. La historia general está en [historia.md](historia.md) (§4.5) y este plan debe respetarla. El modelo de trabajo es el de las otras campañas ([Leviatán](campana-leviatan.md), [Enjambre](campana-enjambre.md), [Velo](campana-velo.md)): la base de varias campañas ya existe (`juego/js/campanas.js`).
 
