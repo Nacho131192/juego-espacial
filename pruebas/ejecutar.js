@@ -602,6 +602,23 @@ const PRUEBAS={
   afirmar(r.saqueadaCon60,'la expedición no saquea salas con la persecución alta');
   afirmar(r.saqueadaSinPrueba,'una sala saqueada sigue teniendo prueba');
   afirmar(r.trasRecargar,'la niebla o el saqueo se pierden al recargar');return p},
+ 'campaña del Velo: las pruebas de destreza':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'velo'});prepararPartida();irMapa()});await sinConsejos(p);
+  const prueba=async(regla,f)=>{await combatir(p,`cfgDestreza('${regla}',1)`);const v=await p.evaluate(f);await esperar(1600);const est=await p.evaluate(()=>{const e=escena;cerrarModales();C=null;return e});return{...v,est,res:await p.evaluate(()=>P.ultimaPrueba)}};
+  const paso=`const paso=n=>{for(let i=0;i<n;i++){if(!C||C.estado!=='jugando')break;C.pl.hp=C.pl.max=9999;pasoCombate(1/60)}};`;
+  /* sin disparar: disparar falla; sobrevivir los 30 s supera */
+  const a=await prueba('sinDisparar',new Function(paso+"paso(5);const sinArmas=!C.bl.length&&!C.al.length;C.bl.push({x:C.pl.x,y:C.pl.y,vx:100,vy:0,col:'#fff',life:1,dmg:1,perf:1,hit:[]});paso(2);return{sinArmas}"));
+  const b2=await prueba('sinDisparar',new Function(paso+"paso(5);C.timer=.05;paso(5);return{}"));
+  /* los espejos: girados como toca, el rayo da en el objetivo */
+  const c=await prueba('espejos',new Function(paso+"paso(3);const antes=!!C.espj.acierto;C.espj.esp[0].o='\\\\';C.espj.esp[1].o='/';C.espj.esp.forEach(m=>m.cd=99);paso(3);return{antes}"));
+  /* el orden: el bueno supera; uno equivocado los cura a todos */
+  const d=await prueba('orden',new Function(paso+"paso(3);for(const i of C.ord.orden){const e=C.en.find(q=>q.k==='cristalOrden'&&q.idx===i);e.hp=0;paso(2)}return{}"));
+  const e=await prueba('orden',new Function(paso+"paso(3);const malo=C.ord.orden[3],e=C.en.find(q=>q.k==='cristalOrden'&&q.idx===malo);e.hp=0;paso(3);const n=C.en.filter(q=>q.k==='cristalOrden'&&q.hp>0).length;return{curan:n===4&&C.ord.sig===0}"));
+  afirmar(a.sinArmas&&a.res==='fallo','disparar en «sin disparar» no falla la prueba: '+JSON.stringify(a));
+  afirmar(b2.res==='ok','sobrevivir 30 s sin disparar no supera la prueba: '+JSON.stringify(b2));
+  afirmar(!c.antes&&c.res==='ok','los espejos no superan la prueba al alinearlos: '+JSON.stringify(c));
+  afirmar(d.res==='ok','el orden correcto no supera la prueba');
+  afirmar(e.curan,'romper un cristal fuera de orden no los cura a todos: '+JSON.stringify(e));return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);

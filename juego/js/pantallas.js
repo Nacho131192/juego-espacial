@@ -191,7 +191,7 @@ function hudCombate(init){if(!C)return;const p=C.pl;
  const ay=C.puerta?(TACTIL?'CAMINA HASTA LA PUERTA DE ARRIBA':'CRUZA LA PUERTA DE ARRIBA PARA SEGUIR'):textoGuia(),he=document.getElementById('hayu');if(he){he.style.display=ay?'block':'none';if(he.textContent!==ay)he.textContent=ay}
  w('hhp',p.hp/p.max);set('hvl',(C.ship?'CASCO ':'VIDA ')+Math.ceil(p.hp)+'/'+Math.round(p.max));
  if(C.ship)w('hsh',p.shield||0);else{w('hxp',P.cap.xp/xpCap(P.cap.nivel));set('hniv','NIVEL '+P.cap.nivel)}
- set('hola',C.cfg.jefe?'JEFE':'OLEADA '+C.ola+' / '+C.cfg.oleadas);set('htim',C.cfg.jefe?'':C.inter>0?'':String(Math.max(0,Math.ceil(C.timer))));
+ set('hola',C.cfg.jefe?'JEFE':'OLEADA '+C.ola+' / '+C.cfg.oleadas);set('htim',C.cfg.jefe||C.cfg.dur>=999?'':C.inter>0?'':String(Math.max(0,Math.ceil(C.timer))));
  set('hobj',C.obj?(C.obj.done?'CONSOLA HACKEADA':'OBJETIVO OPCIONAL: HACKEA LA CONSOLA '+Math.round(C.obj.p*100)+'%'):'');
  const b=C.botin;document.getElementById('hbot').innerHTML=Object.keys(b).filter(k=>b[k]).map(k=>`<div>${RNOM[k]} <span style="color:${RCOL[k]}">${b[k]}</span></div>`).join('')||'<div class="dim">SIN BOTÍN</div>';
  const hj=document.getElementById('hjefe');if(C.jefe){hj.style.display='block';set('hjn',C.jefe.E.n);w('hjb',C.jefe.hp/C.jefe.max)}else hj.style.display='none';

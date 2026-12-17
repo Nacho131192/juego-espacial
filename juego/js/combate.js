@@ -187,7 +187,7 @@ function finOleada(){for(const e of C.en){boom(e.x,e.y,8)}C.en=[];C.eb=[];for(co
  C.inter=2.2;banner('OLEADA SUPERADA',1.8);sfx('nivel');if(C.obj){C.obj.p=0;C.obj.done=0}}
 
 /* armas del capitán */
-function armasCap(dt){const p=C.pl,cs=C.cs,cad=cs.cadencia*(S('en2')?1.1:1)*(p.sobre>0?1.6:1),dmul=cs.dano*(S('fi2')?1.15:1),pb=S('ba2')?1:0;
+function armasCap(dt){if(C.cfg.sinArmas)return;const p=C.pl,cs=C.cs,cad=cs.cadencia*(S('en2')?1.1:1)*(p.sobre>0?1.6:1),dmul=cs.dano*(S('fi2')?1.15:1),pb=S('ba2')?1:0;
  p.armas.forEach((w,wi)=>{w.cd-=dt;const A=armaStat(w.a),alc=A.alc*cs.alcance,dmg=A.dano*dmul,en=(A.et||[]).includes('energia')&&S('en3');
   if(armaNueva(A,w,p,cs,cad,dmg,alc,pb))return;
   if(ARMA_TIPOS[A.tipo]){ARMA_TIPOS[A.tipo](A,w,p,cs,cad,dmg,alc,pb);return}

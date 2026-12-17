@@ -65,3 +65,64 @@ Object.assign(ESCENAS,{
  vel_inicio:[{q:'voz',t:'Al cruzar la Frontera, una de las luces de la carta se volvió reflejo. Apunta al corazón del Velo, donde los cristales hablan.'},
   {q:'voz',t:'Dicen que los cristales guardan la memoria de algo muy antiguo. Y que no dejan pasar a cualquiera.'},
   {q:'cap',t:'Entonces que nos examinen. Y rápido: la Armada también ha visto la luz.'}]});
+
+/* =====================================================================================
+   Las pruebas de destreza: un combate con una regla (sin disparar, los espejos o el orden)
+   ===================================================================================== */
+/* resultado de la última prueba: lo deja el combate o el modal y lo leen pruebaSuperada / pruebaFallada */
+function pruebaSuperada(tipo){P.pruebasOk=(P.pruebasOk||0)+1;dar(P,{cr:30+rnd(20)});if(Math.random()<.35)dar(P,{artefactos:1});if(typeof cambiaRes==='function')cambiaRes(tipo==='verdad'?8:12);return'Los cristales cantan una nota limpia. Has superado la prueba.'}
+function pruebaFallada(tipo){P.pruebasMal=(P.pruebasMal||0)+1;P.nave.casco=Math.max(1,P.nave.casco-Math.round(cascoMax(P)*.1));if(typeof cambiaRes==='function')cambiaRes(tipo==='verdad'?-15:-10);return'Los cristales se apagan uno a uno. No has superado la prueba. (−10% casco)'}
+const SUELO_VEL=s=>['niebla','cristal','archivo'][s-1]||'niebla';
+let guardianesVel=s=>({larva:1,bug:.6});
+const REGLAS={
+ sinDisparar:{t:'Sin disparar',d:'Los cristales sellan tus armas: sobrevive 30 segundos esquivando y embistiendo. Si disparas (con una habilidad), fallas.'},
+ espejos:{t:'Los espejos',d:'Un rayo de luz cruza la sala. Gira los espejos tocándolos hasta que el rayo dé en el cristal apagado.'},
+ orden:{t:'El orden',d:'Cuatro cristales se encienden en un orden. Rómpelos en ese mismo orden: si te equivocas, se curan todos.'}};
+function cfgDestreza(regla,s){return combateDe('planeta',s,{modo:'C',fondo:SUELO_VEL(s),oleadas:1,dur:regla==='sinDisparar'?30:999,regla,prueba:1,sinArmas:regla==='sinDisparar',
+ en:regla==='sinDisparar'?guardianesVel(s):{...guardianesVel(s)},botin:'cr',mult:.6,geiser:0,titulo:'Prueba de destreza: '+REGLAS[regla].t.toLowerCase(),mas:regla==='sinDisparar'?1:.5})}
+PRUEBAS_VEL.destreza=(n,av)=>{n.regla=n.regla||pick(Object.keys(REGLAS));const R=REGLAS[n.regla],img=ICONOS_MAPA&&ICONOS_MAPA.prueba;
+ nodoOpciones(n,av,'PRUEBA · DESTREZA','#7ddcf7','Sala de prueba: '+R.t.toLowerCase(),'Los cristales de la sala se encienden y una voz sin boca dice: «Muéstranos cómo te mueves». '+R.d,[
+  {t:'Aceptar la prueba',ef:()=>({combate:cfgDestreza(n.regla,P.sector),txt:'¡Empieza la prueba!',get txtFin(){return P.ultimaPrueba==='ok'?pruebaSuperada('destreza'):pruebaFallada('destreza')}})},
+  {t:'Marcharse sin hacerla',ef:()=>'Los cristales se apagan. Ni te aprueban ni te suspenden: te ignoran.'}],img)};
+/* terminar la prueba desde dentro del combate */
+function cierraPrueba(ok,txt){if(C.pruebaFin)return;C.pruebaFin=1;P.ultimaPrueba=ok?'ok':'fallo';banner(txt||(ok?'¡PRUEBA SUPERADA!':'PRUEBA FALLADA'),2);sfx(ok?'nivel':'alarma');
+ for(const e of C.en){e.hp=0;e.sucked=1}C.estado='saliendo';setTimeout(()=>{if(C)terminar(true)},1300)}
+/* el orden: cristales fijos que hay que romper en el orden en que se encienden */
+Object.assign(ENEM,{cristalOrden:{k:'cristalOrden',vida:14,vel:0,dano:0,xp:1,ia:'quieto',r:11,fija:1,d:'Rómpelos en el orden en que se encienden.'}});
+IA_NUEVAS.quieto=()=>[0,0];
+const ORD_POS=[[160,110],[480,110],[160,270],[480,270]];
+function ponCristalesOrden(idx){for(const i of idx){const[x,y]=ORD_POS[i],e=spawnEn('cristalOrden',x,y);e.idx=i;e.sk='cristal'}}
+GANCHOS.push({
+ actualiza(dt){const R=C.cfg.regla;if(!R||C.pruebaFin)return;const p=C.pl;
+  if(!C.pruebaIni){C.pruebaIni=1;P.ultimaPrueba=R==='sinDisparar'?'ok':'fallo';
+   if(R==='sinDisparar'){C.al=[];grito('sinDisparar','¡Nos han sellado las armas! ¡Esquiva y embiste durante 30 segundos!')}
+   if(R==='espejos'){C.espj={em:[30,120],esp:[{x:320,y:120,o:'/',cd:0},{x:320,y:280,o:'\\',cd:0}],obj:[110,280],tk:0};grito('espejos','¡Toca los espejos para girarlos! ¡Lleva el rayo hasta el cristal apagado!')}
+   if(R==='orden'){C.ord={orden:[0,1,2,3].sort(()=>Math.random()-.5),sig:0,show:.5};ponCristalesOrden([0,1,2,3]);grito('orden','¡Fíjate en qué orden se encienden los cristales! ¡Rómpelos igual!')}}
+  if(R==='sinDisparar'&&C.bl.length)cierraPrueba(false,'¡HAS DISPARADO! PRUEBA FALLADA');
+  if(R==='espejos'&&C.esp){const E=C.espj;for(const m of E.esp){m.cd-=dt;if(m.cd<=0&&Math.hypot(p.x-m.x,p.y-m.y)<20){m.o=m.o==='/'?'\\':'/';m.cd=.9;sfx('click',m.x)}}
+   E.camino=trazaRayo(E);E.tk-=dt;
+   for(let i=1;i<E.camino.length;i++){const[a,b]=[E.camino[i-1],E.camino[i]];if(E.tk<=0&&segd(p.x,p.y,a[0],a[1],b[0],b[1])<6){E.tk=.5;herirJugador(2,p.x,p.y)}}
+   if(E.acierto)cierraPrueba(true)}
+  if(R==='orden'&&C.ord){C.ord.show-=dt;if(C.ord.show<-9)C.ord.show=0}},
+ /* al romper un cristal del orden: si es el que toca, sigue; si no, se curan todos */
+ baja(e){if(e.k!=='cristalOrden'||!C.ord||C.pruebaFin)return;const O=C.ord;
+  if(e.idx===O.orden[O.sig]){O.sig++;sfx('moneda');if(O.sig>=4)cierraPrueba(true)}
+  else{O.sig=0;O.mal=(O.mal||0)+1;banner('FUERA DE ORDEN: LOS CRISTALES SE CURAN',1.8);grito('ordenMal','¡Ese no tocaba! ¡Se han curado todos!');
+   const vivos=C.en.filter(q=>q.k==='cristalOrden'&&q.hp>0&&q!==e).map(q=>q.idx);for(const q of C.en)if(q.k==='cristalOrden'&&q.hp>0)q.hp=q.max;
+   ponCristalesOrden([0,1,2,3].filter(i=>!vivos.includes(i)));O.show=.3}},
+ dibujaSuelo(g){const E=C.espj;if(E){const[ex,ey]=E.em;g.fillStyle=OUT;g.fillRect(ex-7,ey-9,14,18);g.fillStyle=V1;g.fillRect(ex-6,ey-8,12,16);g.fillStyle=VB;g.fillRect(ex+2,ey-2,4,4);
+   const[ox,oy]=E.obj;g.fillStyle=E.acierto?'#ffffff':'#3a4a68';g.beginPath();g.moveTo(ox,oy-12);g.lineTo(ox+8,oy);g.lineTo(ox,oy+12);g.lineTo(ox-8,oy);g.fill();g.strokeStyle=VN;g.lineWidth=1;g.stroke();
+   for(const m of E.esp){g.fillStyle='#0008';g.beginPath();g.ellipse(m.x,m.y+12,12,3,0,0,6.283);g.fill();g.save();g.translate(m.x,m.y);g.rotate(m.o==='/'?-Math.PI/4:Math.PI/4);g.fillStyle='#8c6c44';g.fillRect(-14,-3,28,6);g.fillStyle=V3;g.fillRect(-13,-2,26,4);g.fillStyle='#ffffff';g.fillRect(-10,-1.5,8,1);g.restore();
+    if(m.cd<=0&&Math.hypot(C.pl.x-m.x,C.pl.y-m.y)<40){g.strokeStyle='#ffcf5a';g.globalAlpha=.5;g.beginPath();g.ellipse(m.x,m.y,20,14,0,0,6.283);g.stroke();g.globalAlpha=1}}}
+  const O=C.ord;if(O){const k=O.show<0?Math.floor(-O.show/.7):-1;for(const e of C.en)if(e.k==='cristalOrden'){const lit=k>=0&&k<4&&O.orden[k]===e.idx;
+    g.strokeStyle=lit?'#ffffff':VO;g.globalAlpha=lit?1:.5;g.lineWidth=lit?2:1;g.beginPath();g.ellipse(e.x,e.y+8,16,8,0,0,6.283);g.stroke();if(lit){g.globalAlpha=.3;g.fillStyle=VN;g.fill()}g.globalAlpha=1}}},
+ dibujaAire(g){const E=C.espj;if(!E||!E.camino)return;g.save();g.globalCompositeOperation='lighter';for(const[w,c]of[[4,'#2a6a88'],[2,VN],[.8,'#ffffff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();E.camino.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}g.restore()}});
+/* el rayo de los espejos: sale del emisor hacia la derecha y rebota en los espejos (/ y \) hasta el objetivo o una pared */
+function trazaRayo(E){let[x,y]=E.em,dx=1,dy=0;const pts=[[x,y]];E.acierto=0;
+ for(let n=0;n<8;n++){let best=null,bd=1e9;
+  for(const m of E.esp){const t=dx?(m.x-x)*dx:(m.y-y)*dy,al=dx?Math.abs(m.y-y)<2:Math.abs(m.x-x)<2;if(al&&t>1&&t<bd){bd=t;best=m}}
+  const[ox,oy]=E.obj,to=dx?(ox-x)*dx:(oy-y)*dy,alo=dx?Math.abs(oy-y)<2:Math.abs(ox-x)<2;
+  if(alo&&to>1&&to<bd){pts.push([ox,oy]);E.acierto=1;break}
+  if(!best){const lim=dx>0?CW-20:dx<0?20:dy>0?CH-20:20;pts.push(dx?[lim,y]:[x,lim]);break}
+  x=best.x;y=best.y;pts.push([x,y]);[dx,dy]=best.o==='/'?[-dy,-dx]:[dy,dx]}
+ return pts}
