@@ -134,13 +134,13 @@ CAMP_DATOS.arca={n:'El Arca',escala:[1.15,1.8,2.1],danoBase:1.05,sinFrag:1,esc:'
    ===================================================================================== */
 const PULSO_DANO=160;           /* daño que hay que hacer para llenar la barra (estimación) */
 const BICHOS_ENJ=['bug','larva','zangano','ariete','portaesporas','brote','colono','tejedora','langosta','sacoesp','nodriza','escupidor','excavador'];
-const hayPulso=()=>!!(P&&P.campana==='arca');
+const hayPulso=()=>!!(P&&(P.campana==='arca'||(P.nave&&P.nave.id==='arcap')));   /* en el Arca, o con la nave Arca (más débil) */
 const sinPr=id=>!!(C&&C.sin&&C.sin.some(q=>q.id===id));
 const pulso=()=>C&&(C.pulso||(C.pulso={c:0}));
 /* el daño a los enemigos carga el pulso */
 const _golpeArc=golpe;
-golpe=function(e,d,...r){const h=e.hp;_golpeArc(e,d,...r);if(C&&hayPulso()&&e.hp<h&&!e.E.aliado){const q=pulso();if(q.c<1){q.c=Math.min(1,q.c+(h-Math.max(0,e.hp))/PULSO_DANO*(sinPr('pr2')?1.5:1));if(q.c>=1){sfx('moneda');grito('pulsoListo','¡La llave está cargada! ¡Suelta el pulso con la Q o el botón dorado!')}}}};
-function lanzarPulso(){if(!C||C.estado!=='jugando'||!hayPulso())return;const q=pulso();if(q.c<1)return;q.c=0;const p=C.pl,k=sinPr('pr3')?2:1;
+golpe=function(e,d,...r){const h=e.hp;_golpeArc(e,d,...r);if(C&&hayPulso()&&e.hp<h&&!e.E.aliado){const q=pulso();if(q.c<1){q.c=Math.min(1,q.c+(h-Math.max(0,e.hp))/PULSO_DANO*(sinPr('pr2')?1.5:1)*(pulsoDebil()?.5:1));if(q.c>=1){sfx('moneda');grito('pulsoListo','¡La llave está cargada! ¡Suelta el pulso con la Q o el botón dorado!')}}}};
+function lanzarPulso(){if(!C||C.estado!=='jugando'||!hayPulso())return;const q=pulso();if(q.c<1)return;q.c=0;const p=C.pl,k=(sinPr('pr3')?2:1)*(pulsoDebil()?.5:1);
  /* Zumbido */
  for(const e of C.en)if(e.hp>0&&!e.E.jefe&&Math.hypot(e.x-p.x,e.y-p.y)<(C.ship?200:160))e.aturdido=(BICHOS_ENJ.includes(e.k)?5:2.5)*k;
  /* Reflejo */
@@ -150,6 +150,7 @@ function lanzarPulso(){if(!C||C.estado!=='jugando'||!hayPulso())return;const q=p
  C.ondasPulso=[{x:p.x,y:p.y,r:6,t:0}];sfx('escudo');banner('PULSO DE LA LLAVE',1);C.pulsosLlave=(C.pulsosLlave||0)+1}
 GANCHOS.push({
  actualiza(dt){if(!hayPulso())return;const p=C.pl;if(!p)return;pulso();
+  if(pulsoDebil())grito('pulsoArcap','¡La nave Arca lleva el pulso de la llave! Se carga al hacer daño, más despacio que en el Arca. ¡Suéltalo con la Q o el botón dorado!');
   /* el escudo del Reflejo devuelve las balas que se acercan */
   if(C.reflejo>0){C.reflejo-=dt;const R=C.ship?46:30;for(const b of C.eb)if(b.life>0&&Math.hypot(b.x-p.x,b.y-p.y)<R){b.life=0;C.bl.push({x:b.x,y:b.y,vx:-b.vx*1.3,vy:-b.vy*1.3,col:'#7ddcf7',life:1.2,dmg:Math.max(2,b.dmg*1.5)*C.cs.dano,perf:1,hit:[]});C.devueltas=(C.devueltas||0)+1}}
   for(const o of C.ondasPulso||[]){o.t+=dt;o.r+=420*dt}if(C.ondasPulso)C.ondasPulso=C.ondasPulso.filter(o=>o.t<.9);
@@ -726,7 +727,175 @@ Object.assign(ESCENAS,{
   {q:'voz',t:'Un ojo se enciende en la esfera. La carta deja de cantar y escucha.'},{q:'cap',t:'Así que tú guardas la puerta. Todo el mundo a sus puestos.'}],
  arc_jefe3b:[{q:'voz',t:'La esfera se apaga y cae despacio. Al fondo, ante la puerta, algo se levanta: un coloso de obsidiana con una máscara de oro sin rasgos.'},
   {q:'voz',t:'En su pecho brillan tres gemas: verde, azul y cian. Las mismas que la carta.'},{q:'guardian',t:'…Tres. Siempre tres. Demuéstralo.'}]});
+/* =====================================================================
+   Fase 3, bloque C: el final ante la puerta
+   arc_final (la puerta se abre) → la decisión, cruzar o sellar → la animación → arc_epilogo (el capitán y el
+   Comprador) → la pantalla de victoria. Nunca se ve lo que hay al otro lado: solo luz blanca.
+   ===================================================================== */
+const arcoFin=id=>((LEG.arcos||{})[id]||{}).fin||0;
 delete ESCENAS.arc_final;
-ESCENAS.arc_final=[{q:'voz',t:'El coloso se arrodilla. Las tres gemas de su pecho se apagan, y detrás de él la puerta empieza a abrirse.'},
- {q:'voz',t:'Fin provisional: lo que pasa ante la puerta abierta todavía está en construcción.'}];
-CAMP_DATOS.arca.fin={t:'El Guardián cae',d:'La puerta del Arca empieza a abrirse.'};
+Object.defineProperty(ESCENAS,'arc_final',{enumerable:true,configurable:true,get:()=>{const cap=P?P.cap.id:'varo',L=[];
+ L.push({q:'voz',t:'El coloso se arrodilla. Las tres gemas de su pecho se apagan, y detrás de él la puerta empieza a abrirse.'},
+  {q:'voz',t:'Por la rendija sale una luz blanca, sin forma y sin fondo. La carta deja de cantar.'});
+ /* Varo ya estuvo aquí */
+ if(cap==='varo')L.push({q:'voz',t:'Los glifos del marco se encienden todos a la vez al ver a Varo. De la luz sale una voz sin boca.'},{q:'guardian',t:'…Otra vez.'},{q:'cap',t:'Otra vez. Ya lo sé.'});
+ /* Zhe recuperó la voz en el Velo */
+ if(cap==='zhe'&&((LEG.arcos||{}).zhe||{}).voz)L.push({q:'cap',t:'La carta se ha callado. Por una vez, soy yo la que habla primero.'});
+ /* el Velo acabó en el final frío: el Archivero no ayuda, pero tiene algo que decir */
+ if(LEG.finales&&LEG.finales.velo==='frio')L.push({q:'archivero',t:'Rompiste lo que guardábamos para llegar hasta aquí. Ahora veremos qué haces tú con lo que guarda ella.'});
+ L.push({q:'trip',t:'¿Y ahora qué, capitán?'});return L}});
+
+/* los epílogos: uno por capitán y por lo que eligió en su arco (1 o 2), más uno genérico.
+   Valen para los dos finales: con «cruzar» son la última entrada del diario antes de entrar; con «sellar», días después */
+const EPILOGOS={
+ varo:['La baliza decía «no otra vez». A lo mejor esta es la última. O a lo mejor es la primera que cuenta.',
+  'Nunca escuché lo que me dejé dicho. Mejor así: esta vez lo he decidido yo, sin consejos de nadie. Ni siquiera míos.'],
+ nera:['El mascarón de la Viuda Roja mira hacia la puerta. Os he traído hasta el final, chicos. Solo queda cobrarle la cuenta al Comprador.',
+  'Ya no les debo nada a los muertos. Lo que haga a partir de hoy, lo hago por los vivos de esta nave.'],
+ ilse:['La dueña de la Fortuna quería este cristal para cobrarse mi deuda. Que venga a buscarlo aquí. Hoy el precio lo pongo yo.',
+  'Llevo toda la vida huyendo de una deuda. Hoy he llegado a un sitio adonde no llega ningún cobrador.'],
+ marrow:['El implante que le puse a aquel almirante brillaba igual que esta puerta. Ahora sé de dónde salió. Y lo que costó.',
+  'Para la Armada ya no existo. Un viejo cirujano sin expediente ante el final del mapa. No está mal para acabar.'],
+ hessel:['El chip que me arranqué guardaba una ruta. Acababa aquí. El Comprador sabía dónde iba a terminar todo esto.',
+  'El chip sigue dentro. Que mire. Que vea que he llegado antes que él.'],
+ okoro:['Jugué la partida con mi aprendiz. Gane quien gane, la próxima mano la repartimos delante de esta puerta.',
+  'Me levanté de aquella mesa con la mano ganadora. Saber cuándo plantarse es lo único que no le enseñé a nadie.'],
+ zhe:['Rompí el eco que hablaba con mi voz. Lo que haya que decir aquí, lo digo yo.',
+  'Llevo la esquirla junto al pecho. Suena bajito, como si ella también quisiera ver la puerta.'],
+ vantor:['La Orden me paga un diezmo por mis tierras y la profecía dice que mi sangre cantará. Que espere. Primero, esta puerta.',
+  'Interrumpí el rito en mis propias tierras. Si la sangre de Vantor tiene que cantar algo, que cante esto: no.']};
+const EPILOGO_GEN='El capitán guarda silencio ante la puerta. Lo que vivió antes de la carta se queda, por ahora, sin contar.';
+/* el texto del epílogo para un capitán: [quién habla, texto] */
+function epilogoArca(cap){const f=arcoFin(cap),E=EPILOGOS[cap];if(!E||!f)return['voz',EPILOGO_GEN];
+ /* Zhe escribe en su pizarra, salvo que haya recuperado la voz */
+ if(cap==='zhe'&&!((LEG.arcos||{}).zhe||{}).voz)return['voz','Zhe escribe en su pizarra: «'+E[f-1]+'»'];return['cap',E[f-1]]}
+Object.defineProperty(ESCENAS,'arc_epilogo',{enumerable:true,configurable:true,get:()=>{const f=P&&P.finalArca||'sellar',cap=P?P.cap.id:'varo',[q,t]=epilogoArca(cap),L=[];
+ L.push(f==='cruzar'?{q:'voz',t:'La última entrada del diario de a bordo, escrita ante la puerta, antes de entrar en la luz:'}
+  :{q:'voz',t:'La puerta se cierra con un sonido de campana. La carta se enfría en la mano del capitán y ya no canta. Diario de a bordo, días después:'});
+ L.push({q,t});
+ /* la última frase, igual en los dos finales: el Comprador insinúa que ya estuvo ante esa puerta */
+ L.push({q:'voz',t:'El comunicador se enciende solo. En la pantalla, una silueta a contraluz y dos puntos de luz dorada.'},
+  {q:'comprador',t:'Buen trabajo, capitán. Yo también estuve delante de esa puerta, hace mucho. Algún día te contaré qué elegí.'},
+  {q:'voz',t:'El comunicador se apaga. Los dos puntos dorados tardan un momento en irse.'});return L}});
+/* la pantalla de victoria, según la decisión */
+Object.defineProperty(CAMP_DATOS.arca,'fin',{enumerable:true,configurable:true,get:()=>P&&P.finalArca==='cruzar'
+ ?{t:'Cruzas la puerta',d:'Nadie sabrá nunca qué había al otro lado. Tú sí.'}
+ :{t:'La puerta, sellada',d:'La carta ya no canta. Lo que hay detrás sigue esperando.'}});
+CAMP_DATOS.arca.alGanar=()=>{LEG.finales=LEG.finales||{};LEG.finales.arca=P.finalArca||'sellar';
+ /* un trofeo más por cada rival vencido en la partida (la victoria ya da los cinco de siempre) */
+ const n=(P.rivalesArca||[]).length;if(n){ganaTrofeos(n,'arca');P.trofeosFin=(P.trofeosFin||0)+n}};
+/* los rivales del Arca: al vencerlos (sin huir del combate) se apuntan para los trofeos del final */
+const RIVALES_ARCA={insigniaH:'la nave insignia de Hask',ojorec2:'Ojo Rojo',cazadorJ:'el Cazador del Comprador',haskarm:'Hask con armadura'};
+const _trasArca=tras;
+tras=function(n,r){if(P&&P.campana==='arca'&&r&&r.victoria&&!r.huida&&r.cfg&&RIVALES_ARCA[r.cfg.jefe]){const L=P.rivalesArca=P.rivalesArca||[];
+  if(!L.includes(r.cfg.jefe)){L.push(r.cfg.jefe);toast('Has vencido a '+RIVALES_ARCA[r.cfg.jefe]+': un trofeo del Arca más al final.')}}
+ return _trasArca(n,r)};
+
+/* la decisión: aparece tras la escena final, antes de la pantalla de victoria */
+function decisionPuerta(fin){const elegir=f=>{P.finalArca=f;guardar();cerrarModales();cinematicaPuerta(f,cerrar=>charla('arc_epilogo',()=>{cerrar();fin()}))};
+ modal(`<span class="tag" style="color:${KO}">LA PUERTA DEL ARCA</span><h3>La puerta está abierta</h3>
+  <p class="dim">Detrás solo hay luz blanca. La carta calla, como si esperara a que decidas. Lo que elijas se queda para siempre en tu legado.</p>
+  <span class="nota"><b class="au">Cruzar:</b> entras en la luz con tu nave y tu tripulación.<br><b class="au">Sellar:</b> cierras la puerta con la llave. La carta se apaga para siempre.</span>
+  ${opciones([{t:'Cruzar la puerta'},{t:'Sellarla con la llave'}])}`,{op:v=>elegir(+v?'sellar':'cruzar')})}
+CAMP_DATOS.arca.antesFin=decisionPuerta;
+
+/* la animación: la puerta entre columnas de obsidiana. Al cruzar, la nave entra y todo se funde en blanco;
+   al sellar, las hojas se cierran, las tres gemas de la carta se apagan una a una y todo se funde en negro.
+   Al acabar se queda quieta en el último fotograma y llama a cb(cerrar) para el epílogo */
+function cinematicaPuerta(tipo,cb){const[c,x]=cv2(W,H);c.className='cine-trans';JUEGO.appendChild(c);escena='transicion';
+ const cruza=tipo==='cruzar',TOT=cruza?6:6.5,nave=spr.ship&&spr.ship[0],cx=W/2,py=H*.62,pw=78,ph=150;
+ const polvo=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,v:4+Math.random()*10,s:Math.random()<.2?2:1}));
+ let t0=performance.now(),salto=0,vivo=1,quieto=0,ult=0,sonido={};
+ let ocultos=[];
+ const quitar=()=>{if(!vivo)return;vivo=0;c.remove();removeEventListener('keydown',tecla);ocultos.forEach(e=>e.style.visibility='');UI.style.zIndex=''};
+ /* el último fotograma se queda de fondo: la interfaz (sin la carta de debajo) pasa por encima para leer el epílogo */
+ const acaba=()=>{if(quieto)return;quieto=1;ocultos=[...UI.children];ocultos.forEach(e=>e.style.visibility='hidden');UI.style.zIndex=41;c.style.cursor='default';c.removeEventListener('pointerdown',toque);removeEventListener('keydown',tecla);cb(quitar)};
+ const toque=()=>{const t=(performance.now()-t0)/1000+salto;if(t<TOT-.6)salto+=TOT-.6-t};const tecla=e=>{if([' ','Enter','Escape'].includes(e.key)){e.preventDefault();toque()}};
+ c.addEventListener('pointerdown',toque);addEventListener('keydown',tecla);
+ const ease=k=>k<0?0:k>1?1:k*k*(3-2*k),una=(k,f)=>{if(!sonido[k]){sonido[k]=1;f()}};
+ function paso(){if(!vivo)return;const t=Math.min(TOT,(performance.now()-t0)/1000+salto),dt=Math.min(.05,Math.max(0,t-ult));ult=t;
+  try{x.fillStyle='#07060a';x.fillRect(0,0,W,H);
+   /* la abertura: abierta del todo al empezar; al sellar se cierra entre 1 y 3,2 s */
+   const ab=cruza?1:1-ease((t-1)/2.2),luz=cruza?ease((t-1.6)/2.6):0;
+   /* el halo de la puerta */
+   const rh=ph*(.7+ab*.6)+luz*W*1.4,gr=x.createRadialGradient(cx,py-ph*.45,4,cx,py-ph*.45,rh);gr.addColorStop(0,`rgba(255,255,255,${.55*ab+.45*luz})`);gr.addColorStop(.4,`rgba(255,240,200,${.18*ab+.5*luz})`);gr.addColorStop(1,'rgba(255,240,200,0)');x.fillStyle=gr;x.fillRect(0,0,W,H);
+   for(const p of polvo){p.y-=p.v*dt;if(p.y<0)p.y+=H;x.globalAlpha=.25+.35*ab;x.fillStyle=KL;x.fillRect(p.x,p.y,p.s,p.s)}x.globalAlpha=1;
+   /* columnas de obsidiana con glifos */
+   for(const sx of[-1,1]){const X=cx+sx*(pw/2+26);x.fillStyle='#14121a';x.fillRect(X-14,py-ph-30,28,ph+60);x.fillStyle='#221e2a';x.fillRect(X-14,py-ph-30,4,ph+60);
+    for(let i=0;i<7;i++){x.globalAlpha=.35+.5*ab*(.5+.5*Math.sin(t*3+i+sx));x.fillStyle=KO;x.fillRect(X-3,py-ph-14+i*22,6,2);x.fillRect(X-1,py-ph-18+i*22,2,8)}x.globalAlpha=1}
+   /* el marco dorado y la luz dentro */
+   x.fillStyle='#0c0b10';x.fillRect(cx-pw/2-8,py-ph-8,pw+16,ph+8);
+   const aw=pw*ab;if(aw>.5){x.fillStyle='#ffffff';x.fillRect(cx-aw/2,py-ph,aw,ph);x.globalAlpha=.6;x.fillStyle='#fff6dc';x.fillRect(cx-aw/2-2,py-ph,2,ph);x.fillRect(cx+aw/2,py-ph,2,ph);x.globalAlpha=1}
+   /* las hojas de la puerta: obsidiana con una veta de oro */
+   for(const sx of[-1,1]){const hw=(pw-aw)/2;if(hw<.5)continue;const X0=sx<0?cx-pw/2:cx+aw/2;x.fillStyle='#17141d';x.fillRect(X0,py-ph,hw,ph);x.fillStyle=KO;x.fillRect(sx<0?X0+hw-2:X0,py-ph,2,ph)}
+   x.strokeStyle=KO;x.lineWidth=2;x.strokeRect(cx-pw/2-8,py-ph-8,pw+16,ph+8);
+   /* el suelo de losas doradas */
+   x.fillStyle='#120f16';x.fillRect(0,py,W,H-py);x.globalAlpha=.25+.4*ab;x.fillStyle=KO;for(let i=-8;i<=8;i++){x.fillRect(cx+i*34-1,py+4,2,H-py)}x.globalAlpha=1;
+   if(cruza){/* la nave avanza hacia la luz y se hace pequeña */
+    una('zumbido',()=>sfx('nivel'));if(nave){const k=ease((t-.6)/3),s=.9-.75*k,X=cx,Y=H+30-(H+30-(py-ph*.5))*k;x.save();x.translate(X,Y);x.globalAlpha=1-ease((t-3.2)/.8);
+     x.fillStyle='#7fd8ff';const fl=10+Math.random()*4;x.fillRect(-5*s,nave.height*s/2-2,3*s,fl*s);x.fillRect(2*s,nave.height*s/2-2,3*s,fl*s);x.drawImage(nave,-nave.width*s/2,-nave.height*s/2,nave.width*s,nave.height*s);x.restore();x.globalAlpha=1}
+    if(t>3.4)una('luz',()=>sfx('escudo'));x.globalAlpha=ease((t-3.4)/1.6);x.fillStyle='#ffffff';x.fillRect(0,0,W,H);x.globalAlpha=1}
+   else{/* las tres gemas de la carta se apagan una a una y todo se funde en negro */
+    if(t>1)una('cierra',()=>sfx('alarma'));if(t>3.2)una('golpe',()=>{sfx('explosionG');});
+    const gy=H*.08;[['zumbido',3.6],['reflejo',4.1],['eco',4.6]].forEach(([f,t1],i)=>{const on=1-ease((t-t1)/.4),X=cx+(i-1)*32;if(t>t1)una('g'+i,()=>sfx('click'));
+     x.globalAlpha=.25+.75*on;x.fillStyle=on>.05?COL_FRAG[f]:'#3a3640';x.beginPath();x.moveTo(X,gy-8);x.lineTo(X+7,gy);x.lineTo(X,gy+8);x.lineTo(X-7,gy);x.closePath();x.fill();
+     if(on>.05){x.globalAlpha=.3*on;x.beginPath();x.arc(X,gy,14,0,6.283);x.fill()}x.globalAlpha=1});
+    x.globalAlpha=ease((t-5)/1.3);x.fillStyle='#000';x.fillRect(0,0,W,H);x.globalAlpha=1}
+  }catch(e){console.error(e);quitar();cb(()=>{});return}
+  if(t>=TOT)acaba();requestAnimationFrame(paso)}
+ requestAnimationFrame(paso)}
+
+/* =====================================================================
+   La nave Arca precursora (boceto B2 de herramientas/arca/nave.html): obsidiana y oro, con la luz de la puerta entre
+   sus dos puntas. Se compra tras ganar el Arca, con renombre y trofeos del Arca.
+   Rasgo: lleva el pulso de la llave a cualquier campaña, más débil (se carga a la mitad de ritmo y sus efectos duran
+   la mitad). Coste: no tiene hangar, así que no lleva cazas. Dentro del Arca, el pulso es el de siempre.
+   ===================================================================== */
+const anilloNA=(cx,cy,rx,ry,w,col,a0=0,a1=360)=>{const L=[],n=Math.max(8,Math.round((a1-a0)/15));for(let i=0;i<n;i++){const t0=(a0+(a1-a0)*i/n)*Math.PI/180,t1=(a0+(a1-a0)*(i+1)/n)*Math.PI/180;
+ L.push(['l',cx+Math.cos(t0)*rx,cy+Math.sin(t0)*ry,cx+Math.cos(t1)*rx,cy+Math.sin(t1)*ry,w,col])}return L};
+const gemaNA=(x,y,s,col,f=0)=>[['p',[x,y-s*1.3,x+s,y,x,y+s*1.3,x-s,y],'#0c0b10'],['p',[x,y-s,x+s*.75,y,x,y+s,x-s*.75,y],col,{glow:1}],['r',x-.5,y-s*.6,1,1,'#ffffff',{glow:1,t:f?.6:1}]];
+const cruzNA=(x,y,c=KO,a=.9)=>[['r',x-.5,y-1.5,1,3,c,{t:a}],['r',x-1.5,y-.5,3,1,c,{t:a}]];
+const NAVE_ARCA=(f=0)=>{const T=f?.8:1;return[
+ /* la luz de la puerta: halo, cuerpo y núcleo blanco */
+ ['r',21,6,18,45,'#fff4d0',{glow:1,t:T}],['r',24,10,12,39,'#fffaf0',{glow:1}],['r',27,13,6,34,'#ffffff',{glow:1}],
+ /* alerones, detrás del casco */
+ ['p',[7,50,0,64,1,72,9,64],'#221e28',{g:'m'}],['p',[53,50,60,64,59,72,51,64],'#18161c',{g:'m'}],
+ /* el casco: dos puntas afiladas unidas por la popa */
+ ['p',[17,2,21.5,6,22,50,38,50,38.5,6,43,2,54,28,56,44,54,62,48,78,40,86,20,86,12,78,6,62,4,44,6,28],'#1c1a22',{g:'c'}],
+ ['p',[30,50,38,50,38.5,6,43,2,54,28,56,44,54,62,48,78,40,86,30,86],'#141218',{g:'c'}],
+ /* facetas: la cara de fuera de cada punta, con luz de arriba a la izquierda */
+ ['p',[17,2,6,28,9.5,29,18,7],'#3a3442'],['p',[43,2,54,28,50.5,29,42,7],'#2a2630'],
+ ['p',[6,28,4,44,7.5,44,9.5,29],'#2a2630'],['p',[54,28,56,44,52.5,44,50.5,29],'#221e28'],
+ /* la quilla: una placa más clara con el anillo y el Eco */
+ ['p',[13,60,47,60,44,76,37,82,23,82,16,76],'#2a2630'],['p',[30,60,47,60,44,76,37,82,30,82],'#221e28'],
+ ...anilloNA(30,70,11,4.6,1.2,'#a8842e',180,360),...gemaNA(30,70,3,COL_FRAG.eco,f),...anilloNA(30,70,11,4.6,1.2,KO,0,180),
+ /* las toberas */
+ ...[18.5,27.5,36.5].flatMap(x=>[['r',x,83,5,3.4,'#0c0b10'],['r',x,83,5,.8,'#a8842e'],['r',x+1.2,84.4,2.6,1.8,KL,{glow:1,t:T}]]),
+ /* el umbral de la puerta, en oro, con un escalón */
+ ['r',21.5,49.4,17,1.8,KO],['r',23,51.2,14,.9,'#a8842e'],
+ /* la luz tiñe las caras interiores de las puntas */
+ ['r',20.6,7,1,43,KL,{t:.75}],['r',38.4,7,1,43,KL,{t:.55}],
+ /* las gemas en las puntas */
+ ...gemaNA(17,12,2.4,COL_FRAG.zumbido,f),...gemaNA(43,12,2.4,COL_FRAG.reflejo,f),
+ /* glifos, como los de las columnas de la puerta */
+ ...[20,27,34].flatMap(y=>[...cruzNA(12.5,y),...cruzNA(47.5,y,'#a8842e',.85)]),
+ ...DT([
+  /* perfil: oro con luz a la izquierda, más apagado a la derecha */
+  ['l',17,2,6,28,.6,KO,1],['l',6,28,4,44,.5,KO,.85],['l',4,44,6,62,.5,'#a8842e',.8],['l',6,62,12,78,.5,'#a8842e',.7],['l',12,78,20,86,.5,'#a8842e',.6],
+  ['l',43,2,54,28,.5,'#a8842e',.85],['l',54,28,56,44,.5,'#a8842e',.7],['l',17,2,21.5,6,.5,KL,1],['l',43,2,38.5,6,.5,KL,.9],
+  /* juntas de las placas */
+  ['r',5,44,17,.5,KO,.8],['r',38,44,17,.5,'#a8842e',.75],['r',7,56,15.5,.5,'#a8842e',.7],['r',38.5,56,14.5,.5,'#a8842e',.6],
+  ['l',22,50,13,60,.5,'#4a4452',.9],['l',38,50,47,60,.5,'#4a4452',.8],['r',13,60,34,.5,KO,.85],
+  /* remaches */
+  ...[[9,48],[51,48],[10,66],[50,66],[18,79],[42,79]].map(([x,y])=>['r',x-.5,y-.5,1,1,KO,.9])])]};
+
+SHIPS.push({id:'arcap',n:'Arca',cls:'Puerta precursora',d:'Una nave de obsidiana y oro con la luz de la puerta entre sus dos puntas. Los precursores la dejaron para quien llevara la llave entera.',w:60,h:90,hull:'#1c1a22',
+ st:{Casco:4,Bodega:2,Hangar:0,Velocidad:3,Armas:4},eng:[[21,86],[30,86],[39,86]],tur:[[12,46],[48,46]],nose:[30,8],hook:[30,80],
+ rasgo:{v:'Lleva el pulso de la llave a cualquier campaña, más débil: se carga a la mitad de ritmo y sus efectos duran la mitad.',c:'No tiene hangar: no puede llevar cazas.'},precio:{ren:300,tro:15,camp:'arca',req:'arca'},P:()=>NAVE_ARCA(0)});
+Object.assign(ESTILO_NAVE,{arcap:'precursor'});
+Object.assign(VIS,{arcap:{aux:[[15,82],[45,82]],esc:[[17,40],[43,40],[30,57]],bl:[[8,32,6,60],[52,32,54,60]],pods:[[3,46],[57,46],[5,58],[55,58]],
+ win:[[24,56,36,56]],ant:[[50,30]],med:[[10,64]],dock:[[50,64]],arm:[[10,52],[50,52]],franja:[[6,30,4,44],[54,30,56,44]]}});
+Object.assign(ESCENAS,{nave_arcap:[{q:'voz',t:'La nave Arca despierta al acercar la carta. Entre sus dos puntas se enciende la luz blanca de la puerta.'},
+ {q:'voz',t:'La llave sigue viva dentro de ella: en combate, el pulso se carga más despacio y dura menos, pero está ahí. Y no tiene hangar: los cazas se quedan en tierra.'}]});
+/* el pulso débil: fuera del Arca, con esta nave */
+const pulsoDebil=()=>!!(P&&P.campana!=='arca'&&naveEs('arcap'));

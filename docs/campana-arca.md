@@ -1,6 +1,6 @@
 # Campaña del Arca · Plan
 
-**Estado:** en construcción (versión 0.26.0). Fases 0, 1 y 2 hechas, y de la fase 3 los bloques A y B: los tres sectores se juegan enteros, con las cerraduras, Hask con armadura y el Guardián en dos combates. Falta el bloque C: el final ante la puerta (cruzar o sellar), los epílogos y las recompensas.
+**Estado:** campaña completa (versión 0.27.0). Fases 0 a 3 hechas: los tres sectores, el final ante la puerta (cruzar o sellar), los epílogos de los ocho capitanes, la nave Arca y los trofeos. Falta probar jugando los números de los combates finales.
 
 Este documento es la referencia de la campaña. La historia general está en [historia.md](historia.md) (§4.5) y este plan debe respetarla. El modelo de trabajo es el de las otras campañas ([Leviatán](campana-leviatan.md), [Enjambre](campana-enjambre.md), [Velo](campana-velo.md)): la base de varias campañas ya existe (`juego/js/campanas.js`).
 
@@ -196,6 +196,20 @@ En ningún caso se dice qué hay al otro lado ni de qué huían.
 La llave va en la fase 1 porque es la pieza nueva y la que más hay que probar jugando.
 
 ---
+
+## Fase 3, bloque C en el juego (17-12-2026)
+Prueba: «campaña del Arca: el final ante la puerta (cruzar o sellar) y los epílogos».
+
+- **Ante la puerta:** al vencer al Guardián ante la puerta, el coloso se arrodilla y la puerta se abre (`ESCENAS.arc_final`). Con Varo, la puerta lo reconoce: «…Otra vez». Con Zhe, si recuperó la voz, habla. Si el Velo acabó en el final frío, el Archivero dice una línea.
+- **La decisión:** una ventana con **Cruzar la puerta** o **Sellarla con la llave**. Se guarda en `P.finalArca` y, al ganar, en `LEG.finales.arca`. Va entre la escena final y la pantalla de victoria gracias a un enganche nuevo de las campañas, `antesFin(cb)` (en `tras`, `pantallas.js`).
+- **La animación** (`cinematicaPuerta`): la puerta entre columnas de obsidiana con glifos. Al cruzar, la nave avanza hacia la luz y todo se funde en blanco. Al sellar, las hojas se cierran, las tres gemas de la carta se apagan una a una y todo se funde en negro. Se puede adelantar tocando. El último fotograma se queda de fondo durante el epílogo. Nunca se ve lo que hay al otro lado.
+- **El epílogo** (`ESCENAS.arc_epilogo`): una frase de introducción según el final (con «cruzar», la última entrada del diario antes de entrar; con «sellar», días después), el texto del capitán y la última frase del Comprador, igual en los dos finales: «Yo también estuve delante de esa puerta, hace mucho. Algún día te contaré qué elegí».
+- **Los 17 epílogos** (`EPILOGOS`): dos por capitán, según lo que eligió en su arco (`LEG.arcos[id].fin`), y uno genérico si no lo cerró. Zhe lo escribe en su pizarra si no recuperó la voz.
+- **La pantalla de victoria** dice el final elegido: «Cruzas la puerta» o «La puerta, sellada».
+- **Trofeos:** los cinco de siempre más uno por cada rival vencido sin huir del combate: la nave insignia de Hask, Ojo Rojo, el Cazador del Comprador y Hask con armadura (`P.rivalesArca`). Al vencer a cada uno sale un aviso.
+- **La nave Arca** (`arcap`; boceto B2 de `herramientas/arca/nave.html`): obsidiana y oro, con la luz de la puerta entre sus dos puntas. Casco 4, Bodega 2, Hangar 0, Velocidad 3 y Armas 4. Se compra tras ganar el Arca por 300 de renombre y 15 trofeos del Arca. **Rasgo:** lleva el pulso de la llave a cualquier campaña, más débil (se carga a la mitad de ritmo y sus efectos duran la mitad; dentro del Arca es el normal), con aviso gritado en el primer combate. **Coste:** no tiene hangar, así que empieza sin cazas y la pestaña del hangar lo dice.
+- **El título:** quien ha ganado el Arca ve la carta dorada bajo el rótulo, con el final que eligió. La cara dorada ya no pone «en construcción».
+- **Pendiente:** probar jugando los combates de Hask y del Guardián (ver [seguir-aqui.md](seguir-aqui.md)). Los cazas precursores ya estaban en el juego desde la fase 1.
 
 ## Fase 3, bloque B en el juego (17-12-2026)
 Prueba: «campaña del Arca: Hask con armadura y el Guardián en dos combates».

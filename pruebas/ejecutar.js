@@ -44,10 +44,10 @@ const PRUEBAS={
   await p.evaluate(()=>{LEG.renombre=60;ganaTrofeos(2);irNueva(2)});await esperar(200);await p.click('[data-a="comprar"]');await esperar(300);await p.click('[data-c="saltar"]');await esperar(300);
   afirmar(await p.evaluate(()=>naveLibre('morsa')&&LEG.renombre===0&&trofeos()===0),'la compra no descuenta renombre y trofeos');
   afirmar(!(await p.isDisabled('[data-a="zarpar"]')),'tras comprarla no se puede zarpar');
-  const nuevas=await p.evaluate(()=>SHIPS.filter(s=>s.precio).map(s=>s.id));afirmar(nuevas.length===13,'no hay 13 naves desbloqueables');
+  const nuevas=await p.evaluate(()=>SHIPS.filter(s=>s.precio).map(s=>s.id));afirmar(nuevas.length===14,'no hay 14 naves desbloqueables');
   for(const id of nuevas){await partida(p,'varo',id);
    const e=await p.evaluate(()=>{const st=stNave(P),suma=Object.values(st).reduce((a,v)=>a+v,0);return{suma,min:Math.min(...Object.values(st)),max:Math.max(...Object.values(st)),flota:P.flota.length,canon:P.nave.up.canon,vis:!!VIS[P.nave.id]}});
-   afirmar(e.suma===13&&e.min>=1&&e.max<=5,id+': los atributos no suman 13 entre 1 y 5');afirmar(e.vis,id+': no tiene anclajes de mejoras');
+   afirmar(e.suma===13&&e.min>=(id==='arcap'?0:1)&&e.max<=5,id+': los atributos no suman 13 entre 1 y 5 (la nave Arca puede tener el hangar a 0)');afirmar(e.vis,id+': no tiene anclajes de mejoras');
    if(id==='colmena')afirmar(e.flota===3,'la Colmena no empieza con tres cazas');if(id==='almirante')afirmar(e.canon===2,'el Almirante no lleva el láser pesado');
    await combatir(p,"combateDe('pecio',1)");await p.evaluate(()=>{C.pl.hab=0;HABPED=1});await esperar(300);afirmar(await p.evaluate(i=>C&&C.d.id===i,id),id+': el duelo no usa la nave')}
   afirmar(await p.evaluate(()=>{P.nave.id='samaritana';return topeRanura('torretas')===0}),'la Samaritana admite torretas');
@@ -1055,6 +1055,43 @@ const PRUEBAS={
   afirmar(r.avisa&&r.frena,'el pulso del Guardián no avisa, no frena o no roba carga: '+JSON.stringify(r));
   afirmar(r.fase0&&r.casiInmune&&r.cargaSola&&r.abre&&r.abierta&&r.bichos,'el Guardián ante la puerta no depende del pulso: '+JSON.stringify(r));
   afirmar(r.fase1&&r.fase2&&r.fases==='012','las tres fases del Guardián no hacen lo suyo: '+JSON.stringify(r));return p},
+ 'campaña del Arca: el final ante la puerta (cruzar o sellar) y los epílogos':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;LEG.finales={velo:'frio'};nuevaPartida('varo','mula',{campana:'arca'});prepararPartida();P.sector=3;P.mapa=generarSector(3);P.nodo=P.mapa.inicio;ICONOS_MAPA=null;irMapa()});await sinConsejos(p);
+  /* las escenas: Varo y la puerta, el Archivero con el Velo frío, los 17 epílogos y Zhe sin voz en la pizarra */
+  const r=await p.evaluate(()=>{const v={};const lin=()=>ESCENAS.arc_final.map(l=>l.t).join(' ');v.varo=/Otra vez/.test(lin());v.archivero=ESCENAS.arc_final.some(l=>l.q==='archivero');
+   const caps=['varo','nera','ilse','marrow','hessel','okoro','zhe','vantor'],txt=new Set();LEG.arcos={};
+   for(const c of caps)for(const f of[1,2]){LEG.arcos[c]={vis:3,fin:f};txt.add(epilogoArca(c)[1])}LEG.arcos={};for(const c of caps)txt.add(epilogoArca(c)[1]);v.textos=txt.size;
+   LEG.arcos={zhe:{vis:3,fin:1}};v.pizarra=epilogoArca('zhe')[0]==='voz'&&/pizarra/.test(epilogoArca('zhe')[1]);LEG.arcos.zhe.voz=1;v.habla=epilogoArca('zhe')[0]==='cap';
+   P.finalArca='cruzar';const ec=ESCENAS.arc_epilogo;P.finalArca='sellar';const es=ESCENAS.arc_epilogo;v.comprador=[ec,es].every(L=>L.some(l=>l.q==='comprador'))&&ec.at(-2).t===es.at(-2).t;v.distintos=ec[0].t!==es[0].t;
+   delete P.finalArca;LEG.arcos={};return v});
+  afirmar(r.varo&&r.archivero,'la puerta no reconoce a Varo o el Archivero no habla con el Velo frío: '+JSON.stringify(r));
+  afirmar(r.textos===17&&r.pizarra&&r.habla,'faltan epílogos o Zhe no escribe/habla según su voz: '+JSON.stringify(r));
+  afirmar(r.comprador&&r.distintos,'la última frase del Comprador no está en los dos finales: '+JSON.stringify(r));
+  /* el final de verdad: tras el Guardián ante la puerta, la decisión, la animación y la victoria */
+  for(const[k,fin]of[[1,'sellar'],[0,'cruzar']]){
+   await p.evaluate(()=>{cerrarModales();if(escena!=='mapa'){nuevaPartida('varo','mula',{campana:'arca'});prepararPartida();P.sector=3;P.mapa=generarSector(3);P.nodo=P.mapa.inicio;irMapa()}
+    P.rivalesArca=['insigniaH'];tras({tipo:'elite',id:-1},{victoria:true,cfg:{jefe:'haskarm'}});tras({tipo:'elite',id:-2},{victoria:true,huida:true});cerrarModales();window.TRO0=trofeos('arca');const n=P.mapa.nodos[P.mapa.jefe];n.jefe2=1;tras(n,{})});await esperar(300);
+   afirmar(await p.evaluate(()=>!!document.querySelector('[data-a="op"][data-v="1"]')&&/La puerta está abierta/.test(UI.textContent)),'no sale la decisión ante la puerta ('+fin+')');
+   await p.click(`[data-a="op"][data-v="${k}"]`);await esperar(400);afirmar(await p.evaluate(()=>!!document.querySelector('.cine-trans')),'no sale la animación de la puerta ('+fin+')');
+   await p.click('.cine-trans');await esperar(1200);
+   const v=await p.evaluate(()=>({fin:LEG.finales.arca,ganada:!!LEG.ganadas.arca,cine:!!document.querySelector('.cine-trans'),titulo:campActual().fin.t,rivales:(P.rivalesArca||[]).join(),tro:trofeos('arca')-TRO0}));
+   afirmar(v.fin===fin&&v.ganada&&!v.cine,'el final no se guarda o la animación no se quita ('+fin+'): '+JSON.stringify(v));
+   afirmar(v.titulo===(fin==='cruzar'?'Cruzas la puerta':'La puerta, sellada'),'la pantalla de victoria no dice el final elegido: '+JSON.stringify(v));
+   afirmar(v.rivales==='insigniaH,haskarm'&&v.tro===7,'los trofeos del Arca no cuentan los rivales vencidos (5 + 2): '+JSON.stringify(v));
+   await p.evaluate(()=>irTitulo());await esperar(200);
+   afirmar(await p.evaluate(f=>{const d=document.querySelector('.carta-dorada');return!!d&&d.textContent.includes(f==='cruzar'?'cruzaste':'sellaste')},fin),'no sale la carta dorada en el título ('+fin+')');
+   await p.evaluate(()=>irTitulo());await esperar(300);await p.evaluate(()=>{LEG.prologo=1;nuevaPartida('varo','mula',{campana:'arca'});prepararPartida();P.sector=3;P.mapa=generarSector(3);P.nodo=P.mapa.inicio;irMapa()});await sinConsejos(p)}
+  /* la nave Arca: solo tras ganar el Arca; sin hangar y con el pulso débil en otra campaña */
+  const n=await p.evaluate(()=>{cerrarModales();C=null;const d=SHIPS.find(s=>s.id==='arcap'),v={};LEG.renombre=999;LEG.trofeos={arca:99};LEG.ganadas={ojorojo:1};v.bloq=!puedeComprarNave(d);
+   LEG.ganadas.arca=1;v.compra=puedeComprarNave(d)&&comprarNave('arcap')&&naveLibre('arcap');v.dibujo=raster(75,113,SCN(d.P(),ESC_NAVE)).width>0;
+   nuevaPartida('varo','arcap',{campana:'velo'});prepararPartida();v.hangar=capHangar(P)===0&&!P.flota.length;v.pulso=hayPulso()&&pulsoDebil();return v});
+  await combatir(p,'combateDe("pecio",1)');
+  Object.assign(n,await p.evaluate(()=>{C.en=[];C.spawn=999;const e=spawnEn('caza',C.pl.x+100,C.pl.y);e.hp=e.max=999;golpe(e,80);const v={carga:Math.abs(pulso().c-.25)<.01,cazas:!(C.ft||[]).length,boton:!!document.getElementById('hpul')};
+   pulso().c=1;lanzarPulso();v.corto=Math.abs(C.reflejo-1.5)<.01;v.aviso=!!(C.gritosVistos&&C.gritosVistos.pulsoArcap);C=null;return v}));
+  afirmar(n.bloq&&n.compra&&n.dibujo,'la nave Arca no se compra solo tras ganar el Arca (o no se dibuja): '+JSON.stringify(n));
+  afirmar(n.hangar&&n.cazas,'la nave Arca lleva cazas: '+JSON.stringify(n));
+  afirmar(n.pulso&&n.boton&&n.carga&&n.corto&&n.aviso,'el pulso débil de la nave Arca no funciona: '+JSON.stringify(n));
+  return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);

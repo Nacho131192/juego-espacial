@@ -24,7 +24,8 @@ function irTitulo(){escena='titulo';C=null;const hp=hayPartida(),gp=hp?leer(K_PA
   <div class="vent chapa arr"></div><div class="vent chapa ti"></div><div class="vent chapa td"></div><div class="vent chapa li"></div><div class="vent chapa ld"></div>
   <div class="estado"><span class="led on"></span><span class="lbl" style="color:#8a93a0">Ventanal de proa</span><span class="led"></span></div><span class="lbl version">Versión ${VERSION}</span>
   <div class="rotulo"><span class="lbl fo sub">Piratas · Abordajes · Botín</span><h1 class="jt">Capitán<br>del vacío</h1>
-   <div class="regla"><div class="linea" style="flex:1"></div><span class="lbl">${gp&&gp.sector&&secDe(gp.sector,gp)?'Sector '+ROMANOS[gp.sector]+' · '+secDe(gp.sector,gp).n:'Tres sectores · un solo capitán'}</span></div></div>
+   <div class="regla"><div class="linea" style="flex:1"></div><span class="lbl">${gp&&gp.sector&&secDe(gp.sector,gp)?'Sector '+ROMANOS[gp.sector]+' · '+secDe(gp.sector,gp).n:'Tres sectores · un solo capitán'}</span></div>
+   ${campanaGanada('arca')?`<div class="carta-dorada">${cristalCara({cara:'dorada'},1)}<span class="lbl">La llave entera · ${(LEG.finales||{}).arca==='cruzar'?'cruzaste la puerta':'sellaste la puerta'}</span></div>`:''}</div>
   <div class="reticula esqs"><span class="esq a"></span><span class="esq b"></span><span class="esq c"></span><span class="esq d"></span>
    <div class="arr"><span class="lbl fo">Carguero propio</span><span class="lbl">· en órbita</span></div></div>
   <div class="franja"></div>
@@ -174,7 +175,8 @@ function tras(n,r){n.hecho=1;P.pendiente=null;ganchoSec('trasGanar',n,r);
  if(n.tipo==='jefe'&&secDe(P.sector).jefe2&&!n.jefe2){n.jefe2=1;guardar();charla(escId('jefe'+P.sector+'b'),()=>combatir(combateDe('jefe2',P.sector),r2=>tras(n,r2)));return}
  /* la Ballena del vacío se cura y saca mineral en los pecios */
  if(n.tipo==='pecio'&&naveEs('ballenavacio')){P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.15));dar(P,{mineral:6});toast('La Ballena del vacío se alimenta del pecio: +15% casco y +6 mineral.')}
- if(n.tipo==='jefe'){guardar();if(ultimoSector())charla(escId('final'),()=>campActual().victoria==='acorazado'?cinematicaVictoria(()=>irFin(true)):irFin(true));else charla(escId('vence'+P.sector),irSectorSuperado);return}
+ /* antesFin(cb): la campaña puede meter algo entre la escena final y la pantalla de victoria (la puerta del Arca) */
+ if(n.tipo==='jefe'){guardar();if(ultimoSector())charla(escId('final'),()=>{const cg=campActual(),ok=()=>irFin(true);cg.victoria==='acorazado'?cinematicaVictoria(ok):cg.antesFin?cg.antesFin(ok):ok()});else charla(escId('vence'+P.sector),irSectorSuperado);return}
  const hech=revisaContratos(n,'ganar');guardar();irMapa();hech.forEach(t=>toast(t))}
 
 /* ================= COMBATE ================= */
@@ -311,7 +313,7 @@ function irNave(tab=tabNave,volver){escena='nave';tabNave=tab;if(volver!==undefi
   body=`<div class="fila" style="align-items:flex-start;flex-wrap:nowrap"><div class="col" style="width:22cqw;flex:none">${im(imgNave(P.nave.id,P.nave.up,96,144,P.nave.salas),20)}<b class="au">${SHIPS.find(s=>s.id===P.nave.id).n}</b><span class="nota">Casco ${P.nave.casco}/${m}</span>${barra(P.nave.casco,m,'#5ce1ff')}<button data-a="repChat" ${chat?'':'disabled'}>Reparar con chatarra (+${chat}${naveEs('remiendo')?' · mitad de chatarra':''})</button></div>
    <div class="col" style="flex:1"><h3>Ranuras de la nave</h3>${fila(RANURAS,s=>P.nave.up[s.k],'ran')}</div></div>`}
  if(tab==='salas')body=`<h3>Plano de la nave</h3><span class="nota">Cada sala cambia por dentro al mejorarla.</span>${im(big(planoNave(P.nave.id,P.nave.salas),424,224),62)}<h3 style="margin-top:.6cqw">Salas interiores</h3>${fila(SALAS,s=>P.nave.salas[s.k],'sala',miniSala)}`;
- if(tab==='hang'){const cap=capHangar(P),mec=(P.trip.some(c=>c.rol==='mecanico'&&!c.herida)?.7:1)*(naveEs('colmena')?.5:1);let h='';
+ if(tab==='hang'){const cap=capHangar(P),mec=(P.trip.some(c=>c.rol==='mecanico'&&!c.herida)?.7:1)*(naveEs('colmena')?.5:1);let h=cap?'':`<div class="carta"><b>Sin hangar</b><span class="nota">${(SHIPS.find(q=>q.id===P.nave.id)||{n:'Esta nave'}).n} no tiene hangar: no puede llevar cazas.</span></div>`;
   for(let i=0;i<Math.max(cap,P.flota.length);i++){const f=P.flota[i];
    if(!f){h+=`<div class="carta"><b>Plaza libre</b><span class="nota">Construye un caza:</span>${Object.entries(FT).map(([k,t])=>`<button class="sec" data-a="constr" data-v="${k}" ${r.chatarra<t.cost[0]||r.piezas<t.cost[1]?'disabled':''}>${nomCaza(k)} · ${t.cost[0]} chatarra + ${t.cost[1]} piezas</button>`).join('')}</div>`;continue}
    const T2=FT[f.t],mx=fmax(f),est=f.hp<=0?'DESTRUIDO':f.hp<mx?'DAÑADO':'OPERATIVO',ec=f.hp<=0?'#ff4d6d':f.hp<mx?'#ffd34d':'#5cff9a',out=i>=cap,crep=Math.ceil((f.hp<=0?T2.cost[0]:(mx-f.hp)*4)*mec);

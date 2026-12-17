@@ -63,6 +63,11 @@ body.sinscan .crt::after{background:linear-gradient(165deg,rgba(255,255,255,.05)
 #inicio .rotulo{position:absolute;left:7.5cqw;top:7.2cqw;display:flex;flex-direction:column;gap:1.1cqw}
 #inicio .rotulo h1{margin:0;font-size:10cqw;color:#f1e7d2;text-shadow:0 .4cqw 0 #000,0 0 3cqw rgba(0,0,0,.6)}
 #inicio .rotulo .sub{font-size:max(.94cqw,8px);letter-spacing:.32em}
+/* la carta dorada: quien ha ganado el Arca */
+#inicio .carta-dorada{display:flex;align-items:center;gap:.8cqw;margin-top:.4cqw}
+#inicio .carta-dorada svg{width:2.4cqw;height:auto;animation:latidoDorado 3.2s ease-in-out infinite}
+#inicio .carta-dorada .lbl{color:#e0b84a;letter-spacing:.2em}
+@keyframes latidoDorado{50%{filter:drop-shadow(0 0 1.4cqw #ffd86a)}}
 #inicio .rotulo .regla{display:flex;align-items:center;gap:.94cqw;width:32.8cqw;white-space:nowrap}
 #inicio .reticula{position:absolute;left:50cqw;top:13.3cqw;width:36.7cqw;height:23.4cqw;pointer-events:none}
 #inicio .reticula .arr{position:absolute;left:0;top:-2cqw;display:flex;gap:.8cqw}

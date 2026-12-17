@@ -14,7 +14,7 @@ const CAMPANAS=[
  {id:'enjambre',cara:'zumbido',n:'El canto del Enjambre',d:'La colmena entera ha despertado y la carta la atrae como una baliza.',req:'ojorojo',lista:1},
  {id:'velo',cara:'reflejo',n:'El corazón del Velo',d:'Los cristales del Velo leen la carta y ponen sus pruebas.',req:'ojorojo',lista:1},
  {id:'leviatan',cara:'eco',n:'La ruta del Leviatán',d:'Los leviatanes moribundos nadan hacia su cementerio.',req:'ojorojo',lista:1,principal:1},
- {id:'arca',cara:'dorada',n:'El Arca',d:'Con los tres fragmentos, la última luz se enciende.',frag:3,lista:1,obras:'Se juegan los tres sectores (la Antesala, los Anillos y el Corazón). Falta lo que pasa ante la puerta abierta.'},
+ {id:'arca',cara:'dorada',n:'El Arca',d:'Con los tres fragmentos, la última luz se enciende.',frag:3,lista:1},
  {id:null,cara:'grieta'},{id:null,cara:'grieta'}];
 /* la carta se agrieta al ganar la primera campaña (también cuenta en legados de antes de las campañas) */
 const campanaGanada=id=>!!((LEG.ganadas||{})[id]||(id==='ojorojo'&&LEG.rec.victorias>0));
@@ -80,7 +80,7 @@ function nuevaPartida(capId,naveId,prep={}){
  if(naveId==='almirante')P.nave.up.canon=2;
  if(stNave(P).Hangar>=2)P.flota.push({t:'escarabajo',nv:1,hp:14});
  if(naveId==='colmena')P.flota.push({t:'avispa',nv:1,hp:6});
- if(has('escuadrilla'))P.flota.push({t:'escarabajo',nv:1,hp:14});
+ if(has('escuadrilla'))P.flota.push({t:'escarabajo',nv:1,hp:14}); if(stNave(P).Hangar<=0)P.flota=[];/* sin hangar (la nave Arca), sin cazas */
  P.cap.vida=P.cap.vidaMax;P.nave.casco=cascoMax(P);
  const pool=['rook','ondo','ixa','brask'];
  for(const id of pool.sort(()=>Math.random()-.5).slice(0,2+(C.bonus.trip||0)))nuevoTrip(P,id,has('leales')?100:70);

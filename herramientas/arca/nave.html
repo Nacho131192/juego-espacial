@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La nave Arca · bocetos</title>
+<style>
+@font-face{font-family:Plex;src:url(../../juego/fuentes/plexcond400.woff2)}
+@font-face{font-family:Plex;font-weight:600;src:url(../../juego/fuentes/plexcond600.woff2)}
+body{margin:0;background:#0c0d14;color:#d8dce8;font:15px/1.45 Plex,system-ui,sans-serif;padding:24px 28px}
+h1{margin:0 0 4px;font-size:22px;font-weight:600}
+p.int{margin:0 0 18px;color:#8a90a8;max-width:900px}
+.alts{display:flex;flex-wrap:wrap;gap:14px}
+.alt{background:#151722;border:1px solid #2a2e40;border-radius:4px;padding:12px;width:520px}
+.alt.ref{width:240px;opacity:.85}
+.lienzo{display:flex;align-items:flex-end;justify-content:center;gap:18px;min-height:300px;padding:8px 0;background:radial-gradient(ellipse at 50% 60%,#1c2030,transparent 70%)}
+canvas{image-rendering:pixelated;display:block}
+b{display:block;font-weight:600}b i{font-style:normal;color:#e0b84a;margin-right:6px}
+small{color:#8a90a8;display:block;margin-top:2px}
+</style>
+</head>
+<body>
+<h1>La nave Arca precursora · obsidiana y oro</h1>
+<p class="int">Dibujadas con el motor del juego, animadas. Cada tarjeta enseña la nave a ×4 y a su tamaño en combate (×2). A la derecha, dos naves que ya están en el juego, para comparar el tamaño.</p>
+<div class="alts" id="cat"></div>
+<script src="../../juego/js/gfx.js"></script>
+<script src="../../juego/js/arte.js"></script>
+<script src="nave.js"></script>
+<script>
+const anim=[];
+const fotos=a=>[0,1].map(f=>raster(Math.ceil(a.w*ESC_NAVE),Math.ceil(a.h*ESC_NAVE),SCN(a.P(f),ESC_NAVE)));
+function lienzo(fr,z){const c=document.createElement('canvas');c.width=fr[0].width*fr[0]._r;c.height=fr[0].height*fr[0]._r;c.style.width=fr[0].width*z+'px';c.style.height=fr[0].height*z+'px';anim.push({g:c.getContext('2d'),fr});return c}
+function tarjeta(a,ref){const d=document.createElement('div');d.className='alt'+(ref?' ref':'');let fr;try{fr=fotos(a)}catch(e){console.error(a.n,e);d.textContent='(error al dibujar '+a.n+')';return d}
+ const l=document.createElement('div');l.className='lienzo';if(!ref)l.append(lienzo(fr,4));l.append(lienzo(fr,2));d.append(l);
+ d.insertAdjacentHTML('beforeend',`<b>${a.id?`<i>${a.id}</i>`:''}${a.n}</b>${a.d?`<small>${a.d}</small>`:''}`);return d}
+const cat=document.getElementById('cat');
+NAVE_ARCA_ALTS.forEach(a=>cat.append(tarjeta(a)));
+for(const id of['mula','ballena'])if(typeof SHIPS!=='undefined'){const s=SHIPS.find(q=>q.id===id);if(s)cat.append(tarjeta({n:s.n+' (referencia)',w:s.w,h:s.h,P:()=>s.P()},1))}
+let fase=0;setInterval(()=>{fase^=1;for(const{g,fr}of anim){g.clearRect(0,0,g.canvas.width,g.canvas.height);_di.call(g,fr[fase],0,0)}},380);
+</script>
+</body>
+</html>
