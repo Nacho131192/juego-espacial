@@ -205,7 +205,7 @@ Todo está en `juego/js/leviatan.js`.
 ## Pendientes para después (cuando estén todas las fases)
 Pedidos el 16-12-2026, para hacerlos al terminar todas las campañas y no antes:
 1. **Cinemáticas** acordes con la historia y las campañas.
-2. **Resolución de los píxeles:** revisar el tamaño de todas las imágenes, por si se sube un poco la calidad del grafismo sin dejar de ser pixel art.
+2. ~~**Resolución de los píxeles**~~: hecha en la versión 0.15.0 (densidad R=3; ver pendientes.md).
 3. **Abordajes nuevos:** diseñar interiores de abordaje acordes con cada campaña (balleneras y factorías, templos, el interior del leviatán…). Ahora se usan los de siempre.
 4. **Revisión paso a paso** de todo. Ya hay un punto apuntado: en el mapa del sector, el jefe final no debe salir como el personaje flotando en el espacio. Debe salir su nave si el combate es en el espacio, o un planeta si es en tierra.
 

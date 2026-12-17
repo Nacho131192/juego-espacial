@@ -99,6 +99,8 @@ function saltar(id){const c=costeSalto(id),msgs=[];
  if(CAPITANES[P.cap.id].bonus.curaSalto)P.trip.forEach(x=>{if(x.herida&&Math.random()<.3){x.herida=0;msgs.push('Doc Marrow cura la herida de '+x.n+'.')}});
  if(naveEs('samaritana'))P.trip.forEach(x=>{if(x.herida){x.herida=0;msgs.push('El quirófano de la Samaritana cura a '+x.n+'.')}});
  if(P.trip.some(x=>x.rol==='mecanico'&&!x.herida))P.nave.casco=Math.min(cascoMax(P),P.nave.casco+3);
+ /* la Semilla del Enjambre: casco vivo que se cura al saltar */
+ if(naveEs('semilla'))P.nave.casco=Math.min(cascoMax(P),P.nave.casco+2);
  if(!naveEs('peregrina'))for(const x of[...P.trip])if(x.moral<20&&Math.random()<.35){P.trip=P.trip.filter(y=>y!==x);msgs.push(x.n+' deserta en una cápsula de escape.')}
  P.amenaza+=avancePersecucion();P.stats.saltos++;
  P.nodo=id;const n=P.mapa.nodos[id];n.visto=1;moverManada();ganchoSec('trasSalto',msgs,n);

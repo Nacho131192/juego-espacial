@@ -44,7 +44,7 @@ const PRUEBAS={
   await p.evaluate(()=>{LEG.renombre=60;ganaTrofeos(2);irNueva(2)});await esperar(200);await p.click('[data-a="comprar"]');await esperar(300);await p.click('[data-c="saltar"]');await esperar(300);
   afirmar(await p.evaluate(()=>naveLibre('morsa')&&LEG.renombre===0&&trofeos()===0),'la compra no descuenta renombre y trofeos');
   afirmar(!(await p.isDisabled('[data-a="zarpar"]')),'tras comprarla no se puede zarpar');
-  const nuevas=await p.evaluate(()=>SHIPS.filter(s=>s.precio).map(s=>s.id));afirmar(nuevas.length===11,'no hay 11 naves desbloqueables');
+  const nuevas=await p.evaluate(()=>SHIPS.filter(s=>s.precio).map(s=>s.id));afirmar(nuevas.length===12,'no hay 12 naves desbloqueables');
   for(const id of nuevas){await partida(p,'varo',id);
    const e=await p.evaluate(()=>{const st=stNave(P),suma=Object.values(st).reduce((a,v)=>a+v,0);return{suma,min:Math.min(...Object.values(st)),max:Math.max(...Object.values(st)),flota:P.flota.length,canon:P.nave.up.canon,vis:!!VIS[P.nave.id]}});
    afirmar(e.suma===13&&e.min>=1&&e.max<=5,id+': los atributos no suman 13 entre 1 y 5');afirmar(e.vis,id+': no tiene anclajes de mejoras');
@@ -555,6 +555,33 @@ const PRUEBAS={
   afirmar(r.patrullaHerida,'la incineradora herida no llama a una patrulla');
   afirmar(await p.evaluate(()=>!!(ESCENAS.enj_lug3&&RETR.comandante)),'falta la escena o el retrato de la comandante');
   afirmar(await ganar(p)==='resultado','el combate de la incineradora no termina');return p},
+ 'campaña del Enjambre: la Colmena Madre, el final, el fragmento y la Semilla':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;LEG.fragmentos=[];nuevaPartida('varo','mula',{campana:'enjambre'});prepararPartida();P.sector=3;P.mapa=generarSector(3);P.nodo=P.mapa.inicio;P.colonos=12;irMapa()});await sinConsejos(p);
+  /* fuera: sus nidos la protegen; rotos, recibe daño; al quedarle una cuarta parte se abre */
+  await combatir(p,"combateDe('jefe',3)");
+  let r=await p.evaluate(()=>{const j=C.jefe;C.pl.hp=C.pl.max=9999;for(let i=0;i<600&&j.entra;i++)pasoCombate(1/60);for(let i=0;i<20;i++){C.timer=99;pasoCombate(1/60)}
+   const v={k:j.k};let h=j.hp;golpe(j,100);v.sinNidosNoDana=j.hp===h&&(j.nidos||[]).length===5;for(const n of j.nidos)n.hp=0;for(let i=0;i<5;i++){C.timer=99;pasoCombate(1/60)}h=j.hp;golpe(j,100);v.conNidosRotosDana=j.hp<h;
+   j.hp=j.max*.5;for(let i=0;i<60*5;i++){C.timer=99;j.hp=Math.max(j.hp,j.max*.4);pasoCombate(1/60);if(C.empujes&&C.empujes.length)v.empuje=1}v.fases=(j.fases||[]).join();j.hp=j.max*.2;pasoCombate(1/60);v.cae=j.hp<=0;return v});
+  await esperar(3500);let est=await ganar(p,20000);afirmar(est==='resultado','el combate de la Colmena Madre se quedó '+est);await p.evaluate(()=>{cerrarModales();C=null});
+  /* dentro: el corazón solo se puede herir cuando late */
+  await p.evaluate(()=>{const n=P.mapa.nodos[P.mapa.jefe];P.nodo=n.id;tras(n,{})});await esperar(1500);
+  Object.assign(r,await p.evaluate(()=>{const j=C.jefe,v={j2:C.cfg.jefe,fondo:C.cfg.fondo};C.pl.hp=C.pl.max=9999;for(let i=0;i<600&&j.entra;i++)pasoCombate(1/60);
+   j.lat=3;pasoCombate(1/60);let h=j.hp;golpe(j,50);const quieto=j.hp===h;j.lat=.8;pasoCombate(1/60);h=j.hp;golpe(j,50);v.nucleoSoloAlLatir=quieto&&j.hp<h;j.hp=0;return v}));
+  await esperar(3500);est=await ganar(p,20000);afirmar(est==='resultado','el combate del corazón se quedó '+est);await p.click('[data-a="ok"]');await esperar(1500);
+  Object.assign(r,await p.evaluate(()=>{const v={fragmentos:LEG.fragmentos,ganada:LEG.ganadas&&LEG.ganadas.enjambre,trofeos:trofeos('enjambre')};
+   LEG.fragmentos=['eco'];const con=ESCENAS.enj_final.some(l=>l.t.includes('Eco'));LEG.fragmentos=['zumbido'];v.lineaEco=con&&!ESCENAS.enj_final.some(l=>l.t.includes('Eco'));
+   /* la Semilla: solo tras ganar la campaña, con trofeos del Enjambre; se cura 2 al saltar */
+   cerrarModales();const d=SHIPS.find(s=>s.id==='semilla');LEG.ganadas={ojorojo:1};LEG.renombre=999;LEG.trofeos={enjambre:99};v.semillaBloqueada=!puedeComprarNave(d);
+   LEG.ganadas.enjambre=1;v.semillaTrasGanar=puedeComprarNave(d)&&comprarNave('semilla')&&naveLibre('semilla');
+   nuevaPartida('varo','semilla',{campana:'enjambre'});prepararPartida();P.trip=[];P.nave.casco=cascoMax(P)-10;const c0=P.nave.casco;saltar(vecinos(P.nodo)[0]);P.pendiente=null;v.semillaCura=P.nave.casco-c0;v.estilo=estiloCaza('semilla');return v}));
+  afirmar(r.k==='colmenamadre'&&r.sinNidosNoDana&&r.conNidosRotosDana,'la Colmena Madre recibe daño sin romper sus nidos: '+JSON.stringify(r));
+  afirmar(r.fases==='1,2,3'&&r.empuje&&r.cae,'la Colmena Madre no pasa por sus fases o no se abre: '+JSON.stringify(r));
+  afirmar(r.j2==='corazoncolmena'&&r.fondo==='colmena','no se entra al corazón de la colmena: '+JSON.stringify(r));
+  afirmar(r.nucleoSoloAlLatir,'el núcleo se puede herir sin latir');
+  afirmar(r.fragmentos.includes('zumbido')&&r.ganada===1&&r.trofeos>=6,'no se gana el fragmento del Zumbido (o los trofeos por colonos): '+JSON.stringify(r));
+  afirmar(r.lineaEco,'el final no cambia al llevar el fragmento del Eco');
+  afirmar(r.semillaBloqueada&&r.semillaTrasGanar&&r.estilo==='enjambre','la Semilla no respeta su requisito: '+JSON.stringify(r));
+  afirmar(r.semillaCura===2,'la Semilla no se regenera al saltar: '+JSON.stringify(r));return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);

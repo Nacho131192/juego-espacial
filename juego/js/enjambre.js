@@ -639,3 +639,108 @@ Object.assign(CAMP_DATOS.enjambre.sectores[2],{
 Object.assign(ESCENAS,{
  enj_lug3:[{q:'comandante',t:'Aquí la comandante Vasko, de la cuarentena. Su nave ha estado en contacto con el Enjambre. Será esterilizada.'},
   {q:'cap',t:'Llevo colonos a bordo. Gente sana.'},{q:'comandante',t:'Las órdenes vienen de arriba, capitán, y no distinguen. Nadie sale de esta órbita. Fuego.'}]});
+
+/* =====================================================================================
+   Sector 3: la Colmena Madre (fuera, en el espacio) y su corazón (dentro, en tierra). El final y la Semilla
+   ===================================================================================== */
+/* colmenamadre A (110×80) */
+const COLMENAMADRE=f=>[
+  ['p',[10,40,20,14,44,2,70,4,94,16,104,42,92,66,64,78,36,76,14,62],'#3a3036'],['p',[18,40,26,18,46,8,68,10,88,20,96,42,84,62,60,70,38,68,20,58],Q4,{g:'m'}],
+  ['p',[30,30,44,18,64,18,80,28,82,46,66,58,46,58,32,48],Q3,{g:'m'}],
+  ...[[26,30],[84,30],[24,54],[86,54],[55,12]].flatMap(([x,y])=>[['e',x,y,6,5,Q5],['e',x,y,3.4,2.6+f*.4,QVE,{glow:1}]]),
+  ['e',55,40,10+f,8+f,QVE2],['e',55,40,6+f,5+f,QVE,{glow:1}],['e',55,40,2.6,2.2,'#e8ffd0',{glow:1}],
+  ...[0,1,2,3].map(i=>['l',55,40,30+i*16,66+(i%2)*6,1.4,QVE2]),...[0,1,2,3,4].map(i=>['e',36+i*9,64,1.4,1.1,QOJ,{glow:1}]),
+  ...DT([['l',22,24,44,6,.6,'#6a5a66',.95],['l',30,28,44,18,.6,QL,.7],['l',92,52,84,64,.6,'#1a1418',.2]])];
+/* corazoncolmena A (56×52) */
+const CORAZONCOLMENA=f=>[
+  ...[0,1,2,3,4,5].map(i=>{const a=i*1.05+.3;return['l',28+Math.cos(a)*14,26+Math.sin(a)*12,28+Math.cos(a)*27,26+Math.sin(a)*24,1.6,QMEM2]}),
+  ['e',28,26,20+f,18+f,'#7a3a5a'],['e',25,23,13,11,'#9a4a6a',{t:.7}],['e',28,26,10,9,QVE2],['p',[28,17,33,26,28,35,23,26],'#ffe08a',{glow:1}],['p',[28,20,31,26,28,32,25,26],'#ffffff',{glow:1}],
+  ...DT([['l',14,20,20,12,.6,'#e0a8c8',.9],...[0,1,2].map(i=>['l',18+i*8,38,20+i*8,44,.6,QVE,.6])])];
+/* la Semilla del Enjambre (herramientas/naves/disenos.js, alternativa B) */
+const SEMILLA=()=>[
+ ...ondaQ(26,76,16,2.5,4,1.6,'#4a2a80'),...ondaQ(33,80,14,2,4,1.8,'#3a2470'),...ondaQ(40,76,16,2.5,4,1.6,'#4a2a80'),
+ ['e',33,46,19,36,'#4a2a80',{g:'v'}],['p',[33,10,52,40,50,64,33,82],'#3e2470',{g:'v'}],
+ ...[[22,32],[44,32],[20,48],[46,48],[23,64],[43,64]].flatMap(([x,y])=>[['e',x,y,5,6.5,'#2a5a3a'],['e',x,y,2.4,3.4,'#8ae8a0',{glow:1}]]),
+ ['p',[33,4,24,14,33,18],'#8e5be0'],['p',[33,4,42,14,33,18],'#6a40b0'],['p',[22,12,18,22,28,18],'#6a40b0'],['p',[44,12,48,22,38,18],'#5a3a9a'],
+ ['e',33,13,3,3,'#ff7ab6',{glow:1}],
+ ...DT([...[0,1,2,3,4].map(i=>['l',15+i*.5,26+i*12,33,30+i*12,.6,'#2a1650',.1]),...[0,1,2,3,4].map(i=>['l',33,30+i*12,51-i*.5,26+i*12,.6,'#2a1650',.1]),
+  ['l',18,30,16,62,.6,'#8e5be0',.95],['l',33,18,33,82,.5,'#6a40b0',.8],['e',33,28,1,1,'#ff7ab6',1],['e',33,56,1,1,'#ff7ab6',1]])];
+const ESC_COLMENA=1.6;
+/* nido de la superficie de la Colmena Madre: hay que reventarlos para poder herirla */
+const NIDOSUP=f=>SC(COLMENAFLOT(f),.5);
+REG_ENJ.push(()=>{reg1('colmenamadre',Math.ceil(110*ESC_COLMENA),Math.ceil(80*ESC_COLMENA),SCN(COLMENAMADRE(0),ESC_COLMENA));reg1('colmenamadreL',Math.ceil(110*ESC_COLMENA),Math.ceil(80*ESC_COLMENA),SCN(COLMENAMADRE(1),ESC_COLMENA));
+ reg('nidosup',Math.ceil(22*ESC_NAVE),Math.ceil(20*ESC_NAVE),f=>SCN(NIDOSUP(f),ESC_NAVE));reg1('corazoncolmena',56,52,CORAZONCOLMENA(0));reg1('corazonL',56,52,CORAZONCOLMENA(1))});
+Object.assign(JEFE_ICONO,{colmenamadre:()=>raster(52,38,SC(COLMENAMADRE(0),.46))});
+Object.assign(RETR,{colmenamadre:()=>raster(32,30,T(SC(COLMENAMADRE(0),.36),-4,-1))});
+Object.assign(NOMBRE,{colmenamadre:'La Colmena Madre'});
+Object.assign(ENEM,{
+ colmenamadre:{k:'colmenamadre',vida:1500,vel:0,dano:8,xp:30,ia:'jefe_colmenamadre',r:72,jefe:1,nave:1,n:'LA COLMENA MADRE'},
+ nidosup:{k:'nidosup',vida:45,vel:0,dano:0,xp:2,ia:'nidosup',r:13,fija:1,vuela:1,d:'Los nidos de la superficie de la Colmena Madre: rómpelos para poder herirla.'},
+ corazoncolmena:{k:'corazoncolmena',vida:800,vel:0,dano:6,xp:30,ia:'jefe_corazon',r:28,jefe:1,fija:1,n:'EL CORAZÓN DE LA COLMENA'}});
+const NIDOS_POS=[[-58,-22],[58,-22],[-62,28],[62,28],[0,-50]];
+Object.assign(IA_NUEVAS,{
+ nidosup(e,dt){if(e.madre&&e.madre.hp>0){e.x=e.madre.x+e.dx;e.y=e.madre.y+e.dy}return[0,0]},
+ /* la Colmena Madre. Fase 1: sus nidos la protegen (solo se le hace daño con todos rotos). Fase 2: enjambres por las bocas.
+    Fase 3: un latido que empuja tu nave. Al quedarle una cuarta parte, se abre y te traga: el corazón es el segundo combate */
+ jefe_colmenamadre(e,dt,tg,dT,ang,vel){const p=C.pl;ang=0;vel=0;e.x=CW/2+Math.sin(e.t*.22)*110;e.y=100+Math.sin(e.t*.5)*8;
+  if(!e.nidos){e.nidos=NIDOS_POS.map(([dx,dy])=>{const n=spawnEn('nidosup',e.x+dx,e.y+dy);n.dx=dx;n.dy=dy;n.madre=e;return n})}
+  const vivos=e.nidos.filter(n=>n.hp>0).length,fa=vivos?1:e.hp>e.max*.55?2:3;
+  if(fa!==e.fase){if(e.fase)banner(fa===2?'LOS NIDOS CAEN: LA COLMENA ABRE SUS BOCAS':'LA COLMENA MADRE LATE',1.8);e.fase=fa;(e.fases||(e.fases=[])).push(fa)}
+  e.mulDano=fa===1?0:1;
+  if(fa===1){if(e.t>1)grito('nidosSup','¡No le entra nada! ¡Revienta los nidos de su superficie!');if(e.cd<=0){for(let i=-2;i<=2;i++)disparoEn(e.x,e.y+60,p.x,p.y,e.dano*.5,'#7dff9a',120,i*.2);e.cd=2.6}}
+  if(fa>=2){e.bo=(e.bo??1)-dt;if(e.bo<=0){e.bo=fa===2?4:5;for(const s of[-1,1]){if(C.en.filter(o=>o.k==='langosta').length<12){const o=spawnEn('langosta',e.x+s*80,e.y+50);o.band=1;o.hijo=1;o.giro=s}}grito('bocas','¡Salen langostas por sus bocas!')}
+   if(e.cd<=0){const n=14;for(let i=0;i<n;i++)disparoEn(e.x,e.y+20,e.x+Math.cos(i/n*6.28+e.t),e.y+20+Math.sin(i/n*6.28+e.t),e.dano*.5,'#c0a0ff',100);e.cd=fa===2?2.8:2.2}}
+  if(fa===3){e.lt=(e.lt??2)-dt;e.sk=e.lt<.5?'colmenamadreL':'colmenamadre';if(e.lt<=0){e.lt=4;(C.empujes||(C.empujes=[])).push({x:e.x,y:e.y,r:60,dmg:e.dano*.8,hit:0});sfx('escudo');grito('latidoCM','¡La colmena late! ¡La onda empuja: aléjate!')}}
+  if(e.hp<=e.max*.25)e.hp=0;
+  return[ang,vel]},
+ /* el corazón: crías sin fin, membranas que cierran la sala y un núcleo que solo se puede herir cuando late */
+ jefe_corazon(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;e.x=CW/2;e.y=CH/2-30;
+  e.lat=(e.lat??3.2)-dt;const late=e.lat<1.2;e.mulDano=late?1:0;e.sk=late?'corazonL':null;if(e.lat<=0)e.lat=fu?2.8:3.6;
+  if(late&&!e.avisoLat){e.avisoLat=1;sfx('alarma');grito('nucleo','¡El núcleo late! ¡Dispárale ahora, solo se le puede herir así!')}if(!late)e.avisoLat=0;
+  e.cr=(e.cr??1.5)-dt;if(e.cr<=0){e.cr=fu?2.2:3;if(C.en.length<14)for(let i=0;i<2;i++){const o=spawnEn(Math.random()<.6?'larva':'zangano',e.x+(i?70:-70),e.y+20);o.hijo=1}}
+  if(e.cd<=0){for(let i=0;i<10;i++)disparoEn(e.x,e.y,e.x+Math.cos(i/10*6.28+e.t),e.y+Math.sin(i/10*6.28+e.t),e.dano*.5,'#7dff9a',90);e.cd=fu?2:2.8}
+  C.muro=Math.min(fu?130:70,(C.muro||0)+dt*12);if(fu)grito('membranas','¡Las membranas cierran la sala! ¡No te pegues a las paredes!');
+  return[0,0]}});
+/* el latido de la Colmena Madre empuja la nave; las membranas del corazón estrechan la sala */
+GANCHOS.push({
+ actualiza(dt){const p=C.pl;if(!p)return;
+  if(C.empujes){for(const o of C.empujes){o.r+=120*dt;const d=Math.hypot(p.x-o.x,p.y-o.y)||1;if(Math.abs(d-o.r)<14){p.x+=(p.x-o.x)/d*160*dt;p.y+=(p.y-o.y)/d*160*dt;C.empujado=1;if(!o.hit){o.hit=1;herirJugador(o.dmg,p.x,p.y)}}}C.empujes=C.empujes.filter(o=>o.r<600)}
+  if(C.muro>0){const m=C.muro;if(p.x<m+14){p.x=m+14;if(!C.muroT||C.t>C.muroT){C.muroT=C.t+.6;herirJugador(2,p.x,p.y)}}if(p.x>CW-m-14){p.x=CW-m-14;if(!C.muroT||C.t>C.muroT){C.muroT=C.t+.6;herirJugador(2,p.x,p.y)}}}},
+ dibujaSuelo(g){if(C.muro>0){const m=C.muro;for(const lado of[0,1]){const x0=lado?CW-m:0;g.fillStyle='#3a1a3a';g.fillRect(x0,0,m,CH);g.fillStyle='#5a2a5a';for(let y=0;y<CH;y+=18){const k=Math.sin(C.t*3+y*.1)*3;g.beginPath();g.ellipse(lado?x0+3:m-3,y+9,6+k,9,0,0,6.283);g.fill()}
+   g.strokeStyle='#9a5a9a';g.lineWidth=.6;g.beginPath();g.moveTo(lado?x0:m,0);g.lineTo(lado?x0:m,CH);g.stroke()}}},
+ dibujaAire(g){for(const o of C.empujes||[]){g.save();g.globalAlpha=.5;g.strokeStyle='#7dff9a';g.lineWidth=3;g.beginPath();g.arc(o.x,o.y,o.r,0,6.283);g.stroke();g.globalAlpha=.2;g.lineWidth=9;g.stroke();g.restore()}}});
+
+/* ---------- el final de la campaña ---------- */
+CAMP_DATOS.enjambre.fin={t:'La Colmena Madre calla',d:'Has arrancado el fragmento del Zumbido del corazón de la colmena. La marea se retira; la carta guarda una luz más.'};
+/* al ganar: el fragmento del Zumbido y, según los colonos salvados, trofeos de más */
+CAMP_DATOS.enjambre.alGanar=()=>{LEG.fragmentos=LEG.fragmentos||[];if(!LEG.fragmentos.includes('zumbido')){LEG.fragmentos.push('zumbido');P.fragNuevo='zumbido'}
+ const extra=Math.min(3,Math.floor(colonos()/10));if(extra)ganaTrofeos(extra,'enjambre');LEG.colonosMax=Math.max(LEG.colonosMax||0,colonos())};
+Object.assign(CAMP_DATOS.enjambre.sectores[2],{jefe:'colmenamadre',
+ combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{langosta:1},jefe:'colmenamadre',botin:'mineral',titulo:'La Colmena Madre',rocas:1}),
+ /* al abrirse, la colmena te traga: segundo combate en su corazón */
+ jefe2:()=>({modo:'C',fondo:'colmena',oleadas:1,dur:999,en:{larva:1,zangano:.6},jefe:'corazoncolmena',botin:'mineral',titulo:'El corazón de la colmena',geiser:0})});
+delete ESCENAS.enj_final;
+Object.assign(ESCENAS,{
+ enj_vence2:[{q:'voz',t:'El Gusano se hunde por última vez y no vuelve a salir. Las Galerías quedan en silencio.'},
+  {q:'voz',t:'Pero la carta no calla. Su zumbido apunta a una luna que late: la Colmena Madre. Y en su órbita brillan las luces de la Armada.'}],
+ enj_jefe3:[{q:'voz',t:'La Colmena Madre llena la ventana del puente: una luna de roca y quitina que respira. Por sus bocas sale luz verde.'},
+  {q:'colmenamadre',t:'ZZZZ… LA LUZ VUELVE A CASA. LA LLAVE VUELVE A LA CERRADURA.'},{q:'cap',t:'La llave es mía. Y vengo a por lo que te tragaste.'}],
+ enj_jefe3b:[{q:'voz',t:'La colmena se abre como una flor herida… y te traga. Dentro, todo late.'},
+  {q:'voz',t:'En el centro, un corazón de membrana. Y dentro del corazón, brillando, un fragmento de cristal que zumba como tu carta.'}]});
+/* el final cambia con lo que llevas: el fragmento del Eco y los colonos salvados */
+Object.defineProperty(ESCENAS,'enj_final',{enumerable:true,configurable:true,get:()=>{const k=colonos(),eco=(LEG.fragmentos||[]).includes('eco');return[
+ {q:'voz',t:'El corazón se rompe y el fragmento cae en tu mano. Está caliente, y zumba. La Carta del Vacío lo reconoce y se funde con él.'},
+ {q:'voz',t:'Y entonces lo entiendes: el Enjambre no quería la luz. Quería la llave. Los que hicieron la carta lo crearon como un arma… y lo encerraron. La carta es parte de la llave de su jaula.'},
+ ...(eco?[{q:'voz',t:'El fragmento del Eco, el de los leviatanes, vibra al lado del nuevo. Dos luces de tres. La carta pesa más que nunca.'}]:[]),
+ {q:'trip',t:'Capitán… la señal que llamaba a la colmena no venía de la carta. Venía de mucho más lejos.'},
+ {q:'voz',t:'Al fondo de la radio, muy débil, algo responde. Otro zumbido. Hay otra que canta.'},
+ k>=20?{q:'cap',t:k+' colonos vivos. La Armada quería quemarlos. Que vengan a contarlos.'}:k>0?{q:'cap',t:'Hemos sacado a '+k+' colonos de ahí. No son todos. Pero son.'}:{q:'cap',t:'No hemos salvado a nadie. Que esta luz valga lo que ha costado.'}]}});
+
+/* la Semilla del Enjambre: se compra tras ganar la campaña, con trofeos del Enjambre. Su casco vivo se cura al saltar */
+SHIPS.push({id:'semilla',n:'Semilla del Enjambre',cls:'Vaina viva',d:'Una vaina del Enjambre que dejó de obedecer a la colmena cuando cayó la Madre. Ahora te sigue a ti.',w:66,h:92,hull:'#4a2a80',
+ st:{Casco:4,Bodega:2,Hangar:3,Velocidad:2,Armas:2},eng:[[26,88],[40,88]],tur:[[20,40],[46,40]],nose:[33,4],hook:[33,80],
+ rasgo:{v:'Casco vivo: recupera 2 de casco en cada salto.',c:'Su piel no aguanta el retroceso: el cañón no pasa del primer nivel.'},precio:{ren:300,tro:15,camp:'enjambre',req:'enjambre'},P:SEMILLA});
+Object.assign(ESTILO_NAVE,{semilla:'enjambre'});
+Object.assign(VIS,{semilla:{aux:[[24,80],[42,80]],esc:[[20,24],[46,24],[33,6]],bl:[[16,30,16,60],[50,30,50,60]],pods:[[12,44],[54,44],[13,58],[53,58]],
+ win:[[27,24,39,24]],ant:[[33,8]],med:[[28,56]],dock:[[46,44]],arm:[[22,36],[44,36]],franja:[[20,68,46,68]]}});
+Object.assign(ESCENAS,{nave_semilla:[{q:'voz',t:'La vaina se abre como un capullo. Dentro, el puente huele a tierra mojada y a algo dulce.'},{q:'trip',t:'Capitán… creo que nos ha elegido ella a nosotros.'}]});

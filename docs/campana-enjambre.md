@@ -1,6 +1,6 @@
 # Campaña del Enjambre · Plan
 
-**Estado:** en construcción en la rama `campanas/enjambre-velo`. Fase 0 hecha (catálogo y elección, abajo).
+**Estado:** campaña completa (versión 0.18.0, rama `campanas/enjambre-velo`). Las fases 0 a 3 están hechas: los tres sectores se juegan de principio a fin y el final da el fragmento del Zumbido (ver «Hecho»).
 
 Este documento es la referencia de la campaña. La historia general está en [historia.md](historia.md) (§4.2) y este plan debe respetarla. El modelo de trabajo es el de la [campaña del Leviatán](campana-leviatan.md): la base de varias campañas ya existe (`juego/js/campanas.js`), así que añadir el Enjambre es añadir sus datos, sus enemigos y sus mecánicas.
 
@@ -180,6 +180,21 @@ Cada fase termina con las pruebas (`npm run pruebas`), versión subida y commit.
 - Números: vidas, daños, cuántos saltos entre latidos, cuánto baja la marea cada rescate. Primera estimación y luego `node pruebas/equilibrio.js`.
 - Textos de escenas, eventos y avisos, con el tono de los del Leviatán.
 - Detalles de cada fase de los jefes, una vez elegidos sus diseños.
+
+## Hecho (17-12-2026)
+Todo vive en `juego/js/enjambre.js`, con enganches genéricos nuevos en los motores (`GANCHOS`, `ganchoSec`, `ARMA_TIPOS`, `PLA_EXTRA`, `CUB_EXTRA`, `ESP_EXTRA`, `MARCAS_MAPA`, `ICONOS_EXTRA`; ver `juego/js/campanas.js`). Pruebas: las que empiezan por «campaña del Enjambre» en `pruebas/ejecutar.js`.
+
+- **La marea:** con cada salto infesta `⌊marea/25⌋` destinos por delante (abordajes, pecios, planetas, bases y colonias; nunca el inicio, el jefe ni una estación). Un combate infestado trae un nido (en tierra) o una colmena flotante (en el espacio), un 40 % más de enemigos y un 60 % del botín; ganarlo lo limpia y baja la marea 12 puntos. Se guarda con la partida.
+- **Sector 1 · las Colonias Caídas:** dos o tres colonias, cada una en una columna. Defensa de 45 s hasta que despega la lanzadera (cuenta atrás en pantalla y sobre la lanzadera); rescatar da 4 a 8 colonos, créditos, a veces un tripulante, y baja la marea 10. Dejar una atrás la convierte en nido (+8 de marea). Tres eventos de cuarentena: entregar a los colonos (los pierde todos y da 3 saltos sin cuarentena), negarse (combate contra una patrulla) o sobornar (60 CR). Lugarteniente: el Pastor (su rebaño de colonos lo protege; herido, te los lanza). Jefa: la Reina Hiladora (redes en abanico, telaraña que cierra media sala, crías que bajan del techo).
+- **Sector 2 · las Galerías:** combates de tierra a oscuras (círculo de luz de 90; se ven los ojos de los bichos, los jefes, las redes, los picados, las cargas y el aviso del Gusano). Una de cada tres rutas fuera del camino seguro es un túnel oculto que solo se ve desde uno de sus extremos y queda descubierto al recorrerlo. Lugarteniente: la Reina Zumbadora (vuela, suelta enjambres, alas que brillan). Jefe: el Gusano (bajo tierra te sigue, avisa con el suelo que brilla y sale debajo de ti; tres fases cada vez más rápidas).
+- **Sector 3 · la Colmena Madre:** el latido cierra con membranas de 2 a 4 rutas cada tres saltos y abre las anteriores, sin cerrar nunca la última salida ni el camino seguro al jefe. Lugarteniente: la comandante Vasko y su incineradora (franjas de fuego que avisan y queman; herida, llama a una patrulla de la Armada). Jefa: la Colmena Madre en dos combates: fuera (cinco nidos en su superficie la protegen del todo; luego langostas por las bocas y un latido que empuja la nave; al quedarle una cuarta parte, te traga) y dentro (el corazón solo recibe daño mientras late; crías sin fin y membranas que estrechan la sala).
+- **Enemigos:** zángano, ariete (coraza frontal; panza arriba tras cargar, daño doble), portaesporas y brote, colono infestado, tejedora (redes que frenan y no dejan embestir), nido, langosta (bandadas de cuatro), saco de esporas y colmena flotante. Cada uno con su aviso gritado.
+- **Armas «Colmena»:** lanzalarvas, aguijón de reina y mortero de esporas. Sinergia: con dos, el veneno dura el doble; con tres, los envenenados sueltan una larva aliada al morir. Salen en las tiendas de la campaña (siempre una por tienda) y, tras ganarla, en las de todo el juego. No salen en cofres ni en el botín de los nidos (queda pendiente si se quiere).
+- **Escenarios:** la colonia, la galería y el interior de la colmena (tierra); la nave colonial infestada (abordajes); tres fondos de espacio (estilos 8, 9 y 10) y tres músicas.
+- **Final:** el fragmento del Zumbido (`LEG.fragmentos`), por qué el Enjambre quiere la luz (la carta es parte de la llave de su jaula) y «Hay otra que canta». Una línea más si ya llevas el fragmento del Eco y otra según los colonos salvados. Trofeos: los 5 de siempre y uno más por cada 10 colonos (hasta 3).
+- **La Semilla del Enjambre:** 300 de renombre y 15 trofeos del Enjambre, tras ganar la campaña. Rasgo: recupera 2 de casco en cada salto; coste: el cañón no pasa del primer nivel. Cazas del Enjambre.
+
+**Números:** vidas, daños, tiempos y probabilidades son una primera estimación. Hay que probarlos jugando (y con `node pruebas/equilibrio.js`).
 
 ## Fase 0 · catálogo de diseños (hecha)
 Por petición del usuario, las fases van seguidas y la elección la hace quien implementa; se puede cambiar después. El catálogo está en `herramientas/enjambre/` (`disenos.js` y `catalogo.html`): dos alternativas de cada enemigo, lugarteniente, jefe e icono de arma, tres paletas para la quitina y sprites del juego como referencia de tamaño. Para verlo, servir la carpeta del proyecto (`py -m http.server` en la raíz) y abrir `/herramientas/enjambre/catalogo.html`.

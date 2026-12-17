@@ -10,9 +10,12 @@ Lista de cosas que se dejan para más adelante, apuntada el 16-12-2026, al termi
 ## Hecho desde que se apuntó la lista
 - **Resolución de los píxeles** (versión 0.15.0): se adelantó antes de seguir con las campañas, para que los diseños nuevos ya se hagan con el aspecto final. La densidad pasa de R=2 a R=3 (`juego/js/gfx.js`): cada píxel lógico se pinta con 3×3 píxeles reales, y el juego sigue midiendo 640×360. Personajes y naves ganan detalle fino, y el tramado de fondos y luces sale más fino. R=4 se descartó porque en un móvil de gama media el escenario más lento tardaba unos 3 s (el límite de la prueba es 2,5 s). Con R=3 tarda unos 1,8 s.
 
+- **El canto del Enjambre** (versiones 0.16.0 a 0.18.0, rama `campanas/enjambre-velo`): la campaña entera, con sus tres sectores, la marea, las colonias, la oscuridad, el latido, sus enemigos, jefes, armas «Colmena», escenarios, el fragmento del Zumbido y la Semilla. Detalle en [campana-enjambre.md](campana-enjambre.md). Adelanta el abordaje propio de esa campaña (la nave colonial infestada).
+
 ## Más adelante, sin fecha
-- **Equilibrio:** probar jugando la vida y el daño de los enemigos y jefes nuevos de la ruta del Leviatán. Ahora son una primera estimación. El simulador `node pruebas/equilibrio.js` puede ayudar.
-- **Campañas que faltan:** el canto del Enjambre, el corazón del Velo y el Arca (ver historia.md §4).
+- **Equilibrio:** probar jugando la vida y el daño de los enemigos y jefes nuevos de la ruta del Leviatán y del canto del Enjambre (también cuánto sube y baja la marea, la duración de la defensa de colonias y el radio de luz de las Galerías). Ahora son una primera estimación. El simulador `node pruebas/equilibrio.js` puede ayudar.
+- **Armas «Colmena» en cofres y nidos:** el plan las quería también en el botín de los nidos; ahora solo salen en las tiendas.
+- **Campañas que faltan:** el corazón del Velo y el Arca (ver historia.md §4).
 
 ## Reglas de trabajo que siguen en pie
 - Antes de empezar cualquier trabajo, se explica el plan y se espera a que se valide.

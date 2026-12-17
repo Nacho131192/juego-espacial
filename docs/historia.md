@@ -95,14 +95,15 @@ Tras ganar la primera campaña aparece un paso nuevo en «Nueva partida», antes
 
 **Pregunta que resuelve:** ¿quién manda en el Cinturón? **Pregunta que abre:** ¿qué es la carta y quién la quiere de verdad?
 
-### 4.2 El canto del Enjambre · Reservado (siguiente bloque)
+### 4.2 El canto del Enjambre · En el juego (versión 0.18.0)
+> El detalle está en [campana-enjambre.md](campana-enjambre.md). Donde haya diferencias con este apartado, manda ese documento.
 - **Premisa:** la muerte de la Reina despertó a la colmena entera. La carta la atrae como una baliza. Hay que llegar a la Colmena Madre, que se tragó uno de los fragmentos.
-- **Sectores propuestos:** Campos de Ámbar (colonias humanas infestadas), las Galerías (asteroides huecos convertidos en nidos), la Colmena Madre.
+- **Sectores:** las Colonias Caídas (colonias humanas infestadas; antes «Campos de Ámbar», que chocaba con la capitana Ámbar), las Galerías (asteroides huecos convertidos en nidos), la Colmena Madre.
 - **Perseguidor:** la marea del Enjambre, que crece en vez de perseguir. Cuanto más tardas, más nidos hay en el mapa.
 - **Jefe final:** la Colmena Madre.
 - **Recompensas:** la nave Semilla del Enjambre y los cazas del Enjambre (Aguijón, Caparazón, Vaina, Medusa).
 - **Resuelve:** por qué el Enjambre quiere la luz: la carta es parte de la llave de su jaula.
-- **Abre (reservado):** *«Hay otra que canta».* La señal que llamaba a la Colmena Madre no venía de la carta, sino de mucho más lejos.
+- **Abre (en el juego):** *«Hay otra que canta».* La señal que llamaba a la Colmena Madre no venía de la carta, sino de mucho más lejos.
 
 ### 4.3 El corazón del Velo · Reservado
 - **Premisa:** los cristales del Velo leen la carta y ponen pruebas antes de entregar su fragmento. Hay menos combate y más decisiones, acertijos y eventos.
@@ -113,7 +114,7 @@ Tras ganar la primera campaña aparece un paso nuevo en «Nueva partida», antes
 - **Resuelve:** qué es la carta (un fragmento de la llave del Arca) y quién la hizo.
 - **Abre (fase 1 lo insinúa, aquí se desarrolla):** **los portadores anteriores.** El Archivo guarda la memoria de otros que llevaron la carta. Uno fracasó y otro sigue vivo.
 
-### 4.4 La ruta del Leviatán · Reservado (la más fácil de empezar)
+### 4.4 La ruta del Leviatán · En el juego (versión 0.14.0)
 > **Campaña principal del juego.** El plan detallado y actualizado está en [campana-leviatan.md](campana-leviatan.md): 4 sectores y Cantores aliados. Donde haya diferencias con este apartado, manda ese documento.
 - **Premisa:** sigues a los leviatanes moribundos hasta su cementerio. Allí está el tercer fragmento y la memoria de dónde está el Arca.
 - **Base que ya existe:** el destino «Eco del Leviatán» y su cadena.
@@ -156,7 +157,7 @@ Tras ganar la primera campaña aparece un paso nuevo en «Nueva partida», antes
 | **Almirante Hask** | En el juego | Si sobrevive, es el rival recurrente. **Reservado:** recibe órdenes de alguien que sabe de los precursores. |
 | **La Reina** | En el juego | Reina de avanzadilla del Enjambre (fase 1). |
 | **El Comprador** | Fase 1 (solo nombrado) | Nunca se le ve; como mucho se le oye por un comunicador. Paga por la carta, reconstruye a Ojo Rojo y financia a los balleneros. Es la facción o el villano para después del Arca. |
-| **La Colmena Madre** | Reservado | Jefa final del Enjambre. |
+| **La Colmena Madre** | En el juego | Jefa final del Enjambre, en dos combates (fuera y su corazón). |
 | **El Archivero** | Reservado | Jefe del Velo; quizá no sea un combate. |
 | **Los portadores anteriores** | Fase 1 (insinuado) | La carta tuvo otros dueños. Uno fracasó y otro sigue vivo: rival futuro o precuela. |
 
@@ -206,7 +207,7 @@ Cada nave bloqueada tiene un **evento en partida** (sale aparte de los demás, u
 | Golondrina | Nave correo que lleva a bordo una carta que nunca llegó a su destino. |
 | Peregrina | Nave templo de la Orden; sus vidrieras muestran un leviatán. |
 | Fortuna | Se gana en una partida contra la dueña del casino, que hace trampas. |
-| Semilla, Prisma, Ballena del vacío, Arca | Se ganan en su campaña. |
+| Semilla, Prisma, Ballena del vacío, Arca | Se ganan en su campaña. La Ballena del vacío y la Semilla ya están en el juego. |
 
 ---
 
@@ -219,7 +220,7 @@ Cada nave bloqueada tiene un **evento en partida** (sale aparte de los demás, u
 | 3 | **Los portadores anteriores** | Grabadas en la carta hay marcas de otros dueños; el capitán las ve al cruzar la Frontera. | El Archivo del Velo; un rival que también quiere la carta. | En el juego (insinuado) |
 | 4 | **La puerta del Arca** | El final de la primera campaña: «un tesoro al final de todas». | El final del arco: los precursores huyeron de algo. | En el juego (insinuado) |
 | 5 | Por encima de Hask | «Tengo órdenes de arriba». | Campaña dentro de la Armada; el alto mando sabe de los precursores. | En el juego (una frase) |
-| 6 | «Hay otra que canta» | Al vencer a la Colmena Madre. | Otra colmena, u otra arma precursora. | Reservado |
+| 6 | «Hay otra que canta» | Al vencer a la Colmena Madre. | Otra colmena, u otra arma precursora. | En el juego (final del Enjambre) |
 | 7 | El leviatán que falta | Un hueco en el cementerio. Es el que duerme en la Frontera (cadena del Leviatán). | Un leviatán vivo, o una cría; aliado o amenaza. | Plantado (cadena del Leviatán) |
 | 8 | La profecía peregrina | «Cinco cantos»; solo se cumplen cuatro. | La Orden como protagonista de algo posterior. | Reservado |
 | 9 | Arcos de capitán | Se cierran a medias; la decisión del evento final queda guardada. | Una última escena de cada capitán, según lo que eligió. | En el juego |
