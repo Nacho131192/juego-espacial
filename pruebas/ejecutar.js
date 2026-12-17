@@ -503,6 +503,32 @@ const PRUEBAS={
   afirmar(r.ocultasAntes>0&&r.vistaAlLado,'las rutas ocultas no se ocultan o no aparecen al lado: '+JSON.stringify(r));
   afirmar(r.caminoAlJefe,'las rutas ocultas dejan el jefe sin camino');
   afirmar(r.vistas>0&&r.trasRecargar===r.vistas,'las rutas descubiertas se pierden al recargar: '+JSON.stringify(r));return p},
+ 'campaña del Enjambre: las Galerías se juegan enteras':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'enjambre'});prepararPartida();P.sector=2;P.mapa=generarSector(2);P.nodo=P.mapa.inicio;ICONOS_MAPA=null;irMapa()});await sinConsejos(p);
+  const paso=n=>p.evaluate(n=>{for(let i=0;i<n;i++){if(C&&C.estado==='jugando'){C.timer=99;pasoCombate(1/60)}}return true},n);
+  let r=await p.evaluate(()=>({zum:combateDe('elite',2).jefe,gus:combateDe('jefe',2).jefe,esc:['enj_lug2','enj_jefe2','enj_vence2'].every(k=>ESCENAS[k]&&ESCENAS[k].length)}));
+  /* la Zumbadora se ve a oscuras: sus alas brillan */
+  await combatir(p,'combateDe("elite",2)');await paso(260);
+  r.zumbadoraVisible=await p.evaluate(()=>{const e=C.jefe;C.pl.x=CW/2;C.pl.y=CH-60;e.x=CW/2;e.y=80;const[c,x]=cv2(W,H);dibujaCombate(x);
+   let max=0;for(let dx=-24;dx<=24;dx+=3)for(let dy=-20;dy<=20;dy+=3){const v=c.getContext('2d').getImageData(Math.round((e.x+dx)*R),Math.round((e.y+dy)*R),1,1).data;max=Math.max(max,v[0]+v[1]+v[2])}return oscuroEnj()&&max>150});
+  afirmar(await ganar(p)==='resultado','el combate de la Zumbadora no termina');await p.evaluate(()=>{cerrarModales();C=null});
+  /* el Gusano avisa antes de salir y pasa por sus tres fases */
+  await combatir(p,'combateDe("jefe",2)');await paso(200);
+  Object.assign(r,await p.evaluate(()=>{const e=C.jefe;C.pl.hp=C.pl.max=9999;let avisaAntes=true,vistoAviso=false;
+   for(const k of[1,.6,.3]){e.hp=e.max*k;for(let i=0;i<60*5;i++){C.timer=99;const st=e.st;pasoCombate(1/60);if(e.st===1)vistoAviso=true;if(st!==2&&e.st===2&&!vistoAviso)avisaAntes=false;if(e.st===2)vistoAviso=false}}
+   return{gusanoAvisaAntes:avisaAntes&&(e.salidas||0)>0&&(e.avisos||0)>=(e.salidas||0),fasesGusano:e.fases||[]}}));
+  const est=await ganar(p);await p.evaluate(()=>{cerrarModales();C=null});
+  /* la sinergia Colmena: con dos armas el veneno dura el doble; con tres, los envenenados sueltan una larva aliada */
+  await p.evaluate(()=>{P.cap.armas=[{id:'lanzalarvas',t:1},{id:'aguijon',t:1}];P.cap.st&&0});await combatir(p,'combateDe("planeta",2)');
+  r.co2Dobla=await p.evaluate(()=>{C.en=[];const e=spawnEn('colono',CW-40,40);envenenar(e,1);return S('co2')&&e.venT===6});await p.evaluate(()=>{C=null});
+  await p.evaluate(()=>{P.cap.armas=[{id:'lanzalarvas',t:1},{id:'aguijon',t:1},{id:'morteroesp',t:1}];P.nave.salas.armeria=Math.max(2,P.nave.salas.armeria)});await combatir(p,'combateDe("planeta",2)');
+  r.co3Larva=await p.evaluate(()=>{C.en=[];C.spawn=999;const e=spawnEn('colono',CW-40,40);envenenar(e,1);const n0=(C.larvasAl||[]).length;e.hp=0;C.timer=99;pasoCombate(1/60);return S('co3')&&(C.larvasAl||[]).length>n0});
+  await p.evaluate(()=>{C=null});
+  afirmar(r.zum==='zumbadora'&&r.gus==='gusano'&&r.esc,'el sector 2 no tiene su lugarteniente, su jefe o sus escenas: '+JSON.stringify(r));
+  afirmar(r.zumbadoraVisible&&r.gusanoAvisaAntes,'a oscuras no se ve a la Zumbadora o el Gusano no avisa: '+JSON.stringify(r));
+  afirmar(r.fasesGusano.join()==='1,2,3','el Gusano no pasa por sus fases: '+r.fasesGusano.join());
+  afirmar(r.co2Dobla&&r.co3Larva,'la sinergia Colmena no hace lo suyo: '+JSON.stringify(r));
+  afirmar(est==='resultado','el sector 2 no termina');return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);

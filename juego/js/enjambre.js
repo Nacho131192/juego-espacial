@@ -470,3 +470,82 @@ ESP_EXTRA[9]={neb:[['#120e18','#18121e','#1e1626','#241a2e'],['#0e1210','#121814
 SECT_MUS[8]={raiz:38,modo:'eolico',prog:[0,6,5,6],bpm:68,bpmC:110};
 Object.assign(MELOS,{mapa9:'0:12 .:4|2:8 0:8|3:12 .:4|2:4 0:4 6:8|0:12 .:4|5:8 3:8|2:12 .:4|0:16',
  combate9:'0:2 .:2 0:2 2:2 3:4 2:4|0:2 .:2 0:2 6:2 5:8|3:2 .:2 3:2 5:2 6:4 5:4|3:4 2:4 0:8'});
+
+/* =====================================================================================
+   Sector 2: la Reina Zumbadora (lugarteniente), el Gusano (jefe), el mortero de esporas y la sinergia «Colmena»
+   ===================================================================================== */
+/* zumbadora A (64×54) */
+const ZUMBADORA=f=>[
+  ...[[28,22,26,18],[34,22,-26,18]].flatMap(([x,y,lx,ly])=>[['p',[x,y,x-lx,y-ly+(f?4:-2),x-lx*.8,y+4],'#7dff9a',{glow:1}],['p',[x,y+4,x-lx*.9,y+ly*.4+(f?2:-2),x-lx*.4,y+10],'#5ac87a',{glow:1}]]),
+  ['e',31,14,7,6,Q4],['e',31,26,8,7,Q3],['p',[24,30,38,30,35,46,31,52,27,46],Q1],['p',[30,50,31,56,32,50],QVE],
+  ...[0,1,2].map(i=>['r',25+i*0,34+i*4.4,12-i*2,1.6,'#ffe94a']),...ojosQ([[28,13],[34,13]],1.4),...[0,1,2].map(i=>['p',[26+i*5,8,28+i*5,3,30+i*5,8],AU]),
+  ...DT([['l',26,22,36,22,.5,QB,.8]])];
+/* gusano A (56×66) */
+const GUSANO=f=>[
+  ['e',28,60,24,6,'#2a1e18'],...[0,1,2,3,4].map(i=>['e',28,54-i*9,14-i*.8,6,i%2?Q1:Q3]),
+  ...[0,1,2,3,4].map(i=>{const a=-Math.PI/2+(i-2)*.62;return['p',[28,14,28+Math.cos(a-.3)*10,14+Math.sin(a-.3)*10,28+Math.cos(a)*(18+f*2),14+Math.sin(a)*(18+f*2),28+Math.cos(a+.3)*10,14+Math.sin(a+.3)*10],i%2?Q2:QMEM]}),
+  ['e',28,14,8,5,'#2a0a1a'],...[0,1,2,3,4,5].map(i=>['p',[22+i*2.4,12,23.2+i*2.4,16,24.4+i*2.4,12],QB]),['e',28,15,3,2,QVE,{glow:1}],
+  ...DT([...[0,1,2,3,4].map(i=>['l',16+i*.8,54-i*9,40-i*.8,54-i*9,.6,QB,.6])])];
+REG_ENJ.push(()=>{regB('zumbadora',64,54,ZUMBADORA);regB('gusano',56,66,GUSANO)});
+Object.assign(JEFE_ICONO,{gusano:()=>raster(36,44,SC(GUSANO(0),.62)),zumbadora:()=>raster(40,34,SC(ZUMBADORA(0),.62))});
+Object.assign(RETR,{zumbadora:()=>raster(32,30,T(SC(ZUMBADORA(0),.5),0,-2)),gusano:()=>raster(32,30,T(SC(GUSANO(0),.55),1,-3))});
+Object.assign(NOMBRE,{zumbadora:'La Reina Zumbadora',gusano:'El Gusano de las Galerías'});
+Object.assign(ENEM,{
+ zumbadora:{k:'zumbadora',vida:560,vel:52,dano:6,xp:20,ia:'jefe_zumbadora',r:26,jefe:1,lug:1,vuela:1,n:'LA REINA ZUMBADORA'},
+ gusano:{k:'gusano',vida:900,vel:70,dano:8,xp:30,ia:'jefe_gusano',r:28,jefe:1,n:'EL GUSANO DE LAS GALERÍAS'}});
+Object.assign(IA_NUEVAS,{
+ /* la Reina Zumbadora: vuela en círculos alrededor del capitán, lanza enjambres de zánganos y ráfagas de aguijones */
+ jefe_zumbadora(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;
+  const a=e.t*(fu?.9:.6),tx=p.x+Math.cos(a)*130,ty=p.y-40+Math.sin(a)*70;
+  e.enj=(e.enj??2)-dt;if(e.enj<=0){e.enj=fu?4.5:6;if(C.en.filter(o=>o.k==='zangano').length<9){const z=spawnEn('zangano',e.x,e.y+10);z.cd=1}grito('enjambreZ','¡La Zumbadora suelta un enjambre! ¡Atento a los picados!')}
+  if(e.cd<=0){const n=fu?7:5;for(let i=0;i<n;i++)disparoEn(e.x,e.y+16,p.x,p.y,e.dano*.5,'#7dff9a',150,(i-(n-1)/2)*.14);e.cd=fu?1.8:2.6}
+  return[Math.atan2(ty-e.y,tx-e.x),vel]},
+ /* el Gusano: se hunde, te sigue bajo tierra, avisa (el suelo tiembla y brilla) y sale debajo de ti. Cada fase, más rápido */
+ jefe_gusano(e,dt,tg,dT,ang,vel){const p=C.pl,fa=e.hp>e.max*.66?1:e.hp>e.max*.33?2:3,K=[0,1,1.45,1.9][fa];
+  if(fa!==e.fase){if(e.fase)banner(fa===2?'EL GUSANO SE ENFURECE':'EL GUSANO ATACA SIN PARAR',1.8);e.fase=fa;(e.fases||(e.fases=[])).push(fa)}
+  if(!e.gIni){e.gIni=1;e.st=0;e.tt=1.5;e.bajo=1;e.sk='monticulo'}
+  if(e.st===0){e.tt-=dt;if(e.tt<=0){e.st=1;e.tt=.95/K;e.x=p.x;e.y=p.y;e.avisos=(e.avisos||0)+1;sfx('excava',e.x);grito('gusano','¡El suelo tiembla! ¡El Gusano va a salir debajo de ti: apártate del brillo!')}return[Math.atan2(p.y-e.y,p.x-e.x),vel*K]}
+  if(e.st===1){e.tt-=dt;e.fl=(e.t*16|0)%2?.05:0;if(e.tt<=0){e.st=2;e.tt=3.2/K;e.bajo=0;e.sk=null;e.salidas=(e.salidas||0)+1;boom(e.x,e.y,24);sfx('emerge',e.x);if(OPC.sacudida)C.shake=.3;
+    if(Math.hypot(p.x-e.x,p.y-e.y)<36)herirJugador(e.dano*1.6,e.x,e.y);for(const a of C.al)if(!a.ko&&Math.hypot(a.x-e.x,a.y-e.y)<36)herirAliado(a,e.dano)}return[ang,0]}
+  e.tt-=dt;if(e.cd<=0){const n=fa===3?10:6;for(let i=0;i<n;i++)disparoEn(e.x,e.y-20,e.x+Math.cos(i/n*6.28),e.y-20+Math.sin(i/n*6.28),e.dano*.5,'#c0a0ff',110);e.cd=1.4/K}
+  if(fa===3&&e.t%6<dt)for(let i=0;i<2;i++)spawnEn('larva',e.x+(i?30:-30),e.y+10);
+  if(e.tt<=0){e.st=0;e.tt=(fa===1?2.2:1.6)/K;e.bajo=1;e.sk='monticulo';sfx('excava',e.x)}return[ang,0]}});
+GANCHOS.push({
+ dibujaSuelo(g){for(const e of C.en)if(e.k==='gusano'&&e.st===1){const k=(C.t*12|0)%2;g.strokeStyle=k?'#ff4d6d':'#ffcf5a';g.lineWidth=1.2;g.beginPath();g.ellipse(e.x,e.y,36,26,0,0,6.283);g.stroke();
+  g.globalAlpha=.25;g.fillStyle='#ffcf5a';g.beginPath();g.ellipse(e.x,e.y,30,21,0,0,6.283);g.fill();g.globalAlpha=1}},
+ /* a oscuras, el aviso del Gusano también se ve */
+ dibujaLuz(g){for(const e of C.en)if(e.k==='gusano'&&e.st===1){g.strokeStyle=(C.t*12|0)%2?'#ff4d6d':'#ffcf5a';g.lineWidth=1.4;g.beginPath();g.ellipse(e.x,e.y,36,26,0,0,6.283);g.stroke();
+  for(let i=0;i<8;i++){const a=i*.785+C.t*3;g.fillStyle='#ffcf5a';g.fillRect(e.x+Math.cos(a)*30-1,e.y+Math.sin(a)*21-1,2,2)}}}});
+
+/* el mortero de esporas: una bola que revienta en una nube que frena y envenena */
+Object.assign(ARMAS,{morteroesp:{n:'Mortero de esporas',d:'Lanza una bola que revienta en una nube: frena y envenena a lo que queda dentro.',dano:3,cd:1.6,alc:220,col:'#b8e080',tipo:'esporas',precio:85,icono:'mesp',et:['colmena','explosivo'],camp:'enjambre'}});
+ARMA_TIPOS.esporas=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;
+ (C.bolasEsp||(C.bolasEsp=[])).push({x0:p.x,y0:p.y-6,tx:tg.x,ty:tg.y,t:0,dur:.55,dmg,ven:dmg*.5*(1+.4*((w.a.t||1)-1))});sfx('lanzar',p.x)};
+GANCHOS.push({
+ actualiza(dt){if(C.bolasEsp){for(const b of C.bolasEsp){b.t+=dt;if(b.t>=b.dur){b.fin=1;explosion(b.tx,b.ty,22*areaMul(),b.dmg);(C.nubesAl||(C.nubesAl=[])).push({x:b.tx,y:b.ty,r:34*areaMul(),t:3.5,tk:0,ven:b.ven})}}C.bolasEsp=C.bolasEsp.filter(b=>!b.fin)}
+  if(C.nubesAl){for(const n of C.nubesAl){n.t-=dt;n.tk-=dt;const tick=n.tk<=0;if(tick)n.tk=.5;
+    for(const e of C.en){if(e.hp<=0||e.bajo||Math.hypot(e.x-n.x,(e.y-n.y)*1.3)>n.r)continue;if(!e.E.jefe&&!e.E.fija){e.x-=e.vx*dt*.5;e.y-=e.vy*dt*.5}if(tick)envenenar(e,n.ven)}}C.nubesAl=C.nubesAl.filter(n=>n.t>0)}},
+ dibujaSuelo(g){for(const n of C.nubesAl||[]){const a=Math.min(1,n.t/.8);g.globalAlpha=.28*a;g.fillStyle='#6a8a3a';g.beginPath();g.ellipse(n.x,n.y,n.r,n.r*.75,0,0,6.283);g.fill();
+  g.globalAlpha=.5*a;g.fillStyle='#c8f090';for(let i=0;i<6;i++){const k=i*1.1+C.t;g.fillRect(n.x+Math.cos(k)*n.r*.6,n.y+Math.sin(k*1.4)*n.r*.4,2,2)}g.globalAlpha=1}},
+ dibujaAire(g){for(const b of C.bolasEsp||[]){const k=b.t/b.dur,x=b.x0+(b.tx-b.x0)*k,y=b.y0+(b.ty-b.y0)*k-Math.sin(Math.PI*k)*40;g.fillStyle=OUT;g.beginPath();g.arc(x,y,3.6,0,6.283);g.fill();g.fillStyle='#8aaa5a';g.beginPath();g.arc(x,y,3,0,6.283);g.fill();g.fillStyle='#e8ffb0';g.fillRect(x-1,y-1.4,1.4,1.4)}},
+ /* sinergia Colmena 3: los enemigos envenenados sueltan una larva aliada al morir */
+ baja(e){if(e.venT>0&&!e.sucked&&C.sin&&C.sin.some(q=>q.id==='co3'))larvaAliada(e.x,e.y,2.4*C.cs.dano)}});
+SINERGIAS.push({et:'colmena',n:2,id:'co2',d:'El veneno dura el doble'},{et:'colmena',n:3,id:'co3',d:'Los enemigos envenenados sueltan una larva aliada al morir'});
+/* sinergia Colmena 2: el veneno dura el doble */
+/* (armas2.js se carga después que este archivo: el envoltorio se pone al registrar los sprites, una sola vez) */
+REG_ENJ.push(()=>{if(envenenar.co2)return;const envenenar0=envenenar;envenenar=function(e,v){envenenar0(e,v);if(C&&C.sin&&C.sin.some(q=>q.id==='co2'))e.venT=6};envenenar.co2=1});
+
+/* ---------- el sector 2, con su lugarteniente y su jefe ---------- */
+CAMP_DATOS.enjambre.fin={t:'El Gusano ha caído',d:'Las Galerías quedan en silencio. Pero el zumbido de la carta apunta más adentro: a la Colmena Madre.'};
+Object.assign(CAMP_DATOS.enjambre.sectores[1],{jefe:'gusano',
+ elite:()=>({modo:'C',fondo:'galeria',oleadas:1,dur:999,en:{zangano:1.5,larva:.6},jefe:'zumbadora',botin:'mineral',titulo:'La Reina Zumbadora',geiser:0}),
+ combJefe:()=>({modo:'C',fondo:'galeria',oleadas:1,dur:999,en:{larva:1,zangano:.6},jefe:'gusano',botin:'mineral',titulo:'El Gusano de las Galerías',geiser:0})});
+Object.assign(ESCENAS,{
+ enj_lug2:[{q:'voz',t:'En la oscuridad de la galería se encienden cuatro alas de luz verde. El zumbido llena el túnel.'},
+  {q:'zumbadora',t:'Zzzz… la pequeña luz cálida. Mi hermana tejía. Yo canto. Y todas mis hijas cantan conmigo.'},{q:'cap',t:'Pues vamos a apagar el coro.'}],
+ enj_jefe2:[{q:'voz',t:'Al fondo de las Galerías, el suelo respira. Algo enorme se mueve bajo la roca, siguiendo la luz de la carta.'},
+  {q:'trip',t:'Capitán… el suelo tiembla. No te quedes quieto.'},{q:'cap',t:'Que salga. Lo estamos esperando.'}],
+ enj_vence2:[{q:'voz',t:'El Gusano se hunde por última vez y no vuelve a salir. Las Galerías quedan en silencio.'},
+  {q:'voz',t:'Pero la carta no calla. Su zumbido apunta a una luna que late: la Colmena Madre. Y en su órbita brillan las luces de la Armada.'}],
+ enj_final:[{q:'voz',t:'El Gusano se hunde por última vez y no vuelve a salir. Las Galerías quedan en silencio.'},
+  {q:'voz',t:'Fin provisional: el canto del Enjambre sigue en el sector 3, la Colmena Madre, que todavía está en construcción.'}]});
