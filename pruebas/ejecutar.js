@@ -1014,6 +1014,47 @@ const PRUEBAS={
   const ri=await p.evaluate(()=>{const pl=C.pl;C.spawn=999;pl.x=CW/2;pl.y=CH-30;const h=pl.hp=pl.max=9999;for(let i=0;i<120;i++){C.timer=99;pl.x=CW/2;pl.y=CH-30;pasoCombate(1/60)}
    const v={fac:C.rinaN===6,golpes:(C.rinaGolpes||0)>0,riñen:C.rina>0};const e=C.en.find(q=>q.fac&&q.hp>0);pl.x=e.x;pl.y=e.y+40;C.timer=99;pasoCombate(1/60);v.acaba=!(C.rina>0);return v});
   afirmar(ri.fac&&ri.golpes&&ri.riñen&&ri.acaba,'las facciones no se pelean entre ellas como deben: '+JSON.stringify(ri));return p},
+ 'campaña del Arca: Hask con armadura y el Guardián en dos combates':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'arca'});prepararPartida();P.sector=3;P.mapa=generarSector(3);P.nodo=P.mapa.inicio;ICONOS_MAPA=null;irMapa()});await sinConsejos(p);
+  let r=await p.evaluate(()=>({lug:combateDe('elite',3).jefe,jefe:combateDe('jefe',3).jefe,jefe2:combateDe('jefe2',3).jefe,icono:!!iconosMapa().jefe,
+   escenas:['arc_lug3','arc_jefe3','arc_jefe3b','arc_final'].every(k=>ESCENAS[k]&&ESCENAS[k].length),sprites:['haskarm','guardianF','guardianP','copiaG'].every(k=>spr[k]&&spr[k][0].width>0)}));
+  /* Hask: el escudo absorbe y devuelve el daño en una onda; carga en línea; llama a sus soldados */
+  await combatir(p,'combateDe("elite",3)');
+  Object.assign(r,await p.evaluate(()=>{const e=C.jefe,pl=C.pl,v={};e.entra=0;C.en=C.en.filter(o=>o===e);C.spawn=999;e.hp=e.max=9999;
+   const paso=n=>{for(let i=0;i<n;i++){C.timer=99;C.spawn=999;pl.hp=pl.max=9999;pasoCombate(1/60)}};pl.x=e.x+150;pl.y=e.y;
+   e.ec=0;e.cc=99;e.or=99;paso(2);v.escudo=e.esc>0;const h=e.hp;golpe(e,80);v.absorbe=e.hp===h&&e.acum>=80;
+   C.ondasK=[];e.esc=.01;paso(2);v.devuelve=(C.ondasK||[]).length>0&&C.devHask===1;
+   e.ec=99;e.cc=0;e.carga=null;paso(2);v.avisaCarga=!!e.carga&&e.carga.f===0;paso(60);v.carga=(C.cargasHask||0)>=1;
+   e.or=0;e.cc=99;e.carga=null;paso(2);v.ordenes=C.ordenesHask===1&&C.en.filter(o=>o!==e).length>=2;return v}));
+  afirmar(await ganar(p)==='resultado','el combate de Hask no termina');await p.evaluate(()=>{cerrarModales();C=null});
+  /* el Guardián, fuera: los anillos golpean salvo en el hueco; su pulso frena y roba carga */
+  await combatir(p,'combateDe("jefe",3)');
+  Object.assign(r,await p.evaluate(()=>{const e=C.jefe,pl=C.pl,v={};e.entra=0;C.en=C.en.filter(o=>o===e);C.spawn=999;e.hp=e.max=9999;e.ba=99;e.pu=99;e.cd=99;e.hm=99;
+   const paso=n=>{for(let i=0;i<n;i++){C.timer=99;C.spawn=999;pl.hp=pl.max=9999;e.cd=99;pasoCombate(1/60)}};paso(2);
+   const prueba=(enHueco)=>{C.barridos=[];C.barridoGolpes=0;const a=Math.PI/2;pl.x=e.x+Math.cos(a)*150;pl.y=e.y+Math.sin(a)*150;pl.inv=0;pl.dash=null;
+    C.barridos.push({x:e.x,y:e.y,r:140,v:80,huecos:[enHueco?a:a+Math.PI],gira:0,ancho:.9,dmg:5,hit:0});for(let i=0;i<20;i++){C.timer=99;pl.hp=pl.max=9999;pl.x=e.x;pl.y=C.barridos.length?C.barridos[0].y+150:pl.y;pl.inv=0;pasoCombate(1/60)}return C.barridoGolpes||0};
+   v.fuera=prueba(false)===1;v.hueco=prueba(true)===0;
+   C.barridos=[];C.pulso={c:1};pl.lento=0;pl.inv=0;pl.dash=null;e.pu=0;const lejos=n=>{for(let i=0;i<n;i++){C.timer=99;C.spawn=999;pl.hp=pl.max=9999;e.cd=99;pl.x=e.x;pl.y=e.y+200;pl.inv=0;pasoCombate(1/60)}};lejos(2);v.avisa=e.cargaP>0;lejos(160);v.frena=(C.frenadoG||0)>=1&&C.pulso.c<.9&&pl.lento>0;
+   e.ba=0;paso(2);v.lanza=(C.barridos||[]).length>0;return v}));
+  afirmar(await ganar(p)==='resultado','el combate del Guardián, fuera, no termina');
+  /* el Guardián, ante la puerta: casi inmune; el pulso le abre la máscara; fases con su eco */
+  await p.evaluate(()=>{cerrarModales();C=null});await combatir(p,'combateDe("jefe2",3)');
+  Object.assign(r,await p.evaluate(()=>{const e=C.jefe,pl=C.pl,v={};e.entra=0;C.en=C.en.filter(o=>o===e);C.spawn=999;
+   const paso=n=>{for(let i=0;i<n;i++){C.timer=99;C.spawn=999;pl.hp=pl.max=9999;pasoCombate(1/60)}};paso(2);
+   v.fase0=e.frag==='zumbido';let h=e.hp;golpe(e,100);v.casiInmune=h-e.hp>0&&h-e.hp<=25;
+   C.pulso={c:0};paso(120);v.cargaSola=C.pulso.c>0;
+   C.pulso={c:1};lanzarPulso();paso(2);v.abre=e.abierto>0;h=e.hp;golpe(e,100);v.abierta=h-e.hp>=150;
+   v.bichos=C.en.some(o=>o.k==='bug'||o.k==='zangano');
+   e.hp=e.max*.5;e.abierto=0;C.en=C.en.filter(o=>o===e);paso(80);v.fase1=e.frag==='reflejo'&&C.en.some(o=>o.k==='copiaG');
+   e.hp=e.max*.2;C.ondasK=[];paso(200);v.fase2=e.frag==='eco'&&(C.ondasK||[]).length>0;v.fases=(e.fases||[]).join('');return v}));
+  afirmar(await ganar(p)==='resultado','el combate del Guardián ante la puerta no termina');
+  afirmar(r.lug==='haskarm'&&r.jefe==='guardianF'&&r.jefe2==='guardianP'&&r.icono&&r.escenas&&r.sprites,'faltan Hask, el Guardián, sus dibujos o sus escenas: '+JSON.stringify(r));
+  afirmar(r.escudo&&r.absorbe&&r.devuelve,'el escudo de Hask no absorbe y devuelve el daño: '+JSON.stringify(r));
+  afirmar(r.avisaCarga&&r.carga&&r.ordenes,'Hask no carga o no llama a sus soldados: '+JSON.stringify(r));
+  afirmar(r.fuera&&r.hueco&&r.lanza,'los anillos del Guardián no golpean fuera del hueco (o golpean en él): '+JSON.stringify(r));
+  afirmar(r.avisa&&r.frena,'el pulso del Guardián no avisa, no frena o no roba carga: '+JSON.stringify(r));
+  afirmar(r.fase0&&r.casiInmune&&r.cargaSola&&r.abre&&r.abierta&&r.bichos,'el Guardián ante la puerta no depende del pulso: '+JSON.stringify(r));
+  afirmar(r.fase1&&r.fase2&&r.fases==='012','las tres fases del Guardián no hacen lo suyo: '+JSON.stringify(r));return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);

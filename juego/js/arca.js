@@ -568,15 +568,12 @@ GANCHOS.push({
 const _golpeRina=golpe;golpe=function(e,d,...r){if(C&&C.golpeRina){const q=C.pulso?C.pulso.c:0;_golpeRina(e,d,...r);if(C.pulso)C.pulso.c=q;return}_golpeRina(e,d,...r)};
 
 /* ---------- el sector 3 ---------- */
-CAMP_DATOS.arca.sectores.push({n:'El Corazón del Arca',d:'Dentro del Arca: salas doradas, glifos que se encienden y, al fondo, la puerta. Todos los que querían la carta han llegado a la vez.',planeta:'corazon',pc:['#2a2630','#5a4a30','#fff4d0'],jefe:'insigniaH',esp:16,mus:16,
+CAMP_DATOS.arca.sectores.push({n:'El Corazón del Arca',d:'Dentro del Arca: salas doradas, glifos que se encienden y, al fondo, la puerta. Todos los que querían la carta han llegado a la vez.',planeta:'corazon',pc:['#2a2630','#5a4a30','#fff4d0'],jefe:'guardianF',esp:16,mus:16,
  perseguidor:{n:'Todos a la vez',corto:'Todos',de:'de todos',barra:'Todos te persiguen',alcanza:'¡Te han alcanzado! Y no vienen solos.',emboscada:emboscadaTodos},
  aviso:'Las tres cerraduras: en tres columnas de la carta, cada destino es una cerradura de un fragmento. Ábrelas para llegar al Guardián. Todos te persiguen a la vez, y la amenaza sube más deprisa.',
  mapaListo:mapaCorazon,rutaVisible:rutaVisibleCor,dibujaRuta:dibujaCorazon,dibujaMapaExtra:barraCorazon,clickBloqueado:clickPuerta,
  /* todos a la vez: la persecución sube un 50 % más */
- trasSalto:(msgs,n)=>{premioPuerta(msgs,n);P.amenaza+=Math.round(avancePersecucion()*.5)},trasGanar:trasGanarArc,
- /* provisional (bloque A): el Heraldo y la nave de Hask, hasta que lleguen Hask con armadura y el Guardián */
- elite:()=>({modo:'C',fondo:'corazon',oleadas:1,dur:999,en:{vigia:.4},jefe:'heraldo',botin:'cr',titulo:'El Heraldo, otra vez',geiser:0}),
- combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:1,heraldom:.5},jefe:'insigniaH',botin:'chatarra',titulo:'La nave insignia de Hask, otra vez',armada:1,rocas:2})});
+ trasSalto:(msgs,n)=>{premioPuerta(msgs,n);P.amenaza+=Math.round(avancePersecucion()*.5)},trasGanar:trasGanarArc});
 /* los combates de siempre en el Corazón */
 for(const[k,v]of Object.entries({
  mercante:{en:{vigia:1,garra:.6,selloP:.35,granaderoP:.4},titulo:'Una sala de guardia precursora'},
@@ -605,8 +602,131 @@ SECT_MUS[15]={raiz:41,modo:'armonica',prog:[0,5,6,4],bpm:62,bpmC:122};
 Object.assign(MELOS,{mapa16:'0:8 2:8|4:12 .:4|7:8 6:8|4:12 .:4|2:8 4:8|6:8 7:8|9:4 7:4 6:8|7:16',
  combate16:'0:2 4:2 7:4 6:2 4:2 2:4|0:2 2:2 4:4 7:8|9:2 7:2 6:2 4:2 7:4 9:4|11:4 9:4 7:8'});
 
-/* ---------- escenas del sector 3 (provisionales hasta el bloque C) ---------- */
+
+/* =====================================================================================
+   Fase 3, bloque B: Hask con armadura precursora (lugarteniente) y el Guardián del Arca en dos combates (jefe):
+   fuera, en el espacio (anillos que barren y su propio pulso), y ante la puerta, en tierra (tres fases, una por fragmento;
+   solo el pulso de la llave le abre la máscara). Los dibujos salen del catálogo (herramientas/arca/).
+   ===================================================================================== */
+/* haskarm B (46×56): la exoarmadura de bronce; dentro, la cara de Hask tras un visor cian */
+const HASKV='#7fe3ff';
+const HASKARM=f=>[
+  ['e',23,54,14,2.4,'#0a0806'],['r',13,38,7,15-f,K1],['r',26,38,7,15-(1-f),K2],['r',12,50-f,9,4,K3],['r',25,50-(1-f),9,4,K3],
+  ['p',[9,16,37,16,35,40,11,40],K1,{g:'m'}],['p',[23,16,37,16,35,40,23,40],K2,{g:'m'}],['r',11,30,24,1.6,KO],
+  ['e',6,22,5,6,K3],['e',40,22,5,6,K3],['r',3,26,6,12,K1],['r',37,26,6,12,K2],['e',6,40,3.4,3,KO2],...luzK(40,39,1.6),
+  ['r',16,5,14,12,K3],['r',18,8,10,6,'#1a3a48'],['e',23,11.4,3,3.2,'#d49a6a'],['r',21.4,10.4,1,1,'#1a1a22'],['r',24,10.4,1,1,'#1a1a22'],['r',18,8,10,.8,HASKV,{glow:1}],['r',18,13.4,10,.6,HASKV,{glow:1}],
+  ...gorraA(23,1.6),...luzK(23,24,2.2),...DT([['l',9,16,11,40,.6,KO3,.9]])];
+/* guardianf A (70×62): la luna de anillos */
+const GUARDIANF=f=>[
+  ...anilloK(35,31,33,9,2,KO2,180,360),...anilloK(35,31,26,22,1.4,KO2,200+f*10,340+f*10),['e',35,31,20,20,K1],['e',33,29,16,16,K3],
+  ...[0,1,2,3,4,5,6,7].map(i=>{const a=i*.785;return glifoK(35+Math.cos(a)*15-1,31+Math.sin(a)*15-1.4,2,2.8,KO2)}).flat(),['e',35,31,7,7,K2],...luzK(35,31,4.4),
+  ...anilloK(35,31,33,9,2,KO,0,180),...anilloK(35,31,26,22,1.4,KO,20+f*10,160+f*10),...DT([['l',22,18,30,14,.6,KB,.8]])];
+/* guardianp A (64×62): el coloso de la máscara; las gemas del pecho guardan el color de cada fragmento */
+const GUARDIANP=f=>[
+  ['e',32,60,26,3,'#0a0806'],['r',14,44,12,15,K3],['r',38,44,12,15,K2],['p',[12,18,52,18,48,46,16,46],K1,{g:'m'}],['p',[32,18,52,18,48,46,32,46],K2,{g:'m'}],
+  ['p',[4,20,12,18,14,40-f,6,44-f],K3],['p',[60,20,52,18,50,40-f,58,44-f],K2],['e',6,46-f,4,3,KO2],['e',58,46-f,4,3,KO2],
+  ['p',[24,2,40,2,42,12,32,18,22,12],KO],['p',[32,2,40,2,42,12,32,18],KO2],['r',26,8,4,1.4,K2],['r',34,8,4,1.4,K2],
+  ...[[COL_FRAG.zumbido,22],[COL_FRAG.reflejo,32],[COL_FRAG.eco,42]].flatMap(([c,x])=>[['e',x,30,3.4,3.4,K3],['e',x,30,2.2,2.2,c,{glow:1}]]),['r',16,38,32,1.6,KO],
+  ...DT([['l',12,18,16,46,.6,KO3,.9],['l',24,2,22,12,.5,KB,.9]])];
+/* la copia de cristal: el coloso en pequeño y de cristal azul */
+const COPIAG=f=>RE(SC(GUARDIANP(f),.5),{[K1]:'#2a6a88',[K2]:'#1e4e66',[K3]:'#4a98c0',[KO]:'#bfefff',[KO2]:'#7ddcf7',[KO3]:'#9fe6ff'});
+const ESC_GUARD=1.7;
+REG_ARC.push(()=>{regS('haskarm',46,56,HASKARM);reg('guardianF',Math.ceil(70*ESC_GUARD),Math.ceil(62*ESC_GUARD),f=>SCN(GUARDIANF(f),ESC_GUARD));
+ reg('guardianP',Math.ceil(64*1.3),Math.ceil(62*1.3),f=>SC(GUARDIANP(f),1.3));reg('copiaG',32,32,f=>SOB(COPIAG(f)))});
+Object.assign(JEFE_ICONO,{haskarm:()=>raster(30,38,SOB(SC(HASKARM(0),.64))),guardianF:()=>raster(42,38,SC(GUARDIANF(0),.6))});
+RETR.guardian=()=>raster(32,30,T(SC(GUARDIANP(0),1.1),-19,3));NOMBRE.guardian='El Guardián';
+Object.assign(ENEM,{
+ haskarm:{k:'haskarm',vida:900,vel:34,dano:7,xp:20,ia:'jefe_haskarm',r:22,jefe:1,lug:1,n:'HASK, CON ARMADURA PRECURSORA',alMorir:()=>banner('¡HASK SE RETIRA, HERIDO!',2.2)},
+ guardianF:{k:'guardianF',vida:1100,vel:0,dano:7,xp:30,ia:'jefe_guardianF',r:56,jefe:1,nave:1,n:'EL GUARDIÁN DEL ARCA'},
+ guardianP:{k:'guardianP',vida:700,vel:0,dano:7,xp:30,ia:'jefe_guardianP',r:34,jefe:1,fija:1,n:'EL GUARDIÁN, ANTE LA PUERTA'},
+ copiaG:{k:'copiaG',vida:22,vel:30,dano:4,xp:2,ia:'copiaG',r:13,cd:2.8,dist:140,trans:.75,d:'Copia de cristal del Guardián: dispara desde lejos y se rompe con poco.'}});
+/* lo que Hask absorbe con el escudo (el golpe entero, antes de que el escudo lo anule) */
+const _golpeHask=golpe;golpe=function(e,d,...r){if(C&&e&&e.k==='haskarm'&&e.esc>0&&e.hp>0){e.acum=(e.acum||0)+d;C.absorbido=(C.absorbido||0)+d}_golpeHask(e,d,...r)};
+Object.assign(IA_NUEVAS,{
+ /* Hask: escudo que absorbe y devuelve el daño en ondas, carga en línea y llama a sus soldados. Herido, todo más rápido */
+ jefe_haskarm(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;
+  e.ec=(e.ec??5)-dt;
+  if(e.esc>0){e.esc-=dt;e.mulDano=0;
+   if(e.esc<=0){const k=Math.min(2,1+(e.acum||0)/90);ondaK(e.x,e.y,260,e.dano*k,KO,150);if((e.acum||0)>40)setTimeout(()=>{if(C&&e.hp>0)ondaK(e.x,e.y,260,e.dano*k*.7,KL,150)},250);
+    banner((e.acum||0)>40?'¡HASK DEVUELVE EL DAÑO!':'EL ESCUDO SE APAGA',1.2);sfx('explosion',e.x);C.devHask=(C.devHask||0)+1;e.acum=0;e.mulDano=undefined;e.ec=fu?5.5:7.5}
+   return[ang,0]}
+  if(e.ec<=0&&!e.carga){e.esc=2.6;e.acum=0;sfx('escudo',e.x);grito('haskEscudo','¡Hask levanta el escudo! ¡No le dispares: devolverá todo el daño en una onda!');return[ang,0]}
+  e.cc=(e.cc??4)-dt;
+  if(e.carga){const K=e.carga;K.t-=dt;
+   if(K.f===0){if(K.t>.25)K.a=Math.atan2(p.y-e.y,p.x-e.x);if(K.t<=0){K.f=1;K.t=.55;sfx('carga',e.x);C.cargasHask=(C.cargasHask||0)+1}return[K.a,0]}
+   if(K.t<=0){e.carga=null;e.cc=fu?3.5:5}return[K.a,330]}
+  if(e.cc<=0){e.carga={f:0,t:.8,a:ang};grito('haskCarga','¡Hask va a cargar! ¡Apártate de la línea!');return[ang,0]}
+  e.or=(e.or??6)-dt;if(e.or<=0){e.or=fu?8:11;for(const s of[-1,1])spawnEn(Math.random()<.5?'granaderoP':'tir',e.x+s*40,e.y+10);banner('¡A MÍ LA GUARDIA!',1.2);C.ordenesHask=(C.ordenesHask||0)+1;grito('haskOrden','¡Hask llama a sus soldados! ¡Que no te rodeen!')}
+  if(e.cd<=0&&dT<260){for(let i=-1;i<=1;i++)disparoEn(e.x,e.y-8,p.x,p.y,e.dano*.5,HASKV,160,i*.16);e.cd=fu?1.6:2.2}
+  if(dT<90)vel*=.3;return[ang,vel]},
+ /* el Guardián, fuera: anillos con huecos que barren la sala, su propio pulso (te frena y te roba carga), ráfagas y drones */
+ jefe_guardianF(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;e.x=CW/2+Math.sin(e.t*.22)*120;e.y=120+Math.sin(e.t*.4)*10;e.mira=Math.PI/2;
+  e.ba=(e.ba??2)-dt;if(e.ba<=0){e.ba=fu?2.6:3.4;const n=fu?1:2,g0=Math.random()*6.283;
+   (C.barridos||(C.barridos=[])).push({x:e.x,y:e.y,r:e.E.r,v:fu?95:80,huecos:[...Array(n)].map((_,i)=>g0+i*Math.PI),gira:(Math.random()<.5?-1:1)*.35,ancho:fu?.75:.95,dmg:e.dano,hit:0});
+   sfx('escudo');grito('barrido','¡Los anillos del Guardián barren la sala! ¡Pasa por el hueco!')}
+  e.pu=(e.pu??9)-dt;if(e.pu<=0&&!(e.cargaP>0)){e.cargaP=1.4;sfx('alarma');grito('pulsoG','¡El Guardián carga su propio pulso! ¡Embiste a través de la onda o te frenará!')}
+  if(e.cargaP>0){e.cargaP-=dt;if(e.cargaP<=0){e.pu=fu?9:12;(C.pulsosG||(C.pulsosG=[])).push({x:e.x,y:e.y,r:e.E.r,hit:0,dmg:e.dano*.5});sfx('escudo');banner('EL GUARDIÁN USA LA LLAVE',1.2)}}
+  if(e.cd<=0){const k=fu?12:8;for(let i=0;i<k;i++)disparoEn(e.x,e.y,e.x+Math.cos(i/k*6.283+e.t),e.y+Math.sin(i/k*6.283+e.t),e.dano*.5,KL,110);e.cd=fu?2:2.8}
+  e.hm=(e.hm??6)-dt;if(e.hm<=0){e.hm=fu?8:11;for(const s of[-1,1])spawnEn('heraldom',e.x+s*80,e.y+40)}
+  return[0,0]},
+ /* el Guardián, ante la puerta: tres fases (Zumbido, Reflejo, Eco). Las balas apenas le hacen nada: el pulso le abre la máscara 6 s */
+ jefe_guardianP(e,dt,tg,dT,ang,vel){const p=C.pl;e.x=CW/2;e.y=100;e.face=1;
+  const fa=e.hp>e.max*2/3?0:e.hp>e.max/3?1:2,f=FRAGS[fa];e.frag=f;
+  if(fa!==e.fase){if(e.fase!==undefined){banner(['','LA FASE DEL REFLEJO','LA FASE DEL ECO'][fa],1.6);sfx('alarma')}e.fase=fa;(e.fases||(e.fases=[])).push(fa);e.abierto=0}
+  if((C.pulsosLlave||0)>(e.pv||0)){e.pv=C.pulsosLlave;e.abierto=6;e.aperturas=(e.aperturas||0)+1;banner('¡LA MÁSCARA SE ABRE!',1.2);sfx('nivel')}
+  if(e.abierto>0)e.abierto-=dt;e.mulDano=e.abierto>0?2:.2;
+  grito('guardianP','¡Las balas apenas le hacen nada! ¡Carga el pulso de la llave y suéltalo para abrirle la máscara!');
+  /* la puerta, detrás, carga la llave poco a poco */
+  const q=pulso();if(q.c<1){q.c=Math.min(1,q.c+dt*.05);if(q.c>=1){sfx('moneda');grito('pulsoListo','¡La llave está cargada! ¡Suelta el pulso con la Q o el botón dorado!')}}
+  if(f==='zumbido'){e.s1=(e.s1??1)-dt;if(e.s1<=0){e.s1=4;for(let i=0;i<4;i++)if(C.en.length<16)spawnEn(i%2?'zangano':'bug',e.x+(Math.random()-.5)*220,e.y+70);grito('guardianZ','¡La gema verde llama al Enjambre! ¡El pulso los deja quietos!')}}
+  if(f==='reflejo'){e.s2=(e.s2??1)-dt;if(e.s2<=0){e.s2=7;for(const s of[-1,1])if(C.en.filter(o=>o.k==='copiaG'&&o.hp>0).length<4)spawnEn('copiaG',e.x+s*130,e.y+50);grito('copias','¡Copias de cristal del Guardián! ¡Se rompen con poco!')}}
+  if(f==='eco'){e.s3=(e.s3??1)-dt;if(e.s3<=0){e.s3=2.4;ondaK(e.x,e.y+20,420,e.dano*.8,COL_FRAG.eco,120);sfx('escudo',e.x);grito('ecoG','¡Ondas del Eco! ¡Crúzalas con la embestida!')}}
+  if(e.cd<=0){for(let i=-2;i<=2;i++)disparoEn(e.x,e.y+30,p.x,p.y,e.dano*.45,COL_FRAG[f],140,i*.17);e.cd=fa===2?2.4:2}
+  return[0,0]},
+ /* la copia de cristal: guarda la distancia y dispara en abanico */
+ copiaG(e,dt,tg,dT,ang,vel){const E=e.E,p=C.pl;if(dT<E.dist-20)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;
+  if(e.cd<=0&&dT<E.dist+120){e.cd=E.cd;for(let i=-1;i<=1;i++)disparoEn(e.x,e.y-6,p.x,p.y,e.dano,COL_FRAG.reflejo,150,i*.2)}return[ang+Math.sin(C.t+e.wob)*.3,vel]}});
+GANCHOS.push({
+ actualiza(dt){const p=C.pl;if(!p)return;
+  /* Hask no se sale de la sala al cargar */
+  for(const e of C.en)if(e.k==='haskarm'&&e.hp>0){e.x=Math.max(30,Math.min(CW-30,e.x));e.y=Math.max(50,Math.min(CH-20,e.y))}
+  /* los anillos del Guardián: se abren desde él, giran, y golpean y empujan si no pasas por el hueco */
+  if(C.barridos){for(const b of C.barridos){b.r+=b.v*dt;b.huecos=b.huecos.map(h=>h+b.gira*dt);const d=Math.hypot(p.x-b.x,p.y-b.y)||1;
+    if(!b.hit&&Math.abs(d-b.r)<8&&!(p.inv>0&&p.dash)){const a=Math.atan2(p.y-b.y,p.x-b.x),hueco=b.huecos.some(h=>Math.abs(((a-h)%6.283+9.425)%6.283-3.1416)<b.ancho/2);
+     if(hueco)b.hit=1;else{b.hit=1;herirJugador(b.dmg,p.x,p.y);C.barridoGolpes=(C.barridoGolpes||0)+1;C.lanzado={vx:(p.x-b.x)/d*240,vy:(p.y-b.y)/d*240,t:.18}}}}
+   C.barridos=C.barridos.filter(b=>b.r<Math.max(CW,CH)*1.2)}
+  /* el pulso del Guardián: te frena y te roba la mitad de la carga de la llave */
+  if(C.pulsosG){for(const o of C.pulsosG){o.r+=360*dt;const d=Math.hypot(p.x-o.x,p.y-o.y);if(!o.hit&&Math.abs(d-o.r)<10&&!(p.inv>0&&p.dash)){o.hit=1;p.lento=3;const q=pulso();q.c=Math.max(0,q.c-.5);herirJugador(o.dmg,p.x,p.y);C.frenadoG=(C.frenadoG||0)+1}}
+   C.pulsosG=C.pulsosG.filter(o=>o.r<Math.max(CW,CH)*1.3)}},
+ dibujaSuelo(g){for(const e of C.en)if(e.k==='haskarm'&&e.hp>0&&e.carga&&e.carga.f===0){const K=e.carga;g.save();g.globalAlpha=.35+.25*Math.sin(C.t*20);g.strokeStyle=HASKV;g.lineWidth=6;g.beginPath();g.moveTo(e.x,e.y);g.lineTo(e.x+Math.cos(K.a)*180,e.y+Math.sin(K.a)*180);g.stroke();g.restore()}},
+ dibujaAire(g){const T=C.t;g.save();
+  for(const e of C.en){if(e.hp<=0)continue;
+   if(e.k==='haskarm'&&e.esc>0){g.globalAlpha=.45+.2*Math.sin(T*10);g.strokeStyle=KO;g.lineWidth=2;g.beginPath();g.arc(e.x,e.y-12,30,0,6.283);g.stroke();g.globalAlpha=.15;g.fillStyle=KL;g.fill()}
+   if(e.k==='guardianF'&&e.cargaP>0){const k=1-e.cargaP/1.4;g.globalAlpha=.3+.5*k;for(const[c,dr]of[[COL_FRAG.zumbido,0],[COL_FRAG.reflejo,6],[COL_FRAG.eco,12]]){g.strokeStyle=c;g.lineWidth=2;g.beginPath();g.arc(e.x,e.y,e.E.r+10+dr-k*14,0,6.283);g.stroke()}}
+   if(e.k==='guardianP'&&e.frag){const my=e.y-62*1.3/2+10*1.3,ab=e.abierto>0;g.globalAlpha=ab?.8+.2*Math.sin(T*12):.35+.15*Math.sin(T*3);g.strokeStyle=ab?'#ffffff':COL_FRAG[e.frag];g.lineWidth=ab?2.4:1.4;g.beginPath();g.ellipse(e.x,my,14,11,0,0,6.283);g.stroke();
+    if(ab){g.globalAlpha=.25;g.fillStyle='#ffffff';g.fill()}}}
+  for(const b of C.barridos||[]){const sorted=[...b.huecos].map(h=>((h%6.283)+6.283)%6.283).sort((x,y)=>x-y),n=sorted.length;g.globalAlpha=.85;g.strokeStyle=KO;g.lineWidth=3;
+   for(let i=0;i<n;i++){const a0=sorted[i]+b.ancho/2,a1=(i+1<n?sorted[i+1]:sorted[0]+6.283)-b.ancho/2;if(a1>a0){g.beginPath();g.arc(b.x,b.y,b.r,a0,a1);g.stroke()}}
+   g.globalAlpha=.3;g.lineWidth=7;for(let i=0;i<n;i++){const a0=sorted[i]+b.ancho/2,a1=(i+1<n?sorted[i+1]:sorted[0]+6.283)-b.ancho/2;if(a1>a0){g.beginPath();g.arc(b.x,b.y,b.r,a0,a1);g.stroke()}}}
+  for(const o of C.pulsosG||[]){g.globalAlpha=.7;for(const[c,dr]of[[COL_FRAG.zumbido,0],[COL_FRAG.reflejo,8],[COL_FRAG.eco,16]]){g.strokeStyle=c;g.lineWidth=2.4;g.beginPath();g.arc(o.x,o.y,Math.max(1,o.r-dr),0,6.283);g.stroke()}}
+  g.restore()}});
+/* ---------- los combates del Corazón ---------- */
+Object.assign(CAMP_DATOS.arca.sectores[2],{jefe:'guardianF',
+ elite:()=>({modo:'C',fondo:'corazon',oleadas:1,dur:999,en:{granaderoP:.3,tir:.3},jefe:'haskarm',botin:'cr',titulo:'Hask, con armadura precursora',geiser:0}),
+ combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{heraldom:.4},jefe:'guardianF',botin:'chatarra',titulo:'El Guardián del Arca'}),
+ jefe2:()=>({modo:'C',fondo:'corazon',oleadas:1,dur:999,en:{bug:.2},jefe:'guardianP',botin:'mineral',titulo:'El Guardián, ante la puerta',geiser:0})});
+/* al vencer a Hask, se retira (y la llave gana su carga) */
+const tgCor=CAMP_DATOS.arca.sectores[2].trasGanar;CAMP_DATOS.arca.sectores[2].trasGanar=(n,r)=>{tgCor(n,r);if(n&&n.tipo==='elite')nota('Hask se retira, herido, arrastrando la armadura: «Esto no ha terminado, capitán».')};
+/* ---------- escenas ---------- */
+Object.assign(ESCENAS,{
+ arc_lug3:[{q:'voz',t:'En la última sala antes de la puerta, una armadura de bronce se pone en pie. Dentro, tras un visor cian, la cara de Hask.'},
+  {q:'almirante',t:'Te dije que nos veríamos en el Arca, capitán. Esta armadura la hicieron ellos. Me queda como un guante.'},{q:'cap',t:'¿Y quién te la dio, almirante?'},
+  {q:'almirante',t:'Alguien que paga mejor que la Armada. Apártate de esa puerta.'}],
+ arc_jefe3:[{q:'voz',t:'La última sala se abre a un vacío dorado. En el centro flota una esfera del tamaño de una luna, con tres anillos que giran a distinto ritmo.'},
+  {q:'voz',t:'Un ojo se enciende en la esfera. La carta deja de cantar y escucha.'},{q:'cap',t:'Así que tú guardas la puerta. Todo el mundo a sus puestos.'}],
+ arc_jefe3b:[{q:'voz',t:'La esfera se apaga y cae despacio. Al fondo, ante la puerta, algo se levanta: un coloso de obsidiana con una máscara de oro sin rasgos.'},
+  {q:'voz',t:'En su pecho brillan tres gemas: verde, azul y cian. Las mismas que la carta.'},{q:'guardian',t:'…Tres. Siempre tres. Demuéstralo.'}]});
 delete ESCENAS.arc_final;
-ESCENAS.arc_final=[{q:'voz',t:'El paso al fondo del Corazón queda libre. Al final de la sala, la puerta espera, cerrada.'},
- {q:'voz',t:'Fin provisional: el Guardián y el final del Arca todavía están en construcción.'}];
-CAMP_DATOS.arca.fin={t:'El Corazón del Arca',d:'Las tres cerraduras están abiertas. La puerta espera.'};
+ESCENAS.arc_final=[{q:'voz',t:'El coloso se arrodilla. Las tres gemas de su pecho se apagan, y detrás de él la puerta empieza a abrirse.'},
+ {q:'voz',t:'Fin provisional: lo que pasa ante la puerta abierta todavía está en construcción.'}];
+CAMP_DATOS.arca.fin={t:'El Guardián cae',d:'La puerta del Arca empieza a abrirse.'};

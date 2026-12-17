@@ -1,6 +1,6 @@
 # Campaña del Arca · Plan
 
-**Estado:** en construcción (versión 0.25.0). Fases 0, 1 y 2 hechas: los sectores 1 (la Antesala) y 2 (los Anillos) se juegan enteros. De la fase 3 está hecho el bloque A: el sector 3 (el Corazón) en la carta, con sus cerraduras. Faltan el bloque B (Hask con armadura y el Guardián) y el C (el final y las recompensas).
+**Estado:** en construcción (versión 0.26.0). Fases 0, 1 y 2 hechas, y de la fase 3 los bloques A y B: los tres sectores se juegan enteros, con las cerraduras, Hask con armadura y el Guardián en dos combates. Falta el bloque C: el final ante la puerta (cruzar o sellar), los epílogos y las recompensas.
 
 Este documento es la referencia de la campaña. La historia general está en [historia.md](historia.md) (§4.5) y este plan debe respetarla. El modelo de trabajo es el de las otras campañas ([Leviatán](campana-leviatan.md), [Enjambre](campana-enjambre.md), [Velo](campana-velo.md)): la base de varias campañas ya existe (`juego/js/campanas.js`).
 
@@ -197,6 +197,17 @@ La llave va en la fase 1 porque es la pieza nueva y la que más hay que probar j
 
 ---
 
+## Fase 3, bloque B en el juego (17-12-2026)
+Prueba: «campaña del Arca: Hask con armadura y el Guardián en dos combates».
+
+- **Hask con armadura precursora** (lugarteniente, en tierra; la exoarmadura B del catálogo, con el visor cian). Cada 5 a 7,5 s levanta un escudo 2,6 s: no recibe daño, pero lo guarda todo y al apagarlo lo devuelve en una onda (más fuerte cuanto más le hayas disparado, hasta el doble; con mucho daño, dos ondas). Carga en línea (la línea se ve 0,8 s antes), dispara en abanico y llama a dos soldados («¡A mí la guardia!»). Herido, todo más rápido. Al perder se retira, herido; no muere. Da una carga de la llave.
+- **El Guardián, fuera** (jefe, en el espacio; la luna de anillos). Suelta anillos de oro que se abren desde él, giran y barren la sala: golpean y empujan salvo si pasas por el hueco (dos huecos; herido, uno solo y más estrecho). Usa la llave contra ti: brilla 1,4 s con los tres colores y suelta una onda que te frena 3 s y te quita la mitad de la carga del pulso (se cruza con la embestida). Ráfagas en círculo y drones precursores.
+- **El Guardián, ante la puerta** (segundo combate, sin volver a la carta; el coloso de la máscara). Tres fases por su vida: **Zumbido** (bichos y zánganos), **Reflejo** (copias de cristal que disparan) y **Eco** (ondas cian que empujan). Las balas solo le hacen un 20 %; el pulso de la llave le abre la máscara 6 s y entonces recibe el doble. La puerta, detrás, carga la llave sola poco a poco (5 % por segundo), así que siempre hay pulso. La máscara brilla en el color de la fase y en blanco cuando está abierta.
+- **Escenas:** Hask antes de su combate, el Guardián al llegar y el coloso antes del segundo combate («Tres. Siempre tres. Demuéstralo»). El final sigue provisional hasta el bloque C.
+- **Números** (primera estimación): Hask 900 de vida, el Guardián de fuera 1100 y el de la puerta 700 (por la escala del sector, ×1,8).
+
+**Simulador** (equipo de sector 3): combates normales 4/4 (la emboscada de dos facciones, 3/4), Hask 6/6 acabando con un 28 % de vida, el Guardián de fuera 3/6 (cuando pierdes le queda un 15 %; se dejó en 1100 de vida, entre las dos pruebas). El simulador no juega el segundo combate del Guardián ni usa el pulso: hay que probarlo jugando.
+
 ## Fase 3, bloque A en el juego (17-12-2026)
 La fase 3 va en tres bloques: **A**, el Corazón en la carta; **B**, los combates finales; **C**, el final y las recompensas. Se hacen el A y el B seguidos y se para antes del C para probar los combates jugando (decisión de Nacho). Prueba: «campaña del Arca: el Corazón, sus tres cerraduras y todos a la vez».
 
@@ -210,7 +221,6 @@ La fase 3 va en tres bloques: **A**, el Corazón en la carta; **B**, los combate
 - **Hask espera** en la penúltima columna (el lugarteniente).
 - **Puertas precursoras** también en este sector; no hay controles ni anillos que giran.
 - **Escenarios:** las salas doradas del Corazón (losas de oro con glifos, columnas de obsidiana y la luz blanca de la puerta) y el interior del Arca en el espacio (estilo 16); música propia.
-- **Provisional:** hasta el bloque B, el lugarteniente y el jefe del Corazón son el Heraldo y la nave de Hask otra vez.
 
 ## Fase 2 en el juego (17-12-2026)
 También en `juego/js/arca.js`. Pruebas: «campaña del Arca: los Anillos giran y los Cantores ayudan» y «campaña del Arca: Ojo Rojo, el Cazador y las armas precursoras».

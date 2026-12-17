@@ -18,7 +18,7 @@ Lista de cosas que se dejan para más adelante, apuntada el 16-12-2026, al termi
 ## Más adelante, sin fecha
 - **Equilibrio:** probar jugando la vida y el daño de los enemigos y jefes nuevos de la ruta del Leviatán, del Enjambre y del Velo (también la marea, la defensa de colonias, el radio de luz de las Galerías y la resonancia). Ahora son una primera estimación. El simulador (`CAMPANA=enjambre node pruebas/equilibrio.js 4 1-1-jefe`) ayuda con los combates normales, pero pierde siempre contra los jefes con mecánica (el Pastor y la Colmena Madre, que exigen romper protecciones; el Faro, que solo se hiere de espaldas; el Coro, que exige un orden), así que esos hay que probarlos jugando.
 - **Armas «Colmena» en cofres y nidos:** el plan las quería también en el botín de los nidos; ahora solo salen en las tiendas.
-- **Campaña que falta:** el Arca, en construcción: los sectores 1 y 2 ya se juegan (versión 0.24.0) y el Corazón tiene sus cerraduras (0.25.0); faltan los combates finales y el final. Plan en [campana-arca.md](campana-arca.md).
+- **Campaña que falta:** el Arca, en construcción: los tres sectores ya se juegan (versión 0.26.0), con las cerraduras, Hask y el Guardián; falta el final ante la puerta (cruzar o sellar), los epílogos y las recompensas. Plan en [campana-arca.md](campana-arca.md).
 
 ## Reglas de trabajo que siguen en pie
 - Antes de empezar cualquier trabajo, se explica el plan y se espera a que se valide.
