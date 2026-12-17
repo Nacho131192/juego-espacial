@@ -534,3 +534,72 @@ Object.assign(ESCENAS,{
 
 /* los suelos del Velo no llevan el nido del Enjambre en las salas de jefe */
 for(const k of['niebla','cristal'])PLA_EXTRA[k].sinNido=1;
+
+/* =====================================================================================
+   Sector 3: el Archivo. Venn en armadura de cristal y las memorias de los portadores
+   ===================================================================================== */
+/* vennarmadura A (46×52) */
+const VENNARMADURA=f=>T(SC([
+  ...RE(sinEspada(PIR(f)),{'#c8324e':VAR1,'#a8283e':VAR2,'#e6e0d0':V1,'#7a5034':V4,'#3a2c44':'#22262c'}),['p',[7,11,13,9,19,11,19,20,7,20],V1,{g:'k'}],['p',[13,9,19,11,19,20,13,20],V4,{g:'k'}],
+  ['p',[8,4,18,3,20,6,7,6.4],VAR3],['r',9,1.6,9,3,VAR2],['r',12,2,2,1.4,VARO],['p',[20,8,29,15,20,27],V5,{g:'s'}],['p',[20,8,23,15,20,27],V3,{g:'s'}],...nucleoV(23,16,1.2),...nucleoV(13,15,1)],1.5),2,4);
+REG_VEL.push(()=>regS('vennarmadura',46,52,VENNARMADURA));
+Object.assign(JEFE_ICONO,{vennarmadura:()=>raster(32,38,SOB(SC(VENNARMADURA(0),.7)))});
+Object.assign(ENEM,{vennarmadura:{k:'vennarmadura',vida:640,vel:30,dano:7,xp:20,ia:'jefe_vennarmadura',r:20,jefe:1,lug:1,refleja:1,n:'EL CAPITÁN VENN, EN ARMADURA DE CRISTAL',
+ /* al caer no muere: huye en una cápsula (Hask y los suyos no mueren) */
+ alMorir:()=>{banner('¡VENN HUYE EN UNA CÁPSULA!',2.2);if(P){P.flags=P.flags||{};P.flags.vennHuye=1}}}});
+Object.assign(IA_NUEVAS,{
+ /* Venn en armadura: su escudo de cristal devuelve las balas de frente; carga y, herido, llama a la expedición */
+ jefe_vennarmadura(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;e.dir=Math.atan2(p.y-e.y,p.x-e.x);
+  if(!e.avisado){e.avisado=1;grito('vennEscudo','¡Su armadura devuelve las balas de frente! ¡Rodéalo y dale por la espalda!')}
+  const r=embestida(e,dt,ang,vel,{dur:.5,vel:300,r:24,k:1.4,rec:.7});if(r){e.dir=e.da+Math.PI;return r}
+  e.carga=(e.carga??3)-dt;if(e.carga<=0&&dT<230){empiezaEmbestida(e,ang,.6);e.carga=fu?3:4;grito('vennCarga','¡Venn va a cargar! ¡Sal de la línea!');return[ang,0]}
+  if(e.cd<=0&&dT<240){for(let i=-1;i<=1;i++)disparoEn(e.x+e.face*10,e.y-8,p.x,p.y,e.dano*.5,'#9fd8ff',160,i*.15,{frio:1});e.cd=fu?1.8:2.6}
+  if(fu){e.ll=(e.ll??0)-dt;if(e.ll<=0){e.ll=8;for(let i=0;i<2;i++)spawnEn(i?'cientifico':'crio',e.x+(i?50:-50),e.y+20);e.llama=(e.llama||0)+1;grito('vennLlama','¡Venn llama a la expedición!')}}
+  return[ang,dT<80?0:vel*.8]}});
+
+/* ---------- las memorias del Archivo: los portadores anteriores ---------- */
+Object.assign(TIPOS,{memoria:{n:'Memoria del Archivo',t:'MEMORIA',col:'#c79bff',d:'Un cristal que guarda un recuerdo de otros que llevaron la carta.'}});
+ICONOS_EXTRA.push(()=>({memoria:raster(30,30,[['e',15,26,11,3,VO],['p',[15,3,24,15,15,27,6,15],V2,{g:'c'}],['p',[15,3,15,27,6,15],V6,{g:'c'}],['e',15,15,5,5,'#2a1a3a'],['e',15,15,3,3,VV,{glow:1}],['r',13.6,10,2.8,1,'#ffffff',{glow:1}]])}));
+/* cada memoria: un recuerdo y tres decisiones. No se dice cómo fracasó el primero ni qué pasó en el Arca, ni quién es el que sigue vivo */
+const MEMORIAS=[
+ {t:'El que llegó primero',d:cap=>'El cristal se enciende. Una figura con una carta igual a la tuya camina por el Archivo, sin prisa, como si conociera el camino. Llega a una puerta dorada y apoya la mano en ella. La memoria se corta en blanco.'+(cap==='varo'?' Antes de apagarse, la figura gira la cabeza. Tiene tu cara. Y tu cicatriz en la mano.':''),
+  fin:'La luz se apaga. Durante un momento, la carta pesa como una piedra.'},
+ {t:'El que empezó de nuevo',d:cap=>'Un puerto de mala muerte. Un hombre despierta en el muelle sin saber quién es, con una cicatriz en la mano. Alguien le ofrece trabajo de contramaestre en un barco pirata.'+(cap==='varo'?' Reconoces el muelle. Es Puerto Garfio. Y el hombre eres tú.':' Los cristales no dicen su nombre.'),
+  fin:'Los cristales dejan la imagen quieta un rato, como si esperaran a que dijeras algo.'},
+ {t:'El que sigue vivo',d:()=>'Otra figura, más reciente, con la carta en la mano y un abrigo largo. Los cristales le borran la cara a propósito, como si alguien les hubiera pedido que no la enseñaran. «Aún respira», dicen. «Y aún la quiere».',
+  fin:'La figura sin cara se queda en el cristal, mirando hacia donde estás tú.'},
+ {t:'La llave entera',d:()=>'Los cristales enseñan la carta sin grietas, entera, en unas manos que no son humanas. La giran despacio, como quien cierra algo con cuidado. Luego la parten en pedazos y los esconden lejos unos de otros.',
+  fin:'Por primera vez, la carta parece pequeña.'}];
+Object.assign(LLEGADAS,{memoria:(n,av)=>{const M=MEMORIAS[n.mem??(n.mem=n.id%MEMORIAS.length)],img=ICONOS_MAPA&&ICONOS_MAPA.memoria;
+ nodoOpciones(n,av,'MEMORIA','#c79bff','Memoria: '+M.t.toLowerCase(),M.d(P.cap.id),[
+  {t:'Mirar hasta el final (+8 de resonancia)',ef:()=>{cambiaRes(8);P.memorias=(P.memorias||0)+1;return M.fin}},
+  {t:'Guardar la memoria en la carta (+5 de resonancia y un artefacto)',ef:()=>{cambiaRes(5);dar(P,{artefactos:1});P.memorias=(P.memorias||0)+1;return'La carta se queda con un brillo nuevo. '+M.fin}},
+  {t:'Arrancar el cristal para venderlo (+60 CR, −20 de resonancia)',ef:()=>{cambiaRes(-20);dar(P,{cr:60});return'El cristal se apaga en tus manos. El Archivo entero se queda en silencio un momento.'}}],img)}});
+function memoriasArchivo(nodos){const L=nodos.filter(q=>q.col>=1&&q.col<=6&&['mercante','pecio','planeta','evento','tormenta','base'].includes(q.tipo)).sort(()=>Math.random()-.5);
+ for(let i=0;i<3&&i<L.length;i++){L[i].tipo='memoria';L[i].mem=i}}
+
+/* el Archivo: estanterías de cristal, glifos que se encienden y memorias proyectadas en el aire */
+PLA_EXTRA.archivo={rp:['#1e1a30','#24203a','#2a2644','#302c4e','#38345a'],sinNido:1,dib(x,rnd,pools,jefe){
+ for(let i=0;i<6;i++){const X=60+i*(W-120)/5;x.fillStyle='#07080a';x.fillRect(X-15,20,30,H-40);x.fillStyle='#2a3450';x.fillRect(X-14,20,28,H-40);
+  for(let y=36;y<H-30;y+=22){x.fillStyle='#16182a';x.fillRect(X-12,y,24,2);for(let k=0;k<4;k++){const c=rnd()<.5?V1:V6;x.fillStyle=c;x.fillRect(X-11+k*6,y-9,4,9);if(rnd()<.2)pools.push([X-9+k*6,y-5,10,VN,.3])}}}
+ for(let i=0;i<16;i++){const X=rnd()*W,Y=rnd()*H;x.strokeStyle=VV;x.globalAlpha=.45;x.lineWidth=.6;x.beginPath();x.arc(X,Y,3,0,4);x.moveTo(X-3,Y+5);x.lineTo(X+3,Y+5);x.stroke();x.globalAlpha=1;pools.push([X,Y,10,VV,.3])}
+ for(const[X,Y]of sitiosE(rnd,3)){x.globalAlpha=.25;x.fillStyle=VN;x.beginPath();x.ellipse(X,Y,26,14,0,0,6.283);x.fill();x.globalAlpha=1;pools.push([X,Y,36,VN,.35])}}};
+/* espacio del sector 3: el Archivo visto desde fuera, una geoda del tamaño de una estación */
+ESP_EXTRA[13]={neb:[['#141026','#1a1430','#20183c','#281e48'],['#0e1626','#121c30','#16223a','#1a2844']],pc:['#3a3060','#4a3c74','#5a4888'],dib(x,rnd,pools,enc){
+ if(enc!=='jefe'){const X=W*.7,Y=H*.32,R=64;x.fillStyle='#2a2a34';x.beginPath();x.ellipse(X,Y,R,R*.8,0,0,6.283);x.fill();x.fillStyle='#1a1424';x.beginPath();x.ellipse(X,Y,R*.75,R*.55,0,0,6.283);x.fill();
+  for(let i=0;i<14;i++){const a=i/14*6.283,r=R*.6;x.fillStyle=i%2?V2:V1;x.beginPath();x.moveTo(X+Math.cos(a)*r,Y+Math.sin(a)*r*.75);x.lineTo(X+Math.cos(a)*r*.4,Y+Math.sin(a)*r*.3);x.lineTo(X+Math.cos(a+.2)*r,Y+Math.sin(a+.2)*r*.75);x.fill()}
+  pools.push([X,Y,50,VV,.4])}}};
+SECT_MUS[12]={raiz:38,modo:'dorico',prog:[0,3,5,4],bpm:60,bpmC:104};
+Object.assign(MELOS,{mapa13:'0:8 2:8|3:12 .:4|5:8 3:8|2:12 .:4|0:8 2:8|3:8 5:8|4:4 2:4 0:8|0:16',
+ combate13:'0:2 2:2 3:2 5:2 7:4 5:4|3:2 2:2 0:4 .:8|0:2 2:2 3:2 5:2 7:2 9:2 7:4|5:4 3:4 2:8'});
+/* ---------- el sector 3 del Velo ---------- */
+CAMP_DATOS.velo.escala=[1.1,1.5,1.85];
+CAMP_DATOS.velo.sectores.push({n:'El Archivo',d:'Una biblioteca de cristal del tamaño de una estación: glifos que se encienden y memorias proyectadas en el aire.',planeta:'archivo',pc:['#6a5ad0','#4a3a98','#c79bff'],jefe:'coro',esp:13,mus:13,
+ aviso:'En el Archivo hay memorias de otros que llevaron la carta. Mirarlas sube la resonancia; arrancarlas da dinero y la baja.',
+ elite:()=>({modo:'C',fondo:'archivo',oleadas:1,dur:999,en:{crio:1,astilla:.6},jefe:'vennarmadura',botin:'cr',titulo:'Venn, en armadura de cristal',geiser:0}),
+ combJefe:()=>({modo:'C',fondo:'archivo',oleadas:1,dur:999,en:{astilla:1},jefe:'coro',botin:'mineral',titulo:'El corazón del Archivo',geiser:0})});
+enganchesVel(CAMP_DATOS.velo.sectores[2],2);
+{const d0=CAMP_DATOS.velo.sectores[2].destinos;CAMP_DATOS.velo.sectores[2].destinos=n=>{d0(n);memoriasArchivo(n)}}
+Object.assign(ESCENAS,{
+ vel_lug3:[{q:'venn',t:'¿Le gusta? Cristal del Velo, tallado en mi propio laboratorio. Los cristales gritaban al arrancarlos. Ahora gritarán por mí.'},
+  {q:'cristales',t:'Ese hombre nos lleva puestos. No lo perdonaremos.'},{q:'cap',t:'Yo tampoco.'}]});

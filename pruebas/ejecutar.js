@@ -737,11 +737,32 @@ const PRUEBAS={
   afirmar(r.prisma&&r.esquirlas&&r.espejoOrb,'las armas de cristal no hacen lo suyo: '+JSON.stringify(r));
   afirmar(r.cr2&&r.cr3,'la sinergia Cristal no hace lo suyo: '+JSON.stringify(r));
   afirmar(est==='resultado','el sector 2 del Velo no termina');return p},
+ 'campaña del Velo: el Archivo, sus memorias y Venn en armadura':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'velo'});prepararPartida();P.sector=3;P.mapa=generarSector(3);P.nodo=P.mapa.inicio;irMapa()});await sinConsejos(p);
+  const paso=n=>p.evaluate(n=>{for(let i=0;i<n;i++){if(C&&C.estado==='jugando'){C.timer=99;C.pl.hp=9999;pasoCombate(1/60)}}return true},n);
+  let r=await p.evaluate(()=>({memorias:P.mapa.nodos.filter(n=>n.tipo==='memoria').length,lug:combateDe('elite',3).jefe,
+   /* ninguna memoria nombra a los precursores, dice de qué huyeron ni qué hay tras el Arca */
+   prohibidas:[...MEMORIAS.flatMap(m=>[m.d('varo'),m.d('nera'),m.fin]),...Object.keys(ESCENAS).filter(k=>k.startsWith('vel_')).flatMap(k=>ESCENAS[k].map(l=>l.t))].filter(t=>/huyeron|huían|huyendo de|se llamaban|su nombre era|al otro lado del Arca|tras el Arca hay|detrás del Arca/i.test(t))}));
+  /* una memoria: Varo se ve a sí mismo; mirar sube la resonancia */
+  await p.evaluate(()=>{const n=P.mapa.nodos.find(q=>q.tipo==='memoria');n.mem=0;P.nodo=n.id;P.resonancia=30;llegarNodo([])});await esperar(300);
+  r.varoSeVe=(await p.textContent('.modal')).includes('tu cara');await p.click('[data-a="op"][data-v="0"]');await esperar(300);r.memoriaSube=await p.evaluate(()=>P.resonancia>30);
+  await p.evaluate(()=>cerrarModales());
+  /* Venn en armadura: devuelve las balas de frente y, al caer, huye */
+  await combatir(p,'combateDe("elite",3)');await paso(280);
+  Object.assign(r,await p.evaluate(()=>{const e=C.jefe,v={};C.en=C.en.filter(o=>o===e);C.spawn=999;e.em=0;e.carga=99;C.pl.x=e.x-100;C.pl.y=e.y;C.timer=99;pasoCombate(1/60);C.reflejadas=0;
+   C.bl.push({x:e.x-30,y:e.y,vx:400,vy:0,col:'#fff',life:1,dmg:5,perf:1,hit:[]});for(let i=0;i<8;i++){C.timer=99;C.pl.hp=9999;pasoCombate(1/60)}v.vennDevuelve=C.reflejadas>0;return v}));
+  await p.evaluate(()=>{C.pl.hp=C.pl.max=9999;C.jefe.hp=0});await esperar(3500);const est=await ganar(p,20000);
+  Object.assign(r,await p.evaluate(()=>({vennHuye:!!(P.flags&&P.flags.vennHuye),noMuerto:!(bit().en||{}).vennarmadura})));
+  afirmar(r.memorias>=2,'el Archivo no tiene al menos dos memorias');
+  afirmar(!r.prohibidas.length,'una memoria o escena dice lo que no se puede decir: '+r.prohibidas.join(' | '));
+  afirmar(r.varoSeVe&&r.memoriaSube,'la memoria no muestra a Varo o no sube la resonancia: '+JSON.stringify(r));
+  afirmar(r.lug==='vennarmadura'&&r.vennDevuelve,'Venn en armadura no devuelve las balas de frente: '+JSON.stringify(r));
+  afirmar(est==='resultado'&&r.vennHuye&&r.noMuerto,'Venn no huye al caer (o queda como muerto): '+JSON.stringify(r));return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);
    /* escenarios del Enjambre */ks.push('pla|colonia|0|2','pla|colonia|1|2','esc|colonial||0','esc|colonial|bodega|0','esp|8|pecio|1');ks.push('pla|galeria|0|2','pla|galeria|1|2','esp|9|pecio|1');ks.push('pla|colmena|0|2','pla|colmena|1|2','esp|10|pecio|1');
-   /* escenarios del Velo */ks.push('pla|niebla|0|2','pla|niebla|1|2','esc|laboratorio||0','esc|laboratorio|puente|0','esp|11|pecio|1');ks.push('pla|cristal|0|2','pla|cristal|1|2','esp|12|pecio|1');
+   /* escenarios del Velo */ks.push('pla|niebla|0|2','pla|niebla|1|2','esc|laboratorio||0','esc|laboratorio|puente|0','esp|11|pecio|1');ks.push('pla|cristal|0|2','pla|cristal|1|2','esp|12|pecio|1');ks.push('pla|archivo|0|2','pla|archivo|1|2','esp|13|pecio|1');
    let max=0,maxK='';for(const k of ks){const t0=performance.now();construirEscenario(k);const d=performance.now()-t0;if(d>max){max=d;maxK=k}}return{n:ks.length,max:Math.round(max),maxK}});
   p.nota=`${t.n} escenarios; el más lento ${t.maxK}: ${t.max} ms${LENTO?' (CPU ×4 más lenta)':''}`;afirmar(t.max<(LENTO?2500:800),'un escenario tarda demasiado: '+p.nota);return p},
  'móvil: en horizontal se llega a todos los botones':async b=>{let p;for(const d of['iPhone SE landscape','iPhone 12 landscape','Pixel 5 landscape']){p=await abrir(b,devices[d]);
