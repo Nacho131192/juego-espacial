@@ -190,6 +190,7 @@ function finOleada(){for(const e of C.en){boom(e.x,e.y,8)}C.en=[];C.eb=[];for(co
 function armasCap(dt){const p=C.pl,cs=C.cs,cad=cs.cadencia*(S('en2')?1.1:1)*(p.sobre>0?1.6:1),dmul=cs.dano*(S('fi2')?1.15:1),pb=S('ba2')?1:0;
  p.armas.forEach((w,wi)=>{w.cd-=dt;const A=armaStat(w.a),alc=A.alc*cs.alcance,dmg=A.dano*dmul,en=(A.et||[]).includes('energia')&&S('en3');
   if(armaNueva(A,w,p,cs,cad,dmg,alc,pb))return;
+  if(ARMA_TIPOS[A.tipo]){ARMA_TIPOS[A.tipo](A,w,p,cs,cad,dmg,alc,pb);return}
   /* armas que no necesitan blanco */
   if(A.tipo==='orbita'){const n=A.n2+(w.a.t>=3?1:0),R=alc;for(let i=0;i<n;i++){const a=C.t*4.2+i*6.283/n+wi,bx=p.x+Math.cos(a)*R,by=p.y-4+Math.sin(a)*R*.8;
     for(const e of C.en)if(e.hp>0&&(e['oc'+wi]||0)<=C.t&&Math.hypot(e.x-bx,e.y-by)<e.E.r+5){e['oc'+wi]=C.t+A.cd/cad;let d=dmg,cr=Math.random()<cs.crit;if(cr)d*=2;golpe(e,d,'#dfe4f3',cr);sfx('filo',bx);if(!e.E.jefe&&!e.E.fija){e.x+=(e.x-p.x)*.08;e.y+=(e.y-p.y)*.08}}}return}

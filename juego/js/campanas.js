@@ -40,3 +40,5 @@ const ganchoCamp=(k,...a)=>{const c=P&&campActual();return c&&typeof c[k]==='fun
 function ganchosCombate(k,a){ganchoCamp(k,a);for(const G of GANCHOS)if(G[k])G[k](a)}
 const marcasRuta=l=>l[4]||(l[4]={});
 const rutaOk=l=>ganchoSec('rutaVisible',l)!==false;
+/* tipos de arma de las campañas: ARMA_TIPOS[tipo](A,w,p,cs,cad,dmg,alc,pb) dispara el arma en combate */
+const ARMA_TIPOS={};

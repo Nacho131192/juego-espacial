@@ -69,8 +69,10 @@ function sumaColonos(v){P.colonos=Math.max(0,colonos()+v)}
 function coloniaPerdida(n){n.tipo='nido';n.perdida=1;P.amenaza+=8}
 /* colonias del sector 1: dos o tres, cada una en una columna distinta */
 function destinosEnj(s,nodos){
- if(s===1){const cols=[2,3,4,5].sort(()=>Math.random()-.5).slice(0,2+(Math.random()<.5?1:0));
-  for(const c of cols){const L=nodos.filter(q=>q.col===c&&['mercante','pecio','planeta','evento','tormenta','base'].includes(q.tipo));if(L.length)pick(L).tipo='colonia'}}}
+ if(s===1){const k=2+(Math.random()<.5?1:0),cols=[...[2,3,4,5].sort(()=>Math.random()-.5),1,6];let n=0;
+  /* mejor sobre un destino de combate; si la columna no tiene, sobre cualquiera que no sea estación ni lugarteniente */
+  for(const c of cols){if(n>=k)break;const de=q=>q.col===c&&q.tipo!=='estacion'&&q.tipo!=='elite',L=nodos.filter(q=>de(q)&&['mercante','pecio','planeta','evento','tormenta','base'].includes(q.tipo)),L2=nodos.filter(de);
+   const q=L.length?pick(L):L2.length?pick(L2):null;if(q){q.tipo='colonia';n++}}}}
 /* las colonias que se quedan atrás sin entrar caen */
 function coloniasAtras(msgs){const col=P.mapa.nodos[P.nodo].col;
  for(const n of P.mapa.nodos)if(n.tipo==='colonia'&&!n.hecho&&n.col<col){coloniaPerdida(n);msgs.push('La colonia que dejaste atrás ha caído: ahora es un nido. La marea sube.')}}
@@ -263,3 +265,103 @@ ESP_EXTRA[8]={neb:[['#1c1610','#261e14','#30261a','#3a2e20'],['#141418','#1c1c22
 SECT_MUS[7]={raiz:42,modo:'frigio',prog:[0,1,4,0],bpm:74,bpmC:114};
 Object.assign(MELOS,{mapa8:'0:8 1:4 0:4|3:8 1:8|0:4 1:4 3:4 4:4|1:12 .:4|0:8 4:8|5:4 4:4 3:4 1:4|0:8 1:4 0:4|0:12 .:4',
  combate8:'0:2 0:2 1:4 0:2 3:2 4:4|1:2 1:2 3:4 4:2 5:2 4:4|0:2 1:2 3:2 4:2 5:4 4:4|3:4 1:4 0:8'});
+
+/* =====================================================================================
+   Sector 1: el Pastor (lugarteniente), la Reina Hiladora (jefa) y dos armas de la colmena
+   ===================================================================================== */
+/* pastor B (46×62) */
+const PASTOR=f=>T(SC([
+  ['p',[4,14,10,10,18,10,22,34,0,34],QMEM2],...colonoBase(f),['p',[8,2,14,-2,20,2,20,9,9,9],QMEM],['e',16,6,2.4,1.8,'#3a1a2a'],...ojosQ([[15.4,5.6],[17.6,5.8]],.6),
+  ['e',14,13,2,2.2,QAMB],['e',14,14,1,1,'#5a3a1a'],['l',21,29,23,2,1,QMEM2],['e',23,2,2,2,QVE,{glow:1}],
+  ...DT([['l',5,14,2,32,.5,'#c898b0',.9],['l',10,3,18,1,.5,'#e0b8c8',.9]])],1.7),3,8);
+/* hiladora A (76×58) */
+const HILADORA=f=>[
+  ...patasQ([[30,24,-24,-16],[28,30,-26,-4],[28,36,-26,8],[30,42,-22,16],[46,24,24,-16],[48,30,26,-4],[48,36,26,8],[46,42,22,16]],f,Q3,Q5).map(p=>p[0]==='l'?[...p.slice(0,5),p[5]*1.7,p[6]]:p),
+  ['e',38,18,15,12,Q1],['e',38,16,10,7.6,Q2],['e',38,9,2.6,2.6,QVE,{glow:1}],['e',38,20,4,3,QVE2],['e',38,20,2,1.6,QVE,{glow:1}],
+  ['e',38,38,11,10,Q3],['p',[30,44,34,54,37,46,39,46,42,54,46,44],QL],...ojosQ([[33,37],[43,37],[35.4,34],[40.6,34],[38,40]],1.1),
+  ...[0,1,2,3,4].map(i=>['p',[29+i*4.4,30,30.6+i*4.4,24-(i%2)*3,32.4+i*4.4,30],AU]),
+  ...DT([['l',26,14,50,14,.6,QB,.8],...[0,1,2].map(i=>['l',31+i*7,20,33+i*7,26,.6,Q5,.15]),['l',30,44,46,44,.5,QB,.6]])];
+Object.assign(ICON,{
+ larv:[28,20,[['p',[4,10,10,10,9,19,3,19],'#3e2c22'],['r',2,5,18,6,Q3],['r',3,5.6,16,1.6,Q1],...[0,1,2,3].map(i=>['r',5+i*4,5,1.2,6,Q5]),
+  ['e',22,8,3.4,3,'#3a8a5a'],['e',23,7.4,1.6,1.4,QVE,{glow:1}],...DT([['l',3,6,19,6,.5,QL,.9]])]],
+ agui:[28,28,[['l',5,23,9,19,2.4,'#3e2c22'],['r',7,17,6,2,'#8c6c44',{g:'g'}],['p',[9,19,24,3,26,2,25,5,11,21],Q1],['p',[22,5,26,2,25,6],QVE],...DT([['l',10,19,24,4,.5,QB,.95]])]],
+ mesp:[28,22,[['p',[4,14,9,14,8,21,3,21],'#3e2c22'],['e',13,11,9,7,Q3],['e',12,9,6,4,Q1],['e',22,11,4,5,Q5],['e',22,11,2.4,3,QVE,{glow:1}],...DT([['l',6,7,14,5,.5,QL,.9]])]]});
+REG_ENJ.push(()=>{regS('pastor',46,62,PASTOR);regB('hiladora',76,58,HILADORA)});
+Object.assign(JEFE_ICONO,{hiladora:()=>raster(48,38,SC(HILADORA(0),.62)),pastor:()=>raster(30,40,SOB(SC(PASTOR(0),.62)))});
+Object.assign(RETR,{
+ pastor:()=>raster(32,30,SOB(T(SC(PASTOR(0),.95),-6,-2))),
+ hiladora:()=>raster(32,30,T(SC(HILADORA(0),.62),-8,-3)),
+ colona:()=>raster(32,30,SOB(BUSTO({piel:'#c8906a',pelo:'#5a3a24',fem:1,ropa:'#8a8a78',ropa2:'#5a5a4a',cuello:'#e8b860'})))});
+Object.assign(NOMBRE,{pastor:'El Pastor',hiladora:'La Reina Hiladora',colona:'Ione, alcaldesa de la colonia'});
+
+Object.assign(ENEM,{
+ pastor:{k:'pastor',vida:520,vel:18,dano:6,xp:20,ia:'jefe_pastor',r:22,jefe:1,lug:1,n:'EL PASTOR'},
+ hiladora:{k:'hiladora',vida:720,vel:30,dano:7,xp:30,ia:'jefe_hiladora',r:30,jefe:1,n:'LA REINA HILADORA'}});
+Object.assign(IA_NUEVAS,{
+ /* el Pastor: lleva a su rebaño de colonos, que lo protegen (mientras vivan, apenas le entra daño); herido, te los lanza */
+ jefe_pastor(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;
+  if(!e.reb){e.reb=[];for(let i=0;i<4;i++){const c=spawnEn('colono',e.x+Math.cos(i*1.57)*30,e.y+Math.sin(i*1.57)*20);c.reb=e;e.reb.push(c)}grito('pastor','¡El Pastor se esconde tras su rebaño! ¡Quítale los colonos de encima!')}
+  e.reb=e.reb.filter(c=>c.hp>0);e.mulDano=e.reb.length?.35:1;
+  for(const[i,c]of e.reb.entries())if(!c.lanzado){const a=e.t*.8+i*6.283/Math.max(1,e.reb.length);c.x+=(e.x+Math.cos(a)*34-c.x)*Math.min(1,dt*3);c.y+=(e.y+Math.sin(a)*24-c.y)*Math.min(1,dt*3)}
+  if(fu){e.lz=(e.lz??1)-dt;if(e.lz<=0){e.lz=3;const c=e.reb.find(q=>!q.lanzado)||spawnEn('colono',e.x,e.y);c.lanzado=.7;c.la=Math.atan2(p.y-c.y,p.x-c.x);grito('lanzaColonos','¡Te lanza a los colonos! ¡Apártate!')}
+   if(e.t%9<dt)for(let i=0;i<2;i++){const c=spawnEn('colono',e.x+(i?40:-40),e.y+10);c.reb=e;e.reb.push(c)}}
+  if(e.cd<=0){const a0=Math.atan2(p.y-e.y,p.x-e.x);for(let i=-1;i<=1;i++)disparoEn(e.x+e.face*16,e.y-20,p.x,p.y,e.dano*.6,'#7dff9a',120,i*.25);e.cd=fu?2.2:3}
+  return[ang,dT<90?0:vel]},
+ /* la Reina Hiladora, en tres fases: redes en abanico; una telaraña que cierra media sala; crías que bajan del techo */
+ jefe_hiladora(e,dt,tg,dT,ang,vel){const p=C.pl,fa=e.hp>e.max*.66?1:e.hp>e.max*.33?2:3;
+  if(fa!==e.fase){if(e.fase)banner(fa===2?'LA HILADORA TEJE MEDIA SALA':'LAS CRÍAS BAJAN DEL TECHO',1.8);e.fase=fa;(e.fases||(e.fases=[])).push(fa);if(fa===2)telarana(p.x<CW/2?-1:1)}
+  if(e.cd<=0){const n=fa===1?5:3,a0=Math.atan2(p.y-e.y,p.x-e.x);for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.32,d=Math.min(220,dT);(C.hilos||(C.hilos=[])).push({x0:e.x,y0:e.y-10,tx:e.x+Math.cos(a)*d,ty:e.y+Math.sin(a)*d,t:0,dur:.8})}
+   sfx('lanzar',e.x);grito('redesReina','¡Redes en abanico! ¡Pasa por los huecos!');e.cd=fa===1?3:3.6}
+  if(fa>=2){e.tl=(e.tl??8)-dt;if(e.tl<=0){e.tl=9;telarana(C.tela&&C.tela.lado===1?-1:1)}}
+  if(fa===3){e.cr=(e.cr??1)-dt;if(e.cr<=0){e.cr=4.5;for(let i=0;i<3;i++){const x=40+Math.random()*(CW-80),c=spawnEn(i?'larva':'tejedora',x,30);c.hilo=1;(C.crias||(C.crias=[])).push({e:c,x,t:1.2})}grito('crias','¡Bajan crías del techo! ¡Que no te rodeen!')}}
+  if(dT<80)ang+=Math.PI;return[ang+Math.sin(e.t)*.5,vel*(fa===3?1.2:.8)]}});
+/* la telaraña: cubre media sala durante unos segundos; dentro, todo frena y no se puede embestir */
+function telarana(lado){C.tela={lado,t:6};sfx('lanzar');grito('telarana','¡Ha tejido media sala! ¡Quédate en la otra mitad!')}
+GANCHOS.push({
+ actualiza(dt){const p=C.pl;if(!p)return;
+  if(C.tela){C.tela.t-=dt;if((C.tela.lado<0?p.x<CW/2:p.x>CW/2)){p.red=1;p.lento=Math.max(p.lento,.15);if(p.dash)p.dash=null}if(C.tela.t<=0)C.tela=null}
+  for(const c of C.crias||[])c.t-=dt;if(C.crias)C.crias=C.crias.filter(c=>c.t>0&&c.e.hp>0);
+  /* colonos lanzados por el Pastor */
+  for(const c of C.en)if(c.lanzado>0){c.lanzado-=dt;c.x+=Math.cos(c.la)*260*dt;c.y+=Math.sin(c.la)*260*dt;if(Math.hypot(p.x-c.x,p.y-c.y)<16&&!c.golpeLz){c.golpeLz=1;herirJugador(c.dano*1.5,c.x,c.y)}}},
+ dibujaSuelo(g){const T2=C.tela;if(T2){const x0=T2.lado<0?0:CW/2,a=Math.min(1,T2.t/.6);g.save();g.globalAlpha=.22*a;g.fillStyle='#e8e0f0';g.fillRect(x0,0,CW/2,CH);g.globalAlpha=.5*a;g.strokeStyle='#e8e0f0';g.lineWidth=.6;
+  const cx=T2.lado<0?CW/4:CW*.75;for(let i=0;i<12;i++){const an=i*Math.PI/6;g.beginPath();g.moveTo(cx,CH/2);g.lineTo(cx+Math.cos(an)*CW,CH/2+Math.sin(an)*CW);g.stroke()}
+  for(let r=30;r<CW/2;r+=34){g.beginPath();for(let i=0;i<=12;i++){const an=i*Math.PI/6;g[i?'lineTo':'moveTo'](cx+Math.cos(an)*r,CH/2+Math.sin(an)*r*.8)}g.stroke()}g.restore()}},
+ dibujaAire(g){for(const c of C.crias||[]){g.strokeStyle='#e8e0f0';g.globalAlpha=.6;g.lineWidth=.6;g.beginPath();g.moveTo(c.e.x,0);g.lineTo(c.e.x,c.e.y-8);g.stroke();g.globalAlpha=1}}});
+
+/* ---------- armas de la colmena ---------- */
+ETIQ.colmena={n:'Colmena',col:'#7dff9a'};
+Object.assign(ARMAS,{
+ lanzalarvas:{n:'Lanzalarvas',d:'Dispara larvas domesticadas que persiguen al enemigo más cercano y lo muerden unos segundos.',dano:2.4,cd:1.1,alc:210,col:'#7dff9a',tipo:'larva',precio:75,icono:'larv',et:['colmena'],camp:'enjambre'},
+ aguijon:{n:'Aguijón de reina',d:'Una estocada larga que envenena y salta a un segundo enemigo cercano.',dano:7,cd:.7,alc:74,col:'#c0a0ff',tipo:'estoque',ven:1.6,precio:80,icono:'agui',et:['colmena','filo'],camp:'enjambre'}});
+/* las larvas aliadas: persiguen al más cercano, se le pegan y muerden durante tres segundos */
+function larvaAliada(x,y,dmg){(C.larvasAl||(C.larvasAl=[])).push({x,y,dmg,t:4,pegada:null,mt:0,mord:0})}
+ARMA_TIPOS.larva=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;larvaAliada(p.x+p.face*8,p.y-2,dmg);sfx('lanzar',p.x)};
+/* el estoque: golpea en línea y salta a un segundo enemigo a menos de 60 */
+ARMA_TIPOS.estoque=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;
+ let d=dmg,cr=Math.random()<cs.crit;if(cr)d*=2;golpe(tg,d,A.col,cr);envenenar(tg,A.ven*cs.dano*(1+.4*((w.a.t||1)-1)));const pts=[[p.x+p.face*6,p.y-4],[tg.x,tg.y]];
+ const o=near(tg.x,tg.y,C.en,60,q=>q!==tg&&q.hp>0);if(o){golpe(o,d*.7,A.col);envenenar(o,A.ven*cs.dano*.7);pts.push([o.x,o.y]);C.saltoAgui=(C.saltoAgui||0)+1}
+ (C.estocadas||(C.estocadas=[])).push({pts,t:.16,col:A.col});sfx('filo',p.x)};
+GANCHOS.push({
+ actualiza(dt){for(const l of C.larvasAl||[]){l.t-=dt;
+   if(l.pegada){const e=l.pegada;if(e.hp<=0){l.pegada=null;continue}l.x=e.x+l.ox;l.y=e.y+l.oy;l.mt-=dt;if(l.mt<=0){l.mt=.5;golpe(e,l.dmg,'#7dff9a');l.mord++;C.mordiscos=(C.mordiscos||0)+1}continue}
+   const o=near(l.x,l.y,C.en,400);if(!o){l.y-=10*dt;continue}const d=Math.hypot(o.x-l.x,o.y-l.y)||1;l.x+=(o.x-l.x)/d*170*dt;l.y+=(o.y-l.y)/d*170*dt;
+   if(d<o.E.r){l.pegada=o;l.ox=l.x-o.x;l.oy=l.y-o.y;l.t=Math.min(l.t,3)}}
+  if(C.larvasAl)C.larvasAl=C.larvasAl.filter(l=>l.t>0);
+  for(const s of C.estocadas||[])s.t-=dt;if(C.estocadas)C.estocadas=C.estocadas.filter(s=>s.t>0)},
+ dibujaAire(g){for(const l of C.larvasAl||[]){const X=l.x|0,Y=l.y|0,b=(C.t*10|0)%2;g.fillStyle=OUT;g.fillRect(X-3,Y-2,7,5);g.fillStyle='#3a8a5a';g.fillRect(X-2,Y-1,5,3);g.fillStyle='#7dff9a';g.fillRect(X+(b?1:0),Y-1,2,2)}
+  for(const s of C.estocadas||[]){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=s.t/.16;for(const[w,c]of[[3,s.col],[1,'#ffffff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();s.pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}g.restore()}}});
+/* en la campaña, las tiendas ofrecen siempre un arma de la colmena */
+CAMP_DATOS.enjambre.stock=s=>{const ks=Object.keys(ARMAS).filter(k=>(ARMAS[k].et||[]).includes('colmena')&&!s.some(it=>it.id===k));if(ks.length)s.push({k:'arma',id:pick(ks),t:1})};
+
+/* ---------- el sector 1, con su lugarteniente y su jefa ---------- */
+Object.assign(CAMP_DATOS.enjambre.sectores[0],{jefe:'hiladora',
+ elite:()=>({modo:'C',fondo:'colonia',oleadas:1,dur:999,en:{zangano:1,larva:1},jefe:'pastor',botin:'cr',titulo:'El Pastor',geiser:0}),
+ combJefe:()=>({modo:'C',fondo:'colonia',oleadas:1,dur:999,en:{zangano:1,tejedora:.6},jefe:'hiladora',botin:'mineral',titulo:'La Reina Hiladora',geiser:0})});
+Object.assign(ESCENAS,{
+ enj_lug1:[{q:'colona',t:'¡Capitán! El Pastor viene hacia la cúpula. Era nuestro guarda… ahora lleva a los demás como a un rebaño.'},
+  {q:'pastor',t:'Todos… al redil. La madre canta. Todos… a casa.'},{q:'cap',t:'Esta gente no va a ninguna parte contigo.'}],
+ enj_jefe1:[{q:'voz',t:'En el centro de la colonia, una telaraña cubre la torre de comunicaciones. Algo enorme se mueve dentro.'},
+  {q:'hiladora',t:'Zzz… la luz de la carta. Nuestra hermana murió por ella. Nosotras cantaremos más alto.'},{q:'cap',t:'Pues que sea vuestra última canción.'}],
+ enj_final:[{q:'voz',t:'La Reina Hiladora cae sobre su propia telaraña. Las colonias respiran, por ahora.'},
+  {q:'voz',t:'La carta zumba hacia el cinturón de asteroides huecos: las Galerías.'},
+  {q:'voz',t:'Fin provisional: el canto del Enjambre sigue en el sector 2, que todavía está en construcción.'}]});

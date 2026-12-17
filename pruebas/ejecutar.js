@@ -449,6 +449,32 @@ const PRUEBAS={
   afirmar(r.nidoGenera&&r.nidoParaAlRomper,'el nido no genera o sigue al romperse: '+JSON.stringify(r));
   afirmar(['zangano','ariete','brote','colono','red','nido'].every(k=>r.gritos.includes(k)),'falta algún aviso gritado: '+r.gritos.join(','));
   await p.evaluate(()=>{C=null});return p},
+ 'campaña del Enjambre: el sector 1 se juega entero':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'enjambre'});prepararPartida();irMapa()});await sinConsejos(p);
+  const paso=n=>p.evaluate(n=>{for(let i=0;i<n;i++){if(C&&C.estado==='jugando'){C.timer=99;pasoCombate(1/60)}}return true},n);
+  let r=await p.evaluate(()=>({pastor:combateDe('elite',1).jefe,hiladora:combateDe('jefe',1).jefe,escenas:['enj_inicio','enj_lug1','enj_jefe1','enj_final'].map(k=>!!(ESCENAS[k]&&ESCENAS[k].length))}));
+  /* el Pastor: su rebaño lo protege */
+  await combatir(p,'combateDe("elite",1)');await paso(260);
+  Object.assign(r,await p.evaluate(()=>{const e=C.jefe;return{rebano:e&&e.reb&&e.reb.length>0,protegido:e&&e.mulDano<1}}));
+  afirmar(await ganar(p)==='resultado','el combate del Pastor no termina');await p.evaluate(()=>{cerrarModales();C=null});
+  /* la Reina Hiladora pasa por sus tres fases */
+  await combatir(p,'combateDe("jefe",1)');await paso(260);
+  r.fasesHiladora=await p.evaluate(()=>{const e=C.jefe;for(const k of[1,.6,.3]){e.hp=e.max*k;for(let i=0;i<40;i++){C.timer=99;pasoCombate(1/60)}}return(e.fases||[])});
+  r.tela=await p.evaluate(()=>!!C.tela||C.en.some(e=>e.hilo));
+  const est=await ganar(p);await p.evaluate(()=>{cerrarModales();C=null});
+  /* las armas de la colmena: la larva muerde y el aguijón salta a otro */
+  await p.evaluate(()=>{P.cap.armas=[{id:'lanzalarvas',t:1},{id:'aguijon',t:1}]});await combatir(p,'combateDe("planeta",1)');
+  Object.assign(r,await p.evaluate(()=>{C.en=[];C.spawn=999;C.pl.x=CW/2;C.pl.y=CH/2;for(let i=0;i<4;i++){const e=spawnEn('colono',CW/2+40+i*10,CH/2+(i%2)*14);e.hp=e.max=500;e.sp=0}
+   for(let i=0;i<360;i++){C.timer=99;C.spawn=999;pasoCombate(1/60)}return{larvaMuerde:(C.mordiscos||0)>0,aguijonSalta:(C.saltoAgui||0)>0}}));await p.evaluate(()=>{C=null});
+  /* salen en las tiendas de la campaña, y no en las de Ojo Rojo */
+  Object.assign(r,await p.evaluate(()=>{const n={id:999};const s=stockEstacion(n);const en=s.some(it=>it.k==='arma'&&(ARMAS[it.id].et||[]).includes('colmena'));P.campana='ojorojo';const fuera=armasLibres().includes('lanzalarvas');P.campana='enjambre';return{armasEnTienda:en&&!fuera}}));
+  afirmar(r.pastor==='pastor'&&r.hiladora==='hiladora','el lugarteniente o la jefa no son los suyos: '+JSON.stringify(r));
+  afirmar(r.rebano&&r.protegido,'el rebaño del Pastor no lo protege');
+  afirmar(r.fasesHiladora.join()==='1,2,3','la Reina Hiladora no pasa por sus tres fases: '+r.fasesHiladora.join());
+  afirmar(r.larvaMuerde&&r.aguijonSalta,'las armas nuevas no hacen lo suyo: '+JSON.stringify(r));
+  afirmar(r.armasEnTienda,'las armas del Enjambre no salen en la campaña (o salen fuera de ella)');
+  afirmar(r.escenas.every(Boolean),'faltan escenas del sector 1');
+  afirmar(est==='resultado','el sector 1 no termina');return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);
