@@ -12,7 +12,7 @@ La fase 3 del Arca («El Corazón y el final») se partió en tres bloques. Nach
 | **B** (0.26.0) | Hask con armadura precursora y el Guardián del Arca en dos combates | Hecho |
 | **C** (0.27.0) | El final ante la puerta, los epílogos, la nave Arca, los trofeos y la carta dorada del título | Hecho |
 
-Pasan las 55 pruebas automáticas (`npm run pruebas`). Dos fallan a veces por azar, también sin los cambios del bloque C: la riña de facciones del Corazón y un combate del Leviatán (sale el menú de subir de nivel a mitad). Todo el código del Arca está en `juego/js/arca.js`.
+Pasan las 55 pruebas automáticas (`npm run pruebas`). En la 0.27.1 se arreglaron las dos que fallaban a veces: la riña de facciones del Corazón (era un fallo del juego: un bando arrasaba al otro en 2 s) y un combate del Leviatán (era de la prueba: el capitán subía de nivel o moría mientras la prueba esperaba). Todo el código del Arca está en `juego/js/arca.js`.
 
 ## Lo primero: probar los combates jugando
 

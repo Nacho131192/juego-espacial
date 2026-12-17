@@ -19,13 +19,20 @@ async function abrir(b,ctxOpc={viewport:{width:1280,height:720}}){const ctx=awai
  p.on('pageerror',e=>errores.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::ERR/.test(m.text()))errores.push(m.text())});
  /* cada prueba abre un contexto aislado del navegador: el almacenamiento ya empieza vacío */
  await p.goto(URL_JUEGO);await p.waitForFunction(()=>typeof irTitulo==='function'&&document.querySelector('[data-a="nueva"]'));await esperar(300);
+ /* si el capitán sube de nivel a mitad de un bucle de pasoCombate, el combate se queda en pausa con el menú de mejoras
+    y el bucle no avanza (así fallaban a veces las pruebas): se elige la primera mejora con un clic, como haría el jugador */
+ await p.evaluate(()=>{const paso0=pasoCombate;window.pasoCombate=function(dt){if(C&&C.estado==='nivel'){const b=document.querySelector('[data-a="m"]'),pl=C.pl,hp=pl.hp,mx=pl.max;if(b)b.click();
+  /* la mejora «Aguante» recalcula la vida máxima: si la prueba la había subido a 9999, se conserva */
+  if(mx>=9000){pl.max=mx;pl.hp=hp}}return paso0(dt)}});
  p.errores=errores;p.cerrar=()=>ctx.close();ULTIMA=p;return p}
 const sinConsejos=p=>p.evaluate(()=>{OPC.consejos=false;document.querySelectorAll('[data-k="no"]').forEach(e=>e.click())});
 async function partida(p,cap='varo',nave='mula'){await p.evaluate(([c,n])=>{OPC.consejos=false;LEG.prologo=1;nuevaPartida(c,n,{});prepararPartida();irMapa()},[cap,nave]);await sinConsejos(p)}
 /* gana el combate en curso: acaba con los enemigos y el tiempo de cada oleada hasta que salen los resultados */
 async function ganar(p,maxMs=40000){const t0=Date.now();while(Date.now()-t0<maxMs){const est=await p.evaluate(()=>{if(!C)return escena;if(C.estado==='nivel'){const b=document.querySelector('[data-a="m"]');if(b)b.click()}
   for(const e of C.en)e.hp=0;if(C.timer>.2)C.timer=.1;if(C.puerta){C.pl.x=W/2;C.pl.y=34}return'combate'});if(est!=='combate')return est;await sinConsejos(p);await esperar(250)}return'atascado'}
-async function combatir(p,expr){await p.evaluate(e=>{cerrarModales();C=null;P.cap.vida=9999;P.nave.casco=9999;combatir(eval(e),()=>{})},expr);await esperar(400);await sinConsejos(p)}
+async function combatir(p,expr){await p.evaluate(e=>{cerrarModales();C=null;P.cap.vida=9999;P.nave.casco=9999;combatir(eval(e),()=>{});
+  /* la vida en combate se limita al máximo normal: se sube aquí para que nadie muera mientras la prueba espera */
+  if(C&&C.pl){C.pl.hp=C.pl.max=9999}},expr);await esperar(400);await sinConsejos(p)}
 
 /* ---------- pruebas ---------- */
 const PRUEBAS={

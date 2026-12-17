@@ -553,6 +553,9 @@ const FAC_EN={armada:{caza:1.2,caza2:.6,fragluz:.4},piratas:{fragata:.3,minador:
 const FAC_N={armada:'la Armada de Hask',piratas:'los piratas de Ojo Rojo',comprador:'los cazadores del Comprador'},FAC_RINA={armada:'caza',piratas:'caza2',comprador:'navecaz'};
 function emboscadaTodos(){const F=Object.keys(FAC_EN).sort(()=>Math.random()-.5).slice(0,2),en={};for(const f of F)for(const[k,v]of Object.entries(FAC_EN[f]))en[k]=(en[k]||0)+v;
  const rina=Math.random()<.34;return{en,titulo:rina?'¡'+FAC_N[F[0]][0].toUpperCase()+FAC_N[F[0]].slice(1)+' contra '+FAC_N[F[1]]+'!':'¡'+FAC_N[F[0]][0].toUpperCase()+FAC_N[F[0]].slice(1)+' y '+FAC_N[F[1]]+'!',armada:F.includes('armada')?1:0,rina:rina?F:null}}
+/* en la riña, cada disparo quita una parte fija de la vida del blanco: así ningún bando arrasa al otro en dos segundos
+   solo por tener naves más duras, y la riña dura lo que debe (hasta 7 s, o hasta que te acerques) */
+const RINA_DANO=.05;
 GANCHOS.push({
  actualiza(dt){const p=C.pl;if(!p||!C.cfg||!C.cfg.rina)return;const F=C.cfg.rina;
   /* al empezar: tres de cada facción, uno frente al otro, ya peleando */
@@ -562,7 +565,7 @@ GANCHOS.push({
   const rin=C.en.filter(e=>e.fac&&e.hp>0);if(rin.some(e=>Math.hypot(e.x-p.x,e.y-p.y)<90)||new Set(rin.map(e=>e.fac)).size<2)C.rina=0;
   if(!(C.rina>0)){banner('¡AHORA VAN A POR TI!',1.4);return}
   for(const e of rin){const o=near(e.x,e.y,rin.filter(q=>q.fac!==e.fac),9999);if(!o)continue;const a=Math.atan2(o.y-e.y,o.x-e.x),d=Math.hypot(o.x-e.x,o.y-e.y);e.mira=a;e.face=o.x>e.x?1:-1;
-   if(d>140){e.x+=Math.cos(a)*30*dt;e.y+=Math.sin(a)*30*dt}e.rcd-=dt;if(e.rcd<=0){e.rcd=.7;(C.tirosRina||(C.tirosRina=[])).push({x:e.x,y:e.y,o,t:.25,col:e.fac==='armada'?'#9fd8ff':e.fac==='comprador'?'#ffd86a':'#ff4d6d'});C.golpeRina=1;golpe(o,3+C.cfg.sector);C.golpeRina=0;C.rinaGolpes=(C.rinaGolpes||0)+1}}
+   if(d>140){e.x+=Math.cos(a)*30*dt;e.y+=Math.sin(a)*30*dt}e.rcd-=dt;if(e.rcd<=0){e.rcd=.7;(C.tirosRina||(C.tirosRina=[])).push({x:e.x,y:e.y,o,t:.25,col:e.fac==='armada'?'#9fd8ff':e.fac==='comprador'?'#ffd86a':'#ff4d6d'});C.golpeRina=1;golpe(o,o.max*RINA_DANO);C.golpeRina=0;C.rinaGolpes=(C.rinaGolpes||0)+1}}
   for(const q of C.tirosRina||[])q.t-=dt;if(C.tirosRina)C.tirosRina=C.tirosRina.filter(q=>q.t>0)},
  dibujaAire(g){if(!C.tirosRina)return;g.save();g.globalCompositeOperation='lighter';for(const q of C.tirosRina){const k=1-q.t/.25,x=q.x+(q.o.x-q.x)*k,y=q.y+(q.o.y-q.y)*k;g.globalAlpha=.9;g.strokeStyle=q.col;g.lineWidth=1.6;g.beginPath();g.moveTo(x,y);g.lineTo(x-(q.o.x-q.x)*.08,y-(q.o.y-q.y)*.08);g.stroke()}g.restore()}});
 /* el golpe de una facción a otra no carga tu pulso: solo cuenta lo que haces tú */
