@@ -98,7 +98,7 @@ function registrarBase(){
  /* un sprite por nivel de caza: el nivel 2 y el 3 llevan piezas extra */
  regCazas('industrial');
  /* balleneros y jefes de la ruta del Leviatán (js/leviatan.js) */
- registrarLev()}
+ registrarLev();registrarEnj()}
 /* cazas del jugador con el estilo de su nave: se registran la primera vez que hacen falta */
 function regCazas(est){Object.keys(FT).forEach(q=>[1,2,3].forEach(nv=>reg1(claveCaza(q,nv,est),33,30,SCN([...dibujoCaza(q,est),...piezasCazaEst(q,nv,est)],ESC_CAZA))))}
 const claveCaza=(t,nv,est)=>'ft_'+t+(nv>1?nv:'')+(est==='industrial'?'':'_'+est);

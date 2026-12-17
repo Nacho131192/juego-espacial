@@ -75,7 +75,7 @@ function destinosEnj(s,nodos){
 function coloniasAtras(msgs){const col=P.mapa.nodos[P.nodo].col;
  for(const n of P.mapa.nodos)if(n.tipo==='colonia'&&!n.hecho&&n.col<col){coloniaPerdida(n);msgs.push('La colonia que dejaste atrás ha caído: ahora es un nido. La marea sube.')}}
 /* la defensa: aguantar en tierra hasta que despegue la lanzadera de los colonos */
-const enTierraEnj=s=>({bug:1.4,larva:1,escupidor:.6});
+const enTierraEnj=s=>({zangano:1.4,ariete:1,portaesporas:.9,colono:1.2,tejedora:.8,bug:.6,larva:.4});
 function defensaColonia(n){const s=P.sector,cfg=combateDe('planeta',s,{modo:'C',fondo:'colonia',oleadas:1,dur:45,lanzadera:45,en:enTierraEnj(s),botin:'cr',titulo:'Defensa de la colonia',geiser:0,mult:.8});
  if(n.infestado)combateInfestado(cfg,n);return cfg}
 Object.assign(LLEGADAS,{
@@ -106,3 +106,119 @@ EVENTOS.push(
  {id:'enj_cuarentena',camp:'enjambre',u:1,si:cuarentenaOk,t:'Control de cuarentena',d:'Una corbeta de la Armada te corta el paso: «Por orden del Almirantazgo, todo civil salido de una colonia infestada queda bajo custodia. Entréguelos».',op:opsCuarentena('El oficial cuenta los créditos y mira hacia otro lado. «Yo no he visto a nadie».')},
  {id:'enj_registro',camp:'enjambre',u:1,si:cuarentenaOk,t:'Registro de bodega',d:'Una lanzadera de la Armada se acopla sin pedir permiso. Buscan colonos «contaminados» para la incineradora.',op:opsCuarentena('El sargento se guarda el sobre. «Bodega vacía. Siguiente».')},
  {id:'enj_lista',camp:'enjambre',u:1,si:cuarentenaOk,t:'La lista de la cuarentena',d:'Por la radio, la Armada lee una lista de colonias «para limpieza». La tuya, la de los colonos que llevas, está en ella.',op:opsCuarentena('Un técnico de comunicaciones borra tu nave del registro. Por un precio.')});
+
+/* =====================================================================================
+   Enemigos de tierra (arte elegido en la fase 0, herramientas/enjambre/disenos.js)
+   ===================================================================================== */
+/* ---------- piezas comunes ---------- */
+const ondaQ=(x,y,len,amp,n,gr,col)=>{const L=[];let px=x,py=y;for(let i=1;i<=n;i++){const ny=y+len*i/n,nx=x+Math.sin(i*1.3)*amp;L.push(['l',px,py,nx,ny,gr,col]);px=nx;py=ny}return L};
+/* patas de bicho a un lado y otro (vista desde arriba): pares [x,y,dx,dy] */
+const patasQ=(pares,f,col=Q3,pie=Q5)=>pares.flatMap(([x,y,dx,dy],i)=>{const w=(i%2?1:-1)*(f?1.2:-1.2),kx=x+dx*.5,ky=y+dy*.5-2;return[['l',x,y,kx,ky,1.6,col],['l',kx,ky,x+dx,y+dy+w,1,col],['r',x+dx-.5,y+dy+w-.5,1,1.1,pie]]});
+/* patas de perfil (mirando a la derecha) */
+const patasP=(xs,y,f,col=Q3)=>xs.flatMap((x,i)=>{const a=(i+f)%2?1.6:-1.6;return[['l',x,y,x+a,y+5,1.6,col],['l',x+a,y+5,x+a*1.6,y+9,1.1,col]]});
+const ojosQ=(pts,r=1)=>pts.map(([x,y])=>['e',x,y,r,r*.8,QOJ,{glow:1}]);
+const luzV=(x,y,r=1.4)=>[['e',x,y,r+.8,r+1,QVE2],['e',x,y,r*.6,r*.8,QVE,{glow:1}]];
+const alas=(x,y,lx,ly,f,col='#b8a0e8')=>[['p',[x,y,x-lx,y-ly+(f?2:-1),x-lx*.8,y+2],col,{t:.85}],['p',[x+2,y,x+2+lx,y-ly+(f?2:-1),x+2+lx*.8,y+2],col,{t:.85}]];
+/* el colono humano de siempre (pirata sin pañuelo ni espada) */
+const colonoBase=f=>RE(sinEspada(PIR(f)),{'#c8324e':'#4a4a52','#a8283e':'#3a3a42','#e6e0d0':'#8a8a78','#7a5034':'#5a5a4a','#3a2c44':'#3a3a40'});
+/* zangano A (26×22) */
+const ZANGANO=f=>[
+  ...alas(12,8,10,7,f),['e',13,6,3,3,Q4],['e',13,11.5,3.2,3.6,Q3],['p',[10,14,16,14,14,20,13,21.5,12,20],Q1],['p',[12.2,20,13,23,13.8,20],QVE],
+  ...ojosQ([[11.6,5.4],[14.4,5.4]],.9),...DT([['l',11,15.6,15,15.6,.5,Q5,.1],['l',11.4,17.6,14.6,17.6,.5,Q5,.1],['l',4,6,11,8,.4,QB,.9],['l',22,6,15,8,.4,QB,.6],['e',13,22,.5,.5,QVE,1]])];
+/* ariete A (40×26) */
+const ARIETE=f=>[
+  ...patasP([10,16,22],19,f),['e',19,15,13,7,Q3],['p',[8,12,22,6,31,9,30,19,10,20],Q1,{g:'c'}],['p',[12,9,22,6,31,9,22,11],Q2,{g:'c'}],
+  ['p',[29,6,38,3,39,8,35,18,30,19],Q4],['p',[33,4,40,0,38,6],QL],['e',33,15,1.2,1,QOJ,{glow:1}],...luzV(18,14,1),
+  ...DT([['l',12,10,28,7.4,.5,QB,.9],['l',20,7,21,19,.5,Q5,.1],['l',30,7,36,4,.5,QB,.8],['l',31,10,37,8,.4,Q5,.15]])];
+/* portaesporas A (36×28) */
+const PORTAESPORAS=f=>[
+  ...patasQ([[11,16,-9,-5],[10,19,-10,1],[11,22,-9,5],[25,16,9,-5],[26,19,10,1],[25,22,9,5]],f),['e',18,21,9,5.4,Q1],['p',[9,14,27,14,28.5,18,24.5,21.5,11.5,21.5,7.5,18],Q2],
+  ...[[12,10],[18,8],[24,10]].flatMap(([x,y])=>[['e',x,y,4,4.4,QVE2],['e',x,y-.6,2.4,2.6,'#5ac87a'],['e',x-.8,y-1.6,.8,.8,'#e8ffd0',{glow:1}]]),
+  ...ojosQ([[14,22],[22,22]]),...DT([['l',10,15,26,15,.5,QB,.7],['l',18,4,18,12,.4,QVE2,.3]])];
+/* brote A (16×18) */
+const BROTE=f=>[
+  ['e',8,14,7,3,QMEM2],['e',8,10,5.6+f*.4,6.4+f*.4,'#3a7a4a'],['e',7,8.6,3.4,3.6,'#5ac87a'],['l',8,4,8,16,.8,'#1a3a24'],['e',8,10,1+f*.4,3,QVE,{glow:1}],
+  ...DT([['l',4,8,6,14,.5,'#8ae8a0',.9],['l',12,7,11,13,.5,'#1a3a24',.2]])];
+/* colono B (30×35) */
+const COLONO=f=>[
+  ...T(colonoBase(f),0,1.4),['p',[8,4,14,0,20,3,21,10,18,14,10,13],QMEM],['p',[9,5,14,1.6,19,4,19,9,16,12,11,11],'#b8889a'],['e',16,8,2.6,2,'#3a1a2a'],
+  ...ojosQ([[15,7.6],[17.4,7.8]],.7),['p',[20,20,25,18,24,22],Q4],['p',[21,21,26,23,22,24],Q3],
+  ...DT([['l',10,6,18,3,.5,'#e0b8c8',.9],['l',12,12,17,12.6,.5,'#5a3a4a',.2],['l',9,10,9,13,.5,'#5a3a4a',.2]])];
+/* tejedora A (38×28) */
+const TEJEDORA=f=>[
+  ...patasQ([[13,12,-10,-7],[12,15,-11,-2],[12,18,-11,3],[13,20,-9,7],[25,12,10,-7],[26,15,11,-2],[26,18,11,3],[25,20,9,7]],f),
+  ['e',19,9,8,6.6,Q1],['e',19,8,5.6,4.2,Q2],['e',19,3.6,1.4,1.4,QVE,{glow:1}],['e',19,18,5,4.4,Q3],['p',[17,21,18,25,19,22,20,25,21,21],QL],
+  ...ojosQ([[16.6,17],[21.4,17],[18,15.6],[20,15.6]],.7),...DT([['l',13,7,25,7,.5,QB,.7],...[0,1,2].map(i=>['l',15+i*4,10,17+i*4,13,.5,Q5,.15])])];
+/* nido A (42×34) */
+const NIDO=f=>[
+  ['e',21,30,20,4,QMEM2],['p',[3,30,8,14,16,6,26,6,34,14,39,30],Q3,{g:'n'}],['p',[8,30,12,16,20,9,26,10,31,16,34,30],Q1,{g:'n'}],
+  ...[[14,22,4],[26,18,3.4],[21,12,2.8]].flatMap(([x,y,r])=>[['e',x,y,r+.8,r,Q5],['e',x,y+.4,r*.6,r*.5+f*.3,QVE,{glow:1}]]),
+  ...[[6,28],[35,27],[30,29]].map(([x,y])=>['e',x,y,2.4,2,QMEM]),
+  ...DT([['l',10,26,14,14,.5,QL,.8],['l',18,8,24,8,.5,QL,.9],['l',30,15,33,26,.5,Q5,.2]])];
+/* el ariete vuelto panza arriba tras la carga (el dibujo, del revés) */
+const volteaY=(P,h)=>P.map(p=>{const q=[...p];if(q[0]==='p')q[1]=q[1].map((v,i)=>i%2?h-v:v);else if(q[0]==='r')q[2]=h-q[2]-q[4];else{q[2]=h-q[2];if(q[0]==='l')q[4]=h-q[4]}return q});
+function registrarEnj(){regB('zangano',26,22,ZANGANO);regB('ariete',40,26,ARIETE);regB('arieteV',40,26,f=>volteaY(ARIETE(f),26));regB('portaesporas',36,28,PORTAESPORAS);
+ regB('brote',16,18,BROTE);regS('colono',30,35,COLONO);regB('tejedora',38,28,TEJEDORA);regB('nido',42,34,NIDO);
+ for(const f of REG_ENJ)f()}
+/* cada parte de la campaña añade aquí lo que registra (se llama desde registrarBase, con el resto de sprites) */
+const REG_ENJ=[];
+
+Object.assign(ENEM,{
+ zangano:{k:'zangano',vida:6,vel:70,dano:3,xp:1,ia:'zangano',r:9,vuela:1,d:'Vuelan en grupo. Cuando marcan el suelo, caen en picado: apártate del círculo.'},
+ ariete:{k:'ariete',vida:26,vel:34,dano:6,xp:2,ia:'ariete',r:14,frente:1,d:'De frente, su coraza para las balas. Esquiva la carga y dispárale cuando quede panza arriba.'},
+ portaesporas:{k:'portaesporas',vida:14,vel:28,dano:2,xp:2,ia:'portaesporas',r:13,cd:4,dist:150,d:'Deja brotes en el suelo. Rómpelos antes de que se abran en larvas.'},
+ brote:{k:'brote',vida:8,vel:0,dano:0,xp:1,ia:'brote',r:8,fija:1,d:'A los seis segundos se abre en tres larvas.'},
+ colono:{k:'colono',vida:18,vel:20,dano:4,xp:2,ia:'melee',r:11,crias:2,d:'Un colono infestado: lento, pero al caer suelta dos larvas.'},
+ tejedora:{k:'tejedora',vida:14,vel:32,dano:2,xp:2,ia:'tejedora',r:13,cd:3.6,dist:150,d:'Lanza redes que frenan y no dejan embestir. Sal de la red.'},
+ nido:{k:'nido',vida:60,vel:0,dano:0,xp:4,ia:'nido',r:18,fija:1,d:'Genera bichos sin parar hasta que lo rompes.'}});
+
+Object.assign(IA_NUEVAS,{
+ /* zángano: revolotea alrededor y, de vez en cuando, marca el suelo y cae en picado */
+ zangano(e,dt,tg,dT,ang,vel){const p=C.pl;
+  if(!e.grupo){e.grupo=1;if(!e.hijo)for(let i=0;i<2;i++){const o=spawnEn('zangano',e.x+(i?18:-18),e.y-10);o.grupo=1;o.hijo=1}}
+  if(e.st===1){e.tt-=dt;if(e.tt<=0){e.st=2;e.tt=.5;e.da=Math.atan2(e.ty-e.y,e.tx-e.x);sfx('carga',e.x)}return[ang,0]}
+  if(e.st===2){e.tt-=dt;if(!e.golpe&&Math.hypot(p.x-e.x,p.y-e.y)<16){e.golpe=1;herirJugador(e.dano*1.5,e.x,e.y)}if(e.tt<=0||Math.hypot(e.tx-e.x,e.ty-e.y)<6){e.st=3;e.tt=.8}return[e.da,330]}
+  if(e.st===3){e.tt-=dt;if(e.tt<=0){e.st=0;e.cd=2.5+Math.random()*2}return[ang+Math.PI,vel*.8]}
+  if(e.cd<=0&&dT<170){e.st=1;e.tt=.65;e.golpe=0;e.tx=p.x;e.ty=p.y;grito('zangano','¡Zánganos en picado! ¡Apártate cuando bajen!');return[ang,0]}
+  const a=Math.atan2(e.y-p.y,e.x-p.x)+.9;return[Math.atan2(p.y+Math.sin(a)*90-e.y,p.x+Math.cos(a)*90-e.x),vel*.8]},
+ /* ariete: se encara, avisa y carga; tras la carga queda panza arriba (daño doble) */
+ ariete(e,dt,tg,dT,ang,vel){e.dir=e.vuelto>0?e.dir:Math.atan2(C.pl.y-e.y,C.pl.x-e.x);
+  if(e.vuelto>0){e.vuelto-=dt;e.mulDano=2;e.sk='arieteV';if(e.vuelto<=0){e.sk=null;e.mulDano=1}return[ang,0]}
+  const r=embestida(e,dt,ang,vel,{dur:.55,vel:260,r:22,k:1.3,rec:.05});if(r){if(e.em===3){e.em=0;e.vuelto=1.5}return r}
+  if(dT<170&&e.cd<=0){empiezaEmbestida(e,ang,.6);e.cd=2.6;grito('ariete','¡Un ariete! De frente no le entra nada: ¡esquiva la carga y dale cuando quede panza arriba!');return[ang,0]}
+  return[ang,vel*.7]},
+ /* portaesporas: guarda la distancia y deja brotes */
+ portaesporas(e,dt,tg,dT,ang,vel){const E=e.E;if(dT<E.dist-30)ang+=Math.PI;else if(dT<E.dist+30)vel*=.25;
+  if(e.cd<=0&&C.en.filter(o=>o.k==='brote').length<6){e.cd=E.cd*(.8+Math.random()*.4);spawnEn('brote',e.x+(Math.random()-.5)*20,e.y+10);sfx('minaPon',e.x);grito('brote','¡Está sembrando brotes! ¡Rómpelos antes de que se abran!')}return[ang,vel]},
+ /* brote: a los seis segundos se abre en tres larvas */
+ brote(e,dt){if(e.t>=6&&e.hp>0){e.hp=0;e.sucked=1;boom(e.x,e.y,10);sfx('enAcido',e.x);for(let i=0;i<3;i++)spawnEn('larva',e.x+(i-1)*12,e.y+(i%2)*6)}return[0,0]},
+ /* tejedora: a distancia, lanza bolas de seda que se abren en redes en el suelo */
+ tejedora(e,dt,tg,dT,ang,vel){const p=C.pl,E=e.E;if(dT<E.dist-30)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;
+  if(e.cd<=0&&dT<E.dist+120){e.cd=E.cd*(.85+Math.random()*.3);(C.hilos||(C.hilos=[])).push({x0:e.x,y0:e.y-6,tx:p.x+(Math.random()-.5)*16,ty:p.y+(Math.random()-.5)*10,t:0,dur:.7});sfx('lanzar',e.x)}return[ang,vel]},
+ /* nido: genera bichos o larvas cada cuatro segundos mientras viva */
+ nido(e,dt){e.gen=(e.gen??1.5)-dt;if(e.gen<=0&&C.inter<=0){e.gen=4;if(C.en.length<30){const k=Math.random()<.5?'bug':'larva';spawnEn(k,e.x+(Math.random()-.5)*30,e.y+20);e.genera=(e.genera||0)+1}}
+  if(Math.hypot(C.pl.x-e.x,C.pl.y-e.y)<260)grito('nido','¡Un nido! ¡No para de soltar bichos: rómpelo!');return[0,0]}});
+/* el colono avisa al acercarse */
+const AVISOS_ENJ={colono:['colono',220,'¡Colonos infestados! Al caer sueltan larvas: ¡no te quedes encima!']};
+
+/* cada fotograma: bolas de seda en vuelo, redes en el suelo y avisos */
+GANCHOS.push({
+ actualiza(dt){const p=C.pl;if(!p)return;
+  if(C.hilos){for(const h of C.hilos){h.t+=dt;if(h.t>=h.dur){h.fin=1;(C.redes||(C.redes=[])).push({x:h.tx,y:h.ty,r:30,t:5})}}C.hilos=C.hilos.filter(h=>!h.fin)}
+  p.red=0;if(C.redes){for(const r of C.redes){r.t-=dt;if(Math.hypot((p.x-r.x)/r.r,(p.y-r.y)/(r.r*.7))<1){p.red=1;p.lento=Math.max(p.lento,.15);if(p.dash&&!p.dash.libre){p.dash=null}grito('red','¡Una red! ¡Nos frena y no se puede embestir! ¡Sal de ella!')}}C.redes=C.redes.filter(r=>r.t>0)}
+  for(const e of C.en){const A=AVISOS_ENJ[e.k];if(A&&e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<A[1])grito(A[0],A[2])}},
+ dibujaSuelo(g){const T=C.t;
+  for(const r of C.redes||[]){const a=Math.min(1,r.t/.6);g.save();g.globalAlpha=.55*a;g.strokeStyle='#e8e0f0';g.lineWidth=.6;
+   for(let i=0;i<8;i++){const an=i*Math.PI/4;g.beginPath();g.moveTo(r.x,r.y);g.lineTo(r.x+Math.cos(an)*r.r,r.y+Math.sin(an)*r.r*.7);g.stroke()}
+   for(const k of[.35,.7,1]){g.beginPath();for(let i=0;i<=8;i++){const an=i*Math.PI/4;g[i?'lineTo':'moveTo'](r.x+Math.cos(an)*r.r*k,r.y+Math.sin(an)*r.r*.7*k)}g.stroke()}g.restore()}
+  for(const e of C.en)if(e.k==='zangano'&&e.st===1){g.strokeStyle=(T*10|0)%2?'#ff4d6d':'#ffcf5a';g.lineWidth=1;g.beginPath();g.ellipse(e.tx,e.ty,16,11,0,0,6.283);g.stroke()}
+  for(const e of C.en)if(e.k==='brote'&&e.hp>0){const k=Math.min(1,e.t/6);if(k>.6){g.globalAlpha=.3+.4*((T*(4+k*8)|0)%2);g.strokeStyle='#7dff9a';g.beginPath();g.ellipse(e.x,e.y+4,12,7,0,0,6.283);g.stroke();g.globalAlpha=1}}},
+ dibujaAire(g){for(const h of C.hilos||[]){const k=h.t/h.dur,x=h.x0+(h.tx-h.x0)*k,y=h.y0+(h.ty-h.y0)*k-Math.sin(Math.PI*k)*30;g.fillStyle=OUT;g.fillRect(x-3,y-3,6,6);g.fillStyle='#e8e0f0';g.fillRect(x-2.5,y-2.5,5,5)}
+  for(const e of C.en)if(e.k==='ariete'&&e.em===1){g.globalAlpha=.3+.3*((C.t*10|0)%2);g.strokeStyle='#ff4d6d';g.lineWidth=2;g.beginPath();g.moveTo(e.x,e.y);g.lineTo(e.x+Math.cos(e.da)*140,e.y+Math.sin(e.da)*140);g.stroke();g.globalAlpha=1}}});
+
+/* los combates de siempre, con el Enjambre en lugar de piratas y bichos de siempre */
+Object.assign(CAMP_DATOS.enjambre.combates,{
+ mercante:()=>({en:{colono:2.4,zangano:1.6,ariete:.8,tejedora:.8,bug:.4},titulo:'Abordaje a la nave colonial'}),
+ base:()=>({en:{colono:2,ariete:1.2,portaesporas:1,tejedora:1,zangano:1.2,bug:.4},titulo:'Asalto a la colonia tomada',prisioneros:0}),
+ planeta:()=>({en:enTierraEnj(1),titulo:'Desembarco en la colonia'}),
+ defensa:()=>({en:{zangano:2,colono:1.5},titulo:'El Enjambre te aborda'})});

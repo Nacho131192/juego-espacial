@@ -417,6 +417,38 @@ const PRUEBAS={
   afirmar(r.dejadaEsNido&&r.mareaSube,'una colonia dejada atrás no se convierte en nido: '+JSON.stringify(r));
   afirmar(r.trasEntregar===0&&r.calma===3,'entregar los colonos no los pierde o no da calma: '+JSON.stringify(r));
   afirmar(r.trasRecargar===r.trasDefender,'los colonos no sobreviven a recargar');return p},
+ 'campaña del Enjambre: cada enemigo de tierra hace lo suyo':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'enjambre'});prepararPartida();irMapa()});await sinConsejos(p);
+  let r=await p.evaluate(()=>({m:combateDe('mercante',1).en,pl:combateDe('planeta',1).en}));
+  afirmar(r.m.colono&&r.m.zangano&&r.pl.ariete&&r.pl.portaesporas,'los combates del Enjambre no llevan sus enemigos: '+JSON.stringify(r));
+  await combatir(p,'combateDe("planeta",1)');
+  r=await p.evaluate(()=>{const v={gritos:[]};const g0=grito;grito=(k,t)=>{if(!v.gritos.includes(k))v.gritos.push(k);return g0(k,t)};
+   const reset=()=>{C.en=[];C.eb=[];C.redes=[];C.hilos=[];C.spawn=999;C.timer=99;C.inter=0;C.pl.hp=C.pl.max=9999;C.pl.x=CW/2;C.pl.y=CH/2;C.pl.inv=0};
+   const paso=(n,f)=>{for(let i=0;i<n;i++){C.timer=99;C.spawn=999;pasoCombate(1/60);if(f)f()}};
+   /* zángano: cae en picado */
+   reset();const z=spawnEn('zangano',CW/2+100,CH/2-60);z.cd=0;paso(240,()=>{if(z.st===2)v.picado=true});
+   /* ariete: de frente no le entra nada; panza arriba, sí */
+   reset();const a=spawnEn('ariete',CW/2+120,CH/2);a.cd=99;paso(2);a.dir=Math.PI;const h0=a.hp;C.bl.push({x:a.x-30,y:a.y,vx:400,vy:0,col:'#fff',life:1,dmg:5,perf:1,hit:[]});paso(10);v.arieteFrente=h0-a.hp;
+   a.vuelto=1;const h1=a.hp;C.bl.push({x:a.x-30,y:a.y,vx:400,vy:0,col:'#fff',life:1,dmg:5,perf:1,hit:[]});paso(10);v.arieteVuelto=h1-a.hp;
+   a.vuelto=0;a.cd=0;a.hp=a.max=999;C.pl.x=a.x-100;C.pl.y=a.y;paso(120,()=>{if(a.em===2)v.carga=1});
+   /* portaesporas: siembra un brote, que se abre en tres larvas */
+   reset();const pe=spawnEn('portaesporas',CW/2+140,CH/2);pe.cd=0;paso(5);const br=C.en.find(e=>e.k==='brote');v.brote=!!br;if(br){br.t=5.99;pe.hp=0;const n0=C.en.filter(e=>e.k==='larva').length;paso(3);v.broteLarvas=C.en.filter(e=>e.k==='larva').length-n0}
+   /* colono: al caer suelta dos larvas */
+   reset();const co=spawnEn('colono',CW/2+60,CH/2);C.pl.x=CW/2-80;paso(2);co.hp=0;paso(2);v.colonoLarvas=C.en.filter(e=>e.k==='larva').length;
+   /* tejedora: la red frena y no deja embestir */
+   reset();const te=spawnEn('tejedora',CW/2+150,CH/2);te.cd=0;paso(70);v.red=(C.redes||[]).length;C.redes=[{x:C.pl.x,y:C.pl.y,r:30,t:5}];paso(2);v.redFrena=C.pl.red===1&&C.pl.lento>0;
+   C.pl.hab=0;C.pl.habK='embestida';HABPED=1;paso(3);v.embisteEnRed=!!C.pl.dash;
+   /* nido: genera y para al romperse */
+   reset();const ni=spawnEn('nido',CW/2,100);paso(60*6);v.nidoGenera=(ni.genera||0)>=1;ni.hp=0;paso(2);const n1=C.en.length;paso(60*5);v.nidoParaAlRomper=!C.en.includes(ni)&&C.en.filter(e=>e.k==='bug'||e.k==='larva').length<=n1+0;
+   reset();grito=g0;return v});
+  afirmar(r.picado,'el zángano no cae en picado');
+  afirmar(r.arieteFrente===0&&r.arieteVuelto>0&&r.carga,'el caparazón del ariete no para de frente o no queda vulnerable: '+JSON.stringify(r));
+  afirmar(r.brote&&r.broteLarvas===3,'el brote no se abre en larvas: '+JSON.stringify(r));
+  afirmar(r.colonoLarvas===2,'el colono no suelta larvas');
+  afirmar(r.red>0&&r.redFrena&&!r.embisteEnRed,'la red no frena o deja embestir: '+JSON.stringify(r));
+  afirmar(r.nidoGenera&&r.nidoParaAlRomper,'el nido no genera o sigue al romperse: '+JSON.stringify(r));
+  afirmar(['zangano','ariete','brote','colono','red','nido'].every(k=>r.gritos.includes(k)),'falta algún aviso gritado: '+r.gritos.join(','));
+  await p.evaluate(()=>{C=null});return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);
