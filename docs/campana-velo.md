@@ -1,6 +1,6 @@
 # Campaña del Velo · Plan
 
-**Estado:** plan aprobado el 17-12-2026. No hay nada implementado. Se construye **después** de la del Enjambre ([campana-enjambre.md](campana-enjambre.md)).
+**Estado:** en construcción en la rama `campanas/enjambre-velo`, después de la del Enjambre ([campana-enjambre.md](campana-enjambre.md)). Fase 0 hecha (catálogo y elección, abajo).
 
 Este documento es la referencia de la campaña. La historia general está en [historia.md](historia.md) (§4.3) y este plan debe respetarla. El modelo de trabajo es el de la [campaña del Leviatán](campana-leviatan.md): la base de varias campañas ya existe (`juego/js/campanas.js`).
 
@@ -203,6 +203,36 @@ Las pruebas van en la fase 1 porque son la pieza más nueva y más arriesgada: c
 - Números: vidas, daños, cuánto sube y baja la resonancia, cuántas salas por sector.
 - Las preguntas de las pruebas de verdad, a partir de lo que ya guarda el juego (`P` y `LEG`).
 - Textos de escenas, eventos y avisos, con el tono de las otras campañas.
+
+## Fase 0 · catálogo de diseños (hecha)
+Como en el Enjambre, la elección la hace quien implementa y se puede cambiar después. El catálogo está en `herramientas/velo/` (`disenos.js` y `catalogo.html`): dos alternativas de casi todo (la corbeta de Venn tiene una, variante de la corbeta científica), tres paletas de cristal y sprites del juego como referencia. Los enemigos que el plan llamaba Esquirla y Geoda se llaman **Astilla** y **Cascarón**. El eco y el Espejo se dibujan en el catálogo con el pirata de referencia; en el juego toman la forma del capitán que juegas.
+
+### Elección (17-12-2026)
+Paleta: **azul y violeta** (la de la Prisma y los cazas del Velo).
+
+| Diseño | Elegida | Motivo |
+|---|---|---|
+| Astilla | A · punta que corre | Silueta de flecha: se lee rápida y se ve partirse. |
+| Guardián prismático | A · caballero con escudo-prisma | El escudo grande dice de dónde no entran las balas. |
+| Lente | A · ojo de cristal | La pupila rosa marca hacia dónde apunta. |
+| Cascarón | A · geoda que se abre | Cerrada es roca gris y abierta enseña cristales: los dos estados se distinguen a la primera. |
+| Eco | A · sombra violeta | Se distingue del capitán (que es de colores) y del Espejo (que es de cristal). |
+| Fantasma de niebla | A · medusa de niebla | Encaja con la bruma y con los pólipos del Leviatán sin copiarlos. |
+| Soldado criogénico | A · traje térmico | El visor y el depósito azul anuncian el frío. |
+| Científico | A · bata y maletín | La bata blanca lo separa de los soldados: no es un enemigo que ataque. |
+| Espina de cristal | A · erizo de cristal | Las púas anuncian que se divide. |
+| Corbeta científica | A · corbeta de antenas | Lenguaje de la Armada (cuña gris y oro) con el plato tractor bajo la proa. |
+| Venn | A · gabán y monóculo | El monóculo de cristal del Velo cuenta que ya ha robado alguno. |
+| La corbeta de Venn | A · corbeta insignia | La corbeta grande con el plato dorado. |
+| Venn en armadura | A · coraza de cristal robado | Sigue siendo Venn (gorra y gabán) con el cristal encima. |
+| El Espejo | A · tu capitán en cristal azul | El color del Velo sobre la silueta del jugador. |
+| El Faro | A · torre-lente | Base ancha (donde se le hiere) y lente arriba (el haz). |
+| El Coro | A · cristal cantor | La boca de luz es lo que se enciende al cantar. |
+| El Archivero | A · rostro de cristal y estanterías | Una cara serena encaja con la conversación del final bueno. |
+| Lanza de prisma | A · lanza con prisma | Se lee como arma a tamaño de icono. |
+| Lanzaesquirlas | A · ballesta de cristal | Muestra el abanico. |
+| Espejo orbital | A · espejo redondo | Un espejo de verdad, que es lo que hace. |
+| La Prisma | La de `herramientas/naves/disenos.js` | Ya estaba diseñada y elegida. |
 
 ## Preguntas abiertas
 - Ninguna por ahora: las propuestas marcadas se confirman al llegar a su fase.
