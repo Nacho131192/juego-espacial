@@ -543,6 +543,18 @@ const PRUEBAS={
   afirmar(r.reabiertas,'el latido no vuelve a abrir las cerradas: '+JSON.stringify(r));
   afirmar(r.siempreHaySalida&&r.caminoAlJefe,'el latido deja al jugador encerrado: '+JSON.stringify(r));
   afirmar(r.antes>=2&&r.trasRecargar===r.antes,'el latido se pierde al recargar: '+JSON.stringify(r));return p},
+ 'campaña del Enjambre: la incineradora quema y pide ayuda':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'enjambre'});prepararPartida();P.sector=3;P.mapa=generarSector(3);P.nodo=P.mapa.inicio;irMapa()});await sinConsejos(p);
+  await combatir(p,'combateDe("elite",3)');
+  const r=await p.evaluate(()=>{for(let i=0;i<240;i++){C.timer=99;pasoCombate(1/60)}const e=C.jefe,v={k:e&&e.k,armada:esArmada(C.cfg)};C.pl.hp=C.pl.max=9999;e.hp=e.max*.9;
+   for(let i=0;i<60*5;i++){C.timer=99;e.hp=Math.max(e.hp,e.max*.6);pasoCombate(1/60)}v.llamas=(C.llamas||[]).length;
+   C.llamas=[{vert:false,pos:C.pl.y,ancho:34,t:5,arm:0,tk:0,dmg:5}];C.pl.inv=0;const h0=C.pl.hp;for(let i=0;i<40;i++){C.pl.inv=0;C.timer=99;pasoCombate(1/60)}v.danaEnLlamas=C.pl.hp<h0;
+   e.hp=e.max*.4;const n0=C.en.filter(o=>o.k==='caza'||o.k==='caza2').length;for(let i=0;i<60;i++){C.timer=99;e.hp=Math.max(e.hp,e.max*.3);pasoCombate(1/60)}v.patrullaHerida=(e.patrulla||0)>0;return v});
+  afirmar(r.k==='incineradora'&&r.armada,'el lugarteniente del sector 3 no es la incineradora de la Armada: '+JSON.stringify(r));
+  afirmar(r.llamas>0&&r.danaEnLlamas,'la incineradora no deja franjas de fuego que dañen: '+JSON.stringify(r));
+  afirmar(r.patrullaHerida,'la incineradora herida no llama a una patrulla');
+  afirmar(await p.evaluate(()=>!!(ESCENAS.enj_lug3&&RETR.comandante)),'falta la escena o el retrato de la comandante');
+  afirmar(await ganar(p)==='resultado','el combate de la incineradora no termina');return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);

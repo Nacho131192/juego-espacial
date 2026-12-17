@@ -595,3 +595,47 @@ CAMP_DATOS.enjambre.sectores.push({n:'La Colmena Madre',d:'Una colmena viva del 
  combJefe:()=>({modo:'C',fondo:'colmena',oleadas:1,dur:999,en:{bug:1},jefe:'reina',botin:'mineral',titulo:'El corazón de la colmena',geiser:0})});
 enganchesEnj(CAMP_DATOS.enjambre.sectores[2]);
 CAMP_DATOS.enjambre.combates.planeta=s=>({en:enTierraEnj(s),titulo:['Desembarco en la colonia','Desembarco en las Galerías','Dentro de la colmena'][s-1]||'Desembarco'});
+
+/* =====================================================================================
+   Sector 3: la comandante de la cuarentena y su incineradora (lugarteniente, en el espacio)
+   ===================================================================================== */
+/* incineradora A (56×56) */
+const INCINERADORA=f=>[
+  ...[16,34].flatMap(x=>[['r',x,0,7,6,GM3],['r',x+1,.4,5,2,ENG,{glow:1}]]),['p',[8,8,48,8,52,22,36,46,20,46,4,22],QAR1,{g:'h'}],['p',[28,8,48,8,52,22,36,46,28,46],QAR2,{g:'h'}],
+  ...[0,1,2,3].map(i=>['r',10+i*10,24,6,2,i%2?QARO:'#1a1a1a']),['r',21,12,14,7,QAR3],['r',23,14,10,2,GLASS],
+  ...[18,38].flatMap(x=>[['r',x-3,44,6,8,QAR3],['e',x,53,2.6,2+f,'#ff9a3c',{glow:1}],['e',x,53,1.2,1,'#fff0a0',{glow:1}]]),
+  ...DT([['l',8,8,4,22,.5,'#8a96a6',.95],['l',4,22,20,46,.5,'#8a96a6',.8],['r',26,30,4,4,QARO,1]])];
+/* comandante A (34×36) */
+const COMANDANTE=f=>[
+  ...RE(sinEspada(PIR(f)),{'#c8324e':QAR1,'#a8283e':QAR2,'#e6e0d0':'#8a929e','#7a5034':QAR2,'#3a2c44':QAR3}),['e',13,6.4,5.4,5.2,QAR1],['e',14.8,7,3.2,2.6,'#2a4050'],['e',14.2,6.4,1,.8,'#9fd8ff',{glow:1}],
+  ['r',6,16,13,2,QARO],['r',12,20,14,2.4,QAR3],['r',26,20.6,3,1.4,'#ff9a3c',{glow:1}],['r',2,12,4,9,QAR2],
+  ...DT([['l',8,3,14,1.4,.5,'#c8d0da',.95],...[0,1,2].map(i=>['r',7+i*4,16,2,2,'#1a1a1a',.1])])];
+REG_ENJ.push(()=>{reg('incineradora',Math.ceil(56*ESC_NAVE),Math.ceil(56*ESC_NAVE),f=>SCN(INCINERADORA(f),ESC_NAVE));regS('comandante',34,36,COMANDANTE)});
+Object.assign(JEFE_ICONO,{incineradora:()=>raster(40,40,SC(INCINERADORA(0),.7))});
+Object.assign(RETR,{comandante:()=>raster(32,30,SOB(BUSTO({piel:'#d8a888',pelo:'#2a2420',fem:1,ropa:QAR1,ropa2:QAR2,cuello:QARO,som:'gorra',somC:QAR3,somC2:QARO})))});
+Object.assign(NOMBRE,{comandante:'La comandante Vasko, de la cuarentena'});
+BOCAS.incineradora=[[-10,34],[10,34]];
+Object.assign(ENEM,{incineradora:{k:'incineradora',vida:640,vel:24,dano:6,xp:20,ia:'jefe_incineradora',r:38,jefe:1,lug:1,nave:1,n:'LA INCINERADORA DE LA CUARENTENA'}});
+Object.assign(IA_NUEVAS,{
+ /* la incineradora: va de lado a lado arriba, deja franjas de fuego en el campo y, herida, llama a una patrulla */
+ jefe_incineradora(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;ang=0;vel=0;e.x=CW/2+Math.sin(e.t*.4)*190;e.y=84+Math.sin(e.t*.7)*8;
+  e.fr=(e.fr??2)-dt;if(e.fr<=0){e.fr=fu?3.2:4.4;const vert=Math.random()<.4,pos=vert?Math.max(60,Math.min(CW-60,p.x+(Math.random()-.5)*80)):Math.max(150,Math.min(CH-40,p.y+(Math.random()-.5)*60));
+   (C.llamas||(C.llamas=[])).push({vert,pos,ancho:34,t:5.5,arm:.9,tk:0,dmg:e.dano*.6});sfx('llamas');grito('llamas','¡Va a quemar una franja! ¡Sal de la línea de fuego!')}
+  if(e.cd<=0){for(const s of[-1,1])disparoEn(e.x+s*12,e.y+40,p.x,p.y,e.dano*.5,'#ff9a3c',170,s*.08);e.cd=fu?1.2:1.8}
+  if(fu){e.pa=(e.pa??0)-dt;if(e.pa<=0){e.pa=8;for(let i=0;i<2;i++)spawnEn(i?'caza2':'caza',e.x+(i?70:-70),e.y+30);e.patrulla=(e.patrulla||0)+1;grito('patrulla','¡La comandante llama a una patrulla!')}}
+  return[ang,vel]}});
+/* franjas de fuego: avisan (parpadean) y luego queman a todo lo que esté dentro */
+GANCHOS.push({
+ actualiza(dt){const p=C.pl;if(!p||!C.llamas)return;for(const f of C.llamas){f.t-=dt;f.arm-=dt;f.tk-=dt;
+   const dentro=f.vert?Math.abs(p.x-f.pos)<f.ancho/2:Math.abs(p.y-f.pos)<f.ancho/2;if(f.arm<=0&&dentro&&f.tk<=0){f.tk=.5;herirJugador(f.dmg,p.x,p.y);C.quemado=(C.quemado||0)+1}
+   if(f.arm<=0&&Math.random()<.5)C.fx.push({x:f.vert?f.pos+(Math.random()-.5)*f.ancho:Math.random()*CW,y:f.vert?Math.random()*CH:f.pos+(Math.random()-.5)*f.ancho,vx:0,vy:-30,life:.4,ramp:1})}
+  C.llamas=C.llamas.filter(f=>f.t>0)},
+ dibujaSuelo(g){for(const f of C.llamas||[]){const a=Math.min(1,f.t/.6);g.save();
+  if(f.arm>0){g.globalAlpha=.25+.25*((C.t*10|0)%2);g.fillStyle='#ff4d6d'}else{g.globalAlpha=.35*a;g.fillStyle='#ff7a2a'}
+  f.vert?g.fillRect(f.pos-f.ancho/2,0,f.ancho,CH):g.fillRect(0,f.pos-f.ancho/2,CW,f.ancho);
+  if(f.arm<=0){g.globalAlpha=.5*a;g.fillStyle='#ffd34d';f.vert?g.fillRect(f.pos-f.ancho/6,0,f.ancho/3,CH):g.fillRect(0,f.pos-f.ancho/6,CW,f.ancho/3)}g.restore()}}});
+Object.assign(CAMP_DATOS.enjambre.sectores[2],{
+ elite:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:1,caza2:.6},jefe:'incineradora',botin:'chatarra',titulo:'La incineradora de la cuarentena',rocas:2,armada:1})});
+Object.assign(ESCENAS,{
+ enj_lug3:[{q:'comandante',t:'Aquí la comandante Vasko, de la cuarentena. Su nave ha estado en contacto con el Enjambre. Será esterilizada.'},
+  {q:'cap',t:'Llevo colonos a bordo. Gente sana.'},{q:'comandante',t:'Las órdenes vienen de arriba, capitán, y no distinguen. Nadie sale de esta órbita. Fuego.'}]});

@@ -53,7 +53,7 @@ function escala(){const s=C.cfg.sector;return{v:campActual().escala[s-1]*(P&&P.c
 function spawnEn(k,x,y,elite){const E=ENEM[k],sc=escala(),m=(elite?3:1)*(E.jefe?marcaJefe():1);
  const e={k,E,x,y,hp:E.vida*sc.v*m,max:E.vida*sc.v*m,dano:E.dano*sc.d*(elite?1.3:1),sp:E.vel*(E.jefe?1:1+.03*C.ola)*(C.cfg.modo==='C'&&['bug','larva','nodriza'].includes(k)?1+.15*(C.cfg.sector-1):1),fl:0,wob:Math.random()*6,face:1,cd:E.cd?Math.random()*E.cd:0,hitcd:0,t:0,vx:0,vy:0,elite:!!elite,st:0,qt:0,quema:0};
  if(spr[k+'A']&&esArmada(C.cfg))e.sk=k+'A';C.en.push(e);return e}
-const esArmada=c=>c.tipo==='patrulla'||c.jefe==='acorazado'||c.jefe==='centinela';
+const esArmada=c=>c.tipo==='patrulla'||!!c.armada||c.jefe==='acorazado'||c.jefe==='centinela';
 function puntoSpawn(){const m=C.cfg.modo;
  if(m==='A'){const[x,y]=pick(LOCKS);return[x+(Math.random()-.5)*16,y+(Math.random()-.5)*16]}
  if(m==='C'){const[x,y]=pick(CRACKS);return[x+(Math.random()-.5)*20,y+(Math.random()-.5)*14]}
