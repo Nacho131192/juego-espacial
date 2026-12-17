@@ -468,7 +468,7 @@ const PRUEBAS={
   afirmar(await ganar(p)==='resultado','el combate del Pastor no termina');await p.evaluate(()=>{cerrarModales();C=null});
   /* la Reina Hiladora pasa por sus tres fases */
   await combatir(p,'combateDe("jefe",1)');await paso(260);
-  r.fasesHiladora=await p.evaluate(()=>{const e=C.jefe;for(const k of[1,.6,.3]){e.hp=e.max*k;for(let i=0;i<40;i++){C.timer=99;pasoCombate(1/60)}}return(e.fases||[])});
+  r.fasesHiladora=await p.evaluate(()=>{const e=C.jefe;e.entra=0;for(const k of[1,.6,.3]){e.hp=e.max*k;for(let i=0;i<40;i++){C.timer=99;C.pl.hp=C.pl.max=9999;pasoCombate(1/60)}}return(e.fases||[])});
   r.tela=await p.evaluate(()=>!!C.tela||C.en.some(e=>e.hilo));
   const est=await ganar(p);await p.evaluate(()=>{cerrarModales();C=null});
   /* las armas de la colmena: la larva muerde y el aguijón salta a otro */
