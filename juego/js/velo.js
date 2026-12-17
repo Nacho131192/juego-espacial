@@ -486,7 +486,7 @@ GANCHOS.push({
   for(const r of C.rayosV||[])r.t-=dt;if(C.rayosV)C.rayosV=C.rayosV.filter(r=>r.t>0);
   for(const s of C.esqs||[]){s.t-=dt;if(s.t<=0){const x=s.e.x,y=s.e.y;explosion(x,y,20*areaMul(),s.dmg);C.esqBoom=(C.esqBoom||0)+1;for(let i=0;i<6;i++){const a=i*1.05;C.fx.push({x,y,vx:Math.cos(a)*80,vy:Math.sin(a)*80,life:.25,col:'#a8e0f4'})}}}if(C.esqs)C.esqs=C.esqs.filter(s=>s.t>0);
   /* el espejo orbital: devuelve las balas enemigas que toca y golpea a lo que roza */
-  if(!C.ship&&p.armas){const n=p.armas.filter(w=>ARMAS[w.a.id].tipo==='espejo').reduce((a,w)=>a+(w.a.t>=3?2:1),0);C.espejosOrb=[];
+  if(!C.ship&&p.armas&&!C.cfg.sinArmas){const n=p.armas.filter(w=>ARMAS[w.a.id].tipo==='espejo').reduce((a,w)=>a+(w.a.t>=3?2:1),0);C.espejosOrb=[];
    for(let i=0;i<n;i++){const a=C.t*3+i*Math.PI,x=p.x+Math.cos(a)*34,y=p.y-4+Math.sin(a)*27;C.espejosOrb.push([x,y]);
     for(const b of C.eb)if(b.life>0&&Math.hypot(b.x-x,b.y-y)<9){b.life=0;C.bl.push({x:b.x,y:b.y,vx:-b.vx*1.4,vy:-b.vy*1.4,col:'#e8fbff',life:1.2,dmg:Math.max(2,b.dmg*1.5)*C.cs.dano,perf:1,hit:[],cristal:1});C.espejoRefl=(C.espejoRefl||0)+1}
     for(const e of C.en)if(e.hp>0&&!e.bajo&&(e.oce||0)<=C.t&&Math.hypot(e.x-x,e.y-y)<e.E.r+6){e.oce=C.t+.5;golpeCristal(e,3*C.cs.dano,'#e8fbff')}}}

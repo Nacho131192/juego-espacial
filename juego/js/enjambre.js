@@ -400,12 +400,10 @@ function ocultaRutas(M){const seguro=new Set();let cur=M.nodos[M.inicio];
 const rutaVisibleEnj=l=>{const m=l[4];return!m||!m.oculta||!!m.vista||l[0]===P.nodo||l[1]===P.nodo};
 /* al recorrer una ruta oculta, queda descubierta */
 function descubreRuta(){const M=P.mapa,a=M.ult??M.inicio,l=M.enl.find(q=>q[0]===a&&q[1]===P.nodo);if(l&&l[4]&&l[4].oculta)l[4].vista=1;M.ult=P.nodo}
-/* en el mapa, la ruta oculta que acabas de dejar atrás se dibuja apenas, como un túnel */
-const dibujaTunel=(g,l,t)=>{const M=P.mapa,[ax,ay]=mapaPos(M.nodos[l[0]]),[bx,by]=mapaPos(M.nodos[l[1]]);g.save();g.globalAlpha=.08;g.strokeStyle='#8a7aa8';g.lineWidth=1;g.setLineDash([1,4]);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();g.restore()};
 CAMP_DATOS.enjambre.escala=[1.1,1.5];
 CAMP_DATOS.enjambre.sectores.push({n:'Las Galerías',d:'Asteroides huecos convertidos en nidos: túneles, raíces de colmena y ojos que brillan en la oscuridad.',planeta:'galeria',pc:['#5a4a6a','#3a2e4a','#7a6a8a'],jefe:'reina',esp:9,mus:9,oscuridad:1,
  aviso:'En las Galerías, los combates en tierra son a oscuras. Y hay túneles que no se ven en el mapa hasta que estás a su lado.',
- mapaListo:ocultaRutas,rutaVisible:rutaVisibleEnj,dibujaRuta:dibujaTunel,trasSalto2:()=>descubreRuta(),
+ mapaListo:ocultaRutas,rutaVisible:rutaVisibleEnj,trasSalto2:()=>descubreRuta(),
  elite:()=>({modo:'C',fondo:'galeria',oleadas:1,dur:999,en:{zangano:1,larva:1},jefe:'escarcha',botin:'mineral',titulo:'Algo vuela en la oscuridad',geiser:0}),
  combJefe:()=>({modo:'C',fondo:'galeria',oleadas:1,dur:999,en:{bug:1},jefe:'reina',botin:'mineral',titulo:'El fondo de las Galerías',geiser:0})});
 enganchesEnj(CAMP_DATOS.enjambre.sectores[1]);
@@ -560,12 +558,16 @@ function caminoSeguro(M){const s=[];let cur=M.nodos[M.inicio];
 const abierta=l=>!(l[4]&&l[4].cerrada);
 /* ¿se llega al jefe desde aquí por rutas abiertas? */
 function llegaAlJefe(M,desde){const vis=new Set([desde]),q=[desde];while(q.length){const a=q.shift();if(a===M.jefe)return true;for(const l of M.enl)if(l[0]===a&&abierta(l)&&!vis.has(l[1])){vis.add(l[1]);q.push(l[1])}}return false}
+/* ningún destino al que se pueda llegar desde aquí se queda sin salida ni sin camino al jefe */
+function sinAtascos(M){const vis=new Set([P.nodo]),q=[P.nodo];
+ while(q.length){const a=q.shift();if(a===M.jefe)continue;if(!llegaAlJefe(M,a))return false;for(const l of M.enl)if(l[0]===a&&abierta(l)&&!vis.has(l[1])){vis.add(l[1]);q.push(l[1])}}
+ return true}
 /* el latido: cada tres saltos, las membranas que estaban cerradas se abren y se cierran otras dos a cuatro rutas por delante */
 function latido(M,msgs){const col=M.nodos[P.nodo].col,seg=new Set(M.seguro||[]);
  for(const l of M.enl)if(l[4]&&l[4].cerrada)l[4].cerrada=0;
  const cand=M.enl.map((l,i)=>[l,i]).filter(([l,i])=>!seg.has(i)&&M.nodos[l[0]].col>=col).sort(()=>Math.random()-.5);let n=0;const obj=2+(Math.random()*3|0);
  for(const[l]of cand){if(n>=obj)break;marcasRuta(l).cerrada=1;
-  const salidas=M.enl.filter(q=>q[0]===P.nodo&&abierta(q)).length;if(salidas<1||!llegaAlJefe(M,P.nodo)){l[4].cerrada=0;continue}n++}
+  const salidas=M.enl.filter(q=>q[0]===P.nodo&&abierta(q)).length;if(salidas<1||!sinAtascos(M)){l[4].cerrada=0;continue}n++}
  M.latidos=(M.latidos||0)+1;if(msgs)msgs.push('La colmena late: unas membranas se cierran y otras se abren. Revisa las rutas.');return n}
 function latidoTrasSalto(msgs){const M=P.mapa;M.pulso=(M.pulso||0)+1;if(M.pulso%3===0)latido(M,msgs)}
 /* en el mapa, la ruta cerrada se ve tapada por una membrana que late */

@@ -140,12 +140,14 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);d
    if(b.vuelta){const a=Math.atan2(p.y-b.y,p.x-b.x),v=Math.hypot(b.vx,b.vy);b.vx=Math.cos(a)*v;b.vy=Math.sin(a)*v;if(Math.hypot(p.x-b.x,p.y-b.y)<10){b.life=0;continue}}b.life=Math.max(b.life,.2)}
   if(b.mis){const o=near(b.x,b.y,C.en,300);if(o){const a=Math.atan2(o.y-b.y,o.x-b.x),a0=Math.atan2(b.vy,b.vx),v=Math.hypot(b.vx,b.vy)+dt*120;let da=((a-a0+Math.PI*3)%(Math.PI*2))-Math.PI;const na=a0+Math.max(-5*dt,Math.min(5*dt,da));b.vx=Math.cos(na)*v;b.vy=Math.sin(na)*v}
    if(Math.random()<.6)C.fx.push({x:b.x,y:b.y,vx:0,vy:0,life:.25,ramp:1})}
-  for(const e of C.en){if(e.hp<=0||e.bajo||b.hit.includes(e))continue;if(Math.hypot(e.x-b.x,e.y-b.y)<e.E.r){let d=b.dmg,cr=Math.random()<cs.crit;if(cr)d*=2;if(e.E.escudo&&b.vx*e.vx+b.vy*e.vy<0){d*=.3;C.fx.push({x:b.x,y:b.y,vx:-b.vx*.1,vy:-b.vy*.1,life:.15,col:'#dfe4f3',big:1})}
+  for(const e of C.en){if(e.hp<=0||e.bajo||b.hit.includes(e))continue;if(Math.hypot(e.x-b.x,e.y-b.y)<e.E.r){let d=b.dmg,cr=Math.random()<cs.crit,bloq=0;if(cr)d*=2;if(e.E.escudo&&b.vx*e.vx+b.vy*e.vy<0){d*=.3;C.fx.push({x:b.x,y:b.y,vx:-b.vx*.1,vy:-b.vy*.1,life:.15,col:'#dfe4f3',big:1})}
    /* coraza frontal (el ariete): de frente no entra nada mientras no esté vuelto */
-   if((e.E.frente||e.E.refleja)&&!(e.vuelto>0)&&b.vx*Math.cos(e.dir||0)+b.vy*Math.sin(e.dir||0)<0){d=0;C.fx.push({x:b.x,y:b.y,vx:-b.vx*.1,vy:-b.vy*.1,life:.15,col:'#c0a0ff',big:1});
+   if((e.E.frente||e.E.refleja)&&!(e.vuelto>0)&&b.vx*Math.cos(e.dir||0)+b.vy*Math.sin(e.dir||0)<0){d=0;bloq=1;C.fx.push({x:b.x,y:b.y,vx:-b.vx*.1,vy:-b.vy*.1,life:.15,col:'#c0a0ff',big:1});
     /* el guardián prismático devuelve la bala */
     if(e.E.refleja&&(C.reflejadas=(C.reflejadas||0)+1)%2){C.eb.push({x:b.x,y:b.y,vx:-b.vx*.7,vy:-b.vy*.7,dmg:Math.max(1,b.dmg*.35),col:'#a8e0f4',life:2})}}
-   golpe(e,d,b.col,cr,b.llama||b.fuego);b.hit.push(e);if(b.ven)envenenar(e,b.ven);if(b.alGolpe)b.alGolpe(e,b);
+   golpe(e,d,b.col,cr,b.llama||b.fuego);b.hit.push(e);
+   /* la coraza para la bala entera: ni veneno, ni esquirlas, ni explosión, ni empujón */
+   if(bloq){b.life=0;break}if(b.ven)envenenar(e,b.ven);if(b.alGolpe)b.alGolpe(e,b);
    if((b.tira||b.empuja)&&!e.E.jefe&&!e.E.fija){const p2=C.pl,dx=p2.x-e.x,dy=p2.y-e.y,dd=Math.hypot(dx,dy)||1;if(b.tira){const k=Math.min(70,Math.max(0,dd-26))/dd;e.x+=dx*k;e.y+=dy*k}else{e.x-=dx/dd*14;e.y-=dy/dd*14}}if(b.area)explosion(b.x,b.y,b.area,b.dmg*.5,e,b.fuego);
    if(b.reb&&b.hit.length>=b.perf){const o=near(b.x,b.y,C.en,120,q=>q!==e&&q.hp>0);if(o){b.reb=0;b.perf++;const v=Math.hypot(b.vx,b.vy),a=Math.atan2(o.y-b.y,o.x-b.x);b.vx=Math.cos(a)*v;b.vy=Math.sin(a)*v;b.life=Math.max(b.life,.6)}}
    if(!b.llama)C.fx.push({x:b.x,y:b.y,vx:0,vy:0,life:.08,col:'#fff',big:1});if(b.hit.length>=b.perf){b.life=0;break}}}
@@ -154,7 +156,7 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);d
  /* balas enemigas */
  for(const b of C.eb){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
   if(Math.hypot(p.x-b.x,p.y-b.y)<(ship?s0.width/3:9)){if(p.inv>0&&p.dash)continue;
-   if(C.esp.espejo&&Math.random()<.15*C.esp.espejo){b.life=0;C.bl.push({x:b.x,y:b.y,vx:-b.vx*1.6,vy:-b.vy*1.6,col:'#bff4ff',life:1.2,dmg:b.dmg*3,perf:1,hit:[]});C.fx.push({x:p.x,y:p.y,vx:0,vy:0,life:.14,col:'#5ce1ff',ring:1});continue}
+   if(C.esp.espejo&&!C.cfg.sinArmas&&Math.random()<.15*C.esp.espejo){b.life=0;C.bl.push({x:b.x,y:b.y,vx:-b.vx*1.6,vy:-b.vy*1.6,col:'#bff4ff',life:1.2,dmg:b.dmg*3,perf:1,hit:[]});C.fx.push({x:p.x,y:p.y,vx:0,vy:0,life:.14,col:'#5ce1ff',ring:1});continue}
    if(b.frio&&p.inv<=0)p.lento=1.6;herirJugador(b.dmg,b.x,b.y);b.life=0;continue}
   for(const a of C.al)if(!a.ko&&Math.hypot(a.x-b.x,a.y-b.y)<9){herirAliado(a,b.dmg);b.life=0;break}
   for(const f of C.ft)if(b.life>0&&f.inv<=0&&Math.hypot(f.x-b.x,f.y-b.y)<9){herirCaza(f,b.dmg);b.life=0;break}}

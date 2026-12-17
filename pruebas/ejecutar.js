@@ -535,6 +535,8 @@ const PRUEBAS={
    const salta=()=>{const vs=vecinos(P.nodo);if(!vs.length){v.siempreHaySalida=false;return}saltar(vs.sort(()=>Math.random()-.5)[0]);P.pendiente=null;if(P.nodo!==M.jefe){if(!vecinos(P.nodo).length)v.siempreHaySalida=false;if(!llegaAlJefe(M,P.nodo))v.caminoAlJefe=false}};
    for(let i=0;i<3;i++)salta();const pri=cerradas();v.cerradasTras3=pri.length;for(let i=0;i<3&&P.nodo!==M.jefe;i++)salta();
    v.reabiertas=pri.length>0&&pri.some(l=>!l[4].cerrada);v.latidos=M.latidos;dibujaMapa(document.createElement('canvas').getContext('2d'),0);
+   /* ningún destino alcanzable se queda sin salida tras el latido (40 mapas) */
+   v.atascos=0;for(let k=0;k<40;k++){P.mapa=generarSector(3);P.nodo=P.mapa.inicio;latido(P.mapa);const vis=new Set([P.nodo]),q=[P.nodo];while(q.length){const n=q.shift();if(n===P.mapa.jefe)continue;const vs=vecinos(n);if(!vs.length){v.atascos++;break}for(const w of vs)if(!vis.has(w)){vis.add(w);q.push(w)}}}
    /* el latido en un mapa nuevo, con el jugador al principio: se guarda con la partida */
    P.mapa=generarSector(3);P.nodo=P.mapa.inicio;latido(P.mapa);v.antes=P.mapa.enl.filter(l=>l[4]&&l[4].cerrada).length;guardar();return v});
   await p.reload();await p.waitForSelector('[data-a="cont"]');await p.click('[data-a="cont"]');await esperar(400);
@@ -542,6 +544,7 @@ const PRUEBAS={
   afirmar(r.cerradasTras3>=2,'el latido no cierra rutas: '+JSON.stringify(r));
   afirmar(r.reabiertas,'el latido no vuelve a abrir las cerradas: '+JSON.stringify(r));
   afirmar(r.siempreHaySalida&&r.caminoAlJefe,'el latido deja al jugador encerrado: '+JSON.stringify(r));
+  afirmar(r.atascos===0,'el latido deja destinos sin salida: '+JSON.stringify(r));
   afirmar(r.antes>=2&&r.trasRecargar===r.antes,'el latido se pierde al recargar: '+JSON.stringify(r));return p},
  'campaña del Enjambre: la incineradora quema y pide ayuda':async b=>{const p=await abrir(b);
   await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'enjambre'});prepararPartida();P.sector=3;P.mapa=generarSector(3);P.nodo=P.mapa.inicio;irMapa()});await sinConsejos(p);

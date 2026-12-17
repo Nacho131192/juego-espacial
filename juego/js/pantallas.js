@@ -118,7 +118,7 @@ function barraRec(){const r=P.rec,cm=cascoMax(P),vm=statsCap(P).vidaMax;const e=
 function pintarMapa(){const M=P.mapa,cur=M.nodos[P.nodo],vec=vecinos(P.nodo),sel=mapaSel!=null?M.nodos[mapaSel]:null,c=costeSalto(),S=secDe(P.sector);
  const T2=sel?TIPOS[sel.tipo]:null,ame=P.amenaza,col=ame>70?'#ff6464':'#ff9a3c';
  let lado;
- if(sel){const cs=costeSalto(sel.id),nom=sel.tipo==='planeta'?{rojo:'Planeta rojo',hielo:'Planeta helado',selva:'Planeta selvático'}[S.planeta]:T2.n;
+ if(sel){const cs=costeSalto(sel.id),nom=sel.tipo==='planeta'?({rojo:'Planeta rojo',hielo:'Planeta helado',selva:'Planeta selvático',colonia:'Colonia caída',galeria:'Galería',colmena:'Interior de la colmena',niebla:'Banco de niebla',cristal:'Sala de cristal',archivo:'El Archivo'}[S.planeta]||T2.n):T2.n;
   lado=`<span class="lbl">Destino seleccionado</span>
    <div class="bisel ico"><div class="crt">${im(Object.assign(big(iconosMapa()[sel.tipo],96),{className:"ico-dest"}))}</div></div>
    <div class="col" style="gap:.3cqw"><span class="lbl" style="color:${T2.col}">${T2.t}</span><h2 class="jt">${nom}</h2><p>${T2.d}</p>
