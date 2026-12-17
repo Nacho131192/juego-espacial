@@ -401,3 +401,136 @@ Object.assign(ESCENAS,{
   {q:'cristales',t:'Has llegado lejos para ser tan joven en la carta. Las Salas te esperan.'}],
  vel_final:[{q:'voz',t:'El Faro se apaga y la niebla se abre. Detrás brillan salas talladas en cristal vivo.'},
   {q:'voz',t:'Fin provisional: el corazón del Velo sigue en el sector 2, que todavía está en construcción.'}]});
+
+/* =====================================================================================
+   Sector 2: las Salas de Cristal. Ecos, el Espejo, el Coro y las armas de cristal
+   ===================================================================================== */
+/* coro A (26×40) */
+const CORO=f=>[
+  ['e',13,38,11,2.6,VO],...cristalV(13,20,9,18,V1,V2),['e',13,20,3+f,5+f*2,VB,{glow:1}],...cristalV(5,32,3,6,V5,V4),...cristalV(21,32,3,6,V5,V4)];
+Object.assign(ICON,{
+ pris:[30,16,[['p',[3,9,7,9,8,14,4,14],'#3e2c22'],['r',4,6,14,4,GM2],['p',[18,4,27,8,18,12],V1],['p',[18,4,22,8,18,12],V3],...nucleoV(21,8,1)]],
+ esqu:[28,20,[['p',[4,12,8,12,9,18,5,18],'#3e2c22'],['r',5,8,14,4,GM2],['l',16,3,16,17,1.2,GM3],...[-2,0,2].map(d=>['p',[18,9+d,26,9+d*1.6,18,10.4+d],V3])]],
+ espj:[22,22,[['e',11,11,9,9,'#8c6c44'],['e',11,11,7.6,7.6,V3],['e',9,9,3,2,'#ffffff',{t:.95}],...DT([['l',6,14,14,6,.5,'#ffffff',.9]])]]});
+/* el capitán de la partida hecho eco (sombra) o espejo (cristal): un sprite por capitán, que se registra la primera vez */
+const spEco=id=>{const k='eco_'+id;if(!spr[k])reg(k,28,36,f=>SOB(aSombra(capArte(id,f))));return k};
+const spEspejo=id=>{const k='espejo_'+id;if(!spr[k])reg(k,28,36,f=>aCristal(capArte(id,f)));return k};
+const espejoDe=spEspejo;
+REG_VEL.push(()=>{reg1('coro',26,40,CORO(0));reg1('coroL',26,40,CORO(1));
+ /* dibujos por defecto (con el pirata) hasta que el eco o el Espejo toman la forma del capitán */
+ reg('eco',30,35,f=>SOB(aSombra(PIR(f))));reg('espejo',30,35,f=>aCristal(PIR(f)))});
+Object.assign(JEFE_ICONO,{coro:()=>raster(30,40,SC(CORO(1),.9))});
+Object.assign(RETR,{coro:()=>raster(32,30,T(SC(CORO(1),.7),7,-1))});
+Object.assign(NOMBRE,{coro:'El Coro',espejo:'El Espejo'});
+Object.assign(ENEM,{
+ eco:{k:'eco',vida:14,vel:0,dano:3,xp:2,ia:'eco',r:11,d:'La sombra de un portador anterior: repite tus movimientos con retraso y dispara tu arma.'},
+ espejo:{k:'espejo',vida:520,vel:60,dano:6,xp:20,ia:'jefe_espejo',r:14,jefe:1,lug:1,n:'EL ESPEJO'},
+ coro:{k:'coro',vida:900,vel:0,dano:6,xp:30,ia:'jefe_coro',r:16,jefe:1,fija:1,n:'EL CORO'},
+ cantor:{k:'cantor',vida:40,vel:0,dano:0,xp:2,ia:'quieto',r:12,fija:1,d:'Uno de los tres cristales del Coro: rómpelos en el orden de su canto.'}});
+/* el rastro del capitán: los ecos lo repiten con 1,2 s de retraso */
+function rastroEn(t){const R=C.rastro||[];for(let i=R.length-1;i>=0;i--)if(R[i].t<=t)return R[i];return R[0]||{x:C.pl.x,y:C.pl.y}}
+const colArma=()=>{const a=P&&P.cap.armas[0];return(a&&ARMAS[a.id]&&ARMAS[a.id].col)||'#ff4d6d'};
+Object.assign(IA_NUEVAS,{
+ eco(e,dt){if(!e.ini){e.ini=1;e.sk=spEco(P.cap.id);e.ox=(Math.random()-.5)*30;e.oy=(Math.random()-.5)*20;grito('eco','¡Ecos! ¡Repiten lo que haces un poco después: no vuelvas por donde has venido!')}
+  const q=rastroEn(C.t-1.2);const nx=q.x+e.ox,ny=q.y+e.oy;e.face=nx>e.x?1:nx<e.x?-1:e.face;e.x=nx;e.y=ny;
+  if(e.cd<=0){e.cd=1.5;disparoEn(e.x,e.y-6,C.pl.x,C.pl.y,e.dano,colArma(),150)}return[0,0]},
+ /* el Espejo: tu capitán en cristal, con tu arma y tu embestida; a media vida se divide en dos reflejos y solo uno es el bueno */
+ jefe_espejo(e,dt,tg,dT,ang,vel){const p=C.pl;if(!e.ini){e.ini=1;e.sk=spEspejo(P.cap.id);e.arma=P.cap.armas[0]&&P.cap.armas[0].id;grito('espejo','¡Es tu reflejo! ¡Usa tu arma y tu embestida!')}
+  if(e.falso){if(!e.real||e.real.hp<=0){e.hp=0;e.sucked=1}e.mulDano=0}
+  const r=embestida(e,dt,ang,vel,{dur:.4,vel:300,r:20,k:1.3,rec:.5});if(r)return r;
+  if(!e.falso&&!e.dividido&&e.hp<e.max*.5){e.dividido=1;const o=spawnEn('espejo',e.x+40,e.y);o.falso=1;o.real=e;o.ini=1;o.sk=e.sk;o.arma=e.arma;o.hp=o.max=e.hp;C.jefeFalso=o;banner('EL ESPEJO SE DIVIDE: SOLO UNO ES EL BUENO',1.8);grito('espejoDiv','¡Se ha dividido! ¡Solo uno de los dos recibe daño!')}
+  e.carga=(e.carga??2.5)-dt;if(e.carga<=0&&dT<200){empiezaEmbestida(e,ang,.5);e.carga=3;return[ang,0]}
+  if(e.cd<=0&&dT<260){const A=ARMAS[e.arma]||{};e.cd=Math.max(.5,(A.cd||.6)*1.6);e.dispara=(e.dispara||0)+1;disparoEn(e.x+e.face*8,e.y-4,p.x,p.y,e.dano*.6,A.col||'#ff4d6d',170)}
+  return[ang+Math.sin(C.t*2+e.wob)*.4,dT<90?-vel*.5:vel*.7]},
+ /* el Coro: tres cristales cantan una secuencia; rotos en ese orden, el Coro se resquebraja; fuera de orden, se curan */
+ jefe_coro(e,dt,tg,dT,ang,vel){const p=C.pl;e.x=CW/2;e.y=CH/2-40;
+  if(!e.can||!e.can.some(c=>c.hp>0)&&!e.seq){coroCiclo(e)}
+  e.mulDano=0;e.canta=(e.canta??0)+dt;if(e.canta>9){e.canta=0;e.mostrar=0}
+  if(e.cd<=0){for(let i=0;i<10;i++)disparoEn(e.x,e.y,e.x+Math.cos(i/10*6.28+e.t),e.y+Math.sin(i/10*6.28+e.t),e.dano*.5,'#a8e0f4',95);e.cd=e.hp<e.max*.5?2.2:3}
+  if(e.t%7<dt)spawnEn('astilla',e.x+(Math.random()<.5?-120:120),e.y+60);
+  return[0,0]}});
+const CANT_POS=[[-150,40],[0,-70],[150,40]];
+function coroCiclo(e){e.seq=[0,1,2].sort(()=>Math.random()-.5);e.sig=0;e.canta=0;e.can=CANT_POS.map(([dx,dy],i)=>{const c=spawnEn('cantor',e.x+dx,e.y+dy);c.idx=i;c.sk='coro';c.coro=e;return c});grito('coro','¡El Coro canta! ¡Rompe los cristales en el orden de su canto!')}
+GANCHOS.push({
+ actualiza(dt){if(!C.pl)return;(C.rastro||(C.rastro=[])).push({t:C.t,x:C.pl.x,y:C.pl.y});if(C.rastro.length>240)C.rastro.shift();
+  for(const e of C.en)if(e.congelado>0){e.congelado-=dt;e.x-=e.vx*dt;e.y-=e.vy*dt;e.cd=Math.max(e.cd,.2)}},
+ baja(e){if(e.k!=='cantor'||!e.coro)return;const J=e.coro;if(J.hp<=0)return;
+  if(e.idx===J.seq[J.sig]){J.sig++;sfx('moneda');if(J.sig>=3){J.seq=null;J.hp=Math.max(0,J.hp-J.max*.34);boom(J.x,J.y,30);sfx('explosion');banner('EL CORO SE RESQUEBRAJA',1.6);J.can=[]}}
+  else{J.mal=(J.mal||0)+1;J.sig=0;banner('FUERA DE ORDEN: EL CORO SE CURA',1.8);grito('coroMal','¡Ese no tocaba! ¡Los cristales se han curado!');J.hp=Math.min(J.max,J.hp+J.max*.05);
+   const vivos=J.can.filter(c=>c.hp>0&&c!==e).map(c=>c.idx);for(const c of J.can)if(c.hp>0)c.hp=c.max;
+   for(const i of[0,1,2].filter(i=>!vivos.includes(i))){const[dx,dy]=CANT_POS[i],c=spawnEn('cantor',J.x+dx,J.y+dy);c.idx=i;c.sk='coro';c.coro=J;J.can.push(c)}J.canta=0}},
+ dibujaSuelo(g){const J=C.en.find(o=>o.k==='coro');if(!J||!J.seq)return;const k=Math.floor(J.canta/.8);
+  for(const c of C.en)if(c.k==='cantor'&&c.hp>0){const lit=k<3&&J.seq[k]===c.idx;g.strokeStyle=lit?'#ffffff':VO;g.globalAlpha=lit?1:.5;g.lineWidth=lit?2:1;g.beginPath();g.ellipse(c.x,c.y+16,16,7,0,0,6.283);g.stroke();
+   if(lit){g.globalAlpha=.3;g.fillStyle=['#ff7ab6','#7ddcf7','#ffd34d'][c.idx];g.fill();c.sk='coroL'}else c.sk='coro';g.globalAlpha=1}}});
+
+/* ---------- armas de cristal ---------- */
+ETIQ.cristal={n:'Cristal',col:'#9ad8ff'};
+Object.assign(ARMAS,{
+ lanzaprisma:{n:'Lanza de prisma',d:'Un rayo que, al tocar al primer enemigo, se divide en tres.',dano:6,cd:.95,alc:220,col:'#7ddcf7',tipo:'prisma',precio:85,icono:'pris',et:['cristal','energia'],camp:'velo'},
+ lanzaesq:{n:'Lanzaesquirlas',d:'Un abanico de esquirlas que se clavan y estallan en fragmentos un segundo después.',dano:2.4,cd:.85,alc:190,vel:330,col:'#a8e0f4',tipo:'esquirlas',n2:5,precio:80,icono:'esqu',et:['cristal','balistica'],camp:'velo'},
+ espejorb:{n:'Espejo orbital',d:'Un espejo gira a tu alrededor y devuelve las balas enemigas que toca.',dano:3,cd:.5,alc:34,col:'#e8fbff',tipo:'espejo',precio:75,icono:'espj',et:['cristal'],camp:'velo'}});
+/* golpe de cristal: cuenta para la sinergia (cada quinto golpe congela) */
+function cuentaCr3(e){if(C.sin.some(q=>q.id==='cr3')){C.cr3n=(C.cr3n||0)+1;if(C.cr3n%5===0&&!e.E.jefe&&e.hp>0){e.congelado=.6;C.congelados=(C.congelados||0)+1}}}
+function golpeCristal(e,d,col){golpe(e,d,col);cuentaCr3(e)}
+ARMA_TIPOS.prisma=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;
+ golpeCristal(tg,dmg,A.col);const R=[[[p.x+p.face*8,p.y-4],[tg.x,tg.y]]];const otros=C.en.filter(o=>o!==tg&&o.hp>0&&!o.bajo).sort((a,b)=>Math.hypot(a.x-tg.x,a.y-tg.y)-Math.hypot(b.x-tg.x,b.y-tg.y)).slice(0,3);
+ for(const o of otros)if(Math.hypot(o.x-tg.x,o.y-tg.y)<130){golpeCristal(o,dmg*.5,A.col);R.push([[tg.x,tg.y],[o.x,o.y]]);C.prismaSplit=(C.prismaSplit||0)+1}
+ (C.rayosV||(C.rayosV=[])).push({R,t:.15});sfx('laser',p.x)};
+ARMA_TIPOS.esquirlas=(A,w,p,cs,cad,dmg,alc,pb)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;const ox=p.x+p.face*8,oy=p.y-4;
+ for(let i=0;i<A.n2;i++){disparo(ox,oy,tg.x,tg.y,{vel:A.vel,col:A.col,dmg,sp:(i-(A.n2-1)/2)*.13,life:alc/A.vel,perf:1+pb});const b=C.bl[C.bl.length-1];b.cristal=1;b.alGolpe=(e,b)=>{(C.esqs||(C.esqs=[])).push({e,t:1,dmg:b.dmg*.8});cuentaCr3(e)}}sfx('escopeta',ox)};
+ARMA_TIPOS.espejo=()=>{};
+GANCHOS.push({
+ actualiza(dt){const p=C.pl;if(!p)return;
+  for(const r of C.rayosV||[])r.t-=dt;if(C.rayosV)C.rayosV=C.rayosV.filter(r=>r.t>0);
+  for(const s of C.esqs||[]){s.t-=dt;if(s.t<=0){const x=s.e.x,y=s.e.y;explosion(x,y,20*areaMul(),s.dmg);C.esqBoom=(C.esqBoom||0)+1;for(let i=0;i<6;i++){const a=i*1.05;C.fx.push({x,y,vx:Math.cos(a)*80,vy:Math.sin(a)*80,life:.25,col:'#a8e0f4'})}}}if(C.esqs)C.esqs=C.esqs.filter(s=>s.t>0);
+  /* el espejo orbital: devuelve las balas enemigas que toca y golpea a lo que roza */
+  if(!C.ship&&p.armas){const n=p.armas.filter(w=>ARMAS[w.a.id].tipo==='espejo').reduce((a,w)=>a+(w.a.t>=3?2:1),0);C.espejosOrb=[];
+   for(let i=0;i<n;i++){const a=C.t*3+i*Math.PI,x=p.x+Math.cos(a)*34,y=p.y-4+Math.sin(a)*27;C.espejosOrb.push([x,y]);
+    for(const b of C.eb)if(b.life>0&&Math.hypot(b.x-x,b.y-y)<9){b.life=0;C.bl.push({x:b.x,y:b.y,vx:-b.vx*1.4,vy:-b.vy*1.4,col:'#e8fbff',life:1.2,dmg:Math.max(2,b.dmg*1.5)*C.cs.dano,perf:1,hit:[],cristal:1});C.espejoRefl=(C.espejoRefl||0)+1}
+    for(const e of C.en)if(e.hp>0&&!e.bajo&&(e.oce||0)<=C.t&&Math.hypot(e.x-x,e.y-y)<e.E.r+6){e.oce=C.t+.5;golpeCristal(e,3*C.cs.dano,'#e8fbff')}}}
+  /* sinergia Cristal 2: los proyectiles de cristal rebotan una vez en las paredes */
+  if(C.sin&&C.sin.some(q=>q.id==='cr2'))for(const b of C.bl)if(b.cristal&&!b.rebotado){if(b.x<12||b.x>CW-12){b.vx=-b.vx;b.rebotado=1;b.life=Math.max(b.life,.5);C.rebotes=(C.rebotes||0)+1}else if(b.y<12||b.y>CH-12){b.vy=-b.vy;b.rebotado=1;b.life=Math.max(b.life,.5);C.rebotes=(C.rebotes||0)+1}}},
+ dibujaAire(g){for(const r of C.rayosV||[]){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=r.t/.15;for(const[w,c]of[[3,'#2a6a88'],[1.6,'#7ddcf7'],[.6,'#ffffff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(const[[a,b2],[c2,d]]of r.R){g.moveTo(a,b2);g.lineTo(c2,d)}g.stroke()}g.restore()}
+  for(const[x,y]of C.espejosOrb||[]){g.fillStyle=OUT;g.beginPath();g.arc(x,y,5,0,6.283);g.fill();g.fillStyle='#a8e0f4';g.beginPath();g.arc(x,y,4,0,6.283);g.fill();g.fillStyle='#ffffff';g.fillRect(x-2,y-2,2,1.4)}
+  for(const s of C.esqs||[])if(s.e.hp>0){g.fillStyle='#e8fbff';g.fillRect(s.e.x-1+Math.sin(s.t*30)*2,s.e.y-6,2,2)}
+  for(const e of C.en)if(e.congelado>0){g.strokeStyle='#e8fbff';g.globalAlpha=.7;g.lineWidth=1;g.beginPath();g.ellipse(e.x,e.y,e.E.r+3,e.E.r*.8+3,0,0,6.283);g.stroke();g.globalAlpha=1}}});
+/* las balas de las armas de cristal pueden traer su propio efecto al golpear (combate.js: b.alGolpe) */
+SINERGIAS.push({et:'cristal',n:2,id:'cr2',d:'Los proyectiles de cristal rebotan una vez en las paredes'},{et:'cristal',n:3,id:'cr3',d:'Cada quinto golpe de cristal congela un momento al enemigo'});
+/* en la campaña, las pruebas superadas pueden dar un arma de cristal; y siempre hay una en las tiendas */
+CAMP_DATOS.velo.stock=s=>{const ks=Object.keys(ARMAS).filter(k=>(ARMAS[k].et||[]).includes('cristal')&&!s.some(it=>it.id===k));if(ks.length)s.push({k:'arma',id:pick(ks),t:1})};
+const pruebaSuperada0=pruebaSuperada;
+pruebaSuperada=function(tipo){const t=pruebaSuperada0(tipo);if(Math.random()<.3&&P.cap.armas.length<capArmas(P)){const ks=Object.keys(ARMAS).filter(k=>(ARMAS[k].et||[]).includes('cristal'));const id=pick(ks);P.cap.armas.push({id,t:1});return t+' Los cristales te regalan un arma: '+ARMAS[id].n+'.'}return t};
+
+/* la sala de cristal: suelo pulido, columnas que reflejan y vetas de luz */
+PLA_EXTRA.cristal={rp:['#283a52','#2e425c','#344a66','#3a5270','#425c7c'],dib(x,rnd,pools,jefe){
+ for(let i=0;i<W;i+=40){x.strokeStyle='#4a6a8a';x.globalAlpha=.25;x.lineWidth=.6;x.beginPath();x.moveTo(i,0);x.lineTo(i-120,H);x.stroke();x.globalAlpha=1}
+ for(let i=0;i<10;i++){let X=rnd()*W,Y=rnd()*H;x.strokeStyle='#7ddcf7';x.globalAlpha=.35;x.lineWidth=.8;x.beginPath();x.moveTo(X,Y);for(let k=0;k<5;k++){X+=(rnd()-.5)*60;Y+=(rnd()-.5)*40;x.lineTo(X,Y)}x.stroke();x.globalAlpha=1}
+ for(const[X,Y]of sitiosE(rnd,6)){const h=26+rnd()*20;x.fillStyle='#07080a';x.beginPath();x.moveTo(X-7,Y);x.lineTo(X,Y-h);x.lineTo(X+7,Y);x.lineTo(X,Y+5);x.fill();x.fillStyle=V1;x.beginPath();x.moveTo(X-6,Y);x.lineTo(X,Y-h+1);x.lineTo(X+6,Y);x.lineTo(X,Y+4);x.fill();
+  x.fillStyle=V3;x.beginPath();x.moveTo(X-6,Y);x.lineTo(X,Y-h+1);x.lineTo(X,Y+4);x.fill();x.fillStyle='#e8fbff';x.fillRect(X-1,Y-h+6,1,h*.5);pools.push([X,Y-h/2,30,VN,.35])}}};
+/* espacio del sector 2: un campo de cristales flotantes que reflejan las estrellas */
+ESP_EXTRA[12]={neb:[['#121a2a','#162036','#1a2842','#1e304e'],['#1a1430','#20183c','#281e48','#302454']],pc:['#3a5270','#4a6488','#5a76a0'],dib(x,rnd,pools){
+ for(let i=0;i<22;i++){const X=rnd()*W,Y=rnd()*H,s=3+rnd()*10,a=rnd()*3;x.save();x.translate(X,Y);x.rotate(a);x.fillStyle='#16243a';x.beginPath();x.moveTo(0,-s);x.lineTo(s*.5,0);x.lineTo(0,s);x.lineTo(-s*.5,0);x.fill();
+  x.fillStyle='#2a4a6a';x.beginPath();x.moveTo(0,-s);x.lineTo(-s*.5,0);x.lineTo(0,s);x.fill();x.restore();if(rnd()<.4){x.fillStyle='#e8fbff';x.fillRect(X,Y-s*.5,.8,.8);pools.push([X,Y,8,VN,.3])}}}};
+SECT_MUS[11]={raiz:43,modo:'eolico',prog:[0,5,3,4],bpm:76,bpmC:116};
+Object.assign(MELOS,{mapa12:'7:4 4:4 2:8|0:12 .:4|5:4 4:4 2:8|4:12 .:4|7:4 9:4 7:8|5:8 4:8|2:4 4:4 2:4 1:4|0:16',
+ combate12:'0:2 4:2 7:2 4:2 9:4 7:4|5:2 4:2 2:2 4:2 0:8|0:2 4:2 7:2 9:2 11:4 9:4|7:4 5:4 4:8'});
+ecosVel=s=>({eco:2,astilla:.6});
+guardianesVel=s=>({astilla:1.4,prismatico:.7,lente:.8,cascaron:s>1?.7:.2,fantasma:s===1?.8:.3,eco:s>1?.5:0,larva:.2});
+/* ---------- el sector 2 del Velo ---------- */
+CAMP_DATOS.velo.escala=[1.1,1.5];
+CAMP_DATOS.velo.fin={t:'El Coro calla',d:'Las Salas de Cristal guardan silencio. Más adentro, el Archivo espera.'};
+CAMP_DATOS.velo.sectores.push({n:'Las Salas de Cristal',d:'Salas talladas en cristal vivo, con reflejos por todas partes. Aquí las pruebas son más frecuentes.',planeta:'cristal',pc:['#4a98c0','#3a7aa8','#a8e0f4'],jefe:'coro',esp:12,mus:12,
+ aviso:'En las Salas de Cristal hay más salas de prueba. Los ecos repiten lo que haces: no vuelvas por donde has venido.',
+ elite:()=>({modo:'C',fondo:'cristal',oleadas:1,dur:999,en:{astilla:1,eco:.6},jefe:'espejo',botin:'cr',titulo:'El Espejo',geiser:0}),
+ combJefe:()=>({modo:'C',fondo:'cristal',oleadas:1,dur:999,en:{astilla:1},jefe:'coro',botin:'mineral',titulo:'El Coro',geiser:0})});
+enganchesVel(CAMP_DATOS.velo.sectores[1],1);
+delete ESCENAS.vel_final;
+Object.assign(ESCENAS,{
+ vel_lug2:[{q:'voz',t:'En la sala, un cristal se enciende y toma tu forma: tu cara, tu arma, tu forma de moverte.'},{q:'cristales',t:'¿Sabes luchar contra ti? Muchos no supieron.'},{q:'cap',t:'Siempre quise darme una lección.'}],
+ vel_jefe2:[{q:'voz',t:'Tres cristales enormes cantan en la sala más alta. Cada nota enciende uno, y el eco tarda en irse.'},{q:'cristales',t:'Escucha el orden. Respétalo. Es lo único que pedimos.'}],
+ vel_vence2:[{q:'voz',t:'El Coro se resquebraja en una nota que no termina. Las Salas quedan en silencio.'},{q:'cristales',t:'Has escuchado. Pocos escuchan. El Archivo se abre para ti… y para los que te siguen.'}],
+ vel_final:[{q:'voz',t:'El Coro se resquebraja en una nota que no termina. Las Salas quedan en silencio.'},
+  {q:'voz',t:'Fin provisional: el corazón del Velo sigue en el sector 3, el Archivo, que todavía está en construcción.'}]});
+
+/* los suelos del Velo no llevan el nido del Enjambre en las salas de jefe */
+for(const k of['niebla','cristal'])PLA_EXTRA[k].sinNido=1;

@@ -171,7 +171,7 @@ function escenaPlaneta(tipo,jefe,seed){const rnd=rngE(seed*313+tipo.length*41+(j
  if(PLA_EXTRA[tipo]&&PLA_EXTRA[tipo].dib)PLA_EXTRA[tipo].dib(x,rnd,pools,jefe);
  /* grietas de los géiseres (posiciones fijas del combate) */
  for(const[X,Y]of CRACKS){for(let k=-14;k<15;k++){x.fillStyle='#120810';x.fillRect(X+k,Y+Math.round(Math.sin(k*.5)*3),2,3)}pools.push([X,Y,30,'#b07bff',.4])}
- if(jefe){/* nido del enjambre: membranas, huevos y costillas */for(const[X,Y]of sitiosE(rnd,6)){const r=18+rnd()*22;x.fillStyle='#231628';alfa(x,.85,()=>{x.beginPath();x.ellipse(X,Y,r,r*.6,rnd(),0,6.283);x.fill()});
+ if(jefe&&!(PLA_EXTRA[tipo]&&PLA_EXTRA[tipo].sinNido)){/* nido del enjambre: membranas, huevos y costillas */for(const[X,Y]of sitiosE(rnd,6)){const r=18+rnd()*22;x.fillStyle='#231628';alfa(x,.85,()=>{x.beginPath();x.ellipse(X,Y,r,r*.6,rnd(),0,6.283);x.fill()});
    x.strokeStyle='#4a2a52';x.lineWidth=.6;for(let k=0;k<5;k++){x.beginPath();x.moveTo(X,Y);x.lineTo(X+Math.cos(k*1.3)*r,Y+Math.sin(k*1.3)*r*.6);x.stroke()}}
   for(const[X,Y]of sitiosE(rnd,5))for(let k=0;k<5;k++){const ex=X+(k%3)*12,ey=Y+((k/3)|0)*12;x.fillStyle='#07080a';x.beginPath();x.ellipse(ex,ey,5.6,7,0,0,6.283);x.fill();x.fillStyle='#6a5a48';x.beginPath();x.ellipse(ex,ey,5,6.4,0,0,6.283);x.fill();x.fillStyle='#8a7a62';x.beginPath();x.ellipse(ex-1.6,ey-2,1.8,2.4,0,0,6.283);x.fill();x.fillStyle='#2a1a2a';x.fillRect(ex-.4,ey-3,.8,6);pools.push([ex,ey,14,'#b07bff',.3])}
   x.strokeStyle='#8a7e66';x.lineWidth=2.4;for(const[X,Y]of sitiosE(rnd,3)){for(let k=0;k<5;k++){x.beginPath();x.arc(X,Y+k*8,22,3.6,5.8);x.stroke()}x.fillStyle='#8a7e66';x.fillRect(X-1.5,Y-22,3,40)}}

@@ -704,11 +704,44 @@ const PRUEBAS={
   afirmar(r.danaDentro&&r.noDanaFuera,'el haz del Faro no daña dentro o daña fuera: '+JSON.stringify(r));
   afirmar(r.noHeridoDeFrente&&r.heridoDeEspaldas,'el Faro recibe daño con el haz de frente: '+JSON.stringify(r));
   afirmar(est==='resultado','el sector 1 del Velo no termina');return p},
+ 'campaña del Velo: las Salas de Cristal se juegan enteras':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'velo'});prepararPartida();P.sector=2;P.mapa=generarSector(2);P.nodo=P.mapa.inicio;irMapa()});await sinConsejos(p);
+  const paso=n=>p.evaluate(n=>{for(let i=0;i<n;i++){if(C&&C.estado==='jugando'){C.timer=99;C.pl.hp=9999;pasoCombate(1/60)}}return true},n);
+  let r=await p.evaluate(()=>({lug:combateDe('elite',2).jefe,jefe:combateDe('jefe',2).jefe,pruebas:P.mapa.nodos.filter(n=>n.tipo==='prueba').length,esc:['vel_lug2','vel_jefe2','vel_vence2'].every(k=>ESCENAS[k])}));
+  /* el eco repite el camino del capitán con retraso */
+  await combatir(p,'combateDe("planeta",2)');
+  r.ecoRepite=await p.evaluate(()=>{C.en=[];C.spawn=999;const e=spawnEn('eco',100,100);e.hp=e.max=999;for(let i=0;i<150;i++){C.pl.x=200+i;C.pl.y=150;C.timer=99;C.pl.hp=9999;pasoCombate(1/60)}const q=rastroEn(C.t-1.2);return e.sk&&e.sk.startsWith('eco_')&&Math.abs(e.x-e.ox-q.x)<2&&e.x<C.pl.x-40});
+  await p.evaluate(()=>{C=null});
+  /* el Espejo usa el arma del capitán y se divide a media vida */
+  await combatir(p,'combateDe("elite",2)');await paso(280);
+  r.espejo=await p.evaluate(()=>{const e=C.jefe;for(let i=0;i<120;i++){C.timer=99;C.pl.hp=9999;pasoCombate(1/60)}const usa=e.arma===P.cap.armas[0].id&&(e.dispara||0)>0&&e.sk===spEspejo(P.cap.id);e.hp=e.max*.4;e.em=0;for(let i=0;i<30&&!C.en.some(o=>o.falso);i++){C.timer=99;C.pl.hp=9999;pasoCombate(1/60)}
+   const f=C.en.find(o=>o.k==='espejo'&&o.falso);const h=f&&f.hp;if(f)golpe(f,50);return{usa,divide:!!f,falsoNoDana:!!f&&f.hp===h}});
+  await p.evaluate(()=>{C.pl.hp=C.pl.max=9999;C.jefe.hp=0});await esperar(3500);afirmar(await ganar(p,20000)==='resultado','el combate del Espejo no termina');await p.evaluate(()=>{cerrarModales();C=null});
+  /* el Coro: fuera de orden se cura; en orden se resquebraja */
+  await combatir(p,'combateDe("jefe",2)');await paso(280);
+  Object.assign(r,await p.evaluate(()=>{const J=C.jefe;C.pl.hp=C.pl.max=9999;for(let i=0;i<5;i++){C.timer=99;pasoCombate(1/60)}const v={};
+   const can=i=>C.en.find(c=>c.k==='cantor'&&c.idx===i&&c.hp>0);const malo=J.seq[1];can(malo).hp=0;C.timer=99;pasoCombate(1/60);v.coroCura=C.en.filter(c=>c.k==='cantor'&&c.hp>0).length===3&&J.sig===0&&(J.mal||0)>0;
+   const h=J.hp;for(const i of[...J.seq]){can(i).hp=0;C.timer=99;pasoCombate(1/60)}v.coroEnOrden=J.hp<h;return v}));
+  await p.evaluate(()=>{C.pl.hp=C.pl.max=9999;C.jefe.hp=0});await esperar(3500);const est=await ganar(p,20000);await p.evaluate(()=>{cerrarModales();C=null});
+  /* las armas de cristal y su sinergia */
+  await p.evaluate(()=>{P.nave.salas.armeria=Math.max(2,P.nave.salas.armeria);P.cap.armas=[{id:'lanzaprisma',t:1},{id:'lanzaesq',t:1},{id:'espejorb',t:1}]});await combatir(p,'combateDe("planeta",2)');
+  Object.assign(r,await p.evaluate(()=>{C.en=[];C.spawn=999;C.pl.x=CW/2;C.pl.y=CH/2;for(let i=0;i<4;i++){const e=spawnEn('cascaron',CW/2+60+i*20,CH/2+(i%2)*20);e.hp=e.max=2000;e.sp=0;e.ciclo=3.2}
+   for(let i=0;i<240;i++){C.timer=99;C.pl.hp=9999;for(const e of C.en)if(e.k==='cascaron')e.ciclo=3.2;pasoCombate(1/60);if(i%20===0)C.eb.push({x:C.pl.x+34,y:C.pl.y-4,vx:-10,vy:0,dmg:2,col:'#f00',life:2})}
+   C.bl.push({x:8,y:100,vx:-300,vy:0,col:'#fff',life:1,dmg:1,perf:1,hit:[],cristal:1});C.timer=99;pasoCombate(1/60);
+   return{prisma:(C.prismaSplit||0)>0,esquirlas:(C.esqBoom||0)>0,espejoOrb:(C.espejoRefl||0)>0,cr2:S('cr2')&&(C.rebotes||0)>0,cr3:S('cr3')&&(C.congelados||0)>0}}));
+  await p.evaluate(()=>{C=null});
+  afirmar(r.lug==='espejo'&&r.jefe==='coro'&&r.esc&&r.pruebas>=4,'el sector 2 del Velo no tiene lo suyo: '+JSON.stringify(r));
+  afirmar(r.ecoRepite,'el eco no repite tu camino');
+  afirmar(r.espejo.usa&&r.espejo.divide&&r.espejo.falsoNoDana,'el Espejo no usa tu arma o no se divide: '+JSON.stringify(r.espejo));
+  afirmar(r.coroCura&&r.coroEnOrden,'el Coro no se cura fuera de orden o no cae en orden: '+JSON.stringify(r));
+  afirmar(r.prisma&&r.esquirlas&&r.espejoOrb,'las armas de cristal no hacen lo suyo: '+JSON.stringify(r));
+  afirmar(r.cr2&&r.cr3,'la sinergia Cristal no hace lo suyo: '+JSON.stringify(r));
+  afirmar(est==='resultado','el sector 2 del Velo no termina');return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);
    /* escenarios del Enjambre */ks.push('pla|colonia|0|2','pla|colonia|1|2','esc|colonial||0','esc|colonial|bodega|0','esp|8|pecio|1');ks.push('pla|galeria|0|2','pla|galeria|1|2','esp|9|pecio|1');ks.push('pla|colmena|0|2','pla|colmena|1|2','esp|10|pecio|1');
-   /* escenarios del Velo */ks.push('pla|niebla|0|2','pla|niebla|1|2','esc|laboratorio||0','esc|laboratorio|puente|0','esp|11|pecio|1');
+   /* escenarios del Velo */ks.push('pla|niebla|0|2','pla|niebla|1|2','esc|laboratorio||0','esc|laboratorio|puente|0','esp|11|pecio|1');ks.push('pla|cristal|0|2','pla|cristal|1|2','esp|12|pecio|1');
    let max=0,maxK='';for(const k of ks){const t0=performance.now();construirEscenario(k);const d=performance.now()-t0;if(d>max){max=d;maxK=k}}return{n:ks.length,max:Math.round(max),maxK}});
   p.nota=`${t.n} escenarios; el más lento ${t.maxK}: ${t.max} ms${LENTO?' (CPU ×4 más lenta)':''}`;afirmar(t.max<(LENTO?2500:800),'un escenario tarda demasiado: '+p.nota);return p},
  'móvil: en horizontal se llega a todos los botones':async b=>{let p;for(const d of['iPhone SE landscape','iPhone 12 landscape','Pixel 5 landscape']){p=await abrir(b,devices[d]);
