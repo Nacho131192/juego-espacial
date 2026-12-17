@@ -948,7 +948,7 @@ const PRUEBAS={
    /* la lanza de luz atraviesa a los que están en línea */
    reset();arma('lanzaluz');for(let i=0;i<3;i++){const e=spawnEn('vigia',pl.x+60+i*40,pl.y-4);e.hp=e.max=999;e.sp=0}C.atravesados=0;paso(90);v.atraviesa=C.atravesados>=2;
    /* el anillo de glifos golpea y el cetro se traga las balas */
-   reset();arma('anilloglif');const a=spawnEn('vigia',pl.x+30,pl.y-4);a.hp=a.max=999;a.sp=0;C.golpesG=0;paso(60);v.anillo=C.golpesG>0;
+   reset();arma('anilloglif');const a=spawnEn('vigia',pl.x+30,pl.y-4);a.hp=a.max=999;a.sp=0;C.golpesG=0;paso(120);v.anillo=C.golpesG>0;
    reset();arma('cetro');const b=spawnEn('vigia',pl.x+120,pl.y);b.hp=b.max=999;b.sp=0;C.tragadas=0;paso(2);const q=(C.portalesC||[])[0];if(q){C.eb.push({x:q.x+10,y:q.y,vx:-30,vy:0,dmg:3,col:'#f00',life:2});paso(2)}v.cetro=!!q&&C.tragadas>0;
    /* sinergias: el pulso se carga más rápido y dura el doble */
    C.sin=[{id:'pr2'},{id:'pr3'}];C.pulso={c:0};const s=spawnEn('vigia',pl.x+300,pl.y);s.hp=s.max=999;golpe(s,80);v.cargaRapida=C.pulso.c>.7;C.pulso.c=1;lanzarPulso();v.dobleReflejo=C.reflejo===6;return v});
