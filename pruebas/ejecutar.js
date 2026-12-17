@@ -883,7 +883,7 @@ const PRUEBAS={
   Object.assign(r,await p.evaluate(()=>{const v={};C.en=[];C.eb=[];C.spawn=999;const pl=C.pl;pl.hp=pl.max=9999;
    const paso=n=>{for(let i=0;i<n;i++){C.timer=99;C.spawn=999;pasoCombate(1/60)}};
    const h=spawnEn('heraldom',pl.x+150,pl.y-80);h.hp=h.max=999;h.cd=0;paso(3);v.heraldoDispara=C.eb.length>0;
-   C.en=[];C.eb=[];const f=spawnEn('fragluz',pl.x,60);f.hp=f.max=999;f.las={t:0,f:0};pl.x=f.x;pl.y=f.y+160;let h0=pl.hp=pl.max=500;pl.inv=0;
+   C.en=[];C.eb=[];const f=spawnEn('fragluz',pl.x,60);f.hp=f.max=999;f.lzF={t:0,f:0};pl.x=f.x;pl.y=f.y+160;let h0=pl.hp=pl.max=500;pl.inv=0;
    for(let i=0;i<120;i++){C.timer=99;C.spawn=999;pl.x=f.x;pl.y=f.y+160;pl.inv=0;pasoCombate(1/60)}v.fragataRayo=pl.hp<h0;return v}));
   afirmar(r.vigiaApunta&&r.vigiaDispara,'el vigía no apunta o no dispara: '+JSON.stringify(r));
   afirmar(r.garraAgarra&&r.garraLanza,'la garra no agarra o no lanza: '+JSON.stringify(r));
@@ -917,12 +917,66 @@ const PRUEBAS={
   afirmar(r.colonos&&r.colonosUnaVez,'los colonos salvados no ayudan en la Antesala (o lo hacen dos veces): '+JSON.stringify(r));
   afirmar(r.portales&&r.inmune&&r.expuesto&&r.herible&&r.vuelvenPortales,'el Heraldo no depende de sus portales: '+JSON.stringify(r));
   afirmar(r.escudo&&r.deFrenteNo&&r.porDetrasSi,'el escudo de la nave insignia no se rompe solo por detrás: '+JSON.stringify(r));return p},
+ 'campaña del Arca: los Anillos giran y los Cantores ayudan':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'arca'});prepararPartida();P.sector=2;P.mapa=generarSector(2);P.nodo=P.mapa.inicio;ICONOS_MAPA=null;irMapa()});await sinConsejos(p);
+  const r=await p.evaluate(()=>{const M=P.mapa,v={persigue:pers().corto,puertas:M.enl.filter(l=>l[4]&&l[4].puerta).length,atascos:0,gira:0,cambian:0,limpias:true};
+   /* 20 mapas: el primer salto marca rutas que brillan; el segundo las gira a otro destino de la misma columna */
+   for(let k=0;k<20;k++){P.mapa=generarSector(2);P.nodo=P.mapa.inicio;const N=P.mapa,m=[];giroAnillos(m);const marcadas=N.enl.filter(l=>l[4]&&l[4].gira).map(l=>[l,l[1],N.nodos[l[1]].col]);v.gira+=marcadas.length;
+    giroAnillos(m);for(const[l,d,c]of marcadas){if(l[1]!==d&&N.nodos[l[1]].col===c)v.cambian++;if(l[4].gira)v.limpias=false}
+    /* nadie se queda sin salida ni sin camino al jefe */
+    const vis=new Set([P.nodo]),q=[P.nodo];let llega=false;while(q.length){const n=q.shift();if(n===N.jefe){llega=true;continue}const vs=vecinos(n);if(!vs.length){v.atascos++;break}for(const w of vs)if(!vis.has(w)){vis.add(w);q.push(w)}}if(!llega)v.atascos++}
+   /* los Cantores ayudan una vez si fuiste su aliado en el Leviatán */
+   P.mapa=M;P.nodo=M.inicio;LEG.ordenMax=50;P.nave.casco=10;let m=[];cantoresArca(m);v.cantores=m.length===1&&P.nave.casco>10;m=[];cantoresArca(m);v.unaVez=m.length===0;
+   P.cantArca=0;LEG.ordenMax=-20;P.nave.casco=10;m=[];cantoresArca(m);v.sinAlianza=m.length===0&&P.nave.casco===10;
+   v.escenas=['arc_lug2','arc_jefe2','arc_vence2','arc_final'].every(k=>ESCENAS[k]&&ESCENAS[k].length);v.lug=combateDe('elite',2).jefe;v.jefe=combateDe('jefe',2).jefe;return v});
+  afirmar(r.persigue==='Ojo Rojo'&&r.puertas>=1,'el sector 2 no tiene a Ojo Rojo de perseguidor o no tiene puertas: '+JSON.stringify(r));
+  afirmar(r.gira>=20&&r.cambian===r.gira&&r.limpias,'los anillos no giran como deben: '+JSON.stringify(r));
+  afirmar(r.atascos===0,'el giro deja destinos sin salida: '+JSON.stringify(r));
+  afirmar(r.cantores&&r.unaVez&&r.sinAlianza,'los Cantores no ayudan como deben: '+JSON.stringify(r));
+  afirmar(r.escenas&&r.lug==='ojorec2'&&r.jefe==='cazadorJ','faltan escenas, Ojo Rojo o el Cazador: '+JSON.stringify(r));return p},
+ 'campaña del Arca: Ojo Rojo, el Cazador y las armas precursoras':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'arca'});prepararPartida();P.sector=2;P.mapa=generarSector(2);P.nodo=P.mapa.inicio;
+   P.cap.armas=[{id:'lanzaluz',t:1},{id:'anilloglif',t:1},{id:'cetro',t:1}];irMapa()});await sinConsejos(p);
+  await combatir(p,'combateDe("planeta",2)');
+  let r=await p.evaluate(()=>{const v={};const pl=C.pl;const reset=()=>{C.en=[];C.eb=[];C.bl=[];C.redesK=[];C.rastrosK=[];C.redT=0;C.spawn=999;C.timer=99;C.inter=0;pl.hp=pl.max=9999;pl.x=CW/2;pl.y=CH/2;pl.inv=0};
+   const paso=n=>{for(let i=0;i<n;i++){C.timer=99;C.spawn=999;pl.hp=9999;pasoCombate(1/60)}};
+   const arma=id=>{pl.armas=[{a:{id,t:1},cd:0}]};
+   v.sinergias=['pr2','pr3'].every(id=>SINERGIAS.some(q=>q.id===id&&q.et==='precursor'))&&C.sin.some(q=>q.id==='pr2');
+   /* el cazador lanza la red; si te da, te frena */
+   reset();const cz=spawnEn('cazadorC',CW/2+150,CH/2);cz.hp=cz.max=999;cz.cd=0;paso(2);v.redLanzada=(C.redesK||[]).length>0;
+   C.redesK=[{x:pl.x,y:pl.y,vx:0,vy:0,t:1,r:9}];pl.inv=0;paso(2);v.red=C.redT>0&&pl.red===1;
+   /* la lanza de luz atraviesa a los que están en línea */
+   reset();arma('lanzaluz');for(let i=0;i<3;i++){const e=spawnEn('vigia',pl.x+60+i*40,pl.y-4);e.hp=e.max=999;e.sp=0}C.atravesados=0;paso(90);v.atraviesa=C.atravesados>=2;
+   /* el anillo de glifos golpea y el cetro se traga las balas */
+   reset();arma('anilloglif');const a=spawnEn('vigia',pl.x+30,pl.y-4);a.hp=a.max=999;a.sp=0;C.golpesG=0;paso(60);v.anillo=C.golpesG>0;
+   reset();arma('cetro');const b=spawnEn('vigia',pl.x+120,pl.y);b.hp=b.max=999;b.sp=0;C.tragadas=0;paso(2);const q=(C.portalesC||[])[0];if(q){C.eb.push({x:q.x+10,y:q.y,vx:-30,vy:0,dmg:3,col:'#f00',life:2});paso(2)}v.cetro=!!q&&C.tragadas>0;
+   /* sinergias: el pulso se carga más rápido y dura el doble */
+   C.sin=[{id:'pr2'},{id:'pr3'}];C.pulso={c:0};const s=spawnEn('vigia',pl.x+300,pl.y);s.hp=s.max=999;golpe(s,80);v.cargaRapida=C.pulso.c>.7;C.pulso.c=1;lanzarPulso();v.dobleReflejo=C.reflejo===6;return v});
+  /* Ojo Rojo deja rastros que queman */
+  await p.evaluate(()=>{cerrarModales();C=null});await combatir(p,'combateDe("elite",2)');
+  Object.assign(r,await p.evaluate(()=>{const e=C.jefe,pl=C.pl,v={};e.entra=0;C.en=C.en.filter(o=>o===e);C.spawn=999;e.hp=e.max=9999;
+   for(let i=0;i<60;i++){C.timer=99;pl.hp=9999;pasoCombate(1/60)}v.rastros=(C.rastrosK||[]).length>0;const rr=C.rastrosK[0];C.qRastro=0;pl.x=rr.x;pl.y=rr.y;pl.inv=0;C.quemado=0;
+   e.las={t:99,f:0};e.carga=99;e.cd=99;e.ra=99;C.tiron=null;pl.x=CW/2;pl.y=CH/2;const r2={x:pl.x,y:pl.y,t:3};C.rastrosK.push(r2);for(let i=0;i<5;i++){e.x=pl.x+200;e.y=pl.y;pl.x=r2.x;pl.y=r2.y;pl.inv=0;C.timer=99;pasoCombate(1/60)}v.quema=C.quemado>0;return v}));
+  /* el Cazador: invisible, marca y cae en picado */
+  await p.evaluate(()=>{cerrarModales();C=null});await combatir(p,'combateDe("jefe",2)');
+  Object.assign(r,await p.evaluate(()=>{const e=C.jefe,pl=C.pl,v={};e.entra=0;C.en=C.en.filter(o=>o===e);C.spawn=999;e.na=99;
+   const paso=n=>{for(let i=0;i<n;i++){C.timer=99;pl.hp=pl.max=9999;pasoCombate(1/60)}};paso(2);
+   e.st='vis';e.tt=0;paso(2);v.oculto=e.st==='oculto'&&e.alfa<.2;let h=e.hp;golpe(e,50);v.ocultoInmune=e.hp===h;
+   e.tt=0;paso(2);v.marca=e.st==='marca'&&Math.hypot(e.mx-pl.x,e.my-pl.y)<5;e.tt=0;paso(2);v.picado=e.st==='picado';
+   let h0=pl.hp=pl.max=500;pl.inv=0;for(let i=0;i<40;i++){C.timer=99;pl.x=e.mx;pl.y=e.my;pasoCombate(1/60)}v.picadoDana=pl.hp<h0&&e.picados===1;
+   e.hp=e.max*.4;paso(2);v.habla=!!e.habla;return v}));
+  afirmar(r.sinergias,'las tres armas precursoras no activan sus sinergias: '+JSON.stringify(r));
+  afirmar(r.redLanzada&&r.red,'la red del cazador no frena: '+JSON.stringify(r));
+  afirmar(r.atraviesa&&r.anillo&&r.cetro,'las armas precursoras no hacen lo suyo: '+JSON.stringify(r));
+  afirmar(r.cargaRapida&&r.dobleReflejo,'las sinergias precursoras no cambian el pulso: '+JSON.stringify(r));
+  afirmar(r.rastros&&r.quema,'los rastros de Ojo Rojo no queman: '+JSON.stringify(r));
+  afirmar(r.oculto&&r.ocultoInmune&&r.marca&&r.picado&&r.picadoDana&&r.habla,'el Cazador del Comprador no hace lo suyo: '+JSON.stringify(r));return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);
    /* escenarios del Enjambre */ks.push('pla|colonia|0|2','pla|colonia|1|2','esc|colonial||0','esc|colonial|bodega|0','esp|8|pecio|1');ks.push('pla|galeria|0|2','pla|galeria|1|2','esp|9|pecio|1');ks.push('pla|colmena|0|2','pla|colmena|1|2','esp|10|pecio|1');
    /* escenarios del Velo */ks.push('pla|niebla|0|2','pla|niebla|1|2','esc|laboratorio||0','esc|laboratorio|puente|0','esp|11|pecio|1');ks.push('pla|cristal|0|2','pla|cristal|1|2','esp|12|pecio|1');ks.push('pla|archivo|0|2','pla|archivo|1|2','esp|13|pecio|1');
-   /* escenarios del Arca */ks.push('pla|antesala|0|2','pla|antesala|1|2','esp|14|pecio|1');
+   /* escenarios del Arca */ks.push('pla|antesala|0|2','pla|antesala|1|2','esp|14|pecio|1','pla|anillos|0|2','pla|anillos|1|2','esp|15|pecio|1');
    let max=0,maxK='';for(const k of ks){const t0=performance.now();construirEscenario(k);const d=performance.now()-t0;if(d>max){max=d;maxK=k}}return{n:ks.length,max:Math.round(max),maxK}});
   p.nota=`${t.n} escenarios; el más lento ${t.maxK}: ${t.max} ms${LENTO?' (CPU ×4 más lenta)':''}`;afirmar(t.max<(LENTO?2500:800),'un escenario tarda demasiado: '+p.nota);return p},
  'móvil: en horizontal se llega a todos los botones':async b=>{let p;for(const d of['iPhone SE landscape','iPhone 12 landscape','Pixel 5 landscape']){p=await abrir(b,devices[d]);

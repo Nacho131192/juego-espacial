@@ -1,6 +1,6 @@
 # Campaña del Arca · Plan
 
-**Estado:** en construcción (versión 0.22.0). Fase 0 hecha (catálogo elegido por Nacho) y fase 1 hecha: el sector 1, la Antesala, se juega entero (ver «Fase 1 en el juego»). Faltan las fases 2 y 3.
+**Estado:** en construcción (versión 0.24.0). Fases 0, 1 y 2 hechas: los sectores 1 (la Antesala) y 2 (los Anillos) se juegan enteros (ver «Fase 1 en el juego» y «Fase 2 en el juego»). Falta la fase 3.
 
 Este documento es la referencia de la campaña. La historia general está en [historia.md](historia.md) (§4.5) y este plan debe respetarla. El modelo de trabajo es el de las otras campañas ([Leviatán](campana-leviatan.md), [Enjambre](campana-enjambre.md), [Velo](campana-velo.md)): la base de varias campañas ya existe (`juego/js/campanas.js`).
 
@@ -196,6 +196,23 @@ En ningún caso se dice qué hay al otro lado ni de qué huían.
 La llave va en la fase 1 porque es la pieza nueva y la que más hay que probar jugando.
 
 ---
+
+## Fase 2 en el juego (17-12-2026)
+También en `juego/js/arca.js`. Pruebas: «campaña del Arca: los Anillos giran y los Cantores ayudan» y «campaña del Arca: Ojo Rojo, el Cazador y las armas precursoras».
+
+- **Los anillos giran:** en el salto 1 de cada dos, hasta tres rutas por delante empiezan a brillar en oro; en el siguiente salto cambian de destino a otro de la misma columna. Nunca giran las puertas, los atajos ni las rutas que salen del destino donde estás, y ningún destino se queda sin salida.
+- **La llave sigue:** puertas precursoras también en este sector. No hay controles de la Armada.
+- **Perseguidor:** Ojo Rojo y sus piratas (en el mapa, «Ojo Rojo te persigue»).
+- **Enemigos:** el cazador del Comprador (lanza una red dorada que te frena 1,6 s) y la nave cazadora (pasadas rápidas por los lados).
+- **Lugarteniente, Ojo Rojo con piezas precursoras:** el de siempre (garfio, láser, embestidas) y su ojo nuevo deja rastros de luz que queman al pisarlos. Huye en su cápsula.
+- **Jefe, el Cazador del Comprador:** a la vista dispara en abanico; luego se vuelve invisible (no recibe daño), marca tu posición con un círculo y cae en picado donde estabas. Suelta naves cazadoras. Herido, el Comprador habla por el comunicador («No lo mates. Lo quiero entero»). Al perder, huye.
+- **Armas precursoras:** lanza de luz (atraviesa a todos los de la línea), anillo de glifos (gira a tu alrededor y golpea) y cetro de la puerta (abre un portal que se traga las balas). Sinergia: con dos, en el Arca el pulso se carga un 50 % más rápido; con tres, dura el doble. Salen en las tiendas de la campaña (una por tienda) y, tras ganarla, en las de todo el juego.
+- **Los Cantores:** si en el Leviatán acabaste con la confianza de la Orden en 30 o más (`LEG.ordenMax`, se guarda desde la versión 0.22.0), en el primer salto del sector una nave hospital repara un 35 % del casco y cura a la tripulación.
+- **Escenas:** Ojo Rojo presume de su ojo nuevo; el Comprador deja caer «más lejos que la última vez», la primera pista del portador que sigue vivo (decisión 4).
+- **Escenarios:** el interior de los anillos (bandas curvas de oro gastado con glifos) y su espacio (estilo 15, arcos de oro enormes); música propia.
+- **Final provisional:** al vencer al Cazador, una escena dice que la campaña sigue en el sector 3.
+
+**Simulador** (equipo de sector 2): dentro de los anillos 4/4, estación precursora 3/4, restos 2/4, emboscada 3/4, Ojo Rojo 4/4 y el Cazador 0/4 (le queda una cuarta parte: el piloto automático no sale del círculo). Se bajaron la nave cazadora y las fragatas piratas porque el simulador perdía todos los combates en el espacio.
 
 ## Fase 1 en el juego (17-12-2026)
 Todo vive en `juego/js/arca.js`. Pruebas: las que empiezan por «campaña del Arca» en `pruebas/ejecutar.js`.

@@ -2,7 +2,7 @@
    La campaña final. Con los tres fragmentos, la carta vuelve a ser una llave entera: abre puertas precursoras en el mapa
    (gastando cargas) y, en combate, lanza el pulso de la llave (botón propio, tecla Q). Todos los que querían la carta
    convergen: la Armada de Hask (sector 1), Ojo Rojo y el Comprador (sector 2) y todos a la vez (sector 3).
-   Fase 1: el sector 1, la Antesala. Los dibujos salen del catálogo de la fase 0 (herramientas/arca/), elegidos por
+   Fase 1: el sector 1, la Antesala. Fase 2: el sector 2, los Anillos. Los dibujos salen del catálogo de la fase 0 (herramientas/arca/), elegidos por
    Nacho, con la paleta obsidiana y oro. */
 
 /* ---------- colores: paleta «obsidiana y oro» del catálogo ---------- */
@@ -135,17 +135,18 @@ CAMP_DATOS.arca={n:'El Arca',escala:[1.15,1.8,2.1],danoBase:1.05,sinFrag:1,esc:'
 const PULSO_DANO=160;           /* daño que hay que hacer para llenar la barra (estimación) */
 const BICHOS_ENJ=['bug','larva','zangano','ariete','portaesporas','brote','colono','tejedora','langosta','sacoesp','nodriza','escupidor','excavador'];
 const hayPulso=()=>!!(P&&P.campana==='arca');
+const sinPr=id=>!!(C&&C.sin&&C.sin.some(q=>q.id===id));
 const pulso=()=>C&&(C.pulso||(C.pulso={c:0}));
 /* el daño a los enemigos carga el pulso */
 const _golpeArc=golpe;
-golpe=function(e,d,...r){const h=e.hp;_golpeArc(e,d,...r);if(C&&hayPulso()&&e.hp<h&&!e.E.aliado){const q=pulso();if(q.c<1){q.c=Math.min(1,q.c+(h-Math.max(0,e.hp))/PULSO_DANO);if(q.c>=1){sfx('moneda');grito('pulsoListo','¡La llave está cargada! ¡Suelta el pulso con la Q o el botón dorado!')}}}};
-function lanzarPulso(){if(!C||C.estado!=='jugando'||!hayPulso())return;const q=pulso();if(q.c<1)return;q.c=0;const p=C.pl;
+golpe=function(e,d,...r){const h=e.hp;_golpeArc(e,d,...r);if(C&&hayPulso()&&e.hp<h&&!e.E.aliado){const q=pulso();if(q.c<1){q.c=Math.min(1,q.c+(h-Math.max(0,e.hp))/PULSO_DANO*(sinPr('pr2')?1.5:1));if(q.c>=1){sfx('moneda');grito('pulsoListo','¡La llave está cargada! ¡Suelta el pulso con la Q o el botón dorado!')}}}};
+function lanzarPulso(){if(!C||C.estado!=='jugando'||!hayPulso())return;const q=pulso();if(q.c<1)return;q.c=0;const p=C.pl,k=sinPr('pr3')?2:1;
  /* Zumbido */
- for(const e of C.en)if(e.hp>0&&!e.E.jefe&&Math.hypot(e.x-p.x,e.y-p.y)<(C.ship?200:160))e.aturdido=BICHOS_ENJ.includes(e.k)?5:2.5;
+ for(const e of C.en)if(e.hp>0&&!e.E.jefe&&Math.hypot(e.x-p.x,e.y-p.y)<(C.ship?200:160))e.aturdido=(BICHOS_ENJ.includes(e.k)?5:2.5)*k;
  /* Reflejo */
- C.reflejo=3;
+ C.reflejo=3*k;
  /* Eco */
- for(const e of C.en)if(e.hp>0)e.frenado=e.E.jefe?2.5:4;
+ for(const e of C.en)if(e.hp>0)e.frenado=(e.E.jefe?2.5:4)*k;
  C.ondasPulso=[{x:p.x,y:p.y,r:6,t:0}];sfx('escudo');banner('PULSO DE LA LLAVE',1);C.pulsosLlave=(C.pulsosLlave||0)+1}
 GANCHOS.push({
  actualiza(dt){if(!hayPulso())return;const p=C.pl;if(!p)return;pulso();
@@ -196,7 +197,7 @@ Object.assign(IA_NUEVAS,{
   if(e.cd<=0&&dT<300){disparoEn(e.x,e.y,p.x,p.y,e.dano,KL,190);e.cd=e.E.cd}return[ang,Math.min(vel,Math.hypot(tx-e.x,ty-e.y)*2)]},
  orbe(e,dt,tg,dT,ang,vel){e.on=(e.on??2+Math.random()*2)-dt;if(e.on<=0){e.on=4;ondaK(e.x,e.y,170,e.dano,KL,90);sfx('escudo',e.x);grito('orbe','¡Un orbe abre anillos de luz! ¡Cruza el anillo por donde no brille!')}return[ang,vel]},
  /* la fragata de luz: arriba, carga el rayo largo con la línea a la vista y dispara */
- fragluz(e,dt,tg,dT,ang,vel){const p=C.pl,L=e.las||(e.las={t:2+Math.random()*2,f:0});e.mira=Math.PI/2;
+ fragluz(e,dt,tg,dT,ang,vel){const p=C.pl,L=e.lzF||(e.lzF={t:2+Math.random()*2,f:0});e.mira=Math.PI/2;
   if(e.y>110)ang=-Math.PI/2;else ang=p.x>e.x?0:Math.PI;vel*=.6;L.t-=dt;
   if(L.f===0&&L.t<=0){L.f=1;L.t=1.1;sfx('alarma',e.x);grito('fragluz','¡La fragata carga el cañón de luz! ¡Apártate de la línea!')}
   if(L.f===1){vel=0;if(L.t>.3)L.a=Math.atan2(p.y-e.y,p.x-e.x);if(L.t<=0){L.f=2;L.t=.5;sfx('laser',e.x)}}
@@ -219,7 +220,7 @@ GANCHOS.push({
  dibujaAire(g){const T=C.t;
   for(const e of C.en){if(e.hp<=0)continue;
    if(e.k==='vigia'&&e.st===1){g.save();g.globalAlpha=e.tt<=.25?.85:.3+.15*Math.sin(T*20);g.strokeStyle=KL;g.lineWidth=e.tt<=.25?1.2:.6;g.beginPath();g.moveTo(e.x,e.y-6);g.lineTo(e.x+Math.cos(e.mira)*520,e.y-6+Math.sin(e.mira)*520);g.stroke();g.restore()}
-   if(e.k==='fragluz'&&e.las&&e.las.f){const L=e.las;g.save();if(L.f===1){g.globalAlpha=.3+.2*Math.sin(T*20);g.strokeStyle=KL;g.lineWidth=.8}else{g.globalCompositeOperation='lighter';g.globalAlpha=.9;g.strokeStyle=KL;g.lineWidth=6}
+   if(e.k==='fragluz'&&e.lzF&&e.lzF.f){const L=e.lzF;g.save();if(L.f===1){g.globalAlpha=.3+.2*Math.sin(T*20);g.strokeStyle=KL;g.lineWidth=.8}else{g.globalCompositeOperation='lighter';g.globalAlpha=.9;g.strokeStyle=KL;g.lineWidth=6}
     g.beginPath();g.moveTo(e.x,e.y+24);g.lineTo(e.x+Math.cos(L.a)*700,e.y+24+Math.sin(L.a)*700);g.stroke();if(L.f===2){g.strokeStyle='#ffffff';g.lineWidth=2;g.stroke()}g.restore()}
    if(e.k==='selloP'){g.save();g.globalAlpha=.25+.1*Math.sin(T*4);g.strokeStyle=KL;g.lineWidth=.8;for(const o of C.en)if(o._mdS&&Math.hypot(e.x-o.x,e.y-o.y)<110){g.beginPath();g.moveTo(e.x,e.y-14);g.lineTo(o.x,o.y-6);g.stroke()}g.restore()}}}});
 
@@ -313,3 +314,173 @@ ESP_EXTRA[14]={neb:[['#0e0c12','#14111a','#1a1622','#221c2c'],['#14100c','#1c160
 SECT_MUS[13]={raiz:36,modo:'frigio',prog:[0,1,4,0],bpm:66,bpmC:112};
 Object.assign(MELOS,{mapa14:'0:8 1:8|3:12 .:4|5:8 3:8|1:12 .:4|0:8 3:8|5:8 7:8|5:4 3:4 1:8|0:16',
  combate14:'0:2 0:2 3:4 1:2 0:2 7:4|5:2 3:2 1:4 0:8|0:2 3:2 5:2 7:2 8:4 7:4|5:4 3:4 1:8'});
+/* cazador B (30×35) */
+const CAZADORC=f=>[
+  ...RE(sinPanuelo(sinEspada(PIR(f))),{'#c8324e':CN1,'#a8283e':CN2,'#e6e0d0':CN3,'#7a5034':CN2,'#3a2c44':CN1,'#3a2418':CN1}),['p',[8,3,18,3,19.4,12,13,13.6,7,12],CN2],['e',13.6,8,3.2,3.4,'#0a080c'],...marcaC(14.4,8,2.4),
+  ['e',6,13,4.4,3.6,KO2],...[0,1,2].map(i=>['l',2.4+i*2.4,10.4,3.6+i*2.4,15.8,.4,KO]),['l',2,12,10,12,.4,KO],['l',2,14.2,10,14.2,.4,KO]];
+/* navecaz B (30×22) */
+const NAVECAZ=f=>[
+  ['r',13,0,4,3,CN3],['r',13.6,.2,2.8,1.6,'#ffd86a',{glow:1}],['p',[1,4,8,10,15,14,22,10,29,4,26,14,15,21,4,14],CN2,{g:'c'}],['p',[15,14,22,10,29,4,26,14,15,21],CN1,{g:'c'}],
+  ['e',2.4,6,1,1,'#ffd86a',{glow:1}],['e',27.6,6,1,1,'#ffd86a',{glow:1}],...DT([['l',4,14,15,21,.5,KO,1],['l',15,21,26,14,.5,KO2,.8]])];
+/* ojorec2 A (62×72) */
+const OJOREC2=f=>[
+  ...OJOREC(f),['p',[19.6,10,26,9,26.6,19,21,20.4],K1],['e',24.2,14,2.8,2.2,KO2],...luzK(24.2,14,1.8),['r',19.6,10,7,.8,KO],...DT([['l',21,20,26.6,19,.5,KO,.9]])];
+/* cazadorjefe B (64×58) */
+const CAZADORJ=f=>[
+  ['r',29,0,6,4,CN3],['r',30,.4,4,2,'#ffd86a',{glow:1}],['p',[32,4,60,22-f,50,30,36,30,32,56,28,30,14,30,4,22-f],CN2,{g:'c'}],['p',[32,4,60,22-f,50,30,36,30,32,56],CN1,{g:'c'}],
+  ...marcaC(32,16,4),...DT([['l',4,22,14,30,.5,KO,1],['l',60,22,50,30,.5,KO2,1],['l',32,30,32,56,.4,KO,.8]])];
+/* luz B (30×18) */
+const ICO_LUZ=()=>[['p',[3,10,7,10,8,15,4,15],'#3e2c22'],['r',4,7,14,4,K1],...[0,1,2].flatMap(i=>anilloK(20+i*3,9,1.6,4,.8,i%2?KO2:KO)),...luzK(28,9,1.2)];
+/* glif A (22×22) */
+const ICO_GLIF=()=>[...anilloK(11,11,8,8,2.4,KO2),...anilloK(11,11,8,8,1,KO),...[0,1,2,3].map(i=>['r',11+Math.cos(i*1.57)*8-1,11+Math.sin(i*1.57)*8-1,2,2,K2]),...luzK(11,11,1.6)];
+/* cetro A (28×22) */
+const ICO_CETRO=()=>[['p',[3,13,7,13,8,19,4,19],'#3e2c22'],['r',4,10,12,4,K1],...anilloK(20,11,6,8,1.6,KO),['e',20,11,4,6,'#0a1418'],['e',20,11,2.4,4,KL,{glow:1}]];
+
+/* =====================================================================================
+   Fase 2 · Sector 2: los Anillos. Los anillos giran (las rutas cambian de destino), Ojo Rojo persigue,
+   Ojo Rojo reconstruido con piezas precursoras (lugarteniente) y el Cazador del Comprador (jefe).
+   Armas precursoras y su sinergia; los Cantores, si fuiste su aliado en el Leviatán.
+   ===================================================================================== */
+/* ---------- los anillos giran: cada dos saltos, unas rutas por delante cambian de destino; brillan un salto antes ---------- */
+function otroDestino(M,l){const d=M.nodos[l[1]],ya=M.enl.filter(q=>q[0]===l[0]).map(q=>q[1]);
+ const L=M.nodos.filter(n=>n.col===d.col&&n.id!==d.id&&n.tipo!=='jefe'&&!ya.includes(n.id));return L.length?pick(L).id:null}
+function giroAnillos(msgs){const M=P.mapa,col=M.nodos[P.nodo].col;M.giro=(M.giro||0)+1;
+ if(M.giro%2===1){const cand=M.enl.filter(l=>!(l[4]&&l[4].puerta)&&!l[2]&&M.nodos[l[0]].col>col&&M.nodos[l[0]].tipo!=='jefe'&&M.nodos[l[1]].tipo!=='jefe').sort(()=>Math.random()-.5);let k=0;
+  for(const l of cand){if(k>=3)break;if(otroDestino(M,l)!=null){marcasRuta(l).gira=1;k++}}
+  if(k)msgs.push('Los anillos empiezan a girar: las rutas que brillan en oro cambiarán de destino en el próximo salto.')}
+ else{let k=0;for(const l of M.enl)if(l[4]&&l[4].gira){const d=otroDestino(M,l);if(d!=null){l[1]=d;k++;M.giros=(M.giros||0)+1}l[4].gira=0}
+  if(k)msgs.push('Los anillos giran: '+(k===1?'una ruta cambia':k+' rutas cambian')+' de destino.')}}
+function dibujaGiro(g,t){const M=P.mapa;g.save();for(const l of M.enl)if(l[4]&&l[4].gira){const[ax,ay]=mapaPos(M.nodos[l[0]]),[bx,by]=mapaPos(M.nodos[l[1]]);
+ g.globalAlpha=.35+.3*Math.sin(t*5);g.strokeStyle=KL;g.lineWidth=2.2;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
+ const mx=(ax+bx)/2,my=(ay+by)/2;g.globalAlpha=.8;g.strokeStyle=KO;g.lineWidth=.8;g.beginPath();g.arc(mx,my,3.4,t*3,t*3+4.2);g.stroke()}g.restore()}
+/* ---------- los Cantores, si en el Leviatán acabaste con buena confianza de la Orden ---------- */
+const cantoresAliados=()=>(LEG.ordenMax??-100)>=30;
+function cantoresArca(msgs){if(P.sector===2&&!P.cantArca&&cantoresAliados()){P.cantArca=1;P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.35));P.trip.forEach(c=>c.herida=0);
+ msgs.push('Una nave hospital de los Cantores aparece entre los anillos: «La Orden no olvida a quien cantó con los leviatanes». Reparan el casco (+35%) y curan a la tripulación.')}}
+
+/* ---------- enemigos: el cazador del Comprador y su nave ---------- */
+REG_ARC.push(()=>{regS('cazadorC',30,35,CAZADORC);reg('navecaz',Math.ceil(30*ESC_NAVE),Math.ceil(22*ESC_NAVE),f=>SCN(NAVECAZ(f),ESC_NAVE));regS('ojorec2',62,72,OJOREC2);
+ reg1('cazadorJ',Math.ceil(64*ESC_NAVE),Math.ceil(58*ESC_NAVE),SCN(CAZADORJ(0),ESC_NAVE))});
+Object.assign(ENEM,{
+ cazadorC:{k:'cazadorC',vida:16,vel:34,dano:3,xp:2,ia:'cazadorC',r:12,cd:4,dist:150,d:'Cazador del Comprador: lanza una red dorada que te frena. Esquívala.'},
+ navecaz:{k:'navecaz',vida:16,vel:100,dano:3,xp:2,ia:'navecaz',r:16,nave:1,cd:2.4,d:'Nave cazadora del Comprador: rápida, ataca en pasadas.'},
+ ojorec2:{...ENEM.ojorec,k:'ojorec2',vida:760,ia:'jefe_ojorec2',n:'OJO ROJO, CON PIEZAS PRECURSORAS'},
+ cazadorJ:{k:'cazadorJ',vida:820,vel:0,dano:7,xp:30,ia:'jefe_cazadorJ',r:38,jefe:1,nave:1,n:'EL CAZADOR DEL COMPRADOR',alMorir:()=>banner('¡EL CAZADOR HUYE!',2)}});
+Object.assign(JEFE_ICONO,{ojorec2:()=>raster(30,38,SOB(SC(OJOREC2(0),.5))),cazadorJ:()=>raster(36,34,SC(CAZADORJ(0),.55))});
+Object.assign(IA_NUEVAS,{
+ /* el cazador: guarda la distancia y lanza la red (un proyectil lento); si te da, te frena */
+ cazadorC(e,dt,tg,dT,ang,vel){const E=e.E,p=C.pl;if(dT<E.dist-20)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;
+  if(e.cd<=0&&dT<E.dist+100){e.cd=E.cd;const a=Math.atan2(p.y-e.y,p.x-e.x);(C.redesK||(C.redesK=[])).push({x:e.x,y:e.y-6,vx:Math.cos(a)*120,vy:Math.sin(a)*120,t:2.2,r:0});sfx('arpon',e.x);grito('cazadorC','¡Un cazador del Comprador! ¡Esquiva la red dorada o te dejará clavado!')}
+  return[ang,vel]},
+ /* la nave cazadora: pasadas rápidas por los lados */
+ navecaz(e,dt,tg,dT,ang,vel){const p=C.pl;e.lado=e.lado??(Math.random()<.5?-1:1);e.fase=(e.fase??Math.random()*6)+dt;
+  const tx=p.x+e.lado*Math.cos(e.fase*.9)*170,ty=p.y-90+Math.sin(e.fase*1.3)*60;ang=Math.atan2(ty-e.y,tx-e.x);e.mira=Math.atan2(p.y-e.y,p.x-e.x);
+  if(e.cd<=0&&dT<260){disparoEn(e.x,e.y,p.x,p.y,e.dano,'#ffd86a',200);e.cd=e.E.cd}return[ang,vel]},
+ /* Ojo Rojo con piezas precursoras: el de siempre, y su ojo nuevo deja rastros de luz que queman */
+ jefe_ojorec2(e,dt,tg,dT,ang,vel){const r=IA_NUEVAS.jefe_ojorec(e,dt,tg,dT,ang,vel);e.ra=(e.ra??.4)-dt;
+  if(e.ra<=0){e.ra=.35;(C.rastrosK||(C.rastrosK=[])).push({x:e.x,y:e.y+22,t:3.5});grito('rastros','¡Su ojo nuevo deja rastros de luz! ¡No los pises!')}return r},
+ /* el Cazador del Comprador: a la vista dispara; luego se vuelve invisible, marca tu nave y cae en picado donde estabas */
+ jefe_cazadorJ(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;e.mira=Math.PI/2;e.st=e.st||'vis';e.tt=(e.tt??3.5)-dt;
+  if(fu&&!e.habla){e.habla=1;banner('EL COMPRADOR: «NO LO MATES. LO QUIERO ENTERO»',2.4)}
+  if(e.st==='vis'){e.alfa=1;e.mulDano=undefined;e.x+=(CW/2+Math.sin(e.t*.5)*170-e.x)*Math.min(1,dt*2);e.y+=(110-e.y)*Math.min(1,dt*2);
+   if(e.cd<=0){for(let i=-2;i<=2;i++)disparoEn(e.x,e.y+30,p.x,p.y,e.dano*.5,'#ffd86a',170,i*.15);e.cd=fu?1.3:1.8}
+   if(e.tt<=0){e.st='oculto';e.tt=1.6;sfx('escudo')}}
+  else if(e.st==='oculto'){e.alfa=.1;e.mulDano=0;if(e.tt<=0){e.st='marca';e.tt=1;e.mx=p.x;e.my=p.y;sfx('apunta');grito('marca','¡Nos ha marcado! ¡Sal del círculo antes de que caiga!')}}
+  else if(e.st==='marca'){e.alfa=.25;if(e.tt<=0){e.st='picado';e.tt=.35;e.ox=e.x;e.oy=e.y}}
+  else if(e.st==='picado'){const k=1-Math.max(0,e.tt)/.35;e.alfa=1;e.mulDano=undefined;e.x=e.ox+(e.mx-e.ox)*k;e.y=e.oy+(e.my-e.oy)*k;
+   if(e.tt<=0){boom(e.mx,e.my,24);sfx('explosion');if(Math.hypot(p.x-e.mx,p.y-e.my)<40)herirJugador(e.dano*1.6,p.x,p.y);e.picados=(e.picados||0)+1;e.st='vis';e.tt=fu?2.8:3.6}}
+  e.na=(e.na??5)-dt;if(e.na<=0){e.na=fu?7:9;for(const s of[-1,1])spawnEn('navecaz',e.x+s*70,e.y)}
+  return[0,0]}});
+GANCHOS.push({
+ actualiza(dt){const p=C.pl;if(!p)return;
+  /* las redes: vuelan, y si tocan al jugador lo frenan */
+  if(C.redesK){for(const r of C.redesK){r.t-=dt;r.x+=r.vx*dt;r.y+=r.vy*dt;r.r=Math.min(9,r.r+dt*20);if(Math.hypot(p.x-r.x,p.y-r.y)<r.r+6&&!(p.inv>0&&p.dash)){r.t=0;C.redT=1.6;C.enRed=(C.enRed||0)+1;herirJugador(2,p.x,p.y)}}C.redesK=C.redesK.filter(r=>r.t>0)}
+  if(C.redT>0){C.redT-=dt;p.red=1;p.lento=Math.max(p.lento,.1)}
+  /* los rastros de luz de Ojo Rojo queman al pisarlos */
+  if(C.rastrosK){C.qRastro=(C.qRastro||0)-dt;for(const r of C.rastrosK){r.t-=dt;if(C.qRastro<=0&&Math.hypot(p.x-r.x,p.y-r.y)<9){C.qRastro=.6;herirJugador(2,p.x,p.y);C.quemado=(C.quemado||0)+1}}C.rastrosK=C.rastrosK.filter(r=>r.t>0)}},
+ dibujaSuelo(g){for(const r of C.rastrosK||[]){g.save();g.globalAlpha=Math.min(1,r.t)*.7;g.fillStyle=KO2;g.beginPath();g.ellipse(r.x,r.y,8,4,0,0,6.283);g.fill();g.globalAlpha*=.8;g.fillStyle=KL;g.beginPath();g.ellipse(r.x,r.y,4,2,0,0,6.283);g.fill();g.restore()}
+  for(const e of C.en)if(e.k==='cazadorJ'&&e.hp>0&&(e.st==='marca'||e.st==='picado')){g.save();const k=e.st==='marca'?Math.max(0,e.tt):0;g.globalAlpha=.5+.3*Math.sin(C.t*16);g.strokeStyle=KL;g.lineWidth=1.4;g.beginPath();g.arc(e.mx,e.my,40+k*30,0,6.283);g.stroke();
+   g.beginPath();g.moveTo(e.mx-8,e.my);g.lineTo(e.mx+8,e.my);g.moveTo(e.mx,e.my-8);g.lineTo(e.mx,e.my+8);g.stroke();g.restore()}},
+ dibujaAire(g){for(const r of C.redesK||[]){g.save();g.strokeStyle=KO;g.lineWidth=.6;g.globalAlpha=.9;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(r.x-r.r,r.y+i*r.r*.6);g.lineTo(r.x+r.r,r.y+i*r.r*.6);g.moveTo(r.x+i*r.r*.6,r.y-r.r);g.lineTo(r.x+i*r.r*.6,r.y+r.r);g.stroke()}g.restore()}
+  const p=C.pl;if(p&&C.redT>0){g.save();g.strokeStyle=KO;g.globalAlpha=.7;g.lineWidth=.6;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(p.x-9,p.y-4+i*5);g.lineTo(p.x+9,p.y-4+i*5);g.moveTo(p.x+i*5,p.y-13);g.lineTo(p.x+i*5,p.y+5);g.stroke()}g.restore()}}});
+
+/* ---------- armas precursoras y su sinergia ---------- */
+ETIQ.precursor={n:'Precursor',col:'#e0b84a'};
+Object.assign(ICON,{luz:[30,18,ICO_LUZ()],glif:[22,22,ICO_GLIF()],cetro:[28,22,ICO_CETRO()]});
+Object.assign(ARMAS,{
+ lanzaluz:{n:'Lanza de luz',d:'Un rayo que atraviesa a todos los enemigos que hay en la línea.',dano:5,cd:1.1,alc:240,col:'#ffd86a',tipo:'lanzaluz',precio:85,icono:'luz',et:['precursor','energia'],camp:'arca'},
+ anilloglif:{n:'Anillo de glifos',d:'Un anillo de oro gira a tu alrededor y golpea a lo que toca.',dano:4,cd:.45,alc:30,col:'#e0b84a',tipo:'anilloG',precio:80,icono:'glif',et:['precursor'],camp:'arca'},
+ cetro:{n:'Cetro de la puerta',d:'Abre un portal pequeño delante de ti que se traga las balas enemigas un momento.',dano:3,cd:2.6,alc:180,col:'#ffd86a',tipo:'cetro',precio:75,icono:'cetro',et:['precursor'],camp:'arca'}});
+SINERGIAS.push({et:'precursor',n:2,id:'pr2',d:'En el Arca, el daño carga el pulso de la llave un 50 % más rápido'},{et:'precursor',n:3,id:'pr3',d:'En el Arca, el pulso de la llave dura el doble'});
+CAMP_DATOS.arca.stock=s=>{const ks=Object.keys(ARMAS).filter(k=>(ARMAS[k].et||[]).includes('precursor')&&!s.some(it=>it.id===k));if(ks.length)s.push({k:'arma',id:pick(ks),t:1})};
+ARMA_TIPOS.lanzaluz=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;
+ const ox=p.x+p.face*8,oy=p.y-4,a=Math.atan2(tg.y-oy,tg.x-ox),ex=ox+Math.cos(a)*alc,ey=oy+Math.sin(a)*alc;let n=0;
+ for(const e of C.en)if(e.hp>0&&!e.bajo&&segd(e.x,e.y,ox,oy,ex,ey)<e.E.r*.7+3){golpe(e,dmg,A.col);n++}C.atravesados=Math.max(C.atravesados||0,n);
+ (C.rayosLuz||(C.rayosLuz=[])).push({ox,oy,ex,ey,t:.16});sfx('laser',p.x)};
+ARMA_TIPOS.anilloG=()=>{};
+ARMA_TIPOS.cetro=(A,w,p,cs,cad,dmg,alc)=>{if(w.cd>0)return;const tg=near(p.x,p.y,C.en,alc+60);if(!tg)return;w.cd=A.cd/cad;const a=Math.atan2(tg.y-p.y,tg.x-p.x);
+ (C.portalesC||(C.portalesC=[])).push({x:p.x+Math.cos(a)*26,y:p.y-4+Math.sin(a)*26,t:1.4,dmg,hit:[]});sfx('escudo',p.x)};
+GANCHOS.push({
+ actualiza(dt){const p=C.pl;if(!p)return;
+  for(const r of C.rayosLuz||[])r.t-=dt;if(C.rayosLuz)C.rayosLuz=C.rayosLuz.filter(r=>r.t>0);
+  /* el anillo de glifos gira y golpea */
+  if(!C.ship&&p.armas){const W=p.armas.filter(w=>ARMAS[w.a.id].tipo==='anilloG');const n=W.reduce((a,w)=>a+(w.a.t>=3?2:1),0);C.anillosG=[];
+   for(let i=0;i<n;i++){const a=C.t*4+i*Math.PI,x=p.x+Math.cos(a)*30,y=p.y-4+Math.sin(a)*22;C.anillosG.push([x,y]);
+    for(const e of C.en)if(e.hp>0&&!e.bajo&&(e.oag||0)<=C.t&&Math.hypot(e.x-x,e.y-y)<e.E.r+5){e.oag=C.t+.45;golpe(e,ARMAS.anilloglif.dano*C.cs.dano,'#e0b84a');C.golpesG=(C.golpesG||0)+1}}}
+  /* los portales del cetro se tragan las balas y queman a lo que los toca */
+  if(C.portalesC){for(const q of C.portalesC){q.t-=dt;for(const b of C.eb)if(b.life>0&&Math.hypot(b.x-q.x,b.y-q.y)<22){b.life=0;C.tragadas=(C.tragadas||0)+1}
+   for(const e of C.en)if(e.hp>0&&!q.hit.includes(e)&&Math.hypot(e.x-q.x,e.y-q.y)<e.E.r+10){q.hit.push(e);golpe(e,q.dmg,'#ffd86a')}}C.portalesC=C.portalesC.filter(q=>q.t>0)}},
+ dibujaAire(g){g.save();g.globalCompositeOperation='lighter';
+  for(const r of C.rayosLuz||[]){g.globalAlpha=r.t/.16;for(const[w,c]of[[4,'#6a5020'],[2,'#ffd86a'],[.8,'#ffffff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(r.ox,r.oy);g.lineTo(r.ex,r.ey);g.stroke()}}
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  for(const[x,y]of C.anillosG||[]){g.strokeStyle=KO;g.lineWidth=1.6;g.beginPath();g.arc(x,y,4,0,6.283);g.stroke();g.fillStyle=KL;g.fillRect(x-.7,y-.7,1.4,1.4)}
+  for(const q of C.portalesC||[]){g.globalAlpha=Math.min(1,q.t*2);g.strokeStyle=KO;g.lineWidth=2;g.beginPath();g.ellipse(q.x,q.y,12,16,0,0,6.283);g.stroke();g.fillStyle='#120e16';g.beginPath();g.ellipse(q.x,q.y,9,13,0,0,6.283);g.fill();g.fillStyle=KL;g.globalAlpha*=.5;g.beginPath();g.ellipse(q.x,q.y,5,8,0,0,6.283);g.fill()}
+  g.restore()}});
+
+/* ---------- el sector 2 ---------- */
+CAMP_DATOS.arca.sectores.push({n:'Los Anillos',d:'Anillos gigantes giran alrededor del Arca. Dentro hay estaciones precursoras abandonadas, y Ojo Rojo caza entre ellas.',planeta:'anillos',pc:['#2a2630','#4a4030','#e0b84a'],jefe:'cazadorJ',esp:15,mus:15,
+ perseguidor:{n:'Ojo Rojo y sus piratas',corto:'Ojo Rojo',de:'de Ojo Rojo',barra:'Ojo Rojo te persigue',alcanza:'¡Ojo Rojo te ha alcanzado!',
+  emboscada:()=>({en:{fragata:.35,minador:.5,kami:.6,navecaz:.6},titulo:'¡Ojo Rojo y sus piratas!'})},
+ aviso:'Los anillos giran: cada dos saltos, algunas rutas cambian de destino. Las que van a girar brillan en oro un salto antes. Ojo Rojo te pisa los talones.',
+ mapaListo:ponPuertas,rutaVisible:rutaVisibleArc,dibujaRuta:dibujaPuerta,dibujaMapaExtra:(g,t)=>{barraLlave(g,t);dibujaGiro(g,t)},clickBloqueado:clickPuerta,
+ trasSalto:(msgs,n)=>{premioPuerta(msgs,n);giroAnillos(msgs);cantoresArca(msgs)},trasGanar:trasGanarArc,
+ elite:()=>({modo:'C',fondo:'anillos',oleadas:1,dur:999,en:{pir:.8,cazadorC:.3},jefe:'ojorec2',botin:'cr',titulo:'Ojo Rojo, otra vez',geiser:0}),
+ combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{navecaz:.6},jefe:'cazadorJ',botin:'chatarra',titulo:'El Cazador del Comprador',rocas:2})});
+CAMP_DATOS.arca.escala=[1.15,1.45,1.8];
+/* los combates de cada tipo de destino, según el sector */
+Object.assign(CAMP_DATOS.arca.combates,{
+ mercante:s=>s===2?{en:{vigia:1,selloP:.3,garra:.6,cazadorC:.4},titulo:'Una estación precursora abandonada'}:{en:{tir:1.4,escudero:.8,granaderoP:1,bruto:.3},titulo:'Abordaje a un carguero de la Armada'},
+ base:s=>s===2?{en:{pir:1.6,tir:.8,cazadorC:.6,bruto:.4},titulo:'La guarida de Ojo Rojo en un anillo',prisioneros:0}:{en:{tir:1.2,escudero:.7,granaderoP:.35,vigia:.3},titulo:'Asalto al puesto de la Armada en las ruinas',prisioneros:0},
+ planeta:s=>s===2?{en:{cazadorC:1,vigia:.8,garra:.5,pir:.6},titulo:'Dentro de los anillos',geiser:0}:{en:{vigia:1.2,garra:.5,selloP:.25,granaderoP:.3},titulo:'Las ruinas de la Antesala',geiser:0},
+ pecio:s=>s===2?{en:{navecaz:.8,orbe:.6,caza:.8,fragata:.2},titulo:'Restos entre los anillos'}:{en:{heraldom:1,orbe:.7,caza:.8},titulo:'Restos de leviatán ante el Arca'},
+ defensa:s=>s===2?{en:{pir:1.6,cazadorC:.6},titulo:'Los piratas de Ojo Rojo te abordan'}:{en:{tir:1.6,granaderoP:1},titulo:'La Armada te aborda'}});
+/* ---------- escenarios: los Anillos (tierra) y su espacio ---------- */
+PLA_EXTRA.anillos={rp:['#2a2420','#302a24','#36302a','#3e3730','#463e36'],sinNido:1,dib(x,rnd,pools,jefe){
+ /* el suelo curvo del anillo: bandas de oro gastado */
+ for(let k=0;k<6;k++){const R=180+k*70;x.strokeStyle=k%2?'#4a4030':'#5a4a30';x.lineWidth=10;alfa(x,.55,()=>{x.beginPath();x.arc(W/2,H+260,R,Math.PI*1.08,Math.PI*1.92);x.stroke()});
+  x.strokeStyle=KO2;x.lineWidth=.8;alfa(x,.5,()=>{x.beginPath();x.arc(W/2,H+260,R+6,Math.PI*1.08,Math.PI*1.92);x.stroke()})}
+ /* glifos en las bandas */
+ for(let i=0;i<40;i++){const a=Math.PI*(1.1+rnd()*.8),R=180+(rnd()*6|0)*70,X=W/2+Math.cos(a)*R,Y=H+260+Math.sin(a)*R;if(Y<0||Y>H)continue;x.fillStyle=KO2;x.fillRect(X-1.5,Y-1.5,3,3);x.fillStyle='#1a1620';x.fillRect(X-.3,Y-1,.6,2)}
+ /* columnas y luces del anillo */
+ for(const[X,Y]of sitiosE(rnd,5)){siluetaE(x,[[X-5,Y],[X-4,Y-24],[X+4,Y-24],[X+5,Y]],K3,'#06050a');x.fillStyle=KO;x.fillRect(X-4,Y-24,8,2);pools.push([X,Y-12,26,KL,.2])}
+ for(let i=0;i<5;i++)pools.push([rnd()*W,rnd()*H,40,KO,.14])}};
+ESP_EXTRA[15]={neb:[['#100e12','#16121a','#1c1622','#241c2a'],['#14100a','#1c160c','#241c10','#2c2214']],pc:['#2a2630','#4a4030','#e0b84a'],dib(x,rnd,pools){
+ /* los anillos cruzan el espacio: arcos de oro enormes */
+ for(let k=0;k<3;k++){const cx=W*(.2+rnd()*.6),cy=H*(rnd()<.5?-.6:1.6),rx=W*(.7+rnd()*.4),ry=H*(.9+rnd()*.3);x.strokeStyle=KO2;x.lineWidth=6-k*1.5;alfa(x,.45,()=>{x.beginPath();x.ellipse(cx,cy,rx,ry,(rnd()-.5)*.4,0,6.283);x.stroke()});
+  x.strokeStyle=KO;x.lineWidth=.8;alfa(x,.4,()=>{x.beginPath();x.ellipse(cx,cy,rx-4,ry-4,0,0,6.283);x.stroke()})}
+ for(let i=0;i<12;i++){const X=rnd()*W,Y=rnd()*H;x.fillStyle=rnd()<.5?KL:'#ffffff';x.fillRect(X,Y,1,1);pools.push([X,Y,8,KL,.25])}}};
+SECT_MUS[14]={raiz:38,modo:'eolico',prog:[0,6,3,4],bpm:72,bpmC:118};
+Object.assign(MELOS,{mapa15:'0:8 3:8|7:12 .:4|5:8 3:8|2:12 .:4|0:8 2:8|3:8 7:8|5:4 3:4 2:8|0:16',
+ combate15:'0:2 3:2 5:4 3:2 5:2 7:4|8:2 7:2 5:4 3:8|0:2 3:2 7:2 8:2 10:4 8:4|7:4 5:4 3:8'});
+/* ---------- escenas del sector 2 ---------- */
+Object.assign(ESCENAS,{
+ arc_lug2:[{q:'voz',t:'En el pasillo del anillo, una figura medio de metal bloquea el paso. Su ojo ya no es rojo: brilla en oro.'},
+  {q:'ojo',t:'¿Te gusta mi ojo nuevo, contramaestre? Precursor. El Comprador no repara en gastos.'},{q:'cap',t:'Sigues siendo el mismo, con más luces.'},{q:'ojo',t:'Y tú sigues llevando algo que no es tuyo.'}],
+ arc_jefe2:[{q:'voz',t:'Una sombra con forma de raya se despega del anillo. Sus dos ojos de oro se encienden: la marca del Comprador.'},
+  {q:'comprador',t:'Capitán. Has llegado más lejos que nadie. Más lejos que la última vez, incluso.'},{q:'cap',t:'¿La última vez?'},{q:'comprador',t:'Mi cazador te acompañará el resto del camino. Por las buenas o por las malas.'}],
+ arc_vence2:[{q:'voz',t:'El Cazador se pierde entre los anillos, humeando. El comunicador se apaga con una risa tranquila.'},
+  {q:'voz',t:'Los anillos se detienen. En el centro, por fin, el Arca: una puerta del tamaño de una luna, cerrada.'}]});
+delete ESCENAS.arc_final;
+ESCENAS.arc_final=[{q:'voz',t:'El Cazador se pierde entre los anillos, humeando. El comunicador se apaga con una risa tranquila.'},
+ {q:'voz',t:'Fin provisional: el Arca sigue en el sector 3, el Corazón, que todavía está en construcción.'}];
+CAMP_DATOS.arca.fin={t:'Los Anillos quedan atrás',d:'El Cazador huye. En el centro de los anillos, el Arca espera.'};
