@@ -378,7 +378,8 @@ const PRUEBAS={
    const inf=M.nodos.filter(n=>n.infestado),camino=()=>{const vis=new Set([P.nodo]),q=[P.nodo];while(q.length){const a=q.shift();if(a===M.jefe)return true;for(const b of vecinos(a))if(!vis.has(b)){vis.add(b);q.push(b)}}return false};
    return{infestados:inf.length,jefeInf:!!M.nodos[M.jefe].infestado,inicioInf:!!M.nodos[M.inicio].infestado,estacionInf:inf.some(n=>n.tipo==='estacion'),caminoAlJefe:camino(),amenaza0:P.amenaza}}));
   /* ganar en un destino infestado lo limpia y baja la marea */
-  const id=await p.evaluate(()=>{const n=P.mapa.nodos.find(n=>n.infestado&&n.tipo!=='colonia');P.nodo=n.id;P.cap.vida=9999;P.nave.casco=9999;llegarNodo([]);return n.id});await esperar(300);
+  const id=await p.evaluate(()=>{/* si la marea solo ha infestado colonias, se infesta a mano otro destino */
+   const M=P.mapa,n=M.nodos.find(n=>n.infestado&&n.tipo!=='colonia')||Object.assign(M.nodos.find(n=>INFESTABLES.includes(n.tipo)&&n.tipo!=='colonia'&&!n.hecho&&n.id!==M.jefe&&n.id!==M.inicio),{infestado:1});P.nodo=n.id;P.cap.vida=9999;P.nave.casco=9999;llegarNodo([]);return n.id});await esperar(300);
   const tit=await p.textContent('.modal h3');await p.click('[data-a="ir"]');await esperar(500);await sinConsejos(p);
   const nido=await p.evaluate(()=>C&&C.cfg.nido===1&&C.cfg.mas>1);afirmar(await ganar(p)==='resultado','el combate infestado no termina');
   await p.click('[data-a="ok"]');await esperar(400);

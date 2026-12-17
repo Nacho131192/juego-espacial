@@ -239,7 +239,7 @@ REG_VEL.push(()=>{regB('astilla',20,18,ASTILLA);regB('astillaM',12,11,f=>SC(ASTI
  reg('espinaM',Math.ceil(13*ESC_NAVE),Math.ceil(13*ESC_NAVE),f=>SCN(SC(ESPINA(f),.6),ESC_NAVE));reg('corbeta',Math.ceil(50*ESC_NAVE),Math.ceil(52*ESC_NAVE),f=>SCN(CORBETA(f),ESC_NAVE))});
 Object.assign(ENEM,{
  astilla:{k:'astilla',vida:8,vel:84,dano:3,xp:1,ia:'astilla',r:9,d:'Rápida; al romperse se parte en tres astillas pequeñas.'},
- prismatico:{k:'prismatico',vida:22,vel:26,dano:5,xp:2,ia:'prismatico',r:13,refleja:1,d:'Su escudo devuelve las balas que le dan de frente. Rodéalo o usa armas de filo.'},
+ prismatico:{k:'prismatico',vida:22,vel:26,dano:5,xp:2,ia:'prismatico',r:13,refleja:1,d:'Sus espejos devuelven las balas que le dan de frente. Rodéalo o usa armas de filo.'},
  lente:{k:'lente',vida:12,vel:30,dano:6,xp:2,ia:'lente',r:10,vuela:1,cd:3.4,dist:170,d:'Apunta (se ve la línea) y dispara un rayo concentrado. Sal de la línea.'},
  cascaron:{k:'cascaron',vida:30,vel:14,dano:4,xp:2,ia:'cascaron',r:13,d:'Cerrado no recibe daño. Espera a que se abra para atacarlo.'},
  fantasma:{k:'fantasma',vida:12,vel:44,dano:4,xp:2,ia:'fantasma',r:10,vuela:1,d:'Invisible en la niebla: solo se ve de cerca o cuando ataca.'},
@@ -251,7 +251,7 @@ BOCAS.corbeta=[[0,34]];
 /* el escudo del guardián prismático devuelve las balas de frente (combate.js: E.refleja) */
 Object.assign(IA_NUEVAS,{
  astilla(e,dt,tg,dT,ang,vel){return[ang+Math.sin(C.t*6+e.wob)*.5,vel]},
- prismatico(e,dt,tg,dT,ang,vel){e.dir=Math.atan2(C.pl.y-e.y,C.pl.x-e.x);if(dT<240)grito('prismatico','¡Ese escudo devuelve las balas! ¡Rodéalo o atácalo por detrás!');return[ang,dT<60?0:vel]},
+ prismatico(e,dt,tg,dT,ang,vel){e.dir=Math.atan2(C.pl.y-e.y,C.pl.x-e.x);if(dT<240)grito('prismatico','¡Sus espejos devuelven las balas de frente! ¡Rodéalo o atácalo por detrás!');return[ang,dT<60?0:vel]},
  /* lente: apunta un segundo (con la línea a la vista) y dispara un rayo */
  lente(e,dt,tg,dT,ang,vel){const p=C.pl,E=e.E;
   if(e.st===1){e.tt-=dt;if(e.tt>.25)e.mira=Math.atan2(p.y-e.y,p.x-e.x);if(e.tt<=0){e.st=0;e.cd=E.cd;e.rayo=.22;sfx('laser',e.x);const cx=Math.cos(e.mira),cy=Math.sin(e.mira),px=p.x-e.x,py=p.y-e.y;if(px*cx+py*cy>0&&Math.abs(px*cy-py*cx)<8)herirJugador(e.dano*1.3,p.x,p.y)}return[ang,0]}
@@ -423,7 +423,7 @@ Object.assign(JEFE_ICONO,{coro:()=>raster(30,40,SC(CORO(1),.9))});
 Object.assign(RETR,{coro:()=>raster(32,30,T(SC(CORO(1),.7),7,-1))});
 Object.assign(NOMBRE,{coro:'El Coro',espejo:'El Espejo'});
 Object.assign(ENEM,{
- eco:{k:'eco',vida:14,vel:0,dano:3,xp:2,ia:'eco',r:11,d:'La sombra de un portador anterior: repite tus movimientos con retraso y dispara tu arma.'},
+ eco:{k:'eco',vida:14,vel:0,dano:3,xp:2,ia:'eco',r:11,trans:.55,d:'La sombra de un portador anterior: repite tus movimientos con retraso y dispara tu arma.'},
  espejo:{k:'espejo',vida:520,vel:60,dano:6,xp:20,ia:'jefe_espejo',r:14,jefe:1,lug:1,n:'EL ESPEJO'},
  coro:{k:'coro',vida:900,vel:0,dano:6,xp:30,ia:'jefe_coro',r:16,jefe:1,fija:1,n:'EL CORO'},
  cantor:{k:'cantor',vida:40,vel:0,dano:0,xp:2,ia:'quieto',r:12,fija:1,d:'Uno de los tres cristales del Coro: rómpelos en el orden de su canto.'}});
@@ -609,9 +609,21 @@ Object.assign(ESCENAS,{
 /* =====================================================================================
    Sector 3: el Archivero (examen o combate), los dos finales, el fragmento del Reflejo y la Prisma
    ===================================================================================== */
-/* archivero B (90×84) */
-const ARCHIVERO=f=>[
-  ...[34,26,18].flatMap((r,i)=>[...Array(18)].map((_,k)=>{const a=k/18*6.283+f*.1*(i%2?1:-1);return['r',45+Math.cos(a)*r*1.2-1.5,42+Math.sin(a)*r-1.5,3,3,i%2?V1:V5]})),...nucleoV(45,42,8,VN),...nucleoV(45,42,4,'#ffffff')];
+/* archivero B (90×84), con más presencia: los anillos se ven enteros (una banda de cristal bajo los glifos),
+   los glifos son placas grabadas más grandes (una de cada tres brilla) y el núcleo tiene halo y una corona de esquirlas */
+const ARCHIVERO=f=>{const cx=45,cy=42,ani=[[34,18,V1,V4],[26,14,V5,V2],[18,10,V3,V1]],L=[];
+ /* halo oscuro detrás de todo: separa al Archivero del fondo del Archivo */
+ L.push(['e',cx,cy,44,40,'#1a2234',{g:'h'}],['e',cx,cy,36,32,'#222c44',{g:'h'}]);
+ ani.forEach(([r,n,c1,c2],i)=>{const g0=f*.1*(i%2?1:-1),pts=[...Array(n)].map((_,k)=>{const a=k/n*6.283+g0;return[cx+Math.cos(a)*r*1.2,cy+Math.sin(a)*r]});
+  /* la banda del anillo */
+  pts.forEach(([x,y],k)=>{const[x2,y2]=pts[(k+1)%n];L.push(['l',x,y,x2,y2,1.6,c2])});
+  /* los glifos: placas talladas con una marca grabada */
+  pts.forEach(([x,y],k)=>{const w=i===0?4.4:3.8,h=i===0?5.6:4.8;L.push(['r',x-w/2,y-h/2,w,h,c1,{g:'a'+i+k}],['r',x-w/2,y-h/2,w,1,VB,{g:'a'+i+k}]);
+   L.push(k%3===0?['r',x-.6,y-1.4,1.2,2.8,VN,{glow:1}]:['r',x-.5,y-1,1,2,c2])})});
+ /* la corona de esquirlas alrededor del núcleo */
+ for(let k=0;k<6;k++){const a=k/6*6.283+f*.2,x=cx+Math.cos(a)*11,y=cy+Math.sin(a)*10;L.push(['p',[x+Math.cos(a)*5,y+Math.sin(a)*5,x+Math.cos(a+1.6)*1.8,y+Math.sin(a+1.6)*1.8,x-Math.cos(a)*1.5,y-Math.sin(a)*1.5,x+Math.cos(a-1.6)*1.8,y+Math.sin(a-1.6)*1.8],k%2?V3:V1])}
+ L.push(['e',cx,cy,10,9,V2],...nucleoV(cx,cy,8,VN),...nucleoV(cx,cy,4,'#ffffff'));
+ return L};
 const PRISMA=()=>[
  ['p',[6,20,13,12,14,22],'#9a6ae8'],['p',[54,66,47,74,46,64],'#6ad0f0'],['p',[50,14,56,10,54,18],'#bfe9f7'],
  ['p',[30,2,52,38,30,88,8,38],'#4a98c0',{g:'c'}],['p',[30,2,30,88,8,38],'#6a5ad0',{g:'c'}],['p',[30,2,41,38,30,56,19,38],'#a8e0f4',{g:'c'}],['p',[30,56,41,38,52,38,30,88],'#3a7aa8',{g:'c'}],

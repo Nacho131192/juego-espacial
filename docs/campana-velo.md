@@ -225,7 +225,7 @@ Como en el Enjambre, la elección la hace quien implementa y se puede cambiar de
 
 ### Elección (17-12-2026)
 Revisada por el usuario el mismo día: donde pone «Elección del usuario» se cambió la propuesta del implementador.
-Paleta: **hielo blanco** (elección del usuario: cristal casi blanco con reflejos azules; la Prisma y los cazas del Velo conservan su azul y violeta).
+Paleta: **hielo blanco** (elección del usuario: cristal casi blanco con reflejos azules; los cazas del Velo también la llevan; la Prisma conserva su azul y violeta).
 
 | Diseño | Elegida | Motivo |
 |---|---|---|
@@ -233,7 +233,7 @@ Paleta: **hielo blanco** (elección del usuario: cristal casi blanco con reflejo
 | Guardián prismático | B · tótem de espejos | Elección del usuario. El reflejo sigue siendo solo de frente. |
 | Lente | A · ojo de cristal | La pupila rosa marca hacia dónde apunta. |
 | Cascarón | A · geoda que se abre | Cerrada es roca gris y abierta enseña cristales: los dos estados se distinguen a la primera. |
-| Eco | B · reflejo de cristal pálido | Elección del usuario. |
+| Eco | B · reflejo de cristal pálido | Elección del usuario. Se dibuja translúcido para no confundirlo con el Espejo. |
 | Fantasma de niebla | A · medusa de niebla | Encaja con la bruma y con los pólipos del Leviatán sin copiarlos. |
 | Soldado criogénico | A · traje térmico | El visor y el depósito azul anuncian el frío. |
 | Científico | B · escáner y mochila | Elección del usuario. |
@@ -245,7 +245,7 @@ Paleta: **hielo blanco** (elección del usuario: cristal casi blanco con reflejo
 | El Espejo | A · tu capitán en cristal azul | El color del Velo sobre la silueta del jugador. |
 | El Faro | A · torre-lente | Base ancha (donde se le hiere) y lente arriba (el haz). |
 | El Coro | A · cristal cantor | La boca de luz es lo que se enciende al cantar. |
-| El Archivero | B · anillos de glifos | Elección del usuario. |
+| El Archivero | B · anillos de glifos | Elección del usuario. En el juego, con más presencia: los anillos se ven enteros, los glifos son placas grabadas y el núcleo tiene una corona de esquirlas. |
 | Lanza de prisma | A · lanza con prisma | Se lee como arma a tamaño de icono. |
 | Lanzaesquirlas | A · ballesta de cristal | Muestra el abanico. |
 | Espejo orbital | A · espejo redondo | Un espejo de verdad, que es lo que hace. |
