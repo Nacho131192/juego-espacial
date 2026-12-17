@@ -141,26 +141,24 @@ const PORTAESPORAS=f=>[
 const BROTE=f=>[
   ['e',8,14,7,3,QMEM2],['e',8,10,5.6+f*.4,6.4+f*.4,'#3a7a4a'],['e',7,8.6,3.4,3.6,'#5ac87a'],['l',8,4,8,16,.8,'#1a3a24'],['e',8,10,1+f*.4,3,QVE,{glow:1}],
   ...DT([['l',4,8,6,14,.5,'#8ae8a0',.9],['l',12,7,11,13,.5,'#1a3a24',.2]])];
-/* colono B (30×35) */
+/* colono A (30×35) */
 const COLONO=f=>[
-  ...T(colonoBase(f),0,1.4),['p',[8,4,14,0,20,3,21,10,18,14,10,13],QMEM],['p',[9,5,14,1.6,19,4,19,9,16,12,11,11],'#b8889a'],['e',16,8,2.6,2,'#3a1a2a'],
-  ...ojosQ([[15,7.6],[17.4,7.8]],.7),['p',[20,20,25,18,24,22],Q4],['p',[21,21,26,23,22,24],Q3],
-  ...DT([['l',10,6,18,3,.5,'#e0b8c8',.9],['l',12,12,17,12.6,.5,'#5a3a4a',.2],['l',9,10,9,13,.5,'#5a3a4a',.2]])];
+  ...colonoBase(f),['p',[7,13,12,9,18,10,19,18,15,23,8,22],Q3],['p',[8,13,12,10,16,11,16,17,12,20,9,19],Q1],['p',[9,2.6,17,1.6,19,6,16,8.4,10,8],Q4],
+  ...ojosQ([[13.6,6.6],[16,6.4]],.8),...luzV(12,15,.8),...DT([['l',8,14,15,11,.5,QL,.9],['l',10,3,17,2.4,.5,QL,.8],['l',9,17,15,15,.5,Q5,.15]])];
 /* tejedora A (38×28) */
 const TEJEDORA=f=>[
   ...patasQ([[13,12,-10,-7],[12,15,-11,-2],[12,18,-11,3],[13,20,-9,7],[25,12,10,-7],[26,15,11,-2],[26,18,11,3],[25,20,9,7]],f),
   ['e',19,9,8,6.6,Q1],['e',19,8,5.6,4.2,Q2],['e',19,3.6,1.4,1.4,QVE,{glow:1}],['e',19,18,5,4.4,Q3],['p',[17,21,18,25,19,22,20,25,21,21],QL],
   ...ojosQ([[16.6,17],[21.4,17],[18,15.6],[20,15.6]],.7),...DT([['l',13,7,25,7,.5,QB,.7],...[0,1,2].map(i=>['l',15+i*4,10,17+i*4,13,.5,Q5,.15])])];
-/* nido A (42×34) */
+/* nido B (38×36) */
 const NIDO=f=>[
-  ['e',21,30,20,4,QMEM2],['p',[3,30,8,14,16,6,26,6,34,14,39,30],Q3,{g:'n'}],['p',[8,30,12,16,20,9,26,10,31,16,34,30],Q1,{g:'n'}],
-  ...[[14,22,4],[26,18,3.4],[21,12,2.8]].flatMap(([x,y,r])=>[['e',x,y,r+.8,r,Q5],['e',x,y+.4,r*.6,r*.5+f*.3,QVE,{glow:1}]]),
-  ...[[6,28],[35,27],[30,29]].map(([x,y])=>['e',x,y,2.4,2,QMEM]),
-  ...DT([['l',10,26,14,14,.5,QL,.8],['l',18,8,24,8,.5,QL,.9],['l',30,15,33,26,.5,Q5,.2]])];
+  ['e',19,33,17,3,QMEM2],['p',[6,32,4,14,12,4,26,4,34,14,32,32],QAMB2],
+  ...[[12,10],[19,8],[26,10],[9,17],[16,15],[23,15],[30,17],[12,24],[19,22],[26,24]].flatMap(([x,y],i)=>[['e',x,y,3.2,3,QAMB],['e',x,y,1.6,1.4,i%3===f?QVE:'#5a3a1a',i%3===f?{glow:1}:{}]]),
+  ['p',[18,32,19,36,20,32],QAMB],...DT([['l',8,30,6,15,.5,'#f0c070',.9],['l',13,5,25,5,.5,'#f0c070',.8]])];
 /* el ariete vuelto panza arriba tras la carga (el dibujo, del revés) */
 const volteaY=(P,h)=>P.map(p=>{const q=[...p];if(q[0]==='p')q[1]=q[1].map((v,i)=>i%2?h-v:v);else if(q[0]==='r')q[2]=h-q[2]-q[4];else{q[2]=h-q[2];if(q[0]==='l')q[4]=h-q[4]}return q});
 function registrarEnj(){regB('zangano',26,22,ZANGANO);regB('ariete',40,26,ARIETE);regB('arieteV',40,26,f=>volteaY(ARIETE(f),26));regB('portaesporas',36,28,PORTAESPORAS);
- regB('brote',16,18,BROTE);regS('colono',30,35,COLONO);regB('tejedora',38,28,TEJEDORA);regB('nido',42,34,NIDO);
+ regB('brote',16,18,BROTE);regS('colono',30,35,COLONO);regB('tejedora',38,28,TEJEDORA);regB('nido',42,36,NIDO);
  for(const f of REG_ENJ)f()}
 /* cada parte de la campaña añade aquí lo que registra (se llama desde registrarBase, con el resto de sprites) */
 const REG_ENJ=[];
@@ -269,11 +267,11 @@ Object.assign(MELOS,{mapa8:'0:8 1:4 0:4|3:8 1:8|0:4 1:4 3:4 4:4|1:12 .:4|0:8 4:8
 /* =====================================================================================
    Sector 1: el Pastor (lugarteniente), la Reina Hiladora (jefa) y dos armas de la colmena
    ===================================================================================== */
-/* pastor B (46×62) */
+/* pastor A (50×60) */
 const PASTOR=f=>T(SC([
-  ['p',[4,14,10,10,18,10,22,34,0,34],QMEM2],...colonoBase(f),['p',[8,2,14,-2,20,2,20,9,9,9],QMEM],['e',16,6,2.4,1.8,'#3a1a2a'],...ojosQ([[15.4,5.6],[17.6,5.8]],.6),
-  ['e',14,13,2,2.2,QAMB],['e',14,14,1,1,'#5a3a1a'],['l',21,29,23,2,1,QMEM2],['e',23,2,2,2,QVE,{glow:1}],
-  ...DT([['l',5,14,2,32,.5,'#c898b0',.9],['l',10,3,18,1,.5,'#e0b8c8',.9]])],1.7),3,8);
+  ...colonoBase(f),['p',[5,11,12,6,19,7,21,19,16,26,6,24],Q3],['p',[6,12,12,8,17,9,18,18,14,23,8,22],Q1],['p',[8,1,16,-1,21,4,18,8,10,8],Q4],['p',[12,0,14,-4,16,0],QL],
+  ...ojosQ([[14,5.6],[16.4,5.4],[15.4,3.6]],.7),['l',23,30,25,0,1.4,Q3],['p',[22,0,25,-3,28,1,25,3],Q1],['e',25,-.4,1,1,QVE,{glow:1}],
+  ['l',6,22,0,30+f,.8,QMEM],['l',18,22,24,31-f,.8,QMEM],...DT([['l',7,13,15,9,.5,QL,.9],['l',24,5,24.6,28,.5,QL,.8]])],1.7),4,8);
 /* hiladora A (76×58) */
 const HILADORA=f=>[
   ...patasQ([[30,24,-24,-16],[28,30,-26,-4],[28,36,-26,8],[30,42,-22,16],[46,24,24,-16],[48,30,26,-4],[48,36,26,8],[46,42,22,16]],f,Q3,Q5).map(p=>p[0]==='l'?[...p.slice(0,5),p[5]*1.7,p[6]]:p),
@@ -282,11 +280,12 @@ const HILADORA=f=>[
   ...[0,1,2,3,4].map(i=>['p',[29+i*4.4,30,30.6+i*4.4,24-(i%2)*3,32.4+i*4.4,30],AU]),
   ...DT([['l',26,14,50,14,.6,QB,.8],...[0,1,2].map(i=>['l',31+i*7,20,33+i*7,26,.6,Q5,.15]),['l',30,44,46,44,.5,QB,.6]])];
 Object.assign(ICON,{
- larv:[28,20,[['p',[4,10,10,10,9,19,3,19],'#3e2c22'],['r',2,5,18,6,Q3],['r',3,5.6,16,1.6,Q1],...[0,1,2,3].map(i=>['r',5+i*4,5,1.2,6,Q5]),
-  ['e',22,8,3.4,3,'#3a8a5a'],['e',23,7.4,1.6,1.4,QVE,{glow:1}],...DT([['l',3,6,19,6,.5,QL,.9]])]],
- agui:[28,28,[['l',5,23,9,19,2.4,'#3e2c22'],['r',7,17,6,2,'#8c6c44',{g:'g'}],['p',[9,19,24,3,26,2,25,5,11,21],Q1],['p',[22,5,26,2,25,6],QVE],...DT([['l',10,19,24,4,.5,QB,.95]])]],
+ larv:[28,20,[['p',[6,11,11,11,10,19,5,19],'#3e2c22'],['e',13,8,10,4.6,'#4a2a80'],['e',13,7,8,3,Q1],
+  ...[8,13,18].map(x=>['e',x,8,1.4,1.4,QVE,{glow:1}]),['e',23,8,2,2,QVE2],...DT([['l',5,6,20,5,.5,QL,.9]])]],
+ agui:[28,28,[['l',5,24,9,20,2.4,'#3e2c22'],['e',9,19,2,2,'#8c6c44'],['p',[9,19,14,8,22,3,26,3,18,10,12,21],Q3],['p',[22,3,26,3,24,6],QVE],
+  ...[[16,12],[19,9]].map(([x,y])=>['e',x,y,.8,1,QVE,{glow:1}]),...DT([['l',12,17,20,5,.5,QL,.9]])]],
  mesp:[28,22,[['p',[4,14,9,14,8,21,3,21],'#3e2c22'],['e',13,11,9,7,Q3],['e',12,9,6,4,Q1],['e',22,11,4,5,Q5],['e',22,11,2.4,3,QVE,{glow:1}],...DT([['l',6,7,14,5,.5,QL,.9]])]]});
-REG_ENJ.push(()=>{regS('pastor',46,62,PASTOR);regB('hiladora',76,58,HILADORA)});
+REG_ENJ.push(()=>{regS('pastor',50,62,PASTOR);regB('hiladora',76,58,HILADORA)});
 Object.assign(JEFE_ICONO,{hiladora:()=>raster(48,38,SC(HILADORA(0),.62)),pastor:()=>raster(30,40,SOB(SC(PASTOR(0),.62)))});
 Object.assign(RETR,{
  pastor:()=>raster(32,30,SOB(T(SC(PASTOR(0),.95),-6,-2))),
@@ -472,19 +471,19 @@ Object.assign(MELOS,{mapa9:'0:12 .:4|2:8 0:8|3:12 .:4|2:4 0:4 6:8|0:12 .:4|5:8 3
 /* =====================================================================================
    Sector 2: la Reina Zumbadora (lugarteniente), el Gusano (jefe), el mortero de esporas y la sinergia «Colmena»
    ===================================================================================== */
-/* zumbadora A (64×54) */
+/* zumbadora B (70×50) */
 const ZUMBADORA=f=>[
-  ...[[28,22,26,18],[34,22,-26,18]].flatMap(([x,y,lx,ly])=>[['p',[x,y,x-lx,y-ly+(f?4:-2),x-lx*.8,y+4],'#7dff9a',{glow:1}],['p',[x,y+4,x-lx*.9,y+ly*.4+(f?2:-2),x-lx*.4,y+10],'#5ac87a',{glow:1}]]),
-  ['e',31,14,7,6,Q4],['e',31,26,8,7,Q3],['p',[24,30,38,30,35,46,31,52,27,46],Q1],['p',[30,50,31,56,32,50],QVE],
-  ...[0,1,2].map(i=>['r',25+i*0,34+i*4.4,12-i*2,1.6,'#ffe94a']),...ojosQ([[28,13],[34,13]],1.4),...[0,1,2].map(i=>['p',[26+i*5,8,28+i*5,3,30+i*5,8],AU]),
-  ...DT([['l',26,22,36,22,.5,QB,.8]])];
+  ['p',[35,18,4,4+f*3,0,24,10,36,33,28],Q3],['p',[35,18,66,4+f*3,70,24,60,36,37,28],Q3],['p',[33,28,14,36,12,48,32,34],Q4],['p',[37,28,56,36,58,48,38,34],Q4],
+  ...[[16,18],[54,18]].flatMap(([x,y])=>[['e',x,y,6,5,QAMB2],['e',x,y,3.4,3,QVE,{glow:1}],['e',x,y,1.4,1.4,'#ffffff',{glow:1}]]),
+  ['e',35,24,5,12,Q1],['e',35,12,4,3.6,Q2],...ojosQ([[33,12],[37,12]],1),['l',33,9,28,2,.6,QL],['l',37,9,42,2,.6,QL],
+  ...DT([['l',8,10,30,20,.6,QL,.7],['l',62,10,40,20,.6,QL,.5]])];
 /* gusano A (56×66) */
 const GUSANO=f=>[
   ['e',28,60,24,6,'#2a1e18'],...[0,1,2,3,4].map(i=>['e',28,54-i*9,14-i*.8,6,i%2?Q1:Q3]),
   ...[0,1,2,3,4].map(i=>{const a=-Math.PI/2+(i-2)*.62;return['p',[28,14,28+Math.cos(a-.3)*10,14+Math.sin(a-.3)*10,28+Math.cos(a)*(18+f*2),14+Math.sin(a)*(18+f*2),28+Math.cos(a+.3)*10,14+Math.sin(a+.3)*10],i%2?Q2:QMEM]}),
   ['e',28,14,8,5,'#2a0a1a'],...[0,1,2,3,4,5].map(i=>['p',[22+i*2.4,12,23.2+i*2.4,16,24.4+i*2.4,12],QB]),['e',28,15,3,2,QVE,{glow:1}],
   ...DT([...[0,1,2,3,4].map(i=>['l',16+i*.8,54-i*9,40-i*.8,54-i*9,.6,QB,.6])])];
-REG_ENJ.push(()=>{regB('zumbadora',64,54,ZUMBADORA);regB('gusano',56,66,GUSANO)});
+REG_ENJ.push(()=>{regB('zumbadora',70,54,ZUMBADORA);regB('gusano',56,66,GUSANO)});
 Object.assign(JEFE_ICONO,{gusano:()=>raster(36,44,SC(GUSANO(0),.62)),zumbadora:()=>raster(40,34,SC(ZUMBADORA(0),.62))});
 Object.assign(RETR,{zumbadora:()=>raster(32,30,T(SC(ZUMBADORA(0),.5),0,-2)),gusano:()=>raster(32,30,T(SC(GUSANO(0),.55),1,-3))});
 Object.assign(NOMBRE,{zumbadora:'La Reina Zumbadora',gusano:'El Gusano de las Galerías'});
@@ -539,7 +538,7 @@ Object.assign(CAMP_DATOS.enjambre.sectores[1],{jefe:'gusano',
  elite:()=>({modo:'C',fondo:'galeria',oleadas:1,dur:999,en:{zangano:1.5,larva:.6},jefe:'zumbadora',botin:'mineral',titulo:'La Reina Zumbadora',geiser:0}),
  combJefe:()=>({modo:'C',fondo:'galeria',oleadas:1,dur:999,en:{larva:1,zangano:.6},jefe:'gusano',botin:'mineral',titulo:'El Gusano de las Galerías',geiser:0})});
 Object.assign(ESCENAS,{
- enj_lug2:[{q:'voz',t:'En la oscuridad de la galería se encienden cuatro alas de luz verde. El zumbido llena el túnel.'},
+ enj_lug2:[{q:'voz',t:'En la oscuridad de la galería se abren dos alas enormes, con ojos pintados que brillan. El zumbido llena el túnel.'},
   {q:'zumbadora',t:'Zzzz… la pequeña luz cálida. Mi hermana tejía. Yo canto. Y todas mis hijas cantan conmigo.'},{q:'cap',t:'Pues vamos a apagar el coro.'}],
  enj_jefe2:[{q:'voz',t:'Al fondo de las Galerías, el suelo respira. Algo enorme se mueve bajo la roca, siguiendo la luz de la carta.'},
   {q:'trip',t:'Capitán… el suelo tiembla. No te quedes quieto.'},{q:'cap',t:'Que salga. Lo estamos esperando.'}],
@@ -645,14 +644,12 @@ Object.assign(ESCENAS,{
 /* =====================================================================================
    Sector 3: la Colmena Madre (fuera, en el espacio) y su corazón (dentro, en tierra). El final y la Semilla
    ===================================================================================== */
-/* colmenamadre A (110×80) */
+/* colmenamadre B (104×84) */
 const COLMENAMADRE=f=>[
-  ['p',[10,40,20,14,44,2,70,4,94,16,104,42,92,66,64,78,36,76,14,62],'#3a3036'],['p',[18,40,26,18,46,8,68,10,88,20,96,42,84,62,60,70,38,68,20,58],Q4,{g:'m'}],
-  ['p',[30,30,44,18,64,18,80,28,82,46,66,58,46,58,32,48],Q3,{g:'m'}],
-  ...[[26,30],[84,30],[24,54],[86,54],[55,12]].flatMap(([x,y])=>[['e',x,y,6,5,Q5],['e',x,y,3.4,2.6+f*.4,QVE,{glow:1}]]),
-  ['e',55,40,10+f,8+f,QVE2],['e',55,40,6+f,5+f,QVE,{glow:1}],['e',55,40,2.6,2.2,'#e8ffd0',{glow:1}],
-  ...[0,1,2,3].map(i=>['l',55,40,30+i*16,66+(i%2)*6,1.4,QVE2]),...[0,1,2,3,4].map(i=>['e',36+i*9,64,1.4,1.1,QOJ,{glow:1}]),
-  ...DT([['l',22,24,44,6,.6,'#6a5a66',.95],['l',30,28,44,18,.6,QL,.7],['l',92,52,84,64,.6,'#1a1418',.2]])];
+  ...[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return['p',[52+Math.cos(a-.35)*16,42+Math.sin(a-.35)*14,52+Math.cos(a)*(46+f*2),42+Math.sin(a)*(38+f*2),52+Math.cos(a+.35)*16,42+Math.sin(a+.35)*14],i%2?Q1:Q3]}),
+  ['e',52,42,22,19,Q4],['e',52,42,14,12,'#f0e0a0'],['e',52,42,8,10,QOJ,{glow:1}],['e',52,42,3,8,'#1a1020'],
+  ...[0,2,4,6].map(i=>{const a=i*Math.PI/4;return['e',52+Math.cos(a)*34,42+Math.sin(a)*28,3,3,QVE,{glow:1}]}),
+  ...DT([['l',40,34,46,30,.6,'#ffffff',.9]])];
 /* corazoncolmena A (56×52) */
 const CORAZONCOLMENA=f=>[
   ...[0,1,2,3,4,5].map(i=>{const a=i*1.05+.3;return['l',28+Math.cos(a)*14,26+Math.sin(a)*12,28+Math.cos(a)*27,26+Math.sin(a)*24,1.6,QMEM2]}),
@@ -670,7 +667,7 @@ const SEMILLA=()=>[
 const ESC_COLMENA=1.6;
 /* nido de la superficie de la Colmena Madre: hay que reventarlos para poder herirla */
 const NIDOSUP=f=>SC(COLMENAFLOT(f),.5);
-REG_ENJ.push(()=>{reg1('colmenamadre',Math.ceil(110*ESC_COLMENA),Math.ceil(80*ESC_COLMENA),SCN(COLMENAMADRE(0),ESC_COLMENA));reg1('colmenamadreL',Math.ceil(110*ESC_COLMENA),Math.ceil(80*ESC_COLMENA),SCN(COLMENAMADRE(1),ESC_COLMENA));
+REG_ENJ.push(()=>{reg1('colmenamadre',Math.ceil(110*ESC_COLMENA),Math.ceil(84*ESC_COLMENA),SCN(COLMENAMADRE(0),ESC_COLMENA));reg1('colmenamadreL',Math.ceil(110*ESC_COLMENA),Math.ceil(84*ESC_COLMENA),SCN(COLMENAMADRE(1),ESC_COLMENA));
  reg('nidosup',Math.ceil(22*ESC_NAVE),Math.ceil(20*ESC_NAVE),f=>SCN(NIDOSUP(f),ESC_NAVE));reg1('corazoncolmena',56,52,CORAZONCOLMENA(0));reg1('corazonL',56,52,CORAZONCOLMENA(1))});
 Object.assign(JEFE_ICONO,{colmenamadre:()=>raster(52,38,SC(COLMENAMADRE(0),.46))});
 Object.assign(RETR,{colmenamadre:()=>raster(32,30,T(SC(COLMENAMADRE(0),.36),-4,-1))});
@@ -725,7 +722,7 @@ delete ESCENAS.enj_final;
 Object.assign(ESCENAS,{
  enj_vence2:[{q:'voz',t:'El Gusano se hunde por última vez y no vuelve a salir. Las Galerías quedan en silencio.'},
   {q:'voz',t:'Pero la carta no calla. Su zumbido apunta a una luna que late: la Colmena Madre. Y en su órbita brillan las luces de la Armada.'}],
- enj_jefe3:[{q:'voz',t:'La Colmena Madre llena la ventana del puente: una luna de roca y quitina que respira. Por sus bocas sale luz verde.'},
+ enj_jefe3:[{q:'voz',t:'La Colmena Madre llena la ventana del puente: una flor de quitina del tamaño de una luna, con pétalos acorazados que se abren y se cierran alrededor de un ojo enorme.'},
   {q:'colmenamadre',t:'ZZZZ… LA LUZ VUELVE A CASA. LA LLAVE VUELVE A LA CERRADURA.'},{q:'cap',t:'La llave es mía. Y vengo a por lo que te tragaste.'}],
  enj_jefe3b:[{q:'voz',t:'La colmena se abre como una flor herida… y te traga. Dentro, todo late.'},
   {q:'voz',t:'En el centro, un corazón de membrana. Y dentro del corazón, brillando, un fragmento de cristal que zumba como tu carta.'}]});

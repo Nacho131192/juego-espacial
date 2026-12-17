@@ -224,19 +224,20 @@ Todo vive en `juego/js/velo.js`, con los enganches genéricos de `juego/js/campa
 Como en el Enjambre, la elección la hace quien implementa y se puede cambiar después. El catálogo está en `herramientas/velo/` (`disenos.js` y `catalogo.html`): dos alternativas de casi todo (la corbeta de Venn tiene una, variante de la corbeta científica), tres paletas de cristal y sprites del juego como referencia. Los enemigos que el plan llamaba Esquirla y Geoda se llaman **Astilla** y **Cascarón**. El eco y el Espejo se dibujan en el catálogo con el pirata de referencia; en el juego toman la forma del capitán que juegas.
 
 ### Elección (17-12-2026)
-Paleta: **azul y violeta** (la de la Prisma y los cazas del Velo).
+Revisada por el usuario el mismo día: donde pone «Elección del usuario» se cambió la propuesta del implementador.
+Paleta: **hielo blanco** (elección del usuario: cristal casi blanco con reflejos azules; la Prisma y los cazas del Velo conservan su azul y violeta).
 
 | Diseño | Elegida | Motivo |
 |---|---|---|
-| Astilla | A · punta que corre | Silueta de flecha: se lee rápida y se ve partirse. |
-| Guardián prismático | A · caballero con escudo-prisma | El escudo grande dice de dónde no entran las balas. |
+| Astilla | B · racimo de agujas | Elección del usuario. |
+| Guardián prismático | B · tótem de espejos | Elección del usuario. El reflejo sigue siendo solo de frente. |
 | Lente | A · ojo de cristal | La pupila rosa marca hacia dónde apunta. |
 | Cascarón | A · geoda que se abre | Cerrada es roca gris y abierta enseña cristales: los dos estados se distinguen a la primera. |
-| Eco | A · sombra violeta | Se distingue del capitán (que es de colores) y del Espejo (que es de cristal). |
+| Eco | B · reflejo de cristal pálido | Elección del usuario. |
 | Fantasma de niebla | A · medusa de niebla | Encaja con la bruma y con los pólipos del Leviatán sin copiarlos. |
 | Soldado criogénico | A · traje térmico | El visor y el depósito azul anuncian el frío. |
-| Científico | A · bata y maletín | La bata blanca lo separa de los soldados: no es un enemigo que ataque. |
-| Espina de cristal | A · erizo de cristal | Las púas anuncian que se divide. |
+| Científico | B · escáner y mochila | Elección del usuario. |
+| Espina de cristal | B · estrella de tres puntas | Elección del usuario. |
 | Corbeta científica | A · corbeta de antenas | Lenguaje de la Armada (cuña gris y oro) con el plato tractor bajo la proa. |
 | Venn | A · gabán y monóculo | El monóculo de cristal del Velo cuenta que ya ha robado alguno. |
 | La corbeta de Venn | A · corbeta insignia | La corbeta grande con el plato dorado. |
@@ -244,7 +245,7 @@ Paleta: **azul y violeta** (la de la Prisma y los cazas del Velo).
 | El Espejo | A · tu capitán en cristal azul | El color del Velo sobre la silueta del jugador. |
 | El Faro | A · torre-lente | Base ancha (donde se le hiere) y lente arriba (el haz). |
 | El Coro | A · cristal cantor | La boca de luz es lo que se enciende al cantar. |
-| El Archivero | A · rostro de cristal y estanterías | Una cara serena encaja con la conversación del final bueno. |
+| El Archivero | B · anillos de glifos | Elección del usuario. |
 | Lanza de prisma | A · lanza con prisma | Se lee como arma a tamaño de icono. |
 | Lanzaesquirlas | A · ballesta de cristal | Muestra el abanico. |
 | Espejo orbital | A · espejo redondo | Un espejo de verdad, que es lo que hace. |

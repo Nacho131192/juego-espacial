@@ -631,8 +631,9 @@ const PRUEBAS={
   /* verdad: hay preguntas aunque no haya legado; la verdad sube la resonancia, la mentira la baja y trae ecos */
   Object.assign(r,await p.evaluate(()=>({preguntasNuevo:preguntasVerdad()})));
   const verdad=async(decir)=>{await p.evaluate(()=>{cerrarModales();C=null;const n=P.mapa.nodos.find(q=>q.tipo==='prueba');n.hecho=0;n.prueba='verdad';P.nodo=n.id;P.resonancia=40;llegarNodo([])});await esperar(300);
-   const t=await p.evaluate(d=>{const n=P.mapa.nodos[P.nodo],Q=preguntasVerdad().find(q=>q.q===n.pregunta);return Q?Q[d]:null},decir);
-   const bs=await p.$$('[data-a="op"]');for(const x of bs)if((await x.textContent()).includes(t)){await x.click();break}await esperar(600);return p.evaluate(()=>({res:P.resonancia,ecos:!!C}))};
+   /* la mentira se inventa al azar: se busca la verdad (fija) y se pulsa ese botón o el otro */
+   const t=await p.evaluate(()=>{const n=P.mapa.nodos[P.nodo],Q=preguntasVerdad().find(q=>q.q===n.pregunta);return Q?'«'+Q.verdad+'»':null});
+   const bs=await p.$$('[data-a="op"]');for(const x of bs)if((await x.textContent()).includes(t)===(decir==='verdad')){await x.click();break}await esperar(600);return p.evaluate(()=>({res:P.resonancia,ecos:!!C}))};
   const v1=await verdad('verdad'),v2=await verdad('mentira');r.verdadSube=v1.res>40&&!v1.ecos;r.mentiraBaja=v2.res<40;r.mentiraEcos=v2.ecos;
   /* las rutas de cristal dependen de la resonancia */
   Object.assign(r,await p.evaluate(()=>{cerrarModales();C=null;const l=P.mapa.enl.find(q=>q[4]&&q[4].cristal);P.nodo=l[0];P.resonancia=60;const con=vecinos(P.nodo).includes(l[1]);P.resonancia=20;const sin=vecinos(P.nodo).includes(l[1]);

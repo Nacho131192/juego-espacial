@@ -2,10 +2,11 @@
    Tres sectores: los Bancos de niebla, las Salas de Cristal y el Archivo. Los cristales del Velo examinan a quien
    lleva la carta: salas de prueba (destreza, memoria y verdad) y la resonancia, que abre rutas y cambia el final.
    El perseguidor es la expedición de la Armada del capitán Venn, que saquea las salas. Los dibujos salen del
-   catálogo de la fase 0 (herramientas/velo/), con la paleta azul y violeta. */
+   catálogo de la fase 0 (herramientas/velo/), con la paleta hielo blanco. */
 
 /* ---------- colores (los del catálogo) ---------- */
-const V1='#4a98c0',V2='#6a5ad0',V3='#a8e0f4',V4='#3a7aa8',V5='#6ad0f0',V6='#9a6ae8',VB='#e8fbff',VN='#7ddcf7',VV='#c79bff',VO='#2a3a58';
+/* paleta «Hielo blanco» del catálogo */
+const V1='#8ab8d0',V2='#9aa8d8',V3='#a8e0f4',V4='#6a98b8',V5='#6ad0f0',V6='#b8a8e8',VB='#e8fbff',VN='#7ddcf7',VV='#c79bff',VO='#2a3a58';
 const VAR1='#5a6470',VAR2='#3e4650',VAR3='#2a3038',VARO='#c9a227',VFR='#9fd8ff';
 /* cada parte de la campaña añade aquí lo que registra (registrarVel se llama desde registrarBase) */
 const REG_VEL=[];
@@ -194,16 +195,16 @@ const cristalV=(cx,cy,w,h,c1=V1,c2=V2)=>[['p',[cx,cy-h,cx+w,cy,cx,cy+h,cx-w,cy],
 const nucleoV=(x,y,r=1.4,col=VN)=>[['e',x,y,r,r,col,{glow:1}],['e',x,y,r*.45,r*.45,'#ffffff',{glow:1}]];
 /* el capitán de una partida en cristal: su dibujo recoloreado (sirve para los ecos y el Espejo) */
 const aCristal=(P,claro=V3,medio=V1,osc=V4)=>P.map(p=>{if(p.some(v=>v&&typeof v==='object'&&!Array.isArray(v)&&v.glow))return p;return p.map(v=>{if(typeof v!=='string'||v[0]!=='#')return v;const[r,g,b]=hex(v),l=(r*.3+g*.59+b*.11)/255;return l>.62?claro:l>.32?medio:osc})});
-const aSombra=P=>P.map(p=>p.map(v=>typeof v==='string'&&v[0]==='#'?(p.some(o=>o&&o.glow)?VV:'#2a2a48'):v));
+/* el eco (B del catálogo): el capitán en cristal pálido */
+const aEco=P=>aCristal(P,'#d8e8f4','#8ab8d0','#4a6a88');
 const soldadoV=f=>RE(sinEspada(PIR(f)),{'#c8324e':VAR1,'#a8283e':VAR2,'#e6e0d0':'#8a929e','#7a5034':VAR2,'#3a2c44':VAR3});
-/* astilla A (20×18) */
+/* astilla B (20×18) */
 const ASTILLA=f=>[
-  ['l',7,12,4+f,17,.8,V4],['l',12,12,15-f,17,.8,V4],...cristalV(10,8,7,7),...nucleoV(10,8,1.2)];
-/* prismatico A (32×36) */
+  ...[0,1,2].flatMap(i=>{const a=i*2.09+f*.3,x=10+Math.cos(a)*5,y=9+Math.sin(a)*4;return cristalV(x,y,2.4,5,i%2?V1:V5,V2)}),...nucleoV(10,9,1.6)];
+/* prismatico B (30×36) */
 const PRISMATICO=f=>[
-  ['l',12,26,10+f,34,2,V4],['l',16,26,18-f,34,2,V4],['p',[9,12,19,12,18,27,10,27],V1,{g:'t'}],['p',[14,12,19,12,18,27,14,27],V2,{g:'t'}],
-  ...cristalV(14,7,4.6,5.4,V3,V1),...nucleoV(15.6,6.6,1),['p',[20,8,30,16,20,28],V5,{g:'s'}],['p',[20,8,24,16,20,28],V3,{g:'s'}],...nucleoV(23,17,1.4),
-  ...DT([['l',20,8,30,16,.5,VB,1],['l',10,13,10,26,.5,VB,.8]])];
+  ['e',15,33,9,2.6,VO],['p',[11,6,19,6,21,32,9,32],V1,{g:'t'}],['p',[15,6,19,6,21,32,15,32],V4,{g:'t'}],...cristalV(15,5,5,5,V3,V2),
+  ...[0,1,2].map(i=>{const a=i*2.09+f*.5,x=15+Math.cos(a)*11,y=18+Math.sin(a)*4;return['r',x-2,y-6,4,12,i?V5:V3]}),...nucleoV(15,18,1.6)];
 /* lente A (22×22) */
 const LENTE=f=>[
   ...[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3+f*.2;return['p',[11+Math.cos(a)*7,11+Math.sin(a)*7,11+Math.cos(a+.3)*10,11+Math.sin(a+.3)*10,11+Math.cos(a+.5)*7,11+Math.sin(a+.5)*7],i%2?V1:V2]}),
@@ -220,14 +221,13 @@ const FANTASMA=f=>[
 const CRIO=f=>[
   ...soldadoV(f),['e',13,6.4,5,5,VAR1],['e',14.8,7,3,2.4,'#2a4050'],['e',14.2,6.6,1,.8,VFR,{glow:1}],['r',12,20,16,2.4,VAR3],['r',14,22,4,4,'#5a7a98'],['r',28,20.6,2,1.4,VFR,{glow:1}],
   ...DT([['l',8,3,14,1.4,.5,'#c8d0da',.95],['r',14.6,22.6,2.6,2.4,VFR,.6]])];
-/* cientifico A (30×35) */
+/* cientifico B (30×35) */
 const CIENTIFICO=f=>[
-  ...RE(sinEspada(PIR(f)),{'#c8324e':'#5a3a24','#a8283e':'#4a2a18','#e6e0d0':'#e8ecf0','#7a5034':'#c8ccd4','#3a2c44':VAR3}),['r',11,6,8,2,'#2a2c32'],['e',13,7,1.4,1,VFR,{glow:1}],['e',17,7,1.4,1,VFR,{glow:1}],
-  ['r',18,22,8,6,'#6a5040'],['r',19,23,6,3,V3],...nucleoV(22,24.4,.8)];
-/* espina A (22×22) */
+  ['r',2,10,5,12,VAR2],['l',4,10,3,2,.6,VAR1],['e',3,2,1,1,'#ff5a4a',{glow:1}],...RE(sinEspada(PIR(f)),{'#c8324e':VAR1,'#a8283e':VAR2,'#e6e0d0':'#a8b0ba','#7a5034':VAR2,'#3a2c44':VAR3}),
+  ['r',20,18,6,5,VAR3],['r',21,19,4,2,VFR,{glow:1}]];
+/* espina B (24×24) */
 const ESPINA=f=>[
-  ...[0,1,2,3,4,5].flatMap(i=>{const a=i*Math.PI/3+f*.15;return[['p',[11+Math.cos(a-.3)*4,11+Math.sin(a-.3)*4,11+Math.cos(a)*10,11+Math.sin(a)*10,11+Math.cos(a+.3)*4,11+Math.sin(a+.3)*4],i%2?V1:V5]]}),
-  ['e',11,11,4,4,V2],...nucleoV(11,11,1.8,'#ff7ab6')];
+  ...[0,1,2].flatMap(i=>{const a=i*2.09+f*.2,x=12+Math.cos(a)*6,y=12+Math.sin(a)*6;return[['p',[12,12,x+Math.cos(a+1.57)*3,y+Math.sin(a+1.57)*3,12+Math.cos(a)*12,12+Math.sin(a)*12,x-Math.cos(a+1.57)*3,y-Math.sin(a+1.57)*3],i?V1:V5]]}),...nucleoV(12,12,2,'#ff7ab6')];
 /* corbeta A (50×52) */
 const CORBETA=f=>[
   ...[15,30].flatMap(x=>[['r',x,0,6,6,GM3],['r',x+1,.4,4,2,ENG,{glow:1}]]),['p',[10,6,40,6,44,22,30,42,20,42,6,22],VAR1,{g:'h'}],['p',[25,6,40,6,44,22,30,42,25,42],VAR2,{g:'h'}],
@@ -235,7 +235,7 @@ const CORBETA=f=>[
   ['e',25,44,7,4,'#2a3a48'],['e',25,44,5,2.6,VFR,{glow:1}],['r',12,24,26,1.6,VARO],...DT([['l',10,6,6,22,.5,'#8a96a6',.95]])];
 REG_VEL.push(()=>{regB('astilla',20,18,ASTILLA);regB('astillaM',12,11,f=>SC(ASTILLA(f),.6));regS('prismatico',32,36,PRISMATICO);regB('lente',22,22,LENTE);
  reg('cascaron',30,24,()=>SOB(CASCARON(0),.72));reg('cascaronA',30,24,()=>SOB(CASCARON(1),.72));regB('fantasma',24,26,FANTASMA);reg1('vacio',1,1,[]);
- regS('crio',32,35,CRIO);regS('cientifico',30,35,CIENTIFICO);reg('espina',Math.ceil(22*ESC_NAVE),Math.ceil(22*ESC_NAVE),f=>SCN(ESPINA(f),ESC_NAVE));
+ regS('crio',32,35,CRIO);regS('cientifico',30,35,CIENTIFICO);reg('espina',Math.ceil(24*ESC_NAVE),Math.ceil(24*ESC_NAVE),f=>SCN(ESPINA(f),ESC_NAVE));
  reg('espinaM',Math.ceil(13*ESC_NAVE),Math.ceil(13*ESC_NAVE),f=>SCN(SC(ESPINA(f),.6),ESC_NAVE));reg('corbeta',Math.ceil(50*ESC_NAVE),Math.ceil(52*ESC_NAVE),f=>SCN(CORBETA(f),ESC_NAVE))});
 Object.assign(ENEM,{
  astilla:{k:'astilla',vida:8,vel:84,dano:3,xp:1,ia:'astilla',r:9,d:'Rápida; al romperse se parte en tres astillas pequeñas.'},
@@ -413,12 +413,12 @@ Object.assign(ICON,{
  esqu:[28,20,[['p',[4,12,8,12,9,18,5,18],'#3e2c22'],['r',5,8,14,4,GM2],['l',16,3,16,17,1.2,GM3],...[-2,0,2].map(d=>['p',[18,9+d,26,9+d*1.6,18,10.4+d],V3])]],
  espj:[22,22,[['e',11,11,9,9,'#8c6c44'],['e',11,11,7.6,7.6,V3],['e',9,9,3,2,'#ffffff',{t:.95}],...DT([['l',6,14,14,6,.5,'#ffffff',.9]])]]});
 /* el capitán de la partida hecho eco (sombra) o espejo (cristal): un sprite por capitán, que se registra la primera vez */
-const spEco=id=>{const k='eco_'+id;if(!spr[k])reg(k,28,36,f=>SOB(aSombra(capArte(id,f))));return k};
+const spEco=id=>{const k='eco_'+id;if(!spr[k])reg(k,28,36,f=>SOB(aEco(capArte(id,f))));return k};
 const spEspejo=id=>{const k='espejo_'+id;if(!spr[k])reg(k,28,36,f=>aCristal(capArte(id,f)));return k};
 const espejoDe=spEspejo;
 REG_VEL.push(()=>{reg1('coro',26,40,CORO(0));reg1('coroL',26,40,CORO(1));
  /* dibujos por defecto (con el pirata) hasta que el eco o el Espejo toman la forma del capitán */
- reg('eco',30,35,f=>SOB(aSombra(PIR(f))));reg('espejo',30,35,f=>aCristal(PIR(f)))});
+ reg('eco',30,35,f=>SOB(aEco(PIR(f))));reg('espejo',30,35,f=>aCristal(PIR(f)))});
 Object.assign(JEFE_ICONO,{coro:()=>raster(30,40,SC(CORO(1),.9))});
 Object.assign(RETR,{coro:()=>raster(32,30,T(SC(CORO(1),.7),7,-1))});
 Object.assign(NOMBRE,{coro:'El Coro',espejo:'El Espejo'});
@@ -609,18 +609,16 @@ Object.assign(ESCENAS,{
 /* =====================================================================================
    Sector 3: el Archivero (examen o combate), los dos finales, el fragmento del Reflejo y la Prisma
    ===================================================================================== */
-/* archivero A (96×80) */
+/* archivero B (90×84) */
 const ARCHIVERO=f=>[
-  ...[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4+f*.05,x=48+Math.cos(a)*40,y=40+Math.sin(a)*32;return['r',x-4,y-6,8,12,i%2?V1:V4]}),
-  ['p',[48,6,70,22,72,48,60,66,48,72,36,66,24,48,26,22],V1,{g:'c'}],['p',[48,6,48,72,36,66,24,48,26,22],V2,{g:'c'}],['p',[48,6,60,22,48,30,36,22],V3,{g:'c'}],
-  ['e',40,36,4,2,'#ffffff',{glow:1}],['e',56,36,4,2,'#ffffff',{glow:1}],['r',42,54,12,1.6,V4],...nucleoV(48,46,4),...DT([['l',48,6,26,22,.6,VB,1],['l',26,22,24,48,.6,VB,.8]])];
+  ...[34,26,18].flatMap((r,i)=>[...Array(18)].map((_,k)=>{const a=k/18*6.283+f*.1*(i%2?1:-1);return['r',45+Math.cos(a)*r*1.2-1.5,42+Math.sin(a)*r-1.5,3,3,i%2?V1:V5]})),...nucleoV(45,42,8,VN),...nucleoV(45,42,4,'#ffffff')];
 const PRISMA=()=>[
  ['p',[6,20,13,12,14,22],'#9a6ae8'],['p',[54,66,47,74,46,64],'#6ad0f0'],['p',[50,14,56,10,54,18],'#bfe9f7'],
  ['p',[30,2,52,38,30,88,8,38],'#4a98c0',{g:'c'}],['p',[30,2,30,88,8,38],'#6a5ad0',{g:'c'}],['p',[30,2,41,38,30,56,19,38],'#a8e0f4',{g:'c'}],['p',[30,56,41,38,52,38,30,88],'#3a7aa8',{g:'c'}],
  ['e',30,40,6,6,'#7ddcf7',{glow:1}],['e',30,40,3,3,'#ffffff',{glow:1}],['r',28,84,4,4,'#bfe9f7',{glow:1}],
  ...DT([['l',30,2,8,38,.6,'#e8fbff',1],['l',8,38,52,38,.5,'#e8fbff',.85],['l',30,2,30,88,.5,'#e8fbff',.8],['l',19,38,30,88,.5,'#c8f0fb',.7],['l',41,38,30,88,.4,'#c8f0fb',.6],
   ['l',30,2,52,38,.5,'#c8f0fb',.7],['l',14,30,24,20,.4,'#ffffff',1],['l',36,62,40,54,.4,'#ffffff',.8]])];
-REG_VEL.push(()=>reg1('archivero',96,80,ARCHIVERO(0)));
+REG_VEL.push(()=>reg1('archivero',96,84,ARCHIVERO(0)));
 Object.assign(JEFE_ICONO,{archivero:()=>raster(48,40,SC(ARCHIVERO(0),.5))});
 Object.assign(RETR,{archivero:()=>raster(32,30,T(SC(ARCHIVERO(0),.4),-3,-2))});
 Object.assign(NOMBRE,{archivero:'El Archivero'});
@@ -644,11 +642,11 @@ function examenFinal(n){const fallo=()=>{toast('El Archivero no te aprueba. Te d
   pruebaMemoria(6,ok=>{cerrarModales();if(!ok){fallo();return}
    /* 3, verdad */
    const L=preguntasVerdad(),Q=L.length>3?L[rnd(L.length-3)]:pick(L),orden=Math.random()<.5?[0,1]:[1,0],ops=[Q.verdad,Q.mentira];
-   modal(`<span class="tag" style="color:#7ddcf7">EL EXAMEN · VERDAD</span><h3>La última pregunta</h3><p class="dim">El rostro de cristal te mira de cerca. «${Q.q}»</p>${opciones(orden.map(k=>({t:'«'+ops[k]+'»'})))}`,
+   modal(`<span class="tag" style="color:#7ddcf7">EL EXAMEN · VERDAD</span><h3>La última pregunta</h3><p class="dim">Los anillos de glifos se detienen a tu alrededor. «${Q.q}»</p>${opciones(orden.map(k=>({t:'«'+ops[k]+'»'})))}`,
     {op:v=>{const k=orden[+v];cerrarModales();if(k===0){cambiaRes(8);finArchivero(n,'calido')}else{cambiaRes(-15);fallo()}}});MEM_VERDAD={Q,orden}})})}
 let MEM_VERDAD=null;
 CAMP_DATOS.velo.sectores[2].llegaJefe=(n,av)=>{if(resV()<60)return false;const img=JEFE_ICONO.archivero&&JEFE_ICONO.archivero();
- nodoOpciones(n,av,'EL ARCHIVERO','#c79bff','El examen del Archivero','Un rostro de cristal del tamaño de una sala se vuelve hacia ti. «Te hemos escuchado por el camino. No vamos a luchar contigo: vamos a examinarte. Destreza, memoria y verdad. Si fallas, te defenderás».',[
+ nodoOpciones(n,av,'EL ARCHIVERO','#c79bff','El examen del Archivero','Un núcleo de luz del tamaño de una sala, dentro de tres anillos de glifos, se vuelve hacia ti. «Te hemos escuchado por el camino. No vamos a luchar contigo: vamos a examinarte. Destreza, memoria y verdad. Si fallas, te defenderás».',[
   {t:'Aceptar el examen',ef:()=>{cerrarModales();examenFinal(n);return undefined}},
   {t:'Preferir luchar',ef:()=>{cerrarModales();toast('¡Que sea a la fuerza!');combatir(combateDe('jefe',P.sector),r=>{P.finalVelo='frio';tras(n,r)});return undefined}}],img);return true};
 Object.assign(CAMP_DATOS.velo.sectores[2],{jefe:'archivero',
@@ -671,7 +669,7 @@ Object.defineProperty(ESCENAS,'vel_final',{enumerable:true,configurable:true,get
  else L.push({q:'voz',t:'El Archivo enseña dos siluetas que llevaron la carta antes que tú. No dice quiénes eran.'});
  L.push({q:'voz',t:'El fragmento del Reflejo se funde con la carta. Ya sabes qué llevas. Y que alguien más lo sabe.'});return L}});
 Object.assign(ESCENAS,{
- vel_jefe3:[{q:'voz',t:'En el centro del Archivo, entre estanterías de cristal que suben hasta perderse, hay un rostro sereno hecho de luz.'},{q:'archivero',t:'Llega la llave rota. Otra vez.'}],
+ vel_jefe3:[{q:'voz',t:'En el centro del Archivo, entre estanterías de cristal que suben hasta perderse, hay un núcleo de luz dentro de tres anillos de cristal grabados con glifos, que giran despacio.'},{q:'archivero',t:'Llega la llave rota. Otra vez.'}],
  /* epílogo de Zhe (bitácora, «Historias»): sale si recuperó la voz */
  arco_zhe_3:[{q:'voz',t:'Desde que salió del Velo, Zhe habla poco. Pero habla.'},{q:'cap',t:'Me guardaron la voz todos estos años. Dicen que la cuidaron bien.'},{q:'voz',t:'La tripulación todavía se gira cuando la oye reír.'}]});
 

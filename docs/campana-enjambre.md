@@ -200,6 +200,7 @@ Todo vive en `juego/js/enjambre.js`, con enganches genéricos nuevos en los moto
 Por petición del usuario, las fases van seguidas y la elección la hace quien implementa; se puede cambiar después. El catálogo está en `herramientas/enjambre/` (`disenos.js` y `catalogo.html`): dos alternativas de cada enemigo, lugarteniente, jefe e icono de arma, tres paletas para la quitina y sprites del juego como referencia de tamaño. Para verlo, servir la carpeta del proyecto (`py -m http.server` en la raíz) y abrir `/herramientas/enjambre/catalogo.html`.
 
 ### Elección (17-12-2026)
+Revisada por el usuario el mismo día: donde pone «Elección del usuario» se cambió la propuesta del implementador.
 Paleta: **quitina morada** (la de la Semilla y los cazas del Enjambre). Las otras dos se quedan en el catálogo.
 
 | Diseño | Elegida | Motivo |
@@ -208,22 +209,22 @@ Paleta: **quitina morada** (la de la Semilla y los cazas del Enjambre). Las otra
 | Ariete | A · escarabajo rinoceronte | El cuerno-escudo delante explica sin palabras que de frente no entra el daño. |
 | Portaesporas | A · bicho con sacos | Se reconoce como pariente del bicho de siempre y los sacos verdes anuncian los brotes. |
 | Brote | A · bulbo que late | Verde y con una grieta que brilla: se distingue de las larvas y del suelo. |
-| Colono infestado | B · capucha de membrana | La membrana rosada lo separa de los bichos y no tiene nada de gore. |
+| Colono infestado | A · caparazón a la espalda | Elección del usuario. |
 | Tejedora | A · araña de abdomen hinchado | La silueta de araña cuenta lo de las redes; la mántide se confundía con un bicho volador. |
-| Nido | A · montículo de bocas | Sus bocas verdes se leen como «de aquí salen cosas»; el panal ámbar desentonaba con la paleta. |
+| Nido | B · colmena de cera | Elección del usuario. |
 | Langosta | A · alas de vela | Fina y rápida, distinta de los cazas de la Armada y de los piratas. |
 | Saco de esporas | A · saco con zarcillos | Se ve que es una vejiga que va a reventar. |
 | Colmena flotante | A · asteroide hueco | Encaja con las Galerías, el cinturón de asteroides huecos. |
 | Incineradora | A · cuña con toberas | Lenguaje de la Armada (cuña gris y oro) y las toberas anuncian el fuego. |
-| El Pastor | B · pastor de la membrana | Hace juego con los colonos elegidos y su cayado brilla. |
+| El Pastor | A · gigante con cayado de quitina | Elección del usuario. |
 | La Reina Hiladora | A · araña reina con corona | Hermana reconocible de la Reina de Ojo Rojo (corona dorada) y la más legible a tamaño real. |
-| La Reina Zumbadora | A · avispa de alas de luz | Sus alas brillan: es lo que se ve a oscuras. |
+| La Reina Zumbadora | B · polilla reina | Elección del usuario: sus ojos pintados brillan a oscuras. |
 | El Gusano | A · boca de flor | La boca abierta en pétalos sale del suelo con un aviso claro. |
 | La comandante de la cuarentena | A · traje sellado y casco | El traje de cuarentena cuenta su papel sin explicarlo. |
-| La Colmena Madre | A · asteroide vivo con bocas | Las bocas de la superficie son los nidos que hay que reventar. |
+| La Colmena Madre | B · flor de quitina | Elección del usuario. |
 | El corazón de la colmena | A · corazón con el fragmento | Se ve el fragmento dentro: es lo que se viene a buscar. |
-| Lanzalarvas | A · tubo con larva | Se lee como arma a tamaño de icono. |
-| Aguijón de reina | A · con empuñadura | Silueta de estoque, que es lo que es. |
+| Lanzalarvas | B · vaina orgánica | Elección del usuario. |
+| Aguijón de reina | B · aguijón curvo | Elección del usuario. |
 | Mortero de esporas | B · bulbo con boca | Más del Enjambre que la vejiga sobre un tubo de metal. |
 | La Semilla | B · vaina de semillas | La que ya estaba elegida por defecto en `herramientas/naves/disenos.js`. |
 
