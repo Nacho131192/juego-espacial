@@ -43,7 +43,7 @@ const UNIDADES=[
 const anim=[];
 function lienzo(fr,z){const c=document.createElement('canvas');c.width=fr[0].width*fr[0]._r;c.height=fr[0].height*fr[0]._r;c.style.width=fr[0].width*z+'px';c.style.height=fr[0].height*z+'px';anim.push({g:c.getContext('2d'),fr});return c}
 function tarjeta(u,ver){const W=Math.ceil(u.w*u.k),H=Math.ceil(u.h*u.k);let fr;
- try{fr=ver==='A'?[raster(W,H,u.P(0)),raster(W,H,u.P(1))]:ver==='B'?[raster2(W,H,u.P(0)),raster2(W,H,u.P(1))]:[raster2(W,H,u.N(0)),raster2(W,H,u.N(1))]}catch(e){console.error(u.n,ver,e)}
+ try{fr=ver==='A'?[rasterA(W,H,u.P(0)),rasterA(W,H,u.P(1))]:ver==='B'?[raster2(W,H,u.P(0)),raster2(W,H,u.P(1))]:[raster2(W,H,u.N(0)),raster2(W,H,u.N(1))]}catch(e){console.error(u.n,ver,e)}
  const d=document.createElement('div');d.className='col';const z=W>60?3:4;d.style.setProperty('--an',Math.max(260,W*z+W*2+60)+'px');
  const l=document.createElement('div');l.className='lienzos';if(fr){l.append(lienzo(fr,z));const r=lienzo(fr,2);r.className='real';l.append(r)}else l.textContent='(error al dibujar)';d.append(l);
  d.insertAdjacentHTML('beforeend',`<b><i>${ver}</i>${{A:'Como está ahora',B:'Motor mejorado',C:'Motor mejorado y dibujo rehecho'}[ver]}</b>`);return d}

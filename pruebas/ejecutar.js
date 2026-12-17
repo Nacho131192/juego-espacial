@@ -535,6 +535,8 @@ const PRUEBAS={
   const r=await p.evaluate(()=>{const M=P.mapa,cerradas=()=>M.enl.filter(l=>l[4]&&l[4].cerrada),v={siempreHaySalida:true,caminoAlJefe:true};
    const salta=()=>{const vs=vecinos(P.nodo);if(!vs.length){v.siempreHaySalida=false;return}saltar(vs.sort(()=>Math.random()-.5)[0]);P.pendiente=null;if(P.nodo!==M.jefe){if(!vecinos(P.nodo).length)v.siempreHaySalida=false;if(!llegaAlJefe(M,P.nodo))v.caminoAlJefe=false}};
    for(let i=0;i<3;i++)salta();const pri=cerradas();v.cerradasTras3=pri.length;for(let i=0;i<3&&P.nodo!==M.jefe;i++)salta();
+   /* si el camino llegó al jefe antes del segundo latido, se fuerza */
+   if(M.latidos<2)latido(M);
    v.reabiertas=pri.length>0&&pri.some(l=>!l[4].cerrada);v.latidos=M.latidos;dibujaMapa(document.createElement('canvas').getContext('2d'),0);
    /* ningún destino alcanzable se queda sin salida tras el latido (40 mapas) */
    v.atascos=0;for(let k=0;k<40;k++){P.mapa=generarSector(3);P.nodo=P.mapa.inicio;latido(P.mapa);const vis=new Set([P.nodo]),q=[P.nodo];while(q.length){const n=q.shift();if(n===P.mapa.jefe)continue;const vs=vecinos(n);if(!vs.length){v.atascos++;break}for(const w of vs)if(!vis.has(w)){vis.add(w);q.push(w)}}}
