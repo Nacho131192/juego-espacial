@@ -582,6 +582,26 @@ const PRUEBAS={
   afirmar(r.lineaEco,'el final no cambia al llevar el fragmento del Eco');
   afirmar(r.semillaBloqueada&&r.semillaTrasGanar&&r.estilo==='enjambre','la Semilla no respeta su requisito: '+JSON.stringify(r));
   afirmar(r.semillaCura===2,'la Semilla no se regenera al saltar: '+JSON.stringify(r));return p},
+ 'campaña del Velo: la cara del Reflejo, la niebla y el saqueo':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{LEG.ganadas={ojorojo:1};LEG.prologo=1;OPC.consejos=false;OPC.dialogos=false;guardarLegado();irNueva(0)});await esperar(300);
+  await p.click('[data-a="cara"][data-v="2"]');await esperar(200);const cara=!(await p.isDisabled('[data-a="sig"]'));
+  await p.evaluate(()=>{selCap='varo';selNave='mula';zarparCon({})});await esperar(500);await sinConsejos(p);await p.evaluate(()=>cerrarModales());
+  const r=await p.evaluate(()=>{const M=P.mapa,v={camp:P.campana,barra:document.getElementById('ui').textContent};
+   const lejos=M.nodos.find(n=>n.col===4&&n.tipo!=='jefe'),vec=M.nodos[vecinos(P.nodo)[0]];v.lejanoOculto=!!(ganchoSec('marcaNodo',lejos)||{}).oculto;v.vecinoVisible=!(ganchoSec('marcaNodo',vec)||{}).oculto;
+   v.pruebas=M.nodos.filter(n=>n.tipo==='prueba').length;
+   /* con la persecución alta, la expedición saquea la sala de prueba más cercana por delante */
+   P.amenaza=60;saltar(vecinos(P.nodo)[0]);P.pendiente=null;const sq=M.nodos.find(n=>n.saqueada);v.saqueadaCon60=!!sq&&!!(ganchoSec('marcaNodo',sq)||{}).gris;v.idSaq=sq&&sq.id;return v});
+  /* al llegar a la saqueada no hay prueba */
+  await p.evaluate(i=>{P.nodo=i;llegarNodo([])},r.idSaq);await esperar(300);r.saqueadaSinPrueba=(await p.textContent('.modal h3')).includes('saqueada');
+  await p.evaluate(()=>{cerrarModales();guardar()});const antes=await p.evaluate(()=>({s:P.mapa.nodos.filter(n=>n.saqueada).length,o:P.mapa.nodos.filter(n=>(ganchoSec('marcaNodo',n)||{}).oculto).length}));
+  await p.reload();await p.waitForSelector('[data-a="cont"]');await p.click('[data-a="cont"]');await esperar(400);
+  const tras=await p.evaluate(()=>({s:P.mapa.nodos.filter(n=>n.saqueada).length,o:P.mapa.nodos.filter(n=>(ganchoSec('marcaNodo',n)||{}).oculto).length}));r.trasRecargar=antes.s===tras.s&&antes.o===tras.o&&antes.s>0;
+  afirmar(cara&&r.camp==='velo'&&r.barra.includes('Venn'),'la cara del Reflejo no lleva al Velo: '+JSON.stringify({...r,barra:''}));
+  afirmar(r.lejanoOculto&&r.vecinoVisible,'la niebla no oculta el tipo de los destinos lejanos');
+  afirmar(r.pruebas>=3,'no hay salas de prueba en el mapa');
+  afirmar(r.saqueadaCon60,'la expedición no saquea salas con la persecución alta');
+  afirmar(r.saqueadaSinPrueba,'una sala saqueada sigue teniendo prueba');
+  afirmar(r.trasRecargar,'la niebla o el saqueo se pierden al recargar');return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);

@@ -12,7 +12,7 @@ const CAMPANA='ojorojo';
 const CAMPANAS=[
  {id:'ojorojo',cara:'roja',n:'La Carta del Vacío',d:'Ojo Rojo, la Reina y el Almirante Hask: la ruta que empezó todo.',lista:1},
  {id:'enjambre',cara:'zumbido',n:'El canto del Enjambre',d:'La colmena entera ha despertado y la carta la atrae como una baliza.',req:'ojorojo',lista:1},
- {id:'velo',cara:'reflejo',n:'El corazón del Velo',d:'Los cristales del Velo leen la carta y ponen sus pruebas.',req:'ojorojo'},
+ {id:'velo',cara:'reflejo',n:'El corazón del Velo',d:'Los cristales del Velo leen la carta y ponen sus pruebas.',req:'ojorojo',lista:1,obras:'Se puede jugar el primer sector; el resto está en construcción.'},
  {id:'leviatan',cara:'eco',n:'La ruta del Leviatán',d:'Los leviatanes moribundos nadan hacia su cementerio.',req:'ojorojo',lista:1,principal:1},
  {id:'arca',cara:'dorada',n:'El Arca',d:'Con los tres fragmentos, la última luz se enciende.',frag:3},
  {id:null,cara:'grieta'},{id:null,cara:'grieta'}];
