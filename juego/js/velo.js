@@ -184,3 +184,144 @@ PRUEBAS_VEL.verdad=(n,av)=>{const L=preguntasVerdad(),Q=L.length>3&&Math.random(
  n.pregunta=Q.q;
  nodoOpciones(n,av,'PRUEBA · VERDAD','#7ddcf7','Sala de prueba: la verdad','Los cristales se vuelven espejos y en cada uno estás tú. Una voz pregunta: «'+Q.q+'» Los cristales ya saben la respuesta.',
   orden.map(k=>({t:'«'+ops[k]+'»',ef:()=>k===0?pruebaSuperada('verdad'):(cambiaRes(-15),P.pruebasMal=(P.pruebasMal||0)+1,{combate:combateDe('planeta',P.sector,{modo:'C',fondo:SUELO_VEL(P.sector),en:ecosVel(P.sector),titulo:'La sala se llena de ecos',oleadas:1,dur:25,geiser:0,botin:'cr',mult:.5}),txt:'¡Mientes! ¡Ecos!',txtFin:'Los ecos se deshacen. Los cristales no olvidan.'})})),img)};
+
+/* =====================================================================================
+   Enemigos del Velo (arte elegido en la fase 0, herramientas/velo/disenos.js)
+   ===================================================================================== */
+/* ---------- piezas comunes ---------- */
+/* un cristal tallado: rombo con una cara clara, una oscura y una arista blanca */
+const cristalV=(cx,cy,w,h,c1=V1,c2=V2)=>[['p',[cx,cy-h,cx+w,cy,cx,cy+h,cx-w,cy],c1,{g:'c'+cx}],['p',[cx,cy-h,cx,cy+h,cx-w,cy],c2,{g:'c'+cx}],...DT([['l',cx,cy-h,cx-w,cy,.5,VB,1]])];
+const nucleoV=(x,y,r=1.4,col=VN)=>[['e',x,y,r,r,col,{glow:1}],['e',x,y,r*.45,r*.45,'#ffffff',{glow:1}]];
+/* el capitán de una partida en cristal: su dibujo recoloreado (sirve para los ecos y el Espejo) */
+const aCristal=(P,claro=V3,medio=V1,osc=V4)=>P.map(p=>{if(p.some(v=>v&&typeof v==='object'&&!Array.isArray(v)&&v.glow))return p;return p.map(v=>{if(typeof v!=='string'||v[0]!=='#')return v;const[r,g,b]=hex(v),l=(r*.3+g*.59+b*.11)/255;return l>.62?claro:l>.32?medio:osc})});
+const aSombra=P=>P.map(p=>p.map(v=>typeof v==='string'&&v[0]==='#'?(p.some(o=>o&&o.glow)?VV:'#2a2a48'):v));
+const soldadoV=f=>RE(sinEspada(PIR(f)),{'#c8324e':VAR1,'#a8283e':VAR2,'#e6e0d0':'#8a929e','#7a5034':VAR2,'#3a2c44':VAR3});
+/* astilla A (20×18) */
+const ASTILLA=f=>[
+  ['l',7,12,4+f,17,.8,V4],['l',12,12,15-f,17,.8,V4],...cristalV(10,8,7,7),...nucleoV(10,8,1.2)];
+/* prismatico A (32×36) */
+const PRISMATICO=f=>[
+  ['l',12,26,10+f,34,2,V4],['l',16,26,18-f,34,2,V4],['p',[9,12,19,12,18,27,10,27],V1,{g:'t'}],['p',[14,12,19,12,18,27,14,27],V2,{g:'t'}],
+  ...cristalV(14,7,4.6,5.4,V3,V1),...nucleoV(15.6,6.6,1),['p',[20,8,30,16,20,28],V5,{g:'s'}],['p',[20,8,24,16,20,28],V3,{g:'s'}],...nucleoV(23,17,1.4),
+  ...DT([['l',20,8,30,16,.5,VB,1],['l',10,13,10,26,.5,VB,.8]])];
+/* lente A (22×22) */
+const LENTE=f=>[
+  ...[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3+f*.2;return['p',[11+Math.cos(a)*7,11+Math.sin(a)*7,11+Math.cos(a+.3)*10,11+Math.sin(a+.3)*10,11+Math.cos(a+.5)*7,11+Math.sin(a+.5)*7],i%2?V1:V2]}),
+  ['e',11,11,7,7,V4],['e',11,11,5,5,V3],['e',11,11,2.6,2.6,VO],...nucleoV(11,11,1.4,'#ff7ab6')];
+/* cascaron A (30×24) */
+const CASCARON=f=>[
+  ['e',15,20,13,4,VO],['p',[3,16,6,8,15,4,24,8,27,16,22,21,8,21],'#5a5a66'],['p',[6,15,9,10,15,8,21,10,24,15,15,18],f?'#7a5ac0':'#4a4a56'],
+  ...(f?[...[0,1,2,3,4].map(i=>cristalV(9+i*3,13,1.4,3,i%2?VV:V6,V2)).flat(),...nucleoV(15,14,1.6,VV)]:[['l',6,14,24,14,1,'#3a3a46']]),
+  ...DT([['l',6,8,15,4,.5,'#8a8a96',.9]])];
+/* fantasma A (24×26) */
+const FANTASMA=f=>[
+  ...[6,10,14,18].flatMap((x,i)=>[['l',x,12,x+(f?1:-1)*(i%2?1:-1),24,.7,'#8a9ab0']]),['e',12,10,10,8,'#a8b8c8',{t:.85}],['e',12,8,7,5,'#d0dce8',{t:.9}],...nucleoV(9,10,1,VN),...nucleoV(15,10,1,VN)];
+/* crio A (32×35) */
+const CRIO=f=>[
+  ...soldadoV(f),['e',13,6.4,5,5,VAR1],['e',14.8,7,3,2.4,'#2a4050'],['e',14.2,6.6,1,.8,VFR,{glow:1}],['r',12,20,16,2.4,VAR3],['r',14,22,4,4,'#5a7a98'],['r',28,20.6,2,1.4,VFR,{glow:1}],
+  ...DT([['l',8,3,14,1.4,.5,'#c8d0da',.95],['r',14.6,22.6,2.6,2.4,VFR,.6]])];
+/* cientifico A (30×35) */
+const CIENTIFICO=f=>[
+  ...RE(sinEspada(PIR(f)),{'#c8324e':'#5a3a24','#a8283e':'#4a2a18','#e6e0d0':'#e8ecf0','#7a5034':'#c8ccd4','#3a2c44':VAR3}),['r',11,6,8,2,'#2a2c32'],['e',13,7,1.4,1,VFR,{glow:1}],['e',17,7,1.4,1,VFR,{glow:1}],
+  ['r',18,22,8,6,'#6a5040'],['r',19,23,6,3,V3],...nucleoV(22,24.4,.8)];
+/* espina A (22×22) */
+const ESPINA=f=>[
+  ...[0,1,2,3,4,5].flatMap(i=>{const a=i*Math.PI/3+f*.15;return[['p',[11+Math.cos(a-.3)*4,11+Math.sin(a-.3)*4,11+Math.cos(a)*10,11+Math.sin(a)*10,11+Math.cos(a+.3)*4,11+Math.sin(a+.3)*4],i%2?V1:V5]]}),
+  ['e',11,11,4,4,V2],...nucleoV(11,11,1.8,'#ff7ab6')];
+/* corbeta A (50×52) */
+const CORBETA=f=>[
+  ...[15,30].flatMap(x=>[['r',x,0,6,6,GM3],['r',x+1,.4,4,2,ENG,{glow:1}]]),['p',[10,6,40,6,44,22,30,42,20,42,6,22],VAR1,{g:'h'}],['p',[25,6,40,6,44,22,30,42,25,42],VAR2,{g:'h'}],
+  ['l',8,14,2,4,.8,'#8a96a6'],['l',42,14,48,4,.8,'#8a96a6'],['e',2,4,1,1,'#ff5a4a',{glow:1}],['e',48,4,1,1,'#ff5a4a',{glow:1}],['r',19,12,12,6,VAR3],['r',21,13.6,8,2,GLASS],
+  ['e',25,44,7,4,'#2a3a48'],['e',25,44,5,2.6,VFR,{glow:1}],['r',12,24,26,1.6,VARO],...DT([['l',10,6,6,22,.5,'#8a96a6',.95]])];
+REG_VEL.push(()=>{regB('astilla',20,18,ASTILLA);regB('astillaM',12,11,f=>SC(ASTILLA(f),.6));regS('prismatico',32,36,PRISMATICO);regB('lente',22,22,LENTE);
+ reg('cascaron',30,24,()=>SOB(CASCARON(0),.72));reg('cascaronA',30,24,()=>SOB(CASCARON(1),.72));regB('fantasma',24,26,FANTASMA);reg1('vacio',1,1,[]);
+ regS('crio',32,35,CRIO);regS('cientifico',30,35,CIENTIFICO);reg('espina',Math.ceil(22*ESC_NAVE),Math.ceil(22*ESC_NAVE),f=>SCN(ESPINA(f),ESC_NAVE));
+ reg('espinaM',Math.ceil(13*ESC_NAVE),Math.ceil(13*ESC_NAVE),f=>SCN(SC(ESPINA(f),.6),ESC_NAVE));reg('corbeta',Math.ceil(50*ESC_NAVE),Math.ceil(52*ESC_NAVE),f=>SCN(CORBETA(f),ESC_NAVE))});
+Object.assign(ENEM,{
+ astilla:{k:'astilla',vida:8,vel:84,dano:3,xp:1,ia:'astilla',r:9,d:'Rápida; al romperse se parte en tres astillas pequeñas.'},
+ prismatico:{k:'prismatico',vida:22,vel:26,dano:5,xp:2,ia:'prismatico',r:13,refleja:1,d:'Su escudo devuelve las balas que le dan de frente. Rodéalo o usa armas de filo.'},
+ lente:{k:'lente',vida:12,vel:30,dano:6,xp:2,ia:'lente',r:10,vuela:1,cd:3.4,dist:170,d:'Apunta (se ve la línea) y dispara un rayo concentrado. Sal de la línea.'},
+ cascaron:{k:'cascaron',vida:30,vel:14,dano:4,xp:2,ia:'cascaron',r:13,d:'Cerrado no recibe daño. Espera a que se abra para atacarlo.'},
+ fantasma:{k:'fantasma',vida:12,vel:44,dano:4,xp:2,ia:'fantasma',r:10,vuela:1,d:'Invisible en la niebla: solo se ve de cerca o cuando ataca.'},
+ crio:{k:'crio',vida:14,vel:30,dano:3,xp:2,ia:'crio',r:12,cd:2.2,dist:150,d:'Soldado de la expedición: su fusil de frío te frena.'},
+ cientifico:{k:'cientifico',vida:10,vel:46,dano:0,xp:2,ia:'cientifico',r:11,d:'No ataca: recoge el botín del suelo y huye. ¡Que no escape!'},
+ espina:{k:'espina',vida:10,vel:16,dano:6,xp:1,ia:'espina',r:14,vuela:1,d:'Mina de cristal: al acercarte se divide en tres.'},
+ corbeta:{k:'corbeta',vida:70,vel:34,dano:4,xp:5,ia:'corbeta',r:30,nave:1,cd:2.6,dist:210,d:'Su rayo tractor frena y arrastra tu nave hacia ella.'}});
+BOCAS.corbeta=[[0,34]];
+/* el escudo del guardián prismático devuelve las balas de frente (combate.js: E.refleja) */
+Object.assign(IA_NUEVAS,{
+ astilla(e,dt,tg,dT,ang,vel){return[ang+Math.sin(C.t*6+e.wob)*.5,vel]},
+ prismatico(e,dt,tg,dT,ang,vel){e.dir=Math.atan2(C.pl.y-e.y,C.pl.x-e.x);if(dT<240)grito('prismatico','¡Ese escudo devuelve las balas! ¡Rodéalo o atácalo por detrás!');return[ang,dT<60?0:vel]},
+ /* lente: apunta un segundo (con la línea a la vista) y dispara un rayo */
+ lente(e,dt,tg,dT,ang,vel){const p=C.pl,E=e.E;
+  if(e.st===1){e.tt-=dt;if(e.tt>.25)e.mira=Math.atan2(p.y-e.y,p.x-e.x);if(e.tt<=0){e.st=0;e.cd=E.cd;e.rayo=.22;sfx('laser',e.x);const cx=Math.cos(e.mira),cy=Math.sin(e.mira),px=p.x-e.x,py=p.y-e.y;if(px*cx+py*cy>0&&Math.abs(px*cy-py*cx)<8)herirJugador(e.dano*1.3,p.x,p.y)}return[ang,0]}
+  if(e.rayo>0)e.rayo-=dt;if(dT<E.dist-30)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;
+  if(e.cd<=0&&dT<E.dist+120){e.st=1;e.tt=1;sfx('apunta',e.x);grito('lente','¡Una lente apunta! ¡Sal de la línea antes de que dispare!')}return[ang+Math.sin(C.t+e.wob)*.3,vel]},
+ /* cascarón: cerrado (no recibe daño) y abierto (ataca y se le puede herir) */
+ cascaron(e,dt,tg,dT,ang,vel){const p=C.pl;e.ciclo=(e.ciclo??Math.random()*3)+dt;const abierto=e.ciclo%5>3;e.sk=abierto?'cascaronA':'cascaron';e.mulDano=abierto?1.4:0;
+  if(abierto&&!e.dispa){e.dispa=1;for(let i=0;i<8;i++)disparoEn(e.x,e.y,e.x+Math.cos(i/8*6.28),e.y+Math.sin(i/8*6.28),e.dano*.7,'#c79bff',110)}if(!abierto)e.dispa=0;
+  if(dT<220)grito('cascaron','¡Ese cascarón cerrado no recibe daño! ¡Dale cuando se abra!');return[ang,abierto?0:vel]},
+ /* fantasma: invisible salvo de cerca o cuando se lanza */
+ fantasma(e,dt,tg,dT,ang,vel){if(e.st===1){e.tt-=dt;if(e.tt<=0)e.st=0;return[e.da,vel*3]}if(dT<70&&e.cd<=0){e.st=1;e.tt=.5;e.da=ang;e.cd=2.4;grito('fantasma','¡Algo se mueve en la niebla! ¡Un fantasma!')}
+  e.sk=dT<70||e.st===1?null:'vacio';return[ang+Math.sin(C.t*2+e.wob)*.6,vel]},
+ /* soldado criogénico: guarda la distancia y dispara balas de frío que frenan */
+ crio(e,dt,tg,dT,ang,vel){const p=C.pl,E=e.E;if(dT<E.dist-30)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;
+  if(e.cd<=0&&dT<E.dist+120){e.cd=E.cd*(.8+Math.random()*.4);disparoEn(e.x+e.face*10,e.y-6,p.x,p.y,e.dano,'#9fd8ff',150,0,{frio:1});grito('crio','¡Soldados de frío! ¡Sus balas nos congelan y nos frenan!')}return[ang,vel]},
+ /* científico: va a por el botín del suelo, se lo guarda y huye por el borde */
+ cientifico(e,dt,tg,dT,ang,vel){e.bolsa=e.bolsa||[];e.tiempo=(e.tiempo||0)+dt;grito('cientifico','¡Un científico se lleva el botín! ¡Que no escape!');
+  if(e.bolsa.length<3&&e.tiempo<8){const d=near(e.x,e.y,C.dr);if(d){const a=Math.atan2(d.y-e.y,d.x-e.x);if(Math.hypot(d.x-e.x,d.y-e.y)<10){C.dr.splice(C.dr.indexOf(d),1);e.bolsa.push(d)}return[a,vel]}}
+  const sx=e.x<CW/2?-40:CW+40;if(e.x<-20||e.x>CW+20){e.hp=0;e.sucked=1;C.huidos=(C.huidos||0)+1;if(e.bolsa.length)banner('¡EL CIENTÍFICO HUYE CON EL BOTÍN!',1.6)}return[Math.atan2(e.y-e.y,sx-e.x),vel*1.2]},
+ /* espina: al acercarte se divide en tres espinas pequeñas que van hacia ti y revientan */
+ espina(e,dt,tg,dT,ang,vel){const p=C.pl;
+  if(!e.menor&&dT<110){e.hp=0;e.sucked=1;boom(e.x,e.y,10);sfx('explosion',e.x);for(let i=0;i<3;i++){const o=spawnEn('espina',e.x+Math.cos(i*2.1)*14,e.y+Math.sin(i*2.1)*14);o.menor=1;o.sk='espinaM';o.hp=o.max=o.max*.4}grito('espina','¡La espina se ha partido! ¡Apártate de los trozos!');return[ang,0]}
+  if(e.menor&&dT<radioJugador()+6){e.hp=0;e.sucked=1;boom(e.x,e.y,8);herirJugador(e.dano*.6,e.x,e.y)}return[ang,e.menor?vel*2.6:vel]},
+ /* corbeta científica: guarda la distancia y te atrapa con su rayo tractor, que frena y arrastra */
+ corbeta(e,dt,tg,dT,ang,vel){const p=C.pl,E=e.E;mirarA(e,p,dt);if(dT<E.dist)ang+=Math.PI;else if(dT<E.dist+40)vel*=.25;
+  e.tr=(e.tr??2)-dt;if(e.tr<=0&&dT<300&&!C.tractor){e.tr=5;C.tractor={e,t:2};sfx('escudo',e.x);grito('corbeta','¡Rayo tractor! ¡Nos arrastra: tira en dirección contraria!')}
+  if(e.cd<=0&&dT<E.dist+160){e.cd=E.cd;const[bx,by]=bocaFuego(e,0);disparoEn(bx,by,p.x,p.y,e.dano,'#9fd8ff',150)}return[ang,vel]}});
+ENEM.astilla.alMorir=e=>{if(e.menor)return;for(let i=0;i<3;i++){const o=spawnEn('astilla',e.x+Math.cos(i*2.1)*10,e.y+Math.sin(i*2.1)*8);o.menor=1;o.sk='astillaM';o.hp=o.max=o.max*.35}grito('astilla','¡Las astillas se parten al romperse! ¡Cuidado con los trozos!')};
+ENEM.cientifico.alMorir=e=>{for(const d of e.bolsa||[])C.dr.push({...d,x:e.x+(Math.random()-.5)*16,y:e.y+(Math.random()-.5)*10})};
+GANCHOS.push({
+ actualiza(dt){const p=C.pl;if(!p)return;const T2=C.tractor;
+  if(T2){T2.t-=dt;const e=T2.e,d=Math.hypot(e.x-p.x,e.y-p.y)||1;if(e.hp<=0||T2.t<=0||d<60)C.tractor=null;else{p.lento=Math.max(p.lento,.2);const v=70*dt;p.x+=(e.x-p.x)/d*v;p.y+=(e.y-p.y)/d*v;C.atrapado=1}}},
+ dibujaSuelo(g){if(C.cfg.fondo!=='niebla')return;/* bancos de niebla del suelo (debajo) */},
+ dibujaAire(g){const T=C.t,p=C.pl;
+  for(const e of C.en){if(e.hp<=0)continue;
+   if(e.k==='lente'&&e.st===1){g.globalAlpha=.25+.25*Math.sin(T*20);g.strokeStyle='#ff7ab6';g.lineWidth=.7;g.beginPath();g.moveTo(e.x,e.y);g.lineTo(e.x+Math.cos(e.mira)*400,e.y+Math.sin(e.mira)*400);g.stroke();g.globalAlpha=1}
+   if(e.k==='lente'&&e.rayo>0){g.save();g.globalCompositeOperation='lighter';for(const[w,c]of[[6,'#6a2a58'],[3,'#ff7ab6'],[1,'#ffffff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(e.x,e.y);g.lineTo(e.x+Math.cos(e.mira)*420,e.y+Math.sin(e.mira)*420);g.stroke()}g.restore()}
+   if(e.k==='fantasma'&&e.sk==='vacio'){g.globalAlpha=.12+.06*Math.sin(T*3+e.wob);g.fillStyle='#c8d4e0';g.beginPath();g.ellipse(e.x,e.y-4,9,7,0,0,6.283);g.fill();g.globalAlpha=1}}
+  if(C.tractor){const e=C.tractor.e;g.save();g.globalAlpha=.35+.15*Math.sin(T*12);g.strokeStyle='#9fd8ff';g.lineWidth=5;g.beginPath();g.moveTo(e.x,e.y+20);g.lineTo(p.x,p.y);g.stroke();g.globalAlpha=.6;g.lineWidth=1;g.stroke();g.restore()}
+  /* bancos de niebla que tapan parte de la sala (el hielo en la niebla) */
+  if(C.cfg.fondo==='niebla'&&!C.ship){const B=C.bancos||(C.bancos=[0,1,2,3].map(i=>({x:Math.random()*CW,y:60+Math.random()*(CH-120),r:70+Math.random()*50,v:(Math.random()<.5?-1:1)*(6+Math.random()*8)})));
+   g.save();for(const b of B){b.x+=b.v/60;if(b.x<-b.r)b.x=CW+b.r;if(b.x>CW+b.r)b.x=-b.r;const gr=g.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r);gr.addColorStop(0,'rgba(200,214,228,.62)');gr.addColorStop(.6,'rgba(190,206,222,.4)');gr.addColorStop(1,'rgba(190,206,222,0)');
+    g.fillStyle=gr;g.beginPath();g.ellipse(b.x,b.y,b.r,b.r*.6,0,0,6.283);g.fill()}g.restore();if(C.t>1)grito('niebla','¡Bancos de niebla! Dentro no se ve lo que se esconde.')}}});
+/* la nave laboratorio de la expedición: interior de la Armada con mesas de muestras, cristales en cápsulas y cables */
+PAL.laboratorio={s:['#3a3e46','#363a42','#32363e'],junta:'#1c1f25',brillo:'#4e545e',rem:'#5e646e',pared:'#22262d',pared2:'#2c3139',tubo:'#3a4a5a',luz:'#bfe8ff',alerta:'#c9a227',acento:'#7ddcf7',caja:['#5a6470','#4a5462','#3e4650'],mancha:'#15171c'};
+CUB_EXTRA.laboratorio=(x,p,rnd,sala,pools)=>{
+ for(const[X,Y]of sitiosE(rnd,4)){x.fillStyle='#07080a';x.fillRect(X-1,Y-1,42,18);x.fillStyle='#c8ccd4';x.fillRect(X,Y,40,16);x.fillStyle='#9aa0aa';x.fillRect(X,Y+12,40,4);
+  for(let k=0;k<3;k++){const cx=X+7+k*13;x.fillStyle='#2a3a48';x.fillRect(cx-3,Y+2,6,9);x.fillStyle=k%2?V1:V5;x.beginPath();x.moveTo(cx,Y+3);x.lineTo(cx+2,Y+6.5);x.lineTo(cx,Y+10);x.lineTo(cx-2,Y+6.5);x.fill();pools.push([cx,Y+6,12,VN,.35])}}
+ for(let i=0;i<6;i++){let X=rnd()*W,Y=rnd()*H;x.strokeStyle='#1a1d24';x.lineWidth=1.6;x.beginPath();x.moveTo(X,Y);x.bezierCurveTo(X+40,Y+rnd()*40,X+60,Y-30,X+100+rnd()*60,Y+rnd()*30);x.stroke();x.strokeStyle='#3a4250';x.lineWidth=.5;x.stroke()}
+ for(const[X,Y]of[[90,70],[W-90,70],[90,H-70],[W-90,H-70]]){x.fillStyle='#07080a';x.beginPath();x.arc(X,Y,11,0,6.283);x.fill();x.fillStyle='#8ab4c8';x.globalAlpha=.6;x.beginPath();x.arc(X,Y,10,0,6.283);x.fill();x.globalAlpha=1;
+  x.fillStyle=V1;x.beginPath();x.moveTo(X,Y-6);x.lineTo(X+4,Y);x.lineTo(X,Y+6);x.lineTo(X-4,Y);x.fill();pools.push([X,Y,30,VN,.4])}};
+/* el hielo en la niebla: el planeta de hielo, más pálido, con luces que se mueven dentro de la bruma */
+PLA_EXTRA.niebla={rp:['#3a4a5a','#425464','#4a5e6e','#566a7a','#627688'],dib(x,rnd,pools,jefe){
+ x.strokeStyle='#a8c4d4';for(let k=0;k<12;k++){let X=rnd()*W,Y=rnd()*H;alfa(x,.4,()=>{x.lineWidth=.5;x.beginPath();x.moveTo(X,Y);for(let s=0;s<6;s++){X+=(rnd()-.5)*40;Y+=(rnd()-.5)*30;x.lineTo(X,Y)}x.stroke()})}
+ for(const[X,Y]of sitiosE(rnd,7)){for(let k=0;k<3;k++){const a=X+k*6-6,h=6+rnd()*10;siluetaE(x,[[a-2.6,Y],[a,Y-h],[a+2.6,Y]],k%2?V1:'#a8d0e0','#e8f4fa')}pools.push([X,Y-4,20,VN,.3])}
+ for(let i=0;i<6;i++)pools.push([rnd()*W,rnd()*H,40,'#c8e4f0',.25])}};
+/* espacio del sector 1: bancos de niebla iónica, más densos que los del Velo de siempre */
+ESP_EXTRA[11]={neb:[['#141c26','#1a2432','#202c3e','#28364a'],['#1a1a2c','#20203a','#282848','#303056']],pc:['#4a6a88','#5a7a98','#6a8aa8'],dib(x,rnd,pools){
+ for(let i=0;i<7;i++){const X=rnd()*W,Y=rnd()*H,R=40+rnd()*60;const gr=x.createRadialGradient(X,Y,0,X,Y,R);gr.addColorStop(0,'rgba(140,170,200,.18)');gr.addColorStop(1,'rgba(140,170,200,0)');x.fillStyle=gr;x.beginPath();x.arc(X,Y,R,0,6.283);x.fill()}
+ for(let i=0;i<10;i++){const X=rnd()*W,Y=rnd()*H;x.fillStyle=rnd()<.5?VN:VV;x.fillRect(X,Y,.8,.8);pools.push([X,Y,10,VN,.35])}}};
+SECT_MUS[10]={raiz:40,modo:'dorico',prog:[0,4,3,0],bpm:70,bpmC:110};
+Object.assign(MELOS,{mapa11:'4:8 2:8|0:12 .:4|4:4 5:4 7:8|5:12 .:4|4:8 2:8|0:8 1:8|2:4 4:4 2:4 0:4|0:16',
+ combate11:'0:2 2:2 4:4 2:2 4:2 7:4|5:2 4:2 2:4 0:8|0:2 2:2 4:2 7:2 9:4 7:4|5:4 4:4 2:8'});
+/* los guardianes, los soldados de la expedición y los combates del Velo */
+guardianesVel=s=>({astilla:1.4,prismatico:.7,lente:.8,cascaron:s>1?.7:.2,fantasma:s===1?.8:.3,larva:.2});
+soldadosExp=s=>({crio:1.4,cientifico:.6,tir:1,escudero:.5});
+Object.assign(CAMP_DATOS.velo.combates,{
+ mercante:()=>({en:{crio:2,cientifico:.8,tir:1,escudero:.6},titulo:'Abordaje a la nave laboratorio',interior:'laboratorio'}),
+ base:()=>({en:{crio:1.6,tir:1.4,escudero:.8,cientifico:.6,bruto:.4},titulo:'Asalto al campamento de la expedición',prisioneros:0}),
+ planeta:s=>({en:guardianesVel(s),titulo:['Desembarco en la niebla','Las Salas de Cristal','El Archivo'][s-1]||'Desembarco',geiser:0}),
+ pecio:()=>({en:{espina:1,corbeta:.6,caza:1.2},titulo:'Restos entre los cristales'}),
+ defensa:()=>({en:{crio:2,tir:1},titulo:'La expedición te aborda'})});
+CAMP_DATOS.velo.perseguidor.emboscada=()=>({en:{caza:1.4,corbeta:.7,espina:.6},titulo:'¡La expedición de Venn!',armada:1});

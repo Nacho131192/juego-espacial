@@ -645,10 +645,46 @@ const PRUEBAS={
   afirmar(r.rutasCristalCon60&&!r.rutasCristalCon20,'las rutas de cristal no dependen de la resonancia');
   afirmar(r.resonanciaTrasRecargar===r.resonancia,'la resonancia se pierde al recargar');
   afirmar(r.botonesMemoriaEnMovil,'los botones de la prueba de memoria no se alcanzan en el móvil');return p},
+ 'campaña del Velo: cada enemigo hace lo suyo':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'velo'});prepararPartida();irMapa()});await sinConsejos(p);
+  let r=await p.evaluate(()=>({m:combateDe('mercante',1),pl:combateDe('planeta',1).en}));
+  afirmar(r.m.en.crio&&r.m.interior==='laboratorio'&&r.pl.astilla&&r.pl.prismatico,'los combates del Velo no llevan sus enemigos: '+JSON.stringify(r));
+  await combatir(p,'combateDe("planeta",1)');
+  r=await p.evaluate(()=>{const v={gritos:[]};const g0=grito;grito=(k,t)=>{if(!v.gritos.includes(k))v.gritos.push(k);return g0(k,t)};
+   const reset=()=>{C.en=[];C.eb=[];C.bl=[];C.spawn=999;C.timer=99;C.inter=0;C.pl.hp=C.pl.max=9999;C.pl.x=CW/2;C.pl.y=CH/2;C.pl.inv=0;C.tractor=null};
+   const paso=(n,f)=>{for(let i=0;i<n;i++){C.timer=99;C.spawn=999;C.pl.hp=9999;pasoCombate(1/60);if(f)f()}};
+   const sp0=spawnEn;let cuenta={};spawnEn=(k,...x)=>{cuenta[k]=(cuenta[k]||0)+1;return sp0(k,...x)};
+   /* astilla: se parte en tres */
+   reset();const a=spawnEn('astilla',CW/2+80,CH/2);cuenta={};a.hp=0;paso(2);v.astillaTres=cuenta.astilla===3;
+   /* prismático: devuelve las balas de frente */
+   reset();const pr=spawnEn('prismatico',CW/2+100,CH/2);pr.hp=pr.max=999;pr.sp=0;paso(2);C.reflejadas=0;C.bl.push({x:pr.x-30,y:pr.y,vx:400,vy:0,col:'#fff',life:1,dmg:5,perf:1,hit:[]});paso(10);v.prismaDevuelve=C.reflejadas>0;
+   /* lente: apunta y dispara su rayo */
+   reset();const l=spawnEn('lente',CW/2+150,CH/2);l.hp=l.max=999;l.cd=0;paso(120,()=>{if(l.st===1)v.lenteApunta=1;if(l.rayo>0)v.lenteRayo=1});
+   /* cascarón: cerrado no recibe daño, abierto sí */
+   reset();const c=spawnEn('cascaron',CW/2+120,CH/2);c.hp=c.max=999;c.ciclo=0;paso(1);let h=c.hp;golpe(c,10);v.cerradoNoDana=c.hp===h;c.ciclo=3.5;paso(1);h=c.hp;golpe(c,10);v.abiertoDana=c.hp<h;
+   /* fantasma: invisible de lejos, visible de cerca */
+   reset();const f=spawnEn('fantasma',CW-40,40);f.hp=f.max=999;f.sp=0;paso(2);v.fantasmaInvisible=f.sk==='vacio';f.x=C.pl.x+40;f.y=C.pl.y;paso(2);v.fantasmaCerca=f.sk!=='vacio';
+   /* criogénico: su bala frena */
+   reset();const k=spawnEn('crio',CW/2+150,CH/2);k.hp=k.max=999;k.cd=0;paso(150,()=>{if(C.pl.lento>0)v.crioFrena=1});
+   /* científico: se lleva el botín y huye por el borde */
+   reset();C.dr=[{x:CW/2+120,y:CH/2+60,tipo:'cr',v:5}];const ci=spawnEn('cientifico',CW/2+160,CH/2+60);ci.hp=ci.max=999;C.huidos=0;paso(60*12);v.cientificoHuye=(C.huidos||0)>0&&!C.dr.some(d=>d.v===5);
+   spawnEn=sp0;grito=g0;return v});
+  await p.evaluate(()=>{C=null});
+  /* en el espacio: la espina se divide; la corbeta atrapa con su rayo tractor */
+  await combatir(p,'combateDe("pecio",1)');
+  Object.assign(r,await p.evaluate(()=>{const v={},g0=grito,gr=[];grito=(k,t)=>{gr.push(k);return g0(k,t)};const reset=()=>{C.en=[];C.eb=[];C.spawn=999;C.timer=99;C.pl.hp=C.pl.max=9999;C.pl.x=CW/2;C.pl.y=CH/2;C.tractor=null};
+   const paso=(n,f)=>{for(let i=0;i<n;i++){C.timer=99;C.spawn=999;C.pl.hp=9999;pasoCombate(1/60);if(f)f()}};
+   reset();const e=spawnEn('espina',C.pl.x+80,C.pl.y);paso(3);v.espinaSeDivide=C.en.filter(q=>q.k==='espina'&&q.menor).length===3;
+   reset();const c=spawnEn('corbeta',C.pl.x+220,C.pl.y-80);c.hp=c.max=9999;c.tr=0;paso(60,()=>{if(C.tractor)v.corbetaAtrapa=1});grito=g0;v.gritosEsp=gr;return v}));
+  r.gritos=[...new Set([...r.gritos,...r.gritosEsp])];
+  for(const k of['astillaTres','prismaDevuelve','lenteApunta','lenteRayo','cerradoNoDana','abiertoDana','fantasmaInvisible','fantasmaCerca','crioFrena','cientificoHuye','espinaSeDivide','corbetaAtrapa'])afirmar(r[k],'un enemigo del Velo no hace lo suyo ('+k+'): '+JSON.stringify(r));
+  afirmar(['astilla','prismatico','lente','cascaron','fantasma','crio','cientifico','espina','corbeta'].every(k=>r.gritos.includes(k)),'falta algún aviso gritado: '+r.gritos.join(','));
+  await p.evaluate(()=>{C=null});return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);
    /* escenarios del Enjambre */ks.push('pla|colonia|0|2','pla|colonia|1|2','esc|colonial||0','esc|colonial|bodega|0','esp|8|pecio|1');ks.push('pla|galeria|0|2','pla|galeria|1|2','esp|9|pecio|1');ks.push('pla|colmena|0|2','pla|colmena|1|2','esp|10|pecio|1');
+   /* escenarios del Velo */ks.push('pla|niebla|0|2','pla|niebla|1|2','esc|laboratorio||0','esc|laboratorio|puente|0','esp|11|pecio|1');
    let max=0,maxK='';for(const k of ks){const t0=performance.now();construirEscenario(k);const d=performance.now()-t0;if(d>max){max=d;maxK=k}}return{n:ks.length,max:Math.round(max),maxK}});
   p.nota=`${t.n} escenarios; el más lento ${t.maxK}: ${t.max} ms${LENTO?' (CPU ×4 más lenta)':''}`;afirmar(t.max<(LENTO?2500:800),'un escenario tarda demasiado: '+p.nota);return p},
  'móvil: en horizontal se llega a todos los botones':async b=>{let p;for(const d of['iPhone SE landscape','iPhone 12 landscape','Pixel 5 landscape']){p=await abrir(b,devices[d]);
