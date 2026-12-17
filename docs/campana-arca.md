@@ -1,6 +1,6 @@
 # Campaña del Arca · Plan
 
-**Estado:** en construcción (versión 0.24.0). Fases 0, 1 y 2 hechas: los sectores 1 (la Antesala) y 2 (los Anillos) se juegan enteros (ver «Fase 1 en el juego» y «Fase 2 en el juego»). Falta la fase 3.
+**Estado:** en construcción (versión 0.25.0). Fases 0, 1 y 2 hechas: los sectores 1 (la Antesala) y 2 (los Anillos) se juegan enteros. De la fase 3 está hecho el bloque A: el sector 3 (el Corazón) en la carta, con sus cerraduras. Faltan el bloque B (Hask con armadura y el Guardián) y el C (el final y las recompensas).
 
 Este documento es la referencia de la campaña. La historia general está en [historia.md](historia.md) (§4.5) y este plan debe respetarla. El modelo de trabajo es el de las otras campañas ([Leviatán](campana-leviatan.md), [Enjambre](campana-enjambre.md), [Velo](campana-velo.md)): la base de varias campañas ya existe (`juego/js/campanas.js`).
 
@@ -197,6 +197,21 @@ La llave va en la fase 1 porque es la pieza nueva y la que más hay que probar j
 
 ---
 
+## Fase 3, bloque A en el juego (17-12-2026)
+La fase 3 va en tres bloques: **A**, el Corazón en la carta; **B**, los combates finales; **C**, el final y las recompensas. Se hacen el A y el B seguidos y se para antes del C para probar los combates jugando (decisión de Nacho). Prueba: «campaña del Arca: el Corazón, sus tres cerraduras y todos a la vez».
+
+- **Las tres cerraduras:** tres columnas de la carta son cerraduras, una por fragmento (Zumbido en la columna 2, Reflejo en la 3 o la 4, la que no tenga estación, y Eco en la 5). Todos los destinos de esa columna son la cerradura de su fragmento, así que pases por donde pases abres una de cada. Ningún atajo se salta una columna de cerraduras. La ruta al jefe sale cerrada (línea de oro con una cerradura y las gemas que ya has abierto) hasta que estén las tres. En la carta pone «Cerraduras · N de 3».
+  - **Zumbido:** combate en tierra con bichos del Enjambre (el pulso los deja quietos el doble).
+  - **Reflejo:** una regla de prueba del Velo al azar (sin disparar, los espejos o el orden) con guardianes de cristal. Si no se cumple, la cerradura no se abre (−5 % de casco) y se puede repetir con otra regla.
+  - **Eco:** combate en el espacio con peces y pólipos del Leviatán; la cerradura canta y suelta ondas cian que empujan.
+  - Cada cerradura abierta enciende su gema y da una carga de la llave.
+- **Continuidad:** con el final cálido del Velo, la cerradura del Reflejo sale medio abierta: sin regla, solo un combate corto.
+- **Todos a la vez:** el perseguidor es «Todos». La persecución sube un 50 % más por salto. Cada emboscada mezcla dos facciones (la Armada, los piratas de Ojo Rojo y los cazadores del Comprador) y, una de cada tres veces más o menos, empieza con las dos peleándose: no te hacen caso durante 7 s o hasta que te acercas. Lo que se hacen entre ellas no carga tu pulso.
+- **Hask espera** en la penúltima columna (el lugarteniente).
+- **Puertas precursoras** también en este sector; no hay controles ni anillos que giran.
+- **Escenarios:** las salas doradas del Corazón (losas de oro con glifos, columnas de obsidiana y la luz blanca de la puerta) y el interior del Arca en el espacio (estilo 16); música propia.
+- **Provisional:** hasta el bloque B, el lugarteniente y el jefe del Corazón son el Heraldo y la nave de Hask otra vez.
+
 ## Fase 2 en el juego (17-12-2026)
 También en `juego/js/arca.js`. Pruebas: «campaña del Arca: los Anillos giran y los Cantores ayudan» y «campaña del Arca: Ojo Rojo, el Cazador y las armas precursoras».
 
@@ -281,6 +296,10 @@ Paleta: **obsidiana y oro** (lo precursor es casi negro y la luz también es dor
 | 6 | Dificultad | **Escala propia**, sin el +45 % por fragmentos. |
 | 7 | Epílogos de capitán | **En esta campaña:** 8 capitanes con dos variantes cada uno, más uno genérico. |
 | 8 | Nombres | **Se quedan:** el Heraldo, Vigía, Mano, Sello, Orbe y el Cazador del Comprador. |
+
+## Decisiones de Nacho para la fase 3 (17-12-2026)
+- **La nave Arca, en obsidiana y oro**, como los cazas precursores. No existía en el juego: se dibuja nueva en el bloque C.
+- **Su rasgo:** lleva el pulso de la llave fuera del Arca, más débil (tarda el doble en cargarse y sus efectos duran la mitad). **Su coste:** no tiene hangar, así que no puede llevar cazas.
 
 ## Queda para quien lo construya
 

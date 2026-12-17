@@ -484,3 +484,129 @@ delete ESCENAS.arc_final;
 ESCENAS.arc_final=[{q:'voz',t:'El Cazador se pierde entre los anillos, humeando. El comunicador se apaga con una risa tranquila.'},
  {q:'voz',t:'Fin provisional: el Arca sigue en el sector 3, el Corazón, que todavía está en construcción.'}];
 CAMP_DATOS.arca.fin={t:'Los Anillos quedan atrás',d:'El Cazador huye. En el centro de los anillos, el Arca espera.'};
+
+/* =====================================================================================
+   Fase 3 · Sector 3: el Corazón del Arca. Las tres cerraduras (una columna de la carta por fragmento:
+   pases por donde pases, abres una de cada), todos los perseguidores a la vez (a veces se pelean entre ellos),
+   Hask con armadura precursora (lugarteniente) y el Guardián del Arca en dos combates (jefe).
+   ===================================================================================== */
+/* ---------- las cerraduras: tipos de destino, iconos y la marca en la carta ---------- */
+const CERR={zumbido:'cerrZ',reflejo:'cerrR',eco:'cerrE'},FRAG_CERR={cerrZ:'zumbido',cerrR:'reflejo',cerrE:'eco'};
+const ICO_CERR=f=>[['e',15,15,12,12,KO2],['e',15,15,10,10,K1],
+ ...[['zumbido',-90],['reflejo',30],['eco',150]].flatMap(([k,a])=>{const x=15+Math.cos(a*Math.PI/180)*6,y=15+Math.sin(a*Math.PI/180)*6;return k===f?[['e',x,y,3,3,K3],['e',x,y,2.4,2.4,COL_FRAG[k],{glow:1}]]:[['e',x,y,1.8,1.8,K4]]}),['e',15,15,2,2,KO]];
+for(const[f,t]of Object.entries(CERR))TIPOS[t]={n:'Cerradura del '+NOM_FRAG_A[f],t:'CERRADURA',col:COL_FRAG[f],d:'Una de las tres cerraduras del Arca, con la marca del '+NOM_FRAG_A[f]+'.'};
+ICONOS_EXTRA.push(()=>({cerrZ:raster(30,30,ICO_CERR('zumbido')),cerrR:raster(30,30,ICO_CERR('reflejo')),cerrE:raster(30,30,ICO_CERR('eco'))}));
+const cerrAbiertas=()=>FRAGS.filter(f=>P&&P.cerr&&P.cerr[f]).length;
+/* el final cálido del Velo deja la cerradura del Reflejo medio abierta */
+const reflejoMedio=()=>!!(LEG.finales&&LEG.finales.velo==='calido');
+/* la carta del Corazón: tres columnas son cerraduras (todas las de la columna, del mismo fragmento). Hask espera
+   en la penúltima columna. Sin atajos que se salten una cerradura; la ruta al jefe se abre con las tres */
+function mapaCorazon(M){const col=c=>M.nodos.filter(n=>n.col===c);
+ const tienda=[3,4].find(c=>col(c).some(n=>n.tipo==='estacion'))||3,cols=[2,tienda===3?4:3,5];M.cerrCols=cols;
+ for(const n of M.nodos)if(n.tipo==='elite')n.tipo='mercante';
+ cols.forEach((c,i)=>{for(const n of col(c)){n.tipo=CERR[FRAGS[i]];n.frag=FRAGS[i]}});
+ const c6=col(6).filter(n=>n.tipo!=='estacion');if(c6.length)c6[0].tipo='elite';
+ M.enl=M.enl.filter(l=>!(l[2]&&cols.includes(M.nodos[l[0]].col+1)));
+ ponPuertas(M)}
+const rutaVisibleCor=l=>rutaVisibleArc(l)&&!(P&&P.mapa&&l[1]===P.mapa.jefe&&cerrAbiertas()<3);
+/* la ruta al jefe, cerrada: línea de oro con la cerradura grande y las gemas que ya se han abierto */
+function dibujaCorazon(g,l,t){if(l[4]&&l[4].puerta){dibujaPuerta(g,l,t);return}const M=P.mapa;if(l[1]!==M.jefe)return;
+ const[ax,ay]=mapaPos(M.nodos[l[0]]),[bx,by]=mapaPos(M.nodos[l[1]]),mx=(ax+bx)/2,my=(ay+by)/2;g.save();g.globalAlpha=.45;g.strokeStyle=KO2;g.lineWidth=1;g.setLineDash([2,3]);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();g.setLineDash([]);
+ g.globalAlpha=.9;g.strokeStyle=KO;g.beginPath();g.arc(mx,my,5,0,6.283);g.stroke();FRAGS.forEach((f,i)=>{const a=-1.57+i*2.094,on=P.cerr&&P.cerr[f];g.fillStyle=on?COL_FRAG[f]:'#3a3442';g.globalAlpha=on?.7+.3*Math.sin(t*3+i):.6;g.fillRect(mx+Math.cos(a)*3-1,my+Math.sin(a)*3-1,2,2)});g.restore()}
+/* en la carta: las cargas de la llave y las cerraduras abiertas */
+function barraCorazon(g,t){barraLlave(g,t);const x=346,y=82,n=cerrAbiertas();g.save();g.font='5px Silkscreen';g.textAlign='left';g.fillStyle='#000a';g.fillText('CERRADURAS · '+n+' DE 3',x+.5,y-3.5);g.fillStyle=KO;g.fillText('CERRADURAS · '+n+' DE 3',x,y-4);
+ FRAGS.forEach((f,i)=>{const on=P.cerr&&P.cerr[f],cx=x+5+i*12;g.globalAlpha=on?.95:.4;g.fillStyle=on?COL_FRAG[f]:'#3a3442';g.beginPath();g.arc(cx,y+4,3,0,6.283);g.fill();if(on){g.globalAlpha=.35+.25*Math.sin(t*3+i);g.beginPath();g.arc(cx,y+4,5,0,6.283);g.fill()}});g.restore()}
+/* ---------- los combates de las cerraduras: cada uno con el eco de su campaña ---------- */
+function cfgCerr(f){const s=3;
+ if(f==='zumbido')return combateDe('planeta',s,{modo:'C',fondo:'corazon',oleadas:3,dur:22,en:{bug:1.6,zangano:1,larva:.6,ariete:.4,tejedora:.3},botin:'mineral',titulo:'La cerradura del Zumbido',geiser:0,cerradura:f});
+ if(f==='eco')return combateDe('pecio',s,{modo:'B',oleadas:3,dur:20,en:{pez:2.2,polipo:.6,heraldom:.4},botin:'chatarra',titulo:'La cerradura del Eco',rocas:2,cerradura:f});
+ if(reflejoMedio())return combateDe('planeta',s,{modo:'C',fondo:'corazon',oleadas:1,dur:20,en:{astilla:1,prismatico:.5},botin:'cr',titulo:'La cerradura del Reflejo, medio abierta',geiser:0,cerradura:f});
+ const regla=pick(Object.keys(REGLAS));
+ return combateDe('planeta',s,{modo:'C',fondo:'corazon',oleadas:1,dur:regla==='sinDisparar'?30:999,regla,prueba:1,sinArmas:regla==='sinDisparar',en:{astilla:1,prismatico:.5,lente:.4},botin:'cr',mult:.6,geiser:0,
+  titulo:'La cerradura del Reflejo: '+REGLAS[regla].t.toLowerCase(),mas:regla==='sinDisparar'?1:.5,cerradura:f})}
+const DESC_CERR={
+ zumbido:'Una ranura verde en una pared de oro. Al acercar la carta, el suelo zumba: algo del Enjambre duerme dentro de la cerradura, y despierta.',
+ reflejo:'Una ranura azul rodeada de cristales del Velo. Una voz sin boca dice: «Muéstranos cómo te mueves». Si no superas su regla, la cerradura no se abre.',
+ eco:'Una ranura cian que canta como un leviatán. El canto llama a los peces del vacío, y las ondas empujan.'};
+function abreCerr(f){P.cerr=P.cerr||{};P.cerr[f]=1;cambiaLlave(1);sfx('moneda');const n=cerrAbiertas();
+ return'La gema del '+NOM_FRAG_A[f]+' se enciende y la cerradura gira. La llave gana una carga. '+(n>=3?'Las tres cerraduras están abiertas: el camino al Guardián queda libre.':'Cerraduras abiertas: '+n+' de 3.')}
+function llegaCerr(n,av){const f=n.frag||FRAG_CERR[n.tipo],tit='Cerradura del '+NOM_FRAG_A[f],img=ICONOS_MAPA&&ICONOS_MAPA[n.tipo];
+ if(P.cerr&&P.cerr[f]){cerrarNodo(n,'Esta cerradura ya está abierta: su gema brilla en '+(f==='zumbido'?'verde':f==='reflejo'?'azul':'cian')+'.',tit);return}
+ const medio=f==='reflejo'&&reflejoMedio();
+ nodoOpciones(n,av,'CERRADURA',COL_FRAG[f],tit,medio?'Los cristales del Velo reconocen la carta: esta cerradura ya está medio abierta. Solo queda un combate corto.':DESC_CERR[f],[
+  {t:'Acercar la carta',ef:()=>{cerrarModales();toast('¡La cerradura despierta!');combatir(cfgCerr(f),()=>{
+   if(f==='reflejo'&&!medio&&P.ultimaPrueba!=='ok'){P.cerrFallos=(P.cerrFallos||0)+1;P.nave.casco=Math.max(1,P.nave.casco-Math.round(cascoMax(P)*.05));guardar();irMapa();
+    llegaCerr(n,'<div class="panel" style="padding:.6cqw"><span class="nota rd">La regla no se ha cumplido: la cerradura no se abre (−5% casco). Los cristales cambian la regla: puedes volver a intentarlo.</span></div>');return}
+   cerrarNodo(n,abreCerr(f),tit)});return undefined}}],img)}
+for(const t of Object.values(CERR))LLEGADAS[t]=llegaCerr;
+/* la cerradura del Eco canta: ondas cian que salen de los bordes y empujan */
+GANCHOS.push({actualiza(dt){if(!C.cfg||C.cfg.cerradura!=='eco'||!C.pl)return;C.cantoE=(C.cantoE??2)-dt;
+ if(C.cantoE<=0){C.cantoE=4;const a=Math.random()*6.283,x=CW/2+Math.cos(a)*CW*.55,y=CH/2+Math.sin(a)*CH*.55;ondaK(x,y,Math.max(CW,CH),C.cfg.sector*2,COL_FRAG.eco,120);sfx('escudo');
+  grito('cantoEco','¡La cerradura canta! ¡Las ondas cian empujan: crúzalas con la embestida!')}}});
+GANCHOS.push({actualiza(){if(!C.cfg||!C.cfg.cerradura||!C.pl)return;const f=C.cfg.cerradura;
+ if(f==='zumbido')grito('cerrZ','¡La cerradura del Zumbido! ¡Bichos del Enjambre! ¡El pulso de la llave los deja quietos más tiempo!');
+ if(f==='reflejo'&&!C.cfg.regla)grito('cerrRmedio','¡Los cristales del Velo nos conocen! ¡La cerradura está medio abierta!')}});
+
+/* ---------- todos los perseguidores a la vez: emboscadas con dos facciones, que a veces se pelean entre ellas ---------- */
+const FAC_EN={armada:{caza:1.2,caza2:.6,fragluz:.4},piratas:{fragata:.3,minador:.4,kami:.5},comprador:{navecaz:.9}};
+const FAC_N={armada:'la Armada de Hask',piratas:'los piratas de Ojo Rojo',comprador:'los cazadores del Comprador'},FAC_RINA={armada:'caza',piratas:'caza2',comprador:'navecaz'};
+function emboscadaTodos(){const F=Object.keys(FAC_EN).sort(()=>Math.random()-.5).slice(0,2),en={};for(const f of F)for(const[k,v]of Object.entries(FAC_EN[f]))en[k]=(en[k]||0)+v;
+ const rina=Math.random()<.34;return{en,titulo:rina?'¡'+FAC_N[F[0]][0].toUpperCase()+FAC_N[F[0]].slice(1)+' contra '+FAC_N[F[1]]+'!':'¡'+FAC_N[F[0]][0].toUpperCase()+FAC_N[F[0]].slice(1)+' y '+FAC_N[F[1]]+'!',armada:F.includes('armada')?1:0,rina:rina?F:null}}
+GANCHOS.push({
+ actualiza(dt){const p=C.pl;if(!p||!C.cfg||!C.cfg.rina)return;const F=C.cfg.rina;
+  /* al empezar: tres de cada facción, uno frente al otro, ya peleando */
+  if(!C.rinaIni){C.rinaIni=1;C.rina=7;F.forEach((f,i)=>{for(let k=0;k<3;k++){const e=spawnEn(FAC_RINA[f],i?CW*.8:CW*.2,CH*.3+k*CH*.2);e.fac=f;e.rcd=Math.random()*.6;e.entra=0;C.rinaN=(C.rinaN||0)+1}});
+   grito('rina','¡Se están matando entre ellos! ¡Déjalos o aprovecha, pero en cuanto te acerques irán a por ti!')}
+  if(!(C.rina>0))return;C.rina-=dt;
+  const rin=C.en.filter(e=>e.fac&&e.hp>0);if(rin.some(e=>Math.hypot(e.x-p.x,e.y-p.y)<90)||new Set(rin.map(e=>e.fac)).size<2)C.rina=0;
+  if(!(C.rina>0)){banner('¡AHORA VAN A POR TI!',1.4);return}
+  for(const e of rin){const o=near(e.x,e.y,rin.filter(q=>q.fac!==e.fac),9999);if(!o)continue;const a=Math.atan2(o.y-e.y,o.x-e.x),d=Math.hypot(o.x-e.x,o.y-e.y);e.mira=a;e.face=o.x>e.x?1:-1;
+   if(d>140){e.x+=Math.cos(a)*30*dt;e.y+=Math.sin(a)*30*dt}e.rcd-=dt;if(e.rcd<=0){e.rcd=.7;(C.tirosRina||(C.tirosRina=[])).push({x:e.x,y:e.y,o,t:.25,col:e.fac==='armada'?'#9fd8ff':e.fac==='comprador'?'#ffd86a':'#ff4d6d'});C.golpeRina=1;golpe(o,3+C.cfg.sector);C.golpeRina=0;C.rinaGolpes=(C.rinaGolpes||0)+1}}
+  for(const q of C.tirosRina||[])q.t-=dt;if(C.tirosRina)C.tirosRina=C.tirosRina.filter(q=>q.t>0)},
+ dibujaAire(g){if(!C.tirosRina)return;g.save();g.globalCompositeOperation='lighter';for(const q of C.tirosRina){const k=1-q.t/.25,x=q.x+(q.o.x-q.x)*k,y=q.y+(q.o.y-q.y)*k;g.globalAlpha=.9;g.strokeStyle=q.col;g.lineWidth=1.6;g.beginPath();g.moveTo(x,y);g.lineTo(x-(q.o.x-q.x)*.08,y-(q.o.y-q.y)*.08);g.stroke()}g.restore()}});
+/* el golpe de una facción a otra no carga tu pulso: solo cuenta lo que haces tú */
+const _golpeRina=golpe;golpe=function(e,d,...r){if(C&&C.golpeRina){const q=C.pulso?C.pulso.c:0;_golpeRina(e,d,...r);if(C.pulso)C.pulso.c=q;return}_golpeRina(e,d,...r)};
+
+/* ---------- el sector 3 ---------- */
+CAMP_DATOS.arca.sectores.push({n:'El Corazón del Arca',d:'Dentro del Arca: salas doradas, glifos que se encienden y, al fondo, la puerta. Todos los que querían la carta han llegado a la vez.',planeta:'corazon',pc:['#2a2630','#5a4a30','#fff4d0'],jefe:'insigniaH',esp:16,mus:16,
+ perseguidor:{n:'Todos a la vez',corto:'Todos',de:'de todos',barra:'Todos te persiguen',alcanza:'¡Te han alcanzado! Y no vienen solos.',emboscada:emboscadaTodos},
+ aviso:'Las tres cerraduras: en tres columnas de la carta, cada destino es una cerradura de un fragmento. Ábrelas para llegar al Guardián. Todos te persiguen a la vez, y la amenaza sube más deprisa.',
+ mapaListo:mapaCorazon,rutaVisible:rutaVisibleCor,dibujaRuta:dibujaCorazon,dibujaMapaExtra:barraCorazon,clickBloqueado:clickPuerta,
+ /* todos a la vez: la persecución sube un 50 % más */
+ trasSalto:(msgs,n)=>{premioPuerta(msgs,n);P.amenaza+=Math.round(avancePersecucion()*.5)},trasGanar:trasGanarArc,
+ /* provisional (bloque A): el Heraldo y la nave de Hask, hasta que lleguen Hask con armadura y el Guardián */
+ elite:()=>({modo:'C',fondo:'corazon',oleadas:1,dur:999,en:{vigia:.4},jefe:'heraldo',botin:'cr',titulo:'El Heraldo, otra vez',geiser:0}),
+ combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:1,heraldom:.5},jefe:'insigniaH',botin:'chatarra',titulo:'La nave insignia de Hask, otra vez',armada:1,rocas:2})});
+/* los combates de siempre en el Corazón */
+for(const[k,v]of Object.entries({
+ mercante:{en:{vigia:1,garra:.6,selloP:.35,granaderoP:.4},titulo:'Una sala de guardia precursora'},
+ base:{en:{tir:1,escudero:.6,granaderoP:.5,cazadorC:.5,pir:.6},titulo:'El campamento de los que llegaron antes',prisioneros:0},
+ planeta:{en:{vigia:.8,garra:.5,cazadorC:.6,granaderoP:.5},titulo:'Las salas doradas',geiser:0},
+ pecio:{en:{heraldom:1,orbe:.6,navecaz:.6,caza:.5},titulo:'Las defensas del Arca'},
+ defensa:{en:{tir:1,pir:1,cazadorC:.5},titulo:'Te abordan en la puerta del Arca'}})){const prev=CAMP_DATOS.arca.combates[k];CAMP_DATOS.arca.combates[k]=s=>s===3?{...v}:prev(s)}
+/* ---------- escenarios: las salas doradas del Corazón (tierra) y el interior del Arca (espacio) ---------- */
+PLA_EXTRA.corazon={rp:['#2a2418','#302a1c','#363020','#3e3624','#463e2a'],sinNido:1,dib(x,rnd,pools,jefe){
+ /* losas de oro gastado con glifos */
+ for(let gx=0;gx<W;gx+=40)for(let gy=0;gy<H;gy+=40){if(rnd()<.55){x.strokeStyle=KO2;alfa(x,.22,()=>{x.lineWidth=.8;x.strokeRect(gx+2,gy+2,36,36)})}
+  if(rnd()<.22){x.fillStyle=KO2;x.fillRect(gx+17,gy+16,6,8);x.fillStyle='#2a2418';x.fillRect(gx+19.6,gy+17.6,.8,4.8);pools.push([gx+20,gy+20,12,KO,.18])}}
+ /* columnas de obsidiana con bandas de oro */
+ for(const[X,Y]of sitiosE(rnd,5)){siluetaE(x,[[X-6,Y],[X-6,Y-30],[X+6,Y-30],[X+6,Y]],K3,'#06050a');x.fillStyle=KO;x.fillRect(X-6,Y-30,12,2);x.fillRect(X-6,Y-14,12,1.4);pools.push([X,Y-16,24,KL,.2])}
+ /* la luz blanca de la puerta, al fondo */
+ pools.push([W/2,-20,220,'#fff4d0',.22]);pools.push([W/2,20,120,'#ffffff',.18]);
+ for(let i=0;i<5;i++)pools.push([rnd()*W,rnd()*H,40,KO,.12])}};
+ESP_EXTRA[16]={neb:[['#120e0a','#1a140c','#221a10','#2c2214'],['#16120e','#201810','#2a2014','#342818']],pc:['#2a2630','#5a4a30','#fff4d0'],dib(x,rnd,pools){
+ /* las paredes del Arca: arcos de oro que se cierran alrededor */
+ for(let k=0;k<4;k++){const r=W*(.55+k*.14);x.strokeStyle=k%2?KO2:'#5a4a30';x.lineWidth=5-k;alfa(x,.4,()=>{x.beginPath();x.ellipse(W/2,H/2,r,r*.62,0,0,6.283);x.stroke()})}
+ /* glifos que flotan */
+ for(let i=0;i<26;i++){const X=rnd()*W,Y=rnd()*H;x.fillStyle=rnd()<.5?KO:KO2;x.fillRect(X,Y,2,3);pools.push([X,Y,6,KL,.2])}
+ /* la luz blanca de la puerta */
+ pools.push([W/2,H*.15,160,'#fff4d0',.2])}};
+SECT_MUS[15]={raiz:41,modo:'armonica',prog:[0,5,6,4],bpm:62,bpmC:122};
+Object.assign(MELOS,{mapa16:'0:8 2:8|4:12 .:4|7:8 6:8|4:12 .:4|2:8 4:8|6:8 7:8|9:4 7:4 6:8|7:16',
+ combate16:'0:2 4:2 7:4 6:2 4:2 2:4|0:2 2:2 4:4 7:8|9:2 7:2 6:2 4:2 7:4 9:4|11:4 9:4 7:8'});
+
+/* ---------- escenas del sector 3 (provisionales hasta el bloque C) ---------- */
+delete ESCENAS.arc_final;
+ESCENAS.arc_final=[{q:'voz',t:'El paso al fondo del Corazón queda libre. Al final de la sala, la puerta espera, cerrada.'},
+ {q:'voz',t:'Fin provisional: el Guardián y el final del Arca todavía están en construcción.'}];
+CAMP_DATOS.arca.fin={t:'El Corazón del Arca',d:'Las tres cerraduras están abiertas. La puerta espera.'};

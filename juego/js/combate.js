@@ -288,6 +288,8 @@ function enemigos(dt){const p=C.pl,ship=C.ship;
   if(e.entra){e.y+=30*dt;if(e.y>(E.nave?70:60))e.entra=0;continue}
   /* aturdido (el pulso de la llave): ni se mueve ni ataca */
   if(e.aturdido>0&&!E.jefe){e.aturdido-=dt;e.vx=e.vy=0;continue}
+  /* peleándose con otra facción (el Corazón del Arca): no te hacen caso; los mueve js/arca.js */
+  if(C.rina>0&&e.fac&&!E.jefe)continue;
   let ang=Math.atan2(tg.y-e.y,tg.x-e.x),vel=e.sp;const dT=Math.hypot(tg.x-e.x,tg.y-e.y);
   if(C.humo&&!E.jefe&&Math.hypot(e.x-C.humo.x,e.y-C.humo.y)<C.humo.r){vel*=.4;ang+=Math.sin(e.t*5+e.wob)*1.6}
   if(E.ia==='melee'){ang+=Math.sin(C.t*3+e.wob)*.3}

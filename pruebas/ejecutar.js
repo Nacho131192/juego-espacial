@@ -971,12 +971,55 @@ const PRUEBAS={
   afirmar(r.cargaRapida&&r.dobleReflejo,'las sinergias precursoras no cambian el pulso: '+JSON.stringify(r));
   afirmar(r.rastros&&r.quema,'los rastros de Ojo Rojo no queman: '+JSON.stringify(r));
   afirmar(r.oculto&&r.ocultoInmune&&r.marca&&r.picado&&r.picadoDana&&r.habla,'el Cazador del Comprador no hace lo suyo: '+JSON.stringify(r));return p},
+ 'campaña del Arca: el Corazón, sus tres cerraduras y todos a la vez':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;LEG.finales={};nuevaPartida('varo','mula',{campana:'arca'});prepararPartida();P.sector=3;P.mapa=generarSector(3);P.nodo=P.mapa.inicio;ICONOS_MAPA=null;irMapa()});await sinConsejos(p);
+  let r=await p.evaluate(()=>{const v={persigue:pers().corto,mapas:0,columnas:0,saltaCerr:0,elite:0,atascos:0,cerradoAntes:0,abiertoDespues:0,puertas:0};
+   for(let k=0;k<30;k++){const M=generarSector(3);P.mapa=M;P.nodo=M.inicio;P.cerr={};v.mapas++;
+    /* las tres columnas: todos sus destinos son la cerradura de un mismo fragmento, cada columna uno distinto */
+    const fr=M.cerrCols.map(c=>{const L=M.nodos.filter(n=>n.col===c);return L.every(n=>n.tipo===L[0].tipo&&FRAG_CERR[n.tipo])?FRAG_CERR[L[0].tipo]:null});if(fr.every(Boolean)&&new Set(fr).size===3)v.columnas++;
+    /* ninguna ruta se salta una columna de cerraduras */
+    if(M.enl.some(l=>M.nodos[l[1]].col-M.nodos[l[0]].col>1&&M.cerrCols.some(c=>c>M.nodos[l[0]].col&&c<M.nodos[l[1]].col)))v.saltaCerr++;
+    if(M.nodos.filter(n=>n.tipo==='elite').length===1&&M.nodos.find(n=>n.tipo==='elite').col===6)v.elite++;
+    v.puertas+=M.enl.filter(l=>l[4]&&l[4].puerta).length?1:0;
+    /* la ruta al jefe sale cerrada; con las tres abiertas, se abre */
+    const pen=M.nodos.filter(n=>n.col===6);if(pen.every(n=>!vecinos(n.id).includes(M.jefe)))v.cerradoAntes++;P.cerr={zumbido:1,reflejo:1,eco:1};if(pen.every(n=>vecinos(n.id).includes(M.jefe)))v.abiertoDespues++;
+    /* con las cerraduras abiertas, nadie se queda sin salida */
+    const vis=new Set([M.inicio]),q=[M.inicio];let llega=false;while(q.length){const n=q.shift();if(n===M.jefe){llega=true;continue}const vs=vecinos(n);if(!vs.length){v.atascos++;break}for(const w of vs)if(!vis.has(w)){vis.add(w);q.push(w)}}if(!llega)v.atascos++}
+   /* los combates de las cerraduras: cada uno con el eco de su campaña */
+   const z=cfgCerr('zumbido'),e=cfgCerr('eco'),rf=cfgCerr('reflejo');v.cfg={z:z.modo==='C'&&z.fondo==='corazon'&&!!z.en.bug,e:e.modo==='B'&&!!e.en.pez,r:!!rf.regla&&!!REGLAS[rf.regla]};
+   LEG.finales={velo:'calido'};const rm=cfgCerr('reflejo');v.medio=!rm.regla&&rm.oleadas===1;LEG.finales={};
+   /* todos a la vez: dos facciones por emboscada y la persecución sube más deprisa */
+   const em=combateDe('emboscada',3);v.dosFac=Object.keys(FAC_EN).filter(f=>Object.keys(FAC_EN[f]).some(k=>em.en[k])).length===2;
+   P.amenaza=0;const ms=[];secDe(3).trasSalto(ms,P.mapa.nodos[P.mapa.inicio]);v.amenazaExtra=P.amenaza>0;
+   v.escala=CAMP_DATOS.arca.escala[2];return v});
+  afirmar(r.persigue==='Todos','en el Corazón no persiguen todos a la vez: '+JSON.stringify(r));
+  afirmar(r.columnas===r.mapas&&r.saltaCerr===0,'las columnas de cerraduras están mal o un atajo se las salta: '+JSON.stringify(r));
+  afirmar(r.elite===r.mapas,'Hask no espera en la penúltima columna: '+JSON.stringify(r));
+  afirmar(r.cerradoAntes===r.mapas&&r.abiertoDespues===r.mapas&&r.atascos===0,'la ruta al jefe no se abre con las tres cerraduras (o hay atascos): '+JSON.stringify(r));
+  afirmar(r.puertas>=r.mapas*.8,'casi no hay puertas precursoras en el Corazón: '+JSON.stringify(r));
+  afirmar(r.cfg.z&&r.cfg.e&&r.cfg.r&&r.medio,'los combates de las cerraduras no son los suyos: '+JSON.stringify(r));
+  afirmar(r.dosFac&&r.amenazaExtra,'las emboscadas no mezclan dos facciones o la persecución no sube más: '+JSON.stringify(r));
+  /* abrir una cerradura desde la carta: combate, gema encendida y una carga de la llave */
+  await p.evaluate(()=>{const M=generarSector(3);P.mapa=M;P.cerr={};P.llave=1;P.cap.vida=9999;const n=M.nodos.find(q=>q.tipo==='cerrZ');P.nodo=n.id;P.pendiente={nodo:n.id};ICONOS_MAPA=null;irMapa();llegarNodo([])});await esperar(300);
+  await p.click('[data-a="op"][data-v="0"]');await esperar(500);await sinConsejos(p);
+  afirmar(await ganar(p)==='resultado','el combate de la cerradura del Zumbido no termina');
+  await p.evaluate(()=>{const b=document.querySelector('[data-a="seguir"],[data-a="ok"],[data-a="cont"]');if(b)b.click()});await esperar(400);
+  const ab=await p.evaluate(()=>({z:!!(P.cerr&&P.cerr.zumbido),llave:P.llave}));
+  afirmar(ab.z&&ab.llave===2,'al ganar, la cerradura no se abre o no da una carga: '+JSON.stringify(ab));
+  /* el Eco canta: ondas que empujan */
+  await p.evaluate(()=>{cerrarModales();C=null});await combatir(p,'cfgCerr("eco")');
+  const eco=await p.evaluate(()=>{for(let i=0;i<200;i++){C.timer=99;C.pl.hp=9999;pasoCombate(1/60)}return(C.ondasK||[]).length>0});afirmar(eco,'la cerradura del Eco no canta');
+  /* dos facciones que se pelean: no te hacen caso hasta que te acercas */
+  await p.evaluate(()=>{cerrarModales();C=null});await combatir(p,"combateDe('emboscada',3,{en:{caza:1},rina:['armada','comprador']})");
+  const ri=await p.evaluate(()=>{const pl=C.pl;C.spawn=999;pl.x=CW/2;pl.y=CH-30;const h=pl.hp=pl.max=9999;for(let i=0;i<120;i++){C.timer=99;pl.x=CW/2;pl.y=CH-30;pasoCombate(1/60)}
+   const v={fac:C.rinaN===6,golpes:(C.rinaGolpes||0)>0,riñen:C.rina>0};const e=C.en.find(q=>q.fac&&q.hp>0);pl.x=e.x;pl.y=e.y+40;C.timer=99;pasoCombate(1/60);v.acaba=!(C.rina>0);return v});
+  afirmar(ri.fac&&ri.golpes&&ri.riñen&&ri.acaba,'las facciones no se pelean entre ellas como deben: '+JSON.stringify(ri));return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);
    /* escenarios del Enjambre */ks.push('pla|colonia|0|2','pla|colonia|1|2','esc|colonial||0','esc|colonial|bodega|0','esp|8|pecio|1');ks.push('pla|galeria|0|2','pla|galeria|1|2','esp|9|pecio|1');ks.push('pla|colmena|0|2','pla|colmena|1|2','esp|10|pecio|1');
    /* escenarios del Velo */ks.push('pla|niebla|0|2','pla|niebla|1|2','esc|laboratorio||0','esc|laboratorio|puente|0','esp|11|pecio|1');ks.push('pla|cristal|0|2','pla|cristal|1|2','esp|12|pecio|1');ks.push('pla|archivo|0|2','pla|archivo|1|2','esp|13|pecio|1');
-   /* escenarios del Arca */ks.push('pla|antesala|0|2','pla|antesala|1|2','esp|14|pecio|1','pla|anillos|0|2','pla|anillos|1|2','esp|15|pecio|1');
+   /* escenarios del Arca */ks.push('pla|antesala|0|2','pla|antesala|1|2','esp|14|pecio|1','pla|anillos|0|2','pla|anillos|1|2','esp|15|pecio|1','pla|corazon|0|2','pla|corazon|1|2','esp|16|pecio|1');
    let max=0,maxK='';for(const k of ks){const t0=performance.now();construirEscenario(k);const d=performance.now()-t0;if(d>max){max=d;maxK=k}}return{n:ks.length,max:Math.round(max),maxK}});
   p.nota=`${t.n} escenarios; el más lento ${t.maxK}: ${t.max} ms${LENTO?' (CPU ×4 más lenta)':''}`;afirmar(t.max<(LENTO?2500:800),'un escenario tarda demasiado: '+p.nota);return p},
  'móvil: en horizontal se llega a todos los botones':async b=>{let p;for(const d of['iPhone SE landscape','iPhone 12 landscape','Pixel 5 landscape']){p=await abrir(b,devices[d]);
