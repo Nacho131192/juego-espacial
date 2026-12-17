@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba de estilo</title>
+<style>
+@font-face{font-family:Plex;src:url(../../juego/fuentes/plexcond400.woff2)}
+@font-face{font-family:Plex;font-weight:600;src:url(../../juego/fuentes/plexcond600.woff2)}
+:root{--fondo:#0c0d14;--panel:#151722;--borde:#2a2e40;--texto:#d8dce8;--tenue:#8a90a8;--acento:#e0b84a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.45 Plex,system-ui,sans-serif}
+header{padding:24px 28px 12px;border-bottom:1px solid var(--borde)}
+h1{margin:0 0 4px;font-size:22px;font-weight:600}
+header p{margin:0;color:var(--tenue);max-width:920px}
+main{padding:8px 28px 60px}
+h2{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--acento);margin:30px 0 10px}
+.fila{display:flex;flex-wrap:wrap;gap:12px}
+.col{background:var(--panel);border:1px solid var(--borde);border-radius:4px;padding:10px 12px 12px;width:min(100%,var(--an,300px))}
+.col b{display:block;font-weight:600}.col b i{font-style:normal;color:var(--acento);margin-right:6px}
+.col small{color:var(--tenue);display:block;margin-top:2px}
+.lienzos{display:flex;align-items:flex-end;justify-content:center;gap:18px;min-height:130px;padding:10px 0;background:radial-gradient(ellipse at 50% 70%,#22283a,#141824 70%);border-radius:3px;margin-bottom:8px}
+canvas{image-rendering:pixelated;display:block}
+.real{opacity:.95}
+</style>
+</head>
+<body>
+<header>
+ <h1>Prueba de estilo · cuatro unidades en tres versiones</h1>
+ <p>Dibujadas con el motor del juego y animadas. En cada una, el dibujo grande va ampliado ×4 y el pequeño a su tamaño en combate (×2 en pantalla de ordenador). <b>A</b>: como está ahora. <b>B</b>: el mismo dibujo con el motor mejorado (esquinas redondeadas, volumen en los bordes, juntas suaves y contorno tintado). <b>C</b>: motor mejorado y dibujo rehecho con siluetas más curvas y más detalle.</p>
+</header>
+<main id="cat"></main>
+<script src="../../juego/js/gfx.js"></script>
+<script src="../../juego/js/arte.js"></script>
+<script src="motor2.js"></script>
+<script src="rediseno.js"></script>
+<script>
+const UNIDADES=[
+ {n:'Pirata',d:'La base de soldados, colonos, cazadores y capitanes.',w:29,h:35,P:f=>SOB(PIR(f)),N:f=>SOB(PIR2(f)),k:1},
+ {n:'Bicho del Enjambre',d:'La base de los bichos, larvas y reinas.',w:36,h:25,P:f=>SOB(BUG(f),.72),N:f=>SOB(BUG2(f),.72),k:1},
+ {n:'Caza Avispa',d:'El caza del taller; en combate va ampliado ×1,5.',w:22,h:20,P:()=>SCN(FT.avispa.P,ESC_CAZA),N:()=>SCN(AVISPA2(),ESC_CAZA),k:ESC_CAZA},
+ {n:'Fragata pirata',d:'La nave enemiga de siempre; en combate va ampliada ×1,25.',w:54,h:51,P:()=>SCN(FRAGATA(),ESC_NAVE),N:()=>SCN(FRAGATA2(),ESC_NAVE),k:ESC_NAVE}];
+const anim=[];
+function lienzo(fr,z){const c=document.createElement('canvas');c.width=fr[0].width*fr[0]._r;c.height=fr[0].height*fr[0]._r;c.style.width=fr[0].width*z+'px';c.style.height=fr[0].height*z+'px';anim.push({g:c.getContext('2d'),fr});return c}
+function tarjeta(u,ver){const W=Math.ceil(u.w*u.k),H=Math.ceil(u.h*u.k);let fr;
+ try{fr=ver==='A'?[raster(W,H,u.P(0)),raster(W,H,u.P(1))]:ver==='B'?[raster2(W,H,u.P(0)),raster2(W,H,u.P(1))]:[raster2(W,H,u.N(0)),raster2(W,H,u.N(1))]}catch(e){console.error(u.n,ver,e)}
+ const d=document.createElement('div');d.className='col';const z=W>60?3:4;d.style.setProperty('--an',Math.max(260,W*z+W*2+60)+'px');
+ const l=document.createElement('div');l.className='lienzos';if(fr){l.append(lienzo(fr,z));const r=lienzo(fr,2);r.className='real';l.append(r)}else l.textContent='(error al dibujar)';d.append(l);
+ d.insertAdjacentHTML('beforeend',`<b><i>${ver}</i>${{A:'Como está ahora',B:'Motor mejorado',C:'Motor mejorado y dibujo rehecho'}[ver]}</b>`);return d}
+const cat=document.getElementById('cat');
+for(const u of UNIDADES){cat.insertAdjacentHTML('beforeend',`<h2>${u.n}</h2><p style="color:var(--tenue);margin:-6px 0 10px">${u.d}</p>`);const f=document.createElement('div');f.className='fila';for(const v of['A','B','C'])f.append(tarjeta(u,v));cat.append(f)}
+let fase=0;const pinta=()=>{for(const{g,fr}of anim){g.clearRect(0,0,g.canvas.width,g.canvas.height);_di.call(g,fr[fase],0,0)}};pinta();setInterval(()=>{fase^=1;pinta()},380);
+</script>
+</body>
+</html>
