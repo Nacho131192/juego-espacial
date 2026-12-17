@@ -1,6 +1,6 @@
 # Campaña del Enjambre · Plan
 
-**Estado:** plan aprobado el 16-12-2026. Falta la fase 0 (catálogo de diseños); no hay nada implementado.
+**Estado:** en construcción en la rama `campanas/enjambre-velo`. Fase 0 hecha (catálogo y elección, abajo).
 
 Este documento es la referencia de la campaña. La historia general está en [historia.md](historia.md) (§4.2) y este plan debe respetarla. El modelo de trabajo es el de la [campaña del Leviatán](campana-leviatan.md): la base de varias campañas ya existe (`juego/js/campanas.js`), así que añadir el Enjambre es añadir sus datos, sus enemigos y sus mecánicas.
 
@@ -180,6 +180,37 @@ Cada fase termina con las pruebas (`npm run pruebas`), versión subida y commit.
 - Números: vidas, daños, cuántos saltos entre latidos, cuánto baja la marea cada rescate. Primera estimación y luego `node pruebas/equilibrio.js`.
 - Textos de escenas, eventos y avisos, con el tono de los del Leviatán.
 - Detalles de cada fase de los jefes, una vez elegidos sus diseños.
+
+## Fase 0 · catálogo de diseños (hecha)
+Por petición del usuario, las fases van seguidas y la elección la hace quien implementa; se puede cambiar después. El catálogo está en `herramientas/enjambre/` (`disenos.js` y `catalogo.html`): dos alternativas de cada enemigo, lugarteniente, jefe e icono de arma, tres paletas para la quitina y sprites del juego como referencia de tamaño. Para verlo, servir la carpeta del proyecto (`py -m http.server` en la raíz) y abrir `/herramientas/enjambre/catalogo.html`.
+
+### Elección (17-12-2026)
+Paleta: **quitina morada** (la de la Semilla y los cazas del Enjambre). Las otras dos se quedan en el catálogo.
+
+| Diseño | Elegida | Motivo |
+|---|---|---|
+| Zángano | A · avispón de aguijón largo | El aguijón verde marca hacia dónde cae en picado. |
+| Ariete | A · escarabajo rinoceronte | El cuerno-escudo delante explica sin palabras que de frente no entra el daño. |
+| Portaesporas | A · bicho con sacos | Se reconoce como pariente del bicho de siempre y los sacos verdes anuncian los brotes. |
+| Brote | A · bulbo que late | Verde y con una grieta que brilla: se distingue de las larvas y del suelo. |
+| Colono infestado | B · capucha de membrana | La membrana rosada lo separa de los bichos y no tiene nada de gore. |
+| Tejedora | A · araña de abdomen hinchado | La silueta de araña cuenta lo de las redes; la mántide se confundía con un bicho volador. |
+| Nido | A · montículo de bocas | Sus bocas verdes se leen como «de aquí salen cosas»; el panal ámbar desentonaba con la paleta. |
+| Langosta | A · alas de vela | Fina y rápida, distinta de los cazas de la Armada y de los piratas. |
+| Saco de esporas | A · saco con zarcillos | Se ve que es una vejiga que va a reventar. |
+| Colmena flotante | A · asteroide hueco | Encaja con las Galerías, el cinturón de asteroides huecos. |
+| Incineradora | A · cuña con toberas | Lenguaje de la Armada (cuña gris y oro) y las toberas anuncian el fuego. |
+| El Pastor | B · pastor de la membrana | Hace juego con los colonos elegidos y su cayado brilla. |
+| La Reina Hiladora | A · araña reina con corona | Hermana reconocible de la Reina de Ojo Rojo (corona dorada) y la más legible a tamaño real. |
+| La Reina Zumbadora | A · avispa de alas de luz | Sus alas brillan: es lo que se ve a oscuras. |
+| El Gusano | A · boca de flor | La boca abierta en pétalos sale del suelo con un aviso claro. |
+| La comandante de la cuarentena | A · traje sellado y casco | El traje de cuarentena cuenta su papel sin explicarlo. |
+| La Colmena Madre | A · asteroide vivo con bocas | Las bocas de la superficie son los nidos que hay que reventar. |
+| El corazón de la colmena | A · corazón con el fragmento | Se ve el fragmento dentro: es lo que se viene a buscar. |
+| Lanzalarvas | A · tubo con larva | Se lee como arma a tamaño de icono. |
+| Aguijón de reina | A · con empuñadura | Silueta de estoque, que es lo que es. |
+| Mortero de esporas | B · bulbo con boca | Más del Enjambre que la vejiga sobre un tubo de metal. |
+| La Semilla | B · vaina de semillas | La que ya estaba elegida por defecto en `herramientas/naves/disenos.js`. |
 
 ## Preguntas abiertas
 - Ninguna por ahora: las propuestas marcadas se confirman al llegar a su fase.
