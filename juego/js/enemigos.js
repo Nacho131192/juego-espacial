@@ -96,10 +96,10 @@ function actualizaNuevos(dt){const p=C.pl;
   else{C.charcos.push({x:a.tx,y:a.ty,r:a.r,t:3.4,dmg:Math.max(1,a.dmg*.6)});for(let i=0;i<8;i++){const g=Math.random()*6.28;C.fx.push({x:a.tx,y:a.ty,vx:Math.cos(g)*40,vy:Math.sin(g)*24-10,life:.3,col:'#9fff6a'})}}}
  C.arcos=C.arcos.filter(a=>!a.fin);
  for(const c of C.charcos){c.t-=dt;if(Math.hypot((p.x-c.x)/c.r,(p.y-c.y)/(c.r*.6))<1)herirJugador(c.dmg,p.x,p.y)}
- C.charcos=C.charcos.filter(c=>c.t>0);actualizaLev(dt);avisosCombate(dt)}
+ C.charcos=C.charcos.filter(c=>c.t>0);actualizaLev(dt);ganchosCombate('actualiza',dt);avisosCombate(dt)}
 
 /* dibujo: lo que va en el suelo (charcos y avisos) y lo que va en el aire (proyectiles y líneas de mira) */
-function dibujaSueloNuevos(g){const T=C.t;dibujaSueloLev(g);
+function dibujaSueloNuevos(g){const T=C.t;dibujaSueloLev(g);ganchosCombate('dibujaSuelo',g);
  for(const c of C.charcos){const a=Math.min(1,c.t/.6);g.globalAlpha=.45*a;g.fillStyle='#3a8a2a';g.beginPath();g.ellipse(c.x,c.y,c.r,c.r*.6,0,0,6.283);g.fill();
   g.globalAlpha=.7*a;g.fillStyle='#9fff6a';for(let i=0;i<5;i++){const k=i*1.7+T*2;g.fillRect(c.x+Math.cos(k)*c.r*.55,c.y+Math.sin(k*1.3)*c.r*.3,1.5,1.5)}g.globalAlpha=1}
  for(const a of C.arcos){const k=a.t/a.dur,b=(T*8|0)%2;g.strokeStyle=a.tipo==='granada'?(b?'#ff4d6d':'#ff9a3c'):'#9fff6a';g.lineWidth=1;g.globalAlpha=.35+.45*k;
@@ -113,5 +113,6 @@ function dibujaAireNuevos(g){const T=C.t;dibujaAireLev(g);
  /* línea de mira del francotirador: tenue mientras apunta, intensa en el último instante */
  for(const e of C.en)if(e.k==='franco'&&e.st===1&&e.hp>0){const fij=e.tt<=.3,x0=e.x+Math.cos(e.mira)*16,y0=e.y-4+Math.sin(e.mira)*16;
   g.globalAlpha=fij?.85:.3+.15*Math.sin(T*20);g.strokeStyle='#ff4d6d';g.lineWidth=fij?1.2:.6;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0+Math.cos(e.mira)*520,y0+Math.sin(e.mira)*520);g.stroke();g.globalAlpha=1}
+ ganchosCombate('dibujaAire',g);
  /* el aviso gritado va encima de todo */
  dibujaGrito(g)}

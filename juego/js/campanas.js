@@ -28,3 +28,15 @@ const pers=()=>{const s=P&&secDe(P.sector);return(s&&s.perseguidor)||campActual(
 const minus=t=>t[0].toLowerCase()+t.slice(1);
 /* clave de una escena de la campaña: «jefe1» es «jefe1» en la de Ojo Rojo y, por ejemplo, «lev_jefe1» en otra */
 const escId=k=>campActual().esc+k;
+/* ---------- enganches de las campañas (todos opcionales) ----------
+   De sector: trasSalto(msgs,n) tras cada salto · marcaNodo(n) → {icono, oculto, gris} para dibujar el destino ·
+              rutaVisible(l) → false si la ruta no se ve ni se puede usar.
+   De campaña: actualiza(dt), dibujaSuelo(g) y dibujaAire(g) en cada fotograma de combate.
+   GANCHOS: lo mismo, pero de cada archivo de campaña y en todos los combates (enemigos y peligros que pueden salir en cualquiera).
+   Las rutas del mapa son [a, b, atajo, corriente, marcas]; marcas es un objeto (oculta, vista, cerrada, cristal…) que se guarda con la partida. */
+const GANCHOS=[];
+const ganchoSec=(k,...a)=>{const s=P&&P.mapa&&secDe(P.sector);return s&&typeof s[k]==='function'?s[k](...a):undefined};
+const ganchoCamp=(k,...a)=>{const c=P&&campActual();return c&&typeof c[k]==='function'?c[k](...a):undefined};
+function ganchosCombate(k,a){ganchoCamp(k,a);for(const G of GANCHOS)if(G[k])G[k](a)}
+const marcasRuta=l=>l[4]||(l[4]={});
+const rutaOk=l=>ganchoSec('rutaVisible',l)!==false;

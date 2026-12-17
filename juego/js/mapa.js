@@ -25,12 +25,16 @@ function generarSector(s){
  if(P&&secDe(s)&&secDe(s).corriente){let cur=ini;while(cur.col<COLS-1){const sal=enl.filter(l=>l[0]===cur.id&&!l[2]);if(!sal.length)break;const l=pick(sal);l[3]=1;cur=nodos[l[1]]}}
  const M={s,nodos,enl,inicio:ini.id,jefe:jefe.id};colocarCaido(M,s);colocarLeviatan(M,s);return M}
 
-const vecinos=id=>P.mapa.enl.filter(([a])=>a===id).map(([,b])=>b);
+const vecinos=id=>P.mapa.enl.filter(l=>l[0]===id&&rutaOk(l)).map(([,b])=>b);
 const esAtajo=(a,b)=>P.mapa.enl.some(([x,y,t])=>x===a&&y===b&&t);
 const esCorriente=(a,b)=>P.mapa.enl.some(([x,y,,c])=>x===a&&y===b&&c);
 
 /* iconos de nodo (se generan una vez por sector) */
 let ICONOS_MAPA=null,FONDO_MAPA={};
+/* iconos de destino de cada campaña y marcas que se dibujan encima de un destino (infestado, niebla…) */
+const ICONOS_EXTRA=[],MARCAS_MAPA={};
+/* destino oculto por la niebla: se ve que hay algo, no qué es */
+const iconoOculto=()=>raster(22,22,[['e',11,11,9,9,'#2a3040'],['e',11,11,7,7,'#3a4258'],['r',9.6,5,2.8,8,'#8a96b0'],['r',9.6,14.6,2.8,2.6,'#8a96b0']]);
 function iconosMapa(){const sec=secDe(P.sector),k=(P.campana||CAMPANA)+P.sector;if(ICONOS_MAPA&&ICONOS_MAPA.k===k)return ICONOS_MAPA;
  const merc=SC(RE(shipP({canon:1,torretas:0,blindaje:0,garfio:0},SHIPS[0],undefined,null),{'#74777f':'#8a7a5a','#7a6548':'#8a6a3a','#4e6163':'#6a5a40','#6c3b33':'#7a5a3a'}),.42/ESC_NAVE);
  const pec=[...SC(greyP(shipP({canon:1,torretas:0,blindaje:0,garfio:0},SHIPS[1],undefined,null)),.36/ESC_NAVE),['e',14,20,2,2,'#ff9a3c',{glow:1}]];
@@ -38,7 +42,7 @@ function iconosMapa(){const sec=secDe(P.sector),k=(P.campana||CAMPANA)+P.sector;
  ICONOS_MAPA={k,estacion:rICN(ICN.estacion),mercante:raster(28,44,merc),pecio:raster(28,40,pec),caido:raster(28,40,[...pec.slice(0,-1),['e',14,20,2.4,2.4,'#6cc8dc',{glow:1}]]),planeta:planet(13,sec.pc),base:rICN(ICN.base),evento:rICN(ICN.evento),jefe:(jefeP[sec.jefe]||JEFE_ICONO[sec.jefe]||(()=>big(spr[sec.jefe][0],48,40)))(),
   tormenta:rICN(ICN.tormenta),negro:rICN(ICN.negro),astillero:rICN(ICN.astillero),refugio:rICN(ICN.refugio),elite:rICN(ICN.elite),patrulla:raster(30,28,SC(CAZA_A(),.8))};
  for(const k of DESTINOS_NUEVOS)ICONOS_MAPA[k]=rICN(ICN[k]);
- Object.assign(ICONOS_MAPA,ICONOS_LEV());
+ Object.assign(ICONOS_MAPA,ICONOS_LEV());for(const f of ICONOS_EXTRA)Object.assign(ICONOS_MAPA,f());
  return ICONOS_MAPA}
 /* el fondo del mapa usa el mismo espacio sobrio que los combates de su sector */
 function fondoMapa(){const s=P.sector,k=estiloSector(s)+'|'+s;if(!FONDO_MAPA[k])FONDO_MAPA[k]=escenaEspacio(estiloSector(s),'mapa',s);return FONDO_MAPA[k]}
@@ -54,23 +58,24 @@ function dibujaMapa(g,t){const M=P.mapa,I=iconosMapa(),cur=M.nodos[P.nodo],vec=v
   const gr=g.createRadialGradient(cx,cy,0,cx,cy,rr);gr.addColorStop(0,'rgba(255,181,71,.07)');gr.addColorStop(1,'rgba(255,181,71,0)');g.fillStyle=gr;g.fill();
   g.font='5px Silkscreen';g.textAlign='center';g.fillStyle='rgba(255,181,71,.8)';g.fillText('ALCANCE DEL MOTOR · 1 SALTO',Math.max(cx,70),Math.min(cy+rr+7,300));g.restore()}
  /* rutas */
- for(const[a,b,at,co]of M.enl){const A=M.nodos[a],B=M.nodos[b],[ax,ay]=mapaPos(A),[bx,by]=mapaPos(B),n=Math.hypot(bx-ax,by-ay)/4|0,on=a===P.nodo,sel=on&&b===mapaSel,hecho=A.hecho&&B.visto;
+ for(const l of M.enl){const[a,b,at,co]=l;if(!rutaOk(l)){ganchoSec('dibujaRuta',g,l,t);continue}const A=M.nodos[a],B=M.nodos[b],[ax,ay]=mapaPos(A),[bx,by]=mapaPos(B),n=Math.hypot(bx-ax,by-ay)/4|0,on=a===P.nodo,sel=on&&b===mapaSel,hecho=A.hecho&&B.visto;
   const col=sel?'#ffe0a0':co?(on?'#9ff0ff':'#3a9ab8'):on?(at?'#c08aff':'#ffb547'):at?'#4a3a6a':hecho?'#6a7380':'#28323e',w=on||co?1.6:1.2;
   /* la corriente brilla en azul */
   if(co){g.save();g.globalAlpha=.18+.08*Math.sin(t*2+a);g.strokeStyle='#7fe3ff';g.lineWidth=4;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();g.restore()}
   for(let i=1;i<n;i++){if(on?((i+(t*6|0))%3===0):i%2)continue;g.fillStyle=col;g.fillRect(ax+(bx-ax)*i/n-w/2,ay+(by-ay)*i/n-w/2+(at?Math.sin(i*.9)*1.5:0),w,w)}}
  /* destinos */
  g.save();g.textAlign='center';g.font='5px Silkscreen';
- for(const n of M.nodos){const s=I[n.tipo],alc=vec.includes(n.id),[x,y]=mapaPos(n),r=Math.max(s.width,s.height)/2+5;
-  if(n.hecho&&n.id!==P.nodo)g.globalAlpha=.4;
+ for(const n of M.nodos){const mk=n.id===P.nodo?null:ganchoSec('marcaNodo',n),s=mk&&mk.oculto?(I.oculto||(I.oculto=iconoOculto())):I[n.tipo],alc=vec.includes(n.id),[x,y]=mapaPos(n),r=Math.max(s.width,s.height)/2+5;
+  if(n.hecho&&n.id!==P.nodo||mk&&mk.gris)g.globalAlpha=.4;
   g.drawImage(s,x-s.width/2|0,y-s.height/2|0);g.globalAlpha=1;
+  if(mk&&mk.icono&&MARCAS_MAPA[mk.icono])MARCAS_MAPA[mk.icono](g,x,y,r,t);
   if(n.hecho&&n.id!==P.nodo){g.fillStyle='#7ee0a0';g.fillRect(x+8,y+8,3,3)}
   if(n.objetivo&&!n.hecho){const fx=x+6,fy=y-s.height/2-10+Math.sin(t*3)*1.5;g.fillStyle=OUT;g.fillRect(fx-1,fy-1,3,14);g.fillRect(fx+1,fy-1,10,8);g.fillStyle='#c8a858';g.fillRect(fx,fy,1,12);g.fillStyle='#ffd34d';g.fillRect(fx+1,fy,9,6);g.fillStyle='#1a1020';g.fillRect(fx+4,fy+2,3,2)}
   if(n.tipo==='jefe'){g.strokeStyle='rgba(255,100,100,.7)';g.shadowColor='#ff5050';g.shadowBlur=8;g.lineWidth=.8;g.beginPath();g.arc(x,y,r,0,6.283);g.stroke();g.shadowBlur=0}
   if(n.id===P.nodo){g.strokeStyle='#8a93a0';g.lineWidth=.6;g.beginPath();g.arc(x,y,r,0,6.283);g.stroke()}
   if(alc){const s2=n.id===mapaSel,h=n.id===mapaHover,pul=.75+Math.sin(t*4)*.25;g.strokeStyle=s2?'#ffe0a0':h?'#ffffff':'#ffb547';g.lineWidth=s2?1.4:.8;g.shadowColor='#ffb547';g.shadowBlur=s2?12:6*pul;g.globalAlpha=s2?1:.6+.4*pul;
    g.beginPath();g.arc(x,y,r+(s2?1:0),0,6.283);g.stroke();g.shadowBlur=0;g.globalAlpha=1;
-   const nom=(n.tipo==='planeta'?'PLANETA':TIPOS[n.tipo].n.toUpperCase());g.fillStyle='#000a';g.fillText(nom,x+.5,y+r+7.5);g.fillStyle=s2?'#ffe0a0':'#ffb547';g.fillText(nom,x,y+r+7)}}
+   const nom=mk&&mk.oculto?'¿?':(n.tipo==='planeta'?'PLANETA':TIPOS[n.tipo].n.toUpperCase());g.fillStyle='#000a';g.fillText(nom,x+.5,y+r+7.5);g.fillStyle=s2?'#ffe0a0':'#ffb547';g.fillText(nom,x,y+r+7)}}
  g.restore();
  const me=spr.ship[0],q=.5/ESC_NAVE;g.drawImage(me,cx-me.width*q/2|0,cy-me.height*q-12|0,me.width*q,me.height*q)}
 function nodoEn(x,y){const M=P.mapa;let b=null,bd=24;for(const n of M.nodos){const[nx,ny]=mapaPos(n),d=Math.hypot(nx-x,ny-y);if(d<bd){bd=d;b=n}}return b}
@@ -94,7 +99,7 @@ function saltar(id){const c=costeSalto(id),msgs=[];
  if(P.trip.some(x=>x.rol==='mecanico'&&!x.herida))P.nave.casco=Math.min(cascoMax(P),P.nave.casco+3);
  if(!naveEs('peregrina'))for(const x of[...P.trip])if(x.moral<20&&Math.random()<.35){P.trip=P.trip.filter(y=>y!==x);msgs.push(x.n+' deserta en una cápsula de escape.')}
  P.amenaza+=avancePersecucion();P.stats.saltos++;
- P.nodo=id;const n=P.mapa.nodos[id];n.visto=1;moverManada();
+ P.nodo=id;const n=P.mapa.nodos[id];n.visto=1;moverManada();ganchoSec('trasSalto',msgs,n);
  let emb=false;if(P.amenaza>=100){P.amenaza=35;emb=true;msgs.push(pers().alcanza)}
  if((P.contratos||[]).some(k=>k.tipo==='escolta')&&Math.random()<.18&&!emb){emb=true;msgs.push('Piratas atraídos por el carguero que escoltas.')}
  if(P.rep.armada<-40&&Math.random()<.2&&!emb){emb=true;msgs.push('Una patrulla de la Armada te intercepta.')}

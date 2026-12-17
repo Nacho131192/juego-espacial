@@ -68,6 +68,8 @@ function sitiosE(rnd,n){const out=[];let g=0;while(out.length<n&&g++<400){const 
  if(out.some(([a,b])=>Math.hypot(a-X,b-Y)<60))continue;out.push([X,Y])}return out}
 
 /* ---------- abordajes ---------- */
+/* escenarios de las campañas: interiores (CUB_EXTRA[fac]), suelos de planeta (PLA_EXTRA[tipo]: rp con 5 colores y dib) y estilos de espacio (ESP_EXTRA[n]: neb, pc y dib) */
+const CUB_EXTRA={},PLA_EXTRA={},ESP_EXTRA={};
 function escenaCubierta(fac,sala,seed){const p=PAL[fac]||PAL.mercante,rnd=rngE(seed*977+fac.length*131+(sala||'x').length*17),[c,x]=cv2(W,H),pools=[];
  const pir=fac.startsWith('pirata'),jefe=fac==='pirata_j',fin=fac==='mercante_f';
  sueloE(x,p,rnd);
@@ -106,6 +108,7 @@ function escenaCubierta(fac,sala,seed){const p=PAL[fac]||PAL.mercante,rnd=rngE(s
   pools.push([W/2,H/2,90,p.luz,.3])}
  else if(sala==='pasillo'){for(const X of[150,W-156]){x.fillStyle='#07080a';x.fillRect(X-1,WTE,8,H-2*WTE);franjasE(x,X,WTE,6,H-2*WTE,p);for(let j=WTE;j<H-WTE;j+=8){x.fillStyle=((j/8)|0)%2?p.alerta:'#121212';x.fillRect(X,j,6,6)}}
   tuboSuelo(x,40,60,150,60,p);tuboSuelo(x,W-150,60,W-40,60,p);tuboSuelo(x,40,300,150,300,p);tuboSuelo(x,W-150,300,W-40,300,p);for(const[X,Y]of[[60,200],[530,160]])pilaE(x,X,Y,rnd,p,3)}
+ if(CUB_EXTRA[fac])CUB_EXTRA[fac](x,p,rnd,sala,pools);
  paredesE(x,p);puertasE(x,p);lamparasE(x,p,pools);
  if(jefe)for(const X of[60,150,W-164,W-74])estandarteE(x,X,p);
  if(pir&&!jefe)for(const X of[200,W-214])alfa(x,.8,()=>{x.fillStyle='#5a1a1e';x.fillRect(X,WTE-1,10,16)});
@@ -117,8 +120,9 @@ function nebulaE(x,NX,NY,NR,ramp,rnd){const s=rnd()*10;pixR(x,NX-NR,NY-NR,NR*2,N
 function siluetaE(x,pts,col,borde){x.fillStyle=col;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill();if(borde){x.strokeStyle=borde;x.lineWidth=.5;x.stroke()}}
 function escenaEspacio(sec,enc,seed){const rnd=rngE(seed*131+sec*17+enc.length*7),[c,x]=cv2(W,H),pools=[];
  pixR(x,0,0,W,H,(X,Y,i,j)=>dith(i>>1,j>>1,Y/H*.8)?'#0a0d13':'#06080b');
- const NEB=[[['#14121c','#1c1826','#262032','#30283e'],['#10181c','#152228','#1c2e34','#243a40']],[['#1a1226','#241834','#302044','#3c2854'],['#0e1c24','#132832','#1a3640','#22444e']],[['#0e141e','#121c2a','#182636','#1e3042'],['#141a22','#1a222c','#222c38','#2a3644']],[['#0a141c','#0e1c26','#132632','#18303e'],['#0c1a22','#10222c','#152c38','#1a3644']],[['#1a1224','#221830','#2c1f3e','#36264c'],['#1c1a12','#262214','#302a18','#3a321c']],[['#08121e','#0c1a2a','#102236','#142a42'],['#0a1620','#0e1e2c','#122838','#163244']],[['#0e0e12','#141418','#1a1a20','#202028'],['#121210','#181816','#1e1e1a','#24241e']]][sec-1];
- nebulaE(x,W*.24+rnd()*60,H*.3+rnd()*40,W*.2,NEB[0],rnd);nebulaE(x,W*.7-rnd()*60,H*.66,W*.24,NEB[1],rnd);
+ const NEB=[[['#14121c','#1c1826','#262032','#30283e'],['#10181c','#152228','#1c2e34','#243a40']],[['#1a1226','#241834','#302044','#3c2854'],['#0e1c24','#132832','#1a3640','#22444e']],[['#0e141e','#121c2a','#182636','#1e3042'],['#141a22','#1a222c','#222c38','#2a3644']],[['#0a141c','#0e1c26','#132632','#18303e'],['#0c1a22','#10222c','#152c38','#1a3644']],[['#1a1224','#221830','#2c1f3e','#36264c'],['#1c1a12','#262214','#302a18','#3a321c']],[['#08121e','#0c1a2a','#102236','#142a42'],['#0a1620','#0e1e2c','#122838','#163244']],[['#0e0e12','#141418','#1a1a20','#202028'],['#121210','#181816','#1e1e1a','#24241e']]];
+ const EX=ESP_EXTRA[sec],NB=EX&&EX.neb||NEB[sec-1]||NEB[0];
+ nebulaE(x,W*.24+rnd()*60,H*.3+rnd()*40,W*.2,NB[0],rnd);nebulaE(x,W*.7-rnd()*60,H*.66,W*.24,NB[1],rnd);
  for(let i=0;i<700;i++){const X=rnd()*W,Y=rnd()*H;x.fillStyle=['#2a3040','#4a5464','#8a96a6','#d8e0e8','#e8d0a0'][rnd()*5|0];x.fillRect((X*2|0)/2,(Y*2|0)/2,i%11===0?1:.5,i%11===0?1:.5)}
  if(sec===1){/* cinturón: banda de rocas lejanas */for(let i=0;i<70;i++){const t=rnd(),X=t*W,Y=H*.18+t*H*.5+(rnd()-.5)*90,r=1+rnd()*5;x.fillStyle='#16130f';x.beginPath();x.ellipse(X,Y,r,r*.8,rnd()*3,0,6.283);x.fill();x.fillStyle='#2e2820';x.beginPath();x.ellipse(X-r*.25,Y-r*.25,r*.5,r*.4,0,0,6.283);x.fill()}}
  if(sec===4){/* corriente de los ecos: costillas de leviatán a la deriva, con luz fría */for(let i=0;i<4;i++){const X=40+rnd()*(W-80),Y=40+rnd()*(H-80),L=40+rnd()*70,a=rnd()*6.28,n=5+(rnd()*4|0);
@@ -132,6 +136,7 @@ function escenaEspacio(sec,enc,seed){const rnd=rngE(seed*131+sec*17+enc.length*7
  if(sec===7){/* cementerio: huesos del tamaño de lunas, quietos y grises */for(let i=0;i<3;i++){const X=60+rnd()*(W-120),Y=50+rnd()*(H-100),R=30+rnd()*40;x.fillStyle='#16161a';x.beginPath();x.ellipse(X,Y,R,R*.8,rnd()*3,0,6.283);x.fill();
    x.fillStyle='#0c0c10';x.beginPath();x.ellipse(X-R*.3,Y-R*.1,R*.2,R*.18,0,0,6.283);x.ellipse(X+R*.3,Y-R*.1,R*.2,R*.18,0,0,6.283);x.fill();x.strokeStyle='#26262c';x.lineWidth=1;x.beginPath();x.ellipse(X,Y,R,R*.8,0,3.4,6);x.stroke()}
    for(let i=0;i<5;i++){const X=rnd()*W,Y=rnd()*H,L=50+rnd()*80,a=rnd()*6.28;x.strokeStyle='#1c1c22';x.lineWidth=4;x.beginPath();x.moveTo(X,Y);x.lineTo(X+Math.cos(a)*L,Y+Math.sin(a)*L);x.stroke()}}
+ if(EX&&EX.dib)EX.dib(x,rnd,pools,enc);
  if(sec===3){/* frontera: balizas de navegación */for(let i=0;i<5;i++){const X=40+rnd()*(W-80),Y=30+rnd()*(H-60);x.fillStyle='#2a3644';x.fillRect(X-1,Y-1,2,2);x.fillStyle='#7fd8ff';x.fillRect(X-.25,Y-.25,.5,.5);pools.push([X,Y,10,'#7fd8ff',.4])}}
  if(enc==='pecio'||enc==='emboscada'){/* restos de casco a la deriva */for(let i=0;i<(enc==='pecio'?6:3);i++){const X=rnd()*W,Y=rnd()*H,s=10+rnd()*26,a=rnd()*6.28,pts=[];for(let k=0;k<6;k++){const r=s*(.5+rnd()*.6),an=a+k*1.05;pts.push([X+Math.cos(an)*r,Y+Math.sin(an)*r*.6])}
    siluetaE(x,pts,'#15140f','#3a2e22');for(let k=0;k<3;k++){x.fillStyle='#2a221a';x.fillRect(X+(rnd()-.5)*s,Y+(rnd()-.5)*s*.4,s*.3,.6)}}
@@ -141,13 +146,13 @@ function escenaEspacio(sec,enc,seed){const rnd=rngE(seed*131+sec*17+enc.length*7
  if(enc==='jefe'){/* buque insignia o estación enorme, con focos rojos */const X=W*.5,Y=-40;siluetaE(x,[[X-260,Y],[X+260,Y],[X+200,Y+90],[X+80,Y+110],[X-80,Y+110],[X-200,Y+90]],'#0e1218','#24303c');
   for(let k=0;k<14;k++){x.fillStyle=k%3?'#ffb878':'#ff4a3a';x.fillRect(X-180+k*26,Y+92+(k%2)*6,1,1)}for(const k of[-120,0,120])pools.push([X+k,Y+104,70,'#ff4a3a',.3]);
   x.strokeStyle='#ff4a3a';alfa(x,.12,()=>{x.lineWidth=14;x.beginPath();x.moveTo(X-60,Y+110);x.lineTo(X-160,H);x.moveTo(X+60,Y+110);x.lineTo(X+190,H);x.stroke()})}
- if(enc!=='jefe'&&rnd()<.7){/* planeta lejano del sector */const PR=60+rnd()*50,PX=rnd()<.5?-PR*.3:W+PR*.3,PY=H*.75;const pc=[['#5a3428','#6a3e30','#7a4a38'],['#2a3a4a','#34485a','#3e566a'],['#24382a','#2c4432','#34503a'],['#22343e','#2a404c','#344e5c'],['#3a2a48','#463456','#523e64'],['#1e3044','#263a50','#2e465e'],['#2a2a2e','#34343a','#3e3e46']][sec-1];
+ if(enc!=='jefe'&&rnd()<.7){/* planeta lejano del sector */const PR=60+rnd()*50,PX=rnd()<.5?-PR*.3:W+PR*.3,PY=H*.75;const PCs=[['#5a3428','#6a3e30','#7a4a38'],['#2a3a4a','#34485a','#3e566a'],['#24382a','#2c4432','#34503a'],['#22343e','#2a404c','#344e5c'],['#3a2a48','#463456','#523e64'],['#1e3044','#263a50','#2e465e'],['#2a2a2e','#34343a','#3e3e46']];const pc=EX&&EX.pc||PCs[sec-1]||PCs[0];
   pixR(x,PX-PR,PY-PR,PR*2,PR*2,(X,Y,i,j)=>{const dx=X-PX,dy=Y-PY,d=Math.hypot(dx,dy);if(d>PR)return null;const l=(-dx-dy)/(PR*2)+.45-d/PR*.35+Math.sin(dy*.2+Math.sin(dx*.05)*2)*.06;const v=Math.max(0,Math.min(2.99,l*3));let k=v|0;if(dith(i,j,v-k)&&k<2)k++;return d>PR-1?'#0a0c10':pc[k]})}
  light(x,W,H,pools,.45);return c}
 
 /* ---------- planetas ---------- */
 function escenaPlaneta(tipo,jefe,seed){const rnd=rngE(seed*313+tipo.length*41+(jefe?7:0)),[c,x]=cv2(W,H),pools=[];
- const RP={rojo:['#4a2620','#562e26','#62362c','#6e3e32','#7a4838'],hielo:['#24384a','#2c4456','#365264','#426072','#506e80'],selva:['#18241c','#1e2c22','#243428','#2a3c2e','#324634'],hueso:['#241a1e','#2c2024','#34262a','#3c2c30','#463438']}[tipo]||['#4a2620','#562e26','#62362c','#6e3e32','#7a4838'];
+ const RP={rojo:['#4a2620','#562e26','#62362c','#6e3e32','#7a4838'],hielo:['#24384a','#2c4456','#365264','#426072','#506e80'],selva:['#18241c','#1e2c22','#243428','#2a3c2e','#324634'],hueso:['#241a1e','#2c2024','#34262a','#3c2c30','#463438']}[tipo]||(PLA_EXTRA[tipo]&&PLA_EXTRA[tipo].rp)||['#4a2620','#562e26','#62362c','#6e3e32','#7a4838'];
  const s0=rnd()*10;pixR(x,0,0,W,H,(X,Y,I,J)=>{const n=Math.sin(X*.035+s0)*Math.cos(Y*.05)+Math.sin((X+Y)*.014+s0)*.8+Math.sin(X*.2+Y*.12)*.22+Math.sin(X*.8+Y*.33)*Math.sin(Y*.7-X*.3)*.1;const v=(n+2)/4*4;let k=v|0;if(dith(I,J,v-k))k++;return RP[Math.max(0,Math.min(4,k))]});
  if(tipo==='rojo'){/* dunas, cráteres y rocas */for(let k=0;k<7;k++){const Y0=30+rnd()*(H-60);x.strokeStyle='#3a1e18';alfa(x,.5,()=>{x.lineWidth=.8;x.beginPath();for(let X=0;X<=W;X+=8)x[X?'lineTo':'moveTo'](X,Y0+Math.sin(X*.02+k)*10);x.stroke()});x.strokeStyle='#8a5440';alfa(x,.35,()=>{x.lineWidth=.5;x.beginPath();for(let X=0;X<=W;X+=8)x[X?'lineTo':'moveTo'](X,Y0-1.2+Math.sin(X*.02+k)*10);x.stroke()})}
   for(const[X,Y]of sitiosE(rnd,6)){const r=8+rnd()*20;x.fillStyle='#3e2018';x.beginPath();x.ellipse(X,Y,r,r*.6,0,0,6.283);x.fill();x.strokeStyle='#8a5440';x.lineWidth=1;x.beginPath();x.ellipse(X,Y,r,r*.6,0,3.4,6.1);x.stroke()}
@@ -161,6 +166,7 @@ function escenaPlaneta(tipo,jefe,seed){const rnd=rngE(seed*313+tipo.length*41+(j
  if(tipo==='selva'){/* musgo, charcas y plantas alienígenas con brillo */for(const[X,Y]of sitiosE(rnd,4)){const r=12+rnd()*16;x.fillStyle='#10201c';x.beginPath();x.ellipse(X,Y,r,r*.6,0,0,6.283);x.fill();x.strokeStyle='#2e5a4a';x.lineWidth=.6;x.stroke()}
   for(const[X,Y]of sitiosE(rnd,12)){for(let k=0;k<7;k++){const a=-1.6+k*.52+rnd()*.2,L=14+rnd()*12;x.strokeStyle=k%2?'#3a6a40':'#2e5a36';x.lineWidth=2;x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X+Math.cos(a)*L*.6,Y+Math.sin(a)*L*.6-4,X+Math.cos(a)*L,Y+Math.sin(a)*L*.5);x.stroke()}
    x.fillStyle='#2a4a32';x.beginPath();x.arc(X,Y,3,0,6.283);x.fill();x.fillStyle='#7affc8';x.fillRect(X-.8,Y-.8,1.6,1.6);pools.push([X,Y,22,'#5cd48a',.35])}}
+ if(PLA_EXTRA[tipo]&&PLA_EXTRA[tipo].dib)PLA_EXTRA[tipo].dib(x,rnd,pools,jefe);
  /* grietas de los géiseres (posiciones fijas del combate) */
  for(const[X,Y]of CRACKS){for(let k=-14;k<15;k++){x.fillStyle='#120810';x.fillRect(X+k,Y+Math.round(Math.sin(k*.5)*3),2,3)}pools.push([X,Y,30,'#b07bff',.4])}
  if(jefe){/* nido del enjambre: membranas, huevos y costillas */for(const[X,Y]of sitiosE(rnd,6)){const r=18+rnd()*22;x.fillStyle='#231628';alfa(x,.85,()=>{x.beginPath();x.ellipse(X,Y,r,r*.6,rnd(),0,6.283);x.fill()});
@@ -170,7 +176,7 @@ function escenaPlaneta(tipo,jefe,seed){const rnd=rngE(seed*313+tipo.length*41+(j
  light(x,W,H,pools,jefe?.7:.5);return c}
 
 /* ---------- elección del escenario de cada combate ---------- */
-function facCombate(cfg){if(cfg.fondo==='propia')return'propia';if(cfg.tipo==='mercante')return cfg.sector>=3?'mercante_f':'mercante';return cfg.jefe?'pirata_j':'pirata'}
+function facCombate(cfg){if(cfg.fondo==='propia')return'propia';if(cfg.interior)return cfg.interior;if(cfg.tipo==='mercante')return cfg.sector>=3?'mercante_f':'mercante';return cfg.jefe?'pirata_j':'pirata'}
 function claveEscenario(cfg,sala){const s=C.semilla||0;
  if(cfg.modo==='A')return'esc|'+facCombate(cfg)+'|'+(sala||'')+'|'+s;
  if(cfg.modo==='B'){const enc=cfg.jefe?'jefe':esArmada(cfg)?'armada':cfg.tipo==='pecio'?'pecio':'emboscada';return'esp|'+estiloSector(cfg.sector)+'|'+enc+'|'+s}

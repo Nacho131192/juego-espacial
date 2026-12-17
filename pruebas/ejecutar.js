@@ -348,6 +348,26 @@ const PRUEBAS={
   for(const k of['escudero','cura','franco','kami','brecha','acido','granada'])afirmar(r.vistos.includes(k),'no avisa de: '+k+' ('+r.vistos.join(', ')+')');
   afirmar(!r.repite&&r.bocadillo,'el aviso se repite en el mismo combate o no sale el bocadillo: '+JSON.stringify(r));
   await esperar(600);return p},
+ 'base de campañas: enganches por sector y por campaña':async b=>{const p=await abrir(b);
+  /* una campaña de prueba con todos los enganches: se cuentan las llamadas */
+  await p.evaluate(()=>{window.CNT={trasSalto:0,actualiza:0,suelo:0,aire:0};
+   CAMP_DATOS.prueba={n:'Campaña de prueba',escala:[1],esc:'pru_',perseguidor:CAMP_DATOS.ojorojo.perseguidor,
+    actualiza:()=>CNT.actualiza++,dibujaSuelo:()=>CNT.suelo++,dibujaAire:()=>CNT.aire++,
+    sectores:[{...SECTORES[0],trasSalto:()=>CNT.trasSalto++,marcaNodo:n=>n.col===2?{gris:true}:null,rutaVisible:l=>!marcasRuta(l).oculta}]}});
+  await p.evaluate(()=>{OPC.consejos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'prueba'});prepararPartida();irMapa()});await sinConsejos(p);
+  const r=await p.evaluate(()=>{const v=vecinos(P.nodo),d=v[0];P.mapa.enl.find(l=>l[0]===P.nodo&&l[1]===d)[4]={oculta:1};const v2=vecinos(P.nodo);
+   saltar(v2[0]);const n2=P.mapa.nodos.find(n=>n.col===2);let marcaGris=false;const g=document.createElement('canvas').getContext('2d');
+   const o=ganchoSec('marcaNodo',n2);marcaGris=!!o&&o.gris===true;dibujaMapa(g,0);
+   return{trasSalto:CNT.trasSalto,marcaGris,rutaOculta:v2.includes(d),fac:facCombate({interior:'prueba',tipo:'mercante',sector:1}),
+    sinErrorEstilo99:(()=>{try{escenaEspacio(99,'pecio',1);escenaPlaneta('nada',0,1);return temaDe('mapa99').raiz===temaDe('mapa1').raiz}catch(e){return e.message}})()}});
+  await combatir(p,"combateDe('pecio',1)");await esperar(600);Object.assign(r,await p.evaluate(()=>({...CNT,trasSalto:CNT.trasSalto})));
+  afirmar(r.trasSalto===1,'trasSalto no se llama al saltar');
+  afirmar(r.actualiza>0&&r.suelo>0&&r.aire>0,'los enganches de combate no se llaman');
+  afirmar(r.marcaGris===true,'marcaNodo no llega al mapa');
+  afirmar(r.rutaOculta===false,'una ruta oculta se puede usar');
+  afirmar(r.fac==='prueba','cfg.interior no cambia el interior');
+  afirmar(r.sinErrorEstilo99===true,'un estilo de espacio sin definir rompe: '+r.sinErrorEstilo99);
+  await p.evaluate(()=>{C=null});return p},
  'escenarios: todos se generan (y tiempo con CPU lenta)':async b=>{const p=await abrir(b);if(LENTO){const s=await p.context().newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   const t=await p.evaluate(()=>{const ks=[];for(const f of['mercante','mercante_f','pirata','pirata_j','propia'])for(const s of['','bodega','maquinas','puente','hangar','pasillo'])ks.push(`esc|${f}|${s}|0`);
    for(const s of[1,2,3,4,5,6])for(const e of['pecio','emboscada','armada','jefe'])ks.push(`esp|${s}|${e}|1`);for(const pl of['rojo','hielo','selva'])for(const j of[0,1])ks.push(`pla|${pl}|${j}|2`);
