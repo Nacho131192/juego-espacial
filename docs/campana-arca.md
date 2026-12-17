@@ -1,6 +1,6 @@
 # Campaña del Arca · Plan
 
-**Estado:** plan validado (17-12-2026); las decisiones están en «Decisiones de Nacho». Todavía no hay nada construido. Fase 0 en marcha: el catálogo está en `herramientas/arca/` y falta tu elección.
+**Estado:** plan validado (17-12-2026); las decisiones están en «Decisiones de Nacho». Todavía no hay nada construido. Fase 0 hecha: catálogo en `herramientas/arca/` y elección de Nacho abajo («Fase 0 · catálogo de diseños»). Lo siguiente es la fase 1.
 
 Este documento es la referencia de la campaña. La historia general está en [historia.md](historia.md) (§4.5) y este plan debe respetarla. El modelo de trabajo es el de las otras campañas ([Leviatán](campana-leviatan.md), [Enjambre](campana-enjambre.md), [Velo](campana-velo.md)): la base de varias campañas ya existe (`juego/js/campanas.js`).
 
@@ -196,6 +196,39 @@ En ningún caso se dice qué hay al otro lado ni de qué huían.
 La llave va en la fase 1 porque es la pieza nueva y la que más hay que probar jugando.
 
 ---
+
+## Fase 0 · catálogo de diseños (hecha)
+El catálogo está en `herramientas/arca/` (`disenos.js` y `catalogo.html`): dos alternativas de cada enemigo, lugarteniente, jefe e icono, y tres paletas. Esta vez la elección es de Nacho, antes de implementar.
+
+### Elección de Nacho (17-12-2026)
+Paleta: **obsidiana y oro** (lo precursor es casi negro y la luz también es dorada).
+
+| Diseño | Elegida |
+|---|---|
+| Vigía | B · torre-ojo flotante |
+| Mano | B · garra de anillo |
+| Sello | A · pilar de glifos |
+| Granadero precursor | B · mochila de anillos |
+| Cazador del Comprador | B · capucha y red |
+| Heraldo menor | B · anillo dron |
+| Orbe | A · esfera de anillos |
+| Fragata de luz | A · cañón largo |
+| Nave cazadora | B · media luna |
+| El Heraldo | B · cuatro brazos |
+| La nave insignia de Hask | B · crucero con lanza |
+| Ojo Rojo reconstruido | A · ojo precursor |
+| El Cazador del Comprador | B · raya negra |
+| Hask en armadura precursora | B · exoarmadura de bronce |
+| El Guardián del Arca (fuera) | A · luna de anillos |
+| El Guardián del Arca (ante la puerta) | A · coloso de la máscara |
+| Lanza de luz | B · bastón de anillos |
+| Anillo de glifos | A · anillo grabado |
+| Cetro de la puerta | A · cetro con portal |
+| Mapa: puerta precursora | B · anillo cerrado |
+| Mapa: control de la Armada | B · corbeta de guardia |
+| Mapa: cerradura | B · tres ranuras |
+
+**Ojo con la paleta:** con obsidiana y oro, la luz precursora es dorada, no cian. En las cerraduras y en el coloso, las gemas de los fragmentos (verde, azul y cian) se mantienen, porque identifican cada fragmento. La nave Arca y los cazas precursores ya existentes son de bronce y cian; en la fase 1 se decide si se pasan a esta paleta.
 
 ## Decisiones de Nacho (17-12-2026)
 
