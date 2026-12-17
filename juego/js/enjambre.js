@@ -409,3 +409,64 @@ CAMP_DATOS.enjambre.sectores.push({n:'Las Galerías',d:'Asteroides huecos conver
  elite:()=>({modo:'C',fondo:'galeria',oleadas:1,dur:999,en:{zangano:1,larva:1},jefe:'escarcha',botin:'mineral',titulo:'Algo vuela en la oscuridad',geiser:0}),
  combJefe:()=>({modo:'C',fondo:'galeria',oleadas:1,dur:999,en:{bug:1},jefe:'reina',botin:'mineral',titulo:'El fondo de las Galerías',geiser:0})});
 enganchesEnj(CAMP_DATOS.enjambre.sectores[1]);
+
+/* =====================================================================================
+   Sector 2: enemigos del espacio, la galería y el fondo de las Galerías
+   ===================================================================================== */
+/* langosta A (26×30) */
+const LANGOSTA=f=>[
+  ['p',[11,10,0,16,2,22,11,17],'#a890d8',{t:.85}],['p',[15,10,26,16,24,22,15,17],'#a890d8',{t:.85}],['l',10,20,4,28,1.4,Q3],['l',16,20,22,28,1.4,Q3],
+  ['e',13,15,4,10,Q3],['p',[9,8,17,8,16,22,13,27,10,22],Q1],['e',13,24,3,3.4,Q4],...ojosQ([[11.4,25],[14.6,25]],.9),...luzV(13,12,1),
+  ...DT([['l',10,10,10,20,.5,QB,.9],['l',1,17,11,12,.4,QB,.9],['l',25,17,15,12,.4,QB,.5]])];
+/* sacoesp A (22×24) */
+const SACOESP=f=>[
+  ...[6,11,16].flatMap((x,i)=>ondaQ(x,15,8,1+f*.6,3,.7,i===1?Q3:Q4)),['e',11,10,8,8,'#4a7a5a',{t:.85}],['e',11,10,6,6,'#3a6a4a'],
+  ...[[8,8],[13,7],[10,12],[14,11]].map(([x,y])=>['e',x,y,1.2,1.2,QVE,{glow:1}]),...DT([['l',6,6,9,3.6,.5,'#c8ffd8',.95]])];
+/* colmenaflot A (44×40) */
+const COLMENAFLOT=f=>[
+  ['p',[4,20,10,6,24,2,38,8,42,22,34,36,18,38,6,32],'#3a3430'],['p',[8,20,12,8,24,5,36,10,38,22,24,24],'#4a423a'],
+  ...[[14,14,4],[28,12,3.4],[30,26,4.4],[16,28,3]].flatMap(([x,y,r])=>[['e',x,y,r+1.4,r+1,Q3],['e',x,y,r,r*.8,Q5],['e',x,y,r*.5,r*.4+f*.3,QVE,{glow:1}]]),
+  ...DT([['l',10,10,22,4,.5,'#6a6058',.95],['l',36,30,40,22,.5,'#2a2420',.2]])];
+REG_ENJ.push(()=>{reg('langosta',Math.ceil(26*ESC_CAZA),Math.ceil(30*ESC_CAZA),f=>SOB(SCN(LANGOSTA(f),ESC_CAZA),.85));reg('sacoesp',Math.ceil(22*ESC_NAVE),Math.ceil(24*ESC_NAVE),f=>SOB(SCN(SACOESP(f),ESC_NAVE),.8));
+ reg('colmenaflot',Math.ceil(44*ESC_NAVE),Math.ceil(40*ESC_NAVE),f=>SOB(SCN(COLMENAFLOT(f),ESC_NAVE),.85))});
+Object.assign(ENEM,{
+ langosta:{k:'langosta',vida:10,vel:92,dano:3,xp:1,ia:'langosta',r:15,nave:1,cd:1.8,d:'Cazas del Enjambre: llegan en bandadas de cuatro y giran alrededor de tu nave.'},
+ sacoesp:{k:'sacoesp',vida:12,vel:26,dano:6,xp:1,ia:'sacoesp',r:14,vuela:1,d:'Una mina viva: deriva hacia tu nave y revienta en una nube que frena. Revientalo de lejos.'},
+ colmenaflot:{k:'colmenaflot',vida:90,vel:0,dano:0,xp:4,ia:'colmenaflot',r:26,fija:1,vuela:1,d:'El nido del espacio: suelta langostas hasta que lo rompes.'}});
+Object.assign(IA_NUEVAS,{
+ /* langosta: llega en bandada de cuatro, gira alrededor de tu nave y dispara aguijones verdes */
+ langosta(e,dt,tg,dT,ang,vel){const p=C.pl;if(!e.band){e.band=1;e.giro=Math.random()<.5?1:-1;if(!e.hijo)for(let i=0;i<3;i++){const o=spawnEn('langosta',e.x+(i-1)*22,e.y-16);o.band=1;o.hijo=1;o.giro=e.giro}
+   grito('langostas','¡Una bandada de langostas! ¡Que no te rodeen!')}
+  const a=Math.atan2(e.y-p.y,e.x-p.x)+e.giro*.6,r=120+Math.sin(e.t+e.wob)*20,tx=p.x+Math.cos(a)*r,ty=p.y+Math.sin(a)*r;
+  e.mira=Math.atan2(p.y-e.y,p.x-e.x);if(e.cd<=0&&dT<260){e.cd=e.E.cd*(.7+Math.random()*.6);disparoEn(e.x,e.y,p.x,p.y,e.dano,'#7dff9a',170)}
+  return[Math.atan2(ty-e.y,tx-e.x),vel]},
+ /* saco de esporas: deriva hacia la nave y revienta al tocarla en una nube que frena */
+ sacoesp(e,dt,tg,dT,ang,vel){const p=C.pl;if(dT<260)grito('saco','¡Sacos de esporas! ¡Revienta los de lejos: su nube nos frena!');
+  if(dT<radioJugador()+10&&!e.reventado){e.reventado=1;e.hp=0;e.sucked=1;herirJugador(e.dano,e.x,e.y);nubeEsporas(e.x,e.y)}return[ang+Math.sin(e.t*2+e.wob)*.4,vel]},
+ /* colmena flotante: suelta langostas cada pocos segundos */
+ colmenaflot(e,dt){e.gen=(e.gen??1)-dt;if(e.gen<=0&&C.inter<=0){e.gen=5;if(C.en.filter(o=>o.k==='langosta').length<10){const o=spawnEn('langosta',e.x,e.y+20);o.band=1;o.hijo=1;o.giro=Math.random()<.5?1:-1;e.genera=(e.genera||0)+1}}
+  if(Math.hypot(C.pl.x-e.x,C.pl.y-e.y)<380)grito('colmenaFlot','¡Una colmena flotante! ¡Suelta langostas: rómpela!');return[0,0]}});
+/* el saco también suelta su nube si lo revientas a tiros */
+ENEM.sacoesp.alMorir=e=>{if(!e.reventado)nubeEsporas(e.x,e.y,.7)};
+function nubeEsporas(x,y,k=1){(C.nubesE||(C.nubesE=[])).push({x,y,r:46*k,t:4});boom(x,y,10);sfx('enAcido',x)}
+GANCHOS.push({
+ actualiza(dt){const p=C.pl;if(!p||!C.nubesE)return;for(const n of C.nubesE){n.t-=dt;if(Math.hypot(p.x-n.x,p.y-n.y)<n.r){p.lento=Math.max(p.lento,.3);C.enNube=1;grito('nubeEsp','¡La nube de esporas nos frena! ¡Sal de ahí!')}}C.nubesE=C.nubesE.filter(n=>n.t>0)},
+ dibujaSuelo(g){for(const n of C.nubesE||[]){const a=Math.min(1,n.t/.8);g.globalAlpha=.3*a;g.fillStyle='#5a7a3a';g.beginPath();g.arc(n.x,n.y,n.r,0,6.283);g.fill();
+  g.globalAlpha=.5*a;g.fillStyle='#b8e080';for(let i=0;i<8;i++){const k=i*.8+C.t*.6;g.beginPath();g.arc(n.x+Math.cos(k)*n.r*.55,n.y+Math.sin(k*1.3)*n.r*.45,4,0,6.283);g.fill()}g.globalAlpha=1}}});
+/* combates de naves del Enjambre */
+Object.assign(CAMP_DATOS.enjambre.combates,{pecio:()=>({en:{langosta:1.4,sacoesp:.8,caza:1,minador:.3},titulo:'Restos entre el Enjambre'})});
+CAMP_DATOS.enjambre.perseguidor.emboscada=()=>({en:{langosta:1.6,sacoesp:.8,caza:.6},titulo:'¡La marea del Enjambre!'});
+
+/* la galería: roca de asteroide hueco, raíces de colmena, huevos pegados a las paredes y setas que brillan */
+PLA_EXTRA.galeria={rp:['#1c1822','#221e2a','#282432','#2e2a3a','#363044'],dib(x,rnd,pools,jefe){
+ for(let i=0;i<14;i++){const lado=i%2,X=lado?W-20-rnd()*60:20+rnd()*60,Y=rnd()*H,R=20+rnd()*34;x.fillStyle='#120e18';x.beginPath();x.ellipse(X,Y,R,R*.8,rnd()*3,0,6.283);x.fill();x.strokeStyle='#3a3448';x.lineWidth=.8;x.beginPath();x.ellipse(X,Y,R,R*.8,0,3.6,5.8);x.stroke()}
+ for(let i=0;i<10;i++){let X=rnd()*W,Y=rnd()<.5?0:H;x.strokeStyle='#3a2448';x.lineWidth=2.4;x.beginPath();x.moveTo(X,Y);for(let k=0;k<6;k++){X+=(rnd()-.5)*50;Y+=(Y<H/2?1:-1)*(12+rnd()*16);x.lineTo(X,Y)}x.stroke();x.strokeStyle='#5a3a6a';x.lineWidth=.6;x.stroke()}
+ for(const[X,Y]of sitiosE(rnd,6))for(let k=0;k<4;k++){const ex=X+(k%2)*9,ey=Y+((k/2)|0)*10;x.fillStyle='#07080a';x.beginPath();x.ellipse(ex,ey,4.6,6,0,0,6.283);x.fill();x.fillStyle='#6a5a7a';x.beginPath();x.ellipse(ex,ey,4,5.4,0,0,6.283);x.fill();x.fillStyle='#8a7aa0';x.beginPath();x.ellipse(ex-1,ey-1.6,1.4,2,0,0,6.283);x.fill()}
+ for(const[X,Y]of sitiosE(rnd,7)){for(let k=0;k<3;k++){const a=X+k*5-5,h=4+rnd()*5;x.fillStyle='#2a3a2a';x.fillRect(a-.5,Y-h,1,h);x.fillStyle='#7dff9a';x.beginPath();x.ellipse(a,Y-h,2.4,1.4,0,0,6.283);x.fill()}pools.push([X,Y,26,'#7dff9a',.4])}}};
+/* espacio del sector 2: el cinturón de asteroides huecos, con luz verde por las bocas */
+ESP_EXTRA[9]={neb:[['#120e18','#18121e','#1e1626','#241a2e'],['#0e1210','#121814','#161e18','#1a241c']],pc:['#3a3044','#463a52','#524462'],dib(x,rnd,pools){
+ for(let i=0;i<9;i++){const X=rnd()*W,Y=rnd()*H,R=8+rnd()*26;x.fillStyle='#16121a';x.beginPath();x.ellipse(X,Y,R,R*.8,rnd()*3,0,6.283);x.fill();x.fillStyle='#221c28';x.beginPath();x.ellipse(X-R*.2,Y-R*.2,R*.6,R*.45,0,0,6.283);x.fill();
+  if(R>16){const h=2+(rnd()*3|0);for(let k=0;k<h;k++){const hx=X+(rnd()-.5)*R,hy=Y+(rnd()-.5)*R*.6;x.fillStyle='#07060a';x.beginPath();x.ellipse(hx,hy,R*.14,R*.1,0,0,6.283);x.fill();x.fillStyle='#7dff9a';x.fillRect(hx-.4,hy-.3,.8,.6);pools.push([hx,hy,10,'#7dff9a',.35])}}}}};
+SECT_MUS[8]={raiz:38,modo:'eolico',prog:[0,6,5,6],bpm:68,bpmC:110};
+Object.assign(MELOS,{mapa9:'0:12 .:4|2:8 0:8|3:12 .:4|2:4 0:4 6:8|0:12 .:4|5:8 3:8|2:12 .:4|0:16',
+ combate9:'0:2 .:2 0:2 2:2 3:4 2:4|0:2 .:2 0:2 6:2 5:8|3:2 .:2 3:2 5:2 6:4 5:4|3:4 2:4 0:8'});
