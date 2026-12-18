@@ -1,4 +1,4 @@
-"""Genera las voces de las cinemáticas A2, A3, B1, B2, C1 y C2 con Pollinations (ElevenLabs v3)
+"""Genera las voces de las cinemáticas A2, A3, B1, B2, C1, C2, D1, D2 y D3 con Pollinations (ElevenLabs v3)
 y las guarda en juego/audio/voces/cine/. Las de A1 están en voces_prologo.py, que explica cómo escribir los prompts.
 Uso:  python herramientas/voces_cine.py            genera las que falten
       python herramientas/voces_cine.py nombre...   regenera solo esas
@@ -16,7 +16,7 @@ MODELO = 'elevenlabs/eleven-v3'
 CAPS = {'varo': 'brian', 'nera': 'domi', 'ilse': 'charlotte', 'marrow': 'george',
         'hessel': 'arnold', 'okoro': 'dorothy', 'zhe': 'sarah', 'vantor': 'bill'}
 TRIP = {'rook': 'lily', 'ondo': 'antoni', 'ixa': 'matilda', 'brask': 'adam'}
-NARR, OJO, COMPRADOR, SALMODIA = 'daniel', 'james', 'josh', 'rachel'
+NARR, OJO, COMPRADOR, SALMODIA, CRISTALES, ARCHIVERO = 'daniel', 'james', 'josh', 'rachel', 'emily', 'charlie'
 N = '[deep, calm narrator] '
 L = [  # (archivo, voz, texto)
     # ---------- A2 · Soltar amarras ----------
@@ -62,12 +62,39 @@ L = [  # (archivo, voz, texto)
     ('c2_narr4', NARR, N + 'El fragmento del Eco, el de los leviatanes, vibra al lado del nuevo. Dos luces de tres. La carta pesa más que nunca.'),
     ('c2_narr4b', NARR, N + 'Los otros dos fragmentos vibran al lado del nuevo. Dos luces más. Ya son tres.'),
     ('c2_narr5', NARR, '[whispering, uneasy narrator] Al fondo de la radio, muy débil, algo responde. Otro zumbido. Hay otra que canta.'),
+    # ---------- D1 · La llave rota ----------
+    ('d1_narr1', NARR, N + 'Al cruzar la Frontera, una de las luces de la carta se volvió reflejo.'),
+    ('d1_narr2', NARR, '[low, mysterious narrator] Apunta al corazón del Velo, donde los cristales hablan.'),
+    # los cristales: muchas voces a la vez, sin emoción. Se graba una y revisar_voces_cine.efectos() la multiplica
+    ('d1_cri1', CRISTALES, '[flat, emotionless, calm, slow] Llega la llave rota. La conocemos. La hemos visto antes, en otras manos.'),
+    ('d1_cri_eco', CRISTALES, '[flat, emotionless, calm, slow] Trae el Eco de los leviatanes. Una luz más. Pesa, ¿verdad?'),
+    ('d1_cri_zumbido', CRISTALES, '[flat, emotionless, calm, slow] Trae el Zumbido del Enjambre. Una luz más. Pesa, ¿verdad?'),
+    # ---------- D2 y D3 · los dos finales ----------
+    # el Archivero: una sola voz, lenta, sin edad. En D3, la misma voz, más débil y sin reproche
+    ('d2_arc1', ARCHIVERO, '[serene, slow, solemn, ageless] Has escuchado, has recordado y has dicho la verdad. Te diremos lo que guardamos.'),
+    ('d_arc2', ARCHIVERO, '[serene, slow, solemn, ageless] Esa carta no es un mapa. Es un pedazo de una llave: la llave del Arca. '
+                          'La hicieron los que vinieron antes de todos, y la partieron para que nadie abriera la puerta solo.'),
+    ('d2_arc3', ARCHIVERO, '[serene, slow, solemn, ageless] No eres el primero que la lleva. Uno llegó a la puerta y falló, y empezó de nuevo sin recordar nada. '
+                           'Otro la llevó después, sigue vivo y aún la busca.'),
+    ('d3_arc1', ARCHIVERO, '[weak, tired, quiet, slow, no anger] Has roto lo que guardábamos. Aun así, te diremos lo que es tuyo.'),
+    ('d2_narrV', NARR, '[low, grave narrator] El cristal enseña al primero. Tiene la cara de Varo, y su cicatriz.'),
+    ('d2_narrZ', NARR, '[awed, gentle narrator] Del fondo del Archivo sale una voz de mujer, y vuelve a su dueña.'),
+    ('d2_narr1', NARR, N + 'El fragmento del Reflejo se funde con la carta.'),
+    ('d2_narr2', NARR, '[low, quiet, uneasy narrator] Ya sabes qué llevas. Y que alguien más lo sabe.'),
+    ('d3_narr1', NARR, '[low, grave narrator] El Archivo enseña dos siluetas que llevaron la carta antes que tú. No dice quiénes eran.'),
+    ('d3_narr2', NARR, '[low, grave narrator] El fragmento del Reflejo se funde con la carta. Ya sabes qué llevas. Y que alguien más lo sabe.'),
+    ('d2_varo1', CAPS['varo'], '[very quiet, shaken, almost whispering] Entonces la baliza decía la verdad. No otra vez.'),
+    ('d2_varo2', CAPS['varo'], '[quiet, stunned] La marca de la carta y la de mi mano. Siempre fueron la misma.'),
+    # es la primera vez que se oye a Zhe en la campaña: ronca, incrédula
+    ('d2_zhe1', CAPS['zhe'], '[hoarse, raspy, disbelieving, voice breaking] ¿Me oís? Es mi voz. Me la han devuelto.'),
+    ('d2_zhe2', CAPS['zhe'], '[hoarse, quiet, moved] Hablaba sin mí. Ahora habla conmigo.'),
 ]
 CAP_FRASES = [('a2_cap', '[defiant, smirking] Ven a buscarla, Ojo Rojo. El vacío es muy grande.'),
               ('a3_cap', '[confident, quiet smile] Tres rutas. Y un tesoro al final de todas.'),
               ('b1_cap', '[resolute, commanding] Si los leviatanes saben adónde van, nosotros también. Seguid la corriente.'),
               ('b2_cap', '[wry, quiet] Uno que no quiso morir. Ya iremos a saludarlo.'),
               ('c1_cap', '[grim, determined] La carta los llama, y ellos tienen algo nuestro. Vamos a buscarlo antes de que la marea se lo trague todo.'),
+              ('d1_cap', '[dry, curt, decisive] Entonces que nos examinen. Y rápido: la Armada también ha visto la luz.'),
               ('c2_capA', '[defiant, proud] Están vivos. La Armada quería quemarlos. Que vengan a contarlos.'),
               ('c2_capB', '[weary, quiet] Hemos sacado de ahí a los que hemos podido. No son todos. Pero son.'),
               ('c2_capC', '[somber, quiet, heavy] No hemos salvado a nadie. Que esta luz valga lo que ha costado.')]

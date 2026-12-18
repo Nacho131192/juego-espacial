@@ -62,3 +62,22 @@ def igualar(solo=None, objetivo=-19.0):
         tmp = ruta + '.tmp.mp3'
         subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', ruta, '-af', af, '-ac', '1', '-b:a', '128k', tmp], check=True)
         os.replace(tmp, ruta); n = mide(ruta); print(arch, d['dur'], '->', n['dur'], '|', d['vol'], '->', n['vol'], flush=True)
+
+
+def efectos(solo=None, objetivo=-18.0):
+    """Coro para los cristales del Velo (la misma toma en tres alturas, algo desfasadas) y eco de sala para el Archivero.
+    Se pasa una sola vez por archivo, DESPUÉS de igualar:  python -c "import revisar_voces_cine as r; r.efectos()" """
+    def alt(k): return f'asetrate=44100*{k},aresample=44100,atempo={1/k:.5f}'
+    coro = (f'[0:a]aresample=44100,asplit=3[a][b][c];[a]volume=0.9[a1];[b]{alt(0.89)},adelay=45,volume=0.6[b1];'
+            f'[c]{alt(1.12)},adelay=85,volume=0.5[c1];[a1][b1][c1]amix=inputs=3:normalize=0,aecho=0.8:0.6:140|290:0.28|0.16')
+    eco = '[0:a]aresample=44100,aecho=0.8:0.7:90|210|430:0.32|0.22|0.12,lowpass=f=7000'
+    for arch, voz, txt in L:
+        fx = coro if arch.startswith('d1_cri') else eco if re.match(r'd\d?_arc', arch) else None
+        if not fx or (solo and arch not in solo): continue
+        ruta = os.path.join(DEST, arch + '.mp3'); tmp = ruta + '.tmp.mp3'
+        base = ['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', ruta]
+        subprocess.run(base + ['-filter_complex', fx + ',apad=pad_dur=0.7', '-ac', '1', '-b:a', '128k', tmp], check=True)
+        d = mide(tmp); g = min(objetivo - d['vol'], -1.5 - d['pico'] + 6)
+        subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', tmp, '-af',
+                        f'volume={g:.1f}dB,alimiter=limit=0.89,afade=t=in:d=0.02', '-ac', '1', '-b:a', '128k', ruta], check=True)
+        os.remove(tmp); n = mide(ruta); print(arch, n['dur'], n['vol'], flush=True)
