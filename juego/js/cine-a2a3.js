@@ -356,6 +356,8 @@ const TEX=fem=>({a2_narr:'Eras '+(fem?'la':'el')+' contramaestre de Ojo Rojo. Ah
  a3_narr4:'En el cristal se encienden caras que nunca habías visto. Y bajo la luz aparecen marcas grabadas: la carta ya tuvo otros dueños.',
  a3_trip_m:'¿Tres rutas, capitán?',a3_trip_f:'¿Tres rutas, capitana?',a3_cap:'Tres rutas. Y un tesoro al final de todas.',a3_com:'La carta ha cruzado la Frontera. Se ha abierto.'});
 const QU={ojoH:['Ojo Rojo · holograma','#ff4d6d'],com:['Voz del comunicador','#c8a04a']};
+/* lo que reutilizan las cinemáticas de las otras campañas */
+CINE.X={puente,roca,comunes};
 CINE.PELIS=Object.assign(CINE.PELIS||{},{
  a2:K=>({planos:planosA2(K),textos:TEX(K.fem),quien:QU,amb:null}),a2a:K=>({planos:planosA2(K,'a'),textos:TEX(K.fem),quien:QU,amb:null}),a2b:K=>({planos:planosA2(K,'b'),textos:TEX(K.fem),quien:QU,amb:null}),
  a3:K=>({planos:planosA3(K),textos:TEX(K.fem),quien:QU,amb:null})});

@@ -12,4 +12,6 @@ function cargarVoz(nombre){const url=VOZ_DIR+nombre+'.mp3',vol=()=>Math.min(1,(O
  return fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(buf=>({dur:buf.duration,play:()=>{
   const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;g.gain.value=vol();s.connect(g);g.connect(BUS.comp);s.start();return()=>{try{s.stop()}catch(e){}}}})).catch(porElemento)}
 
-function cinematicaPrologo(cb){if(OPC.dialogos===false||!P){cb();return}cinematicaA1(cb)}
+function cinematicaPrologo(cb){if(OPC.dialogos===false||!P){cb(false);return}cinematicaA1(cb)}
+/* cinematica('a2',cb,sin): reproduce una película de CINE.PELIS. Con los diálogos desactivados (o si no existe) hace `sin`, lo que había antes, o sigue sin más */
+function cinematica(peli,cb,sin){if(OPC.dialogos===false||!P||!(window.CINE&&CINE.PELIS&&CINE.PELIS[peli])){(sin||cb)();return}cinematicaPeli(peli,cb)}

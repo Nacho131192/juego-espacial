@@ -366,13 +366,14 @@ function cinematicaA1(cb,opc={}){
  let vivo=1,iP=Math.max(0,LISTA.indexOf(PLANOS[opc.plano||0])),t0=0,activas=[],sonados={},pausaT=opc.t;
  const volM=k=>{if(BUS)BUS.mus.gain.setTargetAtTime(volMus()*VM*k,AC.currentTime,.08)};
  const parar=()=>{for(const s of activas)try{s.parar()}catch(e){}activas=[];volM(1)};
- const cerrar=()=>{if(!vivo)return;vivo=0;parar();MUS.forzado=null;AMB.forzado=null;if(BUS)volumenes();c.remove();btn.remove();removeEventListener('keydown',tecla);escena=escPrev;cb&&cb()};
+ /* cb recibe true si el jugador la ha saltado (botón o Esc), para no encadenarle otra detrás */
+ const cerrar=salt=>{if(!vivo)return;vivo=0;parar();MUS.forzado=null;AMB.forzado=null;if(BUS)volumenes();c.remove();btn.remove();removeEventListener('keydown',tecla);escena=escPrev;cb&&cb(salt===true)};
  const dv=(n,o)=>(o&&o.d)||(VOCES[n]&&VOCES[n].dur)||2.5;
  const durDe=p=>Math.max(p.dur,...p.voces.filter(v=>!(v[3]&&v[3].cola)).map(([n,a,,o])=>a+dv(n,o)+.5));
  const entra=()=>{t0=performance.now();sonados={};pasoT=0;disp.on=0;comp.on=0;const st=$('#estado');if(st&&LISTA[iP])st.textContent=LISTA[iP].n};
  const siguiente=()=>{parar();iP++;if(iP>=LISTA.length){cerrar();return}entra()};
- const tecla=e=>{if(e.key==='Escape'){e.preventDefault();cerrar()}else if([' ','Enter'].includes(e.key)){e.preventDefault();siguiente()}};
- c.addEventListener('pointerdown',siguiente);btn.addEventListener('click',e=>{e.stopPropagation();cerrar()});addEventListener('keydown',tecla);
+ const tecla=e=>{if(e.key==='Escape'){e.preventDefault();cerrar(true)}else if([' ','Enter'].includes(e.key)){e.preventDefault();siguiente()}};
+ c.addEventListener('pointerdown',siguiente);btn.addEventListener('click',e=>{e.stopPropagation();cerrar(true)});addEventListener('keydown',tecla);
  window.A1cerrar=cerrar;window.A1ir=(p,t)=>{parar();iP=Math.max(0,LISTA.indexOf(PLANOS[p]));pausaT=t;alarma.on=0;entra()};window.A1A=A;
  function cuadro(){if(!vivo)return;const tC=performance.now(),p=LISTA[iP],t=pausaT!=null?pausaT:(performance.now()-t0)/1000,Dd=durDe(p);
   MUS.intForzado=p.musica;
