@@ -9,8 +9,10 @@ function lanzar(opc){if(window.A1cerrar)try{window.A1cerrar()}catch(e){}const pr
 addEventListener('load',()=>{const sc=$('#selCap'),sp=$('#selPlano'),sv=$('#selNave');for(const[id,c]of Object.entries(CAPITANES))sc.insertAdjacentHTML('beforeend',`<option value="${id}">${c.n}</option>`);
  for(const s of SHIPS)sv.insertAdjacentHTML('beforeend',`<option value="${s.id}">${s.n}</option>`);
  sp.insertAdjacentHTML('beforeend','<option value="">(desde el principio)</option>'+NOMBRES.map((n,i)=>`<option value="${i}">Plano ${i+1}</option>`).join(''));
- $('#btnVer').onclick=()=>lanzar({plano:+sp.value||0});sp.onchange=()=>{if(sp.value!=='')lanzar({plano:+sp.value})};
+ /* variantes de C2: a1.html?peli=c2&eco=1&reflejo=1&colonos=24 */
+ const qv=new URLSearchParams(location.search),VAR=()=>({...(qv.has('eco')?{eco:qv.get('eco')==='1'}:{}),...(qv.has('reflejo')?{reflejo:qv.get('reflejo')==='1'}:{}),...(qv.has('colonos')?{colonos:+qv.get('colonos')}:{})});
+ $('#btnVer').onclick=()=>lanzar({plano:+sp.value||0,...VAR()});sp.onchange=()=>{if(sp.value!=='')lanzar({plano:+sp.value,...VAR()})};
  /* para comprobarla sin tocar nada: a1.html?plano=4&t=3.2&cap=nera&nave=garza enseña ese instante, quieto */
  const qs=new URLSearchParams(location.search);if(qs.get('cap'))sc.value=qs.get('cap');if(qs.get('nave'))sv.value=qs.get('nave');if(qs.get('peli'))$('#selPeli').value=qs.get('peli');
- if(qs.has('plano'))setTimeout(()=>lanzar({plano:+qs.get('plano'),t:qs.has('t')?+qs.get('t'):undefined,sinLuz:qs.get('luz')==='0',lupa:qs.get('lupa')?qs.get('lupa').split(',').map(Number):null}),300)});
+ if(qs.has('plano'))setTimeout(()=>lanzar({plano:+qs.get('plano'),t:qs.has('t')?+qs.get('t'):undefined,sinLuz:qs.get('luz')==='0',lupa:qs.get('lupa')?qs.get('lupa').split(',').map(Number):null,...VAR()}),300)});
 })();

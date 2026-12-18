@@ -72,6 +72,20 @@ En `juego/js/cine-b.js`. **Enganchadas en el juego desde la versión 0.30.1** (1
 - **Comprobado:** los 19 planos se dibujan sin errores y las dos películas se han reproducido enteras, con Varo y la Mula. Sin oír el sonido ni medir la fluidez.
 - **Flojo:** en el Cementerio el Anciano se ve desde arriba (es el dibujo del combate) y los leviatanes de la manada, de perfil; y B2 no pasa a la pieza común F4, que no existe todavía.
 
+## C1 y C2 · El canto del Enjambre (18-12-2026)
+
+En `juego/js/cine-c.js`. **Enganchadas en el juego desde la versión 0.31.0** (18-12-2026, por decisión de Nacho): C1 sale al empezar la campaña en lugar de la escena `enj_inicio`, y C2 al romper el corazón de la Colmena Madre en lugar de `enj_final`. Con los diálogos desactivados salen las escenas de siempre.
+
+- **C1 · La colmena despierta**, 7 planos: la carta zumba, la Reina cae (recuerdo), la colmena abre los ojos (asteroide hueco, pared de capullos y la luna capullo), la colonia (exterior, sala de radio y la misma sala infestada), la cuarentena, el puente y la marea con el título.
+- **C2 · Hay otra que canta**, 8 planos: el corazón se rompe, se funden, la jaula, dos luces, la colmena se cierra, los colonos, la radio y el cierre.
+- **C2 cambia con la partida.** El plano «Dos luces» solo sale si ya llevas el fragmento del Eco (con el Reflejo además, cambia la frase). «Los colonos» tiene tres versiones: 20 o más, de 1 a 19, y ninguno. En la página de pruebas se fuerzan por dirección: `a1.html?peli=c2&eco=1&reflejo=1&colonos=24`.
+- Lo nuevo que sirve para otras campañas: `membrana` (material de colmena), `mole` (un cuerpo grande y macizo: asteroide o capullo), `planeta` (el limbo visto desde la órbita), `traza` (una onda de radio en una pantalla), y las naves de la Armada, la incineradora y las lanzaderas civiles ya giradas.
+- Usa el arte que ya tenía el juego para la Reina, la Colmena Madre, la incineradora y las fragatas de la Armada.
+- **Sin voz:** las 16 frases salen como subtítulo. La frase larga de la jaula va partida en dos para que quepa.
+- **Comprobado:** los 15 planos se dibujan sin errores y las dos películas se han reproducido enteras, con Varo y la Mula. C2, entera con Eco y 24 colonos; las versiones de 0 y 5 colonos, solo en imagen quieta. Sin oír el sonido ni medir la fluidez.
+- **Cambios respecto al guion:** la cámara de «La jaula» no retrocede (se abre la luz desde el capitán); en «La radio» no hay acercamiento, sino corte a la pantalla; en «Los colonos» no sale la niña de la ventanilla; la operadora de radio usa el dibujo de un colono; los pétalos de la Colmena Madre se pintan aparte para poder cerrarlos.
+- **Texto nuevo sin validar:** la frase de las tres luces («Los otros dos fragmentos vibran al lado del nuevo. Dos luces más. Ya son tres.»).
+
 ## Las voces revisadas (18-12-2026)
 
 Nacho pidió voces en la cantina y dijo que Ojo Rojo sonaba a niño. Medido: iba a 343 Hz de tono medio (un hombre gritando ronda 180–250). Nacho oyó las nuevas, dijo que estaban mejor y pidió dejarlas como definitivas (versión 0.27.2).
@@ -86,7 +100,7 @@ Nacho pidió voces en la cantina y dijo que Ojo Rojo sonaba a niño. Medido: iba
 ## Lo siguiente
 
 1. **Preparación en móvil, sin medir.** Antes de empezar, la cinemática pinta sus decorados: unos 6 segundos en este ordenador, con un cartel de «Preparando la película». En un móvil puede tardar bastante más. La solución prevista es guardar los decorados ya pintados como imágenes (solo la nave del hangar depende de la partida).
-2. Seguir con C1 y C2 (Enjambre), D1 a D3 (Velo), el Arca y las comunes F1 a F5. El motor ya sirve para las demás: decorado nuevo en `cine-decorados.js` y planos en un archivo como `cine-a1.js`.
+2. Seguir con D1 a D3 (Velo), el Arca y las comunes F1 a F5. El motor ya sirve para las demás: decorado nuevo en `cine-decorados.js` y planos en un archivo como `cine-a1.js`.
 3. Validar el guion del prólogo (J1, A2, J2, A3) y cerrar las decisiones abiertas de la biblia.
 4. Pendiente de A1: el guardia no bosteza ni se rasca; Vantor y Hessel (ver voces); probar el resto de capitanes y naves.
 
