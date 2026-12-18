@@ -50,4 +50,4 @@ En GitHub se ejecutan solas en cada subida a `main` (pestaña Actions).
 
 ## Voces del prólogo
 
-Las voces de la cinemática del prólogo están en `juego/audio/voces/prologo/` (27 archivos MP3, unos 1,6 MB). Se generaron una sola vez con ElevenLabs v3 a través de Pollinations con `herramientas/voces_prologo.py`, que tiene el guion y el reparto de voces. Para regenerar una frase: `py herramientas/voces_prologo.py nombre_del_archivo` (necesita una clave de Pollinations; el servicio cobra por uso).
+Las voces de la cinemática del prólogo están en `juego/audio/voces/prologo/` (41 archivos MP3). Se generaron una sola vez con ElevenLabs v3 a través de Pollinations con `herramientas/voces_prologo.py`, que tiene el guion y el reparto de voces. Para regenerar una frase: `python herramientas/voces_prologo.py nombre_del_archivo` (necesita la variable `POLLINATIONS_API_KEY`; el servicio cobra por uso). El script explica cómo escribir los prompts.

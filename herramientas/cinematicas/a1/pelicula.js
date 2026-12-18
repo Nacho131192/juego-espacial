@@ -343,10 +343,7 @@ function cinematicaA1(cb,opc={}){
  const textoDe=n=>TEXTO[n]||(n.startsWith('cap1')?'Ya es mía.':n.startsWith('cap2')?'Pues abrámonos paso.':n.startsWith('trip1')?(fem?'¡Capitana':'¡Capitán')+', por aquí! Los guardias bajan a la bodega.':'Hay que llegar al puente del carguero y soltar amarras. ¡Ya!');
  const LISTA=PLANOS.filter(Boolean);
  LISTA.forEach(p=>{p.voces=!p.voz?[]:Array.isArray(p.voz[0])?p.voz:[p.voz]});
- /* voces revisadas (herramientas/voces_a1.py): están en la carpeta de pruebas hasta que Nacho las apruebe.
-    opc.voces='viejas' reproduce las de antes; opc.ojo elige la candidata de Ojo Rojo */
- const NUEVAS=new Set(['guardia1','trip1_brask_m','trip1_brask_f','trip2_brask','cap1_hessel','cap2_vantor','ojo_risa','ojo_brindis','coro_1','coro_2','coro_3','jaleo']),viejas=opc.voces==='viejas';
- const archivo=n=>n==='ojo'?(viejas?'ojo':'pruebas/ojo_'+(opc.ojo||'james')):NUEVAS.has(n)&&!(viejas&&!n.match(/^(ojo_|coro_|jaleo)/))?'pruebas/'+n:n;
+ const archivo=n=>n;
  /* como cargarVoz, pero con volumen por frase */
  const cargaClip=n=>(!AC||!BUS||location.protocol==='file:')?cargarVoz(n):fetch(VOZD+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(buf=>({dur:buf.duration,play:(v=1)=>{
    const sc=AC.createBufferSource(),g=AC.createGain();sc.buffer=buf;g.gain.value=Math.min(1.4,(OPC.sonido??.6)*1.5*v);sc.connect(g);g.connect(BUS.comp);sc.start();return()=>{try{g.gain.setTargetAtTime(0,AC.currentTime,.03);sc.stop(AC.currentTime+.15)}catch(e){}}}})).catch(()=>cargarVoz(n));
@@ -398,19 +395,11 @@ const partidaDemo=cap=>({cap:{id:cap,vida:20,nivel:1,xp:0},trip:[{id:'rook',n:TR
  nave:{id:'mula',casco:0,up:{canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},salas:{camarotes:1,esclusa:1,armeria:1,bodega:1,enfermeria:0,puente:1}}});
 const NOMBRES=['P01 · Cartón de título','P02 · Puerto Garfio','P03 · La cantina','P04 · El hangar','P05 · El pasillo','P06 · La cerradura','P07 · El camarote','P08 · La Carta del Vacío','P09 · El capitán','P10 · Coge la carta','P11 · La cantina se calla','P12 · El intercomunicador','P13 · La huida','P14 · La compuerta','P15 · A contraluz'];
 function lanzar(opc){if(window.A1cerrar)try{window.A1cerrar()}catch(e){}const prev=P;P=partidaDemo($('#selCap').value);const nv=$('#selNave').value;if(SHIPS.find(s=>s.id===nv))P.nave.id=nv;OPC.dialogos=true;
- cinematicaA1(()=>{P=prev;$('#estado').textContent='Fin. Puedes verla otra vez o cambiar de capitán.'},{...opc,voces:$('#selVoces').value,ojo:$('#selOjo').value})}
+ cinematicaA1(()=>{P=prev;$('#estado').textContent='Fin. Puedes verla otra vez o cambiar de capitán.'},opc)}
 addEventListener('load',()=>{const sc=$('#selCap'),sp=$('#selPlano'),sv=$('#selNave');for(const[id,c]of Object.entries(CAPITANES))sc.insertAdjacentHTML('beforeend',`<option value="${id}">${c.n}</option>`);
  for(const s of SHIPS)sv.insertAdjacentHTML('beforeend',`<option value="${s.id}">${s.n}</option>`);
  sp.insertAdjacentHTML('beforeend','<option value="">(desde el principio)</option>'+NOMBRES.map((n,i)=>`<option value="${i}">${n}</option>`).join(''));
  $('#btnVer').onclick=()=>lanzar({plano:+sp.value||0});sp.onchange=()=>{if(sp.value!=='')lanzar({plano:+sp.value})};
- /* comparador de voces: la de antes y la nueva de cada frase revisada */
- const D0='../../juego/audio/voces/prologo/',FR=[['Ojo Rojo · intercomunicador',['ojo'],['pruebas/ojo_james','pruebas/ojo_onyx','pruebas/ojo_josh']],['Ojo Rojo · brindis (nueva)',[],['pruebas/ojo_brindis']],['Ojo Rojo · carcajada (nueva)',[],['pruebas/ojo_risa']],
-  ['Piratas · «¡Por Ojo Rojo!» (nuevas)',[],['pruebas/coro_1','pruebas/coro_2','pruebas/coro_3']],['Jaleo de la cantina (nuevo)',[],['pruebas/jaleo']],['Guardia que bosteza',['guardia1'],['pruebas/guardia1']],
-  ['Brask · «¡Capitán, por aquí!»',['trip1_brask_m'],['pruebas/trip1_brask_m']],['Brask · «¡Capitana, por aquí!»',['trip1_brask_f'],['pruebas/trip1_brask_f']],['Brask · «Hay que llegar al puente»',['trip2_brask'],['pruebas/trip2_brask']],
-  ['Hessel · «Ya es mía»',['cap1_hessel'],['pruebas/cap1_hessel']],['Vantor · «Pues abrámonos paso»',['cap2_vantor'],['pruebas/cap2_vantor']]];
- let au=null;const bot=(a,cl2)=>`<button data-au="${a}" class="${cl2}">▶ ${a.replace('pruebas/','').replace(/^ojo_(james|onyx|josh)$/,'$1')}</button>`;
- $('#comparador').innerHTML=FR.map(([t,v,n])=>`<div><span>${t}</span> ${v.map(a=>bot(a,'')).join('')||'<i>no había</i>'} <b>→</b> ${n.map(a=>bot(a,'p')).join('')}</div>`).join('');
- $('#comparador').onclick=e=>{const a=e.target.dataset&&e.target.dataset.au;if(!a)return;if(au)au.pause();au=new Audio(D0+a+'.mp3');au.play()};
  /* para comprobarla sin tocar nada: a1.html?plano=4&t=3.2&cap=nera&nave=garza enseña ese instante, quieto */
  const qs=new URLSearchParams(location.search);if(qs.get('cap'))sc.value=qs.get('cap');if(qs.get('nave'))sv.value=qs.get('nave');
  if(qs.has('plano'))setTimeout(()=>lanzar({plano:+qs.get('plano'),t:qs.has('t')?+qs.get('t'):undefined,sinLuz:qs.get('luz')==='0',lupa:qs.get('lupa')?qs.get('lupa').split(',').map(Number):null}),300)});

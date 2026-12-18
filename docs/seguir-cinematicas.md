@@ -40,22 +40,19 @@ El hangar se ve en picado, como las salas del juego, para poder usar el dibujo r
 - Los 15 planos se dibujan sin errores. Reproducida entera de principio a fin, con el panel a la vista: 60 cuadros por segundo y ningún error.
 - La preparación tarda unos 6 segundos (antes, 3,4 con un solo decorado detallado).
 - Probada con Varo y la Mula. Con Nera y la Garza, solo dos planos (hangar y coger la carta), en imagen quieta. **Sin probar el resto de capitanes y naves.**
-- El sonido se ha reproducido, pero **no lo he oído**: hay que escucharla para ajustar volúmenes y tiempos.
+- El sonido se ha reproducido, pero no lo puedo oír: los volúmenes y tiempos de la cantina los ha oído Nacho solo por encima.
 - Zhe sigue diciendo sus frases con voz (decisión abierta 7 de la biblia).
 
 ## Las voces revisadas (18-12-2026)
 
-Nacho pidió voces en la cantina y dijo que Ojo Rojo sonaba a niño. Medido: la voz de Ojo Rojo iba a 343 Hz de tono medio (un hombre gritando ronda 180–250).
+Nacho pidió voces en la cantina y dijo que Ojo Rojo sonaba a niño. Medido: iba a 343 Hz de tono medio (un hombre gritando ronda 180–250). Nacho oyó las nuevas, dijo que estaban mejor y pidió dejarlas como definitivas (versión 0.27.2).
 
-- Las voces nuevas están en `juego/audio/voces/prologo/pruebas/` y **no sustituyen todavía a las de antes**. Se generan con `herramientas/voces_a1.py`, que tiene los prompts y explica cómo escribirlos.
-- En la página hay un selector «Voces» (revisadas o las de antes), otro para la voz de Ojo Rojo y «Comparar voces», que reproduce la de antes y la nueva de cada frase.
-- Ojo Rojo: tres candidatas. `james` (145 Hz, la que suena por defecto), `onyx` (188 Hz) y `josh` (182 Hz; esta es de la primera tanda y dura 6,9 s, con pausas largas).
-- Cantina: brindis y carcajada de Ojo Rojo (con `james`), «¡Por Ojo Rojo!» con tres voces, y un efecto de jaleo de taberna.
+- Ya están en `juego/audio/voces/prologo/` (41 archivos). Afectan también al prólogo que hay hoy en el juego, que usa los mismos archivos.
+- Ojo Rojo pasa de la voz `fin` a `james` (145 Hz). Con esa voz están también el brindis y la carcajada de la cantina.
+- Cantina: brindis y carcajada de Ojo Rojo, «¡Por Ojo Rojo!» con tres voces, y un efecto de jaleo de taberna.
 - Rehechas por tono o ritmo: Brask (de unos 200 Hz a 132–152), el guardia que bosteza (de 194 a 138, con bostezo), Hessel «Ya es mía» y Vantor «Pues abrámonos paso».
 - **Sin resolver:** Vantor sigue tardando 2,4 s en su frase (el resto, 1,5). Hessel dice la frase en 1,4 s pero muy bajo de volumen.
-- **Nadie las ha oído todavía:** solo están medidas (tono, duración, pausas). Falta el oído de Nacho.
-- Cuando Nacho elija: copiar las aprobadas a `juego/audio/voces/prologo/` (la de Ojo Rojo, como `ojo.mp3`), pasar sus prompts a `voces_prologo.py` y, si la voz de Ojo Rojo no es `james`, regenerar el brindis y la carcajada con `OJO_VOZ=...`.
-- El servicio cobra por uso. Se hicieron 17 generaciones (2 de ellas, repeticiones de Ojo Rojo para quitar pausas).
+- Todas las frases, voces y prompts están en `herramientas/voces_prologo.py`, que explica cómo escribirlos. El servicio cobra por uso.
 
 ## Lo siguiente
 
