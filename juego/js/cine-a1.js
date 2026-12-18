@@ -1,4 +1,5 @@
-/* Cinemática A1 (versión nueva) · «La huida de Puerto Garfio» · planos y reproductor
+/* Capitán del vacío: cinemática del prólogo (A1) · «La huida de Puerto Garfio» · planos y reproductor
+   Usa cine-base.js y cine-decorados.js. La llama cinematicaPrologo (prologo.js). Página de pruebas: herramientas/cinematicas/a1.html.
    La película mide 640×278 (panorámica) con el píxel del juego. Guion: docs/guion/01-ojo-rojo.md.
    Toque o espacio: plano siguiente. «Saltar ▸» o Esc: se acaba. */
 (()=>{
@@ -33,10 +34,10 @@ function gema(g,cx,cy,rad,ang,o={}){const N=7,V=[],V2=[],top=[0,-1.35*rad,0],bot
   g.globalAlpha=.75*o.mapa;g.strokeStyle='#eafcff';g.lineWidth=.5;g.beginPath();pts.slice(0,6).forEach(([X,Y],i)=>i?g.lineTo(X,Y):g.moveTo(X,Y));g.moveTo(pts[6][0],pts[6][1]);g.lineTo(pts[1][0],pts[1][1]);g.lineTo(pts[7][0],pts[7][1]);g.stroke();g.fillStyle='#ffffff';for(const[X,Y]of pts)g.fillRect(X-.67,Y-.67,1.34,1.34);g.globalAlpha=1}}
 
 function cinematicaA1(cb,opc={}){
- audio();const cap=P.cap.id,CAP=CAPITANES[cap],fem=!!CAP.fem,tA=P.trip[0].id,tB=(P.trip[1]||P.trip[0]).id,vozT=id=>['rook','ondo','ixa','brask'].includes(id)?id:'brask';
+ audio();const cap=P.cap.id,CAP=CAPITANES[cap],fem=!!CAP.fem,TR0=P.trip[0]||{id:'brask',n:TRIPS.brask.n},TR1=P.trip[1]||TR0,tA=TR0.id,tB=TR1.id,vozT=id=>['rook','ondo','ixa','brask'].includes(id)?id:'brask';
  const[c,x]=cv2(W,H);c.className='cine-trans';JUEGO.appendChild(c);const escPrev=escena;escena='transicion';
  const[F,f]=cv2(FW,FH),[L,l]=cv2(FW,FH);
- const btn=document.createElement('button');btn.className='sec saltar-cine';btn.textContent='Saltar ▸';btn.style.top='calc(1.2cqw + 40px)';JUEGO.appendChild(btn);
+ const btn=document.createElement('button');btn.className='sec saltar-cine';btn.textContent='Saltar ▸';if(opc.barra)btn.style.top='calc(1.2cqw + 40px)';JUEGO.appendChild(btn);
  const cartel=tx=>{x.fillStyle='#000';x.fillRect(0,0,W,H);x.textAlign='center';x.font='8px Silkscreen';x.fillStyle='#4a5260';x.fillText(tx,W/2,H/2)};cartel('PREPARANDO LA PELÍCULA…');
 
  /* ---------- recursos: cada plano pide lo que necesita con nec(); se dibuja una sola vez ---------- */
@@ -127,8 +128,8 @@ function cinematicaA1(cb,opc={}){
 
  /* P04 · el hangar, en picado: tu carguero amarrado y la tripulación esperando en la escotilla */
  PLANOS[3]={n:'P04 · El hangar',dur:8.8,voz:['narr2',.5,'voz'],musica:1,son:[[3.2,'golpeB']],
-  pre(){const sh=SHIPS.find(q2=>q2.id===P.nave.id)||SHIPS[0],[w,h]=tamNave(sh),kk=276/h;
-   const nave=gira90(raster(Math.ceil(w*kk),Math.ceil(h*kk),SCN(shipP(P.nave.up,sh,P.nave.salas),kk))),caza=gira90(raster(36*2.1|0,33*2.1|0,SCN(CAZA(),2.1)));
+  pre(){const NV=P.nave||{},sh=SHIPS.find(q2=>q2.id===NV.id)||SHIPS[0],[w,h]=tamNave(sh),kk=276/h;
+   const nave=gira90(raster(Math.ceil(w*kk),Math.ceil(h*kk),SCN(shipP(NV.up||{canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},sh,NV.salas),kk))),caza=gira90(raster(36*2.1|0,33*2.1|0,SCN(CAZA(),2.1)));
    const d=nec('hangar',()=>D.hangar(nave,caza));fg('pirN',d.k);nec('tripH',()=>[fg('triA',d.k)[0],fg('triB',d.k)[0]].map(F2=>figTinte(F2,'#06070c',.5)));
    nec('cajaH',()=>{const[c2,g]=cv2(12,12);g.drawImage(raster(12,12,U.caja(6,11,10,.85)),-1,-1);return c2})},
   dib(t){const d=A.hangar,cam=ease((t-5.4)/3.2),P2=fg('pirN',d.k);
@@ -336,7 +337,7 @@ function cinematicaA1(cb,opc={}){
    luz(lerp(.4,.9,guarda)-(rojo?.3:0),[{x:gx,y:gy,r:260*(1-guarda),col:'rgba(92,225,255,.6)',a:.5*(1-guarda)},{x:286,y:50,r:110,f:.5},{x:498,y:50,r:110,f:.5},{x:FW/2,y:0,r:rojo?340:0,col:'rgba(255,40,30,.45)',a:.5,f:.4}])}};
 
  /* ---------- textos y voces ---------- */
- const QUIEN={'':['',''],ojoC:['Ojo Rojo','#ff4d6d'],coro:['Los piratas','#c88a6a'],voz:['','#aab4be'],cap:[CAP.n,'#e0a040'],ojo:['Ojo Rojo · por el intercomunicador','#ff4d6d'],guardia:['Guardia pirata','#c88a6a'],tripA:[P.trip[0].n,'#6cc8dc'],tripB:[(P.trip[1]||P.trip[0]).n,'#6cc8dc']};
+ const QUIEN={'':['',''],ojoC:['Ojo Rojo','#ff4d6d'],coro:['Los piratas','#c88a6a'],voz:['','#aab4be'],cap:[CAP.n,'#e0a040'],ojo:['Ojo Rojo · por el intercomunicador','#ff4d6d'],guardia:['Guardia pirata','#c88a6a'],tripA:[TR0.n,'#6cc8dc'],tripB:[TR1.n,'#6cc8dc']};
  const TEXTO={narr1:'Puerto Garfio. La guarida de Ojo Rojo, el pirata más temido del Cinturón de Kessa.',narr2:'Llevas meses siendo su contramaestre. Esta noche, por fin, te vas… y no piensas irte con las manos vacías.',
   narr3:'La Carta del Vacío. Un cristal que marca la ruta al tesoro del Leviatán.',guardia1:'Otra noche de guardia… y el jefe de juerga en la cantina.',ojo:'¿¡Quién anda en mi camarote!? ¡Que nadie salga del puerto!',ojo_brindis:'¡Bebed, perros! ¡Que mañana el Cinturón entero es nuestro!',coro_1:'¡Por Ojo Rojo!',
   guardia2_m:'¡Ahí está! ¡Es el contramaestre! ¡Cogedlo!',guardia2_f:'¡Ahí está! ¡Es la contramaestre! ¡Cogedla!'};
@@ -390,17 +391,5 @@ function cinematicaA1(cb,opc={}){
   if(!vivo)return;MUS.forzado='prologo';MUS.intForzado=0;AMB.forzado='pirata';if(BUS)volM(1);entra();window.A1lista=1;requestAnimationFrame(cuadro)})();
  return LISTA.map(p=>p.n)}
 
-/* ================= la barra de la prueba ================= */
-const partidaDemo=cap=>({cap:{id:cap,vida:20,nivel:1,xp:0},trip:[{id:'rook',n:TRIPS.rook.n,rol:'artillera',ko:0},{id:'ondo',n:TRIPS.ondo.n,rol:'mecanico',ko:0}],sector:1,
- nave:{id:'mula',casco:0,up:{canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},salas:{camarotes:1,esclusa:1,armeria:1,bodega:1,enfermeria:0,puente:1}}});
-const NOMBRES=['P01 · Cartón de título','P02 · Puerto Garfio','P03 · La cantina','P04 · El hangar','P05 · El pasillo','P06 · La cerradura','P07 · El camarote','P08 · La Carta del Vacío','P09 · El capitán','P10 · Coge la carta','P11 · La cantina se calla','P12 · El intercomunicador','P13 · La huida','P14 · La compuerta','P15 · A contraluz'];
-function lanzar(opc){if(window.A1cerrar)try{window.A1cerrar()}catch(e){}const prev=P;P=partidaDemo($('#selCap').value);const nv=$('#selNave').value;if(SHIPS.find(s=>s.id===nv))P.nave.id=nv;OPC.dialogos=true;
- cinematicaA1(()=>{P=prev;$('#estado').textContent='Fin. Puedes verla otra vez o cambiar de capitán.'},opc)}
-addEventListener('load',()=>{const sc=$('#selCap'),sp=$('#selPlano'),sv=$('#selNave');for(const[id,c]of Object.entries(CAPITANES))sc.insertAdjacentHTML('beforeend',`<option value="${id}">${c.n}</option>`);
- for(const s of SHIPS)sv.insertAdjacentHTML('beforeend',`<option value="${s.id}">${s.n}</option>`);
- sp.insertAdjacentHTML('beforeend','<option value="">(desde el principio)</option>'+NOMBRES.map((n,i)=>`<option value="${i}">${n}</option>`).join(''));
- $('#btnVer').onclick=()=>lanzar({plano:+sp.value||0});sp.onchange=()=>{if(sp.value!=='')lanzar({plano:+sp.value})};
- /* para comprobarla sin tocar nada: a1.html?plano=4&t=3.2&cap=nera&nave=garza enseña ese instante, quieto */
- const qs=new URLSearchParams(location.search);if(qs.get('cap'))sc.value=qs.get('cap');if(qs.get('nave'))sv.value=qs.get('nave');
- if(qs.has('plano'))setTimeout(()=>lanzar({plano:+qs.get('plano'),t:qs.has('t')?+qs.get('t'):undefined,sinLuz:qs.get('luz')==='0',lupa:qs.get('lupa')?qs.get('lupa').split(',').map(Number):null}),300)});
+window.cinematicaA1=cinematicaA1;
 })();

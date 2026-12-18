@@ -1,0 +1,16 @@
+/* Página de pruebas de la cinemática A1: barra para elegir capitán, nave y plano. La cinemática está en juego/js/cine-a1.js. */
+(()=>{
+const $=q=>document.querySelector(q);
+const partidaDemo=cap=>({cap:{id:cap,vida:20,nivel:1,xp:0},trip:[{id:'rook',n:TRIPS.rook.n,rol:'artillera',ko:0},{id:'ondo',n:TRIPS.ondo.n,rol:'mecanico',ko:0}],sector:1,
+ nave:{id:'mula',casco:0,up:{canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},salas:{camarotes:1,esclusa:1,armeria:1,bodega:1,enfermeria:0,puente:1}}});
+const NOMBRES=['P01 · Cartón de título','P02 · Puerto Garfio','P03 · La cantina','P04 · El hangar','P05 · El pasillo','P06 · La cerradura','P07 · El camarote','P08 · La Carta del Vacío','P09 · El capitán','P10 · Coge la carta','P11 · La cantina se calla','P12 · El intercomunicador','P13 · La huida','P14 · La compuerta','P15 · A contraluz'];
+function lanzar(opc){if(window.A1cerrar)try{window.A1cerrar()}catch(e){}const prev=P;P=partidaDemo($('#selCap').value);const nv=$('#selNave').value;if(SHIPS.find(s=>s.id===nv))P.nave.id=nv;OPC.dialogos=true;
+ cinematicaA1(()=>{P=prev;$('#estado').textContent='Fin. Puedes verla otra vez o cambiar de capitán.'},{...opc,barra:1})}
+addEventListener('load',()=>{const sc=$('#selCap'),sp=$('#selPlano'),sv=$('#selNave');for(const[id,c]of Object.entries(CAPITANES))sc.insertAdjacentHTML('beforeend',`<option value="${id}">${c.n}</option>`);
+ for(const s of SHIPS)sv.insertAdjacentHTML('beforeend',`<option value="${s.id}">${s.n}</option>`);
+ sp.insertAdjacentHTML('beforeend','<option value="">(desde el principio)</option>'+NOMBRES.map((n,i)=>`<option value="${i}">${n}</option>`).join(''));
+ $('#btnVer').onclick=()=>lanzar({plano:+sp.value||0});sp.onchange=()=>{if(sp.value!=='')lanzar({plano:+sp.value})};
+ /* para comprobarla sin tocar nada: a1.html?plano=4&t=3.2&cap=nera&nave=garza enseña ese instante, quieto */
+ const qs=new URLSearchParams(location.search);if(qs.get('cap'))sc.value=qs.get('cap');if(qs.get('nave'))sv.value=qs.get('nave');
+ if(qs.has('plano'))setTimeout(()=>lanzar({plano:+qs.get('plano'),t:qs.has('t')?+qs.get('t'):undefined,sinLuz:qs.get('luz')==='0',lupa:qs.get('lupa')?qs.get('lupa').split(',').map(Number):null}),300)});
+})();

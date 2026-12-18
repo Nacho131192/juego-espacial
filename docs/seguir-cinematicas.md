@@ -5,8 +5,8 @@ Nota para retomar las cinemáticas en otro equipo. Actualizada el 18-12-2026. No
 ## Dónde estamos
 
 1. **El guion nuevo está escrito y por validar.** Las 20 piezas, plano a plano, en [guion/00-biblia.md](guion/00-biblia.md) (índice y reglas) y un archivo por campaña. Las decisiones abiertas están al final de la biblia.
-2. **A1 («La carta», 15 planos) está rehecha entera** (18-12-2026), todo por código, a petición de Nacho: más detalle, escala revisada y nadie flotando. Falta que Nacho la vea y la valide.
-3. La versión anterior (las tres técnicas de prueba) se conserva en `herramientas/cinematicas/a1-anterior.html` y `a1-opcion1.js`. Los decorados generados con IA siguen en `fondos2/crudo/`; **no borrarlos**.
+2. **A1 («La carta», 15 planos) está rehecha entera y ya es el prólogo del juego** (versión 0.28.0, 18-12-2026). Nacho la vio, la dio por mejor y pidió meterla en el juego en lugar del prólogo antiguo.
+3. Las primeras pruebas (las tres técnicas) se conservan en `herramientas/cinematicas/a1-anterior.html` y `a1-opcion1.js`; su botón «Ver la actual» enseña ahora la cinemática nueva. Los decorados generados con IA siguen en `fondos2/crudo/`; **no borrarlos**.
 
 ## La página
 
@@ -21,11 +21,13 @@ No guarda nada ni cambia la partida: crea una partida de prueba y la deshace al 
 
 ## Cómo está hecha
 
-Tres archivos en `herramientas/cinematicas/a1/`:
+Tres archivos en `juego/js/` (desde la versión 0.28.0 forman parte del juego):
 
-- `base.js`: lo común. La lámina (`Lam`) que se pinta punto a punto, materiales con textura (`madera`, `chapa`, `rejilla`, `tela`, `piedra`), la luz pintada con tramado (`Lam.luz`), los objetos (`U.barril`, `U.mesa`, `U.caja`…) y los personajes (`figura`, `pisa`).
-- `decorados.js`: un decorado por función (`D.pasillo`, `D.cantina`, `D.camarote`, `D.pedestal`, `D.cerradura`, `D.garfio`, `D.hangar`, `D.intercom`, `D.compuerta`, `D.bodega`).
-- `pelicula.js`: los 15 planos (`PLANOS`), la carta (`gema`) y el reproductor.
+- `cine-base.js`: lo común. La lámina (`Lam`) que se pinta punto a punto, materiales con textura (`madera`, `chapa`, `rejilla`, `tela`, `piedra`), la luz pintada con tramado (`Lam.luz`), los objetos (`U.barril`, `U.mesa`, `U.caja`…) y los personajes (`figura`, `pisa`).
+- `cine-decorados.js`: un decorado por función (`D.pasillo`, `D.cantina`, `D.camarote`, `D.pedestal`, `D.cerradura`, `D.garfio`, `D.hangar`, `D.intercom`, `D.compuerta`, `D.bodega`).
+- `cine-a1.js`: los 15 planos (`PLANOS`), la carta (`gema`) y el reproductor. Expone `cinematicaA1(cb)`.
+
+`juego/js/prologo.js` se queda con la entrada (`cinematicaPrologo`, que llama a `cinematicaA1`) y la carga de voces. La cinemática antigua de diez planos se ha quitado. La barra de la página de pruebas está en `herramientas/cinematicas/a1-barra.js`.
 
 **Las tres reglas que corrigen los fallos de la versión anterior:**
 
@@ -56,9 +58,10 @@ Nacho pidió voces en la cantina y dijo que Ojo Rojo sonaba a niño. Medido: iba
 
 ## Lo siguiente
 
-1. Que Nacho vea A1 y diga qué corregir.
-2. Validar el guion del prólogo (J1, A2, J2, A3) y cerrar las decisiones abiertas de la biblia.
-3. Pasar A1 al juego (hoy es `cinematicaPrologo` en `juego/js/prologo.js`) y seguir con J1. Eso ya toca código del juego: pruebas, versión y commit. Al pasarla, conviene guardar los decorados ya pintados como imágenes para no esperar los 6 segundos.
+1. **Preparación en móvil, sin medir.** Antes de empezar, la cinemática pinta sus decorados: unos 6 segundos en este ordenador, con un cartel de «Preparando la película». En un móvil puede tardar bastante más. La solución prevista es guardar los decorados ya pintados como imágenes (solo la nave del hangar depende de la partida).
+2. Seguir con el resto de cinemáticas y con el guion de todas las campañas (lo que Nacho quiere hacer a continuación). El motor ya sirve para las demás: decorado nuevo en `cine-decorados.js` y planos en un archivo como `cine-a1.js`.
+3. Validar el guion del prólogo (J1, A2, J2, A3) y cerrar las decisiones abiertas de la biblia.
+4. Pendiente de A1: el guardia no bosteza ni se rasca; Vantor y Hessel (ver voces); probar el resto de capitanes y naves.
 
 ## Reglas de trabajo
 

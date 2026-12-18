@@ -1,5 +1,5 @@
-/* Cinemática A1 (versión nueva) · base común
-   No forma parte del juego todavía: es la maqueta de la cinemática. Guion: docs/guion/01-ojo-rojo.md.
+/* Capitán del vacío: base común de las cinemáticas (decorados pintados, materiales, luz, objetos y personajes)
+   Guion: docs/guion/. La usan cine-decorados.js y cine-a1.js.
 
    Tres reglas que cumple todo lo que se dibuja aquí:
    1. ESCALA. Cada decorado declara cuántos píxeles mide un metro (s). Los muebles y las puertas se dibujan con su medida

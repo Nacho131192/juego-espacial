@@ -10,7 +10,7 @@ Redactado el 17-12-2026 a partir del código (versión 0.26.0, más el bloque C 
 
 | Cinemática | Archivo | Campaña | Voces | Duración | Estado |
 |---|---|---|---|---|---|
-| Prólogo: la huida de Puerto Garfio | `juego/js/prologo.js` | Ojo Rojo | Sí (27 MP3) | unos 70 s | En el juego |
+| Prólogo: la huida de Puerto Garfio (A1, rehecha en la 0.28.0) | `juego/js/cine-a1.js` | Ojo Rojo | Sí (41 MP3) | unos 110 s | En el juego |
 | Caída del jefe | `juego/js/transicion.js` | Todas | No | 2,6 s (élite: 1,6 s) | En el juego |
 | Carta de navegación y salto | `juego/js/transicion.js` | Todas | No | 9,2 s | En el juego |
 | Victoria: el Acorazado partido | `juego/js/transicion.js` | Solo Ojo Rojo | No | 9,2 s | En el juego |
