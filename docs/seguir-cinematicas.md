@@ -86,6 +86,20 @@ En `juego/js/cine-c.js`. **Enganchadas en el juego desde la versión 0.31.0** (1
 - **Cambios respecto al guion:** la cámara de «La jaula» no retrocede (se abre la luz desde el capitán); en «La radio» no hay acercamiento, sino corte a la pantalla; en «Los colonos» no sale la niña de la ventanilla; la operadora de radio usa el dibujo de un colono; los pétalos de la Colmena Madre se pintan aparte para poder cerrarlos.
 - **Texto nuevo sin validar:** la frase de las tres luces («Los otros dos fragmentos vibran al lado del nuevo. Dos luces más. Ya son tres.»).
 
+## D1, D2 y D3 · El corazón del Velo (18-12-2026)
+
+En `juego/js/cine-d.js`. **Enganchadas en el juego**: D1 sale al empezar la campaña en lugar de la escena `vel_inicio`; al acabar sale D2 si superaste el examen del Archivero (final cálido) o D3 si lo venciste en combate (final frío), en lugar de `vel_final`. Con los diálogos desactivados salen las escenas de siempre. Nacho todavía no las ha visto.
+
+- **D1 · La llave rota**, 7 planos más uno por fragmento: la luz del Reflejo (rebota por el puente), el Velo (el muro de niebla), dentro de la niebla (la luz salta de cristal en cristal), los cristales hablan (el reflejo del puente en una cara de cristal; un segundo, el que lleva la carta es otro), «Pesa, ¿verdad?» (uno por cada fragmento que ya llevas), la expedición (la corbeta corta una aguja y Venn toma notas), el puente y el título.
+- **D2 · Lo que guardamos**, 7 planos: los anillos se paran, la llave (las piezas encajan, se ve la puerta un instante y se parte otra vez), los que la llevaron (dos siluetas en dos estanterías), el primero, el fragmento del Reflejo, alguien más lo sabe y la niebla se abre.
+- **D3 · Lo que es tuyo**, 5 planos: el Archivo roto, la llave que no llega a encajar, dos siluetas, el fragmento (cae al suelo y el capitán lo recoge) y las luces que se apagan.
+- **Cambian con la partida.** D1: los planos de «Pesa, ¿verdad?». D2, el plano «El primero»: con Varo se ve a sí mismo en el cristal, con Zhe recupera la voz, y con los demás dura 5 segundos y no tiene texto; Varo y Zhe dicen una frase más si ya viste el capítulo 3 de su historia. En la página de pruebas: `a1.html?peli=d1&eco=1&zumbido=1` y `a1.html?peli=d2&cap=varo&vis=3`.
+- Lo nuevo que sirve para otras campañas: `muro` y `bosque` (la niebla por fuera y por dentro, con las agujas de cristal y sus puntas para encenderlas), `archivo` (entero o roto), `arch` (el Archivero pintado en cada cuadro, para que los anillos giren, se alineen, se abran o estén partidos), `panel` (una estantería encendida como una ventana de luz), `sil` (siluetas), `esq` (una esquirla de cualquiera de los tres fragmentos) y `cri` (una nota de cristal).
+- Usa el arte que ya tenía el juego para Venn y su corbeta.
+- **Sin voz:** las 20 frases salen como subtítulo (6 de D1, 11 de D2 y 3 de D3; una del Archivero se repite en D2 y D3). El reproductor no intenta cargarlas (`SINVOZ` en `cine-a1.js`); al grabarlas hay que quitar esa excepción y añadir `d` a la regla de `archivo`.
+- **Comprobado:** todos los planos se dibujan sin errores, vistos uno a uno como imagen quieta, y un barrido automático cada medio segundo por todos los planos de siete variantes (D1 con y sin fragmentos; D2 con Varo, Zhe y Okoro; D3 con Hessel y Zhe) no da ningún error. D3 se ha reproducido entera a velocidad real (52 s, sin errores y con el sonido activo), y D1 arranca desde el juego y «Saltar» la cierra. **Sin comprobar:** D1 y D2 no se han reproducido enteras a velocidad real, y nadie ha visto el movimiento ni oído el sonido de ninguna.
+- **Cambios respecto al guion:** en «Los cristales hablan» el capitán de espaldas es una silueta oscura; la corbeta de la Armada se ve desde arriba, como en el juego, sobre un decorado de perfil; en el puente, la tripulación no se tapa los oídos (se encoge y la imagen tiembla); en D2, «La llave» no gira la cámara; el Varo del cristal no levanta la mano (los dos se acercan y aparece una luz donde se tocarían); la cicatriz de Varo se pinta encima del dibujo; el plano del fragmento es un primer plano de la carta y no se la ve volver a la mano; en D3, «El Archivo roto» no se ve desde arriba; no pasan a la pieza común F4, que aún no existe.
+
 ## Las voces de A2 a C2 (18-12-2026)
 
 Nacho pidió voces para las seis cinemáticas, con el servicio de pago. Son 119 archivos en `juego/audio/voces/cine/`, hechos con `herramientas/voces_cine.py` (mismo servicio y mismas voces que A1).
@@ -110,7 +124,7 @@ Nacho pidió voces en la cantina y dijo que Ojo Rojo sonaba a niño. Medido: iba
 ## Lo siguiente
 
 1. **Preparación en móvil, sin medir.** Antes de empezar, la cinemática pinta sus decorados: unos 6 segundos en este ordenador, con un cartel de «Preparando la película». En un móvil puede tardar bastante más. La solución prevista es guardar los decorados ya pintados como imágenes (solo la nave del hangar depende de la partida).
-2. Seguir con D1 a D3 (Velo), el Arca y las comunes F1 a F5. El motor ya sirve para las demás: decorado nuevo en `cine-decorados.js` y planos en un archivo como `cine-a1.js`.
+2. Seguir con el Arca (E1 a E5) y las comunes F1 a F5. El Velo está hecho, sin voces. El motor ya sirve para las demás: decorado nuevo en `cine-decorados.js` y planos en un archivo como `cine-a1.js`.
 3. Validar el guion del prólogo (J1, A2, J2, A3) y cerrar las decisiones abiertas de la biblia.
 4. Pendiente de A1: el guardia no bosteza ni se rasca; Vantor y Hessel (ver voces); probar el resto de capitanes y naves.
 

@@ -357,13 +357,14 @@ function cinematicaA1(cb,opc={}){
  const LISTA=PLANOS.filter(Boolean);
  LISTA.forEach(p=>{p.voces=!p.voz?[]:Array.isArray(p.voz[0])?p.voz:[p.voz]});
  /* las voces de las demás películas están en audio/voces/cine (herramientas/voces_cine.py): las del capitán y las del tripulante llevan su nombre.
-    Un tripulante sin voz propia usa la del veterano de su mismo dibujo. */
- const vozC=id=>['rook','ondo','ixa','brask'].includes(id)?id:['rook','ondo','ixa','brask'][TRIPS[id]&&TRIPS[id].arte]||'brask';
+    Un tripulante sin voz propia usa la del veterano de su mismo dibujo.
+    Las del Velo (d1, d2, d3) aún no están grabadas: salen como subtítulo */
+ const SINVOZ=/^d\d?_/,vozC=id=>['rook','ondo','ixa','brask'].includes(id)?id:['rook','ondo','ixa','brask'][TRIPS[id]&&TRIPS[id].arte]||'brask';
  const archivo=n=>!/^[abc]\d_/.test(n)?n:'../cine/'+(/_cap[A-C]?$/.test(n)?n+'_'+cap:/_trip_[mf]$/.test(n)?n+'_'+vozC(tA):n==='a2_narr'?n+'_'+(fem?'f':'m'):n);
  /* como cargarVoz, pero con volumen por frase */
  const cargaClip=n=>(!AC||!BUS||location.protocol==='file:')?cargarVoz(n):fetch(VOZD+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(buf=>({dur:buf.duration,play:(v=1)=>{
    const sc=AC.createBufferSource(),g=AC.createGain();sc.buffer=buf;g.gain.value=Math.min(1.4,(OPC.sonido??.6)*1.5*v);sc.connect(g);g.connect(BUS.comp);sc.start();return()=>{try{g.gain.setTargetAtTime(0,AC.currentTime,.03);sc.stop(AC.currentTime+.15)}catch(e){}}}})).catch(()=>cargarVoz(n));
- const necesarias=[...new Set(LISTA.flatMap(p=>p.voces.map(v=>v[0])))],VOCES={};
+ const necesarias=[...new Set(LISTA.flatMap(p=>p.voces.map(v=>v[0]).filter(n=>!SINVOZ.test(n))))],VOCES={};
 
  /* ---------- reproducción ---------- */
  let vivo=1,iP=Math.max(0,LISTA.indexOf(PLANOS[opc.plano||0])),t0=0,activas=[],sonados={},pausaT=opc.t;
