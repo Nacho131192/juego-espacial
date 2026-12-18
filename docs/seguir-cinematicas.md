@@ -55,7 +55,7 @@ Nacho pidió voces en la cantina y dijo que Ojo Rojo sonaba a niño. Medido: la 
 - **Sin resolver:** Vantor sigue tardando 2,4 s en su frase (el resto, 1,5). Hessel dice la frase en 1,4 s pero muy bajo de volumen.
 - **Nadie las ha oído todavía:** solo están medidas (tono, duración, pausas). Falta el oído de Nacho.
 - Cuando Nacho elija: copiar las aprobadas a `juego/audio/voces/prologo/` (la de Ojo Rojo, como `ojo.mp3`), pasar sus prompts a `voces_prologo.py` y, si la voz de Ojo Rojo no es `james`, regenerar el brindis y la carcajada con `OJO_VOZ=...`.
-- El servicio cobra por uso. Se hicieron 20 generaciones (5 de ellas, repeticiones de Ojo Rojo para quitar pausas).
+- El servicio cobra por uso. Se hicieron 17 generaciones (2 de ellas, repeticiones de Ojo Rojo para quitar pausas).
 
 ## Lo siguiente
 
