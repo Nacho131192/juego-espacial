@@ -39,7 +39,7 @@ El detalle está en [campana-arca.md](campana-arca.md), «Fase 3, bloque C en el
 
 ## Lo siguiente
 
-**Para mañana (18-12-2026):** el plan de la bitácora, el legado y los escenarios nuevos está en [plan-bitacora-legado-escenarios.md](plan-bitacora-legado-escenarios.md). Está pendiente de que Nacho lo valide; si lo aprueba, se empieza por la fase 1 (la bitácora). Las cinemáticas se llevan en otra sesión.
+**Para mañana (18-12-2026):** el plan de la bitácora, el legado y los escenarios nuevos está en [plan-bitacora-legado-escenarios.md](plan-bitacora-legado-escenarios.md). Está pendiente de que Nacho lo valide; si lo aprueba, se empieza por la fase 1 (la bitácora). Las cinemáticas se llevan en otra sesión: su nota para retomarlas es [seguir-cinematicas.md](seguir-cinematicas.md).
 
 
 Con el Arca terminan todas las campañas. Después de probar los combates, toca recordar a Nacho la lista que dejó para el final ([pendientes.md](pendientes.md)): cinemáticas, abordajes nuevos por campaña y la revisión paso a paso (incluido el icono del jefe en la carta).

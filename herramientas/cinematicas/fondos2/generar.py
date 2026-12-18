@@ -9,17 +9,19 @@ CAB = {'apikey': '0000000000', 'Content-Type': 'application/json', 'Client-Agent
 DEST = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'crudo')
 ESTILO = ('detailed 16-bit pixel art game background, crisp pixels, limited dark palette, side-scrolling view, flat front view, '
           'cinematic moody lighting, deep shadows, science fiction pirate setting, no characters, no people, no text')
-NEG = 'people, person, character, figure, text, watermark, signature, logo, blurry, photo, 3d render, perspective corridor vanishing point, frame, border'
+NEG = 'people, person, character, figure, text, watermark, signature, logo, blurry, photo, 3d render, frame, border, ocean, sea, water, landscape, mountains, planet surface'
 # nombre: (ancho, alto, descripción)
 FONDOS = {
-    'garfio': (1216, 576, 'outer space, a huge dark asteroid pirate base bristling with docks, cranes, antenna towers and welded scrap ship hulls, '
-               'small amber lit windows, an orange glowing hangar mouth in the rock, searchlights, starfield and purple nebula behind'),
+    # las que empiezan por «!» no llevan el estilo común: la palabra «pirata» hacía que el modelo pintara un barco en el mar
+    'garfio': (1216, 576, '!detailed 16-bit pixel art, crisp pixels, dark palette, one single giant irregular grey rock asteroid alone in the middle of black starry outer space, '
+               'the rock is covered with industrial metal structures, antenna towers, cranes and rusty scrap metal plates bolted to the stone, many tiny yellow lit windows, '
+               'one glowing orange cave opening carved in the rock, searchlight beams, faint purple nebula far behind, pure black space all around, no ground'),
     'cantina': (1216, 576, 'interior of a rowdy pirate tavern inside a space station, long wooden bar with shelves of colored bottles, stacked barrels, '
                 'hanging oil lanterns, tattered red flag with a white skull on the wall, wooden tables, plank floor across the lower third of the image, warm amber light'),
     'hangar': (1216, 576, 'interior of a large dark spaceship hangar bay, steel wall panels, gantry cranes with hanging chains, hazard stripes, stacked cargo crates, '
                'fuel tanks, a big open bay door in the back wall showing stars, wide empty metal floor across the lower third of the image, cold blue light with amber lamps'),
-    'pasillo': (1216, 576, 'interior of a long dark metal space station corridor seen exactly from the side, wall of riveted steel panels with closed sliding doors, '
-                'pipes along the ceiling, red warning lamps above the doors, electrical boxes, metal grate floor across the lower third of the image, very dark'),
+    'pasillo': (1216, 576, '!detailed 16-bit pixel art game background, crisp pixels, dark palette, flat side-on view of a science fiction space station interior wall, '
+                'riveted steel bulkhead panels, closed metal hatches, pipes and cables along the ceiling, small red lamps, fuse boxes, steel grating floor across the lower third of the image, empty, dim'),
     'camarote': (1216, 576, 'interior of a pirate captain cabin on a space station, dark red wooden wall, big round porthole window showing stars, '
                  'red banner with a white skull, a desk with maps and a lit candle, treasure chests, shelves of bottles, an armchair, wooden plank floor across the lower third of the image, candle light'),
     'cerradura': (1216, 576, 'extreme close-up of a heavy riveted steel door, in the center a bone white skull emblem with one glowing red eye, '
@@ -34,7 +36,8 @@ def llama(ruta, datos=None):
 
 def pide(nombre, modelo, semilla):
     w, h, desc = FONDOS[nombre]
-    cuerpo = {'prompt': f'{ESTILO}, {desc} ### {NEG}', 'models': [modelo], 'nsfw': False, 'censor_nsfw': True, 'r2': True, 'shared': False,
+    texto = desc[1:] if desc.startswith('!') else f'{ESTILO}, {desc}'
+    cuerpo = {'prompt': f'{texto} ### {NEG}', 'models': [modelo], 'nsfw': False, 'censor_nsfw': True, 'r2': True, 'shared': False,
               'params': {'width': w, 'height': h, 'steps': 28, 'cfg_scale': 6.5, 'sampler_name': 'k_euler_a', 'n': 1, 'seed': str(semilla), 'karras': True}}
     return llama('/generate/async', cuerpo)['id']
 
@@ -54,7 +57,7 @@ if __name__ == '__main__':
             print('no se pudo pedir', n, getattr(e, 'read', lambda: b'')()[:300], e, flush=True)
         time.sleep(1.5)
     t0 = time.time()
-    while cola and time.time() - t0 < 1500:
+    while cola and time.time() - t0 < 5400:
         time.sleep(8)
         for n, i in list(cola.items()):
             try:

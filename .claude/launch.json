@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "juego",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8642", "--bind", "127.0.0.1"],
+      "port": 8642
+    },
+    {
+      "name": "cinematicas",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8651", "--bind", "127.0.0.1"],
+      "port": 8651
+    }
+  ]
+}
