@@ -45,6 +45,20 @@ El hangar se ve en picado, como las salas del juego, para poder usar el dibujo r
 - El sonido se ha reproducido, pero no lo puedo oír: los volúmenes y tiempos de la cantina los ha oído Nacho solo por encima.
 - Zhe sigue diciendo sus frases con voz (decisión abierta 7 de la biblia).
 
+## A2 y A3 (18-12-2026, versión 0.29.0)
+
+Hechas con el mismo motor, en `juego/js/cine-a2a3.js`. **Se ven en la página de pruebas, pero todavía no salen en el juego** (falta decidir cómo engancharlas; ver abajo).
+
+- **A2 · Soltar amarras**, 6 planos: el puente del carguero, las amarras que revientan, la salida de Puerto Garfio con los cazas detrás, el holograma de Ojo Rojo, la carta proyectando la ruta y el título.
+- **A3 · La carta se agrieta**, 11 planos: el golpe final, el Acorazado partiéndose, Hask en su cápsula, los fuegos artificiales, la Frontera, la grieta, las tres luces, las marcas, «Tres rutas», Victoria y la coda del Comprador.
+- Cómo verlas: en `a1.html`, selector «Película». Por dirección: `a1.html?peli=a2&plano=N&t=S` o `peli=a3`.
+- Cómo llamarlas desde el juego: `cinematicaPeli('a2',cb)`, `cinematicaPeli('a2a',cb)` (antes de J2), `cinematicaPeli('a2b',cb)` (después) y `cinematicaPeli('a3',cb)`.
+- El reproductor de `cine-a1.js` ahora sirve para cualquier película: cada una se registra en `CINE.PELIS` y recibe las herramientas (`K`). La carta (`gema`) admite grietas y caras de otros colores.
+- Decorados nuevos: `puente` (el del carguero, con ventanal transparente), `amarras`, `cinturon` y `roca`. El Acorazado y Hask usan el arte que ya tenía el juego.
+- **Sin voz:** todas las frases de A2 y A3 salen solo como subtítulo. Son 13 textos; grabarlos cuesta dinero (dos del capitán, por ocho voces; dos de tripulante, por cuatro voces y dos géneros).
+- **Comprobado:** los 17 planos se dibujan sin errores, y las dos películas se han reproducido enteras. Solo con Varo y la Mula, salvo un plano con Nera y la Garza. No he podido juzgar la fluidez (el panel estaba en segundo plano) ni oír el sonido.
+- **Por decidir para meterlas en el juego:** A2 sustituye a la escena de diálogo de después del prólogo jugable, y J2 (el combate con los cazas) no existe todavía; A3 sustituye a la escena de diálogo final y a la animación de victoria de la campaña de Ojo Rojo. La coda del Comprador (P11) era una propuesta por validar.
+
 ## Las voces revisadas (18-12-2026)
 
 Nacho pidió voces en la cantina y dijo que Ojo Rojo sonaba a niño. Medido: iba a 343 Hz de tono medio (un hombre gritando ronda 180–250). Nacho oyó las nuevas, dijo que estaban mejor y pidió dejarlas como definitivas (versión 0.27.2).
@@ -59,7 +73,7 @@ Nacho pidió voces en la cantina y dijo que Ojo Rojo sonaba a niño. Medido: iba
 ## Lo siguiente
 
 1. **Preparación en móvil, sin medir.** Antes de empezar, la cinemática pinta sus decorados: unos 6 segundos en este ordenador, con un cartel de «Preparando la película». En un móvil puede tardar bastante más. La solución prevista es guardar los decorados ya pintados como imágenes (solo la nave del hangar depende de la partida).
-2. Seguir con el resto de cinemáticas y con el guion de todas las campañas (lo que Nacho quiere hacer a continuación). El motor ya sirve para las demás: decorado nuevo en `cine-decorados.js` y planos en un archivo como `cine-a1.js`.
+2. Enganchar A2 y A3 en el juego cuando Nacho lo decida, y seguir con el resto de cinemáticas (F1 a F3 y las campañas del medio) y con el guion de todas las campañas. El motor ya sirve para las demás: decorado nuevo en `cine-decorados.js` y planos en un archivo como `cine-a1.js`.
 3. Validar el guion del prólogo (J1, A2, J2, A3) y cerrar las decisiones abiertas de la biblia.
 4. Pendiente de A1: el guardia no bosteza ni se rasca; Vantor y Hessel (ver voces); probar el resto de capitanes y naves.
 

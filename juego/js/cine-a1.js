@@ -13,7 +13,9 @@ const motivo=(v=.07)=>{nota(1318.5,0,.9,v);nota(1760,.16,.9,v);nota(2637,.32,1.6
 const golpe=(v=.2)=>{nota(70,0,.5,v,'triangle');nota(46,0,.7,v,'sine')};
 
 /* ---------- la carta: un cristal de siete caras que gira de verdad ---------- */
-const TC=['#0c3442','#17647a','#2fa6c4','#7fe4f8','#d8fbff'],TR=['#3a0a16','#7a1830','#c8324e','#ff6a84','#ffd0d8'],TA=['#101820','#1c2a34','#2a3c48','#3e5462','#5a7482'];
+const TC=['#0c3442','#17647a','#2fa6c4','#7fe4f8','#d8fbff'],TR=['#3a0a16','#7a1830','#c8324e','#ff6a84','#ffd0d8'],TA=['#101820','#1c2a34','#2a3c48','#3e5462','#5a7482'],
+ TV=['#0c3a1a','#1c7a3a','#3cc46a','#8af4a8','#dcffe4'],TB=['#0c1c4a','#1c3c9a','#3c6ce0','#8aa8ff','#dce6ff'],TF=['#12404a','#2a7c8c','#6ac8d4','#b4f0f4','#f0ffff'],TN=['#050508','#0a0a10','#12121a','#1a1a24','#262632'],TO=['#4a3408','#9a7214','#e0b030','#ffe07a','#fff6d0'];
+const PALG={c:TC,r:TR,a:TA,v:TV,b:TB,f:TF,n:TN,o:TO};
 function envolvente(Q){Q=[...Q].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
  for(const p of Q){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of[...Q].reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
  return[...lo.slice(0,-1),...up.slice(0,-1)]}
@@ -24,11 +26,15 @@ function gema(g,cx,cy,rad,ang,o={}){const N=7,V=[],V2=[],top=[0,-1.35*rad,0],bot
   if(big){cara([a,b,V2[i]],i);cara([V2[i],V2[(i+1)%N],b],i);cara([V2[i],V2[(i+1)%N],top],i)}else cara([a,b,top],i);
   cara([a,b,bot],i)}
  Fc.sort((a,b)=>a.z-b.z);const enc=o.enc??1;
- for(const q of Fc){const front=q.z>0,roja=q.i===(o.roja??0)&&o.rojaOn!==0,pal=roja?TR:enc>.5?TC:TA;let k=Math.round(cl(.5+q.s*.75)*3)+(front?1:0);k=cl(k,0,4);
+ for(const q of Fc){const front=q.z>0,pc=o.caras&&o.caras[q.i],roja=!pc&&q.i===(o.roja??0)&&o.rojaOn!==0,pal=pc?PALG[pc]:roja?TR:enc>.5?TC:TA;let k=Math.round(cl(.5+q.s*.75)*3)+(front?1:0);k=cl(k,0,4);
   g.globalAlpha=front?.94:.5;g.fillStyle=pal[front?k:Math.max(0,k-2)];g.beginPath();q.p.forEach((v,n)=>n?g.lineTo(cx+v[0],cy+v[1]):g.moveTo(cx+v[0],cy+v[1]));g.closePath();g.fill();
   if(front){g.globalAlpha=.55;g.strokeStyle=roja?'#ffb0bc':enc>.5?'#c8f6ff':'#5a7482';g.lineWidth=Math.max(.34,rad/90);g.stroke()}}
  g.globalAlpha=1;
  if(rad>5){const Hh=[];for(const v of[top,...V,bot])Hh.push([cx+v[0],cy+v[1]]);const hull=envolvente(Hh);g.strokeStyle='#0f0e16';g.lineWidth=Math.max(.67,rad/60);g.beginPath();hull.forEach(([X,Y],i)=>i?g.lineTo(X,Y):g.moveTo(X,Y));g.closePath();g.stroke()}
+ /* grietas: líneas quebradas que bajan por el cristal (o.grietas = cuánto han avanzado, 0..1) */
+ if(o.grietas>0){const G=[[[-.1,-1.2],[.05,-.7],[-.12,-.2],[.08,.3],[-.05,.9],[.04,1.5]],[[.3,-.6],[.18,-.1],[.34,.4],[.2,.9]],[[-.42,-.3],[-.28,.2],[-.4,.7],[-.2,1.1]],[[-.12,-.2],[-.4,0]],[[.08,.3],[.38,.5]]];
+  g.lineCap='round';for(const[k,L2]of G.entries()){const av=cl(o.grietas*G.length-k)*(L2.length-1);if(av<=0)continue;for(const[w,c]of[[Math.max(1.2,rad/26),'#05060a'],[Math.max(.4,rad/90),'#eafcff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();
+    L2.forEach(([X,Y],i)=>{if(i>av+1)return;const u=i>av?av-(i-1):1,px=i?L2[i-1]:L2[0],x2=cx+(px[0]+(X-px[0])*u)*rad,y2=cy+(px[1]+(Y-px[1])*u)*rad;i?g.lineTo(x2,y2):g.moveTo(x2,y2)});g.stroke()}}}
  /* mapa de estrellas dentro del cristal */
  if(o.mapa){const pts=[[-.3,-.5,.1],[.2,-.2,-.3],[-.1,.2,.3],[.35,.5,.1],[-.35,.7,-.2],[.05,.95,.2],[.3,-.6,.2],[-.2,-.1,-.3]].map(([X,Y,Z])=>{const c=Math.cos(ang*.6),s2=Math.sin(ang*.6);return[cx+(X*c-Z*s2)*rad,cy+Y*rad]});
   g.globalAlpha=.75*o.mapa;g.strokeStyle='#eafcff';g.lineWidth=.5;g.beginPath();pts.slice(0,6).forEach(([X,Y],i)=>i?g.lineTo(X,Y):g.moveTo(X,Y));g.moveTo(pts[6][0],pts[6][1]);g.lineTo(pts[1][0],pts[1][1]);g.lineTo(pts[7][0],pts[7][1]);g.stroke();g.fillStyle='#ffffff';for(const[X,Y]of pts)g.fillRect(X-.67,Y-.67,1.34,1.34);g.globalAlpha=1}}
@@ -81,7 +87,7 @@ function cinematicaA1(cb,opc={}){
   for(const q of luces)if(q.col&&q.r>0){const g=f.createRadialGradient(q.x,q.y,0,q.x,q.y,q.r*.8);g.addColorStop(0,q.col);g.addColorStop(1,'rgba(0,0,0,0)');f.globalAlpha=q.a??.35;f.fillStyle=g;f.fillRect(q.x-q.r,q.y-q.r,q.r*2,q.r*2)}f.restore()}
  const cono=(ox,oy,a,ab,Lg,col)=>{f.fillStyle=col;f.beginPath();f.moveTo(ox,oy);f.lineTo(ox+Math.cos(a-ab)*Lg,oy+Math.sin(a-ab)*Lg);f.lineTo(ox+Math.cos(a+ab)*Lg,oy+Math.sin(a+ab)*Lg);f.fill()};
  const suma=fn=>{f.save();f.globalCompositeOperation='lighter';fn();f.restore()};
- const halo=(X,Y,r,col,a=1)=>{const g=f.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');f.globalAlpha=a;f.fillStyle=g;f.fillRect(X-r,Y-r,r*2,r*2);f.globalAlpha=1};
+ const halo=(X,Y,r,col,a=1)=>{if(!(r>0))return;const g=f.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');f.globalAlpha=a;f.fillStyle=g;f.fillRect(X-r,Y-r,r*2,r*2);f.globalAlpha=1};
  const paso=(t,v)=>(t*v|0)%2;let pasoT=0;const pasos=(t,cada,vol)=>{if(t-pasoT>cada||t<pasoT){pasoT=t;if(AC&&BUS&&OPC.sonido)PASO.metal(BUS.sfx,AC.currentTime+.01,vol)}};
  const alarma={on:0,ult:-9};const sonarAlarma=t=>{if(alarma.on&&(t-alarma.ult>1.1||t<alarma.ult)){alarma.ult=t;sfx('alarma')}};
  const luzAlarma=(t,cx,cy,k=1)=>{const a=t*3.2;cono(cx,cy,a,.35,800,`rgba(255,40,30,${.12*k})`);cono(cx,cy,a+Math.PI,.35,800,`rgba(255,40,30,${.07*k})`);f.fillStyle=`rgba(255,30,30,${(.05+Math.max(0,Math.sin(t*6.4))*.1)*k})`;f.fillRect(0,0,FW,FH)};
@@ -336,26 +342,33 @@ function cinematicaA1(cb,opc={}){
    if(rojo){alarma.on=1;luzAlarma(t,FW/2,-10,1.2)}
    luz(lerp(.4,.9,guarda)-(rojo?.3:0),[{x:gx,y:gy,r:260*(1-guarda),col:'rgba(92,225,255,.6)',a:.5*(1-guarda)},{x:286,y:50,r:110,f:.5},{x:498,y:50,r:110,f:.5},{x:FW/2,y:0,r:rojo?340:0,col:'rgba(255,40,30,.45)',a:.5,f:.4}])}};
 
+ /* ---------- otras películas (cine-a2.js, cine-a3.js…): se registran en CINE.PELIS y reciben estas herramientas ---------- */
+ const K={f,F,A,nec,fg,pirV,luz,cono,suma,halo,estrellas,motas,paso,pasos,luzAlarma,alarma,gira90,llamas,gema,motivo,golpe,nota,cap,CAP,fem,tA,tB,TR0,TR1,vozT,MANGA,PIEL,ARTE,DIM,opc,sacudir:v=>{sacude=Math.max(sacude,v)}};
+ const DEF=opc.peli&&CINE.PELIS&&CINE.PELIS[opc.peli]?CINE.PELIS[opc.peli](K):null;
+ if(DEF){PLANOS.length=0;DEF.planos.forEach((p,i)=>PLANOS[i]=p)}
+
  /* ---------- textos y voces ---------- */
  const QUIEN={'':['',''],ojoC:['Ojo Rojo','#ff4d6d'],coro:['Los piratas','#c88a6a'],voz:['','#aab4be'],cap:[CAP.n,'#e0a040'],ojo:['Ojo Rojo · por el intercomunicador','#ff4d6d'],guardia:['Guardia pirata','#c88a6a'],tripA:[TR0.n,'#6cc8dc'],tripB:[TR1.n,'#6cc8dc']};
  const TEXTO={narr1:'Puerto Garfio. La guarida de Ojo Rojo, el pirata más temido del Cinturón de Kessa.',narr2:'Llevas meses siendo su contramaestre. Esta noche, por fin, te vas… y no piensas irte con las manos vacías.',
   narr3:'La Carta del Vacío. Un cristal que marca la ruta al tesoro del Leviatán.',guardia1:'Otra noche de guardia… y el jefe de juerga en la cantina.',ojo:'¿¡Quién anda en mi camarote!? ¡Que nadie salga del puerto!',ojo_brindis:'¡Bebed, perros! ¡Que mañana el Cinturón entero es nuestro!',coro_1:'¡Por Ojo Rojo!',
   guardia2_m:'¡Ahí está! ¡Es el contramaestre! ¡Cogedlo!',guardia2_f:'¡Ahí está! ¡Es la contramaestre! ¡Cogedla!'};
  const textoDe=n=>TEXTO[n]||(n.startsWith('cap1')?'Ya es mía.':n.startsWith('cap2')?'Pues abrámonos paso.':n.startsWith('trip1')?(fem?'¡Capitana':'¡Capitán')+', por aquí! Los guardias bajan a la bodega.':'Hay que llegar al puente del carguero y soltar amarras. ¡Ya!');
+ if(DEF){Object.assign(TEXTO,DEF.textos||{});Object.assign(QUIEN,DEF.quien||{})}
  const LISTA=PLANOS.filter(Boolean);
  LISTA.forEach(p=>{p.voces=!p.voz?[]:Array.isArray(p.voz[0])?p.voz:[p.voz]});
  const archivo=n=>n;
  /* como cargarVoz, pero con volumen por frase */
  const cargaClip=n=>(!AC||!BUS||location.protocol==='file:')?cargarVoz(n):fetch(VOZD+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(buf=>({dur:buf.duration,play:(v=1)=>{
    const sc=AC.createBufferSource(),g=AC.createGain();sc.buffer=buf;g.gain.value=Math.min(1.4,(OPC.sonido??.6)*1.5*v);sc.connect(g);g.connect(BUS.comp);sc.start();return()=>{try{g.gain.setTargetAtTime(0,AC.currentTime,.03);sc.stop(AC.currentTime+.15)}catch(e){}}}})).catch(()=>cargarVoz(n));
- const necesarias=[...new Set(LISTA.flatMap(p=>p.voces.map(v=>v[0])))],VOCES={};
+ const necesarias=[...new Set(LISTA.flatMap(p=>p.voces.filter(v=>!(v[3]&&v[3].d)).map(v=>v[0])))],VOCES={};
 
  /* ---------- reproducción ---------- */
  let vivo=1,iP=Math.max(0,LISTA.indexOf(PLANOS[opc.plano||0])),t0=0,activas=[],sonados={},pausaT=opc.t;
  const volM=k=>{if(BUS)BUS.mus.gain.setTargetAtTime(volMus()*VM*k,AC.currentTime,.08)};
  const parar=()=>{for(const s of activas)try{s.parar()}catch(e){}activas=[];volM(1)};
  const cerrar=()=>{if(!vivo)return;vivo=0;parar();MUS.forzado=null;AMB.forzado=null;if(BUS)volumenes();c.remove();btn.remove();removeEventListener('keydown',tecla);escena=escPrev;cb&&cb()};
- const durDe=p=>Math.max(p.dur,...p.voces.filter(v=>!(v[3]&&v[3].cola)).map(([n,a])=>a+((VOCES[n]&&VOCES[n].dur)||2.5)+.5));
+ const dv=(n,o)=>(o&&o.d)||(VOCES[n]&&VOCES[n].dur)||2.5;
+ const durDe=p=>Math.max(p.dur,...p.voces.filter(v=>!(v[3]&&v[3].cola)).map(([n,a,,o])=>a+dv(n,o)+.5));
  const entra=()=>{t0=performance.now();sonados={};pasoT=0;disp.on=0;comp.on=0;const st=$('#estado');if(st&&LISTA[iP])st.textContent=LISTA[iP].n};
  const siguiente=()=>{parar();iP++;if(iP>=LISTA.length){cerrar();return}entra()};
  const tecla=e=>{if(e.key==='Escape'){e.preventDefault();cerrar()}else if([' ','Enter'].includes(e.key)){e.preventDefault();siguiente()}};
@@ -374,7 +387,7 @@ function cinematicaA1(cb,opc={}){
   f.save();f.translate(Math.round(sh[0]),Math.round(sh[1]));try{p.dib(t)}catch(e){if(!p._err){p._err=1;window.A1err=p.n+': '+e.message;console.error(p.n,e)}}f.restore();
   /* la película a la pantalla, en su banda panorámica, sin ampliar */
   x.fillStyle='#000';x.fillRect(0,0,W,H);if(opc.lupa){const[lx,ly,lw]=opc.lupa;x.imageSmoothingEnabled=false;x.drawImage(F,lx,ly,lw,lw*H/W,0,0,W,H);requestAnimationFrame(cuadro);return}x.drawImage(F,0,Y0);
-  const hab=p.voces.filter(([n,a,,o])=>!(o&&o.sub===0)&&t>=a&&t<a+((VOCES[n]&&VOCES[n].dur)||2.5)+.4).pop();
+  const hab=p.voces.filter(([n,a,,o])=>!(o&&o.sub===0)&&t>=a&&t<a+dv(n,o)+.4).pop();
   if(hab){const[n,,qn]=hab,[nom,col]=QUIEN[qn],txt=textoDe(n);x.textAlign='center';if(nom){x.font='7px Silkscreen';x.fillStyle=col;x.fillText(nom.toUpperCase(),W/2,Y0+FH+11)}
    x.font=(qn==='voz'?'italic ':'')+'13px "Jersey 10"';x.fillStyle=qn==='voz'?'#aab4be':'#e8eef2';const pal=txt.split(' ');let l1='',l2='';for(const w of pal){if(!l2&&x.measureText(l1+' '+w).width<W-90)l1+=(l1?' ':'')+w;else l2+=(l2?' ':'')+w}
    x.fillText(l1,W/2,Y0+FH+(nom?24:20));if(l2)x.fillText(l2,W/2,Y0+FH+(nom?37:33))}
@@ -388,8 +401,10 @@ function cinematicaA1(cb,opc={}){
    cartel('PREPARANDO LA PELÍCULA… '+Math.round((i+1)/lista.length*100)+' %');await new Promise(r=>setTimeout(r,0));if(!vivo)return}
   window.A1carga=Math.round(performance.now()-T0);
   if(pausaT==null)await Promise.race([Promise.all(necesarias.map(n=>cargaClip(archivo(n)).then(v=>{VOCES[n]=v}))),new Promise(r=>setTimeout(r,6000))]);
-  if(!vivo)return;MUS.forzado='prologo';MUS.intForzado=0;AMB.forzado='pirata';if(BUS)volM(1);entra();window.A1lista=1;requestAnimationFrame(cuadro)})();
+  if(!vivo)return;MUS.forzado=DEF&&DEF.mus!==undefined?DEF.mus:'prologo';MUS.intForzado=0;AMB.forzado=DEF&&DEF.amb!==undefined?DEF.amb:'pirata';if(BUS)volM(1);entra();window.A1lista=1;requestAnimationFrame(cuadro)})();
  return LISTA.map(p=>p.n)}
 
 window.cinematicaA1=cinematicaA1;
+/* cinematicaPeli('a2',cb): reproduce otra película registrada en CINE.PELIS con el mismo reproductor */
+window.cinematicaPeli=(peli,cb,opc={})=>cinematicaA1(cb,{...opc,peli});
 })();
