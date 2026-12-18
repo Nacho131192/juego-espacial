@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Prueba de cinemática · A1</title>
+<title>Cinemática A1 · versión nueva</title>
 <!-- Prueba aparte: carga el juego tal cual y añade encima la cinemática de prueba. No guarda nada. -->
 <base href="../../juego/">
 <link rel="stylesheet" href="css/juego.css">
@@ -17,13 +17,12 @@
 </style>
 </head>
 <body>
-<div id="barra"><b>Prueba · cinemática A1</b>
+<div id="barra"><b>Cinemática A1 · versión nueva</b>
  <label>Capitán <select id="selCap"></select></label>
- <button class="p" id="btnOp1">Ver opción 1 (todo por código)</button>
- <button class="p" id="btnOp2">Ver opción 2 (decorados pintados)</button>
- <button class="p" id="btnDet">Cantina detallada (por código)</button>
- <button id="btnAct">Ver la actual</button>
+ <label>Nave <select id="selNave"></select></label>
+ <button class="p" id="btnVer">Ver la cinemática</button>
  <label>Ir al plano <select id="selPlano"></select></label>
+ <a href="../../herramientas/cinematicas/a1-anterior.html" style="color:#8a90a8">versión anterior</a>
  <span id="estado"></span>
 </div>
 <div id="juego">
@@ -65,6 +64,8 @@
 <script src="js/vinetas.js"></script>
 <script src="js/prologo.js"></script>
 <script src="js/principal.js"></script>
-<script src="../herramientas/cinematicas/a1-opcion1.js"></script>
+<script src="../herramientas/cinematicas/a1/base.js"></script>
+<script src="../herramientas/cinematicas/a1/decorados.js"></script>
+<script src="../herramientas/cinematicas/a1/pelicula.js"></script>
 </body>
 </html>

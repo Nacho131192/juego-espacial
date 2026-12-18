@@ -1,48 +1,53 @@
 # Seguir aquí · Cinemáticas
 
-Nota para retomar las cinemáticas en otro equipo. Escrita el 18-12-2026. No se ha tocado código del juego: todo lo de esta línea de trabajo está en `docs/guion/` y en `herramientas/cinematicas/`.
+Nota para retomar las cinemáticas en otro equipo. Actualizada el 18-12-2026. No se ha tocado código del juego: todo lo de esta línea de trabajo está en `docs/guion/` y en `herramientas/cinematicas/`.
 
 ## Dónde estamos
 
-1. **El guion nuevo está escrito y por validar.** Las 20 piezas, plano a plano, en [guion/00-biblia.md](guion/00-biblia.md) (índice y reglas) y un archivo por campaña. Incluye el prólogo jugable rediseñado desde cero (J1 a pie y J2 con la nave, en [guion/01-ojo-rojo.md](guion/01-ojo-rojo.md)). Nacho lo ha leído entero y no ha dado correcciones todavía. Las decisiones abiertas están al final de la biblia.
-2. **Se empieza por el prólogo**, y antes había que elegir la técnica. Para decidir se hizo la cinemática A1 («La carta», 15 planos) de tres maneras, en una página de prueba.
-3. **Decisión de Nacho (18-12-2026): le gusta bastante más la cantina detallada por código.** Es decir: todo por código (opción 1), pero con los decorados dibujados al nivel de detalle de esa cantina. Los decorados generados con IA (opción 2) se conservan como referencia visual; **no borrarlos**.
+1. **El guion nuevo está escrito y por validar.** Las 20 piezas, plano a plano, en [guion/00-biblia.md](guion/00-biblia.md) (índice y reglas) y un archivo por campaña. Las decisiones abiertas están al final de la biblia.
+2. **A1 («La carta», 15 planos) está rehecha entera** (18-12-2026), todo por código, a petición de Nacho: más detalle, escala revisada y nadie flotando. Falta que Nacho la vea y la valide.
+3. La versión anterior (las tres técnicas de prueba) se conserva en `herramientas/cinematicas/a1-anterior.html` y `a1-opcion1.js`. Los decorados generados con IA siguen en `fondos2/crudo/`; **no borrarlos**.
 
-## La página de prueba
+## La página
 
 Archivo: `herramientas/cinematicas/a1.html`. Hay que abrirla con un servidor desde la raíz del repositorio (carga los archivos del juego):
 
 - En Claude: vista previa «cinematicas» de `.claude/launch.json` (puerto 8651).
 - A mano: `python -m http.server 8651 --bind 127.0.0.1` y abrir `http://localhost:8651/herramientas/cinematicas/a1.html`.
 
-Botones: «Ver opción 1 (todo por código)», «Ver opción 2 (decorados pintados)», «Cantina detallada (por código)» y «Ver la actual». Para ver un plano quieto: `a1.html?plano=N&t=S&cap=id&op=2|d` (plano desde 0; `op=2` decorados pintados, `op=d` cantina detallada). La cantina sale en el plano P03: `?plano=2&t=3&op=d`.
-
-Todo el código está en `herramientas/cinematicas/a1-opcion1.js`:
-
-- `cinematicaA1(cb,opc)` y la lista `PLANOS` (P01 a P15).
-- Decorados sencillos: `garfioP`, `pasilloP`, `cajasP`, `camaroteP`, `cantinaP`, `hangarP`, `cerraduraP`…
-- **La cantina detallada, que es el modelo a seguir:** `cantinaDetP()` (fondo en perspectiva de un punto de fuga), `cantinaDetF()` (primer término, se pinta por delante de los personajes), `hornea(c,lamps,amb)` (luz y sombra pintadas en el decorado, con tramado) y `LUCES_CANTINA`. Piezas sueltas: `botella`, `barril`, `taburete`, `farol`.
-- Opción 2: `fondoPintado()` adapta las imágenes de `fondos2/crudo/` (píxel de 2×2, 44 colores, tramado).
+Se elige capitán y nave, y «Ver la cinemática». Para revisar un plano quieto: `a1.html?plano=N&t=S` (plano desde 0). Otros parámetros: `cap=nera`, `nave=garza`, `luz=0` (sin la penumbra, para ver el dibujo) y `lupa=x,y,ancho` (amplía un trozo de la película).
 
 No guarda nada ni cambia la partida: crea una partida de prueba y la deshace al acabar.
 
-## Los decorados generados (opción 2)
+## Cómo está hecha
 
-En `herramientas/cinematicas/fondos2/crudo/`. En uso: `cantina`, `hangar`, `camarote`, `cerradura`, `pasillo`, `garfio_b`. Guardados por si acaso: `pasillo_b` y los tres `garfio_descartado`. Se hicieron gratis con AI Horde (clave anónima, sin gastar créditos) con `fondos2/generar.py`; `recoger.py` recoge peticiones ya lanzadas. Cada intento tarda 20–30 minutos de cola.
+Tres archivos en `herramientas/cinematicas/a1/`:
+
+- `base.js`: lo común. La lámina (`Lam`) que se pinta punto a punto, materiales con textura (`madera`, `chapa`, `rejilla`, `tela`, `piedra`), la luz pintada con tramado (`Lam.luz`), los objetos (`U.barril`, `U.mesa`, `U.caja`…) y los personajes (`figura`, `pisa`).
+- `decorados.js`: un decorado por función (`D.pasillo`, `D.cantina`, `D.camarote`, `D.pedestal`, `D.cerradura`, `D.garfio`, `D.hangar`, `D.intercom`, `D.compuerta`, `D.bodega`).
+- `pelicula.js`: los 15 planos (`PLANOS`), la carta (`gema`) y el reproductor.
+
+**Las tres reglas que corrigen los fallos de la versión anterior:**
+
+1. **Escala.** Cada decorado declara cuántos píxeles mide un metro (`s`). Los objetos se dibujan con su medida real en metros y las personas (1,75 m) a escala `k = s/20`. Ojo Rojo mide un 25 % más que un pirata.
+2. **Suelo.** Todo personaje se coloca con `pisa(x, ySuelo)`, por el punto donde pisa, y lleva su sombra de contacto. En la cantina, que está en perspectiva, el tamaño de cada uno sale de la altura a la que pisa (`kY`).
+3. **Luz.** Va pintada en el decorado. Encima, cada plano añade su penumbra y sus luces vivas.
+
+El hangar se ve en picado, como las salas del juego, para poder usar el dibujo real de la nave del jugador (las naves solo existen vistas desde arriba).
 
 ## Qué está comprobado y qué no
 
-- Opción 1: los 15 planos se dibujan sin errores, con Varo y con Nera. Reproducida de verdad, con sonido, solo de P01 a P05. De P06 a P15 solo se han visto como imagen quieta: **el movimiento y el sonido de esos planos están sin comprobar**.
-- Opción 2: vistos como imagen quieta ocho planos. Sin reproducir entera.
-- Cantina detallada: vista como imagen quieta en P03, sin errores. **Sin ver en movimiento y sin repasar P11**, que usa el mismo decorado.
-- La preparación sube de unos 2,4 a unos 3,4 segundos con este único decorado detallado. Con los seis habrá que medirlo (cálculo: entre 5 y 10 segundos).
+- Los 15 planos se dibujan sin errores. Reproducida entera de principio a fin, con el panel a la vista: 60 cuadros por segundo y ningún error.
+- La preparación tarda unos 6 segundos (antes, 3,4 con un solo decorado detallado).
+- Probada con Varo y la Mula. Con Nera y la Garza, solo dos planos (hangar y coger la carta), en imagen quieta. **Sin probar el resto de capitanes y naves.**
+- El sonido se ha reproducido, pero **no lo he oído**: hay que escucharla para ajustar volúmenes y tiempos.
+- Zhe sigue diciendo sus frases con voz (decisión abierta 7 de la biblia).
 
 ## Lo siguiente
 
-1. Redibujar al nivel de la cantina los otros decorados de A1: Puerto Garfio, pasillo, camarote, hangar y cerradura. A la cantina aún le cabe más: vetas y manchas en la madera, más objetos sueltos, sombras de los muebles en el suelo.
-2. Ver A1 entera en movimiento y con sonido, y medir la preparación.
-3. Que Nacho valide A1 y el guion del prólogo (J1, A2, J2, A3) y cierre las decisiones abiertas de la biblia.
-4. Pasar A1 al juego (hoy es `cinematicaPrologo` en `juego/js/prologo.js`) y seguir con J1. Eso ya toca código del juego: pruebas, versión y commit.
+1. Que Nacho vea A1 y diga qué corregir.
+2. Validar el guion del prólogo (J1, A2, J2, A3) y cerrar las decisiones abiertas de la biblia.
+3. Pasar A1 al juego (hoy es `cinematicaPrologo` en `juego/js/prologo.js`) y seguir con J1. Eso ya toca código del juego: pruebas, versión y commit. Al pasarla, conviene guardar los decorados ya pintados como imágenes para no esperar los 6 segundos.
 
 ## Reglas de trabajo
 
