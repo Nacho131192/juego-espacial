@@ -55,7 +55,7 @@ Hechas con el mismo motor, en `juego/js/cine-a2a3.js`. **Enganchadas en el juego
 - Cómo llamarlas desde el juego: `cinematicaPeli('a2',cb)`, `cinematicaPeli('a2a',cb)` (antes de J2), `cinematicaPeli('a2b',cb)` (después) y `cinematicaPeli('a3',cb)`.
 - El reproductor de `cine-a1.js` ahora sirve para cualquier película: cada una se registra en `CINE.PELIS` y recibe las herramientas (`K`). La carta (`gema`) admite grietas y caras de otros colores.
 - Decorados nuevos: `puente` (el del carguero, con ventanal transparente), `amarras`, `cinturon` y `roca`. El Acorazado y Hask usan el arte que ya tenía el juego.
-- **Sin voz:** todas las frases de A2 y A3 salen solo como subtítulo. Son 13 textos; grabarlos cuesta dinero (dos del capitán, por ocho voces; dos de tripulante, por cuatro voces y dos géneros).
+- **Voces:** hechas el 18-12-2026 (ver «Las voces de A2 a C2»).
 - **Comprobado:** los 17 planos se dibujan sin errores, y las dos películas se han reproducido enteras. Solo con Varo y la Mula, salvo un plano con Nera y la Garza. No he podido juzgar la fluidez (el panel estaba en segundo plano) ni oír el sonido.
 - **Cómo están enganchadas:** A2 sale al terminar el prólogo jugable, en lugar de la escena de diálogo de inicio (las dos partes seguidas, porque J2 no existe todavía). También sale tras A1 si el jugador elige no jugar el prólogo; si pulsa «Saltar» en A1, no se le encadena A2. En las partidas siguientes (ya sin prólogo) sigue saliendo la escena de diálogo de siempre. A3 sale al vencer al Acorazado, en lugar del diálogo final y de la animación de victoria. Con los diálogos desactivados se queda todo como antes. La entrada es `cinematica(peli, cb, sin)` en `prologo.js`.
 
@@ -68,7 +68,7 @@ En `juego/js/cine-b.js`. **Enganchadas en el juego desde la versión 0.30.1** (1
 - **Cómo están enganchadas:** cada campaña puede declarar `cineInicio` y `cineFinal` en `CAMP_DATOS`. La del Leviatán declara `b1` y `b2` (al final de `cine-b.js`): B1 sale al empezar la campaña en lugar de la escena `lev_inicio`, y B2 al vencer al Anciano en lugar de `lev_final`. Con los diálogos desactivados salen las escenas de siempre. Para las campañas siguientes basta con declarar esos dos campos.
 - Lo nuevo que sirve para otras campañas: `pintaLev` (un leviatán de perfil, pintado con textura, cicatrices, escarcha y arpones), `costilla` y `esqueleto`, la `corriente` de luz, el `anillo` del canto y los decorados `durmiente`, `manada`, `puenteBall`, `entrana`, `cementerio`, `panteon`, `ojoGrande` y `templo`. El puente del carguero y las herramientas comunes se comparten desde `CINE.X`.
 - Usa el arte que ya tenía el juego para el Anciano, las balleneras, Ámbar, Tobías, los Cantores y Salmodia.
-- **Sin voz:** las 12 frases salen como subtítulo.
+- **Voces:** hechas el 18-12-2026 (ver «Las voces de A2 a C2»).
 - **Comprobado:** los 19 planos se dibujan sin errores y las dos películas se han reproducido enteras, con Varo y la Mula. Sin oír el sonido ni medir la fluidez.
 - **Flojo:** en el Cementerio el Anciano se ve desde arriba (es el dibujo del combate) y los leviatanes de la manada, de perfil; y B2 no pasa a la pieza común F4, que no existe todavía.
 
@@ -81,10 +81,20 @@ En `juego/js/cine-c.js`. **Enganchadas en el juego desde la versión 0.31.0** (1
 - **C2 cambia con la partida.** El plano «Dos luces» solo sale si ya llevas el fragmento del Eco (con el Reflejo además, cambia la frase). «Los colonos» tiene tres versiones: 20 o más, de 1 a 19, y ninguno. En la página de pruebas se fuerzan por dirección: `a1.html?peli=c2&eco=1&reflejo=1&colonos=24`.
 - Lo nuevo que sirve para otras campañas: `membrana` (material de colmena), `mole` (un cuerpo grande y macizo: asteroide o capullo), `planeta` (el limbo visto desde la órbita), `traza` (una onda de radio en una pantalla), y las naves de la Armada, la incineradora y las lanzaderas civiles ya giradas.
 - Usa el arte que ya tenía el juego para la Reina, la Colmena Madre, la incineradora y las fragatas de la Armada.
-- **Sin voz:** las 16 frases salen como subtítulo. La frase larga de la jaula va partida en dos para que quepa.
+- **Voces:** hechas el 18-12-2026, salvo las dos frases del capitán que dicen el número de colonos (ver «Las voces de A2 a C2»). La frase larga de la jaula va partida en dos para que quepa.
 - **Comprobado:** los 15 planos se dibujan sin errores y las dos películas se han reproducido enteras, con Varo y la Mula. C2, entera con Eco y 24 colonos; las versiones de 0 y 5 colonos, solo en imagen quieta. Sin oír el sonido ni medir la fluidez.
 - **Cambios respecto al guion:** la cámara de «La jaula» no retrocede (se abre la luz desde el capitán); en «La radio» no hay acercamiento, sino corte a la pantalla; en «Los colonos» no sale la niña de la ventanilla; la operadora de radio usa el dibujo de un colono; los pétalos de la Colmena Madre se pintan aparte para poder cerrarlos.
 - **Texto nuevo sin validar:** la frase de las tres luces («Los otros dos fragmentos vibran al lado del nuevo. Dos luces más. Ya son tres.»).
+
+## Las voces de A2 a C2 (18-12-2026)
+
+Nacho pidió voces para las seis cinemáticas, con el servicio de pago. Son 103 archivos en `juego/audio/voces/cine/`, hechos con `herramientas/voces_cine.py` (mismo servicio y mismas voces que A1).
+
+- **Reparto:** narrador `daniel` y Ojo Rojo `james`, como en A1. Nuevos: el Comprador `josh` y Madre Salmodia `rachel`. Cada capitán y cada tripulante veterano, con su voz de A1. Un tripulante sin voz propia usa la del veterano de su mismo dibujo.
+- **Sin voz, a propósito:** `c2_capA` y `c2_capB`, las frases del capitán que dicen cuántos colonos ha salvado. El número cambia en cada partida. Salen como subtítulo. **Decisión de Nacho pendiente:** dejarlas así o cambiar el texto para que no diga el número.
+- **Revisión:** `herramientas/revisar_voces_cine.py` transcribe cada archivo y lo compara con su texto. Seis frases se rehicieron por dicción (están en `REHECHAS`). Después se recortaron los silencios de principio y final y se igualó el volumen de todas (función `igualar`).
+- **Los planos se alargan:** el narrador habla más despacio de lo que preveía el guion. Si una frase no cabe en su hueco, el reproductor (`encadena` en `cine-a1.js`) ralentiza el plano desde que empieza la primera frase, como mucho al doble. Los más alargados: «El holograma» de A2 (×1,7), «Las marcas» de A3 (×1,6), «El corazón se rompe» (×1,5) y «Dos luces» (×1,9) de C2.
+- **Sin comprobar:** nadie ha oído las voces todavía. Están comprobados el texto (por transcripción), la duración y el volumen, pero no el tono, el acento ni si cada voz le pega a su personaje. Tampoco se ha visto cómo quedan los planos ralentizados.
 
 ## Las voces revisadas (18-12-2026)
 
