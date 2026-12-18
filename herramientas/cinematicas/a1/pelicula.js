@@ -3,7 +3,7 @@
    Toque o espacio: plano siguiente. «Saltar ▸» o Esc: se acaba. */
 (()=>{
 const{FW,FH,cl,lerp,ease,rep,azar,h2,ruido,figura,tinte,figTinte,girar,sn,pisa,U,D}=CINE;
-const Y0=34,VM=.13,$=q=>document.querySelector(q);
+const Y0=34,VM=.13,VOZD='audio/voces/prologo/',$=q=>document.querySelector(q);
 
 /* ---------- sonido propio ---------- */
 function nota(fr,t0,dur,vol=.07,tipo='sine'){if(!AC||!BUS||!OPC.sonido)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type=tipo;o.frequency.value=fr;
@@ -241,25 +241,29 @@ function cinematicaA1(cb,opc={}){
  const preCantina=()=>{const d=nec('cantina',D.cantina);d.gente.forEach((g,i)=>{pirV('pirBaja',kR(d.kY(g.y)),i);pirV('pirAlza',kR(d.kY(g.y)),i)});const kO=kR(d.kY(d.ojo.y)*.625);fg('ojoBaja',kO);fg('ojoAlza',kO);fg('ojoEsp',kO);
   nec('pirSomb',()=>[0,1].map(i=>figTinte(figura(SOB(sinEspada(PIR(i))),29,35,6.2),'#06050a',.93)));
   nec('humo',()=>Array.from({length:10},(_,i)=>({x:h2(i,7)*FW,y:44+h2(i,8)*96,r:34+h2(i,9)*44,v:4+h2(i,10)*6,p:i})))};
+ const TG=8.1;/* el golpe en la mesa, al acabar el brindis */
  function cantina(t,frio){const d=A.cantina,kO=kR(d.kY(d.ojo.y)*.625);f.drawImage(d.im,0,0);
-  for(const[g,i]of d.gente.map((g,i)=>[g,i]).sort((a,b)=>a[0].y-b[0].y)){const k=kR(d.kY(g.y)),alza=frio?g.ph>2:Math.sin(t*1.7+g.ph*2.3)>.25;pisa(f,pirV(alza?'pirAlza':'pirBaja',k,i)[0],g.x,g.y,{fl:g.fl,sy:.26})}
+  for(const[g,i]of d.gente.map((g,i)=>[g,i]).sort((a,b)=>a[0].y-b[0].y)){const k=kR(d.kY(g.y)),alza=frio?g.ph>2:(t>TG+.3&&t<TG+3.2)||Math.sin(t*1.7+g.ph*2.3)>.25;pisa(f,pirV(alza?'pirAlza':'pirBaja',k,i)[0],g.x,g.y,{fl:g.fl,sy:.26})}
   /* Ojo Rojo: de espaldas, se gira, brinda y da un golpe en la mesa */
-  const o=d.ojo,giro=frio?1:cl((t-2.1)/.5),deEsp=giro<.5,golpeT=t-4.7,alza=frio?t<.9:!deEsp&&(golpeT<0||golpeT>.7)&&Math.sin(t*2.6)>-.3;
+  const o=d.ojo,giro=frio?1:cl((t-2.1)/.5),deEsp=giro<.5,golpeT=t-TG,alza=frio?t<.9:!deEsp&&(golpeT<0?Math.sin(t*2.2)>-.75:golpeT>.9);
   const O=fg(deEsp?'ojoEsp':alza?'ojoAlza':'ojoBaja',kO)[0];pisa(f,O,o.x,o.y,{fl:deEsp,sy:.26,ex:frio?1:Math.max(.12,Math.abs(Math.cos(giro*Math.PI)))});
   f.drawImage(d.mesa,0,golpeT>0&&golpeT<.12&&!frio?1:0);
   /* humo */
   for(const h of A.humo){const X=((h.x+t*h.v)%(FW+160))-80;f.globalAlpha=.045;f.fillStyle=frio?'#ffb0a0':'#e8d8c0';f.beginPath();f.ellipse(X,h.y+Math.sin(t*.4+h.p)*6,h.r,h.r*.36,0,0,6.283);f.fill()}f.globalAlpha=1;
   return{ex:o.x-3.2*kO,ey:o.y-56*kO,ojoVisto:!deEsp,golpeT}}
- PLANOS[2]={n:'P03 · La cantina',dur:7.4,musica:1,pre:preCantina,son:[[4.72,'golpeM']],
-  ton:[[.1,()=>{for(let i=0;i<9;i++)nota([196,247,294,330,392,330,294,247,294][i],.2+i*.4,.36,.05,'triangle')}]],
-  dib(t){const d=A.cantina,{ex,ey,ojoVisto,golpeT}=cantina(t,0),k=ease(t/7);
+ PLANOS[2]={n:'P03 · La cantina',dur:12.2,musica:1,pre:preCantina,son:[[TG+.02,'golpeM']],
+  /* el jaleo de la taberna, el brindis de Ojo Rojo, el coro de los piratas y su carcajada, que se corta con el plano */
+  voz:[['jaleo',0,'',{sub:0,cola:1,vol:.5,baja:0}],['jaleo',7.6,'',{sub:0,cola:1,vol:.5,baja:0}],['ojo_brindis',2.5,'ojoC',{vol:1.1}],
+   ['coro_1',TG+.25,'coro',{vol:.9,baja:0}],['coro_2',TG+.38,'coro',{sub:0,vol:.8,baja:0}],['coro_3',TG+.5,'coro',{sub:0,vol:.8,baja:0}],['ojo_risa',TG+1.6,'',{sub:0,cola:1,vol:.9,baja:0}]],
+  ton:[[.1,()=>{for(let i=0;i<9;i++)nota([196,247,294,330,392,330,294,247,294][i],.2+i*.4,.36,.04,'triangle')}]],
+  dib(t){const d=A.cantina,{ex,ey,ojoVisto,golpeT}=cantina(t,0),k=ease(t/12);
    if(golpeT>0&&golpeT<.1)sacude=Math.max(sacude,.1);
    f.drawImage(d.fg,-k*14,k*4);
    /* la cámara entra entre dos piratas de espaldas, muy cerca */
    pisa(f,A.pirSomb[paso(t,2.6)],-12-k*40,FH+40,{so:0});pisa(f,A.pirSomb[paso(t+.4,2.6)],FW+16+k*40,FH+46,{so:0,fl:1});
    motas(t,'255,220,160',60,.5);
    luz(.2,[{x:320,y:150,r:400,f:.92},...d.luces.map(([X,Y,s],i)=>({x:X,y:Y,r:s*1.5+Math.sin(t*9+i*2)*2,col:'rgba(255,170,80,.75)',a:.5,f:0})),ojoVisto?{x:ex,y:ey,r:12+k*8+Math.sin(t*5)*1.5,col:'rgba(255,60,70,.95)',a:.9,f:0}:{x:0,y:0,r:0}])}};
- PLANOS[10]={n:'P11 · La cantina se calla',dur:3.2,musica:2,pre:preCantina,
+ PLANOS[10]={n:'P11 · La cantina se calla',dur:3.2,musica:2,pre:preCantina,voz:[['jaleo',0,'',{sub:0,cola:1,vol:.45,baja:0,hasta:.45}]],
   dib(t){const d=A.cantina,{ex,ey}=cantina(t,1);f.drawImage(d.fg,-14,4);
    f.save();f.globalCompositeOperation='multiply';f.fillStyle='rgb(255,150,140)';f.fillRect(0,0,FW,FH);f.restore();
    luzAlarma(t+1,FW/2,6,1.3);
@@ -332,13 +336,20 @@ function cinematicaA1(cb,opc={}){
    luz(lerp(.4,.9,guarda)-(rojo?.3:0),[{x:gx,y:gy,r:260*(1-guarda),col:'rgba(92,225,255,.6)',a:.5*(1-guarda)},{x:286,y:50,r:110,f:.5},{x:498,y:50,r:110,f:.5},{x:FW/2,y:0,r:rojo?340:0,col:'rgba(255,40,30,.45)',a:.5,f:.4}])}};
 
  /* ---------- textos y voces ---------- */
- const QUIEN={voz:['','#aab4be'],cap:[CAP.n,'#e0a040'],ojo:['Ojo Rojo · por el intercomunicador','#ff4d6d'],guardia:['Guardia pirata','#c88a6a'],tripA:[P.trip[0].n,'#6cc8dc'],tripB:[(P.trip[1]||P.trip[0]).n,'#6cc8dc']};
+ const QUIEN={'':['',''],ojoC:['Ojo Rojo','#ff4d6d'],coro:['Los piratas','#c88a6a'],voz:['','#aab4be'],cap:[CAP.n,'#e0a040'],ojo:['Ojo Rojo · por el intercomunicador','#ff4d6d'],guardia:['Guardia pirata','#c88a6a'],tripA:[P.trip[0].n,'#6cc8dc'],tripB:[(P.trip[1]||P.trip[0]).n,'#6cc8dc']};
  const TEXTO={narr1:'Puerto Garfio. La guarida de Ojo Rojo, el pirata más temido del Cinturón de Kessa.',narr2:'Llevas meses siendo su contramaestre. Esta noche, por fin, te vas… y no piensas irte con las manos vacías.',
-  narr3:'La Carta del Vacío. Un cristal que marca la ruta al tesoro del Leviatán.',guardia1:'Otra noche de guardia… y el jefe de juerga en la cantina.',ojo:'¿¡Quién anda en mi camarote!? ¡Que nadie salga del puerto!',
+  narr3:'La Carta del Vacío. Un cristal que marca la ruta al tesoro del Leviatán.',guardia1:'Otra noche de guardia… y el jefe de juerga en la cantina.',ojo:'¿¡Quién anda en mi camarote!? ¡Que nadie salga del puerto!',ojo_brindis:'¡Bebed, perros! ¡Que mañana el Cinturón entero es nuestro!',coro_1:'¡Por Ojo Rojo!',
   guardia2_m:'¡Ahí está! ¡Es el contramaestre! ¡Cogedlo!',guardia2_f:'¡Ahí está! ¡Es la contramaestre! ¡Cogedla!'};
  const textoDe=n=>TEXTO[n]||(n.startsWith('cap1')?'Ya es mía.':n.startsWith('cap2')?'Pues abrámonos paso.':n.startsWith('trip1')?(fem?'¡Capitana':'¡Capitán')+', por aquí! Los guardias bajan a la bodega.':'Hay que llegar al puente del carguero y soltar amarras. ¡Ya!');
  const LISTA=PLANOS.filter(Boolean);
  LISTA.forEach(p=>{p.voces=!p.voz?[]:Array.isArray(p.voz[0])?p.voz:[p.voz]});
+ /* voces revisadas (herramientas/voces_a1.py): están en la carpeta de pruebas hasta que Nacho las apruebe.
+    opc.voces='viejas' reproduce las de antes; opc.ojo elige la candidata de Ojo Rojo */
+ const NUEVAS=new Set(['guardia1','trip1_brask_m','trip1_brask_f','trip2_brask','cap1_hessel','cap2_vantor','ojo_risa','ojo_brindis','coro_1','coro_2','coro_3','jaleo']),viejas=opc.voces==='viejas';
+ const archivo=n=>n==='ojo'?(viejas?'ojo':'pruebas/ojo_'+(opc.ojo||'james')):NUEVAS.has(n)&&!(viejas&&!n.match(/^(ojo_|coro_|jaleo)/))?'pruebas/'+n:n;
+ /* como cargarVoz, pero con volumen por frase */
+ const cargaClip=n=>(!AC||!BUS||location.protocol==='file:')?cargarVoz(n):fetch(VOZD+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(buf=>({dur:buf.duration,play:(v=1)=>{
+   const sc=AC.createBufferSource(),g=AC.createGain();sc.buffer=buf;g.gain.value=Math.min(1.4,(OPC.sonido??.6)*1.5*v);sc.connect(g);g.connect(BUS.comp);sc.start();return()=>{try{g.gain.setTargetAtTime(0,AC.currentTime,.03);sc.stop(AC.currentTime+.15)}catch(e){}}}})).catch(()=>cargarVoz(n));
  const necesarias=[...new Set(LISTA.flatMap(p=>p.voces.map(v=>v[0])))],VOCES={};
 
  /* ---------- reproducción ---------- */
@@ -346,7 +357,7 @@ function cinematicaA1(cb,opc={}){
  const volM=k=>{if(BUS)BUS.mus.gain.setTargetAtTime(volMus()*VM*k,AC.currentTime,.08)};
  const parar=()=>{for(const s of activas)try{s.parar()}catch(e){}activas=[];volM(1)};
  const cerrar=()=>{if(!vivo)return;vivo=0;parar();MUS.forzado=null;AMB.forzado=null;if(BUS)volumenes();c.remove();btn.remove();removeEventListener('keydown',tecla);escena=escPrev;cb&&cb()};
- const durDe=p=>Math.max(p.dur,...p.voces.map(([n,a])=>a+((VOCES[n]&&VOCES[n].dur)||2.5)+.5));
+ const durDe=p=>Math.max(p.dur,...p.voces.filter(v=>!(v[3]&&v[3].cola)).map(([n,a])=>a+((VOCES[n]&&VOCES[n].dur)||2.5)+.5));
  const entra=()=>{t0=performance.now();sonados={};pasoT=0;disp.on=0;comp.on=0;const st=$('#estado');if(st&&LISTA[iP])st.textContent=LISTA[iP].n};
  const siguiente=()=>{parar();iP++;if(iP>=LISTA.length){cerrar();return}entra()};
  const tecla=e=>{if(e.key==='Escape'){e.preventDefault();cerrar()}else if([' ','Enter'].includes(e.key)){e.preventDefault();siguiente()}};
@@ -355,7 +366,7 @@ function cinematicaA1(cb,opc={}){
  function cuadro(){if(!vivo)return;const tC=performance.now(),p=LISTA[iP],t=pausaT!=null?pausaT:(performance.now()-t0)/1000,Dd=durDe(p);
   MUS.intForzado=p.musica;
   if(pausaT==null){
-   p.voces.forEach(([n,a],k)=>{if(t>=a&&!sonados['v'+k]){sonados['v'+k]=1;const v=VOCES[n];if(v&&v.dur){activas.push({parar:v.play()});volM(.35);setTimeout(()=>{if(vivo)volM(1)},v.dur*1000)}}});
+   p.voces.forEach(([n,a,,o={}],k)=>{if(t>=a&&!sonados['v'+k]){sonados['v'+k]=1;const v=VOCES[n];if(v&&v.dur){const pa=v.play(o.vol??1);activas.push({parar:pa});if(o.hasta)setTimeout(pa,o.hasta*1000);if(o.baja!==0){volM(.35);setTimeout(()=>{if(vivo)volM(1)},v.dur*1000)}}}});
    (p.son||[]).forEach(([a,s],k)=>{if(t>=a&&!sonados['s'+k]){sonados['s'+k]=1;if(s==='ruidoTV'){for(let i=0;i<6;i++)nota(2000+Math.random()*4000,i*.05,.12,.03,'sawtooth')}else sfx(s)}});
    (p.ton||[]).forEach(([a,fn],k)=>{if(t>=a&&!sonados['t'+k]){sonados['t'+k]=1;fn()}});
    if(p.mudo){const m=t>=p.mudo[0]&&t<p.mudo[1];if(m!==!!sonados.mudo){sonados.mudo=m;volM(m?0:1)}}
@@ -365,7 +376,7 @@ function cinematicaA1(cb,opc={}){
   f.save();f.translate(Math.round(sh[0]),Math.round(sh[1]));try{p.dib(t)}catch(e){if(!p._err){p._err=1;window.A1err=p.n+': '+e.message;console.error(p.n,e)}}f.restore();
   /* la película a la pantalla, en su banda panorámica, sin ampliar */
   x.fillStyle='#000';x.fillRect(0,0,W,H);if(opc.lupa){const[lx,ly,lw]=opc.lupa;x.imageSmoothingEnabled=false;x.drawImage(F,lx,ly,lw,lw*H/W,0,0,W,H);requestAnimationFrame(cuadro);return}x.drawImage(F,0,Y0);
-  const hab=p.voces.filter(([n,a])=>t>=a&&t<a+((VOCES[n]&&VOCES[n].dur)||2.5)+.4).pop();
+  const hab=p.voces.filter(([n,a,,o])=>!(o&&o.sub===0)&&t>=a&&t<a+((VOCES[n]&&VOCES[n].dur)||2.5)+.4).pop();
   if(hab){const[n,,qn]=hab,[nom,col]=QUIEN[qn],txt=textoDe(n);x.textAlign='center';if(nom){x.font='7px Silkscreen';x.fillStyle=col;x.fillText(nom.toUpperCase(),W/2,Y0+FH+11)}
    x.font=(qn==='voz'?'italic ':'')+'13px "Jersey 10"';x.fillStyle=qn==='voz'?'#aab4be':'#e8eef2';const pal=txt.split(' ');let l1='',l2='';for(const w of pal){if(!l2&&x.measureText(l1+' '+w).width<W-90)l1+=(l1?' ':'')+w;else l2+=(l2?' ':'')+w}
    x.fillText(l1,W/2,Y0+FH+(nom?24:20));if(l2)x.fillText(l2,W/2,Y0+FH+(nom?37:33))}
@@ -378,7 +389,7 @@ function cinematicaA1(cb,opc={}){
   for(let i=0;i<lista.length;i++){const a=performance.now();try{lista[i].pre&&await lista[i].pre()}catch(e){window.A1err='recursos '+lista[i].n+': '+e.message;console.error('recursos',lista[i].n,e)}window.A1tiempos[lista[i].n]=Math.round(performance.now()-a);
    cartel('PREPARANDO LA PELÍCULA… '+Math.round((i+1)/lista.length*100)+' %');await new Promise(r=>setTimeout(r,0));if(!vivo)return}
   window.A1carga=Math.round(performance.now()-T0);
-  if(pausaT==null)await Promise.race([Promise.all(necesarias.map(n=>cargarVoz(n).then(v=>{VOCES[n]=v}))),new Promise(r=>setTimeout(r,6000))]);
+  if(pausaT==null)await Promise.race([Promise.all(necesarias.map(n=>cargaClip(archivo(n)).then(v=>{VOCES[n]=v}))),new Promise(r=>setTimeout(r,6000))]);
   if(!vivo)return;MUS.forzado='prologo';MUS.intForzado=0;AMB.forzado='pirata';if(BUS)volM(1);entra();window.A1lista=1;requestAnimationFrame(cuadro)})();
  return LISTA.map(p=>p.n)}
 
@@ -387,11 +398,19 @@ const partidaDemo=cap=>({cap:{id:cap,vida:20,nivel:1,xp:0},trip:[{id:'rook',n:TR
  nave:{id:'mula',casco:0,up:{canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},salas:{camarotes:1,esclusa:1,armeria:1,bodega:1,enfermeria:0,puente:1}}});
 const NOMBRES=['P01 · Cartón de título','P02 · Puerto Garfio','P03 · La cantina','P04 · El hangar','P05 · El pasillo','P06 · La cerradura','P07 · El camarote','P08 · La Carta del Vacío','P09 · El capitán','P10 · Coge la carta','P11 · La cantina se calla','P12 · El intercomunicador','P13 · La huida','P14 · La compuerta','P15 · A contraluz'];
 function lanzar(opc){if(window.A1cerrar)try{window.A1cerrar()}catch(e){}const prev=P;P=partidaDemo($('#selCap').value);const nv=$('#selNave').value;if(SHIPS.find(s=>s.id===nv))P.nave.id=nv;OPC.dialogos=true;
- cinematicaA1(()=>{P=prev;$('#estado').textContent='Fin. Puedes verla otra vez o cambiar de capitán.'},opc)}
+ cinematicaA1(()=>{P=prev;$('#estado').textContent='Fin. Puedes verla otra vez o cambiar de capitán.'},{...opc,voces:$('#selVoces').value,ojo:$('#selOjo').value})}
 addEventListener('load',()=>{const sc=$('#selCap'),sp=$('#selPlano'),sv=$('#selNave');for(const[id,c]of Object.entries(CAPITANES))sc.insertAdjacentHTML('beforeend',`<option value="${id}">${c.n}</option>`);
  for(const s of SHIPS)sv.insertAdjacentHTML('beforeend',`<option value="${s.id}">${s.n}</option>`);
  sp.insertAdjacentHTML('beforeend','<option value="">(desde el principio)</option>'+NOMBRES.map((n,i)=>`<option value="${i}">${n}</option>`).join(''));
  $('#btnVer').onclick=()=>lanzar({plano:+sp.value||0});sp.onchange=()=>{if(sp.value!=='')lanzar({plano:+sp.value})};
+ /* comparador de voces: la de antes y la nueva de cada frase revisada */
+ const D0='../../juego/audio/voces/prologo/',FR=[['Ojo Rojo · intercomunicador',['ojo'],['pruebas/ojo_james','pruebas/ojo_onyx','pruebas/ojo_josh']],['Ojo Rojo · brindis (nueva)',[],['pruebas/ojo_brindis']],['Ojo Rojo · carcajada (nueva)',[],['pruebas/ojo_risa']],
+  ['Piratas · «¡Por Ojo Rojo!» (nuevas)',[],['pruebas/coro_1','pruebas/coro_2','pruebas/coro_3']],['Jaleo de la cantina (nuevo)',[],['pruebas/jaleo']],['Guardia que bosteza',['guardia1'],['pruebas/guardia1']],
+  ['Brask · «¡Capitán, por aquí!»',['trip1_brask_m'],['pruebas/trip1_brask_m']],['Brask · «¡Capitana, por aquí!»',['trip1_brask_f'],['pruebas/trip1_brask_f']],['Brask · «Hay que llegar al puente»',['trip2_brask'],['pruebas/trip2_brask']],
+  ['Hessel · «Ya es mía»',['cap1_hessel'],['pruebas/cap1_hessel']],['Vantor · «Pues abrámonos paso»',['cap2_vantor'],['pruebas/cap2_vantor']]];
+ let au=null;const bot=(a,cl2)=>`<button data-au="${a}" class="${cl2}">▶ ${a.replace('pruebas/','').replace(/^ojo_(james|onyx|josh)$/,'$1')}</button>`;
+ $('#comparador').innerHTML=FR.map(([t,v,n])=>`<div><span>${t}</span> ${v.map(a=>bot(a,'')).join('')||'<i>no había</i>'} <b>→</b> ${n.map(a=>bot(a,'p')).join('')}</div>`).join('');
+ $('#comparador').onclick=e=>{const a=e.target.dataset&&e.target.dataset.au;if(!a)return;if(au)au.pause();au=new Audio(D0+a+'.mp3');au.play()};
  /* para comprobarla sin tocar nada: a1.html?plano=4&t=3.2&cap=nera&nave=garza enseña ese instante, quieto */
  const qs=new URLSearchParams(location.search);if(qs.get('cap'))sc.value=qs.get('cap');if(qs.get('nave'))sv.value=qs.get('nave');
  if(qs.has('plano'))setTimeout(()=>lanzar({plano:+qs.get('plano'),t:qs.has('t')?+qs.get('t'):undefined,sinLuz:qs.get('luz')==='0',lupa:qs.get('lupa')?qs.get('lupa').split(',').map(Number):null}),300)});

@@ -32,11 +32,15 @@ Tres cinemáticas y dos tramos jugables. Las reglas comunes y el formato de las 
 - **Sonido:** zumbido grave de estación y el motor de la patrulla al pasar. Música: un pulso bajo, de espera.
 - **Voz:** NARRADOR *(grave, pausado)*: «Puerto Garfio. La guarida de Ojo Rojo, el pirata más temido del Cinturón de Kessa.»
 
-### P03 · La cantina · 7 s · plano medio
-- **Imagen:** interior abarrotado. Piratas brindando, una mesa volcada, humo. En el centro, de espaldas primero y girándose después, **Ojo Rojo**: enorme, con el ojo mecánico encendido en rojo, riendo con una jarra en la mano. Golpea la mesa y todos ríen con él.
+### P03 · La cantina · 12 s · plano medio
+- **Imagen:** interior abarrotado. Piratas brindando, una mesa volcada, humo. En el centro, de espaldas primero y girándose después, **Ojo Rojo**: enorme, con el ojo mecánico encendido en rojo, con una jarra en la mano. Brinda, da un golpe en la mesa y todos levantan la jarra con él.
 - **Cámara:** acercamiento lento hasta que el ojo rojo queda en el centro del encuadre.
 - **Luz:** ámbar de farol y humo. El ojo es el único punto rojo.
-- **Sonido:** risas, jarras, una canción de taberna desafinada. Sin voz: no se entiende lo que dicen.
+- **Sonido:** jaleo de taberna llena durante todo el plano (risas, jarras, gritos que no se entienden) y una canción desafinada. El golpe en la mesa al acabar el brindis.
+- **Voz** *(cambiado el 18-12-2026: antes el plano no tenía voces)*:
+  - OJO ROJO *(borracho, exultante, voz grave y rasgada)*: «¡Bebed, perros! ¡Que mañana el Cinturón entero es nuestro!» **(N)**
+  - LOS PIRATAS *(a coro, tres voces superpuestas)*: «¡Por Ojo Rojo!» **(N)**
+  - OJO ROJO: una carcajada larga que se corta con el plano. **(N)**
 
 ### P04 · El hangar · 8 s · plano general
 - **Imagen:** el hangar en penumbra. Grúas, cables y, amarrado en el centro, **tu carguero**. Tres piratas cruzan cargando cajas sin prestar atención. En la escotilla del carguero, apenas visibles, dos figuras esperan agachadas: **tus dos tripulantes**.
@@ -86,7 +90,7 @@ Tres cinemáticas y dos tramos jugables. Las reglas comunes y el formato de las 
 ### P11 · La cantina se calla · 3 s · plano medio
 - **Imagen:** la cantina de P03, ahora bañada en rojo de alarma. Todos se han quedado quietos. Ojo Rojo baja la jarra despacio. El ojo mecánico se estrecha.
 - **Cámara:** fija.
-- **Sonido:** la alarma, y debajo, silencio absoluto de la sala.
+- **Sonido:** el jaleo de la taberna se corta en seco. La alarma, y debajo, silencio absoluto de la sala.
 
 ### P12 · Ojo Rojo por el intercomunicador · 5 s · primer plano en pantalla
 - **Imagen:** una pantalla de intercomunicador en una pared del pasillo. Dentro, la cara de Ojo Rojo, demasiado cerca de la cámara, con interferencias y líneas de barrido. Al acabar de gritar, da un puñetazo a la cámara y la pantalla se llena de nieve.

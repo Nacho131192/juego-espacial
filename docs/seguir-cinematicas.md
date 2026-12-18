@@ -43,6 +43,20 @@ El hangar se ve en picado, como las salas del juego, para poder usar el dibujo r
 - El sonido se ha reproducido, pero **no lo he oído**: hay que escucharla para ajustar volúmenes y tiempos.
 - Zhe sigue diciendo sus frases con voz (decisión abierta 7 de la biblia).
 
+## Las voces revisadas (18-12-2026)
+
+Nacho pidió voces en la cantina y dijo que Ojo Rojo sonaba a niño. Medido: la voz de Ojo Rojo iba a 343 Hz de tono medio (un hombre gritando ronda 180–250).
+
+- Las voces nuevas están en `juego/audio/voces/prologo/pruebas/` y **no sustituyen todavía a las de antes**. Se generan con `herramientas/voces_a1.py`, que tiene los prompts y explica cómo escribirlos.
+- En la página hay un selector «Voces» (revisadas o las de antes), otro para la voz de Ojo Rojo y «Comparar voces», que reproduce la de antes y la nueva de cada frase.
+- Ojo Rojo: tres candidatas. `james` (145 Hz, la que suena por defecto), `onyx` (188 Hz) y `josh` (182 Hz; esta es de la primera tanda y dura 6,9 s, con pausas largas).
+- Cantina: brindis y carcajada de Ojo Rojo (con `james`), «¡Por Ojo Rojo!» con tres voces, y un efecto de jaleo de taberna.
+- Rehechas por tono o ritmo: Brask (de unos 200 Hz a 132–152), el guardia que bosteza (de 194 a 138, con bostezo), Hessel «Ya es mía» y Vantor «Pues abrámonos paso».
+- **Sin resolver:** Vantor sigue tardando 2,4 s en su frase (el resto, 1,5). Hessel dice la frase en 1,4 s pero muy bajo de volumen.
+- **Nadie las ha oído todavía:** solo están medidas (tono, duración, pausas). Falta el oído de Nacho.
+- Cuando Nacho elija: copiar las aprobadas a `juego/audio/voces/prologo/` (la de Ojo Rojo, como `ojo.mp3`), pasar sus prompts a `voces_prologo.py` y, si la voz de Ojo Rojo no es `james`, regenerar el brindis y la carcajada con `OJO_VOZ=...`.
+- El servicio cobra por uso. Se hicieron 20 generaciones (5 de ellas, repeticiones de Ojo Rojo para quitar pausas).
+
 ## Lo siguiente
 
 1. Que Nacho vea A1 y diga qué corregir.
