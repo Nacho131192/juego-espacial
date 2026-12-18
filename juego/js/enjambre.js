@@ -733,7 +733,7 @@ Object.defineProperty(ESCENAS,'enj_final',{enumerable:true,configurable:true,get
  ...(eco?[{q:'voz',t:'El fragmento del Eco, el de los leviatanes, vibra al lado del nuevo. Dos luces de tres. La carta pesa más que nunca.'}]:[]),
  {q:'trip',t:'Capitán… la señal que llamaba a la colmena no venía de la carta. Venía de mucho más lejos.'},
  {q:'voz',t:'Al fondo de la radio, muy débil, algo responde. Otro zumbido. Hay otra que canta.'},
- k>=20?{q:'cap',t:k+' colonos vivos. La Armada quería quemarlos. Que vengan a contarlos.'}:k>0?{q:'cap',t:'Hemos sacado a '+k+' colonos de ahí. No son todos. Pero son.'}:{q:'cap',t:'No hemos salvado a nadie. Que esta luz valga lo que ha costado.'}]}});
+ k>=20?{q:'cap',t:'Están vivos. La Armada quería quemarlos. Que vengan a contarlos.'}:k>0?{q:'cap',t:'Hemos sacado de ahí a los que hemos podido. No son todos. Pero son.'}:{q:'cap',t:'No hemos salvado a nadie. Que esta luz valga lo que ha costado.'}]}});
 
 /* la Semilla del Enjambre: se compra tras ganar la campaña, con trofeos del Enjambre. Su casco vivo se cura al saltar */
 SHIPS.push({id:'semilla',n:'Semilla del Enjambre',cls:'Vaina viva',d:'Una vaina del Enjambre que dejó de obedecer a la colmena cuando cayó la Madre. Ahora te sigue a ti.',w:66,h:92,hull:'#4a2a80',

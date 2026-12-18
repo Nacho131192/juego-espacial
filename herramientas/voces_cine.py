@@ -9,8 +9,7 @@ Nombres de archivo (los usa juego/js/cine-a1.js, función `archivo`):
   narrador y personajes fijos   a3_narr1, a2_ojo, a3_com, b2_sal_m…
   capitán                       a2_cap_<capitán>
   tripulante                    a2_trip_<m|f>_<rook|ondo|ixa|brask>   (m/f es el género del capitán al que habla)
-En el texto que se dice no hay puntos suspensivos (meten silencios largos): el subtítulo sí los lleva.
-Sin voz a propósito: c2_capA y c2_capB, que dicen el número de colonos salvados y cambia en cada partida."""
+En el texto que se dice no hay puntos suspensivos (meten silencios largos): el subtítulo sí los lleva."""
 import os, sys, time, urllib.error, urllib.parse, urllib.request
 DEST = os.path.join(os.path.dirname(__file__), '..', 'juego', 'audio', 'voces', 'cine')
 MODELO = 'elevenlabs/eleven-v3'
@@ -69,6 +68,8 @@ CAP_FRASES = [('a2_cap', '[defiant, smirking] Ven a buscarla, Ojo Rojo. El vací
               ('b1_cap', '[resolute, commanding] Si los leviatanes saben adónde van, nosotros también. Seguid la corriente.'),
               ('b2_cap', '[wry, quiet] Uno que no quiso morir. Ya iremos a saludarlo.'),
               ('c1_cap', '[grim, determined] La carta los llama, y ellos tienen algo nuestro. Vamos a buscarlo antes de que la marea se lo trague todo.'),
+              ('c2_capA', '[defiant, proud] Están vivos. La Armada quería quemarlos. Que vengan a contarlos.'),
+              ('c2_capB', '[weary, quiet] Hemos sacado de ahí a los que hemos podido. No son todos. Pero son.'),
               ('c2_capC', '[somber, quiet, heavy] No hemos salvado a nadie. Que esta luz valga lo que ha costado.')]
 for c, voz in CAPS.items():
     L += [(f'{a}_{c}', voz, t) for a, t in CAP_FRASES]

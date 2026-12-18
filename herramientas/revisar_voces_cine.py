@@ -50,9 +50,11 @@ if __name__ == '__main__':
     json.dump(R, open(sal, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
-def igualar(objetivo=-19.0):
-    """Recorta el silencio de principio y final y lleva todas las voces al mismo volumen medio. Se pasa una sola vez, tras generar."""
+def igualar(solo=None, objetivo=-19.0):
+    """Recorta el silencio de principio y final y lleva las voces al mismo volumen medio. Se pasa una sola vez por archivo, tras generarlo:
+    python -c "import revisar_voces_cine as r; r.igualar(['nombre', ...])"   (sin lista, todas)"""
     for arch, voz, txt in L:
+        if solo and arch not in solo: continue
         ruta = os.path.join(DEST, arch + '.mp3'); d = mide(ruta)
         g = min(objetivo - d['vol'], -1.5 - d['pico'] + 6)  # hasta 6 dB por encima del pico: el limitador lo recoge
         corta = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05'

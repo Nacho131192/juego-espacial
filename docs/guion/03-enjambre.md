@@ -104,12 +104,12 @@ Dos piezas, las dos nuevas. Las reglas comunes están en la [biblia](00-biblia.m
 
 ### P06 · Los colonos · 9 s · plano general · tres versiones
 - **Con 20 colonos o más:** detrás de tu nave, una fila de lanzaderas y cargueros civiles remendados, con luces en todas las ventanillas. Delante, el cordón de la Armada, con la incineradora en el centro. Nadie dispara. El cordón se abre.
-  - CAPITÁN *(desafiante)*: «[N] colonos vivos. La Armada quería quemarlos. Que vengan a contarlos.»
+  - CAPITÁN *(desafiante)*: «Están vivos. La Armada quería quemarlos. Que vengan a contarlos.»
 - **Con 1 a 19 colonos:** dos o tres lanzaderas detrás de tu nave. En una ventanilla, una niña con la mano en el cristal.
-  - CAPITÁN *(cansado)*: «Hemos sacado a [N] colonos de ahí. No son todos. Pero son.»
+  - CAPITÁN *(cansado)*: «Hemos sacado de ahí a los que hemos podido. No son todos. Pero son.»
 - **Con ninguno:** tu nave, sola. Abajo, la colonia a oscuras. El cordón de la Armada ni se mueve.
   - CAPITÁN *(en voz baja)*: «No hemos salvado a nadie. Que esta luz valga lo que ha costado.»
-- **Nota de voz:** el número de colonos no se puede grabar para cada caso. La frase grabada dice «Tantos colonos vivos» o se deja el número solo en el subtítulo. Por decidir.
+- **Nota de voz:** las frases no dicen el número de colonos, porque cambia en cada partida y no se puede grabar (decisión de Nacho, 18-12-2026).
 
 ### P07 · La radio · 10 s · plano medio
 - **Imagen:** tu puente, en calma. Un tripulante lleva puestos los auriculares de la radio. Frunce el ceño. Sube el volumen. En la pantalla de la radio hay dos ondas: una grande, que se apaga (la colmena), y debajo, otra muy pequeña, que sigue.

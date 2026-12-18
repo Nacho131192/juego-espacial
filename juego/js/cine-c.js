@@ -2,7 +2,7 @@
    Usan el motor de cine-base.js, el reproductor de cine-a1.js y el puente del carguero de cine-a2a3.js:
    cinematicaPeli('c1', cb) y cinematicaPeli('c2', cb). Guion: docs/guion/03-enjambre.md.
    Colores de la campaña: ámbar enfermo, violeta de quitina y verde de colmena. La luz de la carta es verde (el Zumbido).
-   Las voces están en audio/voces/cine (herramientas/voces_cine.py); las dos frases que dicen el número de colonos van sin voz.
+   Las voces están en audio/voces/cine (herramientas/voces_cine.py).
    C2 cambia con la partida: el plano de las dos luces solo sale si ya llevas el fragmento del Eco, y el de los colonos
    tiene tres versiones según cuántos hayas salvado. En la página de pruebas se fuerzan con ?eco=1&reflejo=1&colonos=N. */
 (()=>{
@@ -364,7 +364,7 @@ const TEX=K=>{const fem=K.fem,o=K.opc||{},k=o.colonos??colonos();return{
  c2_narr1:'El corazón se rompe y el fragmento cae en tu mano. Está caliente, y zumba.',c2_narr2:'La Carta del Vacío lo reconoce y se funde con él.',
  c2_narr3a:'Y entonces lo entiendes: el Enjambre no quería la luz. Quería la llave.',c2_narr3b:'Los que hicieron la carta lo crearon como un arma… y lo encerraron. La carta es parte de la llave de su jaula.',
  c2_narr4:'El fragmento del Eco, el de los leviatanes, vibra al lado del nuevo. Dos luces de tres. La carta pesa más que nunca.',c2_narr4b:'Los otros dos fragmentos vibran al lado del nuevo. Dos luces más. Ya son tres.',
- c2_capA:k+' colonos vivos. La Armada quería quemarlos. Que vengan a contarlos.',c2_capB:'Hemos sacado a '+k+' colonos de ahí. No son todos. Pero son.',c2_capC:'No hemos salvado a nadie. Que esta luz valga lo que ha costado.',
+ c2_capA:'Están vivos. La Armada quería quemarlos. Que vengan a contarlos.',c2_capB:'Hemos sacado de ahí a los que hemos podido. No son todos. Pero son.',c2_capC:'No hemos salvado a nadie. Que esta luz valga lo que ha costado.',
  c2_trip_m:'Capitán… la señal que llamaba a la colmena no venía de la carta. Venía de mucho más lejos.',c2_trip_f:'Capitana… la señal que llamaba a la colmena no venía de la carta. Venía de mucho más lejos.',
  c2_narr5:'Al fondo de la radio, muy débil, algo responde. Otro zumbido. Hay otra que canta.'}};
 /* enganche en el juego: apertura y final de la campaña del Enjambre */
