@@ -61,11 +61,11 @@ Hechas con el mismo motor, en `juego/js/cine-a2a3.js`. **Enganchadas en el juego
 
 ## B1 y B2 · La ruta del Leviatán (18-12-2026, versión 0.30.0)
 
-En `juego/js/cine-b.js`. **Se ven en la página de pruebas (selector «Película»), pero no están enganchadas en el juego.**
+En `juego/js/cine-b.js`. **Enganchadas en el juego desde la versión 0.30.1** (18-12-2026, por decisión de Nacho).
 
 - **B1 · El eco frío**, 8 planos: la luz del Eco, el que duerme en la Frontera, la Corriente de los Ecos, la migración, los balleneros (con Ámbar y Tobías en su puente), el arpón, tu puente y el título.
 - **B2 · El Anciano canta**, 11 planos: el arpón de oro en el corazón, se parte, silencio, el canto en el Cementerio, los que escuchan (Cantores, Ámbar y la manada), te devuelve ante el ojo, el fragmento del Eco, Salmodia por holograma, el hueco, el capitán y el cierre.
-- Se llaman con `cinematicaPeli('b1',cb)` y `cinematicaPeli('b2',cb)`. Enganche previsto: B1 en lugar de la escena `lev_inicio`; B2 en lugar de `lev_final`.
+- **Cómo están enganchadas:** cada campaña puede declarar `cineInicio` y `cineFinal` en `CAMP_DATOS`. La del Leviatán declara `b1` y `b2` (al final de `cine-b.js`): B1 sale al empezar la campaña en lugar de la escena `lev_inicio`, y B2 al vencer al Anciano en lugar de `lev_final`. Con los diálogos desactivados salen las escenas de siempre. Para las campañas siguientes basta con declarar esos dos campos.
 - Lo nuevo que sirve para otras campañas: `pintaLev` (un leviatán de perfil, pintado con textura, cicatrices, escarcha y arpones), `costilla` y `esqueleto`, la `corriente` de luz, el `anillo` del canto y los decorados `durmiente`, `manada`, `puenteBall`, `entrana`, `cementerio`, `panteon`, `ojoGrande` y `templo`. El puente del carguero y las herramientas comunes se comparten desde `CINE.X`.
 - Usa el arte que ya tenía el juego para el Anciano, las balleneras, Ámbar, Tobías, los Cantores y Salmodia.
 - **Sin voz:** las 12 frases salen como subtítulo.
@@ -86,7 +86,7 @@ Nacho pidió voces en la cantina y dijo que Ojo Rojo sonaba a niño. Medido: iba
 ## Lo siguiente
 
 1. **Preparación en móvil, sin medir.** Antes de empezar, la cinemática pinta sus decorados: unos 6 segundos en este ordenador, con un cartel de «Preparando la película». En un móvil puede tardar bastante más. La solución prevista es guardar los decorados ya pintados como imágenes (solo la nave del hangar depende de la partida).
-2. Enganchar B1 y B2 en el juego cuando Nacho lo decida, y seguir con C1 y C2 (Enjambre), D1 a D3 (Velo), el Arca y las comunes F1 a F5. El motor ya sirve para las demás: decorado nuevo en `cine-decorados.js` y planos en un archivo como `cine-a1.js`.
+2. Seguir con C1 y C2 (Enjambre), D1 a D3 (Velo), el Arca y las comunes F1 a F5. El motor ya sirve para las demás: decorado nuevo en `cine-decorados.js` y planos en un archivo como `cine-a1.js`.
 3. Validar el guion del prólogo (J1, A2, J2, A3) y cerrar las decisiones abiertas de la biblia.
 4. Pendiente de A1: el guardia no bosteza ni se rasca; Vantor y Hessel (ver voces); probar el resto de capitanes y naves.
 

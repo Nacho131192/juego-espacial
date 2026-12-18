@@ -176,7 +176,7 @@ function tras(n,r){n.hecho=1;P.pendiente=null;ganchoSec('trasGanar',n,r);
  /* la Ballena del vacío se cura y saca mineral en los pecios */
  if(n.tipo==='pecio'&&naveEs('ballenavacio')){P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.15));dar(P,{mineral:6});toast('La Ballena del vacío se alimenta del pecio: +15% casco y +6 mineral.')}
  /* antesFin(cb): la campaña puede meter algo entre la escena final y la pantalla de victoria (la puerta del Arca) */
- if(n.tipo==='jefe'){guardar();if(ultimoSector()){const cg=campActual(),ok=()=>irFin(true),antes=()=>charla(escId('final'),()=>{cg.victoria==='acorazado'?cinematicaVictoria(ok):cg.antesFin?cg.antesFin(ok):ok()});/* Ojo Rojo: la cinemática A3 sustituye al diálogo final y a la animación de victoria */cg.victoria==='acorazado'?cinematica('a3',ok,antes):antes()}else charla(escId('vence'+P.sector),irSectorSuperado);return}
+ if(n.tipo==='jefe'){guardar();if(ultimoSector()){const cg=campActual(),ok=()=>irFin(true),antes=()=>charla(escId('final'),()=>{cg.victoria==='acorazado'?cinematicaVictoria(ok):cg.antesFin?cg.antesFin(ok):ok()});/* la cinemática final de la campaña (cineFinal; en Ojo Rojo, A3) sustituye al diálogo final y, en Ojo Rojo, a la animación de victoria */const cf=cg.cineFinal||(cg.victoria==='acorazado'?'a3':null);cf?cinematica(cf,()=>{cg.antesFin&&cg.victoria!=='acorazado'?cg.antesFin(ok):ok()},antes):antes()}else charla(escId('vence'+P.sector),irSectorSuperado);return}
  const hech=revisaContratos(n,'ganar');guardar();irMapa();hech.forEach(t=>toast(t))}
 
 /* ================= COMBATE ================= */

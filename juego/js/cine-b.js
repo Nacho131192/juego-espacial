@@ -337,5 +337,7 @@ const TEX=fem=>({b1_narr1:'Más allá de la Frontera, la Carta del Vacío guarda
  b2_sal_m:'El cementerio es solo la antesala, capitán. Más allá duerme el Arca, sellada hasta que reúnas los tres fragmentos.',b2_sal_f:'El cementerio es solo la antesala, capitana. Más allá duerme el Arca, sellada hasta que reúnas los tres fragmentos.',
  b2_narr5:'Al marcharte ves un hueco entre los huesos: un leviatán que debería estar aquí y no está. El que duerme en la Frontera.',b2_cap:'Uno que no quiso morir. Ya iremos a saludarlo.'});
 const QU={salm:['Madre Salmodia · holograma','#7ad8ff']};
+/* enganche en el juego: apertura y final de la campaña del Leviatán */
+if(typeof CAMP_DATOS!=='undefined'&&CAMP_DATOS.leviatan)Object.assign(CAMP_DATOS.leviatan,{cineInicio:'b1',cineFinal:'b2'});
 Object.assign(CINE.PELIS,{b1:K=>({planos:planosB1(K),textos:TEX(K.fem),quien:QU,amb:null}),b2:K=>({planos:planosB2(K),textos:TEX(K.fem),quien:QU,amb:null})});
 })();
