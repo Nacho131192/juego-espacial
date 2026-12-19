@@ -149,6 +149,27 @@ Nacho pidió voces en la cantina y dijo que Ojo Rojo sonaba a niño. Medido: iba
 - **Sin resolver:** Vantor sigue tardando 2,4 s en su frase (el resto, 1,5). Hessel dice la frase en 1,4 s pero muy bajo de volumen.
 - Todas las frases, voces y prompts están en `herramientas/voces_prologo.py`, que explica cómo escribirlos. El servicio cobra por uso.
 
+## Revisión de A1 a D3 con las pautas de calidad (19-12-2026)
+
+Vistos los 86 planos de las diez películas, dos instantes de cada uno. Lo que se ha corregido:
+
+- **Cielos.** Todas usaban el mismo fondo del juego, que además se repetía con costura: el planeta y las nebulosas salían cortados en vertical. Ahora hay un cielo por lugar (`CINE.cieloLugar` en `cine-base.js`: `kessa`, `eco`, `cementerio`, `colonias`, `colmena`, `velo`), de 960 px y sin nada que cruce el borde. El planeta va en una capa aparte que corre a 1,5 veces el fondo (parallax). Cada película dice su lugar con `comunes(K,'eco')` y un plano puede pedir otro con `cielo(sx,sy,'kessa')`. A1 sigue con el fondo del juego (no desplaza tanto como para enseñar la costura).
+- **Jefes que se veían lisos.** `CINE.curte(dibujo,{tipo:'chapa'|'piel'})` trabaja punto a punto un dibujo del juego ampliado: planchas con junta, bisel y remaches, o manchas y poros, más volumen y cantos. Aplicado al Acorazado, al Anciano, a la Reina, a la Colmena Madre, a la corbeta de Venn y a las costillas a la deriva. Los pétalos de la Colmena Madre (que se animan) llevan ahora nervio, anillos de quitina y media hoja en sombra tramada.
+- **Dibujos encogidos a la fuerza.** La manada vista de lejos y por el ventanal, y el cementerio por el ventanal, se encogían con `drawImage` (deformaba el píxel y además cortaba un leviatán por la mitad). Ahora `manada(e)` y `cementerio(e)` se pintan directamente a su tamaño.
+- **Encuadres.** D2 y D3 eran un mismo plano general con el capitán diminuto. `archivo(roto,[ox,oy,e])` vuelve a pintar la sala más de cerca (no amplía: calcula cada punto), y `mundo(vista,fn)` deja el lienzo en las coordenadas del plano general. Hay cortes dentro de cada plano: el Archivero de cerca cuando habla, el capitán bajo los anillos, cada estantería con su silueta, y la esquirla a ras de suelo. Los encuadres están en `VIS` (`cine-d.js`); todos van a escala 2 para que lo ajustado al punto siga ajustado.
+- **El puente del carguero** admite la misma técnica: `puente([ox,oy,e])` y `medio()` (en `comunes`). Plano medio del capitán cuando habla en B1 P07, C1 P06 y D1 P07.
+- **Transiciones.** Además del fundido a negro: `tramado` (el plano anterior se deshace en trama ordenada, 16 pasos, sin mezclar colores) y `corte`. Se reparten en `CINE.TRANS` (`cine-base.js`) por nombre de plano, o con `trans` en el plano.
+- **Voces.** Medidas las 247: las 206 de `cine/` están entre −24 y −14 dB de media y ninguna satura. En el prólogo, `cap1_hessel` estaba 8 dB por debajo de las demás (subida) y `ojo_brindis` tocaba el techo (bajada 1,5 dB). No se ha vuelto a grabar ninguna.
+
+**Sin hacer, y por qué:**
+
+- **Zoom continuo y travelling en interiores.** El dibujo va tramado en celdas de 2×2 puntos reales: ampliarlo poco a poco lo emborrona o le saca aguas. Los acercamientos son cortes a un encuadre dibujado a su tamaño. Los travellings siguen solo donde el decorado es más ancho que la pantalla.
+- El resto de planos del puente (A2, A3, B2, C2) siguen en plano general.
+- Animación de caras y manos: las figuras tienen dos poses de paso.
+- B1 tarda ahora unos 9 s en prepararse (antes, 5): se pintan tres manadas y dos puentes.
+
+**Comprobado:** barrido cada medio segundo por todos los planos de A1 a D3, y de E1 a E4 y F4 (comparten el cielo y el puente): ningún error y ninguna voz sin cargar. La transición tramada, vista en cuatro instantes (B1 P04 a P05). **Sin comprobar:** nadie ha visto el movimiento ni oído nada a velocidad real (la ventana estaba en segundo plano y el navegador no anima así; por eso el reproductor tiene `A1cuadro()`, `A1irL(i,t)` y `A1dur` para avanzar a mano).
+
 ## Lo siguiente
 
 1. **Preparación en móvil, sin medir.** Antes de empezar, la cinemática pinta sus decorados: unos 6 segundos en este ordenador, con un cartel de «Preparando la película». En un móvil puede tardar bastante más. La solución prevista es guardar los decorados ya pintados como imágenes (solo la nave del hangar depende de la partida).

@@ -14,6 +14,8 @@ const PENTA=[784,880,1047,1175,1319,1568,1760,2093];
 const PALE={b:['#1c3c9a','#3c6ce0','#dce6ff'],v:['#1c7a3a','#3cc46a','#dcffe4'],f:['#2a7c8c','#6ac8d4','#f0ffff']};
 const HUECO=[176,26,468,18,548,146,452,262,196,256,104,142];
 const PAN_I=[62,56,160,176],PAN_D=[418,56,160,176];
+/* encuadres del Archivo: [ox,oy,escala]. arc: el Archivero; cap y capI: el capitán bajo los anillos; panI y panD: una estantería; suelo: a ras de suelo */
+const VIS={ancha:[0,0,1],arc:[160,34,2],cap:[160,109,2],capI:[102,109,2],panI:[-30,104,2],panD:[345,104,2],suelo:[150,109,2]};
 
 /* ================= decorados ================= */
 /* el Velo visto desde fuera: un muro de niebla que ocupa el horizonte. A la izquierda queda el vacío */
@@ -40,17 +42,20 @@ const caraCristal=()=>{const L=new Lam(FW,FH),r1=rampa('#3a4a8a'),r2=rampa('#5a4
  L.piezas(P);L.luz([[326,140,330,.7,[150,170,255]]],.4,{ap:1});return{im:L.fin()}};
 /* el centro del Archivo: estanterías de cristal que suben hasta perderse y, en medio, el hueco del Archivero.
    roto: después del combate; el violeta ha ganado al azul y varias estanterías están reventadas */
-const archivo=roto=>{const L=new Lam(FW,FH),rC=rampa(roto?'#4a3a86':'#3a5a9a'),rF=rampa(roto?'#1c1634':'#16203c'),rN=rampa('#0a0c1c'),yS=228,cols=[],porC=[];
+const archivo=(roto,V=[0,0,1])=>{const[ox,oy,e]=V,L=new Lam(FW,FH),rC=rampa(roto?'#4a3a86':'#3a5a9a'),rF=rampa(roto?'#1c1634':'#16203c'),rN=rampa('#0a0c1c'),yS=228,cols=[],porC=[];
  for(let c=0;c<10;c++){const x=32+c*64;if(Math.abs(x-320)<70)continue;const o={x,alto:roto&&h2(c,9)>.45?60+h2(c,4)*110:0};cols.push(o);porC[c]=o}
- L.rect(0,0,FW,FH,(X,Y,i,j)=>{if(Y>yS){const d=(Y-yS)/50;return q(rF,.44-d*.14+(fbm(X*.02,Y*.3)-.5)*.14+(Math.abs(((X+32)%64)-32)<22?.1*(1-d):0),i,j)}
+ /* V=[ox,oy,e]: la misma sala vista más de cerca. Cada punto se calcula en las coordenadas del plano general, así que no es una ampliación */
+ L.rect(0,0,FW,FH,(Xs,Ys,i,j)=>{const X=ox+Xs/e,Y=oy+Ys/e;if(Y>yS){const d=(Y-yS)/50;return q(rF,.44-d*.14+(fbm(X*.02,Y*.3)-.5)*.14+(Math.abs(((X+32)%64)-32)<22?.1*(1-d):0),i,j)}
   const c=Math.floor(X/64),u=X-(32+c*64),col=porC[c];
   if(!col||Math.abs(u)>22)return q(rN,.3+(fbm(X*.02,Y*.02)-.5)*.3,i,j);
   if(col.alto&&Y<yS-col.alto+(ruido(X*.3,c)-.5)*18)return q(rN,.3,i,j);
   const fy=Y%22,cu=Math.floor((u+22)/5.5),hh=h2(cu+c*31,Math.floor(Y/22));
   let t=.3+hh*.34-(yS-Y)/520;if(fy<1.6)t=.12;else if(fy<3)t+=.2;if(Math.abs(u)>20.4)t=.62;if(((u+22)%5.5)<.6)t-=.12;if(hh>.9)t+=.3;
+  /* de cerca se ven los lomos: un glifo grabado en cada tablilla y el grano del cristal */
+  if(e>1){const lu=(u+22)%5.5;if(fy>9&&fy<10.2&&lu>1.6&&lu<4.2)t+=.16;else if(fy>12.4&&fy<13.2&&lu>2.2&&lu<3.6&&hh>.4)t+=.12;t+=(ruido(X*2.3,Y*2.3)-.5)*.07}
   return q(rC,t,i,j)});
- L.sdeg(0,0,FW,50,'arr',.9).sdeg(0,yS,FW,8,'arr',.8);
- L.luz([[320,112,290,.85,[150,180,255]]],roto?.3:.38,{ap:1});return{im:L.fin(),cols,ySuelo:yS,suelo:242,c:[320,108]}};
+ L.sdeg(0,(0-oy)*e,FW,50*e,'arr',.9).sdeg(0,(yS-oy)*e,FW,8*e,'arr',.8);
+ L.luz([[(320-ox)*e,(112-oy)*e,290*e,.85,[150,180,255]]],roto?.3:.38,{ap:1});return{im:L.fin(),cols,ySuelo:yS,suelo:242,c:[320,108]}};
 
 /* ================= lo común a las tres películas ================= */
 function comunesD(K){const{f,A,nec,fg,suma,halo,nota}=K;
@@ -77,6 +82,8 @@ function comunesD(K){const{f,A,nec,fg,suma,halo,nota}=K;
  const sil=(quien,k)=>nec('sil'+quien+'@'+k,()=>[0,1].map(n=>figTinte(figura(SOB(quien==='v'?capArte('varo',n):sinEspada(PIR(n))),quien==='v'?28:29,quien==='v'?36:35,k),'#070c26',.95)));
  /* una estantería encendida, como una ventana de luz. fn pinta dentro, recortado */
  const panel=([x,y,w,h],a,fn,col=AZU)=>{f.fillStyle='#060a1e';f.fillRect(x,y,w,h);suma(()=>{const g=f.createLinearGradient(0,y,0,y+h);g.addColorStop(0,`rgba(${col},${.16*a})`);g.addColorStop(1,`rgba(${col},${.5*a})`);f.fillStyle=g;f.fillRect(x,y,w,h)});
+  /* es una estantería encendida: se le ven las baldas y los lomos */
+  f.fillStyle='rgba(4,8,24,.4)';for(let yy=Math.ceil(y/22)*22;yy<y+h;yy+=22)f.fillRect(x,yy,w,1);f.fillStyle=`rgba(200,222,255,${.04+.06*a})`;for(let xx=x+2.67;xx<x+w;xx+=5.34)f.fillRect(xx,y,.67,h);
   f.save();f.beginPath();f.rect(x,y,w,h);f.clip();fn(x,y,w,h);f.restore();
   f.fillStyle='#0f0e16';f.fillRect(x-2.67,y-2.67,w+5.34,2.67);f.fillRect(x-2.67,y+h,w+5.34,2.67);f.fillRect(x-2.67,y,2.67,h);f.fillRect(x+w,y,2.67,h);
   f.fillStyle=`rgba(200,228,255,${.3+.6*a})`;f.fillRect(x-1.34,y-1.34,w+2.67,.67);f.fillRect(x-1.34,y+h+.67,w+2.67,.67);f.fillRect(x-1.34,y,.67,h);f.fillRect(x+w+.67,y,.67,h)};
@@ -86,8 +93,8 @@ function comunesD(K){const{f,A,nec,fg,suma,halo,nota}=K;
  return{cri,esq,arch,sil,panel,piezas}}
 
 /* ================= D1 · Apertura: la llave rota ================= */
-function planosD1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,gema,motivo,golpe,nota,sacudir,opc}=K,{nave,tobera,tobArr,ventanal,dotacion,tinta,letras,cielo}=comunes(K),{cri,esq,sil}=comunesD(K),PL=[];
- const bg=()=>nec('bgEsp',()=>fondo('espacio')),fr=(typeof LEG!=='undefined'&&LEG.fragmentos)||[],o=opc||{},llevo=[['eco',o.eco??fr.includes('eco')],['zumbido',o.zumbido??fr.includes('zumbido')]].filter(x=>x[1]).map(x=>x[0]);
+function planosD1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,gema,motivo,golpe,nota,sacudir,opc}=K,{nave,tobera,tobArr,ventanal,dotacion,tinta,letras,cielo,medio}=comunes(K,'velo'),{cri,esq,sil}=comunesD(K),PL=[];
+ const bg=()=>{CINE.cieloLugar('velo')},fr=(typeof LEG!=='undefined'&&LEG.fragmentos)||[],o=opc||{},llevo=[['eco',o.eco??fr.includes('eco')],['zumbido',o.zumbido??fr.includes('zumbido')]].filter(x=>x[1]).map(x=>x[0]);
  /* los cristales encendidos de un bosque: los que ya ha alcanzado la luz, en orden desde (ox,oy) */
  const orden=(d,ox,oy)=>d.ord||(d.ord=d.tips.map((p,i)=>i).sort((a,b)=>Math.hypot(d.tips[a][0]-ox,d.tips[a][1]-oy)-Math.hypot(d.tips[b][0]-ox,d.tips[b][1]-oy)));
  const camino=(d,n,t,ox,oy)=>{const O=orden(d,ox,oy);suma(()=>{let px=ox,py=oy;for(let k=0;k<Math.min(n,O.length);k++){const[x,y,dd]=d.tips[O[k]],b=.6+.4*Math.sin(t*2.4+k);f.strokeStyle=`rgba(${AZU},${.3*b})`;f.lineWidth=.67;f.beginPath();f.moveTo(px,py);f.lineTo(x,y);f.stroke();halo(x,y,10+dd*14,`rgba(${AZU},${.7*b})`);f.fillStyle='#e8f0ff';f.fillRect(sn(x-.67),sn(y-.67),1.34,1.34);px=x;py=y}})};
@@ -159,7 +166,7 @@ function planosD1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
  /* P06 · la expedición: una corbeta científica de la Armada corta una aguja con un láser. El cristal grita. En su puente, Daro Venn toma notas */
  PL[6]={n:'D1 P06 · La expedición',dur:10,musica:2,mudo:[2.4,5.6],son:[[1.2,'laser'],[1.9,'laser'],[2.6,'laser'],[3.6,'laser'],[4.6,'laser'],[5.6,'click']],ton:[[2.4,()=>{nota(2794,0,3,.07,'sawtooth');nota(2811,0,3,.05,'sawtooth');nota(1397,.1,2.8,.04,'square')}]],
   pre(){const d=nec('bos2',()=>bosque(2));if(!d.diana){const c=d.tips.filter(p=>!p[3]&&p[2]>.5).sort((a,b)=>Math.abs(a[0]-330)-Math.abs(b[0]-330))[0]||[330,170];d.diana=[c[0],c[1]+34]}
-   nec('corb',()=>raster(Math.ceil(64*2.4),Math.ceil(60*2.4),SCN(CORBETAVENN(0),2.4)));const p=nec('puente',puente);nec('puenteA',()=>tinte(p.im,'#dfe8f0',.42));nec('puenteAfg',()=>tinte(p.fg,'#dfe8f0',.42));nec('venn',()=>[0,1].map(n=>figura(SOB(VENN(n)),29,35,p.k)))},
+   nec('corb',()=>CINE.curte(raster(Math.ceil(64*2.4),Math.ceil(60*2.4),SCN(CORBETAVENN(0),2.4)),{tipo:'chapa',pw:15,ph:8.5,s:4}));const p=nec('puente',puente);nec('puenteA',()=>tinte(p.im,'#dfe8f0',.42));nec('puenteAfg',()=>tinte(p.fg,'#dfe8f0',.42));nec('venn',()=>[0,1].map(n=>figura(SOB(VENN(n)),29,35,p.k)))},
   dib(t){if(t<5.6){const d=A.bos2,Cb=A.corb,[dx,dy]=d.diana,X=96+Math.sin(t*.5)*2,Y=14,nx=X+32*2.4,ny=Y+56*2.4,on=t>1.2,gr=t>2.4;f.drawImage(d.im,0,0);
      /* los focos, blancos y duros */
      suma(()=>{cono(nx,ny-20,Math.atan2(dy-ny,dx-nx),.5,460,'rgba(255,255,255,.1)');cono(nx,ny-20,Math.atan2(dy-ny,dx-nx),.24,460,'rgba(255,255,255,.12)')});
@@ -178,12 +185,13 @@ function planosD1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
 
  /* P07 · el puente: el grito ha llegado hasta aquí. El capitán guarda la carta */
  PL[7]={n:'D1 P07 · El puente',dur:8.2,musica:1,voz:[['d1_cap',2.6,'cap',{d:5}]],ton:[[0,()=>{nota(2794,0,1.6,.05,'sawtooth');nota(1397,0,1.4,.03,'square')}]],
-  pre(){const d=nec('puente',puente);for(const n of['cap','triA','triB'])fg(n,d.k)},
-  dib(t){const d=A.puente,te=1-cl(t/1.6),gu=1-ease((t-1.8)/1),la=.5+.5*Math.sin(t*5),gx=d.cap[0]+24,gy=d.cap[1]-50+ease((t-1.8)/1)*16;if(te>0)sacudir(.08*te);
-   ventanal(d,(x,y,w,h)=>{f.fillStyle='#8aa6c4';f.fillRect(x,y,w,h);for(let i=0;i<6;i++){const X=x+((h2(i,1)*w+t*6*(1+h2(i,2)))%w),hh=30+h2(i,3)*60;f.fillStyle=i%2?'#6a84b8':'#7a94c8';f.beginPath();f.moveTo(X-8,y+h);f.lineTo(X,y+h-hh);f.lineTo(X+8,y+h);f.fill()}suma(()=>halo(x+w*.5,y+h*.4,160,'rgba(232,244,255,.34)'))});
+  pre(){const d=nec('puente',puente);for(const n of['cap','triA','triB'])fg(n,d.k);medio()},
+  /* general mientras tiembla y guarda la carta; plano medio del capitán cuando habla */
+  dib(t){const med=t>2.45,d=med?medio():A.puente,e=d.e,te=1-cl(t/1.6),gu=1-ease((t-1.8)/1),la=.5+.5*Math.sin(t*5),gx=d.cap[0]+24*e,gy=d.cap[1]+(-50+ease((t-1.8)/1)*16)*e;if(te>0)sacudir(.08*te);
+   ventanal(d,(x,y,w,h)=>{f.fillStyle='#8aa6c4';f.fillRect(x,y,w,h);for(let i=0;i<6;i++){const X=x+((h2(i,1)*w+t*6*e*(1+h2(i,2)))%w),hh=(30+h2(i,3)*60)*e;f.fillStyle=i%2?'#6a84b8':'#7a94c8';f.beginPath();f.moveTo(X-8*e,y+h);f.lineTo(X,y+h-hh);f.lineTo(X+8*e,y+h);f.fill()}suma(()=>halo(x+w*.5,y+h*.4,160*e,'rgba(232,244,255,.34)'))});
    f.drawImage(d.im,0,0);dotacion(d,{sentado:te>.1?1.3:0});
-   if(gu>0){suma(()=>{halo(gx,gy,(26+la*6)*gu,`rgba(${AZU},${.7*gu})`)});f.save();f.globalAlpha=gu;gema(f,gx,gy,6,t*.6,{grietas:1,rojaOn:0,caras:CAR});f.restore()}
-   tinta('rgb(206,222,246)',.3);luz(.4,[{x:320,y:140,r:340,f:.8},{x:gx,y:gy,r:110*gu,col:`rgba(${AZU},.5)`,a:.4*gu,f:0}])}};
+   if(gu>0){suma(()=>{halo(gx,gy,(26+la*6)*gu*e,`rgba(${AZU},${.7*gu})`)});f.save();f.globalAlpha=gu;gema(f,gx,gy,6*e,t*.6,{grietas:1,rojaOn:0,caras:CAR});f.restore()}
+   tinta('rgb(206,222,246)',.3);luz(.4,[{x:d.cap[0],y:d.cap[1]-102*e,r:340*e,f:.8},{x:gx,y:gy,r:110*gu*e,col:`rgba(${AZU},.5)`,a:.4*gu,f:0}])}};
 
  /* P08 · título: la nave sigue el camino de cristales encendidos, niebla adentro */
  PL[8]={n:'D1 P08 · Título',dur:8.4,musica:3,ton:[[.3,()=>{for(let i=0;i<14;i++)cri(PENTA[(i*3)%8],i*.5,.035,2)}],[3,()=>golpe(.3)]],
@@ -195,10 +203,16 @@ function planosD1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
  return PL}
 
 /* ================= D2 y D3 · los dos finales. frio: el Archivo roto ================= */
-function planosFinal(K,frio){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,pasos,gema,motivo,golpe,nota,sacudir,cap,opc}=K,{nave,tobera,tinta,cielo}=comunes(K),{cri,esq,arch,sil,panel,piezas}=comunesD(K),PL=[];
- const bg=()=>nec('bgEsp',()=>fondo('espacio')),o=opc||{},frL=(typeof LEG!=='undefined'&&LEG.fragmentos)||[],nF=[o.eco??frL.includes('eco'),o.zumbido??frL.includes('zumbido')].filter(Boolean).length,
-  vis=o.vis??(((typeof LEG!=='undefined'&&LEG.arcos||{})[cap]||{}).vis||0),dec=()=>nec('archivo'+(frio?1:0),()=>archivo(frio)),ROT=frio?[0,1]:[],G0=[1,.6,.3][nF],G1=[.6,.3,0][nF],CAR0={...CAR,4:'a'};
- const kC=1.5,capF=()=>fg('cap',kC);
+function planosFinal(K,frio){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,pasos,gema,motivo,golpe,nota,sacudir,cap,opc}=K,{nave,tobera,tinta,cielo}=comunes(K,'velo'),{cri,esq,arch,sil,panel,piezas}=comunesD(K),PL=[];
+ const bg=()=>{CINE.cieloLugar('velo')},o=opc||{},frL=(typeof LEG!=='undefined'&&LEG.fragmentos)||[],nF=[o.eco??frL.includes('eco'),o.zumbido??frL.includes('zumbido')].filter(Boolean).length,
+  vis=o.vis??(((typeof LEG!=='undefined'&&LEG.arcos||{})[cap]||{}).vis||0),dec=(v='ancha')=>nec('archivo'+(frio?1:0)+v,()=>archivo(frio,VIS[v])),ROT=frio?[0,1]:[],G0=[1,.6,.3][nF],G1=[.6,.3,0][nF],CAR0={...CAR,4:'a'};
+ /* VISTAS. `mundo` pinta el decorado de una vista y deja el lienzo en las coordenadas del plano general, para dibujar lo mismo más de cerca.
+    Los personajes se rasterizan a la escala de la vista (pz), nunca se amplían. Con e=2, todo lo que estaba ajustado al punto lo sigue estando. */
+ let E=1;
+ const mundo=(v,fn)=>{const[ox,oy,e]=VIS[v];f.drawImage(dec(v).im,0,0);E=e;f.save();f.scale(e,e);f.translate(-ox,-oy);try{fn(dec())}finally{f.restore();E=1}};
+ const luzV=(v,amb,lamps)=>{const[ox,oy,e]=VIS[v];luz(amb,lamps.map(l=>({...l,x:(l.x-ox)*e,y:(l.y-oy)*e,r:l.r*e})))};
+ const pz=(F2,x,y,o={})=>{if(E===1)return pisa(f,F2,x,y,o);f.save();f.scale(1/E,1/E);pisa(f,F2,x*E,y*E,{...o,dy:(o.dy||0)*E,rec:o.rec!=null?o.rec*E:o.rec});f.restore()};
+ const kC=1.5,capF=()=>fg('cap',kC*E),silE=q2=>sil(q2,2*E),pre2=(...vs)=>{for(const v of vs)dec(v);fg('cap',kC*2);sil('v',4);sil('p',4)};
  /* la cascada de luz por las estanterías, de abajo arriba (k: 0..1) */
  const cascada=(d,k,fu=1)=>{if(k>0)suma(()=>{for(const c of d.cols){if(frio&&c.alto)continue;const h=d.ySuelo*k;f.fillStyle=`rgba(${AZU},${.15*fu})`;f.fillRect(c.x-22,d.ySuelo-h,44,h);f.fillStyle=`rgba(210,228,255,${.5*fu*(1-k)})`;f.fillRect(c.x-22,d.ySuelo-h,44,1.34)}})};
  /* esquirlas sueltas, girando despacio en el aire (el Archivo roto) */
@@ -206,69 +220,82 @@ function planosFinal(K,frio){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas
 
  /* P01 · los anillos se paran (cálido) / el Archivo roto (frío) */
  PL[0]=frio?{n:'D3 P01 · El Archivo roto',dur:9.2,musica:0,mudo:[0,10],voz:[['d3_arc1',1.8,'arch',{d:6}]],ton:[[.3,()=>{for(let i=0;i<16;i++)cri(1568+h2(i,1)*1800,i*.55+h2(i,2)*.3,.025,.5)}]],
-   pre(){dec();capF()},
-   dib(t){const d=dec(),[cx,cy]=d.c,nu=.34+.3*Math.max(0,Math.sin(t*7))*(Math.sin(t*2.3)>0?1:.2);f.drawImage(d.im,0,0);arch(cx,cy,2.3,t,{rotos:ROT,nuc:nu});restos(t);pisa(f,capF()[0],cx-96,d.suelo,{so:.5});
-    tinta('rgb(190,170,230)',.3);luz(.5,[{x:cx,y:cy,r:230,col:`rgba(${VIO},.4)`,a:.24*nu,f:.8},{x:cx-96,y:d.suelo-20,r:90,f:.5}])}}
+   pre(){dec();capF();pre2('arc','capI')},
+   /* general, el Archivero roto de cerca mientras habla, y el capitán pequeño debajo de lo que queda */
+   dib(t){const v=t<1.8?'ancha':t<6?'arc':'capI',nu=.34+.3*Math.max(0,Math.sin(t*7))*(Math.sin(t*2.3)>0?1:.2);
+    mundo(v,d=>{const[cx,cy]=d.c;arch(cx,cy,2.3,t,{rotos:ROT,nuc:nu});restos(t);pz(capF()[0],cx-96,d.suelo,{so:.5});tinta('rgb(190,170,230)',.3)});
+    luzV(v,.5,[{x:320,y:108,r:230,col:`rgba(${VIO},.4)`,a:.24*nu,f:.8},{x:224,y:222,r:90,f:.5}])}}
   :{n:'D2 P01 · Los anillos se paran',dur:8.4,musica:0,voz:[['d2_arc1',2.2,'arch',{d:5.6}]],ton:[[.2,()=>{for(let i=0;i<8;i++)cri(PENTA[(i*3)%8]/2,i*.3*(1+i*.12),.04,1.2)}],[3,()=>{cri(523,0,.06,3);cri(784,.1,.05,3)}]],
-   pre(){dec();capF()},
-   dib(t){const d=dec(),[cx,cy]=d.c,al=ease((t-.6)/2.4);f.drawImage(d.im,0,0);arch(cx,cy,2.3,t+2,{alin:al,nuc:.6+.4*al});pisa(f,capF()[0],cx,d.suelo,{so:.5});
-    motas(t,'190,210,255',50,.5);luz(.4,[{x:cx,y:cy,r:260+al*60,col:`rgba(${CIA},.4)`,a:.3,f:.9},{x:cx,y:d.suelo-20,r:90,f:.6}])}};
+   pre(){dec();capF();pre2('arc','cap')},
+   /* general, los anillos parándose de cerca, y el capitán mirando hacia arriba */
+   dib(t){const v=t<1.6?'ancha':t<5.4?'arc':'cap',al=ease((t-.6)/2.4);
+    mundo(v,d=>{const[cx,cy]=d.c;arch(cx,cy,2.3,t+2,{alin:al,nuc:.6+.4*al});pz(capF()[0],cx,d.suelo,{so:.5});motas(t,'190,210,255',50,.5)});
+    luzV(v,.4,[{x:320,y:108,r:260+al*60,col:`rgba(${CIA},.4)`,a:.3,f:.9},{x:320,y:222,r:90,f:.6}])}};
 
  /* P02 · la llave: las piezas de luz encajan, se ve una puerta un instante y la llave se parte otra vez. En el frío no llegan a encajar */
  PL[1]=frio?{n:'D3 P02 · La llave',dur:10,musica:0,mudo:[0,11],voz:[['d_arc2',.8,'arch',{d:8.6}]],ton:[[1.5,()=>{for(let i=0;i<5;i++)cri(PENTA[i]/2,i*.9,.03,.7)}]],
-   pre(){dec();capF()},
-   dib(t){const d=dec(),[cx,cy]=d.c,a=ease((t-1.5)/1)*(1-ease((t-7.4)/1.5)),R=lerp(84,44,ease((t-4)/3));f.drawImage(d.im,0,0);arch(cx,cy,2.3,t,{rotos:ROT,nuc:.3+.2*Math.sin(t*9),al:.6});restos(t);pisa(f,capF()[0],cx-96,d.suelo,{so:.5});
-    cascada(d,cl((t-1)/3)*.4,.5*a);piezas(cx,cy,t,R,a,1);suma(()=>halo(cx,cy,30,`rgba(${AZU},${.4*a})`));f.save();f.globalAlpha=.5+.5*a;gema(f,cx,cy,12,t*.4,{grietas:G0,rojaOn:0,caras:CAR0});f.restore();
-    tinta('rgb(190,170,230)',.3);luz(.52,[{x:cx,y:cy,r:200,f:.8},{x:cx-96,y:d.suelo-20,r:90,f:.5}])}}
+   pre(){dec();capF();pre2('arc')},
+   /* general; de cerca, las piezas que no llegan a encajar */
+   dib(t){const v=t<4?'ancha':'arc',a=ease((t-1.5)/1)*(1-ease((t-7.4)/1.5)),R=lerp(84,44,ease((t-4)/3));
+    mundo(v,d=>{const[cx,cy]=d.c;arch(cx,cy,2.3,t,{rotos:ROT,nuc:.3+.2*Math.sin(t*9),al:.6});restos(t);pz(capF()[0],cx-96,d.suelo,{so:.5});
+     cascada(d,cl((t-1)/3)*.4,.5*a);piezas(cx,cy,t,R,a,1);suma(()=>halo(cx,cy,30,`rgba(${AZU},${.4*a})`));f.save();f.globalAlpha=.5+.5*a;gema(f,cx,cy,12,t*.4,{grietas:G0,rojaOn:0,caras:CAR0});f.restore();
+     tinta('rgb(190,170,230)',.3)});
+    luzV(v,.52,[{x:320,y:108,r:200,f:.8},{x:224,y:222,r:90,f:.5}])}}
   :{n:'D2 P02 · La llave',dur:14,musica:1,voz:[['d_arc2',1.6,'arch',{d:9.4}]],ton:[[2,()=>{for(let i=0;i<12;i++)cri(PENTA[i%8]/2,i*.2,.03,1.2)}],[4.4,()=>{nota(98,0,3,.07,'sawtooth');cri(1568,1.2,.05,2);nota(98,2.4,3,.08,'sine')}],[8.8,()=>motivo(.1)],[11,()=>golpe(.3)]],
-   pre(){dec();capF()},
-   dib(t){const d=dec(),[cx,cy]=d.c,sube=ease((t-.4)/2.2),a=ease((t-4.2)/1),jn=ease((t-7)/1.8),ll=ease((t-8.6)/.5)*(1-cl((t-11)/.15)),pu=ease((t-9.3)/.5)*(1-ease((t-10.5)/.5)),e=t-11,gx=cx+lerp(10,0,sube),gy=lerp(d.suelo-34,cy,sube);
-    f.drawImage(d.im,0,0);arch(cx,cy,2.3,t*.3,{alin:1,nuc:.5,al:.55});cascada(d,ease((t-2)/2.6));pisa(f,capF()[0],cx,d.suelo,{so:.5});
-    /* la puerta: un contorno alto y estrecho, de luz blanca, detrás de la llave */
-    if(pu>0)suma(()=>{for(const[w,al]of[[8,.12],[3,.3],[1,.9]]){f.strokeStyle=`rgba(255,255,255,${al*pu})`;f.lineWidth=w;f.strokeRect(cx-34,12,68,216)}f.fillStyle=`rgba(255,255,255,${.1*pu})`;f.fillRect(cx-34,12,68,216)});
-    if(e<0)piezas(cx,cy,t,lerp(84,0,jn),a,0);
-    else for(let i=0;i<3;i++){const an=-2.2+i*1.7,x=cx+Math.cos(an)*e*300,y=cy+Math.sin(an)*e*190;suma(()=>{f.strokeStyle=`rgba(${[AZU,'125,255,154',CIA][i]},${.7*(1-cl(e/1.2))})`;f.lineWidth=1.34;f.beginPath();f.moveTo(cx,cy);f.lineTo(x,y);f.stroke()});esq(x,y,e*9,1.7,'bvf'[i])}
-    /* la llave entera, hecha de luz */
-    if(ll>0)suma(()=>{halo(cx,cy+10,90,`rgba(255,226,150,${.5*ll})`);f.fillStyle=`rgba(255,240,190,${.9*ll})`;f.fillRect(cx-2.67,cy+12,5.34,66);f.fillRect(cx+2.67,cy+56,12,5.34);f.fillRect(cx+2.67,cy+68,8,5.34);f.strokeStyle=`rgba(255,240,190,${.9*ll})`;f.lineWidth=4;f.beginPath();f.arc(cx,cy,17,0,6.283);f.stroke()});
-    suma(()=>halo(gx,gy,30+a*20,`rgba(${AZU},.5)`));gema(f,gx,gy,lerp(6,12,sube),t*.5,{grietas:ll>0?0:G0,rojaOn:0,caras:ll>.5?{0:'o',1:'o',2:'o',3:'o',4:'o',5:'o',6:'o'}:CAR0});
-    const fl=e>0?1-ease(e/.8):0;if(fl>0){f.fillStyle=`rgba(235,244,255,${fl*.8})`;f.fillRect(0,0,FW,FH)}
-    motas(t,'190,210,255',50,.5);luz(.46,[{x:cx,y:cy,r:250,col:`rgba(${AZU},.4)`,a:.3,f:.9},{x:cx,y:d.suelo-20,r:90,f:.6}])}};
+   pre(){dec();capF();pre2('arc','cap')},
+   /* el capitán suelta la carta (de cerca), general para la cascada y las piezas, la llave de cerca, y general cuando se parte */
+   dib(t){const v=t<2.6?'cap':t<8.4?'ancha':t<11?'arc':'ancha',sube=ease((t-.4)/2.2),a=ease((t-4.2)/1),jn=ease((t-7)/1.8),ll=ease((t-8.6)/.5)*(1-cl((t-11)/.15)),pu=ease((t-9.3)/.5)*(1-ease((t-10.5)/.5)),e=t-11;
+    mundo(v,d=>{const[cx,cy]=d.c,gx=cx+lerp(10,0,sube),gy=lerp(d.suelo-34,cy,sube);
+     arch(cx,cy,2.3,t*.3,{alin:1,nuc:.5,al:.55});cascada(d,ease((t-2)/2.6));pz(capF()[0],cx,d.suelo,{so:.5});
+     /* la puerta: un contorno alto y estrecho, de luz blanca, detrás de la llave */
+     if(pu>0)suma(()=>{for(const[w,al]of[[8,.12],[3,.3],[1,.9]]){f.strokeStyle=`rgba(255,255,255,${al*pu})`;f.lineWidth=w;f.strokeRect(cx-34,12,68,216)}f.fillStyle=`rgba(255,255,255,${.1*pu})`;f.fillRect(cx-34,12,68,216)});
+     if(e<0)piezas(cx,cy,t,lerp(84,0,jn),a,0);
+     else for(let i=0;i<3;i++){const an=-2.2+i*1.7,x=cx+Math.cos(an)*e*300,y=cy+Math.sin(an)*e*190;suma(()=>{f.strokeStyle=`rgba(${[AZU,'125,255,154',CIA][i]},${.7*(1-cl(e/1.2))})`;f.lineWidth=1.34;f.beginPath();f.moveTo(cx,cy);f.lineTo(x,y);f.stroke()});esq(x,y,e*9,1.7,'bvf'[i])}
+     /* la llave entera, hecha de luz */
+     if(ll>0)suma(()=>{halo(cx,cy+10,90,`rgba(255,226,150,${.5*ll})`);f.fillStyle=`rgba(255,240,190,${.9*ll})`;f.fillRect(cx-2.67,cy+12,5.34,66);f.fillRect(cx+2.67,cy+56,12,5.34);f.fillRect(cx+2.67,cy+68,8,5.34);f.strokeStyle=`rgba(255,240,190,${.9*ll})`;f.lineWidth=4;f.beginPath();f.arc(cx,cy,17,0,6.283);f.stroke()});
+     suma(()=>halo(gx,gy,30+a*20,`rgba(${AZU},.5)`));gema(f,gx,gy,lerp(6,12,sube),t*.5,{grietas:ll>0?0:G0,rojaOn:0,caras:ll>.5?{0:'o',1:'o',2:'o',3:'o',4:'o',5:'o',6:'o'}:CAR0});
+     const fl=e>0?1-ease(e/.8):0;if(fl>0){f.fillStyle=`rgba(235,244,255,${fl*.8})`;f.fillRect(0,0,FW,FH)}
+     motas(t,'190,210,255',50,.5)});
+    luzV(v,.46,[{x:320,y:108,r:250,col:`rgba(${AZU},.4)`,a:.3,f:.9},{x:320,y:222,r:90,f:.6}])}};
 
  /* P03 · los que la llevaron: dos estanterías se encienden, con una silueta en cada una.
     Cálido: la de la izquierda llega a una puerta de luz, cae, se deshace… y vuelve a formarse al principio. La de la derecha respira, de espaldas */
- const camina=(x,y,w,h,t)=>{const S=sil('v',2),yb=y+h-10,x0=x+26,x1=x+w-34;
+ const camina=(x,y,w,h,t)=>{const S=silE('v'),yb=y+h-10,x0=x+26,x1=x+w-34;
   /* la puerta de luz, al final del camino */
   suma(()=>{f.fillStyle='rgba(255,255,255,.5)';f.fillRect(x+w-22,yb-58,13,58);halo(x+w-16,yb-30,36,'rgba(255,255,255,.5)')});
-  if(t<5)pisa(f,S[paso(t,5)],lerp(x0,x1,cl((t-1)/4)),yb,{so:0});
-  else if(t<6.5)pisa(f,S[0],x1,yb,{so:0,dy:ease((t-5)/1.2)*24,rec:yb+1});
+  if(t<5)pz(S[paso(t,5)],lerp(x0,x1,cl((t-1)/4)),yb,{so:0});
+  else if(t<6.5)pz(S[0],x1,yb,{so:0,dy:ease((t-5)/1.2)*24,rec:yb+1});
   else if(t<10){const u=t-6.5,va=u<1.5,k=va?cl(u/1.5):cl((u-1.5)/2),X=va?x1:x0;/* se deshace en polvo de luz; el polvo vuelve al principio y forma la misma silueta */
-   pisa(f,S[0],X,yb,{so:0,dy:va?24:0,rec:yb+1,al:va?1-k:k});
+   pz(S[0],X,yb,{so:0,dy:va?24:0,rec:yb+1,al:va?1-k:k});
    suma(()=>{for(let i=0;i<46;i++){const px=va?x1+(h2(i,1)-.5)*20*(1+k*2):lerp(x1+(h2(i,1)-.5)*60,x0+(h2(i,3)-.5)*14,k),py=va?yb-30-h2(i,2)*30-k*40*h2(i,4):lerp(yb-70-h2(i,2)*60,yb-h2(i,5)*66,k);f.fillStyle=`rgba(200,225,255,${va?k:1-k*.8})`;f.fillRect(sn(px),sn(py),1,1)}})}
-  else pisa(f,S[0],x0,yb,{so:0,fl:Math.floor((t-10)/.9)%2});
+  else pz(S[0],x0,yb,{so:0,fl:Math.floor((t-10)/.9)%2});
   gemita(lerp(x0,x1,t<5?cl((t-1)/4):t<10?1:0)+8,yb-34,t<6.5||t>=9.6)};
  const gemita=(x,y,on)=>{if(on)suma(()=>halo(x,y,8,`rgba(${AZU},.8)`))};
- const quieta=(P,quien,t,o={})=>{const[x,y,w,h]=P,S=sil(quien,2),yb=y+h-10;pisa(f,S[0],x+w/2,yb+Math.sin(t*1.6)*.5,{so:0,fl:o.fl});gemita(x+w/2+(o.fl?-8:8),yb-34,1)};
+ const quieta=(P,quien,t,o={})=>{const[x,y,w,h]=P,S=silE(quien),yb=y+h-10;pz(S[0],x+w/2,yb+Math.sin(t*1.6)*.5,{so:0,fl:o.fl});gemita(x+w/2+(o.fl?-8:8),yb-34,1)};
  PL[2]=frio?{n:'D3 P03 · Dos siluetas',dur:8.2,musica:0,mudo:[0,9],voz:[['d3_narr1',1,'voz',{d:5.4}]],ton:[[.6,()=>cri(880,0,.04,2)],[5.8,()=>cri(440,0,.04,2)]],
    pre(){dec();capF();sil('v',2);sil('p',2)},
    dib(t){const d=dec(),a=ease((t-.6)/1)*(1-ease((t-5.8)/1))*(.4+.2*(h2((t*9)|0,1)>.3?1:0));f.drawImage(d.im,0,0);restos(t);
     panel(PAN_I,a,()=>{f.globalAlpha=cl(a*2.4);quieta(PAN_I,'v',0)},VIO);panel(PAN_D,a,()=>{f.globalAlpha=cl(a*2.4);quieta(PAN_D,'p',0,{fl:1})},VIO);
     pisa(f,capF()[0],320,d.suelo,{so:.5});tinta('rgb(190,170,230)',.3);luz(.5,[{x:320,y:140,r:300,f:.8}])}}
   :{n:'D2 P03 · Los que la llevaron',dur:14.2,musica:1,voz:[['d2_arc3',1.4,'arch',{d:11}]],ton:[[.6,()=>cri(880,0,.04,2)],[5,()=>nota(110,0,1.6,.08,'sine')],[6.5,()=>{for(let i=0;i<12;i++)cri(2093-i*110,i*.1,.02,.5)}],[8.2,()=>{for(let i=0;i<12;i++)cri(880+i*110,i*.14,.02,.5)}]],
-   pre(){dec();capF();sil('v',2);sil('p',2)},
-   dib(t){const d=dec(),a=ease((t-.4)/1);f.drawImage(d.im,0,0);
-    panel(PAN_I,a,(x,y,w,h)=>camina(x,y,w,h,t));panel(PAN_D,a,()=>quieta(PAN_D,'p',t,{fl:1}));
-    pisa(f,capF()[0],320,d.suelo,{so:.5});motas(t,'190,210,255',40,.5);luz(.44,[{x:142,y:144,r:150,f:.9},{x:498,y:144,r:150,f:.9},{x:320,y:d.suelo-20,r:100,f:.6}])}};
+   pre(){dec();capF();sil('v',2);sil('p',2);pre2('panI','panD')},
+   /* general cuando se encienden; después, cada estantería de cerca: el que camina hasta la puerta, y el que espera de espaldas */
+   dib(t){const v=t<1.8?'ancha':t<10?'panI':'panD',a=ease((t-.4)/1);
+    mundo(v,d=>{panel(PAN_I,a,(x,y,w,h)=>camina(x,y,w,h,t));panel(PAN_D,a,()=>quieta(PAN_D,'p',t,{fl:1}));pz(capF()[0],320,d.suelo,{so:.5});motas(t,'190,210,255',40,.5)});
+    luzV(v,.44,[{x:142,y:144,r:150,f:.9},{x:498,y:144,r:150,f:.9},{x:320,y:222,r:100,f:.6}])}};
 
  if(frio){
   /* D3 P04 · el fragmento: el último anillo se abre y suelta la esquirla, que cae al suelo sin flotar. El capitán la recoge */
   PL[3]={n:'D3 P04 · El fragmento',dur:9.2,musica:0,mudo:[0,10],voz:[['d3_narr2',4.6,'voz',{d:6.6}]],son:[[1.75,'golpeMetal']],ton:[[5,()=>{for(const[n,a]of[[659,0],[784,.3],[988,.6]])cri(n,a,.06,1.6)}]],
-   pre(){dec();capF()},
-   dib(t){const d=dec(),[cx,cy]=d.c,C=capF(),ab=ease((t-.3)/.8),ca=cl((t-1.1)/.65),ex=cx+18,yS=d.suelo-3,ey=lerp(cy+34,yS,ca*ca),X=t<2.2?cx-96:lerp(cx-96,ex-12,ease((t-2.2)/1.4)),ag=ease((t-3.6)/.5)*(1-ease((t-4.3)/.5)),cog=t>4.2,fu=ease((t-4.6)/.4),gx=X+10,gy=d.suelo-34;
-    f.drawImage(d.im,0,0);arch(cx,cy,2.3,t,{rotos:ROT,nuc:.3*(1-ease((t-2)/3)),abre:ab});restos(t);
-    if(!cog){suma(()=>halo(ex,ey,14,`rgba(${AZU},.7)`));esq(ex,ey,ca<1?t*8:.9,1.5,'b');if(t>1.75&&t<2.2)for(let i=0;i<8;i++){const e=(t-1.75)/.45;f.fillStyle='#e8fbff';f.fillRect(sn(ex+Math.cos(i*.8)*e*18),sn(yS-Math.abs(Math.sin(i*.8))*e*12+e*e*8),1,1)}}
-    pisa(f,C[t>2.2&&t<3.6?paso(t,6):0],X,d.suelo,{so:.5,dy:ag*10});
-    if(cog){suma(()=>halo(gx,gy,18+fu*16,`rgba(${AZU},${.6+.3*fu})`));gema(f,gx,gy,6,t*.5,{grietas:lerp(G0,G1,fu),rojaOn:0,caras:fu>.5?CAR:CAR0})}
-    tinta('rgb(190,170,230)',.3);luz(.52,[{x:cx,y:cy,r:200,f:.7*(1-ease((t-2)/3))},{x:X,y:d.suelo-24,r:100+fu*40,f:.7,col:`rgba(${AZU},.4)`,a:cog?.3:0}])}};
+   pre(){dec();capF();pre2('suelo')},
+   /* general mientras cae; a ras de suelo cuando el capitán va a por ella y la recoge */
+   dib(t){const v=t<2.2?'ancha':'suelo',cx=320,cy=108,su=242,ab=ease((t-.3)/.8),ca=cl((t-1.1)/.65),ex=cx+18,yS=su-3,ey=lerp(cy+34,yS,ca*ca),X=t<2.2?cx-96:lerp(cx-96,ex-12,ease((t-2.2)/1.4)),ag=ease((t-3.6)/.5)*(1-ease((t-4.3)/.5)),cog=t>4.2,fu=ease((t-4.6)/.4),gx=X+10,gy=su-34;
+    mundo(v,d=>{const C=capF();arch(cx,cy,2.3,t,{rotos:ROT,nuc:.3*(1-ease((t-2)/3)),abre:ab});restos(t);
+     if(!cog){suma(()=>halo(ex,ey,14,`rgba(${AZU},.7)`));esq(ex,ey,ca<1?t*8:.9,1.5,'b');if(t>1.75&&t<2.2)for(let i=0;i<8;i++){const e=(t-1.75)/.45;f.fillStyle='#e8fbff';f.fillRect(sn(ex+Math.cos(i*.8)*e*18),sn(yS-Math.abs(Math.sin(i*.8))*e*12+e*e*8),1,1)}}
+     pz(C[t>2.2&&t<3.6?paso(t,6):0],X,su,{so:.5,dy:ag*10});
+     if(cog){suma(()=>halo(gx,gy,18+fu*16,`rgba(${AZU},${.6+.3*fu})`));gema(f,gx,gy,6,t*.5,{grietas:lerp(G0,G1,fu),rojaOn:0,caras:fu>.5?CAR:CAR0})}
+     tinta('rgb(190,170,230)',.3)});
+    luzV(v,.52,[{x:cx,y:cy,r:200,f:.7*(1-ease((t-2)/3))},{x:X,y:su-24,r:100+fu*40,f:.7,col:`rgba(${AZU},.4)`,a:cog?.3:0}])}};
   /* D3 P05 · las luces se apagan detrás del capitán. Fuera, la niebla no se aparta y se cierra detrás de la nave */
   PL[4]={n:'D3 P05 · Las luces se apagan',dur:12.4,musica:0,mudo:[0,13],
    pre(){dec();capF();nec('bos3',()=>bosque(3,1));nave(50)},

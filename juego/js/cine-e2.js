@@ -117,7 +117,7 @@ function planosE4(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,pa
 
  /* P05 · negro: fuera. Los anillos se detienen, las vetas se apagan y el Arca vuelve a ser una zona sin estrellas */
  PL.push({n:'E4 P05 · Negro',dur:12.4,musica:0,mudo:[0,13],ton:[[.2,()=>campana(0,.07)]],
-  pre(){nec('arca',arcaDec);nec('bgEsp',()=>fondo('espacio'));nave(22)},
+  pre(){nec('arca',arcaDec);(CINE.cieloLugar('kessa'),nec('bgEsp',()=>fondo('espacio')));nave(22)},
   dib(t){const nv=nave(22),tt=t<7?t-t*t/14:3.5,X=230-t*15,Y=206+Math.sin(t*.6)*1.5,os=ease((t-5)/5.4);f.fillStyle='#020205';f.fillRect(0,0,FW,FH);f.save();f.beginPath();f.rect(0,0,230,FH);f.clip();estrellas(t,.1,0,0,230,FH,80);f.restore();
    arca(t,{tt,oro:1-ease((t-2)/4.4)});
    if(os>0){const g=f.createRadialGradient(412,139,10,412,139,300);g.addColorStop(0,`rgba(2,2,5,${os})`);g.addColorStop(.75,`rgba(2,2,5,${os})`);g.addColorStop(1,'rgba(2,2,5,0)');f.fillStyle=g;f.fillRect(100,0,FW,FH)}

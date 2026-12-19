@@ -165,5 +165,85 @@ function pisa(g,F,x,y,o={}){const so=o.so??.42;
  if(o.ex!=null){g.translate(sn(x),0);g.scale(o.ex,1);g.translate(-sn(x),0)}
  if(o.fl){g.translate(X+F.w,Y);g.scale(-1,1);g.drawImage(F.im,0,0)}else g.drawImage(F.im,X,Y);g.restore()}
 
-window.CINE={FW,FH,cl,lerp,ease,rep,azar,h2,ruido,fbm,rampa,tono,q,Lam,madera,chapa,rejilla,piedra,tela,liso,U,BOT,MAD,MAD2,MADO,LAT,HIE,figura,tinte,figTinte,girar,sn,pisa};
+/* ---------- cielos ----------
+   Un cielo por lugar, con el oficio del fondo del juego (nebulosas en cuatro tonos tramados, estrellas de un punto) pero más ancho
+   que la pantalla (960) y sin nada que cruce el borde, para poder desplazarlo sin que se vea la costura. El planeta va en una capa
+   aparte, que se mueve más deprisa que el fondo (está más cerca). cieloLugar(id) → {fondo, planeta:{im,x,y}|null} */
+const SKY_W=960,SKY_H=360,LUGARES={
+ /* Cinturón de Kessa: el cielo del juego (violeta y azul, planeta rojo) */
+ kessa:{base:['#05061a','#0b0d2a'],neb:[[141,108,128,['#1c1040','#2e1858','#46226e','#5e3088'],0],[448,234,154,['#0a2238','#0f3a5a','#18557a','#2a7098'],0],[822,118,96,['#1a1038','#281650','#3a2064','#4c2a78'],2.3]],
+  pl:[580,390,125,['#7a3a5a','#9a4a62','#b85e6a','#8a405e'],'#ffb0c0','#d88a9c'],est:['#3a4070','#5a6090','#9aa3d4','#ffffff','#ffd34d','#ffb0c0']},
+ /* Corriente de los Ecos: frío, verde mar y azul, una luna de hielo pequeña y lejana */
+ eco:{base:['#04080f','#081624'],neb:[[150,104,132,['#0a1c2c','#0f3044','#16485e','#24647a'],1.3],[470,236,160,['#0c1436','#141e50','#1e2c6a','#2c4086'],4.1],[826,110,100,['#0a2426','#103a3a','#18524e','#266c64'],7.7]],
+  pl:[92,330,44,['#7d98ac','#98b2c4','#b8cedb','#8aa4b8'],'#eaf6ff','#c0d6e4'],est:['#2a4a60','#4a7088','#9ac8dc','#ffffff','#c8f0ff','#a0b8ff']},
+ /* Cementerio de leviatanes: casi sin color, polvo de hueso */
+ cementerio:{base:['#060609','#0e0e16'],neb:[[160,112,130,['#14121c','#1e1a28','#2a2436','#383046'],2.2],[480,240,156,['#101418','#181e24','#222a32','#2e3842'],5.5],[820,124,92,['#16141a','#201c22','#2a262c','#36323a'],8.1]],
+  est:['#3a3a48','#5a5a6a','#9a9aa8','#e8e8f0','#d8d0b8','#b0b0c8'],polvo:['#3a3640','#4a4650','#6a6670']},
+ /* Las colonias: polvo ocre y verde apagado (el planeta lo pinta cada plano) */
+ colonias:{base:['#0a0705','#180f09'],neb:[[146,100,126,['#24140a','#3a200e','#523014','#6a421c'],3.1],[466,238,150,['#12160a','#1c2410','#283416','#36461e'],6.3],[818,126,98,['#1e1210','#2e1a14','#40241a','#523022'],9.4]],
+  est:['#4a3a2a','#7a6248','#c8a880','#ffffff','#ffd9a0','#e0b890']},
+ /* Alrededor de la colmena: violeta enfermo y verde */
+ colmena:{base:['#08050f','#120920'],neb:[[150,106,130,['#1a0c2a','#2a1240','#3c1a56','#50246c'],1.9],[472,236,152,['#0c1a10','#122a18','#1a3c22','#24502e'],5.2],[824,116,96,['#1c0c22','#2c1232','#3e1a44','#502456'],7.3]],
+  est:['#3a2a50','#5a4878','#a890c8','#ffffff','#b8ffc8','#d8b0ff']},
+ /* Delante del Velo: añil, y un resplandor blanco azulado */
+ velo:{base:['#050818','#0a1030'],neb:[[144,108,128,['#161040','#221858','#32226e','#443088'],0.7],[462,232,156,['#0c1c3c','#122c58','#1a4074','#285a94'],3.9],[820,120,100,['#141a3a','#1e2850','#2a3866','#3a4c80'],6.6]],
+  est:['#3a4070','#5a6a98','#a0b4e0','#ffffff','#d8e8ff','#b0c0ff']}};
+const SKY={};
+function cieloLugar(id){if(SKY[id])return SKY[id];const L=LUGARES[id]||LUGARES.kessa,rnd=azar(id.length*977+id.charCodeAt(0)*31),[c,x]=cv2(SKY_W,SKY_H);
+ pixR(x,0,0,SKY_W,SKY_H,(X,Y,i,j)=>dith(i>>1,j>>1,Y/SKY_H)?L.base[1]:L.base[0]);
+ for(const[NX,NY,NR,rp,s]of L.neb)pixR(x,NX-NR,NY-NR,NR*2,NR*2,(X,Y,I,J)=>{const i=X-NX,j=Y-NY,n=Math.sin(i*.07+j*.04+s)*.15+Math.sin(i*.025-j*.09+s*1.7)*.15+Math.sin(i*.2+j*.17)*.04+Math.sin(i*.55-j*.4)*Math.sin(j*.6+i*.2)*.035,d=Math.hypot(i,j*1.3)/NR+n;
+  if(d>=1)return null;const v=(1-d)*4,k=Math.min(3,v|0),fr=v-k;if(k===0)return dith(I>>1,J>>1,fr+.1)?rp[0]:null;return fr>.6||(fr>.3&&(((I>>1)+(J>>1))&1))?rp[Math.min(3,k)]:rp[k-1]});
+ if(L.polvo)for(let i=0;i<420;i++){const u=rnd(),X=u*SKY_W,Y=SKY_H*(.25+.5*Math.sin(u*5.1+1)*.5+.25)+(rnd()-.5)*70,s=rnd()<.15?1:.5;x.fillStyle=L.polvo[rnd()*3|0];x.fillRect((X*2|0)/2,(Y*2|0)/2,s,s)}
+ for(let i=0;i<1350;i++){const X=(rnd()*SKY_W*2|0)/2,Y=(rnd()*SKY_H*2|0)/2,s=i%9===0?1:.5;x.fillStyle=L.est[rnd()*6|0];x.fillRect(X,Y,s,s);
+  if(i%45===0){x.fillStyle='#ffffff55';x.fillRect(X-2.5,Y+.25,6,.5);x.fillRect(X+.25,Y-2.5,.5,6);x.fillStyle='#ffffffaa';x.fillRect(X-1,Y+.25,3,.5);x.fillRect(X+.25,Y-1,.5,3)}}
+ let planeta=null;
+ if(L.pl){const[PX,PY,PR,bd,b1,b2]=L.pl,[pc,px]=cv2(PR*2+2,PR*2+2),C=PR+1;
+  pixR(px,0,0,PR*2+2,PR*2+2,(X,Y,I,J)=>{const i=X-C,j=Y-C,d=Math.hypot(i,j);if(d>=PR)return null;const yy=j+PR+Math.sin(i*.05)*4+Math.sin(i*.17+j*.05)*1.2,band=(yy/10|0)%4,base=bd[band],l=(-i-j)/PR*.6+.3+(yy%10<.8?.12:0);
+   return d>PR-1?b1:d>PR-2.5?b2:(dith(I,J,1-l)?sh(base,-.55):base)});
+  planeta={im:pc,x:PX-C,y:PY-C}}
+ return SKY[id]={fondo:c,planeta}}
+/* pinta el cielo de un lugar desplazado (sx,sy) en el lienzo g; el planeta corre a 1,5 veces la velocidad del fondo */
+function pintaCielo(g,id,sx,sy){const S=cieloLugar(id),b=S.fondo,x=sn(((sx%SKY_W)+SKY_W)%SKY_W),y=sn(cl(sy,0,SKY_H-FH));g.drawImage(b,-x,-y);if(x>SKY_W-FW)g.drawImage(b,-x+SKY_W,-y);
+ if(S.planeta){const T=SKY_W*1.5,px=sn((((sx*1.5)%T)+T)%T),X=S.planeta.x-px;for(const k of[0,T]){if(X+k<FW&&X+k+S.planeta.im.width>0)g.drawImage(S.planeta.im,X+k,S.planeta.y-y)}}}
+
+/* ---------- curtir un dibujo del juego ----------
+   Las naves y las criaturas del juego son formas lisas pensadas para verse pequeñas. Ampliadas para un plano de cine se quedan planas,
+   así que aquí se trabajan punto a punto como los decorados: volumen con la luz arriba a la izquierda, canto claro y canto oscuro,
+   y la materia de cada cosa. tipo 'chapa': planchas con junta, bisel y remaches, y mugre tramada. tipo 'piel': manchas, poros y vientre
+   en sombra. Solo se trabaja el color del casco o de la piel (los que más superficie ocupan); luces, ventanas y cañones quedan limpios.
+   pw,ph: tamaño de la plancha o de la mancha, en píxeles de película. */
+function curte(im,o={}){const r=im._r||1,w=im.width,h=im.height,Wr=Math.round(w*r),Hr=Math.round(h*r),[c,x]=cv2(w,h);x.drawImage(im,0,0);
+ const D=x.getImageData(0,0,Wr,Hr),d=D.data,src=new Uint8ClampedArray(d),tipo=o.tipo||'chapa',pw=Math.max(6,Math.round((o.pw||24)*r)),ph=Math.max(4,Math.round((o.ph||13)*r)),sd=o.s||7,fu=o.fu??1;
+ const al=(i,j)=>i<0||j<0||i>=Wr||j>=Hr?0:src[(j*Wr+i)*4+3];
+ /* los colores que más superficie ocupan son la materia */
+ const cu={};let tot=0;for(let k=0;k<src.length;k+=16){if(src[k+3]<200)continue;const q2=(src[k]>>3)<<10|(src[k+1]>>3)<<5|(src[k+2]>>3);cu[q2]=(cu[q2]||0)+1;tot++}
+ const mat=new Set(Object.entries(cu).filter(e=>e[1]>tot*(o.min??.035)).map(e=>+e[0]));
+ for(let j=0;j<Hr;j++)for(let i=0;i<Wr;i++){const k=(j*Wr+i)*4;if(src[k+3]<200)continue;const R0=src[k],G0=src[k+1],B0=src[k+2],lum=R0*.3+G0*.59+B0*.11,X=i/r,Y=j/r;
+   const esMat=mat.has((R0>>3)<<10|(G0>>3)<<5|(B0>>3));let m=1,az=0;
+   if(esMat){
+    if(tipo==='chapa'){const fila=Math.floor(j/ph),ox=Math.floor(h2(fila,sd)*pw),u=(i+ox)%pw,v=j%ph,col=Math.floor((i+ox)/pw);
+     m*=.93+h2(col*3+1,fila*5+sd)*.14;/* cada plancha, un tono */
+     if(u<1||v<1)m*=.62;else if(u<2||v<2)m*=1.16;else if(u>=pw-1||v>=ph-1)m*=.86;
+     else if((u===3||u===4||u===pw-5||u===pw-4)&&(v===3||v===4)){m*=v===3?1.3:.7}/* remaches */
+     const g=fbm(X*.11+sd,Y*.11)*.6+fbm(X*.4+sd*2,Y*.4)*.4,ch=fbm(X*.05+sd*3,Y*.22);/* mugre y chorreones */
+     const su=(g-.42)*1.5+(ch>.62?(ch-.62)*1.6:0);if(su>0&&dith(i>>1,j>>1,Math.min(1,su*fu))){m*=.8;az=.04}}
+    else{const g=fbm(X/pw*r*3+sd,Y/ph*r*3)*.55+fbm(X/pw*r*9+sd*2,Y/ph*r*9)*.45;
+     if(g>.56){if(g>.63||dith(i>>1,j>>1,(g-.56)/.07))m*=1.13}else if(g<.44){if(g<.37||dith(i>>1,j>>1,(.44-g)/.07)){m*=.84;az=.04}}
+     if(h2(i>>1,(j>>1)+sd)<.022)m*=.7;else if(h2((i>>1)+9,(j>>1)+sd)<.012)m*=1.22}
+    /* volumen: se oscurece hacia abajo y a la derecha */
+    const vol=(i/Wr*.4+j/Hr*.6-.38)*1.5*fu;if(vol>0&&dith(i>>1,j>>1,Math.min(1,vol))){m*=.8;az+=.03}}
+   else if(lum<170){const vol=(i/Wr*.4+j/Hr*.6-.5)*1.3*fu;if(vol>0&&dith(i>>1,j>>1,Math.min(1,vol)))m*=.84}
+   /* cantos: claro arriba y a la izquierda, oscuro abajo y a la derecha */
+   if(lum<215){if(!al(i-2,j)||!al(i,j-2))m*=esMat?1.3:1.12;else if(!al(i+3,j)||!al(i,j+3))m*=.66}
+   d[k]=Math.min(255,R0*m*(1-az));d[k+1]=Math.min(255,G0*m*(1-az*.4));d[k+2]=Math.min(255,B0*m*(1+az))}
+ x.putImageData(D,0,0);return c}
+
+/* cómo entra cada plano (el reproductor está en cine-a1.js). Lo que no está aquí entra por fundido a negro.
+   tramado: el plano anterior se deshace en trama (misma escena, o una cosa lleva a la otra). corte: seco, para los golpes de acción */
+const TRANS={};
+for(const n of['A2 P05','A2 P06','A3 P07','A3 P08','A3 P09','B1 P02','B1 P04','B1 P05','B1 P08','B2 P03','B2 P05','B2 P08','B2 P10','C1 P02','C1 P03','C1 P07','C2 P02','C2 P03','C2 P08',
+ 'D1 P02','D1 P04','D1 P08','D2 P02','D2 P03','D2 P05','D3 P02','D3 P03','D3 P04'])TRANS[n]='tramado';
+for(const n of['A2 P02','A3 P02','A3 P03','B1 P06','B2 P02','C1 P05'])TRANS[n]='corte';
+
+window.CINE={FW,FH,TRANS,curte,cieloLugar,pintaCielo,LUGARES,cl,lerp,ease,rep,azar,h2,ruido,fbm,rampa,tono,q,Lam,madera,chapa,rejilla,piedra,tela,liso,U,BOT,MAD,MAD2,MADO,LAT,HIE,figura,tinte,figTinte,girar,sn,pisa};
 })();

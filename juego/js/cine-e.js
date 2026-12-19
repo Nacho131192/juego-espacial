@@ -138,7 +138,7 @@ function comunesE(K){const{f,A,nec,fg,suma,halo,cono,nota,gema,fem,opc}=K,o=opc|
 
 /* ================= E1 · Apertura: la llave entera ================= */
 function planosE1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,gema,motivo,golpe,nota,sacudir,fem}=K,{nave,tobera,ventanal,dotacion,tinta,letras,cielo}=comunes(K),{V,tim,acorde,dosNotas,arca,flota,llave,ola,comprador}=comunesE(K),PL=[];
- const bg=()=>nec('bgEsp',()=>fondo('espacio')),elArca=()=>nec('arca',arcaDec);
+ const bg=()=>{CINE.cieloLugar('kessa');return nec('bgEsp',()=>fondo('espacio'))},elArca=()=>nec('arca',arcaDec);
 
  /* P01 · tres luces: siempre habían apuntado a sitios distintos. Se inclinan unas hacia otras, despacio, y se tocan */
  PL.push({n:'E1 P01 · Tres luces',dur:8,musica:0,mudo:[0,9],voz:[['e1_narr1',2.6,'voz',{d:4.6}]],ton:[[.5,()=>tim[0](293.66,0,.06,2.4)],[1.4,()=>tim[1](381,0,.06,2.4)],[2.3,()=>tim[2](452,0,.06,2.6)],[6.7,()=>motivo(.06)]],

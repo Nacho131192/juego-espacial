@@ -9,11 +9,14 @@ const FRI=[150,190,255],ROJ=[255,70,60],CIA=[92,225,255];
 /* ================= decorados ================= */
 /* El puente del carguero. Alzado: s = 50 px/m (una persona, 87,5 px). Ventanal de 8,3 × 2 m, transparente: lo de fuera
    lo pinta cada plano. El primer término (brazos del sillón, consolas) tapa de cintura para abajo a quien está en su puesto. */
-const puente=()=>{const s=50,yT=40,yS=212,V=[112,52,416,100],L=new Lam(FW,FH),mW=chapa('#2a303c',{pw:54,ph:58,s:71,rem:2,oxi:.25}),mF=rejilla('#23272f',{pw:44,ph:9}),rT=rampa('#171a22');
- L.rect(0,0,FW,yT,(X,Y,i,j)=>{const u=X%106;let t=.3+Y/yT*.28+(fbm(X*.05,Y*.2)-.5)*.16;if(u<8)t-=.12;else if(u<9.2)t+=.16;return q(rT,t,i,j)});
- L.rect(0,yT,FW,yS-yT,(X,Y,i,j)=>(X>V[0]&&X<V[0]+V[2]&&Y>V[1]&&Y<V[1]+V[3])?null:mW(X,Y,i,j));
- L.rect(0,yS,FW,FH-yS,(X,Y,i,j)=>mF(X,44*Math.log(1+(Y-yS)/22),i,j,(Y-yS)/66*.06));
- L.sdeg(0,yT,FW,20,'arr',.8).sdeg(0,yS,FW,9,'arr',.9);
+/* vis=[ox,oy,e]: el mismo puente visto más de cerca (plano medio). Cada punto se calcula en las coordenadas del plano general y las piezas
+   se rasterizan ya a su tamaño: no es una ampliación del dibujo. Lo que devuelve (ventanal, puestos, escala k) va en píxeles de esa vista. */
+const puente=(vis=[0,0,1])=>{const[ox,oy,e]=vis,vw=Q=>e===1&&!ox&&!oy?Q:SCN(T(Q,-ox,-oy),e),px=x=>(x-ox)*e,py=y=>(y-oy)*e,s=50,yT=40,yS=212,V=[112,52,416,100],L=new Lam(FW,FH),mW=chapa('#2a303c',{pw:54,ph:58,s:71,rem:2,oxi:.25}),mF=rejilla('#23272f',{pw:44,ph:9}),rT=rampa('#171a22');
+ L.rect(0,0,FW,FH,(Xs,Ys,i,j)=>{const X=ox+Xs/e,Y=oy+Ys/e;
+  if(Y<yT){const u=X%106;let t=.3+Y/yT*.28+(fbm(X*.05,Y*.2)-.5)*.16;if(u<8)t-=.12;else if(u<9.2)t+=.16;return q(rT,t,i,j)}
+  if(Y<yS)return(X>V[0]&&X<V[0]+V[2]&&Y>V[1]&&Y<V[1]+V[3])?null:mW(X,Y,i,j);
+  return mF(X,44*Math.log(1+(Y-yS)/22),i,j,(Y-yS)/66*.06)});
+ L.sdeg(0,py(yT),FW,20*e,'arr',.8).sdeg(0,py(yS),FW,9*e,'arr',.9);
  const P=[],DD=[],x0=V[0],y0=V[1],x1=V[0]+V[2],y1=V[1]+V[3];
  /* marco del ventanal con dos parteluces, conductos y fluorescentes */
  P.push(['r',x0-9,y0-9,V[2]+18,9,GM2,{rr:0}],['r',x0-9,y1,V[2]+18,7,GM2,{rr:0}],['r',x0-9,y0-9,9,V[3]+16,GM2,{rr:0}],['r',x1,y0-9,9,V[3]+16,GM2,{rr:0}],['r',x0+136,y0,6,V[3],GM3,{rr:0}],['r',x0+274,y0,6,V[3],GM3,{rr:0}],
@@ -31,15 +34,15 @@ const puente=()=>{const s=50,yT=40,yS=212,V=[112,52,416,100],L=new Lam(FW,FH),mW
   ...rep(4,i=>{const cx=572+(i%2)*32,cy=82+(i>>1)*30,a=-2.2+i*.9;return[['e',cx,cy,9,9,'#12333e',.4],['l',cx,cy,cx+Math.cos(a)*7,cy+Math.sin(a)*7,.7,i===2?'#ff4d6d':'#5ce1ff',1]]}),['r',16,66,76,.7,'#6a6d76',1],['r',552,62,72,.7,'#6a6d76',1],['r',562,156,2,16,'#e06a6a',.9]);
  /* el sillón del capitán: respaldo alto y columna (lo de delante va en el primer término) */
  P.push(['r',298,150,44,66,'#5a2028',{rr:7}],['r',304,156,32,40,'#6a2a32',{rr:4}],['r',313,214,14,20,GM3,{rr:0}],['e',320,236,20,4,GM2]);DD.push(...rep(6,i=>['e',310+(i%3)*10,166+(i/3|0)*14,.9,.9,'#3a1218',.2]),['r',298,150,44,.8,'#8a3a44',1]);
- L.piezas([...P,...DT(DD)]);L.selip(320,238,26,3.4);
- const lamps=[[150,44,170,.85,FRI],[490,44,170,.85,FRI],[320,172,190,.5,CIA],[54,95,60,.6,CIA],[588,96,60,.5,CIA]];L.luz(lamps,.36,{ap:1.05});
+ L.piezas(vw([...P,...DT(DD)]));L.selip(px(320),py(238),26*e,3.4*e);
+ const lamps=[[150,44,170,.85,FRI],[490,44,170,.85,FRI],[320,172,190,.5,CIA],[54,95,60,.6,CIA],[588,96,60,.5,CIA]].map(l=>[px(l[0]),py(l[1]),l[2]*e,l[3],l[4]]);L.luz(lamps,.36,{ap:1.05});
  /* primer término: brazos y asiento del sillón, las dos consolas de la tripulación y el plinto donde se deja la carta */
  const F2=new Lam(FW,FH),Q=[],E=[];
  Q.push(['r',290,198,11,30,'#4a1a22',{rr:3}],['r',339,198,11,30,'#4a1a22',{rr:3}],['r',299,214,42,14,'#4a1a22',{rr:3}],['r',288,196,15,5,GM2,{rr:2}],['r',337,196,15,5,GM2,{rr:2}]);
  for(const x of[176,470]){Q.push(['p',[x-30,206,x+30,206,x+34,218,x-34,218],'#3a4152'],['r',x-34,218,68,34,'#262b37',{rr:0}],['r',x-22,208,44,8,'#0b151c',{rr:1}]);E.push(['r',x-20,209.6,14,.7,'#5ce1ff',1],['r',x-20,212,30,.7,'#2a7a94',1],['r',x+12,209.6,6,4,'#ffb35a',.9],['r',x-30,206,60,.7,'#6a7088',1],['r',x-28,226,18,1,'#c9a227',.8])}
  Q.push(['r',380,214,26,30,'#2c3240',{rr:1}],['p',[376,208,410,208,406,214,380,214],'#454c5e'],['e',393,209,8,2,'#0b151c']);E.push(['e',393,209,5,1.2,'#2a7a94',.8],['r',376,208,34,.7,'#6a7088',1]);
- F2.piezas([...Q,...DT(E)]);F2.luz(lamps,.36,{ap:1.05});
- return{im:L.fin(),fg:F2.fin(),s,k:2.5,vent:V,cap:[320,242],trip:[[176,240],[470,240]],carta:[393,186],lamps}};
+ F2.piezas(vw([...Q,...DT(E)]));F2.luz(lamps,.36,{ap:1.05});
+ return{im:L.fin(),fg:F2.fin(),s:s*e,e,k:2.5*e,vent:[px(V[0]),py(V[1]),V[2]*e,V[3]*e],cap:[px(320),py(242)],trip:[[px(176),py(240)],[px(470),py(240)]],carta:[px(393),py(186)],lamps}};
 
 /* Las amarras, muy de cerca: el casco del carguero, las dos bitas y, aparte, el garfio. s ≈ 90 px/m: cada garfio mide 1,3 m. */
 const amarras=hull=>{const Fo=new Lam(FW,FH),mB=liso('#0f131b',{gr:.34,s:4}),Ca=new Lam(FW,FH),mC=chapa(hull,{pw:118,ph:64,s:5,rem:2,oxi:.5});
@@ -69,7 +72,7 @@ const cinturon=()=>{const rnd=azar(77),L=new Lam(FW,FH),rp=rampa('#4a444c'),rp2=
  return{im:L.fin(),fg:Fg.fin()}};
 
 /* ================= herramientas comunes a las dos películas ================= */
-function comunes(K){const{f,A,nec,fg,suma,halo,estrellas,gira90,cap}=K;
+function comunes(K,lugar='kessa'){const{f,A,nec,fg,suma,halo,estrellas,gira90,cap}=K;
  /* la nave del jugador vista desde arriba, de largo `lg` píxeles. dir: 'der' morro a la derecha, 'arr' morro arriba */
  const nave=(lg,dir='der')=>nec('nave:'+lg+dir,()=>{const NV=P.nave||{},sh=SHIPS.find(x=>x.id===NV.id)||SHIPS[0],[w,h]=tamNave(sh),kk=lg/h,im=raster(Math.ceil(w*kk),Math.ceil(h*kk),SCN(shipP(NV.up||{canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},sh,NV.salas),kk));return dir==='der'?gira90(im):im});
  const casco=()=>(SHIPS.find(x=>x.id===(P.nave||{}).id)||SHIPS[0]).hull||'#74777f';
@@ -82,13 +85,16 @@ function comunes(K){const{f,A,nec,fg,suma,halo,estrellas,gira90,cap}=K;
  /* la tripulación del puente en sus puestos, el capitán en su sillón (sentado = hundido tras el asiento) */
  const dotacion=(d,o={})=>{const C=fg('cap',d.k),TA=fg('triA',d.k),TB=fg('triB',d.k),sen=o.sentado??1;
   pisa(f,TA[0],d.trip[0][0],d.trip[0][1],{so:0});pisa(f,TB[0],d.trip[1][0],d.trip[1][1],{so:0,fl:1});
-  pisa(f,C[0],d.cap[0]+(o.cx||0),d.cap[1],{dy:sen*13,rec:d.cap[1]-12*sen+1,so:0});f.drawImage(d.fg,0,0)};
- /* el fondo de estrellas del juego, desplazado y repetido sin costuras */
- const cielo=(sx,sy)=>{const b=A.bgEsp,x=((sx%b.width)+b.width)%b.width,y=cl(sy,0,b.height-FH);f.drawImage(b,-x,-y);f.drawImage(b,-x+b.width,-y)};
+  pisa(f,C[0],d.cap[0]+(o.cx||0)*(d.e||1),d.cap[1],{dy:sen*13*(d.e||1),rec:d.cap[1]-(12*sen-1)*(d.e||1),so:0});f.drawImage(d.fg,0,0)};
+ /* PLANO MEDIO del capitán en el puente: `medio()` da el puente del encuadre PM, dibujado a su tamaño (no ampliado). Devuelve lo mismo que
+    `puente` (ventanal, puestos, escala) en píxeles de esa vista, con `e` = cuántas veces más cerca; los planos multiplican por d.e sus medidas */
+ const PM=[160,136,2],medio=()=>{const d=nec('puenteM',()=>puente(PM));for(const n of['cap','triA','triB'])fg(n,d.k);return d};
+ /* el cielo del lugar (CINE.cieloLugar), desplazado sin costuras; el planeta, si lo hay, va en su propia capa */
+ const cielo=(sx,sy,lg=lugar)=>CINE.pintaCielo(f,lg,sx,sy);
  const tinta=(col,a)=>{f.save();f.globalCompositeOperation='multiply';f.fillStyle=col;f.globalAlpha=a;f.fillRect(0,0,FW,FH);f.restore()};
  /* letras que caen una a una */
  const letras=(txt,cx,y,px,t,t0,col,cada=.09)=>{f.font=px+'px "Jersey 10"';f.textAlign='left';const w=f.measureText(txt).width;let x=cx-w/2;[...txt].forEach((ch,i)=>{const k=ease((t-t0-i*cada)/.35);if(k>0){f.globalAlpha=k;f.fillStyle='#0f0e16';f.fillText(ch,x+1,y+1-(1-k)*26);f.fillStyle=col;f.fillText(ch,x,y-(1-k)*26)}x+=f.measureText(ch).width});f.globalAlpha=1};
- return{nave,casco,tobera,tobArr,caza,ventanal,dotacion,tinta,letras,cielo}}
+ return{nave,casco,tobera,tobArr,caza,ventanal,dotacion,tinta,letras,cielo,medio}}
 
 /* ================= A2 · Soltar amarras ================= */
 function planosA2(K,parte){const{f,F,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,gema,motivo,golpe,nota,sacudir,cap,fem,TR0}=K,{nave,casco,tobera,caza,ventanal,dotacion,tinta,letras,cielo}=comunes(K);
@@ -132,7 +138,7 @@ function planosA2(K,parte){const{f,F,A,nec,fg,luz,cono,suma,halo,estrellas,motas
 
  /* P03 · la salida: el carguero sale disparado por la boca del hangar; después, la cámara lo ve alejarse con los cazas detrás */
  PL[2]={n:'A2 P03 · La salida',dur:8,musica:3,voz:[['a2_narr',1.1,'voz',{d:3.8}]],son:[[.2,'salto'],[6.2,'laser'],[6.6,'laser'],[7,'laser'],[7.3,'laser']],
-  pre(){nec('garfio',D.garfio);nec('bgEsp',()=>fondo('espacio'));nave(22);nave(170);caza(.3);caza(1.25);nec('garfioP',()=>{const g=A.garfio.im,[c,x]=cv2(Math.ceil(g.width/3),Math.ceil(g.height/3));x.imageSmoothingEnabled=true;x.drawImage(g,0,0,g.width/3,g.height/3);return c})},
+  pre(){nec('garfio',D.garfio);CINE.cieloLugar('kessa');nave(22);nave(170);caza(.3);caza(1.25);nec('garfioP',()=>{const g=A.garfio.im,[c,x]=cv2(Math.ceil(g.width/3),Math.ceil(g.height/3));x.imageSmoothingEnabled=true;x.drawImage(g,0,0,g.width/3,g.height/3);return c})},
   dib(t){const d=A.garfio;
    if(t<3.3){/* lejos: la roca entera; la nave es una chispa azul que sale de la boca */
     const pan=t*10,gx=-20-pan;cielo(pan*.25,40);estrellas(t,2.2);f.drawImage(d.im,gx,0);
@@ -188,7 +194,7 @@ function planosA2(K,parte){const{f,F,A,nec,fg,luz,cono,suma,halo,estrellas,motas
 
  /* P06 · título: el carguero, diminuto, hacia el Cinturón de Kessa */
  PL[5]={n:'A2 P06 · Título',dur:7,musica:3,ton:[[3.2,()=>golpe(.4)]],
-  pre(){nec('cinturon',cinturon);nec('bgEsp',()=>fondo('espacio'));nave(30)},
+  pre(){nec('cinturon',cinturon);CINE.cieloLugar('kessa');nave(30)},
   dib(t){const d=A.cinturon,nv=nave(30),u=ease(t/7);cielo(20+t*2,30);estrellas(t,1.2);f.drawImage(d.im,sn(-t*2.4),0);
    const X=150+u*190,Y=196-u*70;K.suma(()=>{for(let i=1;i<10;i++){f.fillStyle=`rgba(120,200,255,${.5*(1-i/10)})`;f.fillRect(X-i*4,Y+nv.height/2-.6+i*1.2,4,1.34)}halo(X,Y+nv.height/2,8,'rgba(90,170,255,.8)')});f.drawImage(nv,sn(X),sn(Y));
    f.drawImage(d.fg,sn(-t*9),0);
@@ -199,7 +205,7 @@ function planosA2(K,parte){const{f,F,A,nec,fg,luz,cono,suma,halo,estrellas,motas
 /* ================= A3 · Final: la carta se agrieta ================= */
 function planosA3(K){const{f,F,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,gema,motivo,golpe,nota,sacudir,cap,fem,gira90,TR0}=K,{nave,tobera,tobArr,ventanal,dotacion,tinta,letras,cielo}=comunes(K);
  const PL=[],rnd=azar(9),RESTOS=rep(90,i=>({a:h2(i,1)*6.283,v:.3+h2(i,2),r:1+h2(i,3)*3.4,p:h2(i,4)*9}));
- const acor=k=>nec('acor:'+k,()=>raster(Math.ceil(128*k),Math.ceil(84*k),SCN(ACORAZADO(),k)));
+ const acor=k=>nec('acor:'+k,()=>CINE.curte(raster(Math.ceil(128*k),Math.ceil(84*k),SCN(ACORAZADO(),k)),{tipo:'chapa',pw:6.5*k,ph:3.6*k,s:3}));
  const fuego=(x,y,r,t,ph=0)=>suma(()=>{const b=.6+.4*Math.sin(t*17+ph);halo(x,y,r*(1+.2*b),'rgba(255,120,40,.55)');halo(x,y,r*.5,'rgba(255,230,150,.8)')});
  /* los tres haces en que se parte la luz: verde (zumbido), azul (reflejo) y cian frío (eco) */
  const HAZ=[['120,255,150',-2.2],['110,150,255',-1.57],['170,245,255',-.95]];
@@ -208,7 +214,7 @@ function planosA3(K){const{f,F,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,
 
  /* P01 · el golpe final: el Acorazado llena la pantalla y una línea de fuego lo recorre de proa a popa */
  PL[0]={n:'A3 P01 · El golpe final',dur:4.8,musica:3,mudo:[2.6,9],son:[[.9,'explosion'],[1.5,'explosion'],[2.1,'explosion'],[2.6,'explosionG']],
-  pre(){acor(5.4);nave(34);nec('bgEsp',()=>fondo('espacio'))},
+  pre(){acor(5.4);nave(34);CINE.cieloLugar('kessa')},
   dib(t){const ac=acor(5.4),nv=nave(34),ax=FW/2-ac.width/2+Math.sin(t*.4)*3,ay=-96;cielo(0,40);estrellas(t,1);f.drawImage(ac,sn(ax),sn(ay));
    const X=-40+t*150,Y=206+Math.sin(t*2)*3;tobera(X+2,Y+nv.height/2,nv.height*.5,t,.6);f.drawImage(nv,sn(X),sn(Y));
    const av=cl((t-.7)/1.9);for(let i=0;i<14;i++){const u=i/13,ed=t-.7-u*1.9;if(ed<0)break;const fx=ax+ac.width*(.14+u*.72),fy=ay+ac.height*(.5+Math.sin(i*2.3)*.12);fuego(fx,fy,10+Math.min(24,ed*40)+Math.sin(t*9+i)*3,t,i);if(ed<.1)sacudir(.14)}
@@ -217,7 +223,7 @@ function planosA3(K){const{f,F,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,
 
  /* P02 · el Acorazado se parte en dos, muy despacio */
  PL[1]={n:'A3 P02 · El Acorazado se parte',dur:9.6,musica:1,voz:[['a3_narr1',3,'voz',{d:3}]],son:[[1.4,'explosionG'],[4.5,'explosion'],[6.8,'explosion']],ton:[[1.5,()=>{for(let i=0;i<10;i++)nota(60-i*3,i*.3,.7,.12,'sawtooth')}]],
-  pre(){const ac=acor(2.5);nec('bgEsp',()=>fondo('espacio'));nec('mitades',()=>{const w=ac.width,h=ac.height,cor=[];for(let y=-4;y<=h+4;y+=9)cor.push([w*.5+(h2(y,3)-.5)*22,y]);
+  pre(){const ac=acor(2.5);CINE.cieloLugar('kessa');nec('mitades',()=>{const w=ac.width,h=ac.height,cor=[];for(let y=-4;y<=h+4;y+=9)cor.push([w*.5+(h2(y,3)-.5)*22,y]);
     return[0,1].map(m=>{const[c,x]=cv2(w,h);x.beginPath();x.moveTo(m?w+4:-4,-4);cor.forEach(([X,Y])=>x.lineTo(X,Y));x.lineTo(m?w+4:-4,h+4);x.closePath();x.clip();x.drawImage(ac,0,0);return[c,tinte(c,'#07080d',.8)]})})},
   dib(t){const ac=acor(2.5),w=ac.width,h=ac.height,u=ease(t/9.6),cx=FW/2,cy=132;cielo(0,30);estrellas(t,.6);
    suma(()=>halo(cx,cy,150+u*60,'rgba(255,120,40,.3)'));
@@ -232,7 +238,7 @@ function planosA3(K){const{f,F,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,
 
  /* P03 · Hask escapa en una cápsula con la insignia del almirante */
  PL[2]={n:'A3 P03 · Hask escapa',dur:5.6,musica:1,son:[[.2,'vapor']],
-  pre(){nec('bgEsp',()=>fondo('espacio'));nec('capsula',()=>{const k=2,[c,x]=cv2(170,74);x.drawImage(raster(170,74,[['p',[10,22,22,12,30,22],AR3],['p',[10,52,22,62,30,52],AR3],['r',14,20,116,34,AR1,{rr:15}],['p',[128,22,150,30,158,37,150,44,128,52],AR4],['r',30,34,96,6,ARY,{rr:0}],['e',96,37,16,16,AR3],['e',96,37,13,13,'#0a1016'],['r',4,28,12,18,AR3,{rr:3}],
+  pre(){CINE.cieloLugar('kessa');nec('capsula',()=>{const k=2,[c,x]=cv2(170,74);x.drawImage(raster(170,74,[['p',[10,22,22,12,30,22],AR3],['p',[10,52,22,62,30,52],AR3],['r',14,20,116,34,AR1,{rr:15}],['p',[128,22,150,30,158,37,150,44,128,52],AR4],['r',30,34,96,6,ARY,{rr:0}],['e',96,37,16,16,AR3],['e',96,37,13,13,'#0a1016'],['r',4,28,12,18,AR3,{rr:3}],
      ['p',[44,24,50,24,52,30,47,33,42,30],ARY],...DT([['r',14,20,116,1,'#b5c0cc',1],['r',20,50,104,1,AR3,.15],...rep(8,i=>['e',34+i*12,26,.9,.9,'#b5c0cc',.9]),...rep(8,i=>['e',34+i*12,48,.9,.9,AR3,.2]),['l',132,26,154,37,.7,'#b5c0cc',.9],['r',30,34,96,.8,'#f0d060',1],['e',96,37,16,16,'#8a97a6',.3]])]),-1,-1);
     /* la cara de Hask en la ventanilla */
     const H2=raster(Math.ceil(46*1.5),Math.ceil(56*1.5),SCN(SOB(HASKARM(0)),1.5));x.save();x.beginPath();x.arc(96,37,12.4,0,6.283);x.clip();x.drawImage(H2,96-23*1.5-1,37-9*1.5-1);x.fillStyle='rgba(60,90,140,.28)';x.fillRect(80,20,34,34);x.restore();x.strokeStyle='rgba(220,240,255,.5)';x.lineWidth=.8;x.beginPath();x.arc(96,37,10,3.6,4.8);x.stroke();return c})},
@@ -246,7 +252,7 @@ function planosA3(K){const{f,F,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,
  /* P04 · fuegos artificiales: la tripulación celebra con bengalas */
  const BENG=rep(9,i=>({t:.7+i*.56,x:120+h2(i,11)*400,y:36+h2(i,12)*110,c:['255,210,90','255,120,180','110,235,255'][i%3]}));
  PL[3]={n:'A3 P04 · Fuegos artificiales',dur:6.6,musica:2,ton:BENG.map(b=>[b.t+.5,()=>{nota(140+b.x*.3,0,.5,.1,'triangle');nota(1200+b.y*6,.02,.5,.03)}]),
-  pre(){nave(110,'arr');nec('bgEsp',()=>fondo('espacio'))},
+  pre(){nave(110,'arr');CINE.cieloLugar('kessa')},
   dib(t){const nv=nave(110,'arr'),X=FW/2-nv.width/2,Y=190-t*8;cielo(0,60-t*4);estrellas(t,.4);
    suma(()=>halo(FW/2,FH+80,300,'rgba(255,120,40,.35)'));for(const r of RESTOS){const d2=120+r.v*200+t*8;f.fillStyle='#2e3642';f.fillRect(sn(FW/2+Math.cos(r.a)*d2),sn(FH+60+Math.sin(r.a)*d2*.6+t*5),r.r,r.r*.6)}
    let lz=[];for(const b of BENG){const u=t-b.t;if(u<0)continue;const x0=X+nv.width/2,y0=Y+nv.height*.4;
@@ -257,7 +263,7 @@ function planosA3(K){const{f,F,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,
 
  /* P05 · la Frontera: una línea de boyas apagadas; más allá, solo estrellas más frías */
  PL[4]={n:'A3 P05 · La Frontera',dur:8.6,musica:1,mudo:[5.2,20],
-  pre(){nave(120);nec('bgEsp',()=>fondo('espacio'));nec('boya',()=>[1,.62,.36].map(k=>{const s2=k*1.5,[c,x]=cv2(Math.ceil(30*s2)+2,Math.ceil(70*s2)+2);x.drawImage(raster(Math.ceil(30*s2),Math.ceil(70*s2),SCN([['l',15,0,15,16,1.4,AR4],['p',[8,16,22,16,26,30,4,30],AR2],['r',5,30,20,22,AR1,{rr:2}],['p',[4,52,26,52,20,66,10,66],AR3],['r',7,36,16,4,ARY,{rr:0}],['e',15,23,3.4,3.4,'#16181e'],['l',4,30,-2,44,1,AR3],['l',26,30,32,44,1,AR3],
+  pre(){nave(120);CINE.cieloLugar('kessa');nec('boya',()=>[1,.62,.36].map(k=>{const s2=k*1.5,[c,x]=cv2(Math.ceil(30*s2)+2,Math.ceil(70*s2)+2);x.drawImage(raster(Math.ceil(30*s2),Math.ceil(70*s2),SCN([['l',15,0,15,16,1.4,AR4],['p',[8,16,22,16,26,30,4,30],AR2],['r',5,30,20,22,AR1,{rr:2}],['p',[4,52,26,52,20,66,10,66],AR3],['r',7,36,16,4,ARY,{rr:0}],['e',15,23,3.4,3.4,'#16181e'],['l',4,30,-2,44,1,AR3],['l',26,30,32,44,1,AR3],
      ...DT([['r',5,30,20,.8,'#b5c0cc',1],['l',8,17,5,29,.6,'#9aa6b4',.9],['r',9,44,12,.6,AR3,.15],['r',9,47,8,.6,AR3,.15],['e',15,23,3.4,3.4,'#2a2f3a',.3]])],s2)),-1,-1);return tinte(c,'#080a12',.3+(1-k)*.3)}))},
   dib(t){const nv=nave(120),X=-150+t*84,Y=150-nv.height/2,xf=350,cr=cl((X+nv.width-xf)/120);
    /* a la izquierda, los restos ardiendo; a la derecha, azul oscuro */
@@ -327,7 +333,7 @@ function planosA3(K){const{f,F,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,
 
  /* P10 · victoria: la nave, parada ante los tres haces que se abren como un abanico */
  PL[9]={n:'A3 P10 · Victoria',dur:10,musica:3,son:[[1.2,'victoria']],
-  pre(){nave(96,'arr');nec('bgEsp',()=>fondo('espacio'))},
+  pre(){nave(96,'arr');CINE.cieloLugar('kessa')},
   dib(t){const nv=nave(96,'arr'),X=FW/2-nv.width/2,Y=178+Math.sin(t*.8)*2;cielo(0,40);estrellas(t,.3);
    haces(FW/2,Y+20,t,cl(t/2.4),520,.06);tobArr(FW/2,Y+nv.height-4,nv.width*.5,t,.5);f.drawImage(nv,sn(X),sn(Y));
    luz(.3,[{x:FW/2,y:120,r:400,f:.9}]);

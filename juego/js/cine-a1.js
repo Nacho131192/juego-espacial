@@ -380,10 +380,17 @@ function cinematicaA1(cb,opc={}){
  const real=(p,t)=>{const k=p.k||1,a0=p.a0||0;return t<a0?t:a0+(t-a0)*k};
  const durDe=p=>Math.max(real(p,p.dur),...p.voces.filter(v=>!(v[3]&&v[3].cola)).map(([n,a,,o])=>real(p,a)+dv(n,o)+.5));
  const entra=()=>{t0=performance.now();sonados={};pasoT=0;disp.on=0;comp.on=0;const st=$('#estado');if(st&&LISTA[iP])st.textContent=LISTA[iP].n};
- const siguiente=()=>{parar();iP++;if(iP>=LISTA.length){cerrar();return}entra()};
+ /* TRANSICIONES entre planos. Por defecto, fundido a negro. Un plano puede entrar por 'tramado' (el anterior se deshace en una trama ordenada,
+    en 16 pasos, sin mezclar colores) o por 'corte' (seco). Se declaran en el plano (p.trans) o en CINE.TRANS por su nombre ('B1 P04') */
+ const transDe=p=>p?(p.trans||(CINE.TRANS&&CINE.TRANS[p.n.split(' ·')[0]])||''):'',T_TRAMA=.7;
+ const[SNAP,snap]=cv2(FW,FH),[MASC,masc]=cv2(FW,FH),TRAMAS=[];let haySnap=0;
+ const tramaN=n=>TRAMAS[n]||(TRAMAS[n]=(()=>{const c2=document.createElement('canvas');c2.width=c2.height=8;const g=c2.getContext('2d');g.fillStyle='#000';for(let j=0;j<4;j++)for(let i=0;i<4;i++)if(BY[(j<<2)|i]>=n)g.fillRect(i*2,j*2,2,2);const pt=f.createPattern(c2,'repeat');pt.setTransform(new DOMMatrix().scale(1/R));return pt})());
+ const siguiente=()=>{parar();if(transDe(LISTA[iP+1])==='tramado'){snap.drawImage(F,0,0);haySnap=1}else haySnap=0;iP++;if(iP>=LISTA.length){cerrar();return}entra()};
  const tecla=e=>{if(e.key==='Escape'){e.preventDefault();cerrar(true)}else if([' ','Enter'].includes(e.key)){e.preventDefault();siguiente()}};
  c.addEventListener('pointerdown',siguiente);btn.addEventListener('click',e=>{e.stopPropagation();cerrar(true)});addEventListener('keydown',tecla);
- window.A1cerrar=cerrar;window.A1ir=(p,t)=>{parar();iP=Math.max(0,LISTA.indexOf(PLANOS[p]));pausaT=t;alarma.on=0;entra()};window.A1A=A;
+ window.A1cerrar=cerrar;window.A1ir=(p,t)=>{parar();iP=Math.max(0,LISTA.indexOf(PLANOS[p]));pausaT=t;alarma.on=0;entra()};window.A1A=A;window.A1irL=(i,t)=>{parar();iP=i;pausaT=t;alarma.on=0;entra()};window.A1dur=LISTA.map(p=>[p.n,p.dur]);window.A1F=c;
+ /* un solo cuadro pendiente cada vez (A1cuadro permite avanzar a mano con la página en segundo plano, para las comprobaciones) */
+ let rafP=0;const pide=()=>{if(!rafP){rafP=1;requestAnimationFrame(()=>{rafP=0;cuadro()})}};window.A1cuadro=()=>cuadro();
  function cuadro(){if(!vivo)return;const tC=performance.now(),p=LISTA[iP],kp=p.k||1,a0=p.a0||0,tr=pausaT!=null?real(p,pausaT):(performance.now()-t0)/1000,t=tr<a0?tr:a0+(tr-a0)/kp,Dd=durDe(p);/* tr: tiempo real; t: tiempo del plano */
   MUS.intForzado=p.musica;if(p.tema!==undefined||TEMA0!==MUS.forzado)MUS.forzado=p.tema!==undefined?p.tema:TEMA0;
   if(pausaT==null){
@@ -395,16 +402,18 @@ function cinematicaA1(cb,opc={}){
   f.setTransform(R,0,0,R,0,0);f.globalAlpha=1;f.globalCompositeOperation='source-over';
   const sh=sacude>0?[(Math.random()-.5)*sacude*30,(Math.random()-.5)*sacude*30]:[0,0];sacude=Math.max(0,sacude-.03);
   f.save();f.translate(Math.round(sh[0]),Math.round(sh[1]));try{p.dib(t)}catch(e){if(!p._err){p._err=1;window.A1err=p.n+': '+e.message;console.error(p.n,e)}}f.restore();
+  const tra=transDe(p),traS=transDe(LISTA[iP+1]),nT=pausaT==null&&tra==='tramado'&&haySnap?Math.floor(tr/T_TRAMA*16)+1:99;
+  if(nT<16){masc.globalCompositeOperation='source-over';masc.clearRect(0,0,FW,FH);masc.drawImage(SNAP,0,0);masc.globalCompositeOperation='destination-in';masc.fillStyle=tramaN(nT);masc.fillRect(0,0,FW,FH);f.drawImage(MASC,0,0)}
   /* la película a la pantalla, en su banda panorámica, sin ampliar */
-  x.fillStyle='#000';x.fillRect(0,0,W,H);if(opc.lupa){const[lx,ly,lw]=opc.lupa;x.imageSmoothingEnabled=false;x.drawImage(F,lx,ly,lw,lw*H/W,0,0,W,H);requestAnimationFrame(cuadro);return}x.drawImage(F,0,Y0);
+  x.fillStyle='#000';x.fillRect(0,0,W,H);if(opc.lupa){const[lx,ly,lw]=opc.lupa;x.imageSmoothingEnabled=false;x.drawImage(F,lx,ly,lw,lw*H/W,0,0,W,H);pide();return}x.drawImage(F,0,Y0);
   const hab=p.voces.filter(([n,a,,o])=>!(o&&o.sub===0)&&t>=a&&(t-a)*kp<dv(n,o)+.4).pop();
   if(hab){const[n,,qn]=hab,[nom,col]=QUIEN[qn],txt=textoDe(n);x.textAlign='center';if(nom){x.font='7px Silkscreen';x.fillStyle=col;x.fillText(nom.toUpperCase(),W/2,Y0+FH+11)}
    x.font=(qn==='voz'?'italic ':'')+'13px "Jersey 10"';x.fillStyle=qn==='voz'?'#aab4be':'#e8eef2';const pal=txt.split(' ');let l1='',l2='';for(const w of pal){if(!l2&&x.measureText(l1+' '+w).width<W-90)l1+=(l1?' ':'')+w;else l2+=(l2?' ':'')+w}
    x.fillText(l1,W/2,Y0+FH+(nom?24:20));if(l2)x.fillText(l2,W/2,Y0+FH+(nom?37:33))}
-  if(pausaT==null){const fi=p.sinFundido?0:Math.max(0,1-tr/.35),fo=p.sinSalida?0:Math.max(0,(tr-(Dd-.35))/.35);if(fi||fo){x.globalAlpha=Math.min(1,Math.max(fi,fo));x.fillStyle='#000';x.fillRect(0,0,W,H);x.globalAlpha=1}
+  if(pausaT==null){const fi=p.sinFundido||tra?0:Math.max(0,1-tr/.35),fo=p.sinSalida||traS?0:Math.max(0,(tr-(Dd-.35))/.35);if(fi||fo){x.globalAlpha=Math.min(1,Math.max(fi,fo));x.fillStyle='#000';x.fillRect(0,0,W,H);x.globalAlpha=1}
    if(tr>=Dd){siguiente();if(!vivo)return}}
   const ms=performance.now()-tC;(window.A1ms=window.A1ms||{})[p.n.slice(0,3)]=Math.max(ms|0,(window.A1ms[p.n.slice(0,3)]||0)*.98|0);
-  requestAnimationFrame(cuadro)}
+  pide()}
  /* se preparan los dibujos de plano en plano (para que la página no se quede colgada) y las voces */
  (async()=>{const T0=performance.now(),lista=pausaT!=null?[LISTA[iP]]:LISTA;window.A1tiempos={};
   for(let i=0;i<lista.length;i++){const a=performance.now();try{lista[i].pre&&await lista[i].pre()}catch(e){window.A1err='recursos '+lista[i].n+': '+e.message;console.error('recursos',lista[i].n,e)}window.A1tiempos[lista[i].n]=Math.round(performance.now()-a);
@@ -412,7 +421,7 @@ function cinematicaA1(cb,opc={}){
   window.A1carga=Math.round(performance.now()-T0);
   if(pausaT==null)await Promise.race([Promise.all(necesarias.map(n=>cargaClip(archivo(n)).then(v=>{VOCES[n]=v}))),new Promise(r=>setTimeout(r,6000))]);encadena();
   window.A1voces=LISTA.map(p=>[p.n,+(p.k||1).toFixed(2),+durDe(p).toFixed(1),...p.voces.map(v=>v[0]+(VOCES[v[0]]&&VOCES[v[0]].dur?' '+VOCES[v[0]].dur.toFixed(1):' SIN'))]);
-  if(!vivo)return;MUS.forzado=TEMA0;MUS.intForzado=0;AMB.forzado=DEF&&DEF.amb!==undefined?DEF.amb:'pirata';if(BUS)volM(1);entra();window.A1lista=1;requestAnimationFrame(cuadro)})();
+  if(!vivo)return;MUS.forzado=TEMA0;MUS.intForzado=0;AMB.forzado=DEF&&DEF.amb!==undefined?DEF.amb:'pirata';if(BUS)volM(1);entra();window.A1lista=1;pide()})();
  return LISTA.map(p=>p.n)}
 
 window.cinematicaA1=cinematicaA1;

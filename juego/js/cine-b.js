@@ -44,14 +44,14 @@ const esqueleto=(x,y,lg,c=HUE,id=0)=>{const P=[['l',x-lg/2,y,x+lg*.3,y,lg*.022,c
 /* el que duerme en la Frontera: del tamaño de una estación. Solo se dibuja su borde */
 const durmiente=()=>{const L=new Lam(FW,FH),r=pintaLev(L,318,150,610,176,{col:'#3c4a5c',vientre:'#4a5868',borde:1,escarcha:1,s:4,cv:.3});L.luz([[330,40,330,.5,FRI]],.6);return{im:L.fin(),ojo:r.ojo}};
 /* la migración: una docena de leviatanes viejos, de todos los tamaños, y una cría. 1160 px para el travelling */
-const manada=()=>{const Lw=1160,L=new Lam(Lw,FH),ojos=[];
- for(const[x,y,lg,al,s,ar]of[[1040,70,170,46,3,[.1]],[930,222,150,40,5,[]],[470,84,210,58,7,[-.1,.3]],[180,150,300,86,2,[.2,-.3]],[560,212,180,50,9,[0]],[790,146,390,112,1,[-.4,.05,.35]],[330,236,120,32,11,[]],[60,60,130,36,13,[.2]]])
-  ojos.push(pintaLev(L,x,y,lg,al,{s,arpones:ar,col:['#66707a','#5c6672','#707880'][s%3],cv:s*.4}).ojo);
+const manada=(e=1)=>{const Lw=Math.ceil(1160*e),L=new Lam(Lw,Math.ceil(FH*e)),ojos=[];/* e: escala, para verla de lejos dibujada a su tamaño (sin encoger el dibujo) */
+ for(const[x0,y0,lg0,al0,s,ar]of[[1040,70,170,46,3,[.1]],[930,222,150,40,5,[]],[470,84,210,58,7,[-.1,.3]],[180,150,300,86,2,[.2,-.3]],[560,212,180,50,9,[0]],[790,146,390,112,1,[-.4,.05,.35]],[330,236,120,32,11,[]],[60,60,130,36,13,[.2]]])
+  {const x=x0*e,y=y0*e,lg=lg0*e,al=al0*e;ojos.push(pintaLev(L,x,y,lg,al,{s,arpones:ar,col:['#66707a','#5c6672','#707880'][s%3],cv:s*.4}).ojo)}
  /* la cría, pegada al costado del más grande */
- ojos.push(pintaLev(L,870,232,74,22,{s:21,col:'#7a8690',vientre:'#b4bcc0'}).ojo);
- L.luz([[600,-40,700,.5,FRI]],.6,{ap:.8});return{im:L.fin(),ancho:Lw,ojos,grande:[790,146]}};
+ ojos.push(pintaLev(L,870*e,232*e,74*e,22*e,{s:21,col:'#7a8690',vientre:'#b4bcc0'}).ojo);
+ L.luz([[600*e,-40*e,700*e,.5,FRI]],.6,{ap:.8});return{im:L.fin(),ancho:Lw,ojos,grande:[790*e,146*e]}};
 /* costillas a la deriva, para pasar en primer término */
-const huesos=()=>[[90,250,26],[60,170,17],[40,110,11]].map(([w,h,g],i)=>{const[c,x]=cv2(w+40,h+20);x.drawImage(raster(w+40,h+20,[...costilla(20,h+10,h,w*.5,g,i?HUA:'#7a8490',12),...DT(rep(6,k=>['l',22+Math.sin((k+1)/7*2.5)*w*.5-2,h+10-h*(k+1)/7,26+Math.sin((k+1)/7*2.5)*w*.5,h+12-h*(k+1)/7,.6,'#4a525c',.2]))]),-1,-1);return tinte(c,'#0a1420',i?.2:.5)});
+const huesos=()=>[[90,250,26],[60,170,17],[40,110,11]].map(([w,h,g],i)=>{const[c,x]=cv2(w+40,h+20);x.drawImage(raster(w+40,h+20,[...costilla(20,h+10,h,w*.5,g,i?HUA:'#7a8490',12),...DT(rep(6,k=>['l',22+Math.sin((k+1)/7*2.5)*w*.5-2,h+10-h*(k+1)/7,26+Math.sin((k+1)/7*2.5)*w*.5,h+12-h*(k+1)/7,.6,'#4a525c',.2]))]),-1,-1);return tinte(CINE.curte(c,{tipo:'piel',pw:10,ph:16,s:i+3,fu:.7}),'#0a1420',i?.2:.5)});
 /* el puente de una ballenera: hierro negro y hueso, con la luz de horno. Mismo esquema que el del carguero (ventanal transparente) */
 const puenteBall=()=>{const yS=214,V=[150,50,340,110],L=new Lam(FW,FH),mW=chapa('#2a2420',{pw:60,ph:54,s:44,rem:2,oxi:.8,oxido:'#5a3018'}),mF=rejilla('#221e1c',{pw:40,ph:9}),P=[],DD=[];
  L.rect(0,0,FW,yS,(X,Y,i,j)=>(X>V[0]&&X<V[0]+V[2]&&Y>V[1]&&Y<V[1]+V[3])?null:mW(X,Y,i,j));L.rect(0,yS,FW,FH-yS,(X,Y,i,j)=>mF(X,44*Math.log(1+(Y-yS)/22),i,j));L.sdeg(0,0,FW,40,'arr',.9).sdeg(0,yS,FW,9,'arr',.9);
@@ -84,11 +84,11 @@ const entrana=()=>{const L=new Lam(FW,FH),rM=rampa('#2a3a52'),rM2=rampa('#3a2a48
   ...DT([['l',34,25,208,143,1.4,'#fff0b0',1],['l',30,31,206,152,1.2,'#7a5a18',.2],...rep(7,i=>['l',60+i*20,44+i*13.6,66+i*20,54+i*13.6,1,'#8a6a1c',.25]),['e',14,14,11,11,'#c8a040',.5]])]),trozo=m=>{const[c,x]=cv2(262,182);x.beginPath();if(m){x.moveTo(132,0);x.lineTo(262,0);x.lineTo(262,182);x.lineTo(112,182);x.lineTo(124,120);x.lineTo(108,96);x.lineTo(130,70)}else{x.moveTo(0,0);x.lineTo(132,0);x.lineTo(130,70);x.lineTo(108,96);x.lineTo(124,120);x.lineTo(112,182);x.lineTo(0,182)}x.closePath();x.clip();x.drawImage(G,0,0);return c};
  return{im:L.fin(),cor,cris,arpon:[trozo(0),trozo(1)],apos:[cor[0]-226,cor[1]-150],puntos:[[cor[0]-214,cor[1]-138],[cor[0]-206,cor[1]-128]],grieta:[cor[0]-110,cor[1]-62]}};
 /* el Cementerio: huesos del tamaño de lunas. 900 px; el Anciano va en el centro (lo pinta el plano) */
-const cementerio=()=>{const Lw=900,L=new Lam(Lw,FH),rp=rampa('#8a94a4'),P=[];
- for(const[x,y,r,k]of[[90,70,46,.8],[800,214,60,.7],[690,50,30,.9],[210,236,36,.7]])roca(L,x,y,r,r*k,x*.3,rp,.1);
- for(const[x,y,h,ab,g]of[[120,300,250,110,22],[250,320,210,-80,17],[640,300,240,90,20],[790,330,270,-120,24],[40,-30,-200,60,15],[560,-40,-170,-70,14],[860,-20,-190,50,15],[350,-30,-120,40,10]])P.push(...costilla(x,y,h,ab,g,HUA,16,'c'+x));
- P.push(...esqueleto(180,150,150,'#7a8494',1),...esqueleto(760,110,120,'#7a8494',2),...esqueleto(640,190,90,'#6a7484',3),...esqueleto(330,60,80,'#6a7484',4));
- L.piezas(P);L.luz([[450,130,380,.5,CIA]],.42,{ap:1});
+const cementerio=(e=1)=>{const Lw=Math.ceil(900*e),L=new Lam(Lw,Math.ceil(FH*e)),rp=rampa('#8a94a4'),P=[];/* e: escala, para verlo por el ventanal dibujado a su tamaño */
+ for(const[x,y,r,k]of[[90,70,46,.8],[800,214,60,.7],[690,50,30,.9],[210,236,36,.7]])roca(L,x*e,y*e,r*e,r*k*e,x*.3,rp,.1);
+ for(const[x,y,h,ab,g]of[[120,300,250,110,22],[250,320,210,-80,17],[640,300,240,90,20],[790,330,270,-120,24],[40,-30,-200,60,15],[560,-40,-170,-70,14],[860,-20,-190,50,15],[350,-30,-120,40,10]])P.push(...costilla(x*e,y*e,h*e,ab*e,g*e,HUA,16,'c'+x));
+ P.push(...esqueleto(180*e,150*e,150*e,'#7a8494',1),...esqueleto(760*e,110*e,120*e,'#7a8494',2),...esqueleto(640*e,190*e,90*e,'#6a7484',3),...esqueleto(330*e,60*e,80*e,'#6a7484',4));
+ L.piezas(P);L.luz([[450*e,130*e,380*e,.5,CIA]],.42,{ap:1});if(e!==1)return{im:L.fin(),ancho:Lw,centro:[450*e,138*e]};
  const Fg=new Lam(FW,FH);Fg.piezas([...costilla(-20,330,330,150,34,'#2a3442',16,'f1'),...costilla(660,340,340,-170,36,'#2a3442',16,'f2')]);Fg.luz([],.5);
  return{im:L.fin(),ancho:Lw,fg:Fg.fin(),centro:[450,138]}};
 /* el panteón: los esqueletos, ordenados, cada uno en su sitio. Entre dos de ellos, un hueco con la forma de un leviatán, dibujado por la escarcha */
@@ -117,7 +117,7 @@ function comunesB(K){const{f,A,nec,suma,halo,nota,gira90}=K;
  const corriente=(t,yc,alto,fu=1,x0=0,w=FW,on=0)=>suma(()=>{for(let i=0;i<9;i++){const X=x0+(i+.5)*w/9,Y=yc+Math.sin(X*.008+on)*alto*.3;halo(X,Y,alto*1.1,`rgba(120,190,255,${.07*fu})`)}
   for(const[a,b,c,d]of RIO){const X=x0+((a*w*1.3-t*(40+c*90))%(w*1.3)+w*1.3)%(w*1.3)-w*.15,Y=yc+Math.sin(X*.008+on)*alto*.3+(b-.5)*alto,k=1-Math.abs(b-.5)*2;f.fillStyle=`rgba(${d>.7?'230,245,255':'140,200,255'},${(.18+.5*k)*fu})`;f.fillRect(sn(X),sn(Y),10+c*46,d>.7?.67:.34)}});
  const ballenera=k=>nec('ball:'+k,()=>gira90(raster(Math.ceil(54*k),Math.ceil(56*k),SCN(BALLENERA(),k))));
- const anciano=k=>nec('anc:'+k,()=>raster(Math.ceil(100*k),Math.ceil(74*k),SCN(ANCIANO(0),k)));
+ const anciano=k=>nec('anc:'+k,()=>CINE.curte(raster(Math.ceil(100*k),Math.ceil(74*k),SCN(ANCIANO(0),k)),{tipo:'piel',pw:9*k,ph:7*k,s:11}));
  /* el canto: una voz grave y lejana */
  const canto=(v=.1)=>{nota(98,0,2.6,v,'sine');nota(147,.5,2.2,v*.6,'sine');nota(82,1.5,3,v,'sine');nota(196,1.9,1.6,v*.3,'sine')};
  /* el anillo de luz del canto */
@@ -126,8 +126,8 @@ function comunesB(K){const{f,A,nec,suma,halo,nota,gira90}=K;
  return{corriente,ballenera,anciano,canto,anillo,CAR}}
 
 /* ================= B1 · Apertura: el eco frío ================= */
-function planosB1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,gema,motivo,golpe,nota,sacudir,cap,fem}=K,{nave,tobera,ventanal,dotacion,tinta,letras,cielo}=comunes(K),{corriente,ballenera,canto,CAR}=comunesB(K),PL=[];
- const bg=()=>nec('bgEsp',()=>fondo('espacio'));
+function planosB1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,gema,motivo,golpe,nota,sacudir,cap,fem}=K,{nave,tobera,ventanal,dotacion,tinta,letras,cielo,medio}=comunes(K,'eco'),{corriente,ballenera,canto,CAR}=comunesB(K),PL=[];
+ const bg=()=>{CINE.cieloLugar('eco');CINE.cieloLugar('kessa')}/* los cielos se pintan durante la preparación */;
  /* P01 · la luz del Eco: de las tres luces de la carta, la cian fría late y se estira hacia el ventanal */
  PL[0]={n:'B1 P01 · La luz del Eco',dur:6.6,musica:0,voz:[['b1_narr1',1.4,'voz',{d:4.2}]],ton:[[.8,()=>canto(.07)],[3.6,()=>canto(.09)]],
   pre(){nec('puente',puente)},
@@ -141,7 +141,7 @@ function planosB1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
  /* P02 · el que duerme: lo que parecía una nube oscura es un leviatán. Un ojo se entreabre */
  PL[1]={n:'B1 P02 · El que duerme',dur:10.6,musica:0,voz:[['b1_narr2',3.6,'voz',{d:5.4}]],ton:[[.4,()=>{nota(41,0,3.4,.2,'sine')}],[4.6,()=>{nota(38,0,3.6,.2,'sine')}],[6.4,()=>canto(.12)]],
   pre(){nec('durmiente',durmiente);bg();nave(11)},
-  dib(t){const d=A.durmiente,nv=nave(11),ab=ease((t-.8)/7),X=70+t*17,Y=196+Math.sin(t*.5)*2,oj=ease((t-6.2)/.9)*(1-ease((t-8.4)/.9)),re=Math.sin(t*.55)*1.2;cielo(40,50);estrellas(t,.2);
+  dib(t){const d=A.durmiente,nv=nave(11),ab=ease((t-.8)/7),X=70+t*17,Y=196+Math.sin(t*.5)*2,oj=ease((t-6.2)/.9)*(1-ease((t-8.4)/.9)),re=Math.sin(t*.55)*1.2;cielo(40,50,'kessa');estrellas(t,.2);
    f.drawImage(d.im,0,sn(re));
    if(oj>0){const[ox,oy]=d.ojo;f.fillStyle='#04060c';f.beginPath();f.ellipse(ox,oy+re,13,6*oj+.6,0,0,6.283);f.fill();suma(()=>{f.fillStyle=`rgba(150,240,255,${.9*oj})`;f.beginPath();f.ellipse(ox,oy+re,8*oj,4.4*oj,0,0,6.283);f.fill();halo(ox,oy+re,44*oj,`rgba(120,230,255,${.6*oj})`)});f.fillStyle='#04060c';f.fillRect(ox-.8,oy+re-4*oj,1.6,8*oj)}
    suma(()=>{f.fillStyle='rgba(120,200,255,.6)';f.fillRect(X-5,Y+nv.height/2-.3,5,.67)});f.drawImage(nv,sn(X),sn(Y));
@@ -170,13 +170,13 @@ function planosB1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
 
  /* P05 · los balleneros: luces naranjas a lo lejos; después, el puente de la ballenera, con Ámbar y Tobías */
  PL[4]={n:'B1 P05 · Los balleneros',dur:10.4,musica:2,voz:[['b1_narr4',1.6,'voz',{d:3.2}]],son:[[5,'golpeMetal']],ton:[[.2,()=>{for(let i=0;i<8;i++)nota(52+i%3*7,i*.4,.6,.1,'sawtooth')}]],
-  pre(){nec('manada',manada);nec('puenteBall',puenteBall);bg();ballenera(1.3);ballenera(.6);nec('ambar',()=>figura(SOB(AMBAR(0)),64,78,2.2,{ax:32,ay:76,an:9}));nec('tobias',()=>figura(SOB(TOBIAS(0)),50,62,2.7,{ax:25,ay:60,an:9}))},
+  pre(){nec('manada',manada);nec('manadaL',()=>manada(.62));nec('manadaV',()=>manada(.4));nec('puenteBall',puenteBall);bg();ballenera(1.3);ballenera(.6);nec('ambar',()=>figura(SOB(AMBAR(0)),64,78,2.2,{ax:32,ay:76,an:9}));nec('tobias',()=>figura(SOB(TOBIAS(0)),50,62,2.7,{ax:25,ay:60,an:9}))},
   dib(t){if(t<5){/* fuera: la manada se aleja y, detrás, llegan las balleneras */
-    const d=A.manada,B=ballenera(1.3),b=ballenera(.6),k=ease(t/5);cielo(100,50);estrellas(t,1.5);corriente(t,150,90,.6);f.drawImage(d.im,300,0,700,FH,sn(240+k*120),sn(20),700*.62,FH*.62);
+    const d=A.manada,B=ballenera(1.3),b=ballenera(.6),k=ease(t/5);cielo(100,50);estrellas(t,1.5);corriente(t,150,90,.6);f.drawImage(A.manadaL.im,sn(54+k*120),sn(20));
     for(const[x,y,im,v,ph]of[[-150,170,B,62,0],[-230,96,b,44,1],[-200,226,b,48,2],[-330,150,b,40,3],[-380,60,b,36,4]]){const X=x+t*v,Y=y+Math.sin(t*1.3+ph)*2;suma(()=>{f.fillStyle='rgba(255,150,60,.5)';f.fillRect(X-16,Y+im.height/2-2,18,4);halo(X,Y+im.height/2,im===B?26:14,'rgba(255,150,60,.7)');halo(X+im.width*.7,Y+im.height/2,im===B?40:20,'rgba(255,140,50,.25)')});f.drawImage(im,sn(X),sn(Y))}
     luz(.4,[{x:500,y:120,r:300,f:.8},{x:t*62-90,y:190,r:170,col:'rgba(255,140,50,.5)',a:.4,f:.9}])}
    else{/* el puente de la ballenera: Ámbar, mirando al frente; Tobías, apoyado en su arpón */
-    const d=A.puenteBall,u=t-5,[vx,vy,vw,vh]=d.vent;f.save();f.beginPath();f.rect(vx,vy,vw,vh);f.clip();f.fillStyle='#04050b';f.fillRect(vx,vy,vw,vh);estrellas(t,1,vx,vy,vw,vh,120);corriente(t,vy+60,50,.8,vx,vw);f.drawImage(A.manada.im,300,0,800,FH,vx+20,vy+18,vw*.9,vh*.72);f.restore();
+    const d=A.puenteBall,u=t-5,[vx,vy,vw,vh]=d.vent;f.save();f.beginPath();f.rect(vx,vy,vw,vh);f.clip();f.fillStyle='#04050b';f.fillRect(vx,vy,vw,vh);estrellas(t,1,vx,vy,vw,vh,120);corriente(t,vy+60,50,.8,vx,vw);f.drawImage(A.manadaV.im,sn(vx-100),sn(vy+4));f.restore();
     f.drawImage(d.im,0,0);pisa(f,A.tobias,440,d.suelo,{fl:1});
     pisa(f,A.ambar,300,d.suelo+2);
     suma(()=>halo(64,172,90+Math.sin(t*9)*4,'rgba(255,150,60,.3)'));motas(t,'255,180,110',40,.5);
@@ -196,11 +196,13 @@ function planosB1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
 
  /* P07 · tu puente: el capitán mira la carta, que late cian en su mano, y después la corriente */
  PL[6]={n:'B1 P07 · El puente',dur:8.4,musica:1,voz:[['b1_cap',1.4,'cap',{d:5.2}]],
-  pre(){const d=nec('puente',puente);for(const n of['cap','triA','triB'])fg(n,d.k);nec('manada',manada)},
-  dib(t){const d=A.puente,la=.5+.5*Math.sin(t*1.7);ventanal(d,(x,y,w,h)=>{estrellas(t,.6,x,y,w,h,150);corriente(t,y+62,54,.9,x,w);f.drawImage(A.manada.im,200,0,900,FH,x+60,y+26,w*.74,h*.56)});
+  pre(){const d=nec('puente',puente);for(const n of['cap','triA','triB'])fg(n,d.k);nec('manadaV',()=>manada(.4));medio()},
+  /* general con la manada por el ventanal; plano medio del capitán mientras habla; y otra vez general */
+  dib(t){const med=t>1.2&&t<6.9,d=med?medio():A.puente,e=d.e,la=.5+.5*Math.sin(t*1.7);
+   ventanal(d,(x,y,w,h)=>{estrellas(t,.6,x,y,w,h,150);corriente(t,y+62*e,54*e,.9,x,w);if(!med)f.drawImage(A.manadaV.im,sn(x-20),sn(y-2))});
    f.drawImage(d.im,0,0);dotacion(d,{sentado:0});
-   const gx=d.cap[0]+24,gy=d.cap[1]-50;suma(()=>halo(gx,gy,30+la*8,'rgba(150,235,255,.6)'));gema(f,gx,gy,6,t*.6,{grietas:1,rojaOn:0,caras:CAR});
-   tinta('rgb(170,215,255)',.4);luz(.44,[{x:320,y:140,r:340,f:.8},{x:gx,y:gy,r:120+la*14,col:'rgba(150,235,255,.5)',a:.4}])}};
+   const gx=d.cap[0]+24*e,gy=d.cap[1]-50*e;suma(()=>halo(gx,gy,(30+la*8)*e,'rgba(150,235,255,.6)'));gema(f,gx,gy,6*e,t*.6,{grietas:1,rojaOn:0,caras:CAR});
+   tinta('rgb(170,215,255)',.4);luz(.44,[{x:d.cap[0],y:d.cap[1]-102*e,r:340*e,f:.8},{x:gx,y:gy,r:(120+la*14)*e,col:'rgba(150,235,255,.5)',a:.4}])}};
 
  /* P08 · título: tu nave acelera corriente adentro, entre los leviatanes y las balleneras */
  PL[7]={n:'B1 P08 · Título',dur:8.4,musica:3,ton:[[1.2,()=>canto(.12)],[3,()=>golpe(.35)]],
@@ -213,8 +215,8 @@ function planosB1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
  return PL}
 
 /* ================= B2 · Final: el Anciano canta ================= */
-function planosB2(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,gema,motivo,golpe,nota,sacudir,cap,fem,ARTE}=K,{nave,tobera,tobArr,ventanal,dotacion,tinta,letras,cielo}=comunes(K),{corriente,ballenera,anciano,canto,anillo,CAR}=comunesB(K),PL=[];
- const bg=()=>nec('bgEsp',()=>fondo('espacio')),CARF={2:'v',4:'b',5:'f',1:'n',6:'n'};
+function planosB2(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,gema,motivo,golpe,nota,sacudir,cap,fem,ARTE}=K,{nave,tobera,tobArr,ventanal,dotacion,tinta,letras,cielo}=comunes(K,'cementerio'),{corriente,ballenera,anciano,canto,anillo,CAR}=comunesB(K),PL=[];
+ const bg=()=>{CINE.cieloLugar('cementerio');CINE.cieloLugar('eco')},CARF={2:'v',4:'b',5:'f',1:'n',6:'n'};
  /* el corazón late: un resplandor que crece y se encoge. irregular = enfermo */
  const latido=(d,t,irr,fu=1)=>{const p=irr?Math.max(0,Math.sin(t*5.2))*Math.max(0,Math.sin(t*1.9+1))+.3*Math.max(0,Math.sin(t*13)):Math.pow(Math.max(0,Math.sin(t*2.6)),3);suma(()=>{halo(d.cor[0],d.cor[1],90+p*40,`rgba(255,90,110,${(.2+.3*p)*fu})`);halo(d.cor[0]-10,d.cor[1]-14,40+p*20,`rgba(255,200,190,${.3*p*fu})`)});return p};
  const cristales=(d,t,n)=>suma(()=>d.cris.forEach(([x,y,h],i)=>{if(i>=n)return;halo(x,y,h*1.1+Math.sin(t*3+i)*2,'rgba(110,200,255,.5)');f.fillStyle='rgba(220,245,255,.8)';f.fillRect(x-.34,y-h*.3,.67,h*.5)}));
@@ -271,7 +273,7 @@ function planosB2(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
     f.fillStyle='#1c1816';f.fillRect(210,196,34,18);f.fillStyle=ap?'#3a1a10':'#ffb35a';f.fillRect(236,200,4,4);if(!ap)K.suma(()=>{halo(238,202,20,'rgba(150,235,255,.5)');for(let i=0;i<3;i++){const e=((t*1.4+i/3)%1);f.strokeStyle=`rgba(150,235,255,${.6*(1-e)})`;f.lineWidth=.67;f.beginPath();f.arc(227,196,6+e*30,-2.4,-.7);f.stroke()}});
     luz(.4,[{x:64,y:172,r:240,col:'rgba(255,150,60,.5)',a:.4,f:.9},{x:300,y:160,r:150,f:.7}])}
    else{/* 3 · la manada, llegando al cementerio, contesta al canto */
-    const d=A.manada,u=t-5;cielo(100,50);estrellas(t,1);corriente(t,150,90,.7);f.drawImage(d.im,sn(-420-u*14),0);d.ojos.forEach(([x,y],i)=>{const e=u-i*.22;if(e>0)anillo(x-420-u*14,y,e*50,Math.max(0,1-e/2.2)*.7,.6)});luz(.3,[{x:320,y:140,r:460,f:.92}])}}};
+    const d=A.manada,u=t-5;cielo(100,50,'eco');estrellas(t,1);corriente(t,150,90,.7);f.drawImage(d.im,sn(-420-u*14),0);d.ojos.forEach(([x,y],i)=>{const e=u-i*.22;if(e>0)anillo(x-420-u*14,y,e*50,Math.max(0,1-e/2.2)*.7,.6)});luz(.3,[{x:320,y:140,r:460,f:.92}])}}};
 
  /* P06 · te devuelve al vacío: la nave, ante uno de los cuatro ojos */
  PL[5]={n:'B2 P06 · Te devuelve',dur:8.4,musica:1,voz:[['b2_narr3',2,'voz',{d:3.4}]],ton:[[.6,()=>canto(.1)]],
@@ -284,9 +286,9 @@ function planosB2(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
 
  /* P07 · el fragmento del Eco: una esquirla de cristal cruza el ventanal y se funde con la carta */
  PL[6]={n:'B2 P07 · El fragmento del Eco',dur:10.4,musica:2,voz:[['b2_narr4',5.4,'voz',{d:4.2}]],ton:[[4.8,()=>{motivo(.1);canto(.1)}]],
-  pre(){const d=nec('puente',puente);for(const n of['cap','triA','triB'])fg(n,d.k);nec('cementerio',cementerio);anciano(1.1)},
+  pre(){const d=nec('puente',puente);for(const n of['cap','triA','triB'])fg(n,d.k);nec('cementerioV',()=>cementerio(.7));anciano(1.1)},
   dib(t){const d=A.puente,gx=d.cap[0]+24,gy=d.cap[1]-50,k=ease(t/4.6),fl=ease((t-4.6)/.3)*(1-ease((t-5)/1.6)),hecho=t>4.6,ex=lerp(d.vent[0]+250,gx,k),ey=lerp(d.vent[1]+44,gy,k)-Math.sin(k*3.14)*24;
-   ventanal(d,(x,y,w,h)=>{estrellas(t,.3,x,y,w,h,150);f.drawImage(A.cementerio.im,150,0,600,FH,x,y,w,h*1.3);const an=anciano(1.1);f.drawImage(an,sn(x+250-an.width/2),sn(y+52-an.height/2))});
+   ventanal(d,(x,y,w,h)=>{estrellas(t,.3,x,y,w,h,150);f.drawImage(A.cementerioV.im,sn(x-65),sn(y-45));const an=anciano(1.1);f.drawImage(an,sn(x+250-an.width/2),sn(y+52-an.height/2))});
    f.drawImage(d.im,0,0);dotacion(d,{sentado:0});
    /* la esquirla, con su estela */
    if(!hecho){suma(()=>{for(let i=1;i<9;i++){const kk=ease(Math.max(0,t-i*.05)/4.6);halo(lerp(d.vent[0]+250,gx,kk),lerp(d.vent[1]+44,gy,kk)-Math.sin(kk*3.14)*24,6,`rgba(170,245,255,${.3*(1-i/9)})`)}halo(ex,ey,22,'rgba(200,250,255,.8)')});f.save();f.translate(ex,ey);f.rotate(t*2);f.fillStyle='#0f0e16';f.beginPath();f.moveTo(0,-7);f.lineTo(3.4,0);f.lineTo(0,7);f.lineTo(-2.4,0);f.fill();f.fillStyle='#b4f0f4';f.beginPath();f.moveTo(0,-6);f.lineTo(2.4,0);f.lineTo(0,6);f.lineTo(-1.6,0);f.fill();f.restore()}
@@ -296,9 +298,9 @@ function planosB2(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
 
  /* P08 · Salmodia, por holograma: el cementerio es solo la antesala */
  PL[7]={n:'B2 P08 · Salmodia',dur:9.6,musica:1,voz:[['b2_sal_'+(fem?'f':'m'),1,'salm',{d:7.4}]],son:[[.4,'escudo']],
-  pre(){const d=nec('puente',puente);for(const n of['cap','triA','triB'])fg(n,d.k);nec('cementerio',cementerio);nec('salmH',()=>{const k=3.2,im=raster(Math.ceil(32*k),Math.ceil(30*k),SCN(SOB(BUSTO({piel:'#b98a6a',pelo:'#c8c0d0',fem:1,ropa:'#4a3a5a',ropa2:'#32283e',cuello:'#c8a040',som:'capucha',somC:'#6a5a7a'})),k)),c=tinte(im,'#7ad8ff',.55),x=c.getContext('2d');x.globalCompositeOperation='destination-out';for(let y=0;y<c.height;y+=1.34){x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,y,c.width,.45)}return c})},
+  pre(){const d=nec('puente',puente);for(const n of['cap','triA','triB'])fg(n,d.k);nec('cementerioV',()=>cementerio(.7));nec('salmH',()=>{const k=3.2,im=raster(Math.ceil(32*k),Math.ceil(30*k),SCN(SOB(BUSTO({piel:'#b98a6a',pelo:'#c8c0d0',fem:1,ropa:'#4a3a5a',ropa2:'#32283e',cuello:'#c8a040',som:'capucha',somC:'#6a5a7a'})),k)),c=tinte(im,'#7ad8ff',.55),x=c.getContext('2d');x.globalCompositeOperation='destination-out';for(let y=0;y<c.height;y+=1.34){x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,y,c.width,.45)}return c})},
   dib(t){const d=A.puente,en=ease((t-.4)/.5),hx=250,hy=236,S=A.salmH,pan=ease((t-5)/3),par=Math.sin(t*23)>.9?.6:1;
-   ventanal(d,(x,y,w,h)=>{estrellas(t,.3,x,y,w,h,150);f.drawImage(A.cementerio.im,300-pan*200,0,600,FH,x,y,w,h*1.3);
+   ventanal(d,(x,y,w,h)=>{estrellas(t,.3,x,y,w,h,150);f.drawImage(A.cementerioV.im,sn(x-210+pan*140),sn(y-47));
     /* más allá de los últimos huesos, una zona donde no se ve ninguna estrella */
     const g=f.createRadialGradient(x+w*.78,y+h*.4,4,x+w*.78,y+h*.4,90);g.addColorStop(0,`rgba(0,0,0,${pan})`);g.addColorStop(1,'rgba(0,0,0,0)');f.fillStyle=g;f.fillRect(x,y,w,h)});
    f.drawImage(d.im,0,0);dotacion(d);
