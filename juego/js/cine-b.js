@@ -339,5 +339,7 @@ const TEX=fem=>({b1_narr1:'Más allá de la Frontera, la Carta del Vacío guarda
 const QU={salm:['Madre Salmodia · holograma','#7ad8ff']};
 /* enganche en el juego: apertura y final de la campaña del Leviatán */
 if(typeof CAMP_DATOS!=='undefined'&&CAMP_DATOS.leviatan)Object.assign(CAMP_DATOS.leviatan,{cineInicio:'b1',cineFinal:'b2'});
+/* piezas que usan otras películas (el leviatán dormido sale en E1) */
+CINE.B={pintaLev,durmiente};
 Object.assign(CINE.PELIS,{b1:K=>({planos:planosB1(K),textos:TEX(K.fem),quien:QU,amb:null}),b2:K=>({planos:planosB2(K),textos:TEX(K.fem),quien:QU,amb:null})});
 })();

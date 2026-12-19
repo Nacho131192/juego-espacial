@@ -359,13 +359,14 @@ function cinematicaA1(cb,opc={}){
  /* las voces de las demás películas están en audio/voces/cine (herramientas/voces_cine.py): las del capitán y las del tripulante llevan su nombre.
     Un tripulante sin voz propia usa la del veterano de su mismo dibujo. */
  const vozC=id=>['rook','ondo','ixa','brask'].includes(id)?id:['rook','ondo','ixa','brask'][TRIPS[id]&&TRIPS[id].arte]||'brask';
- const archivo=n=>!/^([abc]\d|d\d?)_/.test(n)?n:'../cine/'+(/_cap[A-C]?$/.test(n)?n+'_'+cap:/_trip_[mf]$/.test(n)?n+'_'+vozC(tA):n==='a2_narr'?n+'_'+(fem?'f':'m'):n);
+ const archivo=n=>!/^([abce]\d|d\d?)_/.test(n)?n:'../cine/'+(/_cap[A-C]?$/.test(n)?n+'_'+cap:/_trip_[mf]$/.test(n)?n+'_'+vozC(tA):n==='a2_narr'?n+'_'+(fem?'f':'m'):n);
  /* como cargarVoz, pero con volumen por frase */
  const cargaClip=n=>(!AC||!BUS||location.protocol==='file:')?cargarVoz(n):fetch(VOZD+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(buf=>({dur:buf.duration,play:(v=1)=>{
    const sc=AC.createBufferSource(),g=AC.createGain();sc.buffer=buf;g.gain.value=Math.min(1.4,(OPC.sonido??.6)*1.5*v);sc.connect(g);g.connect(BUS.comp);sc.start();return()=>{try{g.gain.setTargetAtTime(0,AC.currentTime,.03);sc.stop(AC.currentTime+.15)}catch(e){}}}})).catch(()=>cargarVoz(n));
  const necesarias=[...new Set(LISTA.flatMap(p=>p.voces.map(v=>v[0])))],VOCES={};
 
  /* ---------- reproducción ---------- */
+ const TEMA0=DEF&&DEF.mus!==undefined?DEF.mus:'prologo';/* un plano puede llevar su propio tema (p.tema) */
  let vivo=1,iP=Math.max(0,LISTA.indexOf(PLANOS[opc.plano||0])),t0=0,activas=[],sonados={},pausaT=opc.t;
  const volM=k=>{if(BUS)BUS.mus.gain.setTargetAtTime(volMus()*VM*k,AC.currentTime,.08)};
  const parar=()=>{for(const s of activas)try{s.parar()}catch(e){}activas=[];volM(1)};
@@ -384,7 +385,7 @@ function cinematicaA1(cb,opc={}){
  c.addEventListener('pointerdown',siguiente);btn.addEventListener('click',e=>{e.stopPropagation();cerrar(true)});addEventListener('keydown',tecla);
  window.A1cerrar=cerrar;window.A1ir=(p,t)=>{parar();iP=Math.max(0,LISTA.indexOf(PLANOS[p]));pausaT=t;alarma.on=0;entra()};window.A1A=A;
  function cuadro(){if(!vivo)return;const tC=performance.now(),p=LISTA[iP],kp=p.k||1,a0=p.a0||0,tr=pausaT!=null?real(p,pausaT):(performance.now()-t0)/1000,t=tr<a0?tr:a0+(tr-a0)/kp,Dd=durDe(p);/* tr: tiempo real; t: tiempo del plano */
-  MUS.intForzado=p.musica;
+  MUS.intForzado=p.musica;if(p.tema!==undefined||TEMA0!==MUS.forzado)MUS.forzado=p.tema!==undefined?p.tema:TEMA0;
   if(pausaT==null){
    p.voces.forEach(([n,a,,o={}],k)=>{if(t>=a&&!sonados['v'+k]){sonados['v'+k]=1;const v=VOCES[n];if(v&&v.dur){const pa=v.play(o.vol??1);activas.push({parar:pa});if(o.hasta)setTimeout(pa,o.hasta*1000);if(o.baja!==0){volM(.35);setTimeout(()=>{if(vivo)volM(1)},v.dur*1000)}}}});
    (p.son||[]).forEach(([a,s],k)=>{if(t>=a&&!sonados['s'+k]){sonados['s'+k]=1;if(s==='ruidoTV'){for(let i=0;i<6;i++)nota(2000+Math.random()*4000,i*.05,.12,.03,'sawtooth')}else sfx(s)}});
@@ -400,7 +401,7 @@ function cinematicaA1(cb,opc={}){
   if(hab){const[n,,qn]=hab,[nom,col]=QUIEN[qn],txt=textoDe(n);x.textAlign='center';if(nom){x.font='7px Silkscreen';x.fillStyle=col;x.fillText(nom.toUpperCase(),W/2,Y0+FH+11)}
    x.font=(qn==='voz'?'italic ':'')+'13px "Jersey 10"';x.fillStyle=qn==='voz'?'#aab4be':'#e8eef2';const pal=txt.split(' ');let l1='',l2='';for(const w of pal){if(!l2&&x.measureText(l1+' '+w).width<W-90)l1+=(l1?' ':'')+w;else l2+=(l2?' ':'')+w}
    x.fillText(l1,W/2,Y0+FH+(nom?24:20));if(l2)x.fillText(l2,W/2,Y0+FH+(nom?37:33))}
-  if(pausaT==null){const fi=p.sinFundido?0:Math.max(0,1-tr/.35),fo=Math.max(0,(tr-(Dd-.35))/.35);if(fi||fo){x.globalAlpha=Math.min(1,Math.max(fi,fo));x.fillStyle='#000';x.fillRect(0,0,W,H);x.globalAlpha=1}
+  if(pausaT==null){const fi=p.sinFundido?0:Math.max(0,1-tr/.35),fo=p.sinSalida?0:Math.max(0,(tr-(Dd-.35))/.35);if(fi||fo){x.globalAlpha=Math.min(1,Math.max(fi,fo));x.fillStyle='#000';x.fillRect(0,0,W,H);x.globalAlpha=1}
    if(tr>=Dd){siguiente();if(!vivo)return}}
   const ms=performance.now()-tC;(window.A1ms=window.A1ms||{})[p.n.slice(0,3)]=Math.max(ms|0,(window.A1ms[p.n.slice(0,3)]||0)*.98|0);
   requestAnimationFrame(cuadro)}
@@ -411,10 +412,12 @@ function cinematicaA1(cb,opc={}){
   window.A1carga=Math.round(performance.now()-T0);
   if(pausaT==null)await Promise.race([Promise.all(necesarias.map(n=>cargaClip(archivo(n)).then(v=>{VOCES[n]=v}))),new Promise(r=>setTimeout(r,6000))]);encadena();
   window.A1voces=LISTA.map(p=>[p.n,+(p.k||1).toFixed(2),+durDe(p).toFixed(1),...p.voces.map(v=>v[0]+(VOCES[v[0]]&&VOCES[v[0]].dur?' '+VOCES[v[0]].dur.toFixed(1):' SIN'))]);
-  if(!vivo)return;MUS.forzado=DEF&&DEF.mus!==undefined?DEF.mus:'prologo';MUS.intForzado=0;AMB.forzado=DEF&&DEF.amb!==undefined?DEF.amb:'pirata';if(BUS)volM(1);entra();window.A1lista=1;requestAnimationFrame(cuadro)})();
+  if(!vivo)return;MUS.forzado=TEMA0;MUS.intForzado=0;AMB.forzado=DEF&&DEF.amb!==undefined?DEF.amb:'pirata';if(BUS)volM(1);entra();window.A1lista=1;requestAnimationFrame(cuadro)})();
  return LISTA.map(p=>p.n)}
 
 window.cinematicaA1=cinematicaA1;
+/* el cristal y su motivo, para las piezas de fuera del reproductor (el salto entre sectores y la cabecera del título) */
+CINE.gema=gema;CINE.motivo=motivo;
 /* cinematicaPeli('a2',cb): reproduce otra película registrada en CINE.PELIS con el mismo reproductor */
 window.cinematicaPeli=(peli,cb,opc={})=>cinematicaA1(cb,{...opc,peli});
 })();

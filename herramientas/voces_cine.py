@@ -1,4 +1,4 @@
-"""Genera las voces de las cinemáticas A2, A3, B1, B2, C1, C2, D1, D2 y D3 con Pollinations (ElevenLabs v3)
+"""Genera las voces de las cinemáticas A2, A3, B1, B2, C1, C2, D1, D2, D3, E1, E2 y E5 con Pollinations (ElevenLabs v3)
 y las guarda en juego/audio/voces/cine/. Las de A1 están en voces_prologo.py, que explica cómo escribir los prompts.
 Uso:  python herramientas/voces_cine.py            genera las que falten
       python herramientas/voces_cine.py nombre...   regenera solo esas
@@ -17,6 +17,9 @@ CAPS = {'varo': 'brian', 'nera': 'domi', 'ilse': 'charlotte', 'marrow': 'george'
         'hessel': 'arnold', 'okoro': 'dorothy', 'zhe': 'sarah', 'vantor': 'bill'}
 TRIP = {'rook': 'lily', 'ondo': 'antoni', 'ixa': 'matilda', 'brask': 'adam'}
 NARR, OJO, COMPRADOR, SALMODIA, CRISTALES, ARCHIVERO = 'daniel', 'james', 'josh', 'rachel', 'emily', 'charlie'
+# el Arca: Hask es un almirante viejo, cortés y helado; el Guardián, piedra que habla (después se le baja el tono y se le da sala)
+HASK, GUARDIAN = 'fin', 'callum'
+NA = '[very deep, grave narrator, slower than ever, long pauses] '
 N = '[deep, calm narrator] '
 L = [  # (archivo, voz, texto)
     # ---------- A2 · Soltar amarras ----------
@@ -88,7 +91,50 @@ L = [  # (archivo, voz, texto)
     # es la primera vez que se oye a Zhe en la campaña: ronca, incrédula
     ('d2_zhe1', CAPS['zhe'], '[hoarse, raspy, disbelieving, voice breaking] ¿Me oís? Es mi voz. Me la han devuelto.'),
     ('d2_zhe2', CAPS['zhe'], '[hoarse, quiet, moved] Hablaba sin mí. Ahora habla conmigo.'),
+    # ---------- E1 · La llave entera ----------
+    ('e1_narr1', NARR, NA + 'Con los tres fragmentos, la carta deja de ser un mapa.'),
+    ('e1_narr2', NARR, '[very deep, grave narrator, slow, awed, building] Las tres luces se juntan en una sola, dorada, y apuntan más allá del cementerio de los leviatanes. [pause] La llave está entera.'),
+    ('e1_narr3', NARR, '[very deep narrator, hushed, ominous] Y canta tan fuerte que la oye toda la Frontera.'),
+    ('e1_narr4', NARR, '[deep, calm narrator, gentle, reassuring] En la carta, el Reflejo late con calma: los cristales del Velo están contigo.'),
+    ('e1_hask1', HASK, '[old admiral, weary, firm, measured, over a comm channel] Aquí el almirante Hask. Sabía que vendrías. [sighs] Entrégame la llave y nadie más tendrá que morir por ella.'),
+    ('e1_hask2', HASK, '[old admiral, courteous, ice cold, quietly cruel] Gracias por los colonos que nos entregaste. Sirvieron de mucho. [pause, hard] Ahora entrégame la llave.'),
+    # ---------- E2 · La puerta se abre ----------
+    ('e2_narr1', NARR, NA + 'El coloso se arrodilla. Las tres gemas de su pecho se apagan, y detrás de él la puerta empieza a abrirse.'),
+    ('e2_narr2', NARR, '[very deep narrator, hushed, almost whispering, awed] Por la rendija sale una luz blanca, sin forma y sin fondo. [pause] La carta deja de cantar.'),
+    ('e2_narrV', NARR, '[very deep narrator, hushed, uneasy] Los glifos del marco se encienden todos a la vez al ver a Varo. De la luz sale una voz sin boca.'),
+    ('e2_guar', GUARDIAN, '[ancient, immense, extremely deep and slow, like stone grinding, weary recognition] Otra vez.'),
+    ('e2_varo', CAPS['varo'], '[serene, quiet, resigned, at peace] Otra vez. [soft exhale] Ya lo sé.'),
+    ('e2_zhe', CAPS['zhe'], '[hoarse, quiet, steady, a small proud smile] La carta se ha callado. Por una vez, soy yo la que habla primero.'),
+    ('e2_arc', ARCHIVERO, '[cold, harsh, wounded, slow, ageless] Rompiste lo que guardábamos para llegar hasta aquí. [pause] Ahora veremos qué haces tú con lo que guarda ella.'),
+    # ---------- E5 · Epílogo y el Comprador ----------
+    ('e5_narrC', NARR, NA + 'La última entrada del diario de a bordo, escrita ante la puerta, antes de entrar en la luz:'),
+    ('e5_narrS', NARR, NA + 'La puerta se cierra con un sonido de campana. La carta se enfría en la mano del capitán y ya no canta. [pause] Diario de a bordo, días después:'),
+    ('e5_narrG', NARR, NA + 'El capitán guarda silencio ante la puerta. Lo que vivió antes de la carta se queda, por ahora, sin contar.'),
+    ('e5_narr3', NARR, '[very deep narrator, hushed, wary] El comunicador se enciende solo. En la pantalla, una silueta a contraluz y dos puntos de luz dorada.'),
+    ('e5_narr4', NARR, '[very deep narrator, hushed, lingering] El comunicador se apaga. Los dos puntos dorados tardan un momento en irse.'),
+    ('e5_com_m', COMPRADOR, '[calm, almost kind, unhurried, quiet, a hint of a smile] Buen trabajo, capitán. [pause] Yo también estuve delante de esa puerta, hace mucho. [softly] Algún día te contaré qué elegí.'),
+    ('e5_com_f', COMPRADOR, '[calm, almost kind, unhurried, quiet, a hint of a smile] Buen trabajo, capitana. [pause] Yo también estuve delante de esa puerta, hace mucho. [softly] Algún día te contaré qué elegí.'),
 ]
+# E5 · la entrada del diario: dos por capitán, según lo que decidió en su historia (A la primera opción, B la segunda). Las lee en voz baja, para sí
+DIARIO = {
+ 'varo': [('[quiet, reflective, tired but steady, reading his own diary]', 'La baliza decía: no otra vez. [pause] A lo mejor esta es la última. O a lo mejor es la primera que cuenta.'),
+          ('[quiet, resolute, a faint smile, reading his own diary]', 'Nunca escuché lo que me dejé dicho. Mejor así: esta vez lo he decidido yo, sin consejos de nadie. [dry] Ni siquiera míos.')],
+ 'nera': [('[low, fierce, fond, reading her own diary]', 'El mascarón de la Viuda Roja mira hacia la puerta. Os he traído hasta el final, chicos. [cold] Solo queda cobrarle la cuenta al Comprador.'),
+          ('[calm, relieved, firm, reading her own diary]', 'Ya no les debo nada a los muertos. Lo que haga a partir de hoy, lo hago por los vivos de esta nave.')],
+ 'ilse': [('[sly, defiant, amused, reading her own diary]', 'La dueña de la Fortuna quería este cristal para cobrarse mi deuda. Que venga a buscarlo aquí. [smiling] Hoy el precio lo pongo yo.'),
+          ('[soft, relieved, wondering, reading her own diary]', 'Llevo toda la vida huyendo de una deuda. Hoy he llegado a un sitio adonde no llega ningún cobrador.')],
+ 'marrow': [('[old, grave, haunted, reading his own diary]', 'El implante que le puse a aquel almirante brillaba igual que esta puerta. Ahora sé de dónde salió. [pause] Y lo que costó.'),
+            ('[old, dry humor, at peace, reading his own diary]', 'Para la Armada ya no existo. Un viejo cirujano sin expediente ante el final del mapa. [chuckles softly] No está mal para acabar.')],
+ 'hessel': [('[low, bitter, realizing, reading his own diary]', 'El chip que me arranqué guardaba una ruta. Acababa aquí. [pause] El Comprador sabía dónde iba a terminar todo esto.'),
+            ('[cold, defiant, steady, reading his own diary]', 'El chip sigue dentro. Que mire. Que vea que he llegado antes que él.')],
+ 'okoro': [('[warm, wry, an old gambler, reading her own diary]', 'Jugué la partida con mi aprendiz. Gane quien gane, la próxima mano la repartimos delante de esta puerta.'),
+           ('[warm, satisfied, wistful, reading her own diary]', 'Me levanté de aquella mesa con la mano ganadora. Saber cuándo plantarse es lo único que no le enseñé a nadie.')],
+ 'zhe': [('[hoarse, quiet, firm, reading her own diary]', 'Rompí el eco que hablaba con mi voz. Lo que haya que decir aquí, lo digo yo.'),
+         ('[hoarse, tender, soft, reading her own diary]', 'Llevo la esquirla junto al pecho. Suena bajito, como si ella también quisiera ver la puerta.')],
+ 'vantor': [('[proud, aristocratic, dry, reading his own diary]', 'La Orden me paga un diezmo por mis tierras y la profecía dice que mi sangre cantará. Que espere. Primero, esta puerta.'),
+            ('[proud, solemn, defiant on the last word, reading his own diary]', 'Interrumpí el rito en mis propias tierras. Si la sangre de Vantor tiene que cantar algo, que cante esto: [pause, firm] no.')]}
+for c, (da, db) in DIARIO.items():
+    L += [(f'e5_capA_{c}', CAPS[c], da[0] + ' ' + da[1]), (f'e5_capB_{c}', CAPS[c], db[0] + ' ' + db[1])]
 CAP_FRASES = [('a2_cap', '[defiant, smirking] Ven a buscarla, Ojo Rojo. El vacío es muy grande.'),
               ('a3_cap', '[confident, quiet smile] Tres rutas. Y un tesoro al final de todas.'),
               ('b1_cap', '[resolute, commanding] Si los leviatanes saben adónde van, nosotros también. Seguid la corriente.'),
@@ -97,7 +143,8 @@ CAP_FRASES = [('a2_cap', '[defiant, smirking] Ven a buscarla, Ojo Rojo. El vací
               ('d1_cap', '[dry, curt, decisive] Entonces que nos examinen. Y rápido: la Armada también ha visto la luz.'),
               ('c2_capA', '[defiant, proud] Están vivos. La Armada quería quemarlos. Que vengan a contarlos.'),
               ('c2_capB', '[weary, quiet] Hemos sacado de ahí a los que hemos podido. No son todos. Pero son.'),
-              ('c2_capC', '[somber, quiet, heavy] No hemos salvado a nadie. Que esta luz valga lo que ha costado.')]
+              ('c2_capC', '[somber, quiet, heavy] No hemos salvado a nadie. Que esta luz valga lo que ha costado.'),
+              ('e1_cap', '[calm, low, unshakeable, not raising the voice] Ni hablar. [pause] Todo el mundo a sus puestos: vamos a la Antesala.')]
 for c, voz in CAPS.items():
     L += [(f'{a}_{c}', voz, t) for a, t in CAP_FRASES]
 for t, voz in TRIP.items():
@@ -107,9 +154,17 @@ for t, voz in TRIP.items():
                                         'Si la banda nos alcanza, nos emboscará. No perdamos el tiempo.'),
               (f'a3_trip_{s}_{t}', voz, f'[{g}surprised, hushed] ¿Tres rutas, {cap}?'),
               (f'c2_trip_{s}_{t}', voz, f'[{g}uneasy, hushed] {cap.capitalize()}, la señal que llamaba a la colmena no venía de la carta. '
-                                        'Venía de mucho más lejos.')]
+                                        'Venía de mucho más lejos.'),
+              (f'e1_trip_{s}_{t}', voz, f'[{g}relieved, warm, a little breathless] {cap.capitalize()}, una señal amiga: los colonos que sacamos de las Colonias Caídas. '
+                                        'Nos esperan en la Antesala.'),
+              (f'e2_trip_{s}_{t}', voz, f'[{g}very quiet, awed, almost whispering] ¿Y ahora qué, {cap}?')]
 # frases rehechas tras oírlas o medirlas; sustituyen a las de arriba
 REHECHAS = {  # la transcripción no coincidía con el texto (el servicio devuelve lo mismo si el prompt no cambia)
+    'e1_hask1': (HASK, '[old admiral, tired, firm, measured, clear diction] Aquí el almirante Hask. Sabía que vendrías. [pause] Entrégame la llave y nadie más tendrá que morir por ella.'),
+    'e5_capB_ilse': (CAPS['ilse'], '[whispering to herself, relieved] Llevo toda la vida huyendo de una deuda. Hoy he llegado a un sitio adonde no llega ningún cobrador.'),
+    'e1_cap_varo': (CAPS['varo'], '[calm, low, firm, unhurried, clear diction] Ni hablar. [pause] Todo el mundo a sus puestos: vamos a la Antesala.'),
+    'e1_cap_hessel': (CAPS['hessel'], '[calm, low, firm, unhurried, clear diction] Ni hablar. [pause] Todo el mundo a sus puestos: vamos a la Antesala.'),
+    'e1_trip_f_rook': (TRIP['rook'], '[relieved, warm, clear diction] Capitana, una señal amiga: los colonos que sacamos de las Colonias Caídas. Nos esperan en la Antesala.'),
     'a3_narr1': (NARR, '[grave narrator, clear diction] El Acorazado se parte en dos.'),
     'b1_narr4': (NARR, '[ominous narrator] Detrás de ellos, siempre, van los balleneros.'),
     'b2_narr3': (NARR, '[soft, warm narrator] Te devuelve al vacío con suavidad.'),

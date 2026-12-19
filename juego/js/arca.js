@@ -795,7 +795,9 @@ tras=function(n,r){if(P&&P.campana==='arca'&&r&&r.victoria&&!r.huida&&r.cfg&&RIV
  return _trasArca(n,r)};
 
 /* la decisión: aparece tras la escena final, antes de la pantalla de victoria */
-function decisionPuerta(fin){const elegir=f=>{P.finalArca=f;guardar();cerrarModales();cinematicaPuerta(f,cerrar=>charla('arc_epilogo',()=>{cerrar();fin()}))};
+function decisionPuerta(fin){const elegir=f=>{P.finalArca=f;guardar();cerrarModales();const pe=f==='cruzar'?'e3':'e4';
+  /* E3 o E4, con su epílogo (E5) detrás. Con los diálogos desactivados, la animación y el texto de siempre */
+  if(OPC.dialogos!==false&&window.CINE&&CINE.PELIS&&CINE.PELIS[pe])cinematica(pe,fin);else cinematicaPuerta(f,cerrar=>charla('arc_epilogo',()=>{cerrar();fin()}))};
  modal(`<span class="tag" style="color:${KO}">LA PUERTA DEL ARCA</span><h3>La puerta está abierta</h3>
   <p class="dim">Detrás solo hay luz blanca. La carta calla, como si esperara a que decidas. Lo que elijas se queda para siempre en tu legado.</p>
   <span class="nota"><b class="au">Cruzar:</b> entras en la luz con tu nave y tu tripulación.<br><b class="au">Sellar:</b> cierras la puerta con la llave. La carta se apaga para siempre.</span>

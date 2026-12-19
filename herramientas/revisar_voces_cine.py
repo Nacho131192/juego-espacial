@@ -71,8 +71,12 @@ def efectos(solo=None, objetivo=-18.0):
     coro = (f'[0:a]aresample=44100,asplit=3[a][b][c];[a]volume=0.9[a1];[b]{alt(0.89)},adelay=45,volume=0.6[b1];'
             f'[c]{alt(1.12)},adelay=85,volume=0.5[c1];[a1][b1][c1]amix=inputs=3:normalize=0,aecho=0.8:0.6:140|290:0.28|0.16')
     eco = '[0:a]aresample=44100,aecho=0.8:0.7:90|210|430:0.32|0.22|0.12,lowpass=f=7000'
+    # el Guardián: piedra que habla. Más grave, más lento y con la sala enorme de la puerta
+    piedra = f'[0:a]aresample=44100,asetrate=44100*0.8,aresample=44100,atempo=0.96,asplit=2[a][b];[b]{alt(0.5)},volume=0.5[b1];[a][b1]amix=inputs=2:normalize=0,aecho=0.8:0.8:160|380|700:0.4|0.28|0.16,lowpass=f=4200'
+    # Hask habla por holograma: banda estrecha y un eco corto de canal
+    canal = '[0:a]aresample=44100,highpass=f=240,lowpass=f=4200,aecho=0.8:0.5:36:0.22'
     for arch, voz, txt in L:
-        fx = coro if arch.startswith('d1_cri') else eco if re.match(r'd\d?_arc', arch) else None
+        fx = coro if arch.startswith('d1_cri') else eco if re.match(r'(d\d?|e2)_arc', arch) else piedra if arch == 'e2_guar' else canal if arch.startswith('e1_hask') else None
         if not fx or (solo and arch not in solo): continue
         ruta = os.path.join(DEST, arch + '.mp3'); tmp = ruta + '.tmp.mp3'
         base = ['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', ruta]

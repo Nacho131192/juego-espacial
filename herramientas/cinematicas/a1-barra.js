@@ -10,7 +10,7 @@ addEventListener('load',()=>{const sc=$('#selCap'),sp=$('#selPlano'),sv=$('#selN
  for(const s of SHIPS)sv.insertAdjacentHTML('beforeend',`<option value="${s.id}">${s.n}</option>`);
  sp.insertAdjacentHTML('beforeend','<option value="">(desde el principio)</option>'+NOMBRES.map((n,i)=>`<option value="${i}">Plano ${i+1}</option>`).join(''));
  /* variantes de C2: a1.html?peli=c2&eco=1&reflejo=1&colonos=24 · del Velo: a1.html?peli=d1&eco=1&zumbido=1 y a1.html?peli=d2&cap=varo&vis=3 */
- const qv=new URLSearchParams(location.search),VAR=()=>({...(qv.has('eco')?{eco:qv.get('eco')==='1'}:{}),...(qv.has('reflejo')?{reflejo:qv.get('reflejo')==='1'}:{}),...(qv.has('colonos')?{colonos:+qv.get('colonos')}:{}),...(qv.has('zumbido')?{zumbido:qv.get('zumbido')==='1'}:{}),...(qv.has('vis')?{vis:+qv.get('vis')}:{})});
+ const qv=new URLSearchParams(location.search),VAR=()=>({...(qv.has('eco')?{eco:qv.get('eco')==='1'}:{}),...(qv.has('reflejo')?{reflejo:qv.get('reflejo')==='1'}:{}),...(qv.has('colonos')?{colonos:+qv.get('colonos')}:{}),...(qv.has('zumbido')?{zumbido:qv.get('zumbido')==='1'}:{}),...(qv.has('vis')?{vis:+qv.get('vis')}:{}),...Object.fromEntries(['entregados','velo','fin','voz','final','camp','luces','salvados'].filter(k=>qv.has(k)).map(k=>[k,/^\d+$/.test(qv.get(k))?+qv.get(k):qv.get(k)]))});
  $('#btnVer').onclick=()=>lanzar({plano:+sp.value||0,...VAR()});sp.onchange=()=>{if(sp.value!=='')lanzar({plano:+sp.value,...VAR()})};
  /* para comprobarla sin tocar nada: a1.html?plano=4&t=3.2&cap=nera&nave=garza enseña ese instante, quieto */
  const qs=new URLSearchParams(location.search);if(qs.get('cap'))sc.value=qs.get('cap');if(qs.get('nave'))sv.value=qs.get('nave');if(qs.get('peli'))$('#selPeli').value=qs.get('peli');

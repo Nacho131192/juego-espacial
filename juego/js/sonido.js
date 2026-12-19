@@ -167,7 +167,9 @@ const MELOS={
  combate3:'0:2 0:2 2:2 4:4 7:4 4:2|5:2 5:2 7:2 9:4 7:4 5:2|3:2 3:2 5:2 7:4 8:4 7:2|6:4 8:4 11:4 6:4',
  jefe:'0:3 1:3 2:2 4:4 1:4|5:3 3:3 1:2 0:8|7:3 8:3 9:2 11:4 8:4|6:4 5:4 3:4 1:4',
  /* prólogo: frases sueltas y tensas, con silencios */
- prologo:'.:16|.:16|4:8 3:4 1:4|0:16|.:16|.:16|5:6 4:2 1:8|0:12 .:4'};
+ prologo:'.:16|.:16|4:8 3:4 1:4|0:16|.:16|.:16|5:6 4:2 1:8|0:12 .:4',
+ /* el Arca: una sola voz, lenta, que sube y se queda */
+ arca:'0:8 2:8|4:12 .:4|5:8 4:8|2:16|0:8 2:8|4:8 7:8|6:8 4:8|4:16'};
 /* sectores: Kessa (re dórico, chatarreros), Velo (mi frigio, niebla y algo vivo), Frontera (do menor armónica, marcial) */
 const SECT_MUS=[{raiz:38,modo:'dorico',prog:[0,3,0,6],bpm:92,bpmC:120},{raiz:40,modo:'frigio',prog:[0,1,5,0],bpm:80,bpmC:112},{raiz:36,modo:'armonica',prog:[0,5,3,4],bpm:96,bpmC:126},
  /* 4: la Corriente de los Ecos (ruta del Leviatán): do# eólico, lento y frío */{raiz:37,modo:'eolico',prog:[0,5,3,6],bpm:72,bpmC:108},
@@ -179,6 +181,8 @@ function leerMelodia(txt){const out=[];let st=0;for(const bar of txt.split('|'))
 const melo=(k,s)=>MELOS[k+s]||MELOS[k+((s-1)%7+1)];
 function temaDe(id){const n=+((id.match(/\d+$/)||['1'])[0]),s=SECT_MUS[n-1]?n:1,B=SECT_MUS[s-1];
  const base=id==='prologo'?{tipo:'cine',raiz:38,modo:'frigio',prog:[0,1,0,5],cpa:2,bpm:98,mel:MELOS.prologo}
+  /* el tema del Arca (cinemáticas E1 a E5): re dórico, solemne y sin amenaza */
+  :id==='arca'?{tipo:'cine',calma:1,raiz:38,modo:'dorico',prog:[0,3,5,4],cpa:2,bpm:66,mel:MELOS.arca}
   :id==='titulo'?{tipo:'titulo',raiz:45,modo:'eolico',prog:[0,5,2,6],cpa:2,bpm:84,mel:MELOS.titulo}
   :id.startsWith('mapa')?{tipo:'mapa',raiz:B.raiz,modo:B.modo,prog:B.prog,cpa:2,bpm:B.bpm,mel:melo('mapa',s)}
   :id.startsWith('combate')?{tipo:'combate',raiz:B.raiz,modo:B.modo,prog:B.prog,cpa:1,bpm:B.bpmC,mel:melo('combate',s)}
@@ -252,11 +256,15 @@ function tocarCine(M,p,t,ch){if(p%16===0)MUS.int=MUS.intObj;const s=p%M.L,i=s%16
   /* campana lejana al cambiar de acorde */
   const fb=mf(A[1]+24);osc([ch.rev,ch.eco],t+.05,2.6,'sine',fb,fb,.018,{a:.004});osc(ch.rev,t+.05,1.4,'triangle',fb*2.76,fb*2.76,.006,{a:.004})}
  /* latido: lub-dub una vez por compás (dos en tensión) */
- if(I>=1&&(i===0||i===3||(I>=2&&(i===8||i===11)))){osc(ch.seco,t,.26,'sine',i%8===0?72:64,44,i%8===0?.2:.14,{desliz:.12})}
+ if(!M.calma&&I>=1&&(i===0||i===3||(I>=2&&(i===8||i===11)))){osc(ch.seco,t,.26,'sine',i%8===0?72:64,44,i%8===0?.2:.14,{desliz:.12})}
+ /* tema en calma (el Arca): en lugar de la amenaza, un arpegio de quintas con mucha sala y, en el clímax, timbal y la melodía doblada */
+ if(M.calma){if(I>=2&&(i===0||i===8))[A[0],A[2],A[1]+12].forEach((n,k)=>{const fq=mf(n);osc([ch.seco,ch.rev],t+k*d16*2+humo(8),d16*7,'suave',fq,fq,.02,{a:.2,filt:1600})});
+  if(I>=3&&i===0){const fq=mf(raiz);osc([ch.seco,ch.rev],t,1.3,'sine',fq*1.5,fq,.2,{desliz:.3});ruido(ch.rev,t,.5,.03,{f:260,f2:90})}
+  const m2=M.melo[s];if(m2&&I>=3){const fq=mf(gradoMidi(M,m2[0],24));osc([ch.rev,ch.eco],t+humo(10),m2[1]*d16*1.1,'suave',fq,fq,.014,{a:.2,filt:2400})}}
  /* cuerdas graves en staccato con el semitono del modo frigio: la amenaza */
- if(I>=2&&i%2===0){const n=raiz+12+[0,0,1,0,0,0,1,3][(i/2)%8],fq=mf(n);osc(ch.duck,t,d16*1.3,'calida',fq,fq,.055,{filt:900,filt2:350,a:.008,det:deriva()})}
+ if(!M.calma&&I>=2&&i%2===0){const n=raiz+12+[0,0,1,0,0,0,1,3][(i/2)%8],fq=mf(n);osc(ch.duck,t,d16*1.3,'calida',fq,fq,.055,{filt:900,filt2:350,a:.008,det:deriva()})}
  /* tambores de guerra en la huida */
- if(I>=3){if('x..x..x.x..x..x.'[i]==='x'){osc([ch.seco,ch.rev],t,.38,'sine',112,52,.32,{desliz:.2});ruido(ch.seco,t,.12,.09,{ft:'bandpass',f:220,q:1.2})}
+ if(!M.calma&&I>=3){if('x..x..x.x..x..x.'[i]==='x'){osc([ch.seco,ch.rev],t,.38,'sine',112,52,.32,{desliz:.2});ruido(ch.seco,t,.12,.09,{ft:'bandpass',f:220,q:1.2})}
   if(i===0&&Math.floor(s/16)%2===0){osc([ch.seco,ch.rev],t,.9,'sine',60,34,.38,{desliz:.5});ruido(ch.rev,t,.6,.05,{f:300,f2:80})}}
  /* melodía de viento, lenta y con mucha sala */
  const m=M.melo[s];if(m&&I>=1){const fq=mf(gradoMidi(M,m[0],12));osc([ch.seco,ch.rev,ch.eco],t+humo(10),m[1]*d16*1.1,'suave',fq,fq,.03,{a:.12,vib:4.6,vibP:.006,vibD:.3,filt:1800})}}
@@ -325,7 +333,7 @@ function estadoMusica(){let int=1,trans=0,peligro=false,corte=20000;
   if(cfg.jefe){const j=C.jefe;int=2;if(j&&j.hp<j.max*.4){int=3;trans=1}}
   else if(C.inter>0)int=1;else int=(C.ola>=cfg.oleadas||C.en.length>14)?3:2;
   peligro=!!p&&p.max>0&&p.hp>0&&p.hp<p.max*.3&&C.estado==='jugando';
-  if(peligro)corte=900;if(C.estado==='nivel')corte=1400}
+  if(peligro)corte=900;if(C.estado==='nivel')corte=1400;if(C.caida&&!C.caida.final)corte=420}
  else if(escena==='estacion'||escena==='nave')int=0;
  else if(escena==='mapa'&&P)int=P.amenaza>=70?2:1;
  return{int,trans,peligro,corte}}
