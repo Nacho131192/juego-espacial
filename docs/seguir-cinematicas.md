@@ -170,10 +170,37 @@ Vistos los 86 planos de las diez películas, dos instantes de cada uno. Lo que s
 
 **Comprobado:** barrido cada medio segundo por todos los planos de A1 a D3, y de E1 a E4 y F4 (comparten el cielo y el puente): ningún error y ninguna voz sin cargar. La transición tramada, vista en cuatro instantes (B1 P04 a P05). **Sin comprobar:** nadie ha visto el movimiento ni oído nada a velocidad real (la ventana estaba en segundo plano y el navegador no anima así; por eso el reproductor tiene `A1cuadro()`, `A1irL(i,t)` y `A1dur` para avanzar a mano).
 
+## J1 y J2 · El prólogo jugable (19-12-2026, versión 0.37.0)
+
+Los dos tramos del guion (`docs/guion/01-ojo-rojo.md`) están hechos en `juego/js/prologo-j.js`. El prólogo entero es ya una sola huida: **A1 → J1 → A2 (primera parte) → J2 → A2 (segunda parte) → mapa**. Sustituyen al prólogo jugable antiguo (un rótulo fijo con la instrucción), que se ha quitado.
+
+- **Cómo están hechos.** Son combates normales del juego con `cfg.guion` (`'j1'` o `'j2'`): no hay oleadas ni contador de sala ni pantalla de resultados. Un director hace avanzar los pasos y **cada paso espera** a que el jugador haga lo que se le enseña. En `combate.js` solo hay enganches pequeños: `cfg.guion`, `cfg.sinCazas`, `cfg.fondoPJ`, `C.limite` (por dónde se puede andar), `C.meta`, `C.topeXp`, `d.espera` (botín que aún no se puede recoger), `e.tgFijo` y aliados con `guion:1` (no atacan ni reciben daño).
+- **J1 · Abrirse paso.** Dos salas nuevas, pintadas con las piezas y la paleta de las bases piratas: la **bodega** (pilas de contenedores, puente grúa que pasa por encima, compuerta «MUELLE 3», balizas rojas que giran) y el **muelle** (pasarela sobre el foso del hangar, y tu carguero, el del jugador, amarrado con dos garfios, con la escotilla y los motores encendidos). Los nueve pasos del guion: moverse, disparar, botín, subir de nivel (la experiencia se ajusta para que el nivel suba justo con la última moneda), compuerta, escotilla con contador de 25 s, el bruto y la habilidad, aguantar y subir a bordo.
+- **J2 · Los cazas de Ojo Rojo.** El espacio delante de Puerto Garfio (el mismo dibujo de A1 y A2, que se va quedando atrás) entre naves desguazadas. Cinco pasos: esquivar la primera ráfaga (el perseguidor apunta con una línea visible), los cañones (se ve su alcance), el escudo, la chatarra y veinte segundos de motor de salto. Al final las estrellas se estiran y un destello lleva a la segunda parte de A2.
+- **Avisos gritados.** Nada de pantallas de instrucciones: cada aviso lo grita uno de tus dos tripulantes, con su bocadillo, su voz y, debajo y pequeño, el control (teclas dibujadas, o el gesto en táctil; en táctil el bocadillo es un 35 % más grande). En J1 los tripulantes están en la sala: corren, se ponen a cubierto junto a las cajas, uno fuerza la escotilla y el otro te cubre. En J2 hablan por radio, con su retrato. Ojo Rojo retumba dos veces por megafonía.
+- **No se puede perder.** Con la vida en 1, el tripulante 1 te levanta («¡Te tengo, capitán!»), te cura un tercio y los enemigos retroceden un segundo. En la nave: «¡Desvío energía al casco!».
+- **Voces:** 78 archivos `j_*.mp3` en `audio/voces/prologo/` (`herramientas/voces_prologo_j.py`): los 15 avisos con las cuatro voces de tripulante (los cinco que dicen «capitán» también en «capitana») y las dos frases de megafonía de Ojo Rojo, con sonido de altavoz (banda estrecha, saturación y eco de hangar). Igualadas a −16,4 dB de media. Revisadas por transcripción: 70 coinciden; las otras 8 son cifras («20» por «veinte»), homófonos o la megafonía ya filtrada. `j_ojo_meg2` se regrabó: «MI» en mayúsculas lo deletreaba.
+- **Saltarlo.** En la pausa, «Rendirse» pasa a ser «Saltar el prólogo»: desde J1 lleva a A2 entera; desde J2, a su segunda parte. Con los diálogos desactivados no hay cinemáticas y los dos tramos van seguidos.
+- **Lo que se queda el jugador:** el botín, el nivel 2 y la mejora elegida. Al acabar, vida y casco se restauran. Quien juega la huida entera ya no ve los consejos de «combate» y «duelo».
+
+**Decisiones tomadas que el guion no fijaba (por validar):**
+
+1. **En J2 no salen los cazas del hangar:** el jugador empieza con una avispa, pero aquí se enseñan los mandos, los cañones, el escudo y la chatarra, y no la escuadrilla.
+2. **El escudo de J2 es del guion, no de la nave:** ningún carguero empieza con módulo de escudo, así que en el prólogo se enciende y se recarga porque lo dice el guion. Después, en el mapa, la barra de escudo estará vacía hasta comprar el módulo. Lo mismo con «¡Las torretas disparan solas!»: lo que dispara al principio es el cañón.
+3. **Un solo nivel en el prólogo** (el del paso 4). Lo que se recoja después llena la barra, pero no abre otro panel en mitad de la defensa de la escotilla.
+4. **El bruto aguanta hasta que se usa la habilidad** (recibe un 12 % del daño) y el contador no baja de 6 s mientras tanto, para que el paso espere de verdad.
+5. **El primer caza de J2 está fuera del alcance de tus cañones** hasta que esquivas su ráfaga, y sus disparos hacen la mitad de daño.
+
+**Comprobado:** los dos tramos, vistos paso a paso en el navegador (Varo y Nera con la Mula): cada aviso, la megafonía, el panel de subida de nivel, la compuerta, el muelle, el bruto, el rescate, la escotilla, la ráfaga, el escudo, la chatarra y el salto. La huida entera encadenada desde «Jugar el prólogo» hasta el mapa. Cuatro pruebas automáticas nuevas (`prólogo …` en `pruebas/ejecutar.js`): los pasos salen en orden, cada paso espera, no se puede morir, se puede saltar, funciona sin diálogos, con otros cuatro capitanes y cargueros, y en el móvil.
+
+**Sin comprobar:** nadie lo ha jugado con las manos ni lo ha oído. El ritmo y la dificultad están medidos con el piloto automático de las pruebas, no con un jugador: J1 dura unos 65 s de juego así, y con una persona será más. Las voces se han comprobado por transcripción, no de oído.
+
+**Límites:** entre un tramo y la cinemática siguiente hay una espera de 1 a 2 s (se pintan los decorados de A2), y al empezar J2 unos 0,7 s (se pinta Puerto Garfio): la huida no es del todo «sin cortes». De A1 a J1 se pasa con la puerta de la bodega abriéndose, pero A1 es de perfil y el juego se ve desde arriba. Puerto Garfio se aleja deslizándose, no encogiendo (encoger un dibujo tramado lo emborrona).
+
 ## Lo siguiente
 
 1. **Preparación en móvil, sin medir.** Antes de empezar, la cinemática pinta sus decorados: unos 6 segundos en este ordenador, con un cartel de «Preparando la película». En un móvil puede tardar bastante más. La solución prevista es guardar los decorados ya pintados como imágenes (solo la nave del hangar depende de la partida).
-2. **Las 20 piezas del guion están hechas.** Falta que Nacho las vea y las oiga enteras y diga qué cambia. Quedan J1 y J2, que son juego y no cinemática.
+2. **Las 20 piezas del guion y los dos tramos jugables están hechos.** Falta que Nacho los vea, los juegue y los oiga enteros y diga qué cambia.
 3. Validar el guion del prólogo (J1, A2, J2, A3) y cerrar las decisiones abiertas de la biblia.
 4. Pendiente de A1: el guardia no bosteza ni se rasca; Vantor y Hessel (ver voces); probar el resto de capitanes y naves.
 

@@ -286,20 +286,11 @@ function consejos(id,intento=0){if(OPC.consejos===false||!P)return;LEG.consejos=
  caja.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;sfx('click');if(b.dataset.k==='no'){OPC.consejos=false;guardarOpc();fin();toast('Consejos desactivados. Puedes reactivarlos en Opciones.');return}if(++i>=lista.length)fin();else pon()});
  CONSJ={fin,esc:escena,id};alEsc=fin;pon()}
 
-/* ---------- prólogo jugable: la huida de Puerto Garfio ---------- */
-const PROLOGO={modo:'A',fondo:'cubierta',oleadas:2,dur:14,en:{pir:1},botin:'cr',titulo:'Huida de Puerto Garfio',salas:['bodega','puente'],sector:1,tipo:'prologo',seguro:1,guia:1};
-const GUIA=[{pc:'MUÉVETE CON WASD O LAS FLECHAS',tc:'ARRASTRA EL DEDO PARA MOVERTE',ok:()=>C.guiaD>90},
- {pc:'TUS ARMAS DISPARAN SOLAS: ACÉRCATE A LOS PIRATAS',ok:()=>C.kills>=3},
- {pc:'RECOGE EL BOTÍN: DA CRÉDITOS Y EXPERIENCIA',ok:()=>C.botin.cr>0},
- {pc:'PULSA ESPACIO PARA USAR TU HABILIDAD',tc:'TOCA EL BOTÓN REDONDO PARA USAR TU HABILIDAD',ok:()=>C.habUsada},
- {pc:'AGUANTA HASTA QUE EL CONTADOR LLEGUE A CERO',ok:()=>!!C.puerta||C.ola>1},
- {pc:'',ok:()=>false}];
-function guiaPaso(dt){const g=GUIA[C.guia];if(g&&g.ok()){C.guia++;sfx('moneda')}}
-const textoGuia=()=>{if(!C||!C.cfg.guia)return'';const g=GUIA[C.guia];return g?(TACTIL&&g.tc?g.tc:g.pc):''};
+/* ---------- prólogo: la cinemática A1 y, si se quiere, la huida jugable (js/prologo-j.js) ---------- */
 function ofrecerPrologo(seguir){
- modal(`<span class="tag au">PRÓLOGO</span><h3>¿Aprender a jugar?</h3><p class="dim">Un prólogo corto y guiado: escapa de Puerto Garfio, la guarida de Ojo Rojo. Aprendes a moverte, a luchar, a usar tu habilidad y a cruzar las salas de un abordaje. Dura un par de minutos y no puedes morir.</p>
+ modal(`<span class="tag au">PRÓLOGO</span><h3>¿Aprender a jugar?</h3><p class="dim">Un prólogo corto y guiado: escapa de Puerto Garfio, la guarida de Ojo Rojo. Aprendes a luchar a pie y a pilotar tu carguero mientras huyes. Dura unos tres minutos y no puedes morir.</p>
   <div class="fila"><button data-a="pro">Jugar el prólogo</button><button class="sec" data-a="sin">Saltarlo</button></div>`,
-  {pro:()=>{cerrarModales();cinematicaPrologo(()=>combatir({...PROLOGO},()=>{LEG.prologo=1;guardarLegado();P.cap.vida=statsCap(P).vidaMax;P.trip.forEach(c=>c.ko=0);guardar();cinematica('a2',()=>{irMapa();toast('Partida guardada automáticamente en cada salto.')},()=>{irMapa();charla('inicio',()=>toast('Partida guardada automáticamente en cada salto.'))})}))},
+  {pro:()=>{cerrarModales();/* las voces de los avisos se van cargando mientras se ve la cinemática */PROLOGO_J.cargaVocesJ();cinematicaPrologo(()=>prologoJugable(()=>{LEG.prologo=1;guardarLegado();guardar();irMapa();toast('Partida guardada automáticamente en cada salto.')}))},
    sin:()=>{LEG.prologo=1;guardarLegado();cerrarModales();cinematicaPrologo(salt=>salt?seguir():cinematica('a2',()=>{irMapa();verCapitulo(()=>toast('Partida guardada automáticamente en cada salto.'))},seguir))}})}
 /* consejos al entrar por primera vez en la estación y en la nave */
 {const _e=irEstacion,_n=irNave;

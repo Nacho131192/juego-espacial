@@ -48,7 +48,7 @@ function enterrar(e){e.st=0;e.bajo=1;e.sk='monticulo';e.t=0}
    partidas (GRITO_VECES por aviso, guardado en el legado).
    ===================================================================================== */
 const GRITO_VECES=3;
-function grito(k,txt){if(!C||!C.pl)return;C.gritosVistos=C.gritosVistos||{};if(C.gritosVistos[k])return;C.gritosVistos[k]=1;
+function grito(k,txt){if(!C||!C.pl||C.cfg.guion)return;C.gritosVistos=C.gritosVistos||{};if(C.gritosVistos[k])return;C.gritosVistos[k]=1;
  LEG.gritos=LEG.gritos||{};if((LEG.gritos[k]||0)>=GRITO_VECES)return;LEG.gritos[k]=(LEG.gritos[k]||0)+1;guardarLegado();
  const q=C.ship?null:C.al.find(a=>!a.ko);C.grito={k,txt,t:3.4,q,quien:q?q.c.n:(C.ship?'Puente':'Tripulación')};sfx('alarma')}
 function dibujaGrito(g){const G=C.grito;if(!G)return;const o=G.q&&!G.q.ko?G.q:C.pl;

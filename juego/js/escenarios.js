@@ -180,9 +180,10 @@ function escenaPlaneta(tipo,jefe,seed){const rnd=rngE(seed*313+tipo.length*41+(j
 /* ---------- elección del escenario de cada combate ---------- */
 function facCombate(cfg){if(cfg.fondo==='propia')return'propia';if(cfg.interior)return cfg.interior;if(cfg.tipo==='mercante')return cfg.sector>=3?'mercante_f':'mercante';return cfg.jefe?'pirata_j':'pirata'}
 function claveEscenario(cfg,sala){const s=C.semilla||0;
+ if(cfg.fondoPJ)return'pj|'+(sala||cfg.fondoPJ)+'|'+s;
  if(cfg.modo==='A')return'esc|'+facCombate(cfg)+'|'+(sala||'')+'|'+s;
  if(cfg.modo==='B'){const enc=cfg.jefe?'jefe':esArmada(cfg)?'armada':cfg.tipo==='pecio'?'pecio':'emboscada';return'esp|'+estiloSector(cfg.sector)+'|'+enc+'|'+s}
  return'pla|'+cfg.fondo+'|'+(cfg.jefe?1:0)+'|'+s}
 function construirEscenario(k){const[t,a,b,s]=k.split('|');if(t==='esc')return a==='propia'?fondoPropia():escenaCubierta(a,b||null,+s);if(t==='esp')return escenaEspacio(+a,b,+s);return escenaPlaneta(a,b==='1',+s)}
 /* los escenarios ocupan mucha memoria: solo se guardan los del combate en curso */
-function limpiarEscenarios(){for(const k in FONDOS)if(/^(esc|esp|pla)\|/.test(k))delete FONDOS[k]}
+function limpiarEscenarios(){for(const k in FONDOS)if(/^(esc|esp|pla|pj)\|/.test(k))delete FONDOS[k]}

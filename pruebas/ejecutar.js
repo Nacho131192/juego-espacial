@@ -1119,7 +1119,96 @@ const PRUEBAS={
    afirmar(!peq.length,`${d}, ${n}: botones demasiado pequeños para el dedo: ${peq.join(', ')}`)}
   /* el consejo del tutorial se cierra al cambiar de pantalla y vuelve a salir más tarde */
   const cons=await p.evaluate(()=>{OPC.consejos=true;LEG.consejos=[];irMapa();consejos('mapa');const antes=!!document.getElementById('consejo');irNave('mej');return antes&&!document.getElementById('consejo')&&!LEG.consejos.includes('mapa')});
-  afirmar(cons,d+': el consejo del tutorial se queda al cambiar de pantalla');if(p.errores.length)break;await p.cerrar()}return p}
+  afirmar(cons,d+': el consejo del tutorial se queda al cambiar de pantalla');if(p.errores.length)break;await p.cerrar()}return p},
+
+ /* ---------- prólogo jugable (js/prologo-j.js) ---------- */
+ 'prólogo J1: la huida a pie avanza paso a paso, espera al jugador y no deja morir':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;LEG.prologo=1;nuevaPartida('varo','mula',{});prepararPartida();cerrarModales();window.__r=null;window.__pasos=[];
+   window.sim=(cond,s)=>{let n=0;while(C&&!cond()&&n++<s*30){pasoCombate(1/30);const q=C&&C.pj&&C.pj.paso;if(q!=null&&__pasos[__pasos.length-1]!==q)__pasos.push(q)}return!!(C&&cond())};
+   PROLOGO_J.jugar(PROLOGO_J.J1,r=>{window.__r=r})});
+  afirmar(await p.evaluate(()=>C&&C.pj&&C.pj.tramo==='j1'&&C.al.length===2&&C.al.every(a=>a.guion)&&C.fondoK.startsWith('pj|bodegaG')),'J1 no empieza en la bodega con los dos tripulantes');
+  /* paso 1: si el jugador no se mueve, nada avanza y no entra nadie */
+  afirmar(await p.evaluate(()=>{sim(()=>C.pj.paso>=1,4);sim(()=>false,6);return C.pj.paso===1&&!C.en.length&&C.pj.boc&&C.pj.boc.k==='mueve'}),'el paso de moverse avanza solo, o no sale su aviso');
+  /* con el piloto automático: disparar, botín y subida de nivel justo al final del paso 4 */
+  afirmar(await p.evaluate(()=>{window.__auto=true;return sim(()=>C.pj.paso>=4,60)}),'no se llega al paso de subir de nivel');
+  afirmar(await p.evaluate(()=>P.cap.nivel===1),'el capitán sube de nivel antes de tiempo');
+  afirmar(await p.evaluate(()=>sim(()=>C.pj.paso>=5,90)&&P.cap.nivel===2),'el nivel no sube al recoger el botín del paso 4');
+  afirmar(await p.evaluate(()=>sim(()=>C.pj.paso>=6&&C.trans<=0,40)&&C.fondoK.startsWith('pj|muelle')&&!!C.limite),'no se cruza la compuerta hasta el muelle');
+  /* paso 7: el bruto espera a la habilidad; sin usarla, el contador no baja de 6 */
+  /* (todo en la misma llamada: entre dos llamadas el juego sigue corriendo y el piloto automático usaría la habilidad) */
+  afirmar(await p.evaluate(()=>{if(!sim(()=>C.pj.paso===7&&C.pj.avB,60))return false;window.__auto=false;C.pl.hp=C.pl.max;sim(()=>false,22);if(!(C.pj.paso===7&&C.pj.cuenta>=6&&C.pj.bruto&&C.pj.bruto.hp>0&&C.pl.hp>=1))return'sin';
+   const b=C.pj.bruto;C.pl.hab=0;pedirHabilidad();sim(()=>C.pj.paso>=8,3);return C.pj.paso>=8&&b.hp<=b.max*.5+.01?true:'hab'})===true,'el paso del bruto se supera sin usar la habilidad, o la habilidad no lo deja a media vida');
+  /* no se puede morir: con la vida en 1, un tripulante te levanta */
+  afirmar(await p.evaluate(()=>{C.pl.inv=0;C.pj.resc=0;herirJugador(9999,C.pl.x,C.pl.y);const v=C.pl.hp;sim(()=>C.pl.hp>1,1);return v===1&&C.pl.hp>1&&C.pj.boc&&C.pj.boc.k==='tengo'&&!C.muerte}),'la vida baja de 1 o nadie te levanta');
+  await p.evaluate(()=>{window.__auto=true;sim(()=>C.estado==='fin',90)});await esperar(700);
+  const r=await p.evaluate(()=>({r:__r&&{v:__r.victoria,cr:__r.botin.cr},pasos:__pasos.join(','),niv:P.cap.nivel,C:!!C}));
+  afirmar(r.r&&r.r.v&&!r.C,'J1 no termina al cruzar la escotilla: '+JSON.stringify(r));afirmar(r.pasos==='0,1,2,3,4,5,6,6.5,7,8,9','los pasos de J1 no salen en orden: '+r.pasos);
+  afirmar(r.niv===2&&r.r.cr>0,'J1 debe acabar en nivel 2 y con botín: '+JSON.stringify(r));
+  await p.evaluate(()=>{window.__auto=false});return p},
+
+ 'prólogo J2: la huida con la nave enseña a pilotar, el escudo y la chatarra, y acaba en el salto':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=false;LEG.prologo=1;nuevaPartida('varo','mula',{});prepararPartida();cerrarModales();window.__r=null;window.__pasos=[];
+   window.sim=(cond,s)=>{let n=0;while(C&&!cond()&&n++<s*30){pasoCombate(1/30);const q=C&&C.pj&&C.pj.paso;if(q!=null&&__pasos[__pasos.length-1]!==q)__pasos.push(q)}return!!(C&&cond())};
+   PROLOGO_J.jugar(PROLOGO_J.J2,r=>{window.__r=r})});
+  afirmar(await p.evaluate(()=>C&&C.ship&&C.pj&&C.pj.tramo==='j2'&&!C.ft.length&&C.fondoK.startsWith('pj|espacio')),'J2 no empieza en el espacio');
+  /* paso 1: quieto no se esquiva nada; el perseguidor queda fuera del alcance de los cañones */
+  afirmar(await p.evaluate(()=>{sim(()=>C.pj.paso>=1,4);sim(()=>false,9);return C.pj.paso===1&&C.pj.S&&C.pj.S.hp===C.pj.S.max&&C.pl.hp<C.pl.max}),'el paso de pilotar avanza sin esquivar la ráfaga');
+  afirmar(await p.evaluate(()=>{let ok=0;for(let k=0;k<12&&!ok;k++){TECLAS.d=k%2?0:1;TECLAS.a=k%2?1:0;ok=sim(()=>C.pj.paso>=2,2.5)}TECLAS.d=TECLAS.a=0;return ok}),'esquivar la ráfaga moviéndose no supera el paso');
+  afirmar(await p.evaluate(()=>{window.__auto=true;return sim(()=>C.pj.paso>=3,40)}),'no cae el primer caza');
+  /* paso 3: el escudo se enciende, un disparo lo apaga y vuelve a cargarse */
+  afirmar(await p.evaluate(()=>sim(()=>C.pj.escF===2,6)&&C.pl.shield>=1),'el escudo no se enciende');
+  afirmar(await p.evaluate(()=>{const hp=C.pl.hp;return sim(()=>C.pj.escF===3,30)&&C.pl.shield<1&&C.pl.hp>=hp-.01}),'ningún disparo apaga el escudo, o el escudo no para el golpe');
+  afirmar(await p.evaluate(()=>sim(()=>C.pj.paso>=4,20)&&C.pl.shield>=1),'el escudo no vuelve a cargarse');
+  afirmar(await p.evaluate(()=>C.dr.some(d=>d.tipo==='chatarra')&&sim(()=>C.pj.paso>=5,40)&&C.botin.chatarra>0),'no se recoge la chatarra');
+  /* no se puede perder */
+  afirmar(await p.evaluate(()=>{C.pl.inv=0;C.pl.shield=0;C.pj.resc=0;herirJugador(9999,C.pl.x,C.pl.y);const v=C.pl.hp;sim(()=>C.pl.hp>1,1);return v===1&&C.pl.hp>1&&!C.muerte}),'el casco baja de 1 o nadie lo repara');
+  await p.evaluate(()=>sim(()=>C.estado==='fin',40));await esperar(700);
+  const r=await p.evaluate(()=>({r:__r&&{v:__r.victoria,ch:__r.botin.chatarra},pasos:__pasos.join(','),C:!!C}));
+  afirmar(r.r&&r.r.v&&!r.C&&r.r.ch>0,'J2 no termina con el salto: '+JSON.stringify(r));afirmar(r.pasos==='0,1,2,3,4,5,6','los pasos de J2 no salen en orden: '+r.pasos);
+  await p.evaluate(()=>{window.__auto=false});return p},
+
+ 'prólogo: la huida entera encadena cinemáticas y tramos, y se puede saltar desde la pausa':async b=>{const p=await abrir(b);
+  const sim=`window.sim=(cond,s)=>{let n=0;while(C&&!cond()&&n++<s*30)pasoCombate(1/30);return!!(C&&cond())}`;
+  /* con diálogos: A1 → J1 → (Saltar el prólogo, en la pausa) → A2 entera → mapa */
+  await p.evaluate(()=>{cerrarModales();OPC.consejos=false;OPC.dialogos=true;LEG.prologo=0;LEG.consejos=[];nuevaPartida('varo','mula',{});prepararPartida();ofrecerPrologo(()=>irMapa())});await esperar(300);
+  await p.click('[data-a="pro"]');await p.waitForSelector('.saltar-cine',{timeout:5000});await p.click('.saltar-cine');await esperar(500);
+  afirmar(await p.evaluate(()=>escena==='combate'&&C&&C.cfg.guion==='j1'&&!document.querySelector('.cine-trans')),'tras la cinemática A1 no empieza J1');
+  afirmar(await p.evaluate(()=>!document.getElementById('consejo')&&document.querySelector('.hud .tc').style.display==='none'||!document.getElementById('consejo')),'en el prólogo salen pantallas de instrucciones');
+  await p.evaluate(()=>pausaCombate());await esperar(200);
+  afirmar(await p.evaluate(()=>{const b=document.querySelector('[data-a="rendir"]');return b&&/Saltar el prólogo/.test(b.textContent)}),'la pausa del prólogo no ofrece saltarlo');
+  await p.click('[data-a="rendir"]');await p.waitForSelector('.saltar-cine',{timeout:8000});
+  afirmar(await p.evaluate(()=>!document.querySelector('.resultados')&&!!document.querySelector('.cine-trans')),'al saltar el prólogo no sale la cinemática A2');
+  await p.click('.saltar-cine');await esperar(600);
+  afirmar(await p.evaluate(()=>escena==='mapa'&&!C&&LEG.prologo===1&&P.cap.vida===statsCap(P).vidaMax&&P.nave.casco===cascoMax(P)&&!MUS.forzado),'saltar el prólogo no lleva al mapa con la nave entera');
+  afirmar(await p.evaluate(()=>!(LEG.consejos||[]).includes('combate')),'quien salta el prólogo se queda sin los consejos de combate');
+  /* sin diálogos: no hay cinemáticas y los dos tramos van seguidos, sin pantalla de resultados */
+  await p.evaluate(s=>{eval(s);cerrarModales();OPC.dialogos=false;LEG.prologo=0;LEG.consejos=[];nuevaPartida('nera','mula',{});prepararPartida();ofrecerPrologo(()=>irMapa())},sim);await esperar(300);
+  await p.click('[data-a="pro"]');await esperar(400);
+  afirmar(await p.evaluate(()=>C&&C.cfg.guion==='j1'),'sin diálogos, el prólogo no empieza por J1');
+  await p.evaluate(()=>{window.__auto=true;sim(()=>C.estado==='fin',260)});await esperar(900);
+  afirmar(await p.evaluate(()=>escena==='combate'&&C&&C.cfg.guion==='j2'&&!document.querySelector('.resultados')),'al acabar J1 no empieza J2 (o sale la pantalla de resultados)');
+  const cr=await p.evaluate(()=>P.rec.cr);
+  await p.evaluate(()=>sim(()=>C.estado==='fin',200));await esperar(900);
+  afirmar(await p.evaluate(()=>escena==='mapa'&&!C&&LEG.prologo===1&&!document.querySelector('.resultados')),'al acabar J2 no se llega al mapa');
+  afirmar(await p.evaluate(c=>P.rec.cr>=c&&c>120&&P.rec.chatarra>40&&P.cap.nivel===2&&P.cap.vida===statsCap(P).vidaMax&&P.nave.casco===cascoMax(P),cr),'el botín y el nivel del prólogo no se conservan');
+  afirmar(await p.evaluate(()=>LEG.consejos.includes('combate')&&LEG.consejos.includes('duelo')),'tras jugar el prólogo entero se repiten los consejos de combate');
+  await p.evaluate(()=>{window.__auto=false;OPC.dialogos=true});return p},
+
+ 'prólogo: se juega con cualquier capitán y carguero, y en el móvil':async b=>{let p=await abrir(b);
+  /* cada capitán tiene su habilidad: el paso del bruto se supera use la que use */
+  for(const[cap,nave]of[['marrow','ballena'],['ilse','sombra'],['okoro','arcap'],['zhe','colmena']]){
+   const r=await p.evaluate(([c,n])=>{try{cerrarModales();C=null;OPC.consejos=false;LEG.prologo=1;if(!SHIPS.some(s=>s.id===n))n='mula';nuevaPartida(c,n,{});prepararPartida();
+     const sim=(cond,s)=>{let k=0;while(C&&!cond()&&k++<s*30)pasoCombate(1/30);return!!(C&&cond())};window.__auto=true;PROLOGO_J.jugar(PROLOGO_J.J1,()=>{});
+     if(!sim(()=>C.pj.paso>=6.5,260))return'no llega al muelle (paso '+C.pj.paso+')';dibujaCombate(G);const e=PROLOGO_J.PJG.esc;if(!(e[0]>470&&e[0]<W-20))return'la escotilla queda fuera del muelle: '+e[0];
+     if(!sim(()=>C.pj.paso>=8,90))return'el bruto no se supera con la habilidad '+C.pl.habK;
+     C=null;PROLOGO_J.jugar(PROLOGO_J.J2,()=>{});if(!sim(()=>C.pj.paso>=2,60))return'J2: no se esquiva la ráfaga';dibujaCombate(G);C=null;return''}catch(x){return String(x)}},[cap,nave]);
+   afirmar(!r,cap+' con '+nave+': '+r)}
+  await p.evaluate(()=>{window.__auto=false});afirmar(!p.errores.length,'errores con otros capitanes: '+p.errores.slice(0,2).join(' | '));await p.cerrar();
+  /* en el móvil: el botón de la habilidad se ve y se puede pulsar, y los avisos van más grandes */
+  p=await abrir(b,devices['iPhone SE landscape']);
+  await p.evaluate(()=>{OPC.consejos=false;LEG.prologo=1;nuevaPartida('varo','mula',{});prepararPartida();cerrarModales();PROLOGO_J.jugar(PROLOGO_J.J1,()=>{});for(let i=0;i<80;i++)pasoCombate(1/30);dibujaCombate(G)});
+  const m=await p.evaluate(()=>{const b=document.getElementById('hhab').getBoundingClientRect(),J=document.getElementById('juego').getBoundingClientRect();return{tactil:TACTIL,w:Math.min(b.width,b.height),dentro:b.right<=J.right+1&&b.bottom<=J.bottom+1,boc:C.pj.boc&&C.pj.boc.k}});
+  afirmar(m.tactil&&m.w>=30&&m.dentro&&m.boc==='mueve','en el móvil no se ve bien el prólogo: '+JSON.stringify(m));return p}
 };
 
 /* ---------- ejecución ---------- */

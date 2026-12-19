@@ -188,18 +188,18 @@ function hudCombate(init){if(!C)return;const p=C.pl;
   <div class="tr" id="hbot"></div><div class="jefe" id="hjefe" style="display:none"><span id="hjn"></span>${barra(1,1,'#ff4d6d').replace('class="bar"','class="bar" id="hjb"')}</div>
   <div class="bl" id="hgrupo"></div><div class="sin">${C.sin.map(q=>`<span style="border-color:${ETIQ[q.et].col}">${ETIQ[q.et].n.toUpperCase()} ${q.n}: ${q.d}</span>`).join('')}</div>
   <button class="hab" data-a="hab" id="hhab"><span class="rel"></span><b>ESPACIO</b><span>${HAB[C.pl.habK].n}</span></button>${typeof hayPulso==='function'&&hayPulso()?'<button class="hab pulso" data-a="pulso" id="hpul"><span class="rel"></span><b>Q</b><span>Pulso</span></button>':''}<div class="br"><span class="solo-pc">WASD / FLECHAS · ESC PAUSA</span><span class="solo-tactil">ARRASTRA EL DEDO PARA MOVERTE</span></div><div class="banner" id="hban" style="display:none"></div>
-  <div class="ayuda fosforo" id="hayu" style="display:none"></div><button class="pausa sec" data-a="pausa">Pausa</button></div>`,{pausa:pausaCombate,hab:pedirHabilidad,pulso:()=>typeof lanzarPulso==='function'&&lanzarPulso()},pausaCombate);setTimeout(()=>escena==='combate'&&C&&consejos(C.ship?'duelo':'combate'),1600)}
+  <div class="ayuda fosforo" id="hayu" style="display:none"></div><button class="pausa sec" data-a="pausa">Pausa</button></div>`,{pausa:pausaCombate,hab:pedirHabilidad,pulso:()=>typeof lanzarPulso==='function'&&lanzarPulso()},pausaCombate);setTimeout(()=>escena==='combate'&&C&&!C.cfg.guion&&consejos(C.ship?'duelo':'combate'),1600)}
  if(!document.getElementById('hbot'))return;
  const set=(id,v)=>{const e=document.getElementById(id);if(e&&e.textContent!==v)e.textContent=v},w=(id,v)=>{const e=document.querySelector('#'+id+' i');if(e)e.style.width=Math.max(0,Math.min(100,v*100))+'%'};
  const hb=document.getElementById('hhab');if(hb){const c=Math.max(0,Math.min(1,1-p.hab/p.habMax));hb.style.setProperty('--c',c);hb.classList.toggle('lista',c>=1)}
- const ay=C.puerta?(TACTIL?'CAMINA HASTA LA PUERTA DE ARRIBA':'CRUZA LA PUERTA DE ARRIBA PARA SEGUIR'):textoGuia(),he=document.getElementById('hayu');if(he){he.style.display=ay?'block':'none';if(he.textContent!==ay)he.textContent=ay}
+ const ay=C.cfg.guion?'':C.puerta?(TACTIL?'CAMINA HASTA LA PUERTA DE ARRIBA':'CRUZA LA PUERTA DE ARRIBA PARA SEGUIR'):'',he=document.getElementById('hayu');if(he){he.style.display=ay?'block':'none';if(he.textContent!==ay)he.textContent=ay}
  w('hhp',p.hp/p.max);set('hvl',(C.ship?'CASCO ':'VIDA ')+Math.ceil(p.hp)+'/'+Math.round(p.max));
  if(C.ship)w('hsh',p.shield||0);else{w('hxp',P.cap.xp/xpCap(P.cap.nivel));set('hniv','NIVEL '+P.cap.nivel)}
- set('hola',C.cfg.jefe?'JEFE':'OLEADA '+C.ola+' / '+C.cfg.oleadas);set('htim',C.cfg.jefe||C.cfg.dur>=999?'':C.inter>0?'':String(Math.max(0,Math.ceil(C.timer))));
+ set('hola',C.cfg.guion?(C.rotulo||''):C.cfg.jefe?'JEFE':'OLEADA '+C.ola+' / '+C.cfg.oleadas);set('htim',C.cfg.guion?(C.cuenta||''):C.cfg.jefe||C.cfg.dur>=999?'':C.inter>0?'':String(Math.max(0,Math.ceil(C.timer))));
  set('hobj',C.obj?(C.obj.done?'CONSOLA HACKEADA':'OBJETIVO OPCIONAL: HACKEA LA CONSOLA '+Math.round(C.obj.p*100)+'%'):'');
  const b=C.botin;document.getElementById('hbot').innerHTML=Object.keys(b).filter(k=>b[k]).map(k=>`<div>${RNOM[k]} <span style="color:${RCOL[k]}">${b[k]}</span></div>`).join('')||'<div class="dim">SIN BOTÍN</div>';
  const hj=document.getElementById('hjefe');if(C.jefe){hj.style.display='block';set('hjn',C.jefe.E.n);w('hjb',C.jefe.hp/C.jefe.max)}else hj.style.display='none';
- const gr=C.ship?C.ft.map(a=>`<span class="chip" style="color:${FT[a.f.t].col}">${nomCaza(a.f.t).toUpperCase()} ${Math.ceil(a.f.hp)}/${fmax(a.f)}</span>`).join('')||'<span class="chip rd">SIN CAZAS</span>':C.al.map(a=>`<span class="chip" style="color:${a.ko?'#ff4d6d':ROLES[a.rol].col}">${a.c.n.split(' ')[0].toUpperCase()} ${a.ko?'K.O.':Math.ceil(a.hp)+'/'+a.max}</span>`).join('');
+ const gr=C.ship?C.ft.map(a=>`<span class="chip" style="color:${FT[a.f.t].col}">${nomCaza(a.f.t).toUpperCase()} ${Math.ceil(a.f.hp)}/${fmax(a.f)}</span>`).join('')||(C.cfg.sinCazas?'':'<span class="chip rd">SIN CAZAS</span>'):C.al.map(a=>`<span class="chip" style="color:${a.ko?'#ff4d6d':ROLES[a.rol].col}">${a.c.n.split(' ')[0].toUpperCase()}${a.guion?'':' '+(a.ko?'K.O.':Math.ceil(a.hp)+'/'+a.max)}</span>`).join('');
  const g2=document.getElementById('hgrupo');const comb=C.combos.map(k=>`<span class="chip vi">${k.n.toUpperCase()}</span>`).join('');if(g2.dataset.h!==gr+comb){g2.dataset.h=gr+comb;g2.innerHTML=gr+comb}
  const bn=document.getElementById('hban');if(C.ban>0){bn.style.display='block';set('hban',C.banTxt)}else bn.style.display='none'}
 function pausaCombate(){if(!C||C.estado!=='jugando')return;C.estado='pausa';
@@ -210,16 +210,16 @@ function pausaCombate(){if(!C||C.estado!=='jugando')return;C.estado='pausa';
    <button class="tecla on" data-a="seguir"><span class="led on"></span>Seguir<span class="k2">Esc</span></button>
    <button class="tecla" data-a="opc2"><span class="led${OPC.sonido?' on':''}"></span>Sonido: ${OPC.sonido?'sí':'no'}</button>
    ${C.ship&&!C.cfg.jefe?`<button class="tecla huir" data-a="huir" ${P.rec.combustible<1?'disabled':''}><span class="led r"></span>Huir · −1 combustible, sin botín</button>`:''}
-   <button class="tecla rendir" data-a="rendir"><span class="led"></span>Rendirse · fin de la partida</button></div>
+   <button class="tecla rendir" data-a="rendir"><span class="led"></span>${C.cfg.guion?'Saltar el prólogo':'Rendirse · fin de la partida'}</button></div>
   <div class="bisel"><div class="crt"><span class="lbl">Estado</span>
-   <div class="dato"><span class="lbl">${C.cfg.jefe?'Combate':'Oleada'}</span><span class="jt fo">${C.cfg.jefe?'Jefe':C.ola+' / '+C.cfg.oleadas}</span></div>
-   ${C.cfg.jefe?'':`<div class="dato"><span class="lbl">Tiempo restante</span><span class="jt fo">${Math.max(0,Math.ceil(C.timer))}</span></div>`}
+   <div class="dato"><span class="lbl">${C.cfg.jefe||C.cfg.guion?'Combate':'Oleada'}</span><span class="jt fo">${C.cfg.guion?'Prólogo':C.cfg.jefe?'Jefe':C.ola+' / '+C.cfg.oleadas}</span></div>
+   ${C.cfg.jefe||C.cfg.guion?'':`<div class="dato"><span class="lbl">Tiempo restante</span><span class="jt fo">${Math.max(0,Math.ceil(C.timer))}</span></div>`}
    <div class="dato"><span class="lbl">${C.ship?'Casco':'Vida'} ${Math.ceil(p.hp)}/${Math.round(p.max)}</span><div class="pista"><div class="medidor" style="width:${Math.max(0,Math.min(100,p.hp/p.max*100))}%"></div></div></div>
    <div class="dato"><span class="lbl">${C.ship?'Escuadrilla':'Grupo'}</span>${grupo}</div>
    <div class="dato bot">${bot}</div></div></div>`,
 {seguir:()=>{cerrarModales();C.estado='jugando';alEsc=pausaCombate},opc2:(v,b)=>{OPC.sonido=OPC.sonido?0:.6;guardarOpc();b.innerHTML=`<span class="led${OPC.sonido?' on':''}"></span>Sonido: ${OPC.sonido?'sí':'no'}`},
    huir:()=>{P.rec.combustible--;P.nave.casco=Math.round(C.pl.hp);const f=C.fin;C=null;cerrarModales();nota('Huyes del combate.');f({victoria:true,huida:true,botin:{},heridos:[],subidas:[]})},
-   rendir:()=>{cerrarModales();C.estado='jugando';terminar(false)}},'modal panel k pausa-c');alEsc=ACC.seguir}
+   rendir:()=>{cerrarModales();C.estado='jugando';if(C.cfg.guion){C.cfg.saltado=1;terminar(true)}else terminar(false)}},'modal panel k pausa-c');alEsc=ACC.seguir}
 function mostrarSubida(op,cb){modal(`<span class="tag au">¡SUBES A NIVEL ${P.cap.nivel}!</span><h3>Elige una mejora</h3><div class="grid g3">${op.map((m,i)=>`<button class="mej" data-a="m" data-v="${i}"><b>${m.n}</b><span>${m.d}</span></button>`).join('')}</div>`,{m:v=>{cerrarModales();cb(op[+v]);alEsc=pausaCombate}});alEsc=null}
 function resultados(r,despues){escena='resultado';const b=r.botin||{},lst=Object.keys(b).filter(k=>b[k]);
  let pris='';if(r.cfg&&r.cfg.prisioneros&&!r.huida)pris=P.trip.length<capTrip(P)?'<button class="sec" data-a="pris">Reclutar a un prisionero</button>':'<span class="nota">Hay prisioneros, pero no te quedan camarotes libres.</span>';

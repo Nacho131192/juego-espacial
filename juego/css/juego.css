@@ -315,3 +315,6 @@ button.brilla{animation:brilla 1.6s ease-in-out infinite}
 @container (max-width:900px){.cofre-lienzo canvas{width:40cqw}.cofre-premio{max-width:26cqw}.cofre-premio b{font-size:2.2cqw}.cofre-premio .nota{font-size:1.7cqw}.cofre-titulo{font-size:2cqw}}
 .cofre-premio.leg{border-color:#ffd34d;box-shadow:0 0 2cqw #ffd34d77,inset 0 0 1.4cqw #ffd34d22}
 .cofre-premio.leg b{color:#ffe9a8;text-shadow:0 0 .8cqw #ffd34d}
+/* prólogo jugable: el aviso del tripulante dentro del panel de subida de nivel */
+.grito-pj{margin:.2cqw 0 1cqw;padding:.6cqw 1cqw;background:#f0ead8;color:#1a1020;border:.2cqw solid #0f0e16;font:1.7cqw "Jersey 10",monospace;position:relative;align-self:flex-start;display:inline-block}
+.grito-pj b{display:block;font:1cqw Silkscreen,monospace;color:#a83a2a;margin-bottom:.2cqw}
