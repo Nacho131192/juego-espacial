@@ -373,28 +373,72 @@ window.INTRO={T,DUR,W,H,renderAt:t=>renderAt(t),banda,preparar,lienzo:()=>lienzo
    2. Al pulsar, la intro con su sonido. El reloj es el del audio, así que imagen y sonido no se separan.
    3. Un clic (o una tecla) durante la parte del juego salta al sello del estudio; el sello no se salta.
    Al acabar llama a cb. Mientras dura, escena='intro' y el bucle del juego no pinta ni pone música. */
+/* ================= la pantalla de inicio («Pulsa para empezar»), como en las consolas =================
+   El navegador no deja sonar nada hasta que el jugador toca la pantalla: esta es la pantalla que pide ese toque.
+   Un cielo quieto con tres capas de estrellas que derivan despacio, el aviso en oro que parpadea a golpes (no se difumina),
+   cómo se empieza (clic, espacio o Intro; o tocar), «Mejor con sonido», el estudio y la versión. Mientras se preparan los dibujos
+   y la banda sonora, abajo a la izquierda pone «Preparando». Al pulsar, el aviso destella deprisa y todo se apaga a negro,
+   que es como empieza la intro. Todo en píxeles enteros del lienzo de 640×360. */
+const PUERTA={dur:.9};
+const hashP=(i,k)=>{let h=(i*374761393+k*668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
+const CAPAS=[{n:110,v:1.6,col:['#1c2130','#262c3a']},{n:55,v:4.2,col:['#3a4256','#59637a']},{n:18,v:9.5,col:['#8f9ab0','#c8d2e4']}];
+/* texto en píxel limpio: el borde izquierdo cae en un píxel entero */
+const txtP=(s,x,y,px,col,al='center')=>{f.font=px+'px Silkscreen';f.textAlign='left';f.fillStyle=col;const w=Math.round(f.measureText(s).width);
+ f.fillText(s,Math.round(al==='center'?x-w/2:al==='right'?x-w:x),Math.round(y));return w};
+/* altavoz de 9×7 con dos ondas */
+const ALTAVOZ=['....#.....','...##..#..','#####.#.#.','#####.#.#.','#####.#.#.','...##..#..','....#.....'];
+function pintaPuerta(t,{listo,pide,kc,tPide}){f.setTransform(R,0,0,R,0,0);f.globalAlpha=1;f.globalCompositeOperation='source-over';f.imageSmoothingEnabled=false;
+ f.fillStyle='#020308';f.fillRect(0,0,W,H);
+ /* estrellas: cada capa deriva a su paso; las cercanas centellean en tres escalones */
+ CAPAS.forEach((c,k)=>{for(let i=0;i<c.n;i++){const x0=hashP(i,k*7+1)*W,y=Math.floor(hashP(i,k*7+2)*H),x=Math.floor(((x0-t*c.v)%W+W)%W);
+  const fase=hashP(i,k*7+3),on=((t*.35+fase)%1)<(k===2?.12:.06);f.fillStyle=on?c.col[1]:c.col[0];f.fillRect(x,y,1,1);
+  if(k===2&&on){f.fillStyle='#4a5468';f.fillRect(x-1,y,1,1);f.fillRect(x+1,y,1,1);f.fillRect(x,y-1,1,1);f.fillRect(x,y+1,1,1)}}});
+ const tactil=typeof TACTIL!=='undefined'&&TACTIL,cy=Math.round(H/2);
+ /* el aviso: encendido 0,9 s, apagado a medias 0,45 s; al confirmar, destella deprisa */
+ const espera=pide&&!listo,conf=kc>=0;let col='#f2c14e';
+ if(conf)col=kc<.45?(Math.floor(kc/.075)%2?'#5a4618':'#fff1c2'):'#f2c14e';
+ else if(espera)col='#8a7536';
+ else col=((t%1.35)<.9)?'#f2c14e':'#5a4618';
+ const msg=espera?'UN MOMENTO…':tactil?'TOCA PARA EMPEZAR':'PULSA PARA EMPEZAR';
+ const w=txtP(msg,W/2,cy+6,16,col);
+ /* corchetes que laten hacia dentro, como un cursor de menú */
+ const d=conf||espera?0:Math.floor(t*2)%2,xl=Math.round(W/2-w/2)-16+d,xr=Math.round(W/2+w/2)+12-d;f.fillStyle=col;
+ for(let j=0;j<7;j++){const a=j<4?j:6-j;f.fillRect(xl,cy-2+j,a+1,1);f.fillRect(xr+(3-a),cy-2+j,a+1,1)}
+ if(!espera)txtP(tactil?'TOCA EN CUALQUIER PARTE':'CLIC · ESPACIO · INTRO',W/2,cy+26,8,'#6c7586');
+ /* abajo: mejor con sonido, preparando o listo, y la versión */
+ const ys=cy+62,ws=txtP('MEJOR CON SONIDO',W/2+7,ys,8,'#4f586a'),xa=Math.round(W/2+7-ws/2)-15;f.fillStyle='#4f586a';
+ ALTAVOZ.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#')f.fillRect(xa+i,ys-7+j,1,1)});
+ const yb=H-18;txtP('© 2026 SINGLE SEATER GAMES',W/2,yb,8,'#3a4256');
+ if(!listo){const n=Math.floor(t*4)%4,wp=txtP('PREPARANDO',16,yb,8,'#4f586a','left');for(let i=0;i<3;i++){f.fillStyle=i<n?'#8a93a0':'#262c3a';f.fillRect(16+wp+5+i*5,yb-4,3,3)}}
+ else{f.fillStyle='#5cff9a';f.fillRect(16,yb-5,3,3);txtP('LISTO',24,yb,8,'#4f586a','left')}
+ if(typeof VERSION!=='undefined')txtP('V '+VERSION,W-16,yb,8,'#3a4256','right');
+ /* al confirmar, todo se apaga a negro en cuatro escalones */
+ if(conf&&kc>.45){f.fillStyle='#000';f.globalAlpha=Math.min(1,Math.ceil((kc-.45)/(PUERTA.dur-.45)*4)/4);f.fillRect(0,0,W,H);f.globalAlpha=1}}
+
 function introJuego(cb){const escPrev=escena;escena='intro';
  const cv=lienzo();cv.className='cine-trans intro-juego';cv.style.background='#000';JUEGO.appendChild(cv);
  let estado='puerta',listo=false,pide=false,buf=null,src=null,gn=null,t0=0,tP=0,vivo=true;
  const reloj=()=>AC&&AC.state==='running'&&src?AC.currentTime-t0:(performance.now()-tP)/1000;
  /* la banda sonora, sintetizada aparte (no necesita el permiso del navegador) */
  Promise.all([preparar(),banda().then(([l,r])=>{let pk=0;for(let i=0;i<l.length;i++)pk=Math.max(pk,Math.abs(l[i]),Math.abs(r[i]));const g=pk>0?.89/pk:1;for(let i=0;i<l.length;i++){l[i]*=g;r[i]*=g}buf=[l,r]}).catch(e=>console.error('intro: sonido',e))])
-  .then(()=>{listo=true;if(pide)empieza()}).catch(e=>{console.error('intro',e);cerrar()});
+  .then(()=>{listo=true;if(pide)confirma()}).catch(e=>{console.error('intro',e);cerrar()});
  const suena=desde=>{if(!AC||!buf)return;try{const B=AC.createBuffer(2,buf[0].length,48000);B.copyToChannel(buf[0],0);B.copyToChannel(buf[1],1);
    const s=AC.createBufferSource(),g=AC.createGain(),lim=AC.createDynamicsCompressor();lim.threshold.value=-6;lim.ratio.value=12;lim.attack.value=.002;lim.release.value=.15;
    g.gain.value=1.7*Math.min(1,(OPC.sonido??.6)/.6);s.buffer=B;s.connect(g);g.connect(lim);lim.connect(AC.destination);s.start(0,desde);src=s;gn=g;t0=AC.currentTime-desde}catch(e){console.error('intro: audio',e)}};
- const empieza=()=>{if(estado!=='puerta'||!vivo)return;estado='juega';tP=performance.now();suena(0)};
+ const empieza=()=>{if(estado==='juega'||!vivo)return;estado='juega';tP=performance.now();suena(0)};
+ /* como en las consolas: el aviso parpadea deprisa, las estrellas se apagan y entra la intro (que empieza en negro) */
+ let tPide=0,tConf=0;const confirma=()=>{if(estado!=='puerta'||!vivo)return;estado='confirma';tConf=performance.now();if(typeof sfx==='function')try{sfx('click')}catch(e){}};
  const salta=()=>{const t=reloj();if(t>=T.sello-.15)return;if(src&&AC){const g=gn,s=src,ta=AC.currentTime;g.gain.setTargetAtTime(0,ta,.04);setTimeout(()=>{try{s.stop()}catch(e){}},200);src=null}
   tP=performance.now()-T.sello*1000;suena(T.sello)};
  const toque=e=>{if(e&&e.type==='keydown'&&!['Escape',' ','Enter'].includes(e.key))return;if(e){e.preventDefault();e.stopPropagation()}audio();
-  if(estado==='puerta'){pide=true;if(listo)empieza()}else salta()};
+  if(estado==='puerta'){if(!pide){pide=true;tPide=performance.now()}if(listo)confirma()}else if(estado==='juega')salta()};
  cv.addEventListener('pointerdown',toque);addEventListener('keydown',toque,true);
  const cerrar=()=>{if(!vivo)return;vivo=false;cv.removeEventListener('pointerdown',toque);removeEventListener('keydown',toque,true);if(src)try{src.stop(AC.currentTime+.05)}catch(e){}
   cv.remove();liberar();if(escena==='intro')escena=escPrev==='intro'?'titulo':escPrev;cb&&cb()};
  window.INTROcerrar=cerrar;
  const cuadro=()=>{if(!vivo)return;
-  if(estado==='puerta'){f.setTransform(R,0,0,R,0,0);f.fillStyle='#000';f.fillRect(0,0,W,H);const a=.55+.45*Math.sin(performance.now()/1000*2.4);
-   f.textAlign='center';f.font='8px Silkscreen';f.fillStyle=pide&&!listo?'#4a5260':`rgba(160,170,184,${a.toFixed(2)})`;f.fillText(pide&&!listo?'PREPARANDO…':'PULSA PARA EMPEZAR',W/2,H/2+3)}
+  if(estado==='puerta'||estado==='confirma'){const ahora=performance.now(),kc=estado==='confirma'?(ahora-tConf)/1000:-1;
+   if(kc>=PUERTA.dur){empieza()}else pintaPuerta(ahora/1000,{listo,pide,kc,tPide:tPide/1000})}
   else{const t=reloj();if(t>=DUR){cerrar();return}renderAt(t)}
   requestAnimationFrame(cuadro)};
  cuadro()}
