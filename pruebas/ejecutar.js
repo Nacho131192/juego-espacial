@@ -88,7 +88,9 @@ const PRUEBAS={
  'arcos de capitanes: capítulo al zarpar, evento final y repaso en la bitácora':async b=>{const p=await abrir(b);
   afirmar(await p.evaluate(()=>Object.keys(CAPITANES).every(id=>ARCOS[id]&&ARCOS[id].cap.length===3)),'algún capitán no tiene sus tres capítulos');
   await p.evaluate(()=>{OPC.consejos=false;LEG.prologo=1;LEG.maes={nera:500};selCap='nera';selNave='mula';zarparCon({})});await esperar(600);
-  for(let i=0;i<6&&await p.$('.charla');i++){await p.click('.charla [data-c="saltar"]');await esperar(300)}
+  /* Ojo Rojo abre con la película A2 (no con la escena de diálogo antigua): se salta y después sale el capítulo */
+  afirmar(await p.$('.saltar-cine'),'al zarpar con Ojo Rojo no sale la película A2');
+  for(let i=0;i<8;i++){if(await p.$('.saltar-cine')){await p.click('.saltar-cine');await esperar(400)}else if(await p.$('.charla')){await p.click('.charla [data-c="saltar"]');await esperar(300)}else break}
   afirmar(await p.evaluate(()=>LEG.arcos.nera.vis===1),'al zarpar no se ve el primer capítulo');
   await p.evaluate(()=>{LEG.arcos.nera.vis=3;const n=P.mapa.nodos[P.nodo];n.ev='arco_nera';abrirEvento(n)});await esperar(300);
   afirmar(await p.evaluate(()=>eventoArcoOk({cap:'nera'})),'el evento final no está disponible con maestría 5');
@@ -1107,6 +1109,19 @@ const PRUEBAS={
    /* escenarios del Arca */ks.push('pla|antesala|0|2','pla|antesala|1|2','esp|14|pecio|1','pla|anillos|0|2','pla|anillos|1|2','esp|15|pecio|1','pla|corazon|0|2','pla|corazon|1|2','esp|16|pecio|1');
    let max=0,maxK='';for(const k of ks){const t0=performance.now();construirEscenario(k);const d=performance.now()-t0;if(d>max){max=d;maxK=k}}return{n:ks.length,max:Math.round(max),maxK}});
   p.nota=`${t.n} escenarios; el más lento ${t.maxK}: ${t.max} ms${LENTO?' (CPU ×4 más lenta)':''}`;afirmar(t.max<(LENTO?2500:800),'un escenario tarda demasiado: '+p.nota);return p},
+ 'cinemáticas: cada campaña abre y cierra con su película, y no quedan las viñetas antiguas':async b=>{const p=await abrir(b);
+  const r=await p.evaluate(()=>{const esperadas={ojorojo:['a2','a3'],leviatan:['b1','b2'],enjambre:['c1','c2'],velo:['d1',null],arca:['e1','e2']},mal=[];
+   for(const[id,[ini,fin]]of Object.entries(esperadas)){const c=CAMP_DATOS[id];if(!c){mal.push(id+': no existe');continue}
+    if(c.cineInicio!==ini||!CINE.PELIS[ini])mal.push(id+': apertura '+c.cineInicio);if(fin&&(c.cineFinal!==fin||!CINE.PELIS[fin]))mal.push(id+': final '+c.cineFinal)}
+   /* el Velo elige su final (D2 o D3) según cómo se venció al Archivero */
+   if(!['d2','d3'].includes(CAMP_DATOS.velo.cineFinal))mal.push('velo: final '+CAMP_DATOS.velo.cineFinal);
+   for(const k of['a1','a2a','a2b','f4','e3','e4','e5'])if(k!=='a1'&&!CINE.PELIS[k])mal.push('falta la película '+k);
+   if(typeof vineta!=='undefined')mal.push('las viñetas antiguas siguen cargadas');
+   if(Object.values(ESCENAS).flat().some(l=>l.v))mal.push('alguna escena pide una viñeta antigua');return mal});
+  afirmar(!r.length,'cinemáticas mal enganchadas: '+r.join('; '));
+  /* en una partida que no es la primera, Ojo Rojo abre con A2 y no con la escena de diálogo */
+  await p.evaluate(()=>{OPC.consejos=false;LEG.prologo=1;selCap='varo';selNave='mula';selCamp=0;zarparCon({})});await esperar(500);
+  afirmar(await p.evaluate(()=>!!document.querySelector('.cine-trans')&&!document.querySelector('.charla')),'Ojo Rojo no abre con la película A2');return p},
  'móvil: en horizontal se llega a todos los botones':async b=>{let p;for(const d of['iPhone SE landscape','iPhone 12 landscape','Pixel 5 landscape']){p=await abrir(b,devices[d]);
   const pantallas=[['capitanes',()=>irNueva(1)],['cargueros',()=>{selCap='varo';irNueva(2)}],['mapa',()=>{OPC.consejos=false;LEG.prologo=1;nuevaPartida('varo','mula',{});prepararPartida();irMapa()}],['tienda',()=>irEstacion(P.mapa.nodos[P.nodo],'mer')],
    ['nave',()=>irNave('mej')],['salas',()=>irNave('salas')],['legado',()=>irLegado()],['bitácora',()=>irBitacora('armas')],['ayuda',()=>irAyuda(irTitulo)]];

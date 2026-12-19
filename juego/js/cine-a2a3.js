@@ -367,4 +367,7 @@ CINE.X={puente,roca,comunes};
 CINE.PELIS=Object.assign(CINE.PELIS||{},{
  a2:K=>({planos:planosA2(K),textos:TEX(K.fem),quien:QU,amb:null}),a2a:K=>({planos:planosA2(K,'a'),textos:TEX(K.fem),quien:QU,amb:null}),a2b:K=>({planos:planosA2(K,'b'),textos:TEX(K.fem),quien:QU,amb:null}),
  a3:K=>({planos:planosA3(K),textos:TEX(K.fem),quien:QU,amb:null})});
+/* Ojo Rojo: A2 abre la campaña en cada partida (en lugar de la escena de diálogo «inicio») y A3 la cierra.
+   En la primera partida, el prólogo (A1 → J1 → A2 → J2 → A2) ya la incluye y no se repite. */
+if(typeof CAMP_DATOS!=='undefined'&&CAMP_DATOS.ojorojo)Object.assign(CAMP_DATOS.ojorojo,{cineInicio:'a2',cineFinal:'a3'});
 })();
