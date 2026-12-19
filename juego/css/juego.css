@@ -1,4 +1,4 @@
-/* Capitán del vacío: interfaz. Todas las medidas dependen del ancho de la pantalla de juego (cqw). */
+/* Stolen Course: interfaz. Todas las medidas dependen del ancho de la pantalla de juego (cqw). */
 @font-face{font-family:"Jersey 10";src:url(../fuentes/jersey10.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Silkscreen;src:url(../fuentes/silkscreen.woff2) format("woff2");font-display:swap}
 :root{color-scheme:dark;--bg:#05070a;--pan:#0d1116;--pan2:#121820;--ink:#cfd8e0;--dim:#7a8794;--cy:#6cc8dc;--or:#ff9a3c;--au:#e0a040;--rd:#ff4d6d;--vi:#b07bff;--vd:#5cff9a;--ln:#2c3a46;--sh:#030405}

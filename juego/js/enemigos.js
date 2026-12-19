@@ -1,4 +1,4 @@
-/* Capitán del vacío: enemigos nuevos
+/* Stolen Course: enemigos nuevos
    Francotirador y granadero (abordajes), bombardero y dron reparador (espacio), escupidor y excavador (planetas).
    Cada uno obliga a moverse de una forma distinta: salir de una línea, salir de un círculo, rodear minas,
    elegir a quién disparar primero, no quedarse en el ácido o esquivar lo que sale del suelo. */

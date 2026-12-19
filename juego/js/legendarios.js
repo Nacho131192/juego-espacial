@@ -1,4 +1,4 @@
-/* Capitán del vacío: tripulantes legendarios.
+/* Stolen Course: tripulantes legendarios.
    Salen en los cofres de hierro (rara vez) y de oro. Una vez conseguidos quedan en el legado y se embarcan en los preparativos.
    Tienen las dos ramas de su rol a la vez, empiezan en nivel 3 y no aparecen en las estaciones. */
 const _LG={glow:1};

@@ -1,4 +1,4 @@
-/* Capitán del vacío: registro de sprites e iconos */
+/* Stolen Course: registro de sprites e iconos */
 const spr={},flash={};
 const reg=(k,w,h,fn)=>{spr[k]=[raster(w,h,fn(0)),raster(w,h,fn(1))];flash[k]=[raster(w,h,fn(0),true),raster(w,h,fn(1),true)]};
 const regS=(k,w,h,fn)=>reg(k,w,h,f=>SOB(fn(f)));

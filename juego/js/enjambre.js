@@ -1,4 +1,4 @@
-/* Capitán del vacío: el canto del Enjambre (docs/campana-enjambre.md)
+/* Stolen Course: el canto del Enjambre (docs/campana-enjambre.md)
    Tres sectores: las Colonias Caídas, las Galerías y la Colmena Madre. El perseguidor es la marea del Enjambre:
    no te persigue, crece, y va infestando los destinos del mapa. Los dibujos salen del catálogo de la fase 0
    (herramientas/enjambre/), con la paleta de quitina morada. */

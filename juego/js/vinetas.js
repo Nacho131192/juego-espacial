@@ -1,4 +1,4 @@
-/* Capitán del vacío: viñetas animadas de las escenas (prólogo e inicio) */
+/* Stolen Course: viñetas animadas de las escenas (prólogo e inicio) */
 const VW=320,VH=110;let VIN_ACTIVAS=0;
 /* utilidades */
 const vEstrellas=(n,s=7)=>{const a=[];let r=s;const rnd=()=>(r=(r*9301+49297)%233280)/233280;for(let i=0;i<n;i++)a.push({x:rnd()*VW,y:rnd()*VH,b:rnd(),v:.3+rnd()*.7});return a};

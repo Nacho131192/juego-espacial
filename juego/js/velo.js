@@ -1,4 +1,4 @@
-/* Capitán del vacío: el corazón del Velo (docs/campana-velo.md)
+/* Stolen Course: el corazón del Velo (docs/campana-velo.md)
    Tres sectores: los Bancos de niebla, las Salas de Cristal y el Archivo. Los cristales del Velo examinan a quien
    lleva la carta: salas de prueba (destreza, memoria y verdad) y la resonancia, que abre rutas y cambia el final.
    El perseguidor es la expedición de la Armada del capitán Venn, que saquea las salas. Los dibujos salen del

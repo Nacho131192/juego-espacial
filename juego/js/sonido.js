@@ -1,4 +1,4 @@
-/* Capitán del vacío: efectos y música sintetizados en el navegador (sin archivos de audio)
+/* Stolen Course: efectos y música sintetizados en el navegador (sin archivos de audio)
    Mezcla: efectos -> bus de efectos (con una sala corta) ┐
            música  -> canal del tema -> bus de música (con eco y reverberación) ┴> compresor -> altavoces
    La música es un secuenciador de estilo synthwave: cada tema define tonalidad, acordes y melodía escrita a mano;

@@ -1,4 +1,4 @@
-/* Capitán del vacío: fondos de combate y mapa */
+/* Stolen Course: fondos de combate y mapa */
 const CRACKS=[[95,80],[540,80],[120,280],[520,295],[330,55]];
 const LOCKS=[[W/2,18],[W/2,H-18],[18,H/2],[W-18,H/2]];
 let prop;

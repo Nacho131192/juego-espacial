@@ -1,4 +1,4 @@
-/* Capitán del vacío: cazas con el estilo de su nave
+/* Stolen Course: cazas con el estilo de su nave
    Los cuatro tipos (avispa, escarabajo, tábano, libélula) tienen las mismas estadísticas en todas partes (FT en arte.js);
    cada estilo cambia el dibujo y el nombre. El estilo de taller usa los dibujos de siempre (FT[t].P).
    Los estilos alienígenas quedan listos para las naves de sus campañas.

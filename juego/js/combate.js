@@ -1,4 +1,4 @@
-/* Capitán del vacío: combate por oleadas (A abordaje a pie, B duelo de naves, C desembarco) */
+/* Stolen Course: combate por oleadas (A abordaje a pie, B duelo de naves, C desembarco) */
 let C=null;
 /* tamaño del campo de combate: en el espacio es más amplio que la pantalla y se dibuja con zum (ZM) para que quepa */
 let CW=W,CH=H,ZM=1;const ZM_ESPACIO=.8,DENS_ESPACIO=1.5;

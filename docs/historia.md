@@ -1,4 +1,4 @@
-# Capitán del vacío · Historia y ambientación
+# Stolen Course · Historia y ambientación
 
 Documento de referencia de la historia. Aquí está lo que ya existe en el juego, lo que se va a hacer y los ganchos que quedan abiertos para el futuro. Antes de escribir diálogos, eventos o campañas nuevas, hay que comprobar que no contradicen nada de lo que pone aquí.
 

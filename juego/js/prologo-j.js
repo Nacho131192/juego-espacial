@@ -1,4 +1,4 @@
-/* Capitán del vacío: prólogo jugable
+/* Stolen Course: prólogo jugable
    J1 · «Abrirse paso» (a pie): la bodega de Puerto Garfio y el muelle de tu carguero.
    J2 · «Los cazas de Ojo Rojo» (con la nave): la huida hasta que carga el motor de salto.
    Guion: docs/guion/01-ojo-rojo.md. Forman una sola huida con las cinemáticas A1 y A2:

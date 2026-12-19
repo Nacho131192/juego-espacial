@@ -1,4 +1,4 @@
-/* Capitán del vacío: datos de juego (valores de equilibrio en un solo sitio) */
+/* Stolen Course: datos de juego (valores de equilibrio en un solo sitio) */
 
 /* ---------- capitanes ---------- */
 const CAPITANES={

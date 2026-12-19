@@ -1,4 +1,4 @@
-/* Capitán del vacío: motor gráfico (rasterizado de pixel art por código) */
+/* Stolen Course: motor gráfico (rasterizado de pixel art por código) */
 /* ---------- color y rasterizado ---------- */
 const OUT='#0f0e16';
 const hex=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};

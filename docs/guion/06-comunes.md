@@ -131,7 +131,7 @@ Para la pantalla de título. No tiene voz ni historia: es una imagen que gira.
   - Con el Arca terminada y cruzada: solo el contorno del cristal, blanco y vacío por dentro.
 - De vez en cuando, una de las luces sale del cristal, cruza la pantalla y vuelve.
 - Detrás, muy lejos y muy despacio, pasa la silueta de un leviatán.
-- **Título:** **CAPITÁN DEL VACÍO**.
+- **Título:** **STOLEN COURSE**.
 - **Sonido:** el tema principal en su versión más tranquila, y el motivo de la carta cada vez que el cristal completa una vuelta.
 
 ---

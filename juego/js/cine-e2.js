@@ -1,4 +1,4 @@
-/* Capitán del vacío: cinemáticas de «El Arca» · E3 «Cruzar», E4 «Sellar» y E5 «Epílogo y el Comprador».
+/* Stolen Course: cinemáticas de «El Arca» · E3 «Cruzar», E4 «Sellar» y E5 «Epílogo y el Comprador».
    Usan las piezas de cine-e.js (CINE.E). Guion: docs/guion/05-arca.md.
    Los dos finales se reproducen de un tirón con su epílogo: cinematicaPeli('e3', cb) es E3 + E5 y cinematicaPeli('e4', cb)
    es E4 + E5, para que entre el blanco (o el negro) y el diario no haya corte. cinematicaPeli('e5', cb) es el epílogo solo.

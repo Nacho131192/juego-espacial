@@ -1,4 +1,4 @@
-/* Capitán del vacío: seis armas nuevas.
+/* Stolen Course: seis armas nuevas.
    Tienda: látigo de plasma, lanzadardos tóxico y mortero de racimo.
    Reserva del mercado (renombre o planos del cofre): rayo de partículas, singularidad y torreta desplegable. */
 Object.assign(ARMAS,{

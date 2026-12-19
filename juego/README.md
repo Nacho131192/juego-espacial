@@ -1,4 +1,4 @@
-# Capitán del vacío
+# Stolen Course
 
 Juego de piratas espaciales en pixel art. Combate por oleadas con disparo automático, mapa de sector, nave mejorable, tripulación y legado entre partidas.
 

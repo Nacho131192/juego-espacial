@@ -1,4 +1,4 @@
-/* Capitán del vacío: cinemáticas A2 «Soltar amarras» y A3 «La carta se agrieta» (campaña de Ojo Rojo)
+/* Stolen Course: cinemáticas A2 «Soltar amarras» y A3 «La carta se agrieta» (campaña de Ojo Rojo)
    Usan el motor de cine-base.js y el reproductor de cine-a1.js: cinematicaPeli('a2a'|'a2b'|'a2'|'a3', cb).
    A2 tiene dos partes (a2a antes del combate con los cazas, a2b después); 'a2' las reproduce seguidas.
    Guion: docs/guion/01-ojo-rojo.md. Las voces están en audio/voces/cine (herramientas/voces_cine.py). */
@@ -199,7 +199,7 @@ function planosA2(K,parte){const{f,F,A,nec,fg,luz,cono,suma,halo,estrellas,motas
    const X=150+u*190,Y=196-u*70;K.suma(()=>{for(let i=1;i<10;i++){f.fillStyle=`rgba(120,200,255,${.5*(1-i/10)})`;f.fillRect(X-i*4,Y+nv.height/2-.6+i*1.2,4,1.34)}halo(X,Y+nv.height/2,8,'rgba(90,170,255,.8)')});f.drawImage(nv,sn(X),sn(Y));
    f.drawImage(d.fg,sn(-t*9),0);
    luz(.3,[{x:420,y:60,r:420,f:.9}]);
-   letras('CAPITÁN DEL VACÍO',FW/2,124,46,t,1.5,'#f2c14e');const a=ease((t-3.6)/.8);f.globalAlpha=a;f.textAlign='center';f.fillStyle='#2a5a6a';f.fillRect(FW/2-90,134,180,.34);f.font='9px Silkscreen';f.fillStyle='#9fe8f8';f.fillText('L A   C A R T A   D E L   V A C Í O',FW/2,148);f.globalAlpha=1}};
+   letras('STOLEN COURSE',FW/2,124,46,t,1.5,'#f2c14e');const a=ease((t-3.6)/.8);f.globalAlpha=a;f.textAlign='center';f.fillStyle='#2a5a6a';f.fillRect(FW/2-90,134,180,.34);f.font='9px Silkscreen';f.fillStyle='#9fe8f8';f.fillText('L A   C A R T A   D E L   V A C Í O',FW/2,148);f.globalAlpha=1}};
  return parte==='a'?PL.slice(0,3):parte==='b'?PL.slice(3):PL}
 
 /* ================= A3 · Final: la carta se agrieta ================= */

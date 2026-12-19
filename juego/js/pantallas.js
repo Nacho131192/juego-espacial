@@ -1,4 +1,4 @@
-/* Capitán del vacío: pantallas y menús (interfaz en HTML sobre el lienzo) */
+/* Stolen Course: pantallas y menús (interfaz en HTML sobre el lienzo) */
 const UI=document.getElementById('ui');
 let escena='titulo',ACC={},alEsc=null,IMGS=[];
 const im=(c,w)=>{if(w)c.style.width=w+'cqw';IMGS.push(c);return`<i data-im="${IMGS.length-1}"></i>`};
@@ -23,7 +23,7 @@ function irTitulo(){escena='titulo';C=null;const hp=hayPartida(),gp=hp?leer(K_PA
  render(`<div id="inicio" class="k"><div class="sombra"></div>
   <div class="vent chapa arr"></div><div class="vent chapa ti"></div><div class="vent chapa td"></div><div class="vent chapa li"></div><div class="vent chapa ld"></div>
   <div class="estado"><span class="led on"></span><span class="lbl" style="color:#8a93a0">Ventanal de proa</span><span class="led"></span></div><span class="lbl version">Versión ${VERSION}</span>
-  <div class="rotulo"><span class="lbl fo sub">Piratas · Abordajes · Botín</span><h1 class="jt">Capitán<br>del vacío</h1>
+  <div class="rotulo"><span class="lbl fo sub">Piratas · Abordajes · Botín</span><h1 class="jt">Stolen<br>Course</h1>
    <div class="regla"><div class="linea" style="flex:1"></div><span class="lbl">${gp&&gp.sector&&secDe(gp.sector,gp)?'Sector '+ROMANOS[gp.sector]+' · '+secDe(gp.sector,gp).n:'Tres sectores · un solo capitán'}</span></div>
    ${campanaGanada('arca')?`<div class="carta-dorada">${cristalCara({cara:'dorada'},1)}<span class="lbl">La llave entera · ${(LEG.finales||{}).arca==='cruzar'?'cruzaste la puerta':'sellaste la puerta'}</span></div>`:''}</div>
   <div class="reticula esqs"><span class="esq a"></span><span class="esq b"></span><span class="esq c"></span><span class="esq d"></span>
@@ -37,7 +37,7 @@ function irTitulo(){escena='titulo';C=null;const hp=hayPartida(),gp=hp?leer(K_PA
    <div class="teclas">${hp?tecla('cont','Continuar',1,gp&&gp.sector?'Sector '+gp.sector:''):''}${tecla('nueva','Nueva partida',!hp)}${tecla('legado','Legado')}${tecla('bitacora','Bitácora')}${tecla('ayuda','Cómo se juega')}${tecla('opc','Opciones')}${tecla('full','Pantalla completa',0,'','solo-tactil')}</div>
    <div class="bisel"><div class="crt"><div class="estado-cuenta" style="display:flex;align-items:center;gap:.6cqw"><span class="led ${SES?'v':'r'}"></span><span class="lbl">${SES?'Sesión: '+SES.usuario:'Sin sesión'}</span></div>
     <span class="cuenta-txt" id="nubeEst">${textoNube()}</span>
-    <div class="cuenta-bts"><button class="btnf" data-a="cuenta">${SES?'Cuenta':'Entrar o registrarse'}</button></div></div></div>
+    <div class="cuenta-bts"><button class="btnf" data-a="cuenta">${SES?'Cuenta':'Entrar<span class="largo"> o registrarse</span>'}</button></div></div></div>
   </div></div>`,
  {cont:()=>{cargar();prepararPartida();continuarPartida()},nueva:()=>{if(hayPartida()){modal(`<h3>¿Empezar de cero?</h3><p class="dim">Hay una partida en curso. Si empiezas otra, se pierde.</p><div class="fila"><button class="mal" data-a="si">Sí, empezar otra</button><button class="sec" data-a="no">Cancelar</button></div>`,{si:()=>{borrarPartida();irNueva()},no:cerrarModales})}else irNueva()},
   legado:irLegado,bitacora:()=>irBitacora(),ayuda:irAyuda,opc:()=>irOpciones(irTitulo),full:pantallaCompleta,cuenta:irCuenta})}

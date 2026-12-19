@@ -1,4 +1,4 @@
-/* Capitán del vacío: arranque, bucle principal y entrada */
+/* Stolen Course: arranque, bucle principal y entrada */
 const LZ=document.getElementById('lienzo');LZ.width=W;LZ.height=H;const G=hiCanvas(LZ);
 const TECLAS={};let PUNT=null;
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();TECLAS[k]=1;

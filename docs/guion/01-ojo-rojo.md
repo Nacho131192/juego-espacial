@@ -247,7 +247,7 @@ Tres cinemáticas y dos tramos jugables. Las reglas comunes y el formato de las 
 - **Voz:** TRIPULANTE *(impresionado)*: «Capitán, la carta marca tres sectores. Si la banda nos alcanza, nos emboscará. No perdamos el tiempo.»
 
 ### P06 · Título · 6 s · gran plano general
-- **Imagen:** el carguero, diminuto, se aleja hacia un campo de asteroides enorme: el Cinturón de Kessa. Sobre la imagen cae el título del juego, **CAPITÁN DEL VACÍO**, y debajo «La Carta del Vacío».
+- **Imagen:** el carguero, diminuto, se aleja hacia un campo de asteroides enorme: el Cinturón de Kessa. Sobre la imagen cae el título del juego, **STOLEN COURSE**, y debajo «La Carta del Vacío».
 - **Sonido:** el tema principal llega a su punto alto y se corta con el título.
 
 ---
