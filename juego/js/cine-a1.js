@@ -30,7 +30,7 @@ function gema(g,cx,cy,rad,ang,o={}){const N=7,V=[],V2=[],top=[0,-1.35*rad,0],bot
   g.globalAlpha=front?.94:.5;g.fillStyle=pal[front?k:Math.max(0,k-2)];g.beginPath();q.p.forEach((v,n)=>n?g.lineTo(cx+v[0],cy+v[1]):g.moveTo(cx+v[0],cy+v[1]));g.closePath();g.fill();
   if(front){g.globalAlpha=.55;g.strokeStyle=roja?'#ffb0bc':enc>.5?'#c8f6ff':'#5a7482';g.lineWidth=Math.max(.34,rad/90);g.stroke()}}
  g.globalAlpha=1;
- if(rad>5){const Hh=[];for(const v of[top,...V,bot])Hh.push([cx+v[0],cy+v[1]]);const hull=envolvente(Hh);g.strokeStyle='#0f0e16';g.lineWidth=Math.max(.67,rad/60);g.beginPath();hull.forEach(([X,Y],i)=>i?g.lineTo(X,Y):g.moveTo(X,Y));g.closePath();g.stroke()}
+ if(rad>5){const Hh=[];for(const v of[top,...V,...(big?V2:[]),bot])Hh.push([cx+v[0],cy+v[1]]);const hull=envolvente(Hh);g.strokeStyle='#0f0e16';g.lineWidth=Math.max(.67,rad/60);g.beginPath();hull.forEach(([X,Y],i)=>i?g.lineTo(X,Y):g.moveTo(X,Y));g.closePath();g.stroke()}
  /* grietas: líneas quebradas que bajan por el cristal (o.grietas = cuánto han avanzado, 0..1) */
  if(o.grietas>0){const G=[[[-.1,-1.2],[.05,-.7],[-.12,-.2],[.08,.3],[-.05,.9],[.04,1.5]],[[.3,-.6],[.18,-.1],[.34,.4],[.2,.9]],[[-.42,-.3],[-.28,.2],[-.4,.7],[-.2,1.1]],[[-.12,-.2],[-.4,0]],[[.08,.3],[.38,.5]]];
   g.lineCap='round';for(const[k,L2]of G.entries()){const av=cl(o.grietas*G.length-k)*(L2.length-1);if(av<=0)continue;for(const[w,c]of[[Math.max(1.2,rad/26),'#05060a'],[Math.max(.4,rad/90),'#eafcff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();
