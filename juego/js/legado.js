@@ -45,8 +45,87 @@ const ENOM={pir:['Bucanero','Pirata de cubierta. Ataca cuerpo a cuerpo.'],franco
  brasa:['Madre Brasa','Lugarteniente del planeta rojo.'],escarcha:['Escarcha, la Madre del Velo','Lugarteniente del planeta helado.'],
  centinela:['Corbeta Centinela','Lugarteniente de la Armada.'],ojo:['Ojo Rojo, rey pirata','Jefe del Cinturón de Kessa.'],
  reina:['La Reina del Enjambre','Jefa del segundo sector.'],acorazado:['Acorazado del Almirante','Jefe de la Frontera.']};
+/* enemigos de las campañas de la Carta (la descripción de los normales es la misma que dan sus fichas en combate) */
+Object.assign(ENOM,{
+ /* la ruta del Leviatán */
+ arponero:['Arponero','Su arpón te engancha y te arrastra hacia él. Apártate de la línea; una embestida rompe el cable.'],
+ despiezador:['Despiezador','Avisa y embiste con la sierra. Apártate y golpéale mientras se recupera.'],
+ gasero:['Gasero','Lanza nubes de gas que te frenan. No te quedes dentro.'],
+ ballenera:['Nave ballenera','Sus arpones tiran de tu nave hacia ella.'],
+ remora:['Rémora','Se te pega y te chupa la vida. Corre para quitártela de encima.'],
+ cria:['Cría de leviatán','No ataca si no la atacas. Si muere, la manada se enfada.'],
+ polipo:['Pólipo','Flota y suelta esporas lentas. Esquívalas.'],
+ pez:['Pez del vacío','Llegan en bancos: flojos, pero muchos.'],
+ tobias:['El viejo Tobías Espina','Arponero mayor de los balleneros. Lugarteniente de la ruta del Leviatán.'],
+ insignia:['La insignia de Ámbar','La nave de la capitana Ámbar. Lugarteniente de la ruta del Leviatán.'],
+ ojorec:['Ojo Rojo, reconstruido','Vuelve con el cuerpo remendado y ganas de cobrarse la carta. Lugarteniente de la ruta del Leviatán.'],
+ ambar:['La capitana Ámbar','Jefa de la Corriente de los Ecos.'],
+ contramaestre:['El Contramaestre','Jefe del Santuario de los Cantores.'],
+ fauces:['Las Fauces','La factoría ballenera. Jefa de la Migración.'],
+ anciano:['El Leviatán Anciano','Jefe del Cementerio. Rompe los cristales de su coraza para poder herirlo.'],
+ arponcomp:['El arpón del Comprador','Un arpón de oro clavado en el corazón del Anciano. Rómpelo para liberarlo.'],
+ /* el canto del Enjambre */
+ zangano:['Zángano','Vuelan en grupo. Cuando marcan el suelo, caen en picado: apártate del círculo.'],
+ ariete:['Ariete','De frente, su coraza para las balas. Esquiva la carga y dispárale cuando quede panza arriba.'],
+ portaesporas:['Portaesporas','Deja brotes en el suelo. Rómpelos antes de que se abran en larvas.'],
+ colono:['Colono infestado','Lento, pero al caer suelta dos larvas.'],
+ tejedora:['Tejedora','Lanza redes que frenan y no dejan embestir. Sal de la red.'],
+ nido:['Nido','Genera bichos sin parar hasta que lo rompes.'],
+ langosta:['Langosta','Cazas del Enjambre: llegan en bandadas de cuatro y giran alrededor de tu nave.'],
+ sacoesp:['Saco de esporas','Una mina viva: deriva hacia tu nave y revienta en una nube que frena. Revientalo de lejos.'],
+ colmenaflot:['Colmena flotante','El nido del espacio: suelta langostas hasta que lo rompes.'],
+ pastor:['El Pastor','Guía a los colonos infestados. Lugarteniente del canto del Enjambre.'],
+ zumbadora:['La Reina Zumbadora','Lugarteniente del canto del Enjambre.'],
+ incineradora:['La Incineradora','La nave que quema la cuarentena. Lugarteniente del canto del Enjambre.'],
+ hiladora:['La Reina Hiladora','Jefa de las Colonias Caídas.'],
+ gusano:['El Gusano de las Galerías','Jefe de las Galerías.'],
+ colmenamadre:['La Colmena Madre','Jefa del último sector. Rompe los nidos de su superficie para poder herirla.'],
+ corazoncolmena:['El corazón de la Colmena','Lo que late dentro de la Colmena Madre. Rómpelo y el Enjambre calla.'],
+ /* el corazón del Velo */
+ astilla:['Astilla','Rápida; al romperse se parte en tres astillas pequeñas.'],
+ prismatico:['Prismático','Sus espejos devuelven las balas que le dan de frente. Rodéalo o usa armas de filo.'],
+ lente:['Lente','Apunta (se ve la línea) y dispara un rayo concentrado. Sal de la línea.'],
+ cascaron:['Cascarón','Cerrado no recibe daño. Espera a que se abra para atacarlo.'],
+ fantasma:['Fantasma de la niebla','Invisible en la niebla: solo se ve de cerca o cuando ataca.'],
+ crio:['Soldado del frío','Soldado de la expedición: su fusil de frío te frena.'],
+ cientifico:['Científico','No ataca: recoge el botín del suelo y huye. ¡Que no escape!'],
+ espina:['Espina de cristal','Mina de cristal: al acercarte se divide en tres.'],
+ corbeta:['Corbeta de la expedición','Su rayo tractor frena y arrastra tu nave hacia ella.'],
+ lanzaderaCi:['Lanzadera científica','Una lanzadera de la expedición: recoge los restos y huye.'],
+ eco:['Eco','La sombra de un portador anterior: repite tus movimientos con retraso y dispara tu arma.'],
+ corbetavenn:['La corbeta del capitán Venn','Lugarteniente del corazón del Velo.'],
+ espejo:['El Espejo','Lugarteniente del corazón del Velo.'],
+ vennarmadura:['Venn, en armadura de cristal','El capitán Venn vuelve con el Velo encima. Lugarteniente del corazón del Velo.'],
+ faro:['El Faro','Jefe de los Bancos de niebla.'],
+ coro:['El Coro','Jefe de las Salas de Cristal. Rompe sus tres cristales en el orden de su canto.'],
+ archivero:['El Archivero','Guardián del Archivo y jefe del último sector. También se le puede ganar con la cabeza.'],
+ /* el Arca */
+ vigia:['Vigía','Autómata precursor: apunta (se ve la línea) y dispara una ráfaga. Sal de la línea.'],
+ garra:['Garra','Te agarra y te lanza lejos. Que no se te acerque.'],
+ selloP:['Sello precursor','Fijo: protege con un escudo a los enemigos cercanos. Rómpelo primero.'],
+ granaderoP:['Granadero de Hask','Suelta ondas de anillos que empujan.'],
+ heraldom:['Dron precursor','Vuela en grupo y dispara de lejos.'],
+ orbe:['Orbe','Mina precursora: abre anillos de luz que hay que esquivar.'],
+ fragluz:['Fragata de Hask','Carga un rayo largo (se ve la línea). Sal de la línea.'],
+ cazadorC:['Cazador de la red dorada','Al servicio del Comprador: lanza una red dorada que te frena. Esquívala.'],
+ navecaz:['Nave cazadora','Del Comprador: rápida, ataca en pasadas.'],
+ copiaG:['Copia del Guardián','Copia de cristal del Guardián: dispara desde lejos y se rompe con poco.'],
+ heraldo:['El Heraldo','Mientras quede un portal abierto, no recibe daño. Lugarteniente del Arca.'],
+ ojorec2:['Ojo Rojo, con piezas precursoras','La última vez que se cruza en tu camino. Lugarteniente del Arca.'],
+ haskarm:['Hask, con armadura precursora','El Almirante, a pie y blindado. Lugarteniente del Arca.'],
+ insigniaH:['La nave insignia de Hask','Jefa de la Antesala.'],
+ cazadorJ:['El Cazador del Comprador','Jefe de los Anillos.'],
+ guardianF:['El Guardián del Arca','Jefe del Corazón del Arca.'],
+ guardianP:['El Guardián, ante la puerta','La última defensa del Arca.']});
+/* cómo se agrupan en la bitácora: por la campaña donde salen (los de la primera salen en todas) */
+const GRUPOS_EN=[['ojorojo','La Carta del Vacío · en todas las rutas',['pir','tir','bruto','dron','escudero','kami','cura','torreta','franco','granadero','escupidor','excavador','bug','nodriza','larva','caza','caza2','fragata','minador','bombardero','reparador','brasa','escarcha','centinela','ojo','reina','acorazado']],
+ ['leviatan','La ruta del Leviatán',['arponero','despiezador','gasero','remora','cria','polipo','pez','ballenera','tobias','insignia','ojorec','ambar','contramaestre','fauces','anciano','arponcomp']],
+ ['enjambre','El canto del Enjambre',['zangano','ariete','portaesporas','colono','tejedora','nido','langosta','sacoesp','colmenaflot','pastor','zumbadora','incineradora','hiladora','gusano','colmenamadre','corazoncolmena']],
+ ['velo','El corazón del Velo',['astilla','prismatico','lente','cascaron','fantasma','crio','cientifico','espina','corbeta','lanzaderaCi','eco','corbetavenn','espejo','vennarmadura','faro','coro','archivero']],
+ ['arca','El Arca',['vigia','garra','selloP','granaderoP','heraldom','orbe','fragluz','cazadorC','navecaz','copiaG','heraldo','ojorec2','haskarm','insigniaH','cazadorJ','guardianF','guardianP']]];
 function bit(){LEG.bit=LEG.bit||{en:{},armas:[],objetos:[]};return LEG.bit}
-function anotarBaja(k){if(!ENOM[k])return;const b=bit();b.en[k]=(b.en[k]||0)+1}
+/* los que huyen al caer (HUYEN, en transicion.js) no son bajas: se anotan como vencidos */
+function anotarBaja(k){if(!ENOM[k])return;const b=bit();if(typeof HUYEN!=='undefined'&&HUYEN.includes(k)){b.venc=b.venc||{};b.venc[k]=(b.venc[k]||0)+1}else b.en[k]=(b.en[k]||0)+1}
 /* el equipo que llevas queda registrado: sirve para la bitácora y como reserva de reliquias */
 function anotarEquipo(){if(!P)return;const b=bit();
  for(const a of P.cap.armas)if(!b.armas.includes(a.id))b.armas.push(a.id);
@@ -151,8 +230,11 @@ function legadoFin(victoria,ren){
 function irBitacora(tab='en'){escena='titulo';const b=bit();
  const caja=(c,ok)=>ok?im(big(c,40),4):`<div style="width:4cqw;height:4cqw;display:grid;place-items:center;background:#06080b;border:.15cqw solid #030405" class="dim">?</div>`;
  let body='';
- if(tab==='en'){const ks=Object.keys(ENOM);body=`<span class="nota">${ks.filter(k=>b.en[k]).length} de ${ks.length} descubiertos.</span><div class="grid g3">${ks.map(k=>{const v=b.en[k]||0,s=spr[k]&&spr[k][0];
-   return`<div class="item">${caja(s,v&&s)}<div class="col" style="gap:.1cqw"><b>${v?ENOM[k][0]:'???'}</b><span class="nota">${v?ENOM[k][1]:'Aún no te has cruzado con él.'}</span></div><span class="tag">${v?v+' BAJAS':''}</span></div>`}).join('')}</div>`}
+ if(tab==='en'){const ks=Object.keys(ENOM),tipo=k=>ENEM[k]&&ENEM[k].jefe?(ENEM[k].lug?'LUGARTENIENTE':'JEFE'):'';
+  const venc=b.venc||{},visto=k=>b.en[k]||venc[k];
+  const ficha=k=>{const vb=b.en[k]||0,vv=venc[k]||0,v=vb+vv,s=spr[k]&&spr[k][0],t=tipo(k);
+   return`<div class="item${t?' jefe':''}">${caja(s,v&&s)}<div class="col" style="gap:.1cqw"><b>${v?ENOM[k][0]:'???'}</b><span class="nota">${v?ENOM[k][1]:t?'Aún no te has enfrentado a él.':'Aún no te has cruzado con él.'}</span></div><span class="col" style="gap:.1cqw;align-items:flex-end">${t?`<span class="tag" style="color:${t==='JEFE'?'var(--rojo)':'var(--f)'}">${t}</span>`:''}<span class="tag">${vb?vb+(vb===1?' BAJA':' BAJAS'):vv?(vv===1?'VENCIDO':'VENCIDO '+vv+' VECES'):''}</span></span></div>`};
+  body=`<span class="nota">${ks.filter(visto).length} de ${ks.length} descubiertos.</span>${GRUPOS_EN.map(([id,n,g])=>`<div class="grupo-en"><span class="tag au">${n.toUpperCase()}</span><span class="tag">${g.filter(visto).length} / ${g.length}</span></div><div class="grid g3">${g.map(ficha).join('')}</div>`).join('')}`}
  else if(tab==='armas'){const ks=Object.keys(ARMAS);body=`<span class="nota">${ks.filter(k=>b.armas.includes(k)).length} de ${ks.length} descubiertas.</span><div class="grid g3">${ks.map(k=>{const A=ARMAS[k],ok=b.armas.includes(k);
    return`<div class="item">${caja(icono(A.icono),ok)}<div class="col" style="gap:.1cqw"><b>${ok?A.n:'???'}</b>${ok?etiq(k)+`<span class="nota">${A.d}</span>`:'<span class="nota">Aún no la has tenido.</span>'}</div><span></span></div>`}).join('')}</div>`}
  else if(tab==='hist')body=htmlHistorias();

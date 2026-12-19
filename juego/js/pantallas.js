@@ -415,42 +415,60 @@ function irOpciones(volver){const esc0=escena;
   ok:()=>{cerrarModales();if(volver===irTitulo)irTitulo();else if(esc0==='mapa')irMapa();else volver&&volver()}};
  const d=modal(html,acc,'modal panel k opciones');for(const id of['vol','volm','vola']){const r=d.querySelector('#'+id);r.addEventListener('input',()=>{d.querySelector('#'+id+'n').textContent=Math.round(r.value*100)})}d.querySelector('#vol').addEventListener('input',e=>{OPC.sonido=+e.target.value;guardarOpc();audio();volumenes();sfx('moneda')});d.querySelector('#volm').addEventListener('input',e=>{OPC.musica=+e.target.value;guardarOpc();audio();volumenes()});d.querySelector('#vola').addEventListener('input',e=>{OPC.ambiente=+e.target.value;guardarOpc();audio();volAmbiente()});alEsc=acc.ok}
 /* ayuda por pestañas: se cambia de pestaña dentro del mismo cuadro, sin volver a pintarlo */
+/* «Cómo se juega»: el manual de a bordo. Cada sección: [nombre, subtítulo, [[título, texto], ...]] */
 const AYUDA={
- bas:['Lo básico',[
-  ['Objetivo','Cruza tres sectores y derrota a sus jefes: Ojo Rojo, la Reina del Enjambre y el Acorazado del Almirante.'],
-  ['Mapa','Elige el siguiente destino entre los conectados. Cada salto gasta combustible, raciones y sueldos. '+pers().n+' te persigue: si la barra llega al 100%, te embosca.'],
-  ['Destinos','Mercantes, pecios y planetas dan combate y botín. Las estaciones venden, reparan y contratan. Además: tormentas, mercado negro, astillero, refugio pirata, élites, arena de combate, faro abandonado, contrabandistas y nebulosa ciega. Cada uno ofrece sus propias decisiones.'],
-  ['Contratos y reputación','Acepta contratos en las estaciones. Mercantes, piratas y Armada recuerdan lo que haces: cambian precios, refugios y patrullas.'],
-  ['Muerte','Si caes, la partida termina, pero ganas renombre para el legado del capitán.'],
-  ['Cofre de botín','Al terminar una partida en la que hayas llegado lejos abres un cofre: madera, hierro u oro según hasta dónde llegaste. Eliges un premio entre tres.'],
-  ['Rango y logros','El renombre total te sube de rango y los logros dan renombre, uniformes y pinturas. Lo ves todo en el legado, en Logros y Taquilla.']]],
- com:['Combate',[
-  ['Controles','WASD o flechas, o mantén pulsado el ratón. En el móvil, pon el dedo en cualquier parte y arrástralo: aparece un mando virtual. Tus armas disparan solas al enemigo más cercano.'],
+ bas:['Lo básico','Tu primera travesía',[
+  ['Objetivo','Cruza los sectores de la ruta y vence a sus jefes. La primera ruta, la de Ojo Rojo, tiene tres: el Cinturón de Kessa, la Nebulosa del Velo y la Frontera de la Armada.'],
+  ['Prólogo','En tu primera partida puedes jugar la huida de Puerto Garfio: aprendes a luchar a pie y a pilotar el carguero. Dura unos tres minutos y no puedes morir.'],
+  ['Mapa','Elige el siguiente destino entre los conectados. Cada salto gasta combustible, raciones y sueldos. Alguien te persigue: si su barra llega al 100%, te embosca.'],
+  ['Destinos','Mercantes, pecios y planetas dan combate y botín. Las estaciones venden, reparan y contratan. También hay tormentas, mercado negro, astilleros, refugios, élites, arenas y más, cada uno con sus decisiones.'],
+  ['Contratos y reputación','Acepta encargos en las estaciones. Mercantes, piratas y Armada recuerdan lo que haces: cambian precios, refugios y patrullas.'],
+  ['Si caes','La partida termina, pero el renombre que ganaste se queda en tu legado. La partida se guarda sola en cada salto.']]],
+ com:['Combate','Armas, nave y habilidades',[
+  ['Controles','WASD o flechas, o mantén pulsado el ratón. En el móvil, pon el dedo en cualquier parte y arrástralo: sale un mando. Tus armas disparan solas al enemigo más cercano.'],
   ['Tres tipos','Abordaje a pie (créditos), duelo de naves con tus cazas (chatarra) y desembarco en planetas (mineral). Cada facción y cada sector tiene su propio escenario.'],
-  ['Abordajes por salas','En los cargueros y bases luchas sala a sala: al limpiar una, cruza la puerta de arriba para pasar a la siguiente.'],
-  ['Habilidad','Espacio o el botón redondo. Cada capitán tiene una habilidad y, con maestría, una alternativa que eliges al zarpar. En el espacio, la nave lanza una andanada de misiles.'],
-  ['Sinergias','Cada arma tiene etiquetas (energía, filo, explosivo, balística, fuego). Con 2 o 3 armas de la misma etiqueta se activan bonificaciones. Míralas en Capitán.'],
-  ['Subir de nivel','El botín da experiencia. Al subir de nivel eliges una mejora para el resto de la partida.']]],
- nav:['Nave y tripulación',[
-  ['Mejoras','Cañón, torretas, motor, escudo, blindaje y garfio. Se compran con créditos y piezas, y se ven en el casco: cada mejora añade piezas al dibujo de la nave.'],
-  ['Salas','Camarotes, esclusa, armería, bodega, enfermería y puente. El plano de la pestaña Salas muestra el interior, que cambia al mejorarlas; también lo verás al defender tu nave.'],
+  ['Abordajes por salas','En cargueros y bases luchas sala a sala: al limpiar una, cruza la puerta de arriba para pasar a la siguiente.'],
+  ['Habilidad','Espacio o el botón redondo. Cada capitán tiene la suya y, con maestría, una alternativa. En el espacio, la nave lanza una andanada de misiles.'],
+  ['Sinergias','Cada arma tiene etiquetas: energía, filo, explosivo, balística o fuego. Con dos o tres de la misma se activan bonificaciones. Míralas en Capitán.'],
+  ['Subir de nivel','El botín da experiencia. Al subir de nivel eliges una mejora para el resto de la partida.'],
+  ['Jefes y lugartenientes','Cada sector acaba en un jefe, y por el camino hay lugartenientes. Lee el aviso de cada uno: casi todos tienen un truco para vencerlos.']]],
+ nav:['Nave y tripulación','Tu carguero y su gente',[
+  ['Cargueros','Cada carguero reparte distinto casco, bodega, hangar, velocidad y armas, y los especiales tienen una ventaja y un coste. Los bloqueados se desbloquean con renombre y trofeos.'],
+  ['Mejoras','Cañón, torretas, motor, escudo, blindaje y garfio. Se compran con créditos y piezas, y se ven en el casco de la nave.'],
+  ['Salas','Camarotes, esclusa, armería, bodega, enfermería y puente. El plano de la pestaña Salas muestra el interior, que cambia al mejorarlas.'],
   ['Cazas','Reconstruye los derribados con chatarra y súbelos de nivel en el hangar: ganan vida y cambian de aspecto.'],
-  ['Tripulación','Te acompaña en los abordajes. Cuida su moral (raciones y sueldos) o desertará. Algunas parejas activan combinaciones.']]],
- leg:['Legado',[
-  ['Renombre','Cada partida suma renombre según lo lejos que llegues. Gástalo en Legado en ventajas y capitanes nuevos.'],
-  ['Maestría','Cada capitán sube de maestría con el renombre que gana. Da bonificaciones al zarpar y desbloquea su habilidad alternativa.'],
-  ['Marcas de Ojo Rojo','Al llegar al último sector se desbloquea la marca I, y así hasta la V. Cada marca hace la travesía más dura y da un 25% más de renombre.'],
-  ['Condiciones','Desde la segunda partida puedes zarpar con una condición (solo acero, sin mercado, lobo solitario o sin blanca) a cambio de renombre extra.'],
-  ['Pecio del caído','Si mueres, los restos de tu nave quedan en ese sector. En la siguiente partida puedes encontrarlos y rescatar parte del botín y un arma u objeto.'],
-  ['Reliquias','Con la ventaja Reliquia empiezas con un arma u objeto de la bitácora, entre los que ya hayas tenido.'],
-  ['Veteranos','Los tripulantes que lleguen lejos contigo pueden volver a contratarse en las estaciones en otras partidas.'],
-  ['Cadena del Leviatán','Una historia en cuatro partes repartida entre partidas. Busca un eco extraño en el Cinturón de Kessa para empezarla.'],
-  ['Bitácora','Desde el título: enemigos descubiertos, armas y objetos usados y tus récords.']]]};
-function irAyuda(volver=irTitulo){const ks=Object.keys(AYUDA);
- const d=modal(`<h3>Cómo se juega</h3><div class="tabs">${ks.map((k,i)=>`<button data-a="ayt" data-v="${k}" class="${i?'':'on'}">${AYUDA[k][0]}</button>`).join('')}</div>
-  ${ks.map((k,i)=>`<div class="col nota ayp" data-p="${k}" style="color:var(--ink);${i?'display:none':''}">${AYUDA[k][1].map(([t,x])=>`<span><b class="au">${t}.</b> ${x}</span>`).join('')}</div>`).join('')}<button data-a="ok">Entendido</button>`,
-  {ayt:(v,b)=>{d.querySelectorAll('[data-a="ayt"]').forEach(x=>x.classList.toggle('on',x===b));d.querySelectorAll('.ayp').forEach(x=>x.style.display=x.dataset.p===v?'':'none')},
-   ok:()=>{cerrarModales();if(escena==='mapa')irMapa();else if(volver===irTitulo)irTitulo()}})}
+  ['Tripulación','Te acompaña en los abordajes. Cuida su moral con raciones y sueldos o desertará. Algunas parejas activan combinaciones.'],
+  ['Veteranos y legendarios','Quien llega lejos contigo puede volver a contratarse en otras partidas. Los legendarios salen en los cofres y se embarcan en los preparativos.']]],
+ cam:['Campañas','La Carta del Vacío',[
+  ['La Carta','La carta que robas a Ojo Rojo marca la ruta. Al ganar su campaña se agrieta y enseña tres caras nuevas: tres campañas más.'],
+  ['Tres rutas','La ruta del Leviatán, el canto del Enjambre y el corazón del Velo. Cada una tiene sus sectores, sus enemigos, su perseguidor y sus reglas. Se eligen en la carta al empezar.'],
+  ['Fragmentos','Ganar cada una de esas tres rutas te da un fragmento de la carta. Cada fragmento que llevas la hace brillar más: las rutas siguientes serán más duras.'],
+  ['El Arca','Con los tres fragmentos se enciende la última cara. Al final te espera una puerta, y una decisión que se queda para siempre en tu legado.'],
+  ['Trofeos','Vencer a un lugarteniente da 1 trofeo, a un jefe 3 y ganar la campaña 5. Sirven para desbloquear cargueros de esa campaña.'],
+  ['Películas','Las campañas se abren y se cierran con su película. Toca para avanzar o pulsa Saltar. En Opciones puedes quitar los diálogos.']]],
+ leg:['Legado','Lo que queda entre partidas',[
+  ['Renombre','Cada partida suma renombre según lo lejos que llegues. Gástalo en Legado en ventajas y en capitanes nuevos.'],
+  ['Maestría','Cada capitán sube de maestría con el renombre que gana: da bonificaciones, su habilidad alternativa y los capítulos de su historia.'],
+  ['Preparativos','Antes de zarpar eliges marca (más dura, más renombre), condición, reliquias de la bitácora, módulo y tripulantes legendarios, según lo que tengas.'],
+  ['Pecio del caído','Si mueres, los restos de tu nave quedan en ese sector. En la siguiente partida puedes rescatar parte del botín y un arma u objeto.'],
+  ['Cofre de botín','Al terminar una partida en la que llegaste lejos abres un cofre de madera, hierro u oro. Eliges un premio entre tres.'],
+  ['Rango y logros','El renombre total te sube de rango, y los logros dan renombre, uniformes y pinturas. Lo ves en Legado.'],
+  ['Bitácora','Desde el título: enemigos descubiertos, armas y objetos que has usado y las historias de tus capitanes.']]]};
+function irAyuda(volver=irTitulo,tab='bas'){const ks=Object.keys(AYUDA);
+ const pagina=(k,i)=>{const[n,sub,L]=AYUDA[k];return`<div class="ay-pag ayp" data-p="${k}"${k===tab?'':' hidden'}><div class="ay-tit"><span class="lbl">${String(i+1).padStart(2,'0')} · ${sub}</span><h2 class="jt fo">${n}</h2></div>
+   <div class="ay-fichas">${L.map(([t,x],j)=>`<div class="ay-ficha"><span class="ay-num">${String(j+1).padStart(2,'0')}</span><b>${t}</b><p>${x}</p></div>`).join('')}</div></div>`};
+ const d=modal(`<div class="ay-cab"><span class="led on"></span><span class="lbl">Manual de a bordo</span><h3 class="jt">Cómo se juega</h3><span class="lbl ay-ayuda solo-pc">← → cambiar de sección · Esc cerrar</span></div>
+  <div class="ay-cuerpo"><div class="ay-indice tabs">${ks.map((k,i)=>`<button data-a="ayt" data-v="${k}" class="${k===tab?'on':''}"><span class="ay-n">${String(i+1).padStart(2,'0')}</span>${AYUDA[k][0]}</button>`).join('')}
+   <button class="tecla on ay-ok" data-a="ok">Entendido<span class="k2">Intro</span></button></div>
+   <div class="ay-pantalla bisel"><div class="crt">${ks.map(pagina).join('')}</div></div></div>`,
+  {ayt:v=>mostrar(v),ok:cerrar},'modal ayuda chapa rem k');
+ function mostrar(v){tab=v;d.querySelectorAll('[data-a="ayt"]').forEach(x=>x.classList.toggle('on',x.dataset.v===v));d.querySelectorAll('.ayp').forEach(x=>x.hidden=x.dataset.p!==v);const c=d.querySelector('.ay-pantalla .crt');if(c)c.scrollTop=0}
+ function cerrar(){removeEventListener('keydown',teclas,true);cerrarModales();if(escena==='mapa')irMapa();else if(volver===irTitulo)irTitulo()}
+ /* flechas para cambiar de sección; Intro o Esc para cerrar */
+ function teclas(e){if(!d.isConnected){removeEventListener('keydown',teclas,true);return}const i=ks.indexOf(tab);
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();mostrar(ks[(i+1)%ks.length])}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();mostrar(ks[(i+ks.length-1)%ks.length])}
+  else if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();e.stopPropagation();cerrar()}}
+ addEventListener('keydown',teclas,true)}
 
 function pantallaCompleta(){const d=document,j=d.documentElement;
  if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}

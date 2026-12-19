@@ -124,7 +124,7 @@ const PRUEBAS={
   await p.evaluate(()=>irNave('mej'));await p.click('[data-a="ran"][data-v="motor"]');await esperar(300);afirmar(await p.evaluate(()=>P.nave.up.motor===2),'no se compró el motor');
   const falta=await p.evaluate(()=>{const f=[];for(const t of Object.keys(FT))for(const nv of[1,2,3])if(!spr[spCaza(t,nv)])f.push(t+' '+nv);return f});afirmar(!falta.length,'faltan cazas: '+falta.join(', '));return p},
  'ayuda, legado por pestañas y modo de pruebas':async b=>{const p=await abrir(b);await p.click('[data-a="ayuda"]');
-  for(const t of['bas','com','nav','leg']){await p.click(`[data-a="ayt"][data-v="${t}"]`);afirmar(await p.isVisible(`.ayp[data-p="${t}"]`),'la ayuda no cambia a '+t)}await p.click('[data-a="ok"]');
+  for(const t of['bas','com','nav','cam','leg']){await p.click(`[data-a="ayt"][data-v="${t}"]`);afirmar(await p.isVisible(`.ayp[data-p="${t}"]`),'la ayuda no cambia a '+t)}await p.click('[data-a="ok"]');
   await p.click('[data-a="legado"]');for(const t of['ven','cap','des','rec']){await p.click(`[data-a="tab"][data-v="${t}"]`);afirmar(await p.isVisible(`[data-a="tab"][data-v="${t}"].on`),'el legado no cambia a '+t)}
   afirmar(!(await p.isVisible('#btnPruebas')),'el modo de pruebas se ve sin pedirlo');
   await p.goto(p.url()+'?pruebas=1');await p.waitForSelector('#btnPruebas');await partida(p);await p.click('#btnPruebas');
@@ -1109,6 +1109,11 @@ const PRUEBAS={
    /* escenarios del Arca */ks.push('pla|antesala|0|2','pla|antesala|1|2','esp|14|pecio|1','pla|anillos|0|2','pla|anillos|1|2','esp|15|pecio|1','pla|corazon|0|2','pla|corazon|1|2','esp|16|pecio|1');
    let max=0,maxK='';for(const k of ks){const t0=performance.now();construirEscenario(k);const d=performance.now()-t0;if(d>max){max=d;maxK=k}}return{n:ks.length,max:Math.round(max),maxK}});
   p.nota=`${t.n} escenarios; el más lento ${t.maxK}: ${t.max} ms${LENTO?' (CPU ×4 más lenta)':''}`;afirmar(t.max<(LENTO?2500:800),'un escenario tarda demasiado: '+p.nota);return p},
+ 'bitácora: todos los enemigos del juego salen, agrupados por campaña':async b=>{const p=await abrir(b);
+  const r=await p.evaluate(()=>{const piezas=['mina','cristal','nidosup','cristalOrden','cantor','portalK','brote'],g=GRUPOS_EN.flatMap(x=>x[2]);
+   return{sin:Object.keys(ENEM).filter(k=>!piezas.includes(k)&&!ENOM[k]),fuera:Object.keys(ENOM).filter(k=>!g.includes(k)),rep:g.filter((k,i)=>g.indexOf(k)!==i)}});
+  afirmar(!r.sin.length,'enemigos sin ficha en la bitácora: '+r.sin.join(', '));afirmar(!r.fuera.length&&!r.rep.length,'grupos de la bitácora mal hechos: '+[...r.fuera,...r.rep].join(', '));
+  await p.evaluate(()=>irBitacora('en'));await esperar(200);afirmar((await p.$$('.grupo-en')).length===5,'no salen los grupos de enemigos');return p},
  'cinemáticas: cada campaña abre y cierra con su película, y no quedan las viñetas antiguas':async b=>{const p=await abrir(b);
   const r=await p.evaluate(()=>{const esperadas={ojorojo:['a2','a3'],leviatan:['b1','b2'],enjambre:['c1','c2'],velo:['d1',null],arca:['e1','e2']},mal=[];
    for(const[id,[ini,fin]]of Object.entries(esperadas)){const c=CAMP_DATOS[id];if(!c){mal.push(id+': no existe');continue}

@@ -438,3 +438,49 @@ body.sinscan .mapa .crt-capa::after{background:linear-gradient(165deg,rgba(255,2
  .carta-v .frag .tenue{display:none}
  .carta-v .ficha-ruta p{font-size:max(1.1cqw,9px)}
 }
+
+/* ---------- «Cómo se juega»: manual de a bordo de tamaño fijo (no cambia al pasar de sección) ---------- */
+#ui .modal.ayuda{width:82cqw;height:46cqw;max-height:none;padding:1.5cqw 2cqw 1.8cqw;display:grid;grid-template-rows:auto minmax(0,1fr);gap:1.1cqw;overflow:hidden;border-radius:.6cqw}
+.ayuda .ay-cab{display:flex;align-items:center;gap:.8cqw;padding:0 .4cqw .9cqw;border-bottom:1px solid #0a0d11;box-shadow:0 1px 0 rgba(255,255,255,.04)}
+.ayuda .ay-cab h3{margin:0 0 0 .6cqw;font-size:2.6cqw;color:var(--tinta)}
+.ayuda .ay-ayuda{margin-left:auto}
+.ayuda .ay-cuerpo{display:grid;grid-template-columns:17cqw minmax(0,1fr);gap:1.3cqw;min-height:0}
+#ui .ayuda .ay-indice{flex-direction:column;gap:.7cqw;flex-wrap:nowrap}
+#ui .ayuda .ay-indice button{width:100%;justify-content:flex-start;min-height:max(3.6cqw,32px);text-align:left}
+.ayuda .ay-n{font:max(.78cqw,8px) Silkscreen,monospace;letter-spacing:.1em;color:#6c7584}
+#ui .ayuda .ay-indice button.on .ay-n{color:var(--f2)}
+.ayuda .ay-pantalla{min-height:0;padding:.6cqw}
+.ayuda .ay-pag{height:100%;overflow:auto;padding:1.4cqw 1.8cqw 3cqw;-webkit-mask-image:linear-gradient(#000 calc(100% - 3cqw),transparent);mask-image:linear-gradient(#000 calc(100% - 3cqw),transparent);scrollbar-width:thin;scrollbar-color:var(--f2) transparent}
+.ayuda .ay-pag[hidden]{display:none}
+.ayuda .ay-tit{display:flex;flex-direction:column;gap:.1cqw;margin-bottom:1.2cqw}
+.ayuda .ay-tit h2{margin:0;font-size:3.4cqw}
+.ayuda .ay-fichas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1cqw 1.4cqw}
+.ayuda .ay-ficha{position:relative;padding:.75cqw 1cqw .85cqw 3.1cqw;background:linear-gradient(90deg,rgba(255,176,70,.06),rgba(255,176,70,.015));border-left:2px solid var(--f2);border-radius:0 .35cqw .35cqw 0}
+.ayuda .ay-num{position:absolute;left:.9cqw;top:1cqw;font:max(.78cqw,8px)/1 Silkscreen,monospace;color:var(--f2);letter-spacing:.06em}
+.ayuda .ay-ficha b{display:block;font-weight:600;font-size:max(1.22cqw,11px);color:var(--f);letter-spacing:.01em}
+.ayuda .ay-ficha p{margin:.25cqw 0 0;font-size:max(1.08cqw,10.5px);line-height:1.38;color:#d3cdc1}
+/* «Entendido», al pie del índice */
+#ui .ayuda .ay-indice button.ay-ok{margin-top:auto;justify-content:flex-start;min-height:max(4.2cqw,34px)}
+@container (max-width:900px){
+ #ui .modal.ayuda{width:96cqw;height:53cqw;padding:1cqw 1.4cqw 1.3cqw;gap:.8cqw}
+ .ayuda .ay-pag{padding-bottom:3.4cqw}
+ .ayuda .ay-cab{padding-bottom:.6cqw}
+ .ayuda .ay-cab h3{font-size:3cqw}
+ .ayuda .ay-cuerpo{grid-template-columns:19cqw minmax(0,1fr);gap:1cqw}
+ #ui .ayuda .ay-indice{gap:.5cqw}
+ #ui .ayuda .ay-indice button{padding:0 .8cqw;gap:.6cqw}
+ .ayuda .ay-n{display:none}
+ .ayuda .ay-pag{padding:1cqw 1.2cqw}
+ .ayuda .ay-tit{margin-bottom:.8cqw}
+ .ayuda .ay-tit .lbl{display:none}
+ .ayuda .ay-tit h2{font-size:3.6cqw}
+ .ayuda .ay-fichas{gap:.8cqw 1cqw}
+ .ayuda .ay-ficha{padding:.6cqw .8cqw .7cqw 1cqw}
+ .ayuda .ay-num{display:none}
+ .ayuda .ay-ficha p{line-height:1.3}
+}
+
+/* ---------- bitácora: enemigos agrupados por campaña ---------- */
+.grupo-en{display:flex;justify-content:space-between;align-items:center;margin:1.2cqw 0 .5cqw;padding-bottom:.35cqw;border-bottom:1px solid #1c222b}
+.grupo-en:first-of-type{margin-top:.6cqw}
+#ui .item.jefe{box-shadow:inset .25cqw 0 0 var(--f2)}
