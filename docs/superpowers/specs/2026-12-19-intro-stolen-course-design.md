@@ -23,4 +23,4 @@ Una intro de estudio para abrir el juego o colgar como presentación: en menos d
 | 15,2–19 | Sello del estudio: una estela se posa en un anillo; SINGLE SEATER GAMES | campanada y acorde mayor final |
 
 ## Para quien lo haga
-Archivos en `herramientas/intro/`: `intro.html` (carga el juego y `intro.js`), `intro.js` (dibujo `renderAt(t)` y música `banda()`), `grabar.js` (Playwright → ffmpeg). Salida en `herramientas/intro/salida/`.
+La intro vive en `juego/js/intro.js` (dibujo `renderAt(t)`, música `banda()` y `introJuego(cb)`, que la enseña al abrir el juego tras «Pulsa para empezar»; un clic salta al sello del estudio, que no se salta). En `herramientas/intro/`: `intro.html` y `pagina.js` (la enseñan sola) y `grabar.js` (Playwright → ffmpeg). Salida en `herramientas/intro/salida/`.

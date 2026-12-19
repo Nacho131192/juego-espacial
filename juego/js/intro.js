@@ -3,7 +3,8 @@
    como en las cinemáticas. Usa las piezas del motor: la Carta (CINE.gema), el leviatán (CINE.B.pintaLev), la Mula y los cazas.
    - renderAt(t): pinta el instante t (función pura de t: lo mismo para el mismo t).
    - banda(): sintetiza la música y los efectos, a 48 kHz, con los mismos tiempos (T).
-   Diseño: docs/superpowers/specs/2026-12-19-intro-stolen-course-design.md. Grabación: herramientas/intro/grabar.js. */
+   - introJuego(cb): la intro al abrir el juego (la llama principal.js), con «Pulsa para empezar» y el salto al sello del estudio.
+   Diseño: docs/superpowers/specs/2026-12-19-intro-stolen-course-design.md. Grabación a vídeo: herramientas/intro/ (intro.html y grabar.js). */
 (()=>{
 const{cl,lerp,ease,azar,h2,fbm,ruido,rampa,q,Lam,tinte}=CINE;
 const W=640,H=360,DUR=19,C=2/R;/* C: una celda de trama (2 puntos reales) en píxeles lógicos */
@@ -121,16 +122,18 @@ function ruta(x0,x1,y,a=1,col='#5ce1ff'){if(x1<=x0)return;const X0=Math.round(x0
  for(let k=1;k<=3;k++){f.globalAlpha=a*[0,.32,.16,.07][k];f.fillRect(X0,Y-k*C,X1-X0,C);f.fillRect(X0,Y+k*C,X1-X0,C)}
  f.globalAlpha=a;f.fillStyle='#d8fbff';f.fillRect(X0,Y,X1-X0,C);f.restore()}
 
-function prepara(){
- A.neb=nebulosa(W+160,H,3.7);A.pl=planeta();A.E1=estrellas(1100,11);A.E2=estrellas(140,23);
+/* se prepara por tramos, cediendo el paso entre uno y otro para que la página no se quede colgada */
+const pausa=()=>new Promise(r=>setTimeout(r,0));
+async function prepara(){
+ A.neb=nebulosa(W+160,H,3.7);await pausa();A.pl=planeta();await pausa();A.E1=estrellas(1100,11);A.E2=estrellas(140,23);
  A.mula=CINE.curte(naveIm(40),{pw:14,ph:8,s:6});A.mulaP=naveIm(20);A.mulaS=tinte(A.mula,'#06070e',.62);
- A.cz=[CINE.curte(cazaIm(3.3),{pw:22,ph:12,s:3}),CINE.curte(cazaIm(2.3),{pw:18,ph:10,s:4}),cazaIm(1.6)];
+ A.cz=[CINE.curte(cazaIm(3.3),{pw:22,ph:12,s:3}),CINE.curte(cazaIm(2.3),{pw:18,ph:10,s:4}),cazaIm(1.6)];await pausa();
  /* el leviatán: un cuerpo inmenso, a contraluz, con el lomo tocado por una luz fría */
  const L=new Lam(1700,H);const lv=CINE.B.pintaLev(L,820,112,1560,340,{col:'#4a5866',vientre:'#5a646c',s:5}),[oex,oey]=lv.ojo,rpL=rampa('#4a5866');A.ojo=[oex,oey];
  /* párpado cerrado sobre el ojo: piel, una ranura oscura y el pliegue de arriba */
  L.zona(oex-16,oey-10,oex+16,oey+10,(X,Y,i,j)=>{const u=(X-oex)/15,v=(Y-oey)/8.5;if(u*u+v*v>1)return null;const rn=Math.abs(Y-oey-u*u*2)<.8;return rn?'#07090e':q(rpL,.42-v*.2+(fbm(X*.2,Y*.2)-.5)*.2+(v<-.55?.12:0),i,j)});
- L.sdeg(0,150,1700,140,'aba',1.1,.55);L.luz([[700,-260,560,1.25,[150,190,255]],[1250,-200,420,.8,[150,190,255]]],.1,{osc:[.55,.3],frio:1.25});A.lev=L.fin();
- A.nebC=nebulosa(W+200,H,8.3,NEC,NEA,.3);A.nebR=nebulosa(W+520,H,5.1,NER,NEP,.5);
+ L.sdeg(0,150,1700,140,'aba',1.1,.55);L.luz([[700,-260,560,1.25,[150,190,255]],[1250,-200,420,.8,[150,190,255]]],.1,{osc:[.55,.3],frio:1.25});A.lev=L.fin();await pausa();
+ A.nebC=nebulosa(W+200,H,8.3,NEC,NEA,.3);await pausa();A.nebR=nebulosa(W+520,H,5.1,NER,NEP,.5);await pausa();
  /* el título y el sello */
  const ct=10*C,tt='STOLEN COURSE',tw=anchoTxt(tt)*ct;
  A.tit=relieve(tw+12,7*ct+14,(X,Y)=>dentroTxt(tt,ct,X-4,Y-4),['#04121c','#123c52','#2f7e98','#86d8ec','#f2fdff'],{ext:4,y0:4,y1:4+7*ct,extC:'#03080e',extC2:'#0a2232',
@@ -357,10 +360,43 @@ async function banda(){const SR=48000,ctx=new OfflineAudioContext(2,SR*DUR,SR),r
  const buf=await ctx.startRendering();return[buf.getChannelData(0),buf.getChannelData(1)]}
 
 /* ================= arranque ================= */
-window.INTRO={T,DUR,W,H,renderAt:t=>renderAt(t),banda,listo:null};
-window.INTRO.listo=new Promise(ok=>addEventListener('load',()=>{setTimeout(()=>{
- [F,f]=cv2(W,H);F.id='intro';document.body.appendChild(F);prepara();ok(true)},50)}));
-/* vista directa en el navegador: intro.html?t=12 enseña ese instante; sin t, la reproduce (sin sonido) */
-window.INTRO.listo.then(()=>{const qs=new URLSearchParams(location.search);if(qs.has('grabar'))return;if(qs.has('t')){renderAt(+qs.get('t'));return}
- const t0=performance.now();const b=()=>{const t=(performance.now()-t0)/1000%DUR;renderAt(t);requestAnimationFrame(b)};b()});
+/* lienzo de la película: 640×360 lógicos, 1920×1080 reales */
+const lienzo=()=>{if(!F){[F,f]=cv2(W,H)}return F};
+let preparada=null;
+const preparar=()=>preparada||(preparada=(async()=>{lienzo();await prepara();return true})());
+/* suelta los dibujos grandes al acabar (son varias decenas de megas) */
+const liberar=()=>{for(const k in A)delete A[k];for(const k in BRI)delete BRI[k];preparada=null};
+window.INTRO={T,DUR,W,H,renderAt:t=>renderAt(t),banda,preparar,lienzo:()=>lienzo(),liberar};
+
+/* ================= la intro al arrancar el juego =================
+   1. «Pulsa para empezar» (el navegador no deja sonar nada hasta que el jugador toca la pantalla); mientras, se preparan dibujos y sonido.
+   2. Al pulsar, la intro con su sonido. El reloj es el del audio, así que imagen y sonido no se separan.
+   3. Un clic (o una tecla) durante la parte del juego salta al sello del estudio; el sello no se salta.
+   Al acabar llama a cb. Mientras dura, escena='intro' y el bucle del juego no pinta ni pone música. */
+function introJuego(cb){const escPrev=escena;escena='intro';
+ const cv=lienzo();cv.className='cine-trans intro-juego';cv.style.background='#000';JUEGO.appendChild(cv);
+ let estado='puerta',listo=false,pide=false,buf=null,src=null,gn=null,t0=0,tP=0,vivo=true;
+ const reloj=()=>AC&&AC.state==='running'&&src?AC.currentTime-t0:(performance.now()-tP)/1000;
+ /* la banda sonora, sintetizada aparte (no necesita el permiso del navegador) */
+ Promise.all([preparar(),banda().then(([l,r])=>{let pk=0;for(let i=0;i<l.length;i++)pk=Math.max(pk,Math.abs(l[i]),Math.abs(r[i]));const g=pk>0?.89/pk:1;for(let i=0;i<l.length;i++){l[i]*=g;r[i]*=g}buf=[l,r]}).catch(e=>console.error('intro: sonido',e))])
+  .then(()=>{listo=true;if(pide)empieza()}).catch(e=>{console.error('intro',e);cerrar()});
+ const suena=desde=>{if(!AC||!buf)return;try{const B=AC.createBuffer(2,buf[0].length,48000);B.copyToChannel(buf[0],0);B.copyToChannel(buf[1],1);
+   const s=AC.createBufferSource(),g=AC.createGain(),lim=AC.createDynamicsCompressor();lim.threshold.value=-6;lim.ratio.value=12;lim.attack.value=.002;lim.release.value=.15;
+   g.gain.value=1.7*Math.min(1,(OPC.sonido??.6)/.6);s.buffer=B;s.connect(g);g.connect(lim);lim.connect(AC.destination);s.start(0,desde);src=s;gn=g;t0=AC.currentTime-desde}catch(e){console.error('intro: audio',e)}};
+ const empieza=()=>{if(estado!=='puerta'||!vivo)return;estado='juega';tP=performance.now();suena(0)};
+ const salta=()=>{const t=reloj();if(t>=T.sello-.15)return;if(src&&AC){const g=gn,s=src,ta=AC.currentTime;g.gain.setTargetAtTime(0,ta,.04);setTimeout(()=>{try{s.stop()}catch(e){}},200);src=null}
+  tP=performance.now()-T.sello*1000;suena(T.sello)};
+ const toque=e=>{if(e&&e.type==='keydown'&&!['Escape',' ','Enter'].includes(e.key))return;if(e){e.preventDefault();e.stopPropagation()}audio();
+  if(estado==='puerta'){pide=true;if(listo)empieza()}else salta()};
+ cv.addEventListener('pointerdown',toque);addEventListener('keydown',toque,true);
+ const cerrar=()=>{if(!vivo)return;vivo=false;cv.removeEventListener('pointerdown',toque);removeEventListener('keydown',toque,true);if(src)try{src.stop(AC.currentTime+.05)}catch(e){}
+  cv.remove();liberar();if(escena==='intro')escena=escPrev==='intro'?'titulo':escPrev;cb&&cb()};
+ window.INTROcerrar=cerrar;
+ const cuadro=()=>{if(!vivo)return;
+  if(estado==='puerta'){f.setTransform(R,0,0,R,0,0);f.fillStyle='#000';f.fillRect(0,0,W,H);const a=.55+.45*Math.sin(performance.now()/1000*2.4);
+   f.textAlign='center';f.font='8px Silkscreen';f.fillStyle=pide&&!listo?'#4a5260':`rgba(160,170,184,${a.toFixed(2)})`;f.fillText(pide&&!listo?'PREPARANDO…':'PULSA PARA EMPEZAR',W/2,H/2+3)}
+  else{const t=reloj();if(t>=DUR){cerrar();return}renderAt(t)}
+  requestAnimationFrame(cuadro)};
+ cuadro()}
+window.introJuego=introJuego;
 })();

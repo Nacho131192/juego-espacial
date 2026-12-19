@@ -62,13 +62,15 @@ function bucle(ahora){const dt=Math.min(.05,(ahora-tPrev)/1000);tPrev=ahora;tGlo
   if(escena!=='combate'&&JOY)joyQuita();
   if(escena==='combate'&&C){if(C.estado==='jugando'||C.estado==='fin')pasoCombate(dt);if(C){dibujaCombate(G);hudAcc+=dt;if(hudAcc>.08){hudAcc=0;hudCombate(false)}}}
   else if((escena==='mapa'||escena==='estacion'||escena==='nave'||escena==='resultado')&&P&&P.mapa)dibujaMapa(G,tGlob);
-  else dibujaTitulo(G,tGlob);
-  musicaSegunEscena();
+  else if(escena!=='intro')dibujaTitulo(G,tGlob);
+  if(escena!=='intro')musicaSegunEscena();
  }catch(e){console.error(e)}
  requestAnimationFrame(bucle)}
 
 function arrancar(){crearProps();registrarBase();
- const ok=()=>{document.getElementById('carga')?.remove();irTitulo();revisaOrientacion();
+ /* la intro (intro.js) sale siempre al abrir el juego; no en las páginas de herramientas (SIN_INTRO) ni en las pruebas automáticas */
+ const conIntro=window.introJuego&&!window.SIN_INTRO&&!navigator.webdriver&&!/[?&]sinIntro/.test(location.search);
+ const ok=()=>{document.getElementById('carga')?.remove();if(conIntro)introJuego(irTitulo);else irTitulo();revisaOrientacion();
   nubeAlArrancar().then(c=>{if(c){toast('Cargado tu progreso más reciente de la nube.');if(escena==='titulo'&&!UI.querySelector('.capa'))irTitulo()}});requestAnimationFrame(bucle)};
  (document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(ok)}
 arrancar();
