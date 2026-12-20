@@ -41,7 +41,7 @@ function mapaPintura(d,pin){const p=PINTURAS[pin];if(!p||!p.c)return null;const 
 /* prims del casco del jugador con su pintura (los que no son del jugador no pasan por aquí) */
 const pintarCasco=(P,d,pin)=>{const M=mapaPintura(d,pin===undefined?pinturaAct():pin);return M?RE(P,M):P};
 
-/* pestaña Taquilla del legado */
+/* taquilla del legado: va al final de la pestaña «Desbloqueos y taquilla» */
 function htmlTaquilla(){
  const muestraCap=u=>{const id=P&&P.cap?P.cap.id:'varo';return im(retratoCap(id,72,u),6.4)};
  const muestraNave=p=>{const d=SHIPS.find(s=>s.id===(P&&P.nave?P.nave.id:'ballena'))||SHIPS[0],c=raster(...tamNave(d),shipP({canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},d,undefined,p)),k=Math.max(c.width,c.height)*2;return im(big(c,k,k),6.4)};

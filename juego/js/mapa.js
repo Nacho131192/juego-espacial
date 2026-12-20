@@ -92,7 +92,7 @@ function costeSalto(dest){const n=P.trip.length+1,atajo=dest!=null&&esAtajo(P.no
  return{combustible:corriente||naveEs('ballenavacio')?0:(id==='almirante'?2:1)+(atajo&&id!=='golondrina'?1:0),atajo,corriente,raciones:Math.ceil(n/2),sueldos:CAPITANES[P.cap.id].bonus.mecenas?0:Math.round(P.trip.reduce((a,c)=>a+c.sueldo,0)*ks)}}
 /* daño de las tormentas: la Golondrina, tan ligera, recibe el doble */
 const danoTormenta=()=>naveEs('golondrina')?2:1;
-function avancePersecucion(){let v=16-stNave(P).Velocidad*1.6-P.nave.up.motor*1.2;v*=[1,1,.75,.5][P.nave.salas.puente];if(P.nave.up.garfio)v*=.85;if(P.trip.some(c=>c.rama==='navegante'))v*=.75;if(P.rep.piratas>30)v*=.6;v*=marcaPersecucion();if(naveEs('morsa'))v*=1.15;if(naveEs('sombra'))v*=.5;return Math.max(3,Math.round(v))}
+function avancePersecucion(){let v=16-stNave(P).Velocidad*1.6-P.nave.up.motor*1.2;v*=[1,1,.75,.5][P.nave.salas.puente];if(P.nave.up.garfio)v*=.85;if(P.trip.some(c=>c.rama==='navegante'))v*=.75;if(P.rep.piratas>30)v*=.6;if(ventaja('fama'))v*=.85;v*=marcaPersecucion();if(naveEs('morsa'))v*=1.15;if(naveEs('sombra'))v*=.5;return Math.max(3,Math.round(v))}
 function saltar(id){const c=costeSalto(id),msgs=[];
  if(c.atajo&&Math.random()<.3){const d=Math.round(cascoMax(P)*.08*danoTormenta());P.nave.casco=Math.max(1,P.nave.casco-d);msgs.push('La ruta por la tormenta castiga el casco: −'+d+'.')}
  for(let i=1;i<c.combustible;i++)if(P.rec.combustible>=1)P.rec.combustible--;

@@ -9,7 +9,7 @@ function accionesPruebas(){const hay=()=>!!P&&!P.fin,enMapa=()=>hay()&&escena===
   ['Subir de nivel','El capitán sube un nivel al recoger el próximo botín en un combate a pie.',hay,()=>{P.cap.xp=9999}],
   ['Nave al máximo','Todas las mejoras y salas al tope, y los cazas a nivel 3.',hay,()=>{for(const R of RANURAS)P.nave.up[R.k]=R.ef.length-1;for(const S of SALAS)P.nave.salas[S.k]=S.ef.length-1;P.flota.forEach(f=>{f.nv=3;f.hp=fmax(f)});P.nave.casco=cascoMax(P);registrarNave()}],
   ['Revelar el mapa','Ves todos los destinos del sector.',enMapa,()=>{P.mapa.nodos.forEach(n=>n.visto=1)}],
-  ['Saltar de sector','Pasas al siguiente sector sin el jefe.',()=>hay()&&!ultimoSector(),()=>{fallanContratos();P.sector++;P.mapa=generarSector(P.sector);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;P.amenaza=10;P.pendiente=null;ICONOS_MAPA=null}],
+  ['Saltar de sector','Pasas al siguiente sector sin el jefe.',()=>hay()&&!ultimoSector(),()=>{fallanContratos();P.sector++;P.mapa=generarSector(P.sector);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;cartasSector();P.amenaza=amenazaIni();P.pendiente=null;ICONOS_MAPA=null}],
   ['Persecución a cero','El perseguidor vuelve al 10%.',hay,()=>{P.amenaza=10}],
   ['Ganar el combate','Acaba con todos los enemigos del combate en curso.',()=>!!C,()=>{for(const e of C.en)e.hp=0;if(C.jefe)C.jefe.hp=0;if(C.timer>.2)C.timer=.1}],
   ['Dar los legendarios','Los cuatro tripulantes legendarios pasan a tu legado.',()=>true,()=>{LEG.legend=[...LEGENDARIOS];guardarLegado()}],

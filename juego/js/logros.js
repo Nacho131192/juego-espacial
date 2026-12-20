@@ -77,13 +77,17 @@ function logrosCombate(victoria,jefe,vidaPct){if(!victoria)return;LEG.rec.jefesV
  if(jefe&&!LEG.rec.jefesV.includes(jefe))LEG.rec.jefesV.push(jefe);
  if(jefe&&vidaPct>.5)darLogro('intacto');comprobarLogros()}
 
-/* pestaña Logros del legado */
-function htmlLogros(){const r=rangoAct(),R=RANGOS[r],S=RANGOS[r+1],hechos=LEG.logros||[];
+/* «Hoja de servicio» del legado (rango, récords y logros) */
+/* «Hoja de servicio» del legado: rango con su escala y récords a la izquierda, logros a la derecha */
+function htmlHoja(){const r=rangoAct(),R=RANGOS[r],S=RANGOS[r+1],hechos=LEG.logros||[];
  const barra=S?Math.round((LEG.total-R.min)/(S.min-R.min)*100):100;
- return`<div class="panel rango-panel"><div class="col" style="gap:.2cqw;flex:1"><span class="tag au">RANGO ${r+1} DE ${RANGOS.length}</span><h3 class="dorado" style="margin:0">${R.n}</h3>
-  <div class="barra-rango"><i style="width:${barra}%"></i></div><span class="nota">${S?`${LEG.total} / ${S.min} de renombre total para <b>${S.n}</b>: ${textoPremioRango(S)}.`:'Has llegado a lo más alto.'}</span></div></div>
-  <h3 style="margin:.6cqw 0">Logros (${hechos.length}/${Object.keys(LOGROS).length})</h3><div class="grid g3">${Object.entries(LOGROS).map(([id,l])=>{const h=hechos.includes(id),p=l.pr&&!h?l.pr():null;
-  return`<div class="item logro${h?' hecho':''}"><div class="col" style="gap:.1cqw;flex:1"><b${h?' class="au"':''}>${l.n}</b><span class="nota">${l.d}</span><span class="nota ${h?'vd':'dim'}">${[l.ren?'+'+l.ren+' renombre':'',l.cosm?nombreCosm(l.cosm):'',l.cap?'Capitán: '+CAPITANES[l.cap].n:''].filter(Boolean).join(' · ')}</span></div>${h?'<span class="tag vd">HECHO</span>':p&&p[1]>1?`<span class="tag">${Math.min(p[0],p[1])}/${p[1]}</span>`:''}</div>`}).join('')}</div>`}
+ return`<div class="leg-hoja"><div class="col" style="gap:.8cqw"><div class="panel rango-panel col" style="align-items:stretch;gap:.3cqw"><span class="tag au">RANGO ${r+1} DE ${RANGOS.length}</span><h3 class="dorado" style="margin:0">${R.n}</h3>
+  <div class="barra-rango"><i style="width:${barra}%"></i></div><span class="nota">${S?`${LEG.total} / ${S.min} de renombre total para <b>${S.n}</b>: ${textoPremioRango(S)}.`:'Has llegado a lo más alto.'}</span>
+  <div class="leg-escala">${RANGOS.map((x,k)=>`<div class="${k<r?'ya':k===r?'act':''}"><span>${k===r?'▶ ':''}${x.n}</span><span>${x.min}</span></div>`).join('')}</div></div>
+  <div class="panel col" style="gap:.3cqw;align-items:stretch"><span class="tag au">RÉCORDS</span><div class="stats"><span class="dim">Partidas</span><span>${LEG.rec.partidas}</span><span class="dim">Victorias</span><span>${LEG.rec.victorias}</span><span class="dim">Sector más lejano</span><span>${LEG.rec.sector}</span><span class="dim">Combates ganados</span><span>${LEG.rec.combates}</span><span class="dim">Renombre total</span><span>${LEG.total}</span><span class="dim">Trofeos</span><span>${trofeos()}</span></div></div></div>
+  <div class="col" style="gap:.5cqw"><div class="fila" style="justify-content:space-between"><span class="tag au">LOGROS · ${hechos.length} / ${Object.keys(LOGROS).length}</span><button class="sec" data-a="bit">Abrir la bitácora</button></div>
+  <div class="grid g2">${Object.entries(LOGROS).map(([id,l])=>{const h=hechos.includes(id),p=l.pr&&!h?l.pr():null;
+  return`<div class="item logro${h?' hecho':''}"><div class="col" style="gap:.1cqw;flex:1"><b${h?' class="au"':''}>${l.n}</b><span class="nota">${l.d}</span><span class="nota ${h?'vd':'dim'}">${[l.ren?'+'+l.ren+' renombre':'',l.cosm?nombreCosm(l.cosm):'',l.cap?'Capitán: '+CAPITANES[l.cap].n:''].filter(Boolean).join(' · ')}</span></div>${h?'<span class="tag vd">HECHO</span>':p&&p[1]>1?`<span class="tag">${Math.min(p[0],p[1])}/${p[1]}</span>`:''}</div>`}).join('')}</div></div></div>`}
 /* pantalla final: la barra de rango sube desde donde empezó la partida, y debajo lo conseguido */
 function htmlRangoFin(tot0){const r0=rangoDe(tot0),r1=rangoAct(),L=(P.logrosNuevos||[]).map(id=>LOGROS[id]),Rn=(P.rangosNuevos||[]).map(i=>RANGOS[i]);
  return`<div class="rango-fin" data-t0="${tot0}" data-t1="${LEG.total}"><div class="fila" style="justify-content:space-between;flex-wrap:nowrap"><span class="tag au rango-n">${RANGOS[r0].n.toUpperCase()}</span><span class="nota rango-c"></span></div><div class="barra-rango"><i></i></div></div>

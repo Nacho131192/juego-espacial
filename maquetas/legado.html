@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta · Legado del capitán</title>
+<style>
+@font-face{font-family:"IBM Plex Sans Condensed";src:url(../juego/fuentes/plexcond400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"IBM Plex Sans Condensed";src:url(../juego/fuentes/plexcond600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:"Jersey 10";src:url(../juego/fuentes/jersey10.woff2) format("woff2")}
+@font-face{font-family:Silkscreen;src:url(../juego/fuentes/silkscreen.woff2) format("woff2")}
+:root{color-scheme:dark;--f:#ffb547;--f2:#b7782a;--fb:rgba(255,176,70,.09);--m0:#0b0e12;--m1:#161a21;--m2:#20252e;--m3:#2c333e;--m4:#465060;--tinta:#ece6da;--tenue:#a29d92;--rojo:#ff6464;--oro:#f2c14e;--ok:#7ee0a0;--azul:#7cc4ff;--vio:#c79bff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#050608;color:var(--tinta);font:400 15px/1.4 "IBM Plex Sans Condensed",system-ui,sans-serif}
+.lbl{font:400 11px Silkscreen,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--tenue)}
+/* panel de decisiones */
+.mando{max-width:1280px;margin:0 auto;padding:22px 20px 8px;display:grid;gap:14px}
+.mando h1{margin:0;font:400 34px "Jersey 10";letter-spacing:.02em;color:var(--f)}
+.mando p{margin:0;color:var(--tenue);max-width:80ch}
+.opciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grupo{background:var(--m1);border:1px solid #06080b;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.grupo .lbl{color:var(--f)}
+.sel{display:flex;flex-wrap:wrap;gap:6px}
+.sel button{font:600 13px "IBM Plex Sans Condensed";color:var(--tinta);background:linear-gradient(180deg,#343c48,#232931);border:1px solid #06080b;border-radius:4px;padding:6px 10px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.sel button.on{background:linear-gradient(180deg,#5a4120,#3a2a14);border-color:var(--f2);color:var(--f)}
+.grupo small{color:var(--tenue);font-size:12.5px}
+/* pantalla del juego, 16:9 como en el juego */
+.marco{max-width:1280px;margin:0 auto;padding:6px 20px 18px}
+.pantalla{container-type:inline-size;aspect-ratio:16/9;width:100%;background:radial-gradient(120% 80% at 50% 0%,#141a22,#0a0d11 70%);border:1px solid #1e242c;border-radius:4px;overflow:hidden;position:relative}
+.vista{position:absolute;inset:0;padding:2.2cqw 1.6cqw 1.4cqw;display:flex;flex-direction:column;gap:1cqw;font-size:1.17cqw}
+.cab{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #262c35;padding-bottom:.8cqw}
+.cab h2{margin:.2cqw 0 0;font:400 3cqw "Jersey 10";letter-spacing:.03em}
+.tag{font:400 .8cqw Silkscreen,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tenue)}
+.tag.au{color:var(--f)}.tag.vd{color:var(--ok)}.tag.rj{color:var(--rojo)}.tag.az{color:var(--azul)}
+.btn{font:600 1.05cqw "IBM Plex Sans Condensed";color:#1a1206;background:linear-gradient(180deg,#ffc76a,#e79a2c);border:1px solid #6b4612;border-radius:.35cqw;padding:.45cqw 1cqw;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 .2cqw 0 #0a0c10;white-space:nowrap}
+.btn.sec{color:var(--tinta);background:linear-gradient(180deg,#343c48,#232931);border-color:#06080b}
+.btn[disabled]{background:#161a20;color:#5b626c;border-color:#06080b;box-shadow:none}
+.tabs{display:flex;gap:.6cqw}
+.tabs span{font:600 1cqw "IBM Plex Sans Condensed";text-transform:uppercase;letter-spacing:.03em;padding:.55cqw 1.1cqw;border-radius:.35cqw;background:linear-gradient(180deg,#2c333e,#1c2129);border:1px solid #06080b;color:var(--tinta);display:flex;gap:.5cqw;align-items:center}
+.tabs span::before{content:"";width:.5cqw;height:.5cqw;border-radius:50%;background:#0a0c10}
+.tabs span.on{border-color:var(--f2);color:var(--f);box-shadow:0 0 0 1px var(--f2) inset}
+.tabs span.on::before{background:var(--f);box-shadow:0 0 .5cqw var(--f)}
+.tabs span.nueva{position:relative}
+.tabs span.nueva::after{content:"NUEVA";position:absolute;top:-.9cqw;right:-.3cqw;font:400 .6cqw Silkscreen;color:var(--ok)}
+.cuerpo{flex:1;background:rgba(10,13,17,.6);border:1px solid #1e242c;border-radius:.3cqw;padding:1cqw;overflow:auto;display:flex;flex-direction:column;gap:.8cqw}
+.nota{color:var(--tenue);font-size:.95cqw;line-height:1.3}
+b{font-weight:600}
+.au{color:var(--f)}
+/* chapa de renombre */
+.chapa{display:flex;align-items:center;gap:.8cqw;background:linear-gradient(180deg,#1d222a,#12161b);border:1px solid #06080b;border-radius:.4cqw;padding:.5cqw .9cqw;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.chapa .num{font:400 2.4cqw "Jersey 10";color:var(--oro);line-height:1}
+.barra{height:.55cqw;background:#06080b;border-radius:.3cqw;overflow:hidden;border:1px solid #000}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--f2),var(--f));box-shadow:0 0 .6cqw var(--f)}
+/* cartas de ventaja */
+.carta{position:relative;background:linear-gradient(180deg,#1c2129,#14181e);border:1px solid #06080b;border-radius:.35cqw;padding:.7cqw .8cqw;display:flex;flex-direction:column;gap:.35cqw;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.carta.on{border-color:#2f6b47;box-shadow:inset 0 0 0 1px #2f6b47}
+.carta.bloq{opacity:.5}
+.carta.nueva::after{content:"NUEVA";position:absolute;top:.5cqw;right:.6cqw;font:400 .6cqw Silkscreen;color:var(--ok)}
+.carta b{font-size:1.1cqw}
+.carta .pie{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:.6cqw}
+.precio{font:400 1.25cqw "Jersey 10";color:var(--oro)}
+.precio s{color:#6d6658;font-size:.85em;margin-right:.3cqw}
+.ico{width:2.2cqw;height:2.2cqw;flex:none;border-radius:.3cqw;display:grid;place-items:center;font:400 1.3cqw "Jersey 10";border:1px solid #06080b}
+/* ramas: un color por rama */
+.r-prov{--r:#f2c14e}.r-comb{--r:#ff7a6a}.r-flota{--r:#7cc4ff}.r-rel{--r:#c79bff}
+.ico{background:color-mix(in srgb,var(--r) 18%,#0b0e12);color:var(--r)}
+.rama-t{display:flex;align-items:center;gap:.5cqw;font:400 .85cqw Silkscreen;letter-spacing:.06em;text-transform:uppercase;color:var(--r)}
+.rama-t::before{content:"";width:.8cqw;height:.8cqw;background:var(--r);border-radius:.15cqw}
+/* A: ramas en columnas */
+.cols4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9cqw;flex:1}
+.col{display:flex;flex-direction:column;gap:.55cqw}
+.enlace{width:2px;height:.6cqw;margin:-.55cqw auto;background:var(--r);opacity:.6}
+/* B: panel lateral del capitán */
+.dos{display:grid;grid-template-columns:22cqw minmax(0,1fr);gap:1cqw;flex:1;min-height:0}
+.lado{background:linear-gradient(180deg,#171b22,#101318);border:1px solid #06080b;border-radius:.4cqw;padding:1cqw;display:flex;flex-direction:column;gap:.8cqw}
+.retrato{width:6cqw;height:6cqw;border-radius:.3cqw;background:#06080b;border:1px solid #2c333e;display:grid;place-items:center;font:400 3cqw "Jersey 10";color:var(--f2)}
+.stats{display:grid;grid-template-columns:1fr auto;gap:.25cqw .8cqw;font-size:.95cqw}
+.stats span:nth-child(odd){color:var(--tenue)}
+.lista{display:flex;flex-direction:column;gap:.45cqw}
+.fila{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;min-height:3.4cqw;gap:.8cqw;align-items:center;background:linear-gradient(180deg,#1c2129,#14181e);border:1px solid #06080b;border-radius:.3cqw;padding:.45cqw .7cqw}
+.fila.on{border-color:#2f6b47}.fila.bloq{opacity:.5}
+.fila .t{display:flex;flex-direction:column}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6cqw}
+/* C: lista + detalle */
+.ld{display:grid;grid-template-columns:minmax(0,1fr) 30cqw;gap:1cqw;flex:1;min-height:0}
+.mini{display:flex;align-items:center;gap:.6cqw;padding:.4cqw .6cqw;border-radius:.3cqw;border:1px solid transparent;font-size:1cqw}
+.mini.sel{background:var(--fb);border-color:var(--f2)}
+.mini .precio{margin-left:auto;font-size:1.1cqw}
+.mini.on .precio{color:var(--ok);font:400 .7cqw Silkscreen}
+.detalle{background:linear-gradient(180deg,#1c2129,#12161b);border:1px solid #06080b;border-radius:.4cqw;padding:1.3cqw;display:flex;flex-direction:column;gap:.8cqw}
+.detalle h3{margin:0;font:400 2.4cqw "Jersey 10";color:var(--f)}
+.efecto{background:#0b0e12;border:1px solid #232a33;border-radius:.3cqw;padding:.7cqw .9cqw;display:grid;grid-template-columns:auto 1fr;gap:.3cqw .8cqw;font-size:1cqw}
+.efecto .ok{color:var(--ok)}
+/* hoja de servicio */
+.hoja{display:grid;grid-template-columns:26cqw minmax(0,1fr);gap:1cqw;flex:1}
+.logro{display:flex;gap:.6cqw;align-items:center;background:linear-gradient(180deg,#1c2129,#14181e);border:1px solid #06080b;border-radius:.3cqw;padding:.45cqw .7cqw}
+.logro.hecho{border-color:#2f6b47}
+.logro .t{flex:1;display:flex;flex-direction:column}
+.medalla{width:1.8cqw;height:1.8cqw;border-radius:50%;background:#0b0e12;border:1px solid #2c333e;flex:none}
+.logro.hecho .medalla{background:radial-gradient(circle at 35% 35%,#ffe08a,#b7782a);border-color:#6b4612}
+.rango{display:flex;flex-direction:column;gap:.4cqw;background:linear-gradient(180deg,#1d222a,#12161b);border:1px solid #06080b;border-radius:.4cqw;padding:1cqw}
+.rango h3{margin:0;font:400 2.4cqw "Jersey 10";color:var(--oro)}
+.escala{display:flex;flex-direction:column;gap:.2cqw;font-size:.9cqw}
+.escala div{display:flex;justify-content:space-between;color:var(--tenue)}
+.escala div.ya{color:var(--tinta)}.escala div.act{color:var(--f)}
+/* tabla de precios */
+.precios{max-width:1280px;margin:0 auto;padding:0 20px 30px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:5px 8px;border-bottom:1px solid #1e242c;text-align:left}
+th{font:400 10px Silkscreen;letter-spacing:.06em;color:var(--tenue);text-transform:uppercase}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+td.n.f{color:var(--f);font-weight:600}
+tr.nueva td:first-child::after{content:" · nueva";color:var(--ok);font-size:12px}
+.resumen{background:var(--m1);border:1px solid var(--f2);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.resumen ul{margin:0;padding-left:18px;color:var(--tinta)}
+.resumen li{margin:2px 0}
+.check{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:4px;background:var(--m2);cursor:pointer;border:1px solid #06080b}
+.check input{margin-top:3px;accent-color:var(--f)}
+.check b{color:var(--tinta)}
+.check span{color:var(--tenue);font-size:13px}
+.nuevas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:900px){.opciones,.precios,.nuevas{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section class="mando">
+ <span class="lbl">Maqueta · no está en el juego todavía</span>
+ <h1>Legado del capitán, rehecho</h1>
+ <p>Pulsa las opciones y la pantalla de abajo cambia al momento. Al final tienes la tabla de precios y un resumen con lo que hayas elegido: dime qué te quedas y lo monto.</p>
+ <div class="opciones">
+  <div class="grupo"><span class="lbl">1 · Cómo se ve la pantalla</span><div class="sel" data-k="dis">
+   <button data-v="A">A · Ramas</button><button data-v="B">B · Ficha del capitán</button><button data-v="C">C · Lista y detalle</button></div>
+   <small id="d-dis"></small></div>
+  <div class="grupo"><span class="lbl">2 · Pestañas</span><div class="sel" data-k="tab">
+   <button data-v="6">Como ahora (6)</button><button data-v="5">Logros + Récords (5)</button><button data-v="4">Además, Taquilla dentro de Desbloqueos (4)</button></div>
+   <small id="d-tab"></small></div>
+  <div class="grupo"><span class="lbl">3 · Subida de precios</span><div class="sel" data-k="cur">
+   <button data-v="2">Suave ×2</button><button data-v="2.5">Media ×2,5</button><button data-v="3">Dura ×3</button></div>
+   <small id="d-cur"></small></div>
+ </div>
+ <div class="grupo"><span class="lbl">4 · Ventajas nuevas: marca las que quieras (mínimo 3)</span><div class="nuevas" id="nuevas"></div></div>
+ <div class="grupo"><span class="lbl">5 · Qué pestaña ver en la maqueta</span><div class="sel" data-k="ver" id="ver"></div></div>
+</section>
+<section class="marco"><div class="pantalla" id="pantalla"></div></section>
+<section class="precios">
+ <div class="grupo"><span class="lbl">Precios: ahora y con la subida elegida</span><table id="tabla"></table></div>
+ <div class="resumen"><span class="lbl" style="color:var(--f)">Tu elección</span><ul id="resumen"></ul>
+  <small style="color:var(--tenue)">Para calcular: una partida perdida en el sector 3 da unos 80 de renombre; una ganada, entre 200 y 250 (más con marcas). Cada logro, de 10 a 60, y un reto, 80.</small></div>
+</section>
+<script>
+/* ---------- datos ---------- */
+const RAMAS={prov:['Provisiones','r-prov'],comb:['Combate','r-comb'],flota:['Nave y tripulación','r-flota'],rel:['Reliquias','r-rel']};
+const BASE=[
+ {id:'contactos',n:'Contactos',d:'Empiezas con +60 créditos.',c:15,r:'prov',i:'¢',ef:[['Créditos al zarpar','120 → 180']]},
+ {id:'despensa',n:'Despensa llena',d:'Empiezas con +6 raciones y +2 combustible.',c:15,r:'prov',i:'≡',ef:[['Raciones','12 → 18'],['Combustible','8 → 10']]},
+ {id:'chatarrero',n:'Chatarrero',d:'Empiezas con +30 chatarra y +10 piezas.',c:20,r:'prov',i:'⚙',ef:[['Chatarra','40 → 70'],['Piezas','15 → 25']]},
+ {id:'veterano',n:'Veterano',d:'El capitán empieza con +6 vida máxima y +10% daño.',c:40,r:'comb',i:'✚',ef:[['Vida máxima','+6'],['Daño','+10%']]},
+ {id:'escuadrilla',n:'Escuadrilla',d:'Empiezas con un caza pesado extra.',c:35,r:'flota',i:'✈',ef:[['Cazas al zarpar','1 → 2']]},
+ {id:'leales',n:'Tripulación leal',d:'La moral de la tripulación inicial empieza al 100%.',c:25,r:'flota',i:'♥',ef:[['Moral inicial','100%']]},
+ {id:'astillero',n:'Astillero de legado',d:'Antes de zarpar eliges un módulo de inicio: torreta, escudo, blindaje o postquemador.',c:35,r:'flota',i:'⌂',ef:[['Módulo de inicio','a elegir']]},
+ {id:'reliquia',n:'Reliquia de familia',d:'Antes de zarpar eliges un arma u objeto que hayas tenido en otra partida.',c:30,r:'rel',i:'◆',ef:[['Huecos de reliquia','1']]},
+ {id:'reliquia2',n:'Cofre de reliquias',d:'Un segundo hueco de reliquia.',c:60,r:'rel',i:'◆',req:'reliquia',ef:[['Huecos de reliquia','2']]}];
+const NUEVAS=[
+ {id:'puerto',n:'Amigos en el puerto',d:'Empiezas con +15 de reputación con los mercantes: las tiendas te cobran un 6% menos.',c:90,r:'prov',i:'⚓',ef:[['Reputación mercante','0 → 15'],['Precios en tiendas','−6%']]},
+ {id:'botin',n:'Botín de la casa',d:'El primer cofre de botín de cada partida es, como mínimo, de hierro.',c:130,r:'prov',i:'▣',ef:[['Primer cofre','madera → hierro']]},
+ {id:'cartas',n:'Cartas del contrabandista',d:'Al entrar en cada sector ves los destinos a dos saltos de distancia.',c:110,r:'flota',i:'✦',ef:[['Mapa al entrar','2 saltos visibles']]},
+ {id:'fama',n:'Fama temible',d:'La persecución empieza a cero y sube un 15% más despacio.',c:100,r:'flota',i:'☠',ef:[['Persecución inicial','10% → 0%'],['Velocidad de subida','−15%']]},
+ {id:'instructor',n:'Instructor de abordaje',d:'El capitán empieza en nivel 2, con una mejora a elegir.',c:140,r:'comb',i:'★',req:'veterano',ef:[['Nivel inicial','1 → 2'],['Mejora','a elegir']]},
+ {id:'voluntad',n:'Última voluntad',d:'Una vez por partida, si el capitán cae a pie, se levanta con el 40% de la vida.',c:250,r:'comb',i:'✝',req:'veterano',ef:[['Segunda vida','1 por partida'],['Vida al levantarse','40%']]}];
+const COMPRADAS=['contactos','despensa','veterano','reliquia'];
+const REN={disp:340,total:1180,trofeos:7};
+const RANGOS=[['Grumete',0],['Marinero',60],['Contramaestre',150],['Corsario',350],['Capitán de presa',700],['Comodoro',1200],['Almirante pirata',2000],['Leyenda del vacío',3200]];
+const LOGROS=[['Primera sangre','Gana tu primer combate.',1,'+10'],['Tierra firme','Gana un desembarco planetario.',1,'+10'],['Cazador de jefes','Derrota a 3 jefes.',1,'+30'],['Contrabandista','Termina una partida con 500 créditos.',0,'+20'],['Sin un rasguño','Gana un combate sin recibir daño.',1,'+20'],['La flota entera','Ten 4 cazas a la vez.',0,'+30'],['Leyenda del Leviatán','Termina la ruta del Leviatán.',0,'Uniforme'],['Arqueólogo','Encuentra 5 fragmentos de la Carta.',0,'+40'],['Coleccionista','Descubre 50 enemigos en la bitácora.',0,'+60']];
+const DIS={A:'Las ventajas en cuatro columnas por rama (Provisiones, Combate, Nave y tripulación, Reliquias). Las que piden otra antes van debajo, unidas con una línea. Se ve de un vistazo qué te falta de cada tipo.',
+ B:'Columna fija a la izquierda con tu rango, el renombre y los récords; a la derecha, la pestaña. Las ventajas, en filas compactas agrupadas por rama. El rango y los récords se ven desde cualquier pestaña.',
+ C:'Lista corta a la izquierda y una ficha grande a la derecha con qué cambia exactamente en tu partida y el botón de comprar. Más claro, pero ves una ventaja cada vez. Muy cómodo en el móvil.'};
+const TABD={6:'Ventajas · Capitanes · Logros · Taquilla · Desbloqueos · Récords.',5:'Logros y Récords se juntan en «Hoja de servicio»: el rango con su escala, los récords y los logros en una sola pantalla.',4:'Además, la Taquilla (uniformes y pinturas) pasa a ser una sección de Desbloqueos. Quedan cuatro pestañas.'};
+const CURD={2:'Comprarlas todas cuesta unas 6–7 partidas.',2.5:'Comprarlas todas cuesta unas 8–9 partidas.',3:'Comprarlas todas cuesta unas 10–12 partidas.'};
+/* ---------- estado ---------- */
+const S={dis:'B',tab:'5',cur:'2.5',ver:'ven',nuevas:new Set(['puerto','fama','instructor','voluntad']),selC:'instructor'};
+const redondea=v=>Math.round(v/5)*5;
+const coste=m=>m.nueva?m.c:redondea(m.c*+S.cur);
+const lista=()=>[...BASE,...NUEVAS.filter(m=>S.nuevas.has(m.id)).map(m=>({...m,nueva:1}))];
+const tiene=m=>COMPRADAS.includes(m.id),falta=m=>m.req&&!COMPRADAS.includes(m.req);
+/* ---------- piezas ---------- */
+const ico=m=>`<span class="ico ${RAMAS[m.r][1]}">${m.i}</span>`;
+const pie=m=>tiene(m)?'<span class="tag vd">COMPRADA</span>':`<span class="precio">${m.nueva?'':`<s>${m.c}</s>`}${coste(m)}</span><span class="btn"${REN.disp<coste(m)||falta(m)?' disabled':''}>Comprar</span>`;
+const carta=m=>`<div class="carta ${RAMAS[m.r][1]}${tiene(m)?' on':''}${falta(m)?' bloq':''}${m.nueva?' nueva':''}"><div style="display:flex;gap:.6cqw;align-items:center">${ico(m)}<b>${m.n}</b></div><span class="nota">${m.d}${falta(m)?` <span class="au">Necesita ${BASE.find(x=>x.id===m.req).n.toLowerCase()}.</span>`:''}</span><div class="pie">${pie(m)}</div></div>`;
+const rangoAct=()=>{let i=0;RANGOS.forEach((r,k)=>{if(REN.total>=r[1])i=k});return i};
+const chapa=()=>{const r=rangoAct(),sig=RANGOS[r+1];return`<div class="chapa"><div style="display:flex;flex-direction:column"><span class="tag">Renombre</span><span class="num">${REN.disp}</span></div><div style="flex:1;display:flex;flex-direction:column;gap:.3cqw"><span class="tag au">${RANGOS[r][0]}</span><div class="barra"><i style="width:${Math.round((REN.total-RANGOS[r][1])/(sig[1]-RANGOS[r][1])*100)}%"></i></div><span class="nota">${REN.total} / ${sig[1]} para ${sig[0]}</span></div></div>`};
+function pestanas(){const t=[['ven','Ventajas'],['cap','Capitanes']];
+ if(S.tab==='6')t.push(['log','Logros'],['taq','Taquilla'],['des','Desbloqueos'],['rec','Récords']);
+ if(S.tab==='5')t.push(['hoja','Hoja de servicio',1],['taq','Taquilla'],['des','Desbloqueos']);
+ if(S.tab==='4')t.push(['hoja','Hoja de servicio',1],['des','Desbloqueos y taquilla']);
+ return t}
+/* ---------- cuerpos de pestaña ---------- */
+function ventajas(){const L=lista(),porRama=r=>L.filter(m=>m.r===r);
+ if(S.dis==='A')return`<span class="nota">Las ventajas se aplican al empezar una partida nueva. Las de abajo de cada rama piden la de arriba.</span><div class="cols4">${Object.entries(RAMAS).map(([k,[n,c]])=>`<div class="col ${c}"><span class="rama-t">${n}</span>${porRama(k).map((m,i,a)=>(m.req&&i>0?`<div class="enlace"></div>`:'')+carta(m)).join('')}</div>`).join('')}</div>`;
+ if(S.dis==='B')return`<span class="nota">Las ventajas se aplican al empezar una partida nueva.</span><div style="display:grid;grid-template-columns:1fr 1fr;gap:.8cqw;align-items:start">${Object.entries(RAMAS).map(([k,[n,c]])=>`<div class="${c}" style="display:flex;flex-direction:column;gap:.4cqw"><span class="rama-t">${n}</span><div class="lista">${porRama(k).map(m=>`<div class="fila ${c}${tiene(m)?' on':''}${falta(m)?' bloq':''}">${ico(m)}<div class="t"><b>${m.n}${m.nueva?' <span class="tag vd">NUEVA</span>':''}</b><span class="nota">${m.d}${falta(m)?` <span class="au">Necesita ${BASE.find(x=>x.id===m.req).n.toLowerCase()}.</span>`:''}</span></div>${pie(m)}</div>`).join('')}</div></div>`).join('')}</div>`;
+ const sel=L.find(m=>m.id===S.selC)||L[0];
+ return`<div class="ld"><div style="display:grid;grid-template-columns:1fr 1fr;gap:.6cqw 1cqw;align-content:start">${Object.entries(RAMAS).map(([k,[n,c]])=>`<div class="${c}"><span class="rama-t">${n}</span>${porRama(k).map(m=>`<div class="mini ${c}${m.id===sel.id?' sel':''}${tiene(m)?' on':''}" data-c="${m.id}" style="cursor:pointer;${falta(m)?'opacity:.5':''}">${ico(m)}<span>${m.n}</span>${m.nueva?'<span class="tag vd">NUEVA</span>':''}<span class="precio">${tiene(m)?'COMPRADA':coste(m)}</span></div>`).join('')}</div>`).join('')}</div>
+  <div class="detalle ${RAMAS[sel.r][1]}"><span class="rama-t">${RAMAS[sel.r][0]}</span><h3>${sel.n}</h3><span>${sel.d}</span><div class="efecto">${sel.ef.map(([a,b])=>`<span class="nota">${a}</span><span class="ok">${b}</span>`).join('')}</div>${falta(sel)?`<span class="nota au">Necesita ${BASE.find(x=>x.id===sel.req).n.toLowerCase()}.</span>`:''}<div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center">${pie(sel)}</div><span class="nota">Pulsa otra ventaja de la lista para verla aquí.</span></div></div>`}
+function hoja(){const r=rangoAct();return`<div class="hoja"><div style="display:flex;flex-direction:column;gap:.8cqw"><div class="rango"><span class="tag au">Rango ${r+1} de ${RANGOS.length}</span><h3>${RANGOS[r][0]}</h3><div class="barra"><i style="width:${Math.round((REN.total-RANGOS[r][1])/(RANGOS[r+1][1]-RANGOS[r][1])*100)}%"></i></div><div class="escala">${RANGOS.map((x,k)=>`<div class="${k<r?'ya':k===r?'act':''}"><span>${k===r?'▶ ':''}${x[0]}</span><span>${x[1]}</span></div>`).join('')}</div></div>
+ <div class="rango"><span class="tag au">Récords</span><div class="stats"><span>Partidas</span><span>14</span><span>Victorias</span><span>3</span><span>Sector más lejano</span><span>5</span><span>Combates ganados</span><span>162</span><span>Renombre total</span><span>${REN.total}</span><span>Trofeos</span><span>${REN.trofeos}</span></div></div></div>
+ <div style="display:flex;flex-direction:column;gap:.5cqw"><div style="display:flex;justify-content:space-between"><span class="tag au">Logros · 4 / 29</span><span class="btn sec">Abrir la bitácora</span></div><div class="g3">${LOGROS.map(([n,d,h,p])=>`<div class="logro${h?' hecho':''}"><span class="medalla"></span><div class="t"><b${h?' class="au"':''}>${n}</b><span class="nota">${d} · ${p}</span></div></div>`).join('')}</div></div></div>`}
+const relleno=t=>`<div style="flex:1;display:grid;place-items:center;border:1px dashed #2c333e;border-radius:.3cqw"><span class="nota">${t}</span></div>`;
+function cuerpo(){switch(S.ver){case'ven':return ventajas();case'hoja':return hoja();
+ case'log':return hoja().replace(/<div class="rango"><span class="tag au">Récords[\s\S]*?<\/div><\/div><\/div>/,'</div>');
+ case'rec':return`<div class="stats" style="max-width:30cqw;font-size:1.1cqw"><span>Partidas</span><span>14</span><span>Victorias</span><span>3</span><span>Sector más lejano</span><span>5</span><span>Combates ganados</span><span>162</span><span>Renombre total</span><span>${REN.total}</span></div>`;
+ case'cap':return relleno('Capitanes: igual que ahora (no cambia en esta maqueta).');
+ case'taq':return relleno('Taquilla: igual que ahora (uniformes y pinturas).');
+ case'des':return relleno(S.tab==='4'?'Desbloqueos y, debajo, la taquilla: marcas, cadena del Leviatán, reserva del mercado, legendarios, veteranos, uniformes y pinturas.':'Desbloqueos: igual que ahora.')}}
+/* ---------- pantalla ---------- */
+function pinta(){const T=pestanas();if(!T.some(t=>t[0]===S.ver))S.ver='ven';
+ const cab=S.dis==='B'?'':`<span class="tag au">${RANGOS[rangoAct()][0]} · Renombre disponible: ${REN.disp} · Total ganado: ${REN.total} · Trofeos: ${REN.trofeos}</span>`;
+ const tabs=`<div class="tabs">${T.map(([id,n,nu])=>`<span class="${id===S.ver?'on':''}${nu?' nueva':''}">${n}</span>`).join('')}</div>`;
+ const lado=`<div class="lado"><div style="display:flex;gap:.8cqw;align-items:center"><div class="retrato">V</div><div style="display:flex;flex-direction:column"><span class="tag">Capitán actual</span><b style="font-size:1.3cqw">Capitán Varo</b><span class="tag au">Maestría II</span></div></div>${chapa()}<div class="stats"><span>Partidas</span><span>14</span><span>Victorias</span><span>3</span><span>Sector más lejano</span><span>5</span><span>Trofeos</span><span>${REN.trofeos}</span></div><span class="nota" style="margin-top:auto">Ventajas compradas: ${COMPRADAS.length} de ${lista().length}</span></div>`;
+ document.getElementById('pantalla').innerHTML=`<div class="vista"><div class="cab"><div>${cab}<h2>Legado del capitán</h2></div><span class="btn">Volver</span></div>${tabs}
+  ${S.dis==='B'?`<div class="dos">${lado}<div class="cuerpo">${cuerpo()}</div></div>`:`${S.ver==='ven'&&S.dis!=='B'?chapa().replace('class="chapa"','class="chapa" style="max-width:40cqw"'):''}<div class="cuerpo">${cuerpo()}</div>`}</div>`;
+ document.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{S.selC=e.dataset.c;pinta()});
+ /* botones */
+ document.querySelectorAll('.sel[data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',S[g.dataset.k]===b.dataset.v)));
+ document.getElementById('ver').innerHTML=T.map(([id,n])=>`<button data-v="${id}" class="${id===S.ver?'on':''}">${n}</button>`).join('');
+ document.getElementById('d-dis').textContent=DIS[S.dis];document.getElementById('d-tab').textContent=TABD[S.tab];document.getElementById('d-cur').textContent=CURD[S.cur];
+ /* tabla */
+ const L=lista(),tot=L.reduce((a,m)=>a+coste(m),0),tot0=BASE.reduce((a,m)=>a+m.c,0);
+ document.getElementById('tabla').innerHTML=`<tr><th>Ventaja</th><th>Rama</th><th style="text-align:right">Ahora</th><th style="text-align:right">Nuevo</th></tr>${[...L].sort((a,b)=>coste(a)-coste(b)).map(m=>`<tr class="${m.nueva?'nueva':''}"><td>${m.n}</td><td style="color:var(--tenue)">${RAMAS[m.r][0]}</td><td class="n">${m.nueva?'—':m.c}</td><td class="n f">${coste(m)}</td></tr>`).join('')}<tr><td><b>Todas</b></td><td></td><td class="n">${tot0}</td><td class="n f">${tot}</td></tr>`;
+ const nv=NUEVAS.filter(m=>S.nuevas.has(m.id));
+ document.getElementById('resumen').innerHTML=`<li>Pantalla: <b>${{A:'A · Ramas',B:'B · Ficha del capitán',C:'C · Lista y detalle'}[S.dis]}</b></li><li>Pestañas: <b>${T.map(t=>t[1]).join(' · ')}</b></li><li>Precios: <b>×${S.cur.replace('.',',')}</b> (todas: ${tot0} → ${tot})</li><li>Ventajas nuevas (${nv.length}): <b>${nv.map(m=>m.n+' ('+m.c+')').join(', ')||'ninguna'}</b>${nv.length<3?' <span style="color:var(--rojo)">· faltan '+(3-nv.length)+'</span>':''}</li>`}
+document.querySelectorAll('.sel[data-k]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[g.dataset.k]=b.dataset.v;pinta()}));
+document.getElementById('nuevas').innerHTML=NUEVAS.map(m=>`<label class="check"><input type="checkbox" value="${m.id}" ${S.nuevas.has(m.id)?'checked':''}><div><b>${m.n}</b> <span style="color:var(--oro)">${m.c}</span><br><span>${m.d}${m.req?' Pide «'+BASE.find(x=>x.id===m.req).n+'».':''}</span></div></label>`).join('');
+document.getElementById('nuevas').addEventListener('change',e=>{const v=e.target.value;e.target.checked?S.nuevas.add(v):S.nuevas.delete(v);pinta()});
+pinta();
+</script>
+</body>
+</html>

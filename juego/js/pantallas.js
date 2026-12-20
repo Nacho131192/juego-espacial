@@ -110,7 +110,11 @@ function prepararPartida(){registrarCap(P.cap.id);registrarNave();P.trip.forEach
 function continuarPartida(){if(P.pendiente)llegarNodo();else irMapa()}
 
 /* ================= MAPA ================= */
-function irMapa(){escena='mapa';mapaSel=null;pintarMapa();setTimeout(()=>escena==='mapa'&&consejos('mapa'),400)}
+function irMapa(){escena='mapa';mapaSel=null;pintarMapa();setTimeout(()=>escena==='mapa'&&consejos('mapa'),400);setTimeout(subidaInicial,300)}
+/* Instructor de abordaje: el capitán zarpa en nivel 2 y elige su mejora en cuanto llega al mapa (sin nada más abierto) */
+function subidaInicial(){if(!P||!P.subidaIni||escena!=='mapa')return;if(UI.querySelector('.capa')||(typeof CONSJ!=='undefined'&&CONSJ)){setTimeout(subidaInicial,700);return}
+ P.subidaIni=0;sfx('nivel');const op=[...MEJORAS].sort(()=>Math.random()-.5).slice(0,3);
+ mostrarSubida(op,m=>{for(const k in m.ef){if(k==='vidaMax'){P.cap.vidaMax+=m.ef[k];P.cap.vida+=m.ef[k]}else P.cap.st[k]=(P.cap.st[k]||0)+m.ef[k]}alEsc=null;guardar();toast('Instructor de abordaje: '+m.n+'.')})}
 /* barra de recursos de la consola (mapa) */
 function barraRec(){const r=P.rec,cm=cascoMax(P),vm=statsCap(P).vidaMax;const e=(v,n,c)=>`<span class="etq lbl" title="${RNOM[n]}"><b style="color:${c}">${v}</b> ${{cr:'cr',chatarra:'chatarra',piezas:'piezas',mineral:'mineral',artefactos:'artefactos',combustible:'combustible',raciones:'raciones'}[n]}</span>`;
  return`<div class="barra-rec chapa k"><span class="lbl fo sector">Sector ${ROMANOS[P.sector]} · ${secDe(P.sector).n}</span>
@@ -359,7 +363,7 @@ function irSectorSuperado(){escena='titulo';const v=P.sector,s=secDe(v+1),J=secD
    <div class="col" style="flex:1"><div class="grid g3">${cifras.map(([n,c],i)=>`<div class="carta"><span class="tag">${n}</span><b class="cuenta au" data-n="${Math.max(0,c)}" data-i="${i}">0</b></div>`).join('')}</div>
    <p class="dim" style="margin:0">Siguiente: <b class="au">${s.n}</b>. ${s.d}</p><span class="nota">Reparas el 40% del casco y cargas 2 de combustible en el salto largo. Los enemigos serán más duros.</span></div></div>
   <button data-a="ok" class="brilla">Saltar al sector ${v+1}</button></div></div>`,
-  {ok:()=>{fallanContratos();P.sector++;P.mapa=generarSector(P.sector);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;P.amenaza=10;P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.4));P.rec.combustible+=2;P.pendiente=null;ICONOS_MAPA=null;
+  {ok:()=>{fallanContratos();P.sector++;P.mapa=generarSector(P.sector);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;cartasSector();P.amenaza=amenazaIni();P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.4));P.rec.combustible+=2;P.pendiente=null;ICONOS_MAPA=null;
    P.statsSec={...P.stats};nota('Llegas al '+secDe(P.sector).n+'.');if(secDe(P.sector).aviso){nota(secDe(P.sector).aviso);setTimeout(()=>toast(secDe(P.sector).aviso),4200)}guardar();UI.innerHTML='';transicionSector(P.sector-1,P.sector,irMapa)}});
  animarCuentas()}
 /* las cifras marcadas con .cuenta suben contando, una detrás de otra (data-n: valor, data-i: orden, data-pre/data-suf: texto alrededor) */
@@ -381,22 +385,33 @@ function pantallaFin(victoria,st,sec,capId,tot0,ren){
   <div class="fila"><button data-a="leg"${victoria?' class="brilla"':''}>Ir al legado</button><button class="sec" data-a="tit">Volver al título</button></div></div></div>`,{leg:irLegado,tit:irTitulo});P=null;animarCuentas();animarRango()}
 
 /* ================= LEGADO, OPCIONES, AYUDA ================= */
-function irLegado(tab='ven'){escena='titulo';
+/* Legado del capitán: columna fija con el capitán, el renombre y los récords; a la derecha, cuatro pestañas.
+   (Logros y Récords son ahora la «Hoja de servicio»; la Taquilla va dentro de Desbloqueos) */
+function irLegado(tab='ven'){escena='titulo';tab={log:'hoja',rec:'hoja',taq:'des'}[tab]||tab;
  const T=(id,t)=>`<button data-a="tab" data-v="${id}" class="${tab===id?'on':''}">${t}</button>`,H=t=>`<h3 style="margin:.6cqw 0">${t}</h3>`;let body='';
- if(tab==='ven')body=`<span class="nota">Las ventajas se aplican al empezar una partida nueva.</span>${textoSellos()?`<span class="nota au">Sellos del cofre para la próxima partida: ${textoSellos()}</span>`:''}<div class="grid g3">${LEGADO_MEJ.map(m=>{const t=LEG.mej.includes(m.id),falta=m.req&&!LEG.mej.includes(m.req);return`<div class="carta${t?' on':''}${falta?' bloq':''}"><b class="au">${m.n}</b><span class="nota">${m.d}${falta?' Necesita '+LEGADO_MEJ.find(x=>x.id===m.req).n.toLowerCase()+'.':''}</span>${t?'<span class="tag vd">COMPRADA</span>':`<button data-a="comprar" data-v="${m.id}" ${LEG.renombre<m.coste||falta?'disabled':''}>${m.coste} renombre</button>`}</div>`}).join('')}</div>`;
- if(tab==='cap')body=`<span class="nota">La maestría sube con el renombre que gana cada capitán.</span><div class="grid g4">${Object.entries(CAPITANES).map(([id,c])=>{const t=LEG.caps.includes(id);return`<div class="carta${t?'':' bloq'}">${im(retratoCap(id,72),7)}<b>${c.n}</b>${t?`<span class="tag au">${textoMaes(id)}</span><span class="nota">${MAES_BONUS.slice(0,nivelMaes(id)).join(' · ')||'Gana renombre con este capitán para subir su maestría.'}</span>`:c.coste?`<button data-a="cap" data-v="${id}" ${LEG.renombre<c.coste?'disabled':''}>${c.coste} renombre</button>`:`<span class="tag">${c.de||''}</span>`}</div>`}).join('')}</div>`;
+ if(tab==='ven'){const tiene=m=>LEG.mej.includes(m.id),falta=m=>m.req&&!LEG.mej.includes(m.req);
+  const fila=m=>`<div class="leg-fila${tiene(m)?' on':''}${falta(m)?' bloq':''}" style="--r:${RAMAS_LEG[m.r][1]}"><span class="leg-ico">${m.i}</span><div class="col" style="gap:.05cqw"><b>${m.n}</b><span class="nota">${m.d}${falta(m)?` <span class="au">Necesita ${LEGADO_MEJ.find(x=>x.id===m.req).n.toLowerCase()}.</span>`:''}</span></div>${
+   tiene(m)?'<span class="tag vd">COMPRADA</span>':`<button data-a="comprar" data-v="${m.id}" ${LEG.renombre<m.coste||falta(m)?'disabled':''}>${m.coste} renombre</button>`}</div>`;
+  body=`<span class="nota">Las ventajas se aplican al empezar una partida nueva.</span>${textoSellos()?`<span class="nota au">Sellos del cofre para la próxima partida: ${textoSellos()}</span>`:''}
+  <div class="leg-ramas">${Object.entries(RAMAS_LEG).map(([k,[n,col]])=>`<div class="leg-rama"><span class="leg-rama-t" style="--r:${col}">${n}</span>${LEGADO_MEJ.filter(m=>m.r===k).map(fila).join('')}</div>`).join('')}</div>`}
+ if(tab==='cap')body=`<span class="nota">La maestría sube con el renombre que gana cada capitán.</span><div class="grid g3">${Object.entries(CAPITANES).map(([id,c])=>{const t=LEG.caps.includes(id);return`<div class="carta${t?'':' bloq'}">${im(retratoCap(id,72),7)}<b>${c.n}</b>${t?`<span class="tag au">${textoMaes(id)}</span><span class="nota">${MAES_BONUS.slice(0,nivelMaes(id)).join(' · ')||'Gana renombre con este capitán para subir su maestría.'}</span>`:c.coste?`<button data-a="cap" data-v="${id}" ${LEG.renombre<c.coste?'disabled':''}>${c.coste} renombre</button>`:`<span class="tag">${c.de||''}</span>`}</div>`}).join('')}</div>`;
  if(tab==='des')body=`${H('Marcas de Ojo Rojo')}<span class="nota">${LEG.marcaMax?`Tienes desbloqueadas hasta la ${MARCAS[LEG.marcaMax].n.replace('Marca','marca')}. Elígela en los preparativos antes de zarpar: cada marca suma un 25% de renombre.`:'Llega al último sector para desbloquear la marca I: una travesía más dura que da más renombre.'} Cada vez que llegas al último sector con tu marca más alta, se desbloquea la siguiente.</span>
   ${H('Cadena del Leviatán')}<span class="nota">${textoLev()}</span>
   ${LEG.caido?`${H('Pecio del caído')}<span class="nota au">Los restos de ${LEG.caido.cap} siguen a la deriva ${enSector(LEG.caido.sector,LEG.caido.campana)}. Búscalos en tu próxima partida.</span>`:''}
-  ${H('Reserva del mercado')}<div class="grid g3">${Object.keys(ARMAS).filter(k=>ARMAS[k].res).map(k=>{const A=ARMAS[k],ok=LEG.total>=A.res||(LEG.planos||[]).includes(k);return`<div class="item">${im(big(icono(A.icono),36),3.6)}<div class="col" style="gap:.1cqw"><b>${A.n}</b>${etiq(k)}<span class="nota">${ok?'Ya aparece en las tiendas.':'Se desbloquea con '+A.res+' de renombre total.'}</span></div><span class="tag ${ok?'vd':''}">${ok?'EN VENTA':LEG.total+'/'+A.res}</span></div>`}).join('')}</div>
+  ${H('Reserva del mercado')}<div class="grid g2">${Object.keys(ARMAS).filter(k=>ARMAS[k].res).map(k=>{const A=ARMAS[k],ok=LEG.total>=A.res||(LEG.planos||[]).includes(k);return`<div class="item">${im(big(icono(A.icono),36),3.6)}<div class="col" style="gap:.1cqw"><b>${A.n}</b>${etiq(k)}<span class="nota">${ok?'Ya aparece en las tiendas.':'Se desbloquea con '+A.res+' de renombre total.'}</span></div><span class="tag ${ok?'vd':''}">${ok?'EN VENTA':LEG.total+'/'+A.res}</span></div>`}).join('')}</div>
   ${H('Tripulantes legendarios')}<div class="grid g4">${LEGENDARIOS.map(id=>{const T2=TRIPS[id],t=legTiene(id);return`<div class="carta${t?'':' bloq'}">${im(big(raster(31,35,artTrip(id,0)),76),6)}<b class="${t?'au':'dim'}">${T2.n}</b><span class="tag" style="color:${ROLES[T2.rol].col}">${ROLES[T2.rol].n.toUpperCase()}</span><span class="nota">${t?T2.d:'Sale en los cofres de botín de hierro y de oro.'}</span></div>`}).join('')}</div>
-  ${H('Veteranos')}${(LEG.vet||[]).length?`<div class="grid g3">${LEG.vet.map(v=>`<div class="item"><div class="col" style="gap:.1cqw"><b>${v.n||'Tripulante'}</b><span class="nota">Nivel ${v.nv}. Sirvió con ${v.cap||'otro capitán'}. Puede aparecer en las estaciones para volver a contratarlo.</span></div></div>`).join('')}</div>`:'<span class="nota">Los tripulantes de nivel 2 o más que lleguen al segundo sector contigo podrán volver en otras partidas.</span>'}`;
- if(tab==='taq')body=htmlTaquilla();
- if(tab==='log')body=htmlLogros();
- if(tab==='rec')body=`<div class="stats"><span class="dim">Partidas</span><span>${LEG.rec.partidas}</span><span class="dim">Victorias</span><span>${LEG.rec.victorias}</span><span class="dim">Sector más lejano</span><span>${LEG.rec.sector}</span><span class="dim">Combates ganados</span><span>${LEG.rec.combates}</span><span class="dim">Renombre total</span><span>${LEG.total}</span></div><div class="fila" style="margin-top:.8cqw"><button class="sec" data-a="bit">Abrir la bitácora</button></div>`;
- render(`<div class="vista" style="padding-top:2cqw"><div class="cab"><div><span class="tag au">${RANGOS[rangoAct()].n.toUpperCase()} · RENOMBRE DISPONIBLE: ${LEG.renombre} · TOTAL GANADO: ${LEG.total} · TROFEOS: ${trofeos()}</span><h2>Legado del capitán</h2></div><button data-a="volver">Volver</button></div>
-  <div class="tabs">${T('ven','Ventajas')}${T('cap','Capitanes')}${T('log','Logros')}${T('taq','Taquilla')}${T('des','Desbloqueos')}${T('rec','Récords')}</div><div class="cuerpo">${body}</div></div>`,
-  {volver:irTitulo,tab:v=>irLegado(v),bit:()=>irBitacora(),...accionesTaquilla(()=>irLegado('taq')),
+  ${H('Veteranos')}${(LEG.vet||[]).length?`<div class="grid g2">${LEG.vet.map(v=>`<div class="item"><div class="col" style="gap:.1cqw"><b>${v.n||'Tripulante'}</b><span class="nota">Nivel ${v.nv}. Sirvió con ${v.cap||'otro capitán'}. Puede aparecer en las estaciones para volver a contratarlo.</span></div></div>`).join('')}</div>`:'<span class="nota">Los tripulantes de nivel 2 o más que lleguen al segundo sector contigo podrán volver en otras partidas.</span>'}
+  <h2 class="leg-sec">Taquilla</h2>${htmlTaquilla()}`;
+ if(tab==='hoja')body=htmlHoja();
+ /* columna del capitán */
+ const r=rangoAct(),R=RANGOS[r],S=RANGOS[r+1],capId=P&&P.cap?P.cap.id:(typeof selCap!=='undefined'&&CAPITANES[selCap]?selCap:'varo'),Cp=CAPITANES[capId];
+ const lado=`<aside class="leg-lado"><div class="fila" style="flex-wrap:nowrap;gap:.8cqw">${im(retratoCap(capId,72),5.6)}<div class="col" style="gap:.1cqw"><span class="tag">${P&&P.cap?'Capitán en travesía':'Último capitán'}</span><b class="leg-nom">${Cp.n}</b><span class="tag au">${textoMaes(capId)}</span></div></div>
+  <div class="leg-chapa"><div class="col" style="gap:0"><span class="tag">Renombre</span><span class="leg-num">${LEG.renombre}</span></div><div class="col" style="gap:.2cqw;flex:1"><span class="tag au">${R.n}</span><div class="barra-rango"><i style="width:${S?Math.round((LEG.total-R.min)/(S.min-R.min)*100):100}%"></i></div><span class="nota">${S?`${LEG.total} / ${S.min} para ${S.n}`:'Rango máximo'}</span></div></div>
+  <div class="stats"><span class="dim">Partidas</span><span>${LEG.rec.partidas}</span><span class="dim">Victorias</span><span>${LEG.rec.victorias}</span><span class="dim">Sector más lejano</span><span>${LEG.rec.sector}</span><span class="dim">Trofeos</span><span>${trofeos()}</span></div>
+  <span class="nota" style="margin-top:auto">Ventajas compradas: ${LEGADO_MEJ.filter(m=>LEG.mej.includes(m.id)).length} de ${LEGADO_MEJ.length}</span></aside>`;
+ render(`<div class="vista leg" style="padding-top:2cqw"><div class="cab"><h2>Legado del capitán</h2><button data-a="volver">Volver</button></div>
+  <div class="tabs">${T('ven','Ventajas')}${T('cap','Capitanes')}${T('hoja','Hoja de servicio')}${T('des','Desbloqueos y taquilla')}</div><div class="leg-dos">${lado}<div class="cuerpo">${body}</div></div></div>`,
+  {volver:irTitulo,tab:v=>irLegado(v),bit:()=>irBitacora(),...accionesTaquilla(()=>irLegado('des')),
    comprar:v=>{const m=LEGADO_MEJ.find(x=>x.id===v);if(LEG.renombre>=m.coste&&!(m.req&&!LEG.mej.includes(m.req))){LEG.renombre-=m.coste;LEG.mej.push(v);guardarLegado();sfx('compra');irLegado('ven')}},
    cap:v=>{const c=CAPITANES[v];if(c.coste&&LEG.renombre>=c.coste){LEG.renombre-=c.coste;LEG.caps.push(v);guardarLegado();sfx('compra');irLegado('cap');comprobarLogros()}}},irTitulo)}
 function irOpciones(volver){const esc0=escena;
@@ -447,7 +462,7 @@ const AYUDA={
   ['Trofeos','Vencer a un lugarteniente da 1 trofeo, a un jefe 3 y ganar la campaña 5. Sirven para desbloquear cargueros de esa campaña.'],
   ['Películas','Las campañas se abren y se cierran con su película. Toca para avanzar o pulsa Saltar. En Opciones puedes quitar los diálogos.']]],
  leg:['Legado','Lo que queda entre partidas',[
-  ['Renombre','Cada partida suma renombre según lo lejos que llegues. Gástalo en Legado en ventajas y en capitanes nuevos.'],
+  ['Renombre','Cada partida suma renombre según lo lejos que llegues. Gástalo en Legado: ventajas para tus próximas partidas, capitanes nuevos y uniformes y pinturas de la taquilla.'],
   ['Maestría','Cada capitán sube de maestría con el renombre que gana: da bonificaciones, su habilidad alternativa y los capítulos de su historia.'],
   ['Preparativos','Antes de zarpar eliges marca (más dura, más renombre), condición, reliquias de la bitácora, módulo y tripulantes legendarios, según lo que tengas.'],
   ['Pecio del caído','Si mueres, los restos de tu nave quedan en ese sector. En la siguiente partida puedes rescatar parte del botín y un arma u objeto.'],

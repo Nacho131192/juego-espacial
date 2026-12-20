@@ -53,17 +53,33 @@ const cargar=()=>{P=leer(K_PARTIDA,null);return P};
 const borrarPartida=()=>{try{localStorage.removeItem(K_PARTIDA)}catch(e){}avisaNube()};
 
 /* mejoras de legado: se compran con renombre y se aplican al empezar */
+/* ventajas del legado, por ramas (r) y con un símbolo (i) para su icono. Se aplican al empezar una partida nueva:
+   las que actúan durante la partida se miran en P.ventajas (copia de LEG.mej al zarpar), no en LEG.mej */
+const RAMAS_LEG={prov:['Provisiones','#f2c14e'],comb:['Combate','#ff7a6a'],flota:['Nave y tripulación','#7cc4ff'],rel:['Reliquias','#c79bff']};
 const LEGADO_MEJ=[
- {id:'contactos',n:'Contactos',d:'Empiezas con +60 créditos.',coste:15},
- {id:'despensa',n:'Despensa llena',d:'Empiezas con +6 raciones y +2 combustible.',coste:15},
- {id:'chatarrero',n:'Chatarrero',d:'Empiezas con +30 chatarra y +10 piezas.',coste:20},
- {id:'escuadrilla',n:'Escuadrilla',d:'Empiezas con un caza pesado extra.',coste:35},
- {id:'veterano',n:'Veterano',d:'El capitán empieza con +6 vida máxima y +10% daño.',coste:40},
- {id:'leales',n:'Tripulación leal',d:'La moral de la tripulación inicial empieza al 100%.',coste:25},
- {id:'astillero',n:'Astillero de legado',d:'Antes de zarpar eliges un módulo de inicio para el carguero: torreta, escudo, blindaje o postquemador.',coste:35},
- {id:'reliquia',n:'Reliquia de familia',d:'Antes de zarpar eliges un arma u objeto que hayas tenido en otra partida.',coste:30},
- {id:'reliquia2',n:'Cofre de reliquias',d:'Un segundo hueco de reliquia.',coste:60,req:'reliquia'}
+ {id:'contactos',r:'prov',i:'¢',n:'Contactos',d:'Empiezas con +60 créditos.',coste:40},
+ {id:'despensa',r:'prov',i:'≡',n:'Despensa llena',d:'Empiezas con +6 raciones y +2 combustible.',coste:40},
+ {id:'chatarrero',r:'prov',i:'⚙',n:'Chatarrero',d:'Empiezas con +30 chatarra y +10 piezas.',coste:50},
+ {id:'puerto',r:'prov',i:'⚓',n:'Amigos en el puerto',d:'Empiezas con +15 de reputación con los mercantes: las tiendas te cobran un 6% menos.',coste:90},
+ {id:'botin',r:'prov',i:'▣',n:'Botín de la casa',d:'El cofre de botín del final de la partida es, como mínimo, de hierro.',coste:130},
+ {id:'veterano',r:'comb',i:'✚',n:'Veterano',d:'El capitán empieza con +6 vida máxima y +10% daño.',coste:100},
+ {id:'instructor',r:'comb',i:'★',n:'Instructor de abordaje',d:'El capitán empieza en nivel 2, con una mejora a elegir.',coste:140,req:'veterano'},
+ {id:'voluntad',r:'comb',i:'✝',n:'Última voluntad',d:'Una vez por partida, si el capitán cae a pie, se levanta con el 40% de la vida.',coste:250,req:'veterano'},
+ {id:'escuadrilla',r:'flota',i:'✈',n:'Escuadrilla',d:'Empiezas con un caza pesado extra.',coste:90},
+ {id:'leales',r:'flota',i:'♥',n:'Tripulación leal',d:'La moral de la tripulación inicial empieza al 100%.',coste:65},
+ {id:'astillero',r:'flota',i:'⌂',n:'Astillero de legado',d:'Antes de zarpar eliges un módulo de inicio para el carguero: torreta, escudo, blindaje o postquemador.',coste:90},
+ {id:'cartas',r:'flota',i:'✦',n:'Cartas del contrabandista',d:'Al entrar en cada sector conoces los destinos a dos saltos de distancia.',coste:110},
+ {id:'fama',r:'flota',i:'☠',n:'Fama temible',d:'La persecución empieza a cero en cada sector y sube un 15% más despacio.',coste:100},
+ {id:'reliquia',r:'rel',i:'◆',n:'Reliquia de familia',d:'Antes de zarpar eliges un arma u objeto que hayas tenido en otra partida.',coste:75},
+ {id:'reliquia2',r:'rel',i:'◆',n:'Cofre de reliquias',d:'Un segundo hueco de reliquia.',coste:150,req:'reliquia'}
 ];
+/* ventaja activa en la partida en curso (las partidas guardadas de antes no tienen la copia: sin ventajas nuevas) */
+const ventaja=id=>!!(P&&(P.ventajas||[]).includes(id));
+/* persecución con la que se empieza cada sector */
+const amenazaIni=()=>ventaja('fama')?0:10;
+/* Cartas del contrabandista: marca como conocidos los destinos a dos saltos del inicio del sector */
+function cartasSector(){if(!ventaja('cartas')||!P.mapa)return;const M=P.mapa;let fr=[M.inicio];
+ for(let k=0;k<2;k++){fr=fr.flatMap(id=>M.enl.filter(l=>l[0]===id).map(l=>l[1]));fr.forEach(id=>{M.nodos[id].conocido=1})}}
 
 function nuevaPartida(capId,naveId,prep={}){
  const C=CAPITANES[capId],has=id=>LEG.mej.includes(id);
@@ -84,9 +100,10 @@ function nuevaPartida(capId,naveId,prep={}){
  P.cap.vida=P.cap.vidaMax;P.nave.casco=cascoMax(P);
  const pool=['rook','ondo','ixa','brask'];
  for(const id of pool.sort(()=>Math.random()-.5).slice(0,2+(C.bonus.trip||0)))nuevoTrip(P,id,has('leales')?100:70);
+ P.ventajas=[...LEG.mej];P.amenaza=amenazaIni();if(has('puerto'))cambiaRep(P,'mercantes',15);if(has('instructor')){P.cap.nivel=2;P.subidaIni=1}
  aplicarLegado(P,prep);aplicarSellos(P);if(naveId==='samaritana')P.nave.up.torretas=0;
  if(prep.leg&&legTiene(prep.leg)&&P.reto!=='solitario'){if(P.trip.length>=capTrip(P))P.trip.pop();embarcarLegendario(P,prep.leg)}
- P.mapa=generarSector(1);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;
+ P.mapa=generarSector(1);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;cartasSector();
  guardar();return P}
 
 /* ---------- utilidades de estado ---------- */

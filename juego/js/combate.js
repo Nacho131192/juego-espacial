@@ -77,7 +77,11 @@ function girarNave(p,vx,vy,dt){if(!vx&&!vy)return;if(p.ang==null)p.ang=-Math.PI/
 function herirJugador(d,x,y){const p=C.pl;if(p.inv>0)return;
  if(C.ship&&p.shield>=1){p.shield=0;p.inv=.5;C.burbuja=.45;boom(x,y,8);sfx('escudo');return}
  if(p.sobre>0&&!C.ship)d*=.5;d=Math.max(1,Math.round(d-(C.ship?0:C.cs.armadura)));p.hp-=d;if(C.cfg.seguro)p.hp=Math.max(1,p.hp);p.inv=.6;if(OPC.sacudida)C.shake=.2;C.nums.push({x:p.x,y:p.y-24,v:d,life:.6,col:'#ff4d6d'});sfx('dolor');
+ if(p.hp<=0&&!C.ship&&!C.cfg.guion&&ventaja('voluntad')&&!P.voluntadUsada){ultimaVoluntad();return}
  if(p.hp<=0){p.hp=0;empezarMuerte()}}
+/* Última voluntad: una vez por partida, el capitán se levanta con el 40% de la vida */
+function ultimaVoluntad(){const p=C.pl;P.voluntadUsada=1;p.hp=Math.max(1,Math.round(p.max*.4));p.inv=2.5;C.eb=[];banner('¡ÚLTIMA VOLUNTAD!',1.8);sfx('nivel');if(OPC.sacudida)C.shake=.4;
+ for(let i=0;i<36;i++){const a=Math.random()*Math.PI*2,s=50+Math.random()*120;C.fx.push({x:p.x,y:p.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.5+Math.random()*.4,col:Math.random()<.5?'#ffd34d':'#ffffff'})}}
 
 function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);dt=tiempoMuerte(dt);dt=tiempoGrito(dt);fichaAviso();if(C.estado!=='jugando')return;
  const p=C.pl,cfg=C.cfg,ship=C.ship,cs=C.cs;C.t+=dt;

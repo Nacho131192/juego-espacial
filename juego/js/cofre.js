@@ -9,7 +9,7 @@ const SELLOS={
  piezas:{n:'Sello del chatarrero',d:v=>`Empiezas la próxima partida con ${v} piezas más.`,v:[12,20,32]},
  vida:{n:'Sello del cirujano',d:v=>`Tu capitán empieza la próxima partida con ${v} de vida máxima más.`,v:[4,6,10]},
  recluta:{n:'Sello del reclutador',d:v=>`La próxima partida se te une un tripulante de nivel ${v}.`,v:[2,3,4],min:1}};
-const nivelCofre=(victoria,P)=>{let t=victoria?2:P.sector>=2?1:0;if(rangoAct()>=6)t=Math.max(1,t);return t};
+const nivelCofre=(victoria,P)=>{let t=victoria?2:P.sector>=2?1:0;if(rangoAct()>=6||ventaja('botin'))t=Math.max(1,t);return t};
 const hayCofre=(victoria,P)=>victoria||P.sector>=2||P.stats.combates>=3;
 
 function premiosCofre(t){const op=[],baraja=a=>a.sort(()=>Math.random()-.5);
