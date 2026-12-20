@@ -120,6 +120,7 @@ function lejano(g,k){let s=17;const r=()=>{s=(s*9301+49297)%233280;return s/2332
 let IK=null;
 function iconosKessa(){if(IK)return IK;const N={};for(const k in PIX2)N[k]=hacer(36,36,48,PIX2[k]);N.jefe=hacer(54,54,96,LUGAR2.buque);N.elite=hacer(54,54,96,LUGAR2.forja);return IK=N}
 /* ---------- las demás campañas (Leviatán, Enjambre, Velo y Arca): dibujos en js/carta-campanas.js ----------
+   También los sectores 2 y 3 de Ojo Rojo (el 1, Kessa, va aparte).
    Lo elegido en maquetas/carta-campanas.html: lugar del jefe y del lugarteniente de cada sector (en orden de sector)
    y dibujo de cada destino propio. Los destinos de siempre son los del Cinturón de Kessa, con el planeta de cada sector
    y los que en la campaña son otra cosa (bases, cargueros, pecios, patrullas) adaptados. */
@@ -130,12 +131,12 @@ const ELEGIDO={
  arca:{jefe:'aaa',elite:'aaa',propios:{control:'a',cerrZ:'a',cerrR:'a',cerrE:'a'}}};
 const dibCamp=id=>ELEGIDO[id]&&typeof CARTA_CAMP!=='undefined'?CARTA_CAMP.find(c=>c.id===id):null;
 const ICAMP={};
-function iconosCampana(id,s){const c=dibCamp(id),sec=c&&c.sectores[s-1];if(!sec)return null;const k=id+s;if(ICAMP[k])return ICAMP[k];
+function iconosCampana(id,s){const c=dibCamp(id),i=c?s-(c.desde||1):-1,sec=c&&c.sectores[i];if(!sec)return null;const k=id+s;if(ICAMP[k])return ICAMP[k];
  const el=ELEGIDO[id],N={...iconosKessa()};
  for(const t in c.adaptados)N[t]=hacer(36,36,48,c.adaptados[t].f);
  N.planeta=hacer(36,36,48,sec.planeta.f);
  for(const t in el.propios)if(c.propios[t])N[t]=hacer(36,36,48,c.propios[t].ops[el.propios[t]].f);
- N.jefe=hacer(54,54,96,sec.jefe.ops[el.jefe[s-1]].f);N.elite=hacer(54,54,96,sec.elite.ops[el.elite[s-1]].f);
+ N.jefe=hacer(54,54,96,sec.jefe.ops[el.jefe[i]].f);N.elite=hacer(54,54,96,sec.elite.ops[el.elite[i]].f);
  return ICAMP[k]=N}
 const LEJANOS=['galaxia','gigante','agujero','cumulo'];
 /* fondo lejano para un sector nuevo: al azar, sin repetir el del sector anterior. Cada campaña suma los suyos («campaña:clave») */

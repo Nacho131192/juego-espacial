@@ -61,6 +61,7 @@ canvas.mapa{display:block;width:100%;image-rendering:pixelated;border-radius:6px
  <button class="btn" id="copiar">Copiar el resumen</button> <small style="color:var(--tenue)">Cuando lo tengas, pégamelo y lo monto en el juego, una campaña por versión.</small></div>
 </section>
 <script src="carta-campanas/comun.js"></script>
+<script src="carta-campanas/ojorojo.js"></script>
 <script src="carta-campanas/leviatan.js"></script>
 <script src="carta-campanas/enjambre.js"></script>
 <script src="carta-campanas/velo.js"></script>
@@ -152,11 +153,12 @@ function pinta(){const cont=$('#campana');cont.innerHTML='';
  const si=S[c.id+'.sector'],s=c.sectores[si];
  /* sector y carta */
  cont.insertAdjacentHTML('beforeend',`<h2 style="color:${c.col}">${c.n}</h2><p>Elige el sector. La carta se juega igual que en Kessa: aquí solo está para ver los dibujos en su sitio. Pulsa un destino para ver qué es.</p>`);
- boton(cont,c.sectores.map((x,i)=>[i,`Sector ${i+1} · ${x.n}`]),c.id+'.sector');
+ const D=c.desde||1;
+ boton(cont,c.sectores.map((x,i)=>[i,`Sector ${i+D} · ${x.n}`]),c.id+'.sector');
  const j=document.createElement('div');j.className='juego';j.innerHTML=`<div class="monitor"><canvas class="mapa" width="1280" height="720"></canvas></div><div class="lado"></div>`;cont.appendChild(j);
  const cv=j.querySelector('canvas'),lado=j.querySelector('.lado');pintaCarta(cv,c,si);
  const info=()=>{const M=mapaDe(c,si),n=SEL!==null?M.nodos[SEL]:null;
-  let h=`<span class="lbl">Sector ${si+1}</span><h3>${s.n}</h3><small style="color:var(--tenue)">${s.d}</small>`;
+  let h=`<span class="lbl">Sector ${si+D}</span><h3>${s.n}</h3><small style="color:var(--tenue)">${s.d}</small>`;
   if(n){const[nm,t,col]=nombreDe(c,si,n.tipo);h+=`<hr style="border:0;border-top:1px solid #222830;width:100%"><span class="lbl" style="color:${col}">${t}</span><h3>${nm}</h3>`}
   else h+=`<hr style="border:0;border-top:1px solid #222830;width:100%"><small style="color:var(--tenue)">Pulsa un destino de la carta.</small>`;
   h+=`<div style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><label><input type="checkbox" ${S.niebla?'checked':''} style="accent-color:var(--f)">Con niebla (como en el juego)</label></div>`;lado.innerHTML=h;
@@ -164,10 +166,10 @@ function pinta(){const cont=$('#campana');cont.innerHTML='';
  cv.onclick=e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*640,y=(e.clientY-b.top)/b.height*360,M=mapaDe(c,si);
   const n=M.nodos.reduce((m,q)=>Math.hypot(q.x-x,q.y-y)<Math.hypot(m.x-x,m.y-y)?q:m);SEL=Math.hypot(n.x-x,n.y-y)<30?n.id:null;pintaCarta(cv,c,si);info()};
  /* jefe y lugarteniente del sector */
- let g=document.createElement('div');g.className='grupo';g.innerHTML=`<span class="lbl">1 · Dónde está ${s.jefe.n} (jefe del sector ${si+1})</span><small style="color:var(--tenue)">En la carta se ve su lugar; al entrar en combate es cuando aparece.</small>`;cont.appendChild(g);opciones(g,s.jefe.ops,c.id+'.jefe'+si,true);
- g=document.createElement('div');g.className='grupo';g.innerHTML=`<span class="lbl">2 · Dónde está ${s.elite.n} (lugarteniente del sector ${si+1})</span><small style="color:var(--tenue)">Hoy sale como un destino genérico de «Lugarteniente». Con esto tendría su propio lugar.</small>`;cont.appendChild(g);opciones(g,s.elite.ops,c.id+'.elite'+si,true);
+ let g=document.createElement('div');g.className='grupo';g.innerHTML=`<span class="lbl">1 · Dónde está ${s.jefe.n} (jefe del sector ${si+D})</span><small style="color:var(--tenue)">En la carta se ve su lugar; al entrar en combate es cuando aparece.</small>`;cont.appendChild(g);opciones(g,s.jefe.ops,c.id+'.jefe'+si,true);
+ g=document.createElement('div');g.className='grupo';g.innerHTML=`<span class="lbl">2 · Dónde está ${s.elite.n} (lugarteniente del sector ${si+D})</span><small style="color:var(--tenue)">Hoy sale como un destino genérico de «Lugarteniente». Con esto tendría su propio lugar.</small>`;cont.appendChild(g);opciones(g,s.elite.ops,c.id+'.elite'+si,true);
  /* destinos propios de la campaña */
- const props=Object.keys(c.propios);if(props.length){props.forEach((k,i)=>{const p=c.propios[k],dondeS=c.sectores.map((x,i)=>x.propios.includes(k)?i+1:0).filter(Boolean);
+ const props=Object.keys(c.propios);if(props.length){props.forEach((k,i)=>{const p=c.propios[k],dondeS=c.sectores.map((x,i)=>x.propios.includes(k)?i+D:0).filter(Boolean);
   g=document.createElement('div');g.className='grupo';g.innerHTML=`<span class="lbl">3.${i+1} · Destino propio: ${p.n}</span><small style="color:var(--tenue)">Sale en ${dondeS.length>1?'los sectores':'el sector'} ${dondeS.join(' y ')}.</small>`;cont.appendChild(g);opciones(g,p.ops,c.id+'.p.'+k,false,Object.keys(p.ops).length===2)})}
  /* destinos de siempre */
  g=document.createElement('div');g.className='grupo';g.innerHTML=`<span class="lbl">4 · Los destinos de siempre</span><small style="color:var(--tenue)">«Como en Kessa»: los mismos dibujos en todas las campañas. «Adaptados»: el planeta cambia en cada sector y los destinos que en esta campaña son otra cosa (las bases, las patrullas…) tienen su dibujo. Los nuevos tienen el borde verde.</small>`;cont.appendChild(g);
@@ -177,14 +179,14 @@ function pinta(){const cont=$('#campana');cont.innerHTML='';
  const lista=[...COMUNES.filter(t=>!(adap&&t==='planeta')).map(t=>({t,si})),...(adap?c.sectores.map((x,i)=>({t:'planeta',si:i})):[])];
  lista.forEach(({t,si:k})=>{const e=document.createElement('div');const nuevo=S[c.id+'.comunes']==='adaptados'&&(t==='planeta'||c.adaptados[t]);e.className='ic'+(nuevo?' nuevo':'');
   const im=iconoDe(c,k,t),cvv=document.createElement('canvas');cvv.width=36;cvv.height=36;cvv.getContext('2d').drawImage(im,0,0);e.appendChild(cvv);
-  const nm=nombreDe(c,k,t)[0];e.insertAdjacentHTML('beforeend',`<span>${nm}${t==='planeta'&&nuevo?` (sector ${k+1})`:''}</span>`);gal.appendChild(e)});
+  const nm=nombreDe(c,k,t)[0];e.insertAdjacentHTML('beforeend',`<span>${nm}${t==='planeta'&&nuevo?` (sector ${k+D})`:''}</span>`);gal.appendChild(e)});
  /* fondos lejanos */
  if(c.lejanos&&Object.keys(c.lejanos).length){g=document.createElement('div');g.className='grupo';g.innerHTML=`<span class="lbl">5 · Qué se ve al fondo de la carta</span><small style="color:var(--tenue)">${Object.values(c.lejanos).map(x=>`<b style="color:var(--tinta)">${x.n}:</b> ${x.d}`).join('<br>')}</small>`;cont.appendChild(g);
   boton(g,[['siempre','A · Los cuatro de siempre'],['mezcla','B · Los de siempre y los de la campaña'],['propios','C · Solo los de la campaña']],c.id+'.lejanos');
   const fl=document.createElement('div');fl.className='ops';g.appendChild(fl);Object.keys(c.lejanos).forEach(k=>{const e=document.createElement('div');e.className='op';const q=document.createElement('canvas');q.width=512;q.height=288;q.style.width='100%';const x=q.getContext('2d');x.fillStyle='#07090d';x.fillRect(0,0,512,288);c.lejanos[k].f(x);e.appendChild(q);e.insertAdjacentHTML('beforeend',`<b>${c.lejanos[k].n}</b>`);fl.appendChild(e)})}
  resumen()}
 function resumen(){const ul=[];CAMPANAS.forEach(c=>{const l=[];
- c.sectores.forEach((s,i)=>{l.push(`Sector ${i+1} (${s.n}): jefe ${s.jefe.n} → ${s.jefe.ops[S[c.id+'.jefe'+i]].n}; lugarteniente ${s.elite.n} → ${s.elite.ops[S[c.id+'.elite'+i]].n}`)});
+ c.sectores.forEach((s,i)=>{l.push(`Sector ${i+(c.desde||1)} (${s.n}): jefe ${s.jefe.n} → ${s.jefe.ops[S[c.id+'.jefe'+i]].n}; lugarteniente ${s.elite.n} → ${s.elite.ops[S[c.id+'.elite'+i]].n}`)});
  for(const k in c.propios)l.push(`${c.propios[k].n} → ${c.propios[k].ops[S[c.id+'.p.'+k]].n}`);
  l.push(`Destinos de siempre → ${S[c.id+'.comunes']==='adaptados'?'B · Adaptados a la campaña':'A · Como en Kessa'}`);
  if(c.lejanos&&Object.keys(c.lejanos).length)l.push(`Fondo lejano → ${{siempre:'A · Los cuatro de siempre',mezcla:'B · Los de siempre y los de la campaña',propios:'C · Solo los de la campaña'}[S[c.id+'.lejanos']]}`);

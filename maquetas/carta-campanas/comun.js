@@ -105,6 +105,7 @@ function lejano(g,k){let s=17;const r=()=>{s=(s*9301+49297)%233280;return s/2332
 /* ================= CONTRATO de cada archivo de campaña =================
 CAMPANAS.push({
  id:'leviatan', n:'La ruta del Leviatán', col:'#7fd8e8',            // color de acento de la campaña
+ desde:1,                                                           // opcional: número del primer sector que trae (la campaña de Ojo Rojo empieza en el 2, el 1 es Kessa)
  sectores:[{
    n:'La Corriente de los Ecos', d:'…',
    cielo:['#0a1420','#04070c','rgba(90,160,200,.18)'],              // degradado de arriba, de abajo y color de las nebulosas de la carta
