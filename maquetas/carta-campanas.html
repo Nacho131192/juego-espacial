@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta · Cartas de las campañas</title>
+<style>
+@font-face{font-family:"IBM Plex Sans Condensed";src:url(../juego/fuentes/plexcond400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"IBM Plex Sans Condensed";src:url(../juego/fuentes/plexcond600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:"Jersey 10";src:url(../juego/fuentes/jersey10.woff2) format("woff2")}
+@font-face{font-family:Silkscreen;src:url(../juego/fuentes/silkscreen.woff2) format("woff2")}
+:root{color-scheme:dark;--f:#ffb547;--f2:#b7782a;--m1:#161a21;--m2:#20252e;--tinta:#ece6da;--tenue:#a29d92;--ok:#7ee0a0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#050608;color:var(--tinta);font:400 15px/1.4 "IBM Plex Sans Condensed",system-ui,sans-serif}
+.lbl{font:400 11px Silkscreen,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--tenue)}
+section{max-width:1280px;margin:0 auto;padding:14px 20px}
+h1{margin:0;font:400 36px "Jersey 10";color:var(--f)}
+h2{margin:0 0 4px;font:400 28px "Jersey 10";color:var(--f)}
+h3{margin:0;font:400 22px "Jersey 10";color:var(--tinta)}
+p{margin:0;color:var(--tenue);max-width:95ch}
+.pestanas{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;position:sticky;top:0;background:#050608;padding:8px 0;z-index:5;border-bottom:1px solid #1a1f26}
+.pestanas button,.sel button,.btn{font:600 13px "IBM Plex Sans Condensed";color:var(--tinta);background:linear-gradient(180deg,#343c48,#232931);border:1px solid #06080b;border-radius:4px;padding:6px 10px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.pestanas button{font:400 20px "Jersey 10";padding:6px 16px}
+.pestanas button.on,.sel button.on{background:linear-gradient(180deg,#5a4120,#3a2a14);border-color:var(--f2);color:var(--f)}
+.sel{display:flex;flex-wrap:wrap;gap:6px}
+.juego{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;align-items:stretch;margin-top:10px}
+.monitor{background:#0b0e12;border:2px solid #1e242c;border-radius:10px;padding:8px}
+canvas.mapa{display:block;width:100%;image-rendering:pixelated;border-radius:6px}
+.lado{background:linear-gradient(180deg,#171b22,#101318);border:1px solid #06080b;border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.lado label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.grupo{background:var(--m1);border:1px solid #06080b;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.grupo>.lbl{color:var(--f)}
+.ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ops.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.op{background:#0f1217;border:1px solid #06080b;border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.op.on{border-color:var(--f2);box-shadow:inset 0 0 0 1px var(--f2)}
+.op .lienzo{background:radial-gradient(circle,#141a24,#07090c);border-radius:4px;display:grid;place-items:center;padding:8px}
+.op canvas{image-rendering:pixelated;max-width:100%}
+.op b{font:400 20px "Jersey 10";color:var(--f)}
+.op small{color:var(--tenue);font-size:13px;line-height:1.35}
+.iconos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.ic{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;background:#0b0e12;border:1px solid #1a1f26;border-radius:4px}
+.ic canvas{width:72px;height:72px;image-rendering:pixelated}
+.ic span{font-size:11px;color:var(--tenue);text-align:center;line-height:1.1}
+.ic.nuevo{border-color:#3a5a3a}
+.resumen{background:var(--m1);border:1px solid var(--f2);border-radius:6px;padding:12px 16px}
+.resumen ul{margin:6px 0 8px;padding-left:18px}
+@media (max-width:950px){.ops,.ops.dos,.juego{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section>
+ <span class="lbl">Maqueta · no está en el juego todavía · como la del Cinturón de Kessa</span>
+ <h1>Las cartas de las demás campañas</h1>
+ <p>Lo mismo que hicimos con el Cinturón de Kessa, para el resto de campañas: el jefe y el lugarteniente de cada sector se ven en la carta como su lugar (no como su figura), los destinos propios de cada campaña con su dibujo, los destinos de siempre adaptados a cada sitio y fondos lejanos propios. Ya está aplicado lo que elegiste en Kessa: estilo de pixel ilustrado con más definición, niebla difuminada, vista por saltos y el jefe como un resplandor hasta tenerlo a la vista. Elige campaña arriba y, dentro, el sector. La carta cambia al momento con lo que marques. Al final está el resumen para copiármelo.</p>
+ <div class="pestanas" id="pestanas"></div>
+</section>
+<section id="campana"></section>
+<section style="padding-bottom:40px">
+ <div class="resumen"><span class="lbl" style="color:var(--f)">Tu elección (todas las campañas)</span><div id="resumen"></div>
+ <button class="btn" id="copiar">Copiar el resumen</button> <small style="color:var(--tenue)">Cuando lo tengas, pégamelo y lo monto en el juego, una campaña por versión.</small></div>
+</section>
+<script src="carta-campanas/comun.js"></script>
+<script src="carta-campanas/leviatan.js"></script>
+<script src="carta-campanas/enjambre.js"></script>
+<script src="carta-campanas/velo.js"></script>
+<script src="carta-campanas/arca.js"></script>
+<script>
+/* ================= tipos de destino (nombre, etiqueta, color) ================= */
+const TIPOS={estacion:['Estación libre','TIENDA','#5ce1ff'],mercante:['Carguero mercante','ABORDAJE','#ffd34d'],pecio:['Pecio a la deriva','LIMPIEZA','#9aa3d4'],
+ planeta:['Planeta','DESEMBARCO','#ff9a3c'],base:['Base','ASALTO','#ff4d6d'],evento:['Señal desconocida','EVENTO','#b07bff'],tormenta:['Tormenta iónica','PELIGRO','#ffd34d'],
+ negro:['Mercado negro','CONTRABANDO','#b07bff'],astillero:['Astillero orbital','ASTILLERO','#5ce1ff'],refugio:['Refugio pirata','REFUGIO','#ff9a3c'],patrulla:['Patrulla','CONTROL','#7cc4ff'],
+ arena:['Arena de duelos','APUESTAS','#e0a040'],faro:['Faro abandonado','RUINA','#6cc8dc'],contrab:['Puerto de contrabandistas','COMERCIO','#b07bff'],nebciega:['Nebulosa ciega','PELIGRO','#5cd48a']};
+const COMUNES=Object.keys(PIX2);
+/* ================= estado: lo elegido, guardado en el navegador ================= */
+const S=JSON.parse(localStorage.getItem('maqCartaCamp')||'{}');
+const def=(k,v)=>{if(S[k]===undefined)S[k]=v;return S[k]};
+const guarda=()=>{localStorage.setItem('maqCartaCamp',JSON.stringify(S));resumen()};
+CAMPANAS.forEach(c=>{def(c.id+'.sector',0);def(c.id+'.comunes','adaptados');def(c.id+'.lejanos','mezcla');
+ c.sectores.forEach((s,i)=>{def(c.id+'.jefe'+i,Object.keys(s.jefe.ops)[0]);def(c.id+'.elite'+i,Object.keys(s.elite.ops)[0])});
+ for(const k in c.propios)def(c.id+'.p.'+k,Object.keys(c.propios[k].ops)[0])});
+def('campana',CAMPANAS[0]&&CAMPANAS[0].id);def('niebla',true);
+/* ================= caché de dibujos ================= */
+const CACHE=new Map();const img=(clave,f,tipo)=>{if(!CACHE.has(clave))CACHE.set(clave,tipo==='lugar'?lugar(f):icono(f));return CACHE.get(clave)};
+function iconoDe(c,si,tipo){const s=c.sectores[si];
+ if(tipo==='jefe'){const k=S[c.id+'.jefe'+si];return img(`${c.id}|j${si}|${k}`,s.jefe.ops[k].f,'lugar')}
+ if(tipo==='elite'){const k=S[c.id+'.elite'+si];return img(`${c.id}|e${si}|${k}`,s.elite.ops[k].f,'lugar')}
+ if(c.propios[tipo]){const k=S[c.id+'.p.'+tipo];return img(`${c.id}|p${tipo}|${k}`,c.propios[tipo].ops[k].f)}
+ if(tipo==='planeta'&&S[c.id+'.comunes']==='adaptados')return img(`${c.id}|pl${si}`,s.planeta.f);
+ if(S[c.id+'.comunes']==='adaptados'&&c.adaptados[tipo])return img(`${c.id}|a${tipo}`,c.adaptados[tipo].f);
+ return img('k|'+tipo,PIX2[tipo])}
+function nombreDe(c,si,tipo){const s=c.sectores[si];if(tipo==='jefe')return[s.jefe.n,'JEFE DEL SECTOR','#ff4d4d'];if(tipo==='elite')return[s.elite.n,'LUGARTENIENTE','#ff6a3c'];
+ if(c.propios[tipo])return[c.propios[tipo].n,c.propios[tipo].t,c.propios[tipo].col];
+ if(S[c.id+'.comunes']==='adaptados'){if(tipo==='planeta')return[s.planeta.n,'DESEMBARCO','#ff9a3c'];if(c.adaptados[tipo])return[c.adaptados[tipo].n,TIPOS[tipo][1],TIPOS[tipo][2]]}return TIPOS[tipo]}
+/* ================= la carta de un sector ================= */
+function azar(sem){let s=sem*7919+13;return()=>{s=(s*9301+49297)%233280;return s/233280}}
+function generar(c,si){const r=azar(si*31+c.id.length*7+c.id.charCodeAt(0)),s=c.sectores[si],nodos=[],enl=[],COLS=8;
+ const add=(col,y,tipo)=>{const n={id:nodos.length,col,x:44+col*78+(col>0&&col<COLS-1?(r()-.5)*14:0),y,tipo};nodos.push(n);return n};
+ add(0,180,'estacion');
+ const pesos=[['mercante',3],['pecio',2.3],['planeta',2],['evento',2.6],['base',1.2],['tormenta',1],['negro',.6],['astillero',.5],['refugio',.6],['patrulla',.9],['arena',.5],['faro',.45],['contrab',.5],['nebciega',.55]];
+ s.propios.forEach(k=>pesos.push([k,4.5]));const tot=pesos.reduce((a,b)=>a+b[1],0);
+ const usados=new Set();
+ for(let col=1;col<COLS-1;col++){const n=col===1?2:2+(r()*2|0);for(let k=0;k<n;k++){const y=62+(k+.5)*(236/n)+(r()-.5)*24;let t,x=r()*tot;for(const[p,w]of pesos){x-=w;if(x<=0){t=p;break}}
+  if(['negro','astillero','refugio','arena','faro','contrab','nebciega'].includes(t)&&usados.has(t))t='mercante';usados.add(t);if(col===3&&k===0)t='estacion';if(col===COLS-2&&k===n-1)t='estacion';add(col,y,t)}}
+ /* que salgan todos los propios del sector al menos una vez */
+ s.propios.forEach((p,i)=>{if(!nodos.some(n=>n.tipo===p)){const q=nodos.filter(n=>n.col===2+i*2&&n.tipo!=='estacion')[0];if(q)q.tipo=p}});
+ const cand=nodos.filter(q=>(q.col===4||q.col===5)&&q.tipo!=='estacion');cand[(r()*cand.length)|0].tipo='elite';
+ add(COLS-1,180,'jefe');
+ const colN=k=>nodos.filter(n=>n.col===k).sort((a,b)=>a.y-b.y);
+ for(let k=0;k<COLS-1;k++){const A2=colN(k),B=colN(k+1);A2.forEach((a,i)=>{if(A2.length===1){B.forEach(b=>enl.push([a.id,b.id]));return}const j=Math.round(i*(B.length-1)/(A2.length-1));enl.push([a.id,B[j].id]);const k2=j+(r()<.5?1:-1);if(B[k2]&&r()<.45)enl.push([a.id,B[k2].id])});
+  B.forEach(b=>{if(!enl.some(([x,y])=>y===b.id)){const a=A2.reduce((m,q)=>Math.abs(q.y-b.y)<Math.abs(m.y-b.y)?q:m);enl.push([a.id,b.id])}})}
+ return{nodos,enl}}
+const MAPAS=new Map();const mapaDe=(c,si)=>{const k=c.id+si;if(!MAPAS.has(k))MAPAS.set(k,generar(c,si));return MAPAS.get(k)};
+/* fondo del sector: cielo, nebulosas, estrellas y el fondo lejano */
+function lejanoDe(c,si){const modo=S[c.id+'.lejanos'],propios=Object.keys(c.lejanos||{}),siempre=['galaxia','gigante','agujero','cumulo'];
+ const lista=modo==='siempre'?siempre:modo==='propios'?propios:[...propios,...siempre];return lista[si%lista.length]}
+function fondo(g,c,si){const s=c.sectores[si],[a,b,neb]=s.cielo,gr=g.createLinearGradient(0,0,0,360);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(0,0,640,360);
+ const r=azar(si*13+5);for(let i=0;i<14;i++){const x=r()*640,y=r()*360,rad=50+r()*110,h=g.createRadialGradient(x,y,0,x,y,rad);h.addColorStop(0,neb);h.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=h;g.fillRect(0,0,640,360)}
+ for(let i=0;i<220;i++){g.fillStyle=`rgba(230,235,255,${.15+r()*.6})`;const z=r()<.1?1.4:.8;g.fillRect(r()*640,r()*360,z,z)}
+ const lj=lejanoDe(c,si);g.save();g.scale(640/512,360/288);if(c.lejanos&&c.lejanos[lj])c.lejanos[lj].f(g);else lejano(g,lj);g.restore()}
+/* carta: la estación de inicio y lo que está a un salto se conoce; el resto, bajo la niebla */
+let SEL=null;
+function pintaCarta(cv,c,si){const g=cv.getContext('2d');g.setTransform(cv.width/640,0,0,cv.width/640,0,0);g.imageSmoothingEnabled=false;
+ const M=mapaDe(c,si),conoc=new Set([0]);M.enl.forEach(([a,b])=>{if(a===0)conoc.add(b)});const niebla=S.niebla;
+ fondo(g,c,si);
+ /* rutas: desde donde estás; sin niebla, todas */
+ M.enl.forEach(([a,b])=>{const A2=M.nodos[a],B=M.nodos[b];if(niebla&&a!==0)return;g.strokeStyle=a===0?'rgba(255,181,71,.85)':'rgba(160,170,190,.35)';g.lineWidth=a===0?1.6:1;g.setLineDash(a===0?[]:[3,4]);g.beginPath();g.moveTo(A2.x,A2.y);g.lineTo(B.x,B.y);g.stroke()});g.setLineDash([]);
+ /* niebla difuminada */
+ if(niebla){const n=document.createElement('canvas');n.width=640;n.height=360;const q=n.getContext('2d');q.fillStyle='rgba(6,8,12,.55)';q.fillRect(0,0,640,360);
+  const r=azar(3);for(let i=0;i<40;i++){const x=r()*640,y=r()*360,rad=40+r()*90,h=q.createRadialGradient(x,y,0,x,y,rad);h.addColorStop(0,'rgba(80,70,110,.3)');h.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=h;q.fillRect(0,0,640,360)}
+  q.globalCompositeOperation='destination-out';[...conoc].forEach(id=>{const p=M.nodos[id],h=q.createRadialGradient(p.x,p.y,14,p.x,p.y,62);h.addColorStop(0,'rgba(0,0,0,1)');h.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=h;q.beginPath();q.arc(p.x,p.y,62,0,7);q.fill()});
+  g.drawImage(n,0,0)}
+ M.nodos.forEach(n=>{const vis=!niebla||conoc.has(n.id);const grande=n.tipo==='jefe'||n.tipo==='elite',lado=grande?54:36;
+  if(!vis&&n.tipo==='jefe'){const h=g.createRadialGradient(n.x,n.y,0,n.x,n.y,46);h.addColorStop(0,'rgba(255,70,60,.55)');h.addColorStop(.5,'rgba(255,40,40,.18)');h.addColorStop(1,'rgba(255,0,0,0)');g.fillStyle=h;g.beginPath();g.arc(n.x,n.y,46,0,7);g.fill();return}
+  const im=iconoDe(c,si,n.tipo);
+  if(!vis){g.save();g.globalAlpha=.32;g.filter='grayscale(1) blur(1.2px)';g.drawImage(im,n.x-lado/2,n.y-lado/2,lado,lado);g.restore();return}
+  if(n.id===0){g.strokeStyle='#ffb547';g.lineWidth=1.4;g.beginPath();g.arc(n.x,n.y,22,0,7);g.stroke()}
+  if(SEL===n.id){g.strokeStyle='#ffffff';g.lineWidth=1;g.setLineDash([2,2]);g.beginPath();g.arc(n.x,n.y,lado/2+4,0,7);g.stroke();g.setLineDash([])}
+  g.drawImage(im,n.x-lado/2,n.y-lado/2,lado,lado)})}
+/* ================= pantalla de una campaña ================= */
+const $=s=>document.querySelector(s);
+function opciones(cont,lista,clave,grande,dos){const d=document.createElement('div');d.className='ops'+(dos?' dos':'');cont.appendChild(d);
+ for(const k in lista){const o=lista[k],e=document.createElement('div');e.className='op'+(S[clave]===k?' on':'');
+  const cv=grande?lugar(o.f):icono(o.f);cv.style.width=(grande?216:144)+'px';cv.style.height=cv.style.width;
+  const li=document.createElement('div');li.className='lienzo';li.appendChild(cv);e.appendChild(li);
+  e.insertAdjacentHTML('beforeend',`<b>${o.n}</b><small>${o.d||''}</small>`);
+  e.onclick=()=>{S[clave]=k;guarda();pinta()};d.appendChild(e)}}
+function boton(cont,ops,clave){const d=document.createElement('div');d.className='sel';ops.forEach(([v,n])=>{const b=document.createElement('button');b.textContent=n;if(S[clave]===v)b.className='on';b.onclick=()=>{S[clave]=v;guarda();pinta()};d.appendChild(b)});cont.appendChild(d)}
+function pinta(){const cont=$('#campana');cont.innerHTML='';
+ $('#pestanas').innerHTML='';CAMPANAS.forEach(c=>{const b=document.createElement('button');b.textContent=c.n;if(S.campana===c.id)b.className='on';b.onclick=()=>{S.campana=c.id;SEL=null;guarda();pinta()};$('#pestanas').appendChild(b)});
+ const c=CAMPANAS.find(x=>x.id===S.campana);if(!c){cont.innerHTML='<p>Aún no hay campañas dibujadas.</p>';return}
+ const si=S[c.id+'.sector'],s=c.sectores[si];
+ /* sector y carta */
+ cont.insertAdjacentHTML('beforeend',`<h2 style="color:${c.col}">${c.n}</h2><p>Elige el sector. La carta se juega igual que en Kessa: aquí solo está para ver los dibujos en su sitio. Pulsa un destino para ver qué es.</p>`);
+ boton(cont,c.sectores.map((x,i)=>[i,`Sector ${i+1} · ${x.n}`]),c.id+'.sector');
+ const j=document.createElement('div');j.className='juego';j.innerHTML=`<div class="monitor"><canvas class="mapa" width="1280" height="720"></canvas></div><div class="lado"></div>`;cont.appendChild(j);
+ const cv=j.querySelector('canvas'),lado=j.querySelector('.lado');pintaCarta(cv,c,si);
+ const info=()=>{const M=mapaDe(c,si),n=SEL!==null?M.nodos[SEL]:null;
+  let h=`<span class="lbl">Sector ${si+1}</span><h3>${s.n}</h3><small style="color:var(--tenue)">${s.d}</small>`;
+  if(n){const[nm,t,col]=nombreDe(c,si,n.tipo);h+=`<hr style="border:0;border-top:1px solid #222830;width:100%"><span class="lbl" style="color:${col}">${t}</span><h3>${nm}</h3>`}
+  else h+=`<hr style="border:0;border-top:1px solid #222830;width:100%"><small style="color:var(--tenue)">Pulsa un destino de la carta.</small>`;
+  h+=`<div style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><label><input type="checkbox" ${S.niebla?'checked':''} style="accent-color:var(--f)">Con niebla (como en el juego)</label></div>`;lado.innerHTML=h;
+  lado.querySelector('input').onchange=e=>{S.niebla=e.target.checked;guarda();pintaCarta(cv,c,si)}};info();
+ cv.onclick=e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*640,y=(e.clientY-b.top)/b.height*360,M=mapaDe(c,si);
+  const n=M.nodos.reduce((m,q)=>Math.hypot(q.x-x,q.y-y)<Math.hypot(m.x-x,m.y-y)?q:m);SEL=Math.hypot(n.x-x,n.y-y)<30?n.id:null;pintaCarta(cv,c,si);info()};
+ /* jefe y lugarteniente del sector */
+ let g=document.createElement('div');g.className='grupo';g.innerHTML=`<span class="lbl">1 · Dónde está ${s.jefe.n} (jefe del sector ${si+1})</span><small style="color:var(--tenue)">En la carta se ve su lugar; al entrar en combate es cuando aparece.</small>`;cont.appendChild(g);opciones(g,s.jefe.ops,c.id+'.jefe'+si,true);
+ g=document.createElement('div');g.className='grupo';g.innerHTML=`<span class="lbl">2 · Dónde está ${s.elite.n} (lugarteniente del sector ${si+1})</span><small style="color:var(--tenue)">Hoy sale como un destino genérico de «Lugarteniente». Con esto tendría su propio lugar.</small>`;cont.appendChild(g);opciones(g,s.elite.ops,c.id+'.elite'+si,true);
+ /* destinos propios de la campaña */
+ const props=Object.keys(c.propios);if(props.length){props.forEach((k,i)=>{const p=c.propios[k],dondeS=c.sectores.map((x,i)=>x.propios.includes(k)?i+1:0).filter(Boolean);
+  g=document.createElement('div');g.className='grupo';g.innerHTML=`<span class="lbl">3.${i+1} · Destino propio: ${p.n}</span><small style="color:var(--tenue)">Sale en ${dondeS.length>1?'los sectores':'el sector'} ${dondeS.join(' y ')}.</small>`;cont.appendChild(g);opciones(g,p.ops,c.id+'.p.'+k,false,Object.keys(p.ops).length===2)})}
+ /* destinos de siempre */
+ g=document.createElement('div');g.className='grupo';g.innerHTML=`<span class="lbl">4 · Los destinos de siempre</span><small style="color:var(--tenue)">«Como en Kessa»: los mismos dibujos en todas las campañas. «Adaptados»: el planeta cambia en cada sector y los destinos que en esta campaña son otra cosa (las bases, las patrullas…) tienen su dibujo. Los nuevos tienen el borde verde.</small>`;cont.appendChild(g);
+ boton(g,[['kessa','A · Como en Kessa'],['adaptados','B · Adaptados a la campaña']],c.id+'.comunes');
+ const gal=document.createElement('div');gal.className='iconos';g.appendChild(gal);
+ const adap=S[c.id+'.comunes']==='adaptados';
+ const lista=[...COMUNES.filter(t=>!(adap&&t==='planeta')).map(t=>({t,si})),...(adap?c.sectores.map((x,i)=>({t:'planeta',si:i})):[])];
+ lista.forEach(({t,si:k})=>{const e=document.createElement('div');const nuevo=S[c.id+'.comunes']==='adaptados'&&(t==='planeta'||c.adaptados[t]);e.className='ic'+(nuevo?' nuevo':'');
+  const im=iconoDe(c,k,t),cvv=document.createElement('canvas');cvv.width=36;cvv.height=36;cvv.getContext('2d').drawImage(im,0,0);e.appendChild(cvv);
+  const nm=nombreDe(c,k,t)[0];e.insertAdjacentHTML('beforeend',`<span>${nm}${t==='planeta'&&nuevo?` (sector ${k+1})`:''}</span>`);gal.appendChild(e)});
+ /* fondos lejanos */
+ if(c.lejanos&&Object.keys(c.lejanos).length){g=document.createElement('div');g.className='grupo';g.innerHTML=`<span class="lbl">5 · Qué se ve al fondo de la carta</span><small style="color:var(--tenue)">${Object.values(c.lejanos).map(x=>`<b style="color:var(--tinta)">${x.n}:</b> ${x.d}`).join('<br>')}</small>`;cont.appendChild(g);
+  boton(g,[['siempre','A · Los cuatro de siempre'],['mezcla','B · Los de siempre y los de la campaña'],['propios','C · Solo los de la campaña']],c.id+'.lejanos');
+  const fl=document.createElement('div');fl.className='ops';g.appendChild(fl);Object.keys(c.lejanos).forEach(k=>{const e=document.createElement('div');e.className='op';const q=document.createElement('canvas');q.width=512;q.height=288;q.style.width='100%';const x=q.getContext('2d');x.fillStyle='#07090d';x.fillRect(0,0,512,288);c.lejanos[k].f(x);e.appendChild(q);e.insertAdjacentHTML('beforeend',`<b>${c.lejanos[k].n}</b>`);fl.appendChild(e)})}
+ resumen()}
+function resumen(){const ul=[];CAMPANAS.forEach(c=>{const l=[];
+ c.sectores.forEach((s,i)=>{l.push(`Sector ${i+1} (${s.n}): jefe ${s.jefe.n} → ${s.jefe.ops[S[c.id+'.jefe'+i]].n}; lugarteniente ${s.elite.n} → ${s.elite.ops[S[c.id+'.elite'+i]].n}`)});
+ for(const k in c.propios)l.push(`${c.propios[k].n} → ${c.propios[k].ops[S[c.id+'.p.'+k]].n}`);
+ l.push(`Destinos de siempre → ${S[c.id+'.comunes']==='adaptados'?'B · Adaptados a la campaña':'A · Como en Kessa'}`);
+ if(c.lejanos&&Object.keys(c.lejanos).length)l.push(`Fondo lejano → ${{siempre:'A · Los cuatro de siempre',mezcla:'B · Los de siempre y los de la campaña',propios:'C · Solo los de la campaña'}[S[c.id+'.lejanos']]}`);
+ ul.push(`<b style="color:${c.col}">${c.n}</b><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`)});$('#resumen').innerHTML=ul.join('')}
+$('#copiar').onclick=()=>{navigator.clipboard.writeText($('#resumen').innerText);$('#copiar').textContent='Copiado'};
+pinta();
+</script>
+</body>
+</html>
