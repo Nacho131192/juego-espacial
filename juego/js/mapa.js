@@ -58,14 +58,14 @@ const mapaPos=n=>[32+n.x*.86,27+n.y*.86];
 /* lo que ves desde donde estás: los destinos a tantos saltos como el nivel del motor (1 a 3) */
 const saltosVista=()=>Math.max(1,Math.min(3,P.nave.up.motor||1));
 function enVista(){const v=new Set([P.nodo]);let fr=[P.nodo];for(let i=0;i<saltosVista();i++){fr=fr.flatMap(vecinos);fr.forEach(x=>v.add(x))}return v}
-/* lo que conoces: lo que ves ahora, lo que viste antes, lo visitado y el jefe del sector (siempre a la vista) */
-const conocido=n=>n.conocido||n.visto||n.hecho||n.tipo==='jefe';
+/* lo que conoces: lo que ves ahora, lo que viste antes y lo visitado. Del jefe, hasta tenerlo a la vista, solo se ve su resplandor */
+const conocido=n=>n.conocido||n.visto||n.hecho;
 function dibujaMapa(g,t){const M=P.mapa,I=iconosMapa(),cur=M.nodos[P.nodo],vec=vecinos(P.nodo),[cx,cy]=mapaPos(cur),vista=enVista();
  for(const id of vista)M.nodos[id].conocido=1;
  g.drawImage(fondoMapa(),0,0);
  /* lo desconocido: borroso y sin color, debajo de la nebulosa */
  g.save();g.filter='blur(5px) grayscale(1) brightness(.75)';g.globalAlpha=.5;
- for(const n of M.nodos)if(!conocido(n)){const s=I[n.tipo]||I.evento,[x,y]=mapaPos(n);g.drawImage(s,x-s.width/2|0,y-s.height/2|0)}g.restore();
+ for(const n of M.nodos)if(!conocido(n)&&n.tipo!=='jefe'){const s=I[n.tipo]||I.evento,[x,y]=mapaPos(n);g.drawImage(s,x-s.width/2|0,y-s.height/2|0)}g.restore();
  /* rutas: solo las que salen de donde estás y las que ya has recorrido */
  for(const l of M.enl){const[a,b,at,co]=l;const A=M.nodos[a],B=M.nodos[b],on=a===P.nodo,hecho=A.hecho&&B.visto;if(!on&&!hecho&&!(co&&conocido(A)&&conocido(B)))continue;
   if(!rutaOk(l)){ganchoSec('dibujaRuta',g,l,t);continue}const[ax,ay]=mapaPos(A),[bx,by]=mapaPos(B),n=Math.hypot(bx-ax,by-ay)/4|0,sel=on&&b===mapaSel;
@@ -93,6 +93,9 @@ function dibujaMapa(g,t){const M=P.mapa,I=iconosMapa(),cur=M.nodos[P.nodo],vec=v
  for(const n of M.nodos)if(conocido(n)){const[x,y]=mapaPos(n);hue.push([x,y,n.tipo==='jefe'?50:34,vista.has(n.id)?1:.7]);cl.push(n.id)}
  for(const[a,b]of M.enl){const A=M.nodos[a],B=M.nodos[b];if(!(A.hecho&&B.visto))continue;const[ax,ay]=mapaPos(A),[bx,by]=mapaPos(B);for(let k=0;k<=4;k++)hue.push([ax+(bx-ax)*k/4,ay+(by-ay)*k/4,20,.6])}
  g.save();g.imageSmoothingEnabled=true;g.drawImage(CARTA.niebla(hue,cl.join(',')+'|'+rr),0,0);g.restore();
+ /* el jefe sin descubrir: un resplandor rojo al fondo, sin icono ni camino */
+ const J=M.nodos[M.jefe];if(J&&!conocido(J)){const[jx,jy]=mapaPos(J),pul=.6+.25*Math.sin(t*1.6),gr=g.createRadialGradient(jx,jy,2,jx,jy,56);gr.addColorStop(0,`rgba(255,60,50,${.55*pul})`);gr.addColorStop(1,'rgba(255,40,40,0)');
+  g.save();g.fillStyle=gr;g.fillRect(jx-58,jy-58,116,116);g.font='5px Silkscreen';g.textAlign='center';g.fillStyle='rgba(255,120,110,.85)';g.fillText(secDe(P.sector).n==='Cinturón de Kessa'?'¿OJO ROJO?':'¿JEFE DEL SECTOR?',jx,jy+34);g.restore()}
  /* alcance del motor */
  if(vec.length){g.save();g.strokeStyle='rgba(255,181,71,.35)';g.lineWidth=.6;g.setLineDash([3,3]);g.beginPath();g.arc(cx,cy,rr,0,6.283);g.stroke();g.setLineDash([]);
   const sv=saltosVista();g.font='5px Silkscreen';g.textAlign='center';g.fillStyle='rgba(255,181,71,.8)';g.fillText(`VISTA DEL MOTOR · ${sv} ${sv===1?'SALTO':'SALTOS'}`,Math.max(cx,70),Math.min(cy+rr+7,300));g.restore()}
