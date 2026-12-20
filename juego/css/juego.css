@@ -128,7 +128,7 @@ body.tactil button{min-height:4.6cqw}
 @keyframes latido{50%{filter:brightness(1.5)}}
 .hud .sin{position:absolute;left:1.2cqw;top:9cqw;display:flex;flex-direction:column;gap:.3cqw;font-size:.95cqw}
 .hud .sin span{background:#000a;border-left:.3cqw solid;padding:.1cqw .5cqw}
-body.tactil .hud .hab{right:2cqw;bottom:13cqw;width:11cqw;height:11cqw;border-radius:50%;flex-direction:column;justify-content:center;padding:0;gap:.2cqw;font-size:1.5cqw}
+body.tactil .hud .hab{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;right:2cqw;bottom:13cqw;width:11cqw;height:11cqw;border-radius:50%;flex-direction:column;justify-content:center;padding:0;gap:.2cqw;font-size:1.5cqw}
 body.tactil .hud .hab .rel{width:5cqw;height:5cqw}body.tactil .hud .hab b{display:none}
 /* el pulso de la llave (campaña del Arca): encima del botón de la habilidad, en oro */
 .hud .hab.pulso{bottom:9.6cqw;border-color:#a8842e}.hud .hab.pulso .rel{background:conic-gradient(#ffd86a calc(var(--c,0)*360deg),#1a1620 0)}.hud .hab.pulso b{color:#ffd86a}

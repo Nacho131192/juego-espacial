@@ -6,7 +6,10 @@ const ponerImgs=el=>{el.querySelectorAll('[data-im]').forEach(n=>n.replaceWith(I
 function render(html,acc={},esc=null){/* un consejo del tutorial no sobrevive a un cambio de pantalla */if(typeof CONSJ!=='undefined'&&CONSJ&&CONSJ.esc!==escena)cerrarConsejo();document.body.classList.toggle('sinscan',OPC.escaneo===false);UI.innerHTML=html;ponerImgs(UI);IMGS=[];ACC=acc;alEsc=esc}
 function modal(html,acc={},clase='modal panel'){if(typeof CONSJ!=='undefined'&&CONSJ)cerrarConsejo();const d=document.createElement('div');d.className='capa';d.innerHTML=`<div class="${clase}">${html}</div>`;ponerImgs(d);IMGS=[];UI.appendChild(d);Object.assign(ACC,acc);const f=d.querySelector('button:not([disabled])');f&&f.focus();return d}
 const cerrarModales=()=>UI.querySelectorAll('.capa').forEach(c=>c.remove());
-UI.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;audio();sfx('click');const f=ACC[b.dataset.a];f&&f(b.dataset.v,b)});
+UI.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b._toque&&performance.now()-b._toque<900)return;audio();sfx('click');const f=ACC[b.dataset.a];f&&f(b.dataset.v,b)});
+/* botones de combate (habilidad, Pulso): en táctil saltan al apoyar el dedo, para poder usarlos sin soltar el mando
+   (el móvil no da «clic» si hay otro dedo en la pantalla); el clic que llega después se ignora */
+UI.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const b=e.target.closest('.hab[data-a]');if(!b||b.disabled)return;e.preventDefault();b._toque=performance.now();audio();sfx('click');const f=ACC[b.dataset.a];f&&f(b.dataset.v,b)});
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;UI.appendChild(d);setTimeout(()=>d.remove(),2700)}
 const barra=(v,mx,col)=>`<div class="bar"><i style="width:${Math.max(0,Math.min(100,v/mx*100))}%;background:${col}"></i></div>`;
 const pips=(l,mx)=>'■'.repeat(l)+'□'.repeat(Math.max(0,mx-l));
