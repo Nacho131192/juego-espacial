@@ -23,7 +23,7 @@ function generarSector(s){
  /* destinos especiales del sector (templos, manada…) */
  if(P&&secDe(s)&&secDe(s).destinos)secDe(s).destinos(nodos);
  if(P&&secDe(s)&&secDe(s).corriente){let cur=ini;while(cur.col<COLS-1){const sal=enl.filter(l=>l[0]===cur.id&&!l[2]);if(!sal.length)break;const l=pick(sal);l[3]=1;cur=nodos[l[1]]}}
- const M={s,nodos,enl,inicio:ini.id,jefe:jefe.id,lejano:CARTA.lejanoNuevo(P&&P.mapa&&P.mapa.lejano)};colocarCaido(M,s);colocarLeviatan(M,s);
+ const M={s,nodos,enl,inicio:ini.id,jefe:jefe.id,lejano:CARTA.lejanoNuevo(P&&P.mapa&&P.mapa.lejano,s)};colocarCaido(M,s);colocarLeviatan(M,s);
  /* la campaña puede tocar el mapa ya hecho (rutas ocultas, cerradas…) */
  if(P&&secDe(s)&&secDe(s).mapaListo)secDe(s).mapaListo(M);return M}
 

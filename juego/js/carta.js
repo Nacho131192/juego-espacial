@@ -125,6 +125,7 @@ function iconosKessa(){if(IK)return IK;const N={};for(const k in PIX2)N[k]=hacer
    y dibujo de cada destino propio. Los destinos de siempre son los del Cinturón de Kessa, con el planeta de cada sector
    y los que en la campaña son otra cosa (bases, cargueros, pecios, patrullas) adaptados. */
 const ELEGIDO={
+ ojorojo:{jefe:'ba',elite:'ac',propios:{}},
  leviatan:{jefe:'baaa',elite:'aaaa',propios:{templo:'a',manada:'a',restos:'b'}},
  enjambre:{jefe:'aaa',elite:'aaa',propios:{colonia:'a',nido:'a'}},
  velo:{jefe:'aaa',elite:'aaa',propios:{prueba:'a',memoria:'a'}},
@@ -139,8 +140,8 @@ function iconosCampana(id,s){const c=dibCamp(id),i=c?s-(c.desde||1):-1,sec=c&&c.
  N.jefe=hacer(54,54,96,sec.jefe.ops[el.jefe[i]].f);N.elite=hacer(54,54,96,sec.elite.ops[el.elite[i]].f);
  return ICAMP[k]=N}
 const LEJANOS=['galaxia','gigante','agujero','cumulo'];
-/* fondo lejano para un sector nuevo: al azar, sin repetir el del sector anterior. Cada campaña suma los suyos («campaña:clave») */
-const lejanoNuevo=prev=>{const c=dibCamp(typeof P!=='undefined'&&P&&P.campana),propios=c&&c.lejanos?Object.keys(c.lejanos).map(k=>c.id+':'+k):[];
+/* fondo lejano para un sector nuevo: al azar, sin repetir el del sector anterior. Cada campaña suma los suyos («campaña:clave») en los sectores que trae */
+const lejanoNuevo=(prev,s=1)=>{const c=dibCamp(typeof P!=='undefined'&&P&&P.campana),propios=c&&c.lejanos&&s>=(c.desde||1)?Object.keys(c.lejanos).map(k=>c.id+':'+k):[];
  const ops=[...LEJANOS,...propios].filter(k=>k!==prev);return ops[Math.random()*ops.length|0]};
 const pintaLej=(g,k)=>{const[id,clave]=k.split(':'),c=clave&&dibCamp(id);if(clave){if(c&&c.lejanos[clave])c.lejanos[clave].f(g)}else lejano(g,k)};
 /* pinta el fondo lejano encima del espacio del sector. La maqueta medía 512×288; aquí se encaja en la parte de la carta
