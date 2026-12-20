@@ -23,25 +23,33 @@ function barraSup(){return barraRec()}
 /* el ventanal de proa: el lienzo dibuja el espacio y la nave; encima van el marco, el rótulo y la mesa de mando */
 function irTitulo(){escena='titulo';C=null;const hp=hayPartida(),gp=hp?leer(K_PARTIDA,null):null;
  const tecla=(a,t,on,k2='',cls='')=>`<button class="tecla${on?' on':''}${cls?' '+cls:''}" data-a="${a}"><span class="led${on?' on':''}"></span>${t}${k2?`<span class="k2">${k2}</span>`:''}</button>`;
- render(`<div id="inicio" class="k"><div class="sombra"></div>
-  <div class="vent chapa arr"></div><div class="vent chapa ti"></div><div class="vent chapa td"></div><div class="vent chapa li"></div><div class="vent chapa ld"></div>
-  <div class="estado"><span class="led on"></span><span class="lbl" style="color:#8a93a0">Ventanal de proa</span><span class="led"></span></div><span class="lbl version">Versión ${VERSION}</span>
-  <div class="rotulo"><h1 class="jt"><span class="pre">La sombra del</span>Leviatán</h1>
-   <div class="regla"><div class="linea" style="flex:1"></div><span class="lbl">${gp&&gp.sector&&secDe(gp.sector,gp)?'Sector '+ROMANOS[gp.sector]+' · '+secDe(gp.sector,gp).n:'Algo enorme despierta bajo las estrellas'}</span></div>
+ const bolt=(x,y)=>`<circle cx="${x}" cy="${y}" r="5.5" fill="#0b0e12"/><circle cx="${x}" cy="${y}" r="3.6" fill="url(#iniBo)"/>`;
+ /* el marco del ventanal: viga, pilares, dos cartelas y la placa del rótulo */
+ const marco=`<svg class="ini-marco" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="iniMt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d4551"/><stop offset=".45" stop-color="#252b34"/><stop offset="1" stop-color="#14181d"/></linearGradient>
+  <linearGradient id="iniMl" x1="0" x2="1"><stop offset="0" stop-color="#14181d"/><stop offset=".55" stop-color="#2e353f"/><stop offset="1" stop-color="#171b21"/></linearGradient><linearGradient id="iniMr" x1="1" x2="0"><stop offset="0" stop-color="#14181d"/><stop offset=".55" stop-color="#2e353f"/><stop offset="1" stop-color="#171b21"/></linearGradient>
+  <linearGradient id="iniPl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#333b46"/><stop offset="1" stop-color="#161a20"/></linearGradient><radialGradient id="iniBo" cx=".35" cy=".3"><stop offset="0" stop-color="#8a94a2"/><stop offset="1" stop-color="#2a313b"/></radialGradient></defs>
+  <path d="M0,0H1600V40L1560,54H40L0,40Z" fill="url(#iniMt)"/><path d="M0,40L40,54H1560L1600,40" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="2"/><path d="M0,1H1600" stroke="#5a6472" stroke-opacity=".5"/>
+  <path d="M0,40L40,54L24,900H0Z" fill="url(#iniMl)"/><path d="M1600,40L1560,54L1576,900H1600Z" fill="url(#iniMr)"/>
+  <path d="M40,54H176L40,190Z" fill="url(#iniPl)" stroke="#000" stroke-opacity=".7"/><path d="M50,64H152L50,166Z" fill="none" stroke="#56606d" stroke-opacity=".45"/><path d="M62,76H112L62,126Z" fill="#0a0d11" fill-opacity=".55"/>
+  <path d="M1560,54H1424L1560,190Z" fill="url(#iniPl)" stroke="#000" stroke-opacity=".7"/><path d="M1550,64H1448L1550,166Z" fill="none" stroke="#56606d" stroke-opacity=".45"/><path d="M1538,76H1488L1538,126Z" fill="#0a0d11" fill-opacity=".55"/>
+  <path d="M640,54H960L934,86H666Z" fill="url(#iniMt)" stroke="#000" stroke-opacity=".7"/>${bolt(22,27)}${bolt(1578,27)}${bolt(400,27)}${bolt(1200,27)}${bolt(142,68)}${bolt(1458,68)}${bolt(54,156)}${bolt(1546,156)}</svg>`;
+ /* la cinta de rumbo, proyectada en el cristal bajo la viga */
+ const cinta=`<div class="ini-cinta" aria-hidden="true">${Array.from({length:35},(_,i)=>`<i style="left:${i/34*100}%;height:${i%5===0?.8:.4}cqw"></i>`).join('')}${[['040',14.7],['050',29.4],['060',44.1],['070',58.8],['080',73.5],['090',88.2]].map(([n,x])=>`<em style="left:${x}%">${n}</em>`).join('')}</div>`;
+ const rg=rangoAct(),Rg=RANGOS[rg],Sg=RANGOS[rg+1],pct=Sg?Math.round((LEG.total-Rg.min)/(Sg.min-Rg.min)*100):100,enCurso=gp&&gp.sector&&secDe(gp.sector,gp);
+ render(`<div id="inicio" class="k"><div class="ini-cristal"></div>${cinta}
+  <div class="ini-rot"><h1 class="jt"><span class="pre">La sombra del</span><span class="gr">Leviatán</span></h1>
+   <div class="ini-regla"><i></i><b></b><span class="lbl">${enCurso?'Sector '+ROMANOS[gp.sector]+' · '+secDe(gp.sector,gp).n:'Algo enorme despierta bajo las estrellas'}</span></div>
    ${campanaGanada('arca')?`<div class="carta-dorada">${cristalCara({cara:'dorada'},1)}<span class="lbl">La llave entera · ${(LEG.finales||{}).arca==='cruzar'?'cruzaste la puerta':'sellaste la puerta'}</span></div>`:''}</div>
-  <div class="reticula esqs"><span class="esq a"></span><span class="esq b"></span><span class="esq c"></span><span class="esq d"></span>
-</div>
-  <div class="franja"></div>
-  <div class="mesa chapa rem">
-   <div class="bisel"><div class="crt"><span class="lbl hoja">Hoja de servicio</span><div class="cifras">
-    <div><span class="lbl">Renombre</span><span class="jt fo">${LEG.renombre}</span></div>
-    <div><span class="lbl">Partidas</span><span class="jt fo">${LEG.rec.partidas}</span></div>
-    <div><span class="lbl">Victorias</span><span class="jt fo">${LEG.rec.victorias}</span></div></div></div></div>
-   <div class="teclas">${hp?tecla('cont','Continuar',1,gp&&gp.sector?'Sector '+gp.sector:''):''}${tecla('nueva','Nueva partida',!hp)}${tecla('legado','Legado')}${tecla('bitacora','Bitácora')}${tecla('ayuda','Cómo se juega')}${tecla('opc','Opciones')}${tecla('full','Pantalla completa',0,'','solo-tactil')}</div>
-   <div class="bisel"><div class="crt"><div class="estado-cuenta" style="display:flex;align-items:center;gap:.6cqw"><span class="led ${SES?'v':'r'}"></span><span class="lbl">${SES?'Sesión: '+SES.usuario:'Sin sesión'}</span></div>
+  ${marco}<div class="ini-placa"><span class="led on"></span><span class="lbl">Ventanal de proa</span><span class="led"></span></div>
+  <div class="ini-mesa"><div class="ini-metal"></div><div class="ini-filo"></div><div class="ini-cont">
+   <div class="bisel"><div class="crt"><div class="ini-cab"><span class="lbl">Hoja de servicio</span><span class="led on"></span></div>
+    <div class="ini-cifra"><span class="lbl">Renombre</span><span class="jt">${LEG.renombre}</span></div><div class="ini-cifra"><span class="lbl">Partidas</span><span class="jt">${LEG.rec.partidas}</span></div><div class="ini-cifra"><span class="lbl">Victorias</span><span class="jt">${LEG.rec.victorias}</span></div>
+    <div class="ini-rango"><span class="lbl fo">${Rg.n}</span><div><i style="width:${pct}%"></i></div></div></div></div>
+   <div class="ini-teclas${hp?'':' sin'}">${hp?tecla('cont','Continuar',1,gp&&gp.sector?'Sector '+gp.sector:'','gr'):''}${tecla('nueva','Nueva partida',!hp,'','gr')}${tecla('legado','Legado')}${tecla('bitacora','Bitácora')}${tecla('ayuda','Cómo se juega')}${tecla('opc','Opciones')}${tecla('full','Pantalla completa',0,'','solo-tactil')}</div>
+   <div class="bisel"><div class="crt"><div class="ini-cab"><span class="lbl">Cuenta</span><span class="led ${SES?'v':'r'}"></span></div><span class="lbl estado-cuenta">${SES?'Sesión: '+SES.usuario:'Sin sesión'}</span>
     <span class="cuenta-txt" id="nubeEst">${textoNube()}</span>
     <div class="cuenta-bts"><button class="btnf" data-a="cuenta">${SES?'Cuenta':'Entrar<span class="largo"> o registrarse</span>'}</button></div></div></div>
-  </div></div>`,
+  </div><span class="lbl ini-ver">Versión ${VERSION}</span></div></div>`,
  {cont:()=>{cargar();prepararPartida();continuarPartida()},nueva:()=>{if(hayPartida()){modal(`<h3>¿Empezar de cero?</h3><p class="dim">Hay una partida en curso. Si empiezas otra, se pierde.</p><div class="fila"><button class="mal" data-a="si">Sí, empezar otra</button><button class="sec" data-a="no">Cancelar</button></div>`,{si:()=>{borrarPartida();irNueva()},no:cerrarModales})}else irNueva()},
   legado:irLegado,bitacora:()=>irBitacora(),ayuda:irAyuda,opc:()=>irOpciones(irTitulo),full:pantallaCompleta,cuenta:irCuenta})}
 

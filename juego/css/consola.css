@@ -52,45 +52,63 @@ body.sinscan .crt::after{background:linear-gradient(165deg,rgba(255,255,255,.05)
 
 /* ---------- pantalla de inicio: el ventanal de proa ---------- */
 #inicio{position:absolute;inset:0;overflow:hidden}
-#inicio .sombra{position:absolute;inset:0;background:radial-gradient(120% 90% at 60% 40%,transparent 55%,rgba(0,0,0,.65));pointer-events:none}
-#inicio .vent{position:absolute;pointer-events:none}
-#inicio .vent.arr{left:0;top:0;width:100%;height:2.35cqw;border-width:0 0 1px}
-#inicio .vent.ti{left:0;top:0;width:18cqw;height:18cqw;clip-path:polygon(0 0,100% 0,0 100%)}
-#inicio .vent.td{right:0;top:0;width:18cqw;height:18cqw;clip-path:polygon(0 0,100% 0,100% 100%)}
-#inicio .vent.li{left:0;top:0;width:1.7cqw;height:100%}
-#inicio .vent.ld{right:0;top:0;width:1.7cqw;height:100%}
-#inicio .estado{position:absolute;left:50%;top:.55cqw;transform:translateX(-50%);display:flex;gap:1.4cqw;align-items:center;white-space:nowrap}
-#inicio .rotulo{position:absolute;left:7.5cqw;top:7.2cqw;display:flex;flex-direction:column;gap:1.1cqw}
-#inicio .rotulo h1{margin:0;font-size:10cqw;color:#f1e7d2;text-shadow:0 .4cqw 0 #000,0 0 3cqw rgba(0,0,0,.6)}
-#inicio .rotulo h1 .pre{display:block;font-size:.46em;letter-spacing:.04em;color:#c9d6d8}
-#inicio .rotulo .sub{font-size:max(.94cqw,8px);letter-spacing:.32em}
+/* el cristal: dos reflejos muy tenues y los bordes oscurecidos */
+#inicio .ini-cristal{position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 27%,rgba(255,255,255,.028) 33%,rgba(255,255,255,.006) 39%,transparent 40%,transparent 61%,rgba(255,255,255,.018) 64%,transparent 68%),radial-gradient(120% 95% at 58% 42%,transparent 52%,rgba(0,0,0,.6))}
+#inicio .ini-marco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 .35cqw .7cqw rgba(0,0,0,.75))}
+#inicio .ini-placa{position:absolute;left:50%;top:3.42cqw;transform:translateX(-50%);display:flex;gap:1.2cqw;align-items:center;white-space:nowrap;pointer-events:none}
+#inicio .ini-placa .lbl{color:#8a93a0;font-size:max(.66cqw,6px);line-height:1}
+/* cinta de rumbo */
+#inicio .ini-cinta{position:absolute;left:50%;top:6.2cqw;transform:translateX(-50%);width:34cqw;height:2cqw;pointer-events:none;opacity:.95;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+#inicio .ini-cinta i{position:absolute;top:0;width:1px;background:rgba(255,181,71,.7)}
+#inicio .ini-cinta em{position:absolute;top:1cqw;transform:translateX(-50%);font:400 max(.58cqw,6px) Silkscreen,monospace;font-style:normal;color:rgba(255,181,71,.85);letter-spacing:.08em}
+#inicio .ini-cinta::after{content:"";position:absolute;left:50%;top:-.5cqw;margin-left:-.35cqw;border:.35cqw solid transparent;border-top-color:var(--f)}
+/* rótulo */
+#inicio .ini-rot{position:absolute;left:7.6cqw;top:7.4cqw;display:flex;flex-direction:column;gap:1cqw}
+#inicio .ini-rot h1{margin:0;font-size:10.6cqw;line-height:.84;letter-spacing:.012em;text-shadow:none;filter:drop-shadow(0 .32cqw 0 #170d12) drop-shadow(0 .5cqw 0 rgba(0,0,0,.5)) drop-shadow(0 0 2.6cqw rgba(0,0,0,.65))}
+#inicio .ini-rot h1 .pre{display:block;font-size:.43em;line-height:1.05;letter-spacing:.06em;color:#c7d3d8}
+#inicio .ini-rot h1 .gr{display:block;background:linear-gradient(180deg,#fffaf0 0 38%,#f3e6cb 38% 62%,#dcc199 62% 80%,#b89468 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#inicio .ini-regla{display:flex;align-items:center;gap:.9cqw;white-space:nowrap}
+#inicio .ini-regla i{width:8.5cqw;height:1px;background:linear-gradient(90deg,var(--f),rgba(255,181,71,.15))}
+#inicio .ini-regla b{width:.5cqw;height:.5cqw;background:var(--f);transform:rotate(45deg);box-shadow:0 0 .7cqw var(--fg)}
+#inicio .ini-regla .lbl{color:#b9c2c8;letter-spacing:.24em;text-shadow:0 .1cqw 0 #000}
 /* la carta dorada: quien ha ganado el Arca */
-#inicio .carta-dorada{display:flex;align-items:center;gap:.8cqw;margin-top:.4cqw}
+#inicio .carta-dorada{display:flex;align-items:center;gap:.8cqw;margin-top:.2cqw}
 #inicio .carta-dorada svg{width:2.4cqw;height:auto;animation:latidoDorado 3.2s ease-in-out infinite}
 #inicio .carta-dorada .lbl{color:#e0b84a;letter-spacing:.2em}
-@keyframes latidoDorado{50%{filter:drop-shadow(0 0 1.4cqw #ffd86a)}}
-#inicio .rotulo .regla{display:flex;align-items:center;gap:.94cqw;width:32.8cqw;white-space:nowrap}
-#inicio .reticula{position:absolute;left:50cqw;top:13.3cqw;width:36.7cqw;height:23.4cqw;pointer-events:none}
-#inicio .reticula .arr{position:absolute;left:0;top:-2cqw;display:flex;gap:.8cqw}
-#inicio .reticula .aba{position:absolute;right:0;bottom:-1.9cqw}
-#inicio .franja{position:absolute;left:5.5cqw;right:5.5cqw;bottom:16.1cqw;height:.47cqw;clip-path:polygon(1% 0,99% 0,100% 100%,0 100%)}
-#inicio .mesa{position:absolute;left:0;right:0;bottom:0;height:16.1cqw;clip-path:polygon(5% 0,95% 0,100% 100%,0 100%);padding:2cqw 7.5cqw 1.7cqw;display:grid;grid-template-columns:18.4cqw minmax(0,1fr) 18.4cqw;gap:2cqw}
-#inicio .mesa .bisel{height:11.9cqw}
-#inicio .mesa .crt{padding:1.1cqw 1.25cqw;display:flex;flex-direction:column;gap:.5cqw}
-#inicio .cifras{display:flex;flex-direction:column;gap:.15cqw;margin-top:.3cqw}
-#inicio .cifras div{display:flex;justify-content:space-between;align-items:baseline;gap:.5cqw}
-#inicio .cifras .jt{font-size:2.4cqw}
-#inicio .teclas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1cqw;align-content:center}
-/* en el menú las teclas son estrechas: «Continuar · Sector 2» tiene que caber dentro del botón */
-#ui #inicio button.tecla{padding:0 1cqw;gap:.6cqw}
+/* la mesa de mando */
+#inicio .ini-mesa{position:absolute;left:0;right:0;bottom:0;height:16cqw}
+#inicio .ini-metal{position:absolute;inset:0;clip-path:polygon(4.6% 0,95.4% 0,100% 100%,0 100%);background:linear-gradient(180deg,#2d343f 0,#1c2129 14%,#12161c 100%)}
+#inicio .ini-metal::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 4px)}
+#inicio .ini-filo{position:absolute;left:5.2%;right:5.2%;top:-.1cqw;height:.2cqw;background:linear-gradient(90deg,transparent,#ffb547 10%,#ffe0ae 50%,#ffb547 90%,transparent);box-shadow:0 0 1.2cqw rgba(255,181,71,.6),0 0 .3cqw #ffb547}
+#inicio .ini-cont{position:absolute;inset:0;padding:1.9cqw 8cqw 1.7cqw;display:grid;grid-template-columns:18.6cqw minmax(0,1fr) 18.6cqw;gap:1.9cqw}
+#inicio .ini-ver{position:absolute;right:6.4cqw;bottom:.4cqw;color:#5d6570;font-size:max(.58cqw,6px);line-height:1}
+#inicio .bisel{padding:.42cqw;border-radius:.8cqw;background:linear-gradient(180deg,#3a424e,#1a1f26);border:0;box-shadow:0 .3cqw 0 #07090c,0 .7cqw 1.4cqw rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.2);min-height:0}
+#inicio .crt{border-radius:.5cqw;background:radial-gradient(120% 100% at 50% 0%,#131109,#090907 70%);box-shadow:inset 0 0 0 .14cqw #23201a,inset 0 0 2.4cqw rgba(255,181,71,.09);padding:.7cqw 1.05cqw .75cqw;display:flex;flex-direction:column;gap:.18cqw}
+#inicio .ini-cab{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #3a3020;padding-bottom:.2cqw;margin-bottom:.15cqw}
+#inicio .ini-cab .lbl{color:var(--f);line-height:1.3}
+#inicio .ini-cifra{display:flex;justify-content:space-between;align-items:baseline}
+#inicio .ini-cifra .lbl{line-height:1.2}
+#inicio .ini-cifra .jt{font-size:max(1.85cqw,13px);line-height:1;color:var(--f);text-shadow:0 0 .8cqw rgba(255,181,71,.5)}
+#inicio .ini-rango{display:flex;flex-direction:column;gap:.2cqw;margin-top:auto}
+#inicio .ini-rango .lbl{line-height:1.2}
+#inicio .ini-rango div{height:max(.34cqw,3px);background:#1c1810;border:1px solid #000}
+#inicio .ini-rango i{display:block;height:100%;background:var(--f);box-shadow:0 0 .5cqw var(--f)}
+#inicio .estado-cuenta{color:#d9cfb8}
+#inicio .cuenta-txt{font-size:max(.95cqw,10px);color:#c9bfa9;line-height:1.3}
+#inicio .cuenta-bts{margin-top:auto;display:flex;gap:.5cqw}
+#inicio .cuenta-bts .btnf{flex:1;letter-spacing:.06em;padding:0 .4cqw;min-height:max(2.4cqw,26px)}
+/* teclas: las principales, grandes, arriba; las demás, en una fila debajo */
+#inicio .ini-teclas{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:1cqw;align-content:center}
+#ui #inicio button.tecla{grid-column:span 5;min-height:max(3.3cqw,30px);padding:0 .8cqw;gap:.55cqw;font-size:max(1cqw,10px);letter-spacing:.03em}
+#ui #inicio button.tecla.gr{grid-column:span 10;min-height:max(4.2cqw,34px);padding:0 1.15cqw;gap:.8cqw;font-size:max(1.32cqw,11.5px);letter-spacing:.05em}
+#ui #inicio .ini-teclas.sin button.tecla.gr{grid-column:span 20}
+body.tactil #ui #inicio button.tecla:not(.gr){grid-column:span 4}
 #inicio .tecla .k2{letter-spacing:.04em}
 /* el sector de «Continuar» es un dato, no una tecla: letra estrecha para que quepa entero */
 #inicio [data-a="cont"] .k2{font:600 max(.8cqw,9px)/1 "IBM Plex Sans Condensed",sans-serif;letter-spacing:.06em}
+@keyframes latidoDorado{50%{filter:drop-shadow(0 0 1.4cqw #ffd86a)}}
 /* en ventanas más pequeñas no cabe: el sector ya se lee bajo el título */
 @container (max-width:1150px){#inicio [data-a="cont"] .k2{display:none}}
-#inicio .cuenta-txt{font-size:max(1cqw,10px);color:#b9b3a7;line-height:1.3}
-#inicio .cuenta-bts{margin-top:auto;display:flex;gap:.5cqw}
-#inicio .cuenta-bts .btnf{flex:1;letter-spacing:.06em;padding:0 .4cqw}
 
 /* ---------- nueva partida ---------- */
 .np{position:absolute;inset:0;background:radial-gradient(90% 80% at 50% 0%,#151a22,#05070a 70%)}
@@ -160,20 +178,16 @@ body.sinscan .crt::after{background:linear-gradient(165deg,rgba(255,255,255,.05)
  #ui button.tecla{padding:0 .8cqw;gap:.6cqw;font-size:max(1.25cqw,9.5px);letter-spacing:0}
  #ui button.tecla .k2{display:none}
  #ui button.tecla{white-space:normal;line-height:1.1;overflow:hidden}
- #inicio .mesa{padding:1.6cqw 4.5cqw 1.4cqw;grid-template-columns:15cqw minmax(0,1fr) 15cqw;gap:1.2cqw}
- #inicio .teclas{gap:.7cqw}
- #inicio .cuenta-txt,#inicio .estado-cuenta,#inicio .hoja{display:none!important}
- #inicio .teclas{grid-template-columns:repeat(4,minmax(0,1fr))}
- #inicio .franja{bottom:19cqw}
- #inicio .mesa{height:19cqw}
- #inicio .mesa .bisel{height:14.5cqw}
- #inicio .mesa .crt{padding:.8cqw}
- #inicio .cifras .jt{font-size:max(2.4cqw,15px)}
- #inicio .cuenta-bts{flex-direction:column;margin:auto 0;gap:.6cqw}
- #inicio .cuenta-bts .btnf{flex:none;letter-spacing:.06em}
+ #inicio .ini-mesa{height:19cqw}
+ #inicio .ini-cont{padding:1.6cqw 4.5cqw 1.4cqw;grid-template-columns:15cqw minmax(0,1fr) 15cqw;gap:1.2cqw}
+ #inicio .ini-teclas{gap:.7cqw}
+ #inicio .cuenta-txt,#inicio .ini-rango,#inicio .ini-cab .led{display:none!important}
+ #inicio .crt{padding:.7cqw .8cqw;gap:.2cqw}
+ #inicio .cuenta-bts{margin:auto 0}
  /* «Entrar o registrarse» no cabe en la columna estrecha: basta con «Entrar» */
  #inicio .cuenta-bts .largo{display:none}
- #inicio .rotulo .regla .lbl{display:none}
+ #inicio .ini-regla .lbl{letter-spacing:.12em}
+ #inicio .ini-cinta{display:none}
  .np .datos{grid-template-columns:auto minmax(0,1fr)}
  .np .arma .tenue,.np .arma .lbl{display:none}
  .np .arma b{font-size:max(1cqw,9px)}
@@ -411,7 +425,6 @@ body.sinscan .mapa .crt-capa::after{background:linear-gradient(165deg,rgba(255,2
  #ui .prep button.opcion .txt{font-size:max(1.02cqw,9.5px)}
  #ui .prep button.opcion .jt{font-size:max(2.3cqw,14px)}
 }
-#inicio .version{position:absolute;right:2.6cqw;top:.55cqw;color:#6c7480;font-size:max(.7cqw,7px)}
 
 /* ---------- Nueva partida · ruta: las siete caras de la Carta del Vacío como placas ---------- */
 .carta-v .placas{position:absolute;left:2.5cqw;right:2.5cqw;top:7.2cqw;height:27cqw;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.9cqw}

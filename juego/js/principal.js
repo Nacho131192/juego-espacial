@@ -58,8 +58,9 @@ function llamaTitulo(g,t,x,y,s){const q=1,H2=s.height/2,W2=s.width/2;
   g.fillStyle='#fffbe8';g.fillRect(Math.round(px-1),Math.round(py-1),1,2);
   for(let i=0;i<4;i++){const c=(t*1.6+i*.27+k*.13)%1,sx=px-L*.7-c*26,sy=py+Math.sin((t+i)*7+k)*1.4*c;g.globalAlpha=1-c;g.fillStyle=i%2?'#ffd34d':'#ff9a3c';g.fillRect(Math.round(sx),Math.round(sy),1,1)}
   g.globalAlpha=1}}
-function dibujaTitulo(g,t){g.drawImage(fondo('nebulosa'),0,0);
- for(const s of STARS){const x=((s.x-t*6*s.z)%W+W)%W;g.fillStyle=s.z===3?'#fff':s.z===2?'#9aa3d4':'#4a5080';g.fillRect(x,s.y,s.z===3?1:.5,s.z===3?1:.5)}
+function dibujaTitulo(g,t){/* el cielo nuevo (titulo.js); mientras se pinta, la nebulosa de siempre */
+ if(!(typeof TITULO!=='undefined'&&TITULO.dibuja(g,t))){g.drawImage(fondo('nebulosa'),0,0);
+ for(const s of STARS){const x=((s.x-t*6*s.z)%W+W)%W;g.fillStyle=s.z===3?'#fff':s.z===2?'#9aa3d4':'#4a5080';g.fillRect(x,s.y,s.z===3?1:.5,s.z===3?1:.5)}}
  if(!tituloNave){const d=SHIPS[2];tituloNave=raster(...tamNave(d),shipP({canon:2,torretas:1,motor:2,escudo:0,blindaje:1,garfio:1},d,undefined,null))}
  /* F5, la cabecera: la Carta del Vacío girando, con las caras que el jugador ha conseguido, y un leviatán muy lejos */
  if(window.cabeceraTitulo)try{cabeceraTitulo(g,t)}catch(e){}
