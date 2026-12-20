@@ -113,7 +113,7 @@ function prepararPartida(){registrarCap(P.cap.id);registrarNave();P.trip.forEach
 function continuarPartida(){if(P.pendiente)llegarNodo();else irMapa()}
 
 /* ================= MAPA ================= */
-function irMapa(){escena='mapa';mapaSel=null;pintarMapa();setTimeout(()=>escena==='mapa'&&consejos('mapa'),400);setTimeout(subidaInicial,300)}
+function irMapa(){escena='mapa';mapaSel=null;pintarMapa();setTimeout(()=>escena==='mapa'&&consejosMapa(),400);setTimeout(subidaInicial,300)}
 /* Instructor de abordaje: el capitán zarpa en nivel 2 y elige su mejora en cuanto llega al mapa (sin nada más abierto) */
 function subidaInicial(){if(!P||!P.subidaIni||escena!=='mapa')return;if(UI.querySelector('.capa')||(typeof CONSJ!=='undefined'&&CONSJ)){setTimeout(subidaInicial,700);return}
  P.subidaIni=0;sfx('nivel');const op=[...MEJORAS].sort(()=>Math.random()-.5).slice(0,3);
@@ -147,10 +147,10 @@ function pintarMapa(){const M=P.mapa,cur=M.nodos[P.nodo],vec=vecinos(P.nodo),sel
    <span class="lbl leyenda">Carta del sector</span></div>
   <div class="lado-mapa chapa rem">${lado}</div>
   <div class="consola-mapa chapa rem">
-   <button class="tecla" data-a="nave"><span class="led"></span>Nave</button><button class="tecla" data-a="trip"><span class="led${P.trip.some(c=>c.herida)?' r':' v'}"></span>Tripulación · ${P.trip.length}</button><button class="tecla" data-a="hang"><span class="led"></span>Hangar</button><button class="tecla" data-a="cap"><span class="led"></span>Capitán</button>
+   ${(()=>{const av=avisosNave(),n=av.nave+av.hang+av.trip+av.cap;return`<button class="tecla btn-nave" data-a="nave" id="btn-nave"><span class="led${P.trip.some(c=>c.herida)?' r':' v'}"></span>Tu nave${n?`<span class="k2 nv-pend">${n}</span>`:''}</button>`})()}
    <button class="diario bisel" data-a="diario" aria-label="Diario de a bordo"><span class="crt"><span class="lbl fo">Diario</span><span class="ult">${ult}</span></span></button>
    <button class="tecla" data-a="menu"><span class="led"></span>Menú<span class="k2">Esc</span></button></div></div>`,
-  {saltar:()=>{const msgs=saltar(mapaSel);sfx('salto');msgs.forEach(nota);mapaSel=null;llegarNodo(msgs)},desel:()=>{mapaSel=null;pintarMapa()},est:()=>irEstacion(cur),nave:()=>irNave('mej'),trip:()=>irNave('trip'),hang:()=>irNave('hang'),cap:()=>irNave('cap'),menu:menuPausa,
+  {saltar:()=>{const msgs=saltar(mapaSel);sfx('salto');msgs.forEach(nota);mapaSel=null;llegarNodo(msgs)},desel:()=>{mapaSel=null;pintarMapa()},est:()=>irEstacion(cur),nave:()=>irNave(),menu:menuPausa,
    diario:()=>modal(`<span class="tag">DIARIO DE A BORDO</span><h3>Últimas entradas</h3><div class="col">${P.diario.slice(0,12).map(t=>`<span class="nota">· ${t}</span>`).join('')||'<span class="nota">Aún no hay nada escrito.</span>'}</div><button data-a="ok">Cerrar</button>`,{ok:cerrarModales})},menuPausa)}
 function mapaClick(x,y){const n=nodoEn(x,y);if(n&&vecinos(P.nodo).includes(n.id)){mapaSel=n.id;sfx('click');pintarMapa()}else if(n)ganchoSec('clickBloqueado',n)}
 function menuPausa(){modal(`<h3>Menú</h3><span class="nota">La partida se guarda sola en cada salto.</span><button data-a="seguir">Seguir jugando</button><button class="sec" data-a="opc">Opciones</button><button class="sec" data-a="ayuda">Cómo se juega</button><button class="sec" data-a="salir">Guardar y salir al título</button><button class="mal" data-a="rendir">Abandonar la partida</button>`,
@@ -324,6 +324,8 @@ const mejoraNave=(t,k)=>{const s=(t==='s'?SALAS:RANURAS).find(x=>x.k===k),lv=t==
 const ICO_RAN={canon:'¤',torretas:'⊕',motor:'»',escudo:'◎',blindaje:'▣',garfio:'⚓'};
 let PLANO_CACHE={k:'',c:null};
 function planoCache(){const k=P.nave.id+JSON.stringify(P.nave.salas);if(PLANO_CACHE.k!==k)PLANO_CACHE={k,c:big(planoNave(P.nave.id,P.nave.salas),424,224)};return PLANO_CACHE.c}
+/* lo pendiente en cada pestaña de la nave (sale en las pestañas y en el botón de la carta) */
+function avisosNave(){return{nave:[...SALAS.map(q=>mejoraNave('s',q.k)),...RANURAS.map(q=>mejoraNave('r',q.k))].filter(x=>x.lv<x.mx&&puedePagar(x.coste)).length,hang:P.flota.filter(f=>f.hp<fmax(f)).length,trip:P.trip.filter(c=>!c.rama&&c.nv>=3).length,cap:P.cap.armas.filter((a,i)=>P.cap.armas.findIndex((b,j)=>j>i&&b.id===a.id&&b.t===a.t&&a.t<3)>=0).length}}
 function irNave(tab=tabNave,volver){escena='nave';if(tab==='mej'){tab='nave';if(!selPieza.startsWith('r'))selPieza='r:canon'}else if(tab==='salas'){tab='nave';if(!selPieza.startsWith('s'))selPieza='s:camarotes'}
  tabNave=tab;if(volver!==undefined)volverNave=volver;const r=P.rec,C2=CAPITANES[P.cap.id];let body='';
  const mec=(P.trip.some(c=>c.rol==='mecanico'&&!c.herida)?.7:1)*(naveEs('colmena')?.5:1),costeRep=f=>Math.ceil((f.hp<=0?FT[f.t].cost[0]:(fmax(f)-f.hp)*4)*mec);
@@ -384,7 +386,7 @@ function irNave(tab=tabNave,volver){escena='nave';if(tab==='mej'){tab='nave';if(
   ${naveEs('remiendo')?'<span class="nota">La Remiendo repara el doble con la misma chatarra.</span>':''}
   <div class="nv-capi">${im(retratoCap(P.cap.id,48))}<div class="col" style="gap:.2cqw;flex:1"><span class="tag">CAPITÁN · NIVEL ${P.cap.nivel}</span><b class="au">${C2.n}</b><span class="tag">VIDA ${P.cap.vida}/${sv.vidaMax}</span>${barra(P.cap.vida,sv.vidaMax,'#ff4d6d')}<span class="tag">EXPERIENCIA</span>${barra(P.cap.xp,xpCap(P.cap.nivel),'#5ce1ff')}</div></div></aside>`;
  /* pestañas con aviso de lo pendiente */
- const avisos={nave:[...SALAS.map(q=>mejoraNave('s',q.k)),...RANURAS.map(q=>mejoraNave('r',q.k))].filter(x=>x.lv<x.mx&&puedePagar(x.coste)).length,hang:P.flota.filter(f=>f.hp<fmax(f)).length,trip:P.trip.filter(c=>!c.rama&&c.nv>=3).length,cap:P.cap.armas.filter((a,i)=>P.cap.armas.findIndex((b,j)=>j>i&&b.id===a.id&&b.t===a.t&&a.t<3)>=0).length};
+ const avisos=avisosNave();
  const T=(id,t)=>`<button data-a="tab" data-v="${id}" class="${tab===id?'on':''}">${t}${avisos[id]?`<i class="nv-aviso">${avisos[id]}</i>`:''}</button>`;
  const back=volverNave||irMapa;
  render(`${barraSup()}<div class="vista nv"><div class="cab"><div class="col" style="gap:.1cqw"><span class="tag">TU NAVE</span><h2>${{nave:'La nave',hang:'Hangar',trip:'Tripulación',cap:'Capitán'}[tab]}</h2></div><button data-a="volver">Volver</button></div><div class="tabs">${T('nave','Nave')}${T('hang','Hangar')}${T('trip','Tripulación')}${T('cap','Capitán')}</div><div class="nv-dos">${lado}<div class="cuerpo">${body}</div></div></div>`,
@@ -496,7 +498,7 @@ const AYUDA={
  nav:['Nave y tripulación','Tu carguero y su gente',[
   ['Cargueros','Cada carguero reparte distinto casco, bodega, hangar, velocidad y armas, y los especiales tienen una ventaja y un coste. Los bloqueados se desbloquean con renombre y trofeos.'],
   ['Mejoras','Cañón, torretas, motor, escudo, blindaje y garfio. Se compran con créditos y piezas, y se ven en el casco de la nave.'],
-  ['Salas','Camarotes, esclusa, armería, bodega, enfermería y puente. El plano de la pestaña Salas muestra el interior, que cambia al mejorarlas.'],
+  ['Salas','Camarotes, esclusa, armería, bodega, enfermería y puente. El plano de la pestaña Nave muestra el interior, que cambia al mejorarlas.'],
   ['Cazas','Reconstruye los derribados con chatarra y súbelos de nivel en el hangar: ganan vida y cambian de aspecto.'],
   ['Tripulación','Te acompaña en los abordajes. Cuida su moral con raciones y sueldos o desertará. Algunas parejas activan combinaciones.'],
   ['Veteranos y legendarios','Quien llega lejos contigo puede volver a contratarse en otras partidas. Los legendarios salen en los cofres y se embarcan en los preparativos.']]],

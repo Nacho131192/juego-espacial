@@ -252,22 +252,27 @@ const CONSEJOS={
  mapa:[[()=>{const v=vecinos(P.nodo).map(i=>P.mapa.nodos[i]);if(!v[0])return null;const[x,y]=mapaPos(v[0]);return{x,y,r:22}},'Este es el mapa del sector. Los destinos que parpadean están conectados contigo: tócalos para ver qué hay y cuánto cuesta el salto.'],
   ['#persec',pers().n+' te persigue. Cada salto sube esta barra; si llega al 100%, te emboscan.'],
   ['.barra-rec','Tus recursos. Cada salto gasta 1 combustible, raciones según la tripulación y sus sueldos.'],
-  ['.consola-mapa','Desde aquí mejoras la nave, gestionas la tripulación y el hangar, y ves las armas y sinergias del capitán.'],
+  ['#btn-nave','Con este botón entras a tu nave: mejoras el exterior y las salas, gestionas el hangar y la tripulación, y ves las armas y sinergias del capitán.'],
   [null,'Iconos: estación (tienda), carguero (abordaje), pecio (duelo de naves), planeta (desembarco), señal (evento), estrella roja (lugarteniente) y el jefe al final. Las líneas moradas son atajos por la tormenta.']],
  estacion:[['.tabs','La estación libre es tu puerto seguro: compra armas y objetos, repara, contrata tripulación, vende el botín y acepta contratos.'],
   ['.tabs [data-v=ctr]','Los contratos dan créditos, piezas y reputación. El objetivo aparece en el mapa con una bandera.'],
   ['[data-a=zarpar]','Cuando acabes, zarpa para volver al mapa.']],
- nave:[['.tabs','Mejoras: ranuras de combate. Salas: tripulación, armas y botín. Hangar: tus cazas. Capitán: armas, sinergias y habilidad.']],
+ /* quien ya vio el consejo antiguo de la carta solo ve el del botón nuevo */
+ botonNave:[['#btn-nave','Los botones de la nave ahora son uno solo: entra aquí para mejorar el exterior y las salas, el hangar, la tripulación y el capitán.']],
+ nave2:[['.tabs','Nave: pulsa una sala del plano o una pieza del exterior para ver qué gana y mejorarla. Hangar: tus cazas. Tripulación: tu gente y quién baja contigo. Capitán: armas, sinergias y habilidad. El número verde avisa de lo pendiente.'],
+  ['.nv-lado','Tu nave de un vistazo: el casco y el botón de reparar con chatarra, los camarotes, quién baja contigo, las plazas del hangar, la armería y tu capitán.']],
  combate:[['.hud .tl','Tu vida y tu nivel. El botín da experiencia: al subir de nivel eliges una mejora.'],
   ['#hhab','Tu habilidad especial. Úsala con Espacio o tocando este botón cuando se ilumine.'],
   ['.hud .tc','La oleada y el tiempo que queda. Aguanta hasta que llegue a cero.']],
  duelo:[['#hgrupo','En los duelos de naves luchan tus cazas. Si los derriban, repáralos con chatarra en el hangar.'],['#hhab','La habilidad de la nave es una andanada de misiles que buscan a los enemigos.']]};
 let CONSJ=null;
+/* consejos de la carta: el recorrido entero la primera vez; si ya lo viste, solo el del botón «Tu nave» */
+function consejosMapa(){consejos((LEG.consejos||[]).includes('mapa')?'botonNave':'mapa')}
 /* cierra el consejo en pantalla; si se interrumpe (cambio de pantalla o ventana encima), vuelve a salir más adelante */
 function cerrarConsejo(){if(!CONSJ)return;const id=CONSJ.id;CONSJ.fin();LEG.consejos=(LEG.consejos||[]).filter(x=>x!==id)}
 function consejos(id,intento=0){if(OPC.consejos===false||!P)return;LEG.consejos=LEG.consejos||[];if(LEG.consejos.includes(id)||CONSJ)return;
  if(UI.querySelector('.capa')){if(intento<40){const e0=escena;setTimeout(()=>{if(escena===e0)consejos(id,intento+1)},500)}return}
- LEG.consejos.push(id);guardarLegado();const lista=CONSEJOS[id].filter(([d])=>!d||typeof d==='function'?true:UI.querySelector(d));if(!lista.length)return;
+ LEG.consejos.push(id);if(id==='mapa'&&!LEG.consejos.includes('botonNave'))LEG.consejos.push('botonNave');guardarLegado();const lista=CONSEJOS[id].filter(([d])=>!d||typeof d==='function'?true:UI.querySelector(d));if(!lista.length)return;
  const pausado=escena==='combate'&&C&&C.estado==='jugando';if(pausado)C.estado='tutorial';
  const caja=document.createElement('div');caja.id='consejo';caja.className='panel';const res=document.createElement('div');res.id='resalte';JUEGO.append(res,caja);
  let i=0;const esc0=alEsc;
@@ -293,4 +298,4 @@ function ofrecerPrologo(seguir){
 /* consejos al entrar por primera vez en la estación y en la nave */
 {const _e=irEstacion,_n=irNave;
  irEstacion=function(...a){_e(...a);setTimeout(()=>escena==='estacion'&&UI.querySelector('[data-v=ctr]')&&consejos('estacion'),350)};
- irNave=function(...a){_n(...a);setTimeout(()=>escena==='nave'&&consejos('nave'),350)}}
+ irNave=function(...a){_n(...a);setTimeout(()=>escena==='nave'&&consejos('nave2'),350)}}
