@@ -48,18 +48,54 @@ function enterrar(e){e.st=0;e.bajo=1;e.sk='monticulo';e.t=0}
    partidas (GRITO_VECES por aviso, guardado en el legado).
    ===================================================================================== */
 const GRITO_VECES=3;
+/* avisos gritados. La primera vez que se ve algo nuevo sale una ficha que detiene el combate hasta que se pulsa (fichaAviso);
+   las siguientes, solo el bocadillo. Los bocadillos hacen cola, duran según lo largo que sea el texto y se parten en líneas */
+const SOLO_BOCADILLO=['ordenMal','coroMal','criaMuerta','puerta','cerrRmedio','vennLlama','patrulla','archGuard','archEcos'];
+/* gritos cuyo enemigo tiene otro nombre en la bitácora */
+const GRITO_EN={sello:'selloP',minas:'minador',peces:'pez',colmenaFlot:'colmenaflot',saco:'sacoesp',langostas:'langosta',crias:'cria'};
+const durGrito=tx=>Math.max(3.5,Math.min(7,2+tx.length*.07));
 function grito(k,txt){if(!C||!C.pl||C.cfg.guion)return;C.gritosVistos=C.gritosVistos||{};if(C.gritosVistos[k])return;C.gritosVistos[k]=1;
- LEG.gritos=LEG.gritos||{};if((LEG.gritos[k]||0)>=GRITO_VECES)return;LEG.gritos[k]=(LEG.gritos[k]||0)+1;guardarLegado();
- const q=C.ship?null:C.al.find(a=>!a.ko);C.grito={k,txt,t:3.4,q,quien:q?q.c.n:(C.ship?'Puente':'Tripulación')};sfx('alarma')}
+ LEG.gritos=LEG.gritos||{};LEG.fichas=LEG.fichas||{};const q=C.ship?null:C.al.find(a=>!a.ko),quien=q?q.c.n:(C.ship?'Puente':'Tripulación');
+ if(!LEG.fichas[k]&&!SOLO_BOCADILLO.includes(k)){C.fichas=C.fichas||[];C.fichas.push({k,txt,quien});LEG.gritos[k]=(LEG.gritos[k]||0)+1;guardarLegado();return}
+ if((LEG.gritos[k]||0)>=GRITO_VECES)return;LEG.gritos[k]=(LEG.gritos[k]||0)+1;guardarLegado();
+ C.colaGritos=C.colaGritos||[];C.colaGritos.push({k,txt,q,quien});if(!C.grito)sigGrito()}
+function sigGrito(){const G=(C.colaGritos||[]).shift();if(!G){C.grito=null;return}const d=durGrito(G.txt);C.grito={...G,t:d,d,lento:1};sfx('alarma')}
+/* cámara lenta suave durante el primer segundo de cada bocadillo */
+function tiempoGrito(dt){const G=C.grito;if(!G||!(G.lento>0))return dt;G.lento-=dt;return dt*.6}
+function partirTexto(g,tx,ancho){const pal=tx.split(' '),lin=[];let l='';for(const w of pal){const t=l?l+' '+w:w;if(l&&g.measureText(t).width>ancho){lin.push(l);l=w}else l=t}if(l)lin.push(l);return lin}
 function dibujaGrito(g){const G=C.grito;if(!G)return;const o=G.q&&!G.q.ko?G.q:C.pl;
- g.save();g.globalCompositeOperation='source-over';g.font='8px "Jersey 10"';const tx=G.txt,w=Math.min(250,g.measureText(tx).width+12),h=22,x=Math.max(6,Math.min(CW-w-6,o.x-w/2)),y=Math.max(6,o.y-62),a=Math.min(1,G.t/.3);
+ g.save();g.globalCompositeOperation='source-over';g.font='8px "Jersey 10"';const lin=partirTexto(g,G.txt,190),tw=Math.max(...lin.map(l=>g.measureText(l).width));
+ const w=Math.max(60,tw+12),h=12+lin.length*9,x=Math.max(6,Math.min(CW-w-6,o.x-w/2)),y=Math.max(6,o.y-52-h),a=Math.min(1,G.t/.3,(G.d-G.t)/.15);
  g.globalAlpha=a;g.fillStyle=OUT;g.fillRect(x-1,y-1,w+2,h+2);g.fillStyle='#f0ead8';g.fillRect(x,y,w,h);
  const cx=Math.max(x+6,Math.min(x+w-6,o.x));g.beginPath();g.moveTo(cx-4,y+h);g.lineTo(cx+4,y+h);g.lineTo(o.x,Math.min(o.y-20,y+h+8));g.fill();
- g.fillStyle='#a83a2a';g.font='6px Silkscreen';g.textAlign='left';g.fillText(G.quien.toUpperCase(),x+5,y+8);g.fillStyle='#1a1020';g.font='8px "Jersey 10"';g.fillText(tx,x+5,y+18,w-10);g.restore()}
+ /* barra fina con el tiempo que le queda */
+ g.fillStyle='#d9cfb4';g.fillRect(x+2,y+h-2,(w-4)*Math.max(0,G.t/G.d),1);
+ g.fillStyle='#a83a2a';g.font='6px Silkscreen';g.textAlign='left';g.fillText(G.quien.toUpperCase(),x+5,y+8);g.fillStyle='#1a1020';g.font='8px "Jersey 10"';lin.forEach((l,i)=>g.fillText(l,x+5,y+17+i*9));g.restore()}
+/* ficha de algo nuevo: congela el combate y espera a que se pulse «Entendido». Si llegan varias a la vez, salen seguidas */
+let FICHA=null;
+function hayFicha(){return !!FICHA}
+function fichaAviso(){if(FICHA||!C||C.estado!=='jugando'||C.muerte||C.ban>0||!(C.fichas&&C.fichas.length))return;
+ if(typeof CONSJ!=='undefined'&&CONSJ||UI.querySelector('.capa'))return;
+ const lista=C.fichas.splice(0),Cf=C;C.estado='aviso';const esc0=alEsc;let i=0,listo=0,tm=0;
+ const capa=document.createElement('div');capa.id='ficha-aviso';const caja=document.createElement('div');caja.className='panel';capa.append(caja);UI.append(capa);
+ const cerrar=()=>{clearTimeout(tm);removeEventListener('keydown',tecla,true);capa.remove();FICHA=null;alEsc=esc0;if(C===Cf&&C.estado==='aviso')C.estado='jugando';HABPED=0;for(const t in TECLAS)if(t===' '||t==='enter')TECLAS[t]=0};
+ const sigue=()=>{if(!listo)return;sfx('click');if(++i>=lista.length)cerrar();else pon()};
+ const tecla=e=>{const k=e.key.toLowerCase();if(k==='enter'||k===' '){e.preventDefault();e.stopPropagation();if(!e.repeat)sigue()}};
+ const pon=()=>{const F=lista[i],ke=GRITO_EN[F.k]||F.k,en=typeof ENOM!=='undefined'&&ENOM[ke],s=en&&spr[ke]&&spr[ke][0],E=typeof ENEM!=='undefined'&&ENEM[ke];
+  const tipo=en?(E&&E.jefe?(E.lug?'LUGARTENIENTE':'JEFE'):'NUEVO ENEMIGO'):'¡ATENCIÓN!';LEG.fichas[F.k]=1;guardarLegado();
+  caja.innerHTML=`<div class="fa-cab"><span class="tag au">${tipo}</span>${lista.length>1?`<span class="tag">${i+1} / ${lista.length}</span>`:''}</div>
+   ${en?`<div class="fa-en">${s?im(big(s,40),6):''}<div class="col"><b>${en[0]}</b><span class="nota">${en[1]}</span></div></div>`:''}
+   <p class="fa-grito"><span class="fa-quien">${F.quien}</span>${F.txt}</p>
+   <div class="fila"><button data-k="ok" disabled>${i<lista.length-1?'Siguiente':'¡Entendido!'}</button></div>`;
+  ponerImgs(caja);IMGS=[];sfx('alarma');listo=0;const b=caja.querySelector('[data-k=ok]');
+  /* medio segundo sin poder cerrarla, para que no se salte sin querer mientras se dispara o se esquiva */
+  clearTimeout(tm);tm=setTimeout(()=>{listo=1;b.disabled=false;b.focus()},600)};
+ caja.addEventListener('click',e=>{if(e.target.closest('[data-k=ok]'))sigue()});
+ addEventListener('keydown',tecla,true);FICHA={cerrar};alEsc=sigue;pon()}
 
 /* avisos de lo que ya había antes de la ruta del Leviatán: enemigos que hacen algo más que daño, peligros de las salas y jefes.
    Se miran en cada fotograma; grito() se encarga de que cada uno salga una sola vez por combate */
-function avisosCombate(dt){if(C.grito){C.grito.t-=dt;if(C.grito.t<=0)C.grito=null}const p=C.pl;if(!p)return;
+function avisosCombate(dt){if(C.grito){C.grito.t-=dt;if(C.grito.t<=0)sigGrito()}const p=C.pl;if(!p)return;
  const cerca=(e,d)=>Math.hypot(e.x-p.x,e.y-p.y)<d;
  for(const e of C.en){if(e.hp<=0||e.bajo&&e.k!=='excavador')continue;
   switch(e.k){

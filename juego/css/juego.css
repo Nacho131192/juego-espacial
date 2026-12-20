@@ -313,3 +313,16 @@ button.brilla{animation:brilla 1.6s ease-in-out infinite}
 /* prólogo jugable: el aviso del tripulante dentro del panel de subida de nivel */
 .grito-pj{margin:.2cqw 0 1cqw;padding:.6cqw 1cqw;background:#f0ead8;color:#1a1020;border:.2cqw solid #0f0e16;font:1.7cqw "Jersey 10",monospace;position:relative;align-self:flex-start;display:inline-block}
 .grito-pj b{display:block;font:1cqw Silkscreen,monospace;color:#a83a2a;margin-bottom:.2cqw}
+/* ficha de algo nuevo en combate (enemigos.js, fichaAviso): congela el combate hasta pulsar «Entendido» */
+#ficha-aviso{position:absolute;inset:0;z-index:21;display:grid;place-items:center;background:#05070a8c;pointer-events:auto;animation:fa-entra .18s ease-out}
+#ficha-aviso .panel{width:min(46cqw,92%);display:flex;flex-direction:column;gap:1cqw;padding:1.6cqw 1.8cqw 1.3cqw;font-family:"IBM Plex Sans Condensed",system-ui,sans-serif;font-size:max(1.5cqw,13px)}
+#ficha-aviso .fa-cab{display:flex;justify-content:space-between;align-items:center}
+#ficha-aviso .tag{font-size:max(1.05cqw,9px)}
+#ficha-aviso .fa-en{display:flex;gap:1.2cqw;align-items:center}
+#ficha-aviso .fa-en canvas{flex:none;image-rendering:pixelated;background:#06080b;border:.15cqw solid #030405}
+#ficha-aviso .fa-en b{font-size:1.3em}
+#ficha-aviso .fa-grito{margin:0;padding:.9cqw 1.1cqw;background:#f0ead8;color:#1a1020;border-radius:.3cqw;font-size:1.2em;line-height:1.3;font-weight:600}
+#ficha-aviso .fa-quien{display:block;font:400 .7em Silkscreen,monospace;color:#a83a2a;margin-bottom:.3cqw;text-transform:uppercase}
+#ficha-aviso .fila{justify-content:flex-end}
+@keyframes fa-entra{from{opacity:0;transform:scale(.96)}}
+@container (max-width:900px){#ficha-aviso .panel{width:min(70cqw,94%);font-size:max(2.2cqw,13px)}}

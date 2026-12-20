@@ -79,7 +79,7 @@ function herirJugador(d,x,y){const p=C.pl;if(p.inv>0)return;
  if(p.sobre>0&&!C.ship)d*=.5;d=Math.max(1,Math.round(d-(C.ship?0:C.cs.armadura)));p.hp-=d;if(C.cfg.seguro)p.hp=Math.max(1,p.hp);p.inv=.6;if(OPC.sacudida)C.shake=.2;C.nums.push({x:p.x,y:p.y-24,v:d,life:.6,col:'#ff4d6d'});sfx('dolor');
  if(p.hp<=0){p.hp=0;empezarMuerte()}}
 
-function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);dt=tiempoMuerte(dt);
+function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);dt=tiempoMuerte(dt);dt=tiempoGrito(dt);fichaAviso();if(C.estado!=='jugando')return;
  const p=C.pl,cfg=C.cfg,ship=C.ship,cs=C.cs;C.t+=dt;
  if(C.ban>0)C.ban-=dt;
  /* oleadas */
