@@ -1,7 +1,8 @@
 /* La Sombra del Leviatán: la carta del sector con niebla (maqueta elegida en maquetas/mapa-kessa.html).
    - Dibujos de los destinos del Cinturón de Kessa y de los lugares de su jefe (el buque de Ojo Rojo) y su lugarteniente (La Forja).
      Se pintan con trazos de canvas y luego se «pixelan»: cada píxel opaco o transparente, contorno oscuro y luz/sombra en el borde.
-   - Fondos lejanos (galaxia, gigante gaseoso, agujero negro, cúmulo), uno al azar en cada sector.
+   - Lo mismo para Leviatán, Enjambre, Velo y Arca (maquetas/carta-campanas.html; dibujos en js/carta-campanas.js).
+   - Fondos lejanos (galaxia, gigante gaseoso, agujero negro, cúmulo y los de cada campaña), uno al azar en cada sector.
    - Niebla: lo que no conoces se ve borroso y sin color bajo una nebulosa. */
 const CARTA=(()=>{
 const C=(g,x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
@@ -118,12 +119,32 @@ function lejano(g,k){let s=17;const r=()=>{s=(s*9301+49297)%233280;return s/2332
 /* iconos del Cinturón de Kessa (36 lógicos) y lugares de su jefe y lugarteniente (54 lógicos) */
 let IK=null;
 function iconosKessa(){if(IK)return IK;const N={};for(const k in PIX2)N[k]=hacer(36,36,48,PIX2[k]);N.jefe=hacer(54,54,96,LUGAR2.buque);N.elite=hacer(54,54,96,LUGAR2.forja);return IK=N}
+/* ---------- las demás campañas (Leviatán, Enjambre, Velo y Arca): dibujos en js/carta-campanas.js ----------
+   Lo elegido en maquetas/carta-campanas.html: lugar del jefe y del lugarteniente de cada sector (en orden de sector)
+   y dibujo de cada destino propio. Los destinos de siempre son los del Cinturón de Kessa, con el planeta de cada sector
+   y los que en la campaña son otra cosa (bases, cargueros, pecios, patrullas) adaptados. */
+const ELEGIDO={
+ leviatan:{jefe:'baaa',elite:'aaaa',propios:{templo:'a',manada:'a',restos:'b'}},
+ enjambre:{jefe:'aaa',elite:'aaa',propios:{colonia:'a',nido:'a'}},
+ velo:{jefe:'aaa',elite:'aaa',propios:{prueba:'a',memoria:'a'}},
+ arca:{jefe:'aaa',elite:'aaa',propios:{control:'a',cerrZ:'a',cerrR:'a',cerrE:'a'}}};
+const dibCamp=id=>ELEGIDO[id]&&typeof CARTA_CAMP!=='undefined'?CARTA_CAMP.find(c=>c.id===id):null;
+const ICAMP={};
+function iconosCampana(id,s){const c=dibCamp(id),sec=c&&c.sectores[s-1];if(!sec)return null;const k=id+s;if(ICAMP[k])return ICAMP[k];
+ const el=ELEGIDO[id],N={...iconosKessa()};
+ for(const t in c.adaptados)N[t]=hacer(36,36,48,c.adaptados[t].f);
+ N.planeta=hacer(36,36,48,sec.planeta.f);
+ for(const t in el.propios)if(c.propios[t])N[t]=hacer(36,36,48,c.propios[t].ops[el.propios[t]].f);
+ N.jefe=hacer(54,54,96,sec.jefe.ops[el.jefe[s-1]].f);N.elite=hacer(54,54,96,sec.elite.ops[el.elite[s-1]].f);
+ return ICAMP[k]=N}
 const LEJANOS=['galaxia','gigante','agujero','cumulo'];
-/* fondo lejano para un sector nuevo: al azar, sin repetir el del sector anterior */
-const lejanoNuevo=prev=>{const ops=LEJANOS.filter(k=>k!==prev);return ops[Math.random()*ops.length|0]};
+/* fondo lejano para un sector nuevo: al azar, sin repetir el del sector anterior. Cada campaña suma los suyos («campaña:clave») */
+const lejanoNuevo=prev=>{const c=dibCamp(typeof P!=='undefined'&&P&&P.campana),propios=c&&c.lejanos?Object.keys(c.lejanos).map(k=>c.id+':'+k):[];
+ const ops=[...LEJANOS,...propios].filter(k=>k!==prev);return ops[Math.random()*ops.length|0]};
+const pintaLej=(g,k)=>{const[id,clave]=k.split(':'),c=clave&&dibCamp(id);if(clave){if(c&&c.lejanos[clave])c.lejanos[clave].f(g)}else lejano(g,k)};
 /* pinta el fondo lejano encima del espacio del sector. La maqueta medía 512×288; aquí se encaja en la parte de la carta
    que se ve dentro del monitor (de x 10 a 466 y de y 34 a 318; el resto queda bajo el panel lateral y las barras) */
-function pintaLejano(g,k){if(!k)return;g.save();g.translate(10,34);g.scale(456/512,284/288);lejano(g,k);g.restore()}
+function pintaLejano(g,k){if(!k)return;g.save();g.translate(10,34);g.scale(456/512,284/288);pintaLej(g,k);g.restore()}
 /* textura de nebulosa para tapar lo que no conoces */
 let NEB=null;function nebulosa(){if(NEB)return NEB;const c=document.createElement('canvas');c.width=640;c.height=360;const g=c.getContext('2d');let s=11;const r=()=>{s=(s*9301+49297)%233280;return s/233280};
  for(let i=0;i<46;i++){const x=r()*640,y=r()*360,rad=40+r()*90,gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(${60+r()*40|0},${50+r()*30|0},${80+r()*40|0},.35)`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,640,360)}return NEB=c}
@@ -133,4 +154,4 @@ function niebla(huecos,clave){if(NIE&&NIEk===clave)return NIE;NIEk=clave;const c
  g.globalCompositeOperation='source-over';g.fillStyle='rgba(6,8,12,.5)';g.fillRect(0,0,640,360);g.globalAlpha=.9;g.drawImage(nebulosa(),0,0);g.globalAlpha=1;g.globalCompositeOperation='destination-out';
  for(const[x,y,r,a]of huecos){const gr=g.createRadialGradient(x,y,r*.35,x,y,r);gr.addColorStop(0,`rgba(0,0,0,${a})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
  g.globalCompositeOperation='source-over';return NIE=c}
-return{iconosKessa,lejanoNuevo,pintaLejano,niebla}})();
+return{iconosKessa,iconosCampana,lejanoNuevo,pintaLejano,niebla}})();

@@ -47,6 +47,8 @@ function iconosMapa(){const sec=secDe(P.sector),k=(P.campana||CAMPANA)+P.sector;
  Object.assign(ICONOS_MAPA,ICONOS_LEV());for(const f of ICONOS_EXTRA)Object.assign(ICONOS_MAPA,f());
  /* el Cinturón de Kessa ya tiene sus destinos redibujados (carta.js); el jefe y el lugarteniente se ven como su lugar, no como su figura */
  if(sec.n==='Cinturón de Kessa')Object.assign(ICONOS_MAPA,CARTA.iconosKessa());
+ /* las campañas Leviatán, Enjambre, Velo y Arca, igual: destinos redibujados y lugares del jefe y del lugarteniente */
+ const camp=CARTA.iconosCampana(P.campana||CAMPANA,P.sector);if(camp)Object.assign(ICONOS_MAPA,camp);
  return ICONOS_MAPA}
 /* el fondo del mapa usa el mismo espacio sobrio que los combates de su sector */
 function fondoMapa(){const s=P.sector,lj=P.mapa.lejano||'',k=estiloSector(s)+'|'+s+'|'+lj;

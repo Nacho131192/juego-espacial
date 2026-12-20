@@ -2,6 +2,13 @@
 
 Nota para retomar el trabajo en otro equipo. Escrita el 17-12-2026 y puesta al día con la versión 0.27.0, que cierra el bloque C (commit en `main`; se sube a GitHub cuando Nacho lo pida). El detalle completo de la campaña está en [campana-arca.md](campana-arca.md).
 
+## Lo último (20-12-2026, versión 0.43.0)
+
+- **Carta del sector en todas las campañas.** Lo que se hizo con el Cinturón de Kessa (0.42) está ahora en Leviatán, Enjambre, Velo y Arca: el jefe y el lugarteniente de cada sector se ven como su lugar, los destinos propios tienen su dibujo, los de siempre usan los de Kessa con el planeta de cada sector y las bases, cargueros, pecios y patrullas de cada facción, y cada campaña suma dos fondos lejanos propios.
+- Nacho eligió en `maquetas/carta-campanas.html`; lo elegido está en `ELEGIDO` (`juego/js/carta.js`). Los dibujos están en `maquetas/carta-campanas/` y se copian al juego con `node herramientas/carta-campanas.js` (escribe `juego/js/carta-campanas.js`, que no se edita a mano).
+- Quedan sin rehacer los sectores 2 y 3 de la campaña de Ojo Rojo (Nebulosa del Velo y Frontera de la Armada).
+- Ojo: en este ordenador en la nube muchas pruebas fallan porque los combates no terminan a tiempo (máquina lenta); ya fallaban antes de este cambio.
+
 ## Dónde estamos
 
 La fase 3 del Arca («El Corazón y el final») se partió en tres bloques. Nacho decidió hacer el A y el B seguidos y parar antes del C para probar los combates jugando; luego pidió seguir con el C, así que la prueba jugando sigue pendiente.
