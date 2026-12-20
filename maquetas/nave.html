@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta · Menús de la nave</title>
+<style>
+@font-face{font-family:"IBM Plex Sans Condensed";src:url(../juego/fuentes/plexcond400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"IBM Plex Sans Condensed";src:url(../juego/fuentes/plexcond600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:"Jersey 10";src:url(../juego/fuentes/jersey10.woff2) format("woff2")}
+@font-face{font-family:Silkscreen;src:url(../juego/fuentes/silkscreen.woff2) format("woff2")}
+:root{color-scheme:dark;--f:#ffb547;--f2:#b7782a;--fb:rgba(255,176,70,.09);--m1:#161a21;--m2:#20252e;--tinta:#ece6da;--tenue:#a29d92;--rojo:#ff6464;--oro:#f2c14e;--ok:#7ee0a0;--amar:#ffd34d;--azul:#7cc4ff;--cian:#5ce1ff;--vio:#c79bff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#050608;color:var(--tinta);font:400 15px/1.4 "IBM Plex Sans Condensed",system-ui,sans-serif}
+img{image-rendering:pixelated;display:block}
+.lbl{font:400 11px Silkscreen,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--tenue)}
+/* ===== panel de decisiones ===== */
+.mando{max-width:1280px;margin:0 auto;padding:22px 20px 8px;display:grid;gap:14px}
+.mando h1{margin:0;font:400 34px "Jersey 10";letter-spacing:.02em;color:var(--f)}
+.mando p{margin:0;color:var(--tenue);max-width:90ch}
+.opciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grupo{background:var(--m1);border:1px solid #06080b;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.grupo .lbl{color:var(--f)}
+.sel{display:flex;flex-wrap:wrap;gap:6px}
+.sel button{font:600 13px "IBM Plex Sans Condensed";color:var(--tinta);background:linear-gradient(180deg,#343c48,#232931);border:1px solid #06080b;border-radius:4px;padding:6px 10px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.sel button.on{background:linear-gradient(180deg,#5a4120,#3a2a14);border-color:var(--f2);color:var(--f)}
+.grupo small{color:var(--tenue);font-size:12.5px}
+.marco{max-width:1280px;margin:0 auto;padding:6px 20px 10px}
+.pista{max-width:1280px;margin:0 auto;padding:0 20px;color:var(--tenue);font-size:13px}
+/* ===== pantalla 16:9 ===== */
+.pantalla{container-type:inline-size;aspect-ratio:16/9;width:100%;background:radial-gradient(120% 80% at 50% 0%,#141a22,#0a0d11 70%);border:1px solid #1e242c;border-radius:4px;overflow:hidden;position:relative;font-size:1.17cqw}
+.cargando{position:absolute;inset:0;display:grid;place-items:center;color:var(--tenue);font:400 1.4cqw Silkscreen;text-align:center;padding:4cqw}
+.sup{position:absolute;left:0;right:0;top:0;height:4.4cqw;display:flex;align-items:center;gap:.6cqw;padding:0 1.6cqw;background:linear-gradient(180deg,#151a21,#0e1217);border-bottom:1px solid #06080b}
+.sup .sec{font:400 .8cqw Silkscreen;letter-spacing:.08em;color:var(--f);margin-right:1cqw}
+.rc{font:400 .7cqw Silkscreen;letter-spacing:.06em;color:var(--tenue);background:#0b0e12;border:1px solid #232a33;border-radius:.25cqw;padding:.35cqw .55cqw;text-transform:uppercase}
+.rc b{font:400 1.1cqw "Jersey 10";margin-right:.3cqw}
+.sup .der{margin-left:auto;display:flex;gap:1cqw;font:400 .7cqw Silkscreen;color:var(--tenue)}
+.sup .der b{font:400 1.1cqw "Jersey 10"}
+.vista{position:absolute;left:0;right:0;bottom:0;top:4.4cqw;padding:1.2cqw 1.6cqw 1.3cqw;display:flex;flex-direction:column;gap:.9cqw}
+.cab{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #262c35;padding-bottom:.7cqw;gap:1cqw}
+.cab h2{margin:.1cqw 0 0;font:400 2.8cqw "Jersey 10";letter-spacing:.03em;line-height:1}
+.miga{font:400 .7cqw Silkscreen;letter-spacing:.08em;color:var(--tenue);text-transform:uppercase}
+.tag{font:400 .72cqw Silkscreen,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tenue)}
+.au{color:var(--f)}.vd{color:var(--ok)}.rj{color:var(--rojo)}.am{color:var(--amar)}.cy{color:var(--cian)}.dim{color:var(--tenue)}
+b{font-weight:600}
+.btn{font:600 1cqw "IBM Plex Sans Condensed";color:#1a1206;background:linear-gradient(180deg,#ffc76a,#e79a2c);border:1px solid #6b4612;border-radius:.35cqw;padding:.4cqw .9cqw;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 .2cqw 0 #0a0c10;white-space:nowrap;cursor:pointer}
+.btn.sec{color:var(--tinta);background:linear-gradient(180deg,#343c48,#232931);border-color:#06080b;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 .2cqw 0 #0a0c10}
+.btn.mal{color:#ffd0d0;background:linear-gradient(180deg,#4a2226,#2e1518);border-color:#06080b}
+.btn[disabled]{background:#161a20;color:#5b626c;border-color:#06080b;box-shadow:none;cursor:default}
+.btn.peq{font-size:.85cqw;padding:.28cqw .6cqw}
+.tabs{display:flex;gap:.6cqw;align-items:center}
+.tabs span{font:600 1cqw "IBM Plex Sans Condensed";text-transform:uppercase;letter-spacing:.03em;padding:.5cqw 1cqw;border-radius:.35cqw;background:linear-gradient(180deg,#2c333e,#1c2129);border:1px solid #06080b;color:var(--tinta);display:flex;gap:.5cqw;align-items:center;cursor:pointer}
+.tabs span::before{content:"";width:.5cqw;height:.5cqw;border-radius:50%;background:#0a0c10}
+.tabs span.on{border-color:var(--f2);color:var(--f);box-shadow:0 0 0 1px var(--f2) inset}
+.tabs span.on::before{background:var(--f);box-shadow:0 0 .5cqw var(--f)}
+.tabs span i{font:400 .65cqw Silkscreen;font-style:normal;color:var(--ok);margin-left:.2cqw}
+.tabs .ayuda{margin-left:auto;font:400 .7cqw Silkscreen;color:var(--tenue);letter-spacing:.06em}
+.zona{display:grid;gap:1cqw;flex:1;min-height:0}
+.zona.dos{grid-template-columns:21cqw minmax(0,1fr)}
+.cuerpo{background:rgba(10,13,17,.6);border:1px solid #1e242c;border-radius:.3cqw;padding:1cqw;overflow:auto;display:flex;flex-direction:column;gap:.8cqw;min-height:0}
+.cuerpo::-webkit-scrollbar{width:.5cqw}.cuerpo::-webkit-scrollbar-thumb{background:#2c333e;border-radius:.3cqw}
+.nota{color:var(--tenue);font-size:.92cqw;line-height:1.3}
+.sect{display:flex;align-items:center;gap:.6cqw;font:400 .8cqw Silkscreen;letter-spacing:.08em;text-transform:uppercase;color:var(--c,var(--f))}
+.sect::before{content:"";width:.7cqw;height:.7cqw;background:var(--c,var(--f));border-radius:.12cqw}
+.sect::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#2a313b,transparent)}
+.sect em{font-style:normal;color:var(--tenue)}
+/* barras y niveles */
+.barra{height:.55cqw;background:#06080b;border-radius:.3cqw;overflow:hidden;border:1px solid #000}
+.barra i{display:block;height:100%;background:var(--bc,var(--cian));box-shadow:0 0 .5cqw var(--bc,var(--cian))}
+.niv{display:flex;gap:.2cqw}
+.niv i{width:1.3cqw;height:.55cqw;border-radius:.1cqw;background:#0a0d11;border:1px solid #2c333e}
+.niv i.on{background:var(--f);border-color:var(--f2);box-shadow:0 0 .4cqw rgba(255,181,71,.5)}
+.niv i.sig{background:repeating-linear-gradient(90deg,#3a2c16 0 .2cqw,#0a0d11 .2cqw .4cqw);border-color:var(--f2)}
+.niv i.no{opacity:.3}
+/* lado: ficha de la nave */
+.lado{background:linear-gradient(180deg,#171b22,#101318);border:1px solid #06080b;border-radius:.4cqw;padding:1cqw;display:flex;flex-direction:column;gap:.8cqw;overflow:hidden}
+.lado .nave{display:flex;gap:.9cqw;align-items:center}
+.lado .nave img{width:6.4cqw;height:9.6cqw;object-fit:contain;filter:drop-shadow(0 0 .6cqw rgba(92,225,255,.12))}
+.lado .nom{font:400 2cqw "Jersey 10";color:var(--f);line-height:1}
+.caps{display:grid;grid-template-columns:1fr 1fr;gap:.4cqw}
+.cap1{background:#0b0e12;border:1px solid #232a33;border-radius:.3cqw;padding:.4cqw .55cqw;display:flex;flex-direction:column;gap:.1cqw}
+.cap1 b{font:400 1.5cqw "Jersey 10";font-weight:normal;line-height:1}
+.capi{display:flex;gap:.7cqw;align-items:center;margin-top:auto;border-top:1px solid #232a33;padding-top:.8cqw}
+.capi img{width:3.6cqw;height:3.8cqw;background:#06080b;border:1px solid #2c333e;border-radius:.3cqw}
+/* B: cabecera con resumen */
+.resfila{display:flex;gap:.6cqw;align-items:stretch}
+.resfila .cap1{flex:1;flex-direction:row;align-items:center;gap:.6cqw}
+.resfila .cap1.ancha{flex:2.2}
+.resfila img{width:2.6cqw;height:3.4cqw;object-fit:contain}
+/* filas de mejora */
+.lista{display:flex;flex-direction:column;gap:.45cqw}
+.fila{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.9cqw;align-items:center;background:linear-gradient(180deg,#1c2129,#14181e);border:1px solid #06080b;border-radius:.3cqw;padding:.5cqw .8cqw;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.fila.max{border-color:#2f6b47}
+.fila.sel{border-color:var(--f2);background:linear-gradient(180deg,#262016,#17140f)}
+.fila .t{display:flex;flex-direction:column;gap:.15cqw}
+.fila .t .cab1{display:flex;gap:.8cqw;align-items:center}
+.ico{width:2.6cqw;height:2.6cqw;flex:none;border-radius:.3cqw;display:grid;place-items:center;font:400 1.5cqw "Jersey 10";border:1px solid #06080b;background:color-mix(in srgb,var(--r,#ffb547) 16%,#0b0e12);color:var(--r,#ffb547)}
+.mini{width:5.2cqw;height:3.6cqw;border:1px solid #06080b;border-radius:.2cqw;flex:none}
+.cambio{display:flex;gap:.5cqw;align-items:baseline;font-size:.95cqw;flex-wrap:wrap}
+.cambio .ah{color:var(--tenue)}
+.cambio .fl{color:var(--f2);font:400 .8cqw Silkscreen}
+.cambio .si{color:var(--cian)}
+.coste{display:flex;flex-direction:column;align-items:flex-end;gap:.25cqw}
+.coste .pr{font:400 1.05cqw "Jersey 10";color:var(--oro)}
+.coste .pr.falta{color:var(--rojo)}
+.chip{font:400 .65cqw Silkscreen;letter-spacing:.06em;padding:.2cqw .45cqw;border-radius:.2cqw;border:1px solid currentColor;text-transform:uppercase;white-space:nowrap}
+.dosc{display:grid;grid-template-columns:1fr 1fr;gap:1cqw}
+/* plano y detalle */
+.pd{display:grid;grid-template-columns:minmax(0,1fr) 25cqw;gap:1cqw;flex:1;min-height:0}
+.izq{display:flex;flex-direction:column;gap:.8cqw;min-height:0;overflow:auto}
+.plano{position:relative;width:100%;aspect-ratio:212/112}
+.plano img{position:absolute;inset:0;width:100%;height:100%}
+.hot{position:absolute;border:1px solid transparent;border-radius:.15cqw;cursor:pointer;transition:box-shadow .15s}
+.hot:hover{border-color:rgba(255,181,71,.5)}
+.hot.sel{border-color:var(--f);box-shadow:0 0 0 .15cqw rgba(255,181,71,.35),0 0 1.2cqw rgba(255,181,71,.35)}
+.hot .nv{position:absolute;right:.2cqw;top:.2cqw;font:400 .62cqw Silkscreen;background:#05070acc;padding:.05cqw .3cqw;border-radius:.15cqw;color:var(--tinta)}
+.hot .nv.up{color:var(--ok)}.hot .nv.mx{color:var(--f)}
+.ext{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4cqw}
+.ext div{display:flex;align-items:center;gap:.5cqw;padding:.4cqw .55cqw;border-radius:.3cqw;background:linear-gradient(180deg,#1c2129,#14181e);border:1px solid #06080b;cursor:pointer;font-size:.95cqw}
+.ext div.sel{border-color:var(--f2);background:linear-gradient(180deg,#262016,#17140f)}
+.ext div .niv{margin-left:auto}
+.ext div .niv i{width:.8cqw}
+.det{background:linear-gradient(180deg,#1c2129,#12161b);border:1px solid #06080b;border-radius:.4cqw;padding:1.1cqw;display:flex;flex-direction:column;gap:.75cqw;overflow:auto}
+.det h3{margin:0;font:400 2.3cqw "Jersey 10";color:var(--f);line-height:1}
+.antes{display:grid;grid-template-columns:1fr auto 1fr;gap:.5cqw;align-items:center}
+.antes img{width:100%;aspect-ratio:88/60;border:1px solid #06080b;border-radius:.2cqw}
+.antes .fl{font:400 1.4cqw "Jersey 10";color:var(--f2)}
+.efecto{background:#0b0e12;border:1px solid #232a33;border-radius:.3cqw;padding:.6cqw .8cqw;display:grid;grid-template-columns:auto 1fr;gap:.35cqw .8cqw;font-size:.98cqw}
+.efecto .k{font:400 .68cqw Silkscreen;letter-spacing:.06em;color:var(--tenue);padding-top:.15cqw}
+.det .pie{margin-top:auto;display:flex;flex-direction:column;gap:.5cqw}
+.det .pie .btn{font-size:1.1cqw;padding:.55cqw}
+.tienes{display:flex;gap:.8cqw;font-size:.9cqw;color:var(--tenue)}
+/* hangar: bahías */
+.bahias{display:grid;gap:1cqw;flex:1}
+.bahia{position:relative;background:linear-gradient(180deg,#151a20,#0c0f13);border:1px solid #06080b;border-radius:.4cqw;padding:1cqw;display:flex;flex-direction:column;gap:.55cqw;overflow:hidden}
+.bahia::before{content:"";position:absolute;left:0;right:0;top:0;height:.35cqw;background:repeating-linear-gradient(135deg,#e0a040 0 .6cqw,#1a1408 .6cqw 1.2cqw);opacity:.55}
+.bahia .luz{position:absolute;right:1cqw;top:1cqw;width:.8cqw;height:.8cqw;border-radius:50%;background:var(--lc);box-shadow:0 0 .8cqw var(--lc)}
+.bahia .pad{height:11cqw;display:grid;place-items:center;background:radial-gradient(50% 40% at 50% 60%,rgba(92,225,255,.08),transparent 70%),repeating-linear-gradient(0deg,#10141a 0 1.4cqw,#0d1116 1.4cqw 2.8cqw);border:1px solid #1e242c;border-radius:.3cqw;position:relative}
+.bahia .pad::after{content:"";position:absolute;left:20%;right:20%;bottom:1.4cqw;height:.25cqw;background:repeating-linear-gradient(90deg,#e0a04066 0 .5cqw,transparent .5cqw 1cqw)}
+.bahia .pad img{width:7cqw;height:7cqw;object-fit:contain}
+.bahia.libre{border-style:dashed;border-color:#2c333e;background:#0b0e12}
+.bahia.libre .pad{background:repeating-linear-gradient(45deg,#0d1014 0 .8cqw,#0b0e12 .8cqw 1.6cqw)}
+.bahia .acc{display:flex;gap:.4cqw;flex-wrap:wrap;margin-top:auto}
+.constr{display:flex;flex-direction:column;gap:.35cqw}
+.constr div{display:grid;grid-template-columns:2.6cqw 1fr auto;gap:.5cqw;align-items:center;padding:.3cqw .45cqw;background:#12161b;border:1px solid #06080b;border-radius:.25cqw;font-size:.9cqw}
+.constr img{width:2.6cqw;height:2.6cqw}
+/* lista izquierda (lista y detalle) */
+.ld{display:grid;grid-template-columns:minmax(0,1fr) 26cqw;gap:1cqw;flex:1;min-height:0}
+.item{display:flex;align-items:center;gap:.7cqw;padding:.45cqw .6cqw;border-radius:.3cqw;border:1px solid #06080b;background:linear-gradient(180deg,#1c2129,#14181e);cursor:pointer}
+.item.sel{background:linear-gradient(180deg,#262016,#17140f);border-color:var(--f2)}
+.item img{width:3cqw;height:3cqw;object-fit:contain}
+.item .t{flex:1;display:flex;flex-direction:column;gap:.1cqw}
+/* tripulación */
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8cqw}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8cqw}
+.trip{background:linear-gradient(180deg,#1c2129,#13171c);border:1px solid #06080b;border-radius:.4cqw;padding:.9cqw;display:flex;flex-direction:column;gap:.55cqw;position:relative;border-top:.25cqw solid var(--rc)}
+.trip.grupo{box-shadow:inset 0 0 0 1px rgba(255,181,71,.35)}
+.trip .top{display:flex;gap:.8cqw;align-items:center}
+.trip .top img,.ficha .top img{width:4.6cqw;height:4.6cqw;background:#06080b;border:1px solid #2c333e;border-radius:.3cqw}
+.trip .nom{font:400 1.7cqw "Jersey 10";line-height:1;color:var(--rc)}
+.medidor{display:grid;grid-template-columns:5.5cqw 1fr auto;gap:.5cqw;align-items:center;font-size:.85cqw}
+.medidor .tag{font-size:.62cqw}
+.estados{display:flex;gap:.35cqw;flex-wrap:wrap}
+.trip .pie{display:flex;gap:.4cqw;align-items:center;margin-top:auto;border-top:1px solid #232a33;padding-top:.5cqw}
+.trip .pie .tag{margin-right:auto}
+.combo{display:flex;gap:.6cqw;align-items:center;padding:.45cqw .7cqw;border-radius:.3cqw;background:rgba(199,155,255,.07);border:1px solid #4a3a66;font-size:.92cqw}
+.equipo{display:flex;gap:.7cqw;align-items:stretch;background:linear-gradient(180deg,#1a1f27,#12161b);border:1px solid #06080b;border-radius:.4cqw;padding:.8cqw}
+.hueco{width:9.5cqw;display:flex;flex-direction:column;align-items:center;gap:.3cqw;padding:.5cqw;border-radius:.3cqw;background:#0b0e12;border:1px solid #2c333e;position:relative}
+.hueco img{width:4.4cqw;height:4.4cqw}
+.hueco .n{position:absolute;left:.4cqw;top:.3cqw;font:400 1.3cqw "Jersey 10";color:var(--f)}
+.hueco.vacio{border-style:dashed;justify-content:center;color:var(--tenue);font-size:.85cqw;text-align:center}
+.hueco.cap{border-color:var(--f2)}
+.ficha{display:flex;flex-direction:column;gap:.7cqw}
+.ficha .top{display:flex;gap:.9cqw;align-items:center}
+.ficha .top img{width:6cqw;height:6cqw}
+.rama{display:flex;flex-direction:column;gap:.15cqw;padding:.5cqw .7cqw;border-radius:.3cqw;border:1px solid var(--f2);background:var(--fb);cursor:pointer;font-size:.92cqw}
+/* capitán */
+.capdos{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1cqw}
+.arma{display:grid;grid-template-columns:3.6cqw minmax(0,1fr) auto;gap:.8cqw;align-items:center;background:linear-gradient(180deg,#1c2129,#14181e);border:1px solid #06080b;border-radius:.3cqw;padding:.5cqw .7cqw}
+.arma img{width:3.6cqw;height:3.6cqw;background:#0b0e12;border:1px solid #232a33;border-radius:.25cqw}
+.ets{display:flex;gap:.35cqw;flex-wrap:wrap}
+.et{font:400 .6cqw Silkscreen;letter-spacing:.06em;display:inline-flex;align-items:center;gap:.25cqw;text-transform:uppercase;color:var(--ec)}
+.et::before{content:"";width:.5cqw;height:.5cqw;background:var(--ec);border-radius:.1cqw}
+.datos{display:flex;gap:1cqw;font-size:.85cqw;color:var(--tenue)}
+.datos b{color:var(--tinta);font-weight:600}
+.sin{display:grid;grid-template-columns:6.5cqw auto minmax(0,1fr);gap:.6cqw;align-items:center;font-size:.85cqw;padding:.25cqw 0;border-bottom:1px solid #1a1f26}
+.sin .cnt{display:flex;gap:.15cqw}
+.sin .cnt i{width:.55cqw;height:.9cqw;background:#0b0e12;border:1px solid #2c333e;border-radius:.08cqw}
+.sin .cnt i.on{background:var(--ec);border-color:var(--ec);box-shadow:0 0 .35cqw var(--ec)}
+.sin .q{color:var(--tenue)}.sin .q.ok{color:var(--tinta)}
+.sin .q span{color:var(--ec)}
+.rep{display:grid;grid-template-columns:6.5cqw 1fr 3.5cqw;gap:.6cqw;align-items:center;font-size:.9cqw}
+.diver{height:.6cqw;background:#06080b;border:1px solid #000;border-radius:.3cqw;position:relative}
+.diver::after{content:"";position:absolute;left:50%;top:-.2cqw;bottom:-.2cqw;width:1px;background:#4a5260}
+.diver i{position:absolute;top:0;bottom:0;border-radius:.2cqw}
+.stats{display:grid;grid-template-columns:1fr auto;gap:.22cqw .8cqw;font-size:.92cqw}
+.stats span:nth-child(odd){color:var(--tenue)}
+.hab{display:flex;gap:.9cqw;align-items:center;padding:.7cqw .9cqw;border-radius:.4cqw;border:1px solid var(--f2);background:linear-gradient(180deg,#262016,#14110c)}
+.hab .bola{width:3.6cqw;height:3.6cqw;flex:none;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe0a0,#e0a040 55%,#6b4612);box-shadow:0 0 1cqw rgba(255,181,71,.4);display:grid;place-items:center;font:400 1.6cqw "Jersey 10";color:#2a1a06}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6cqw}
+.slot{background:linear-gradient(180deg,#1c2129,#13171c);border:1px solid #06080b;border-radius:.35cqw;padding:.7cqw;display:flex;flex-direction:column;gap:.4cqw;align-items:flex-start;min-height:12cqw}
+.slot img{width:4.4cqw;height:4.4cqw;background:#0b0e12;border:1px solid #232a33;border-radius:.3cqw;align-self:center}
+.slot.vacio{border:1px dashed #2c333e;background:#0b0e12;align-items:center;justify-content:center;text-align:center;color:var(--tenue);font-size:.85cqw}
+.slot.cerr{opacity:.45}
+.slot .n{font-weight:600;font-size:1cqw}
+/* resumen */
+.resumen{max-width:1280px;margin:0 auto;padding:4px 20px 30px}
+.resumen .caja{background:var(--m1);border:1px solid var(--f2);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.resumen ul{margin:0;padding-left:18px}
+.resumen .fila2{display:flex;gap:10px;align-items:center}
+.resumen button{font:600 14px "IBM Plex Sans Condensed";color:#1a1206;background:linear-gradient(180deg,#ffc76a,#e79a2c);border:1px solid #6b4612;border-radius:4px;padding:7px 14px;cursor:pointer}
+#motor{position:fixed;left:-2000px;top:0;width:960px;height:540px;border:0;opacity:0;pointer-events:none}
+@media (max-width:900px){.opciones{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section class="mando">
+ <span class="lbl">Maqueta · no está en el juego todavía</span>
+ <h1>Menús de la nave, rehechos</h1>
+ <p>Son las pantallas que abres desde la carta del sector: Nave, Hangar, Tripulación y Capitán. Usan el mismo estilo que el Legado del capitán y el arte real del juego. Pulsa las opciones y la pantalla cambia al momento; las pestañas, las salas, los cazas y los tripulantes de dentro también se pueden pulsar. Abajo tienes el resumen de lo que elijas.</p>
+ <div class="opciones" id="opciones"></div>
+</section>
+<div class="marco"><div class="pantalla" id="pant"><div class="cargando" id="carga">Cargando el arte del juego…</div></div></div>
+<p class="pista">Los datos son de una partida de ejemplo (Mula, sector 1) con algo de recursos, un caza dañado, un tripulante herido y otro listo para elegir rama.</p>
+<section class="resumen"><div class="caja"><span class="lbl" style="color:var(--f)">Tu elección</span><ul id="res"></ul><div class="fila2"><button id="copiar">Copiar elección</button><span class="lbl" id="copiado"></span></div></div></section>
+<iframe id="motor" src="../juego/index.html" tabindex="-1" aria-hidden="true"></iframe>
+<script>
+/* ===================== opciones ===================== */
+const OPC=[
+ {k:'marco',t:'1 · Marco de la pantalla',o:[['A','A · Ficha lateral'],['B','B · Cabecera con resumen']],
+  d:{A:'Una columna fija a la izquierda con la nave, su casco, sus capacidades y el capitán, como en el Legado.',B:'Sin columna: una franja de datos bajo las pestañas y todo el ancho para el contenido.'}},
+ {k:'tabs',t:'2 · Pestañas',o:[['5','5 · Como ahora'],['4','4 · Mejoras y Salas juntas']],
+  d:{5:'Mejoras · Salas · Hangar · Tripulación · Capitán.',4:'Nave (exterior e interior juntos) · Hangar · Tripulación · Capitán. Coinciden con los botones de la carta.'}},
+ {k:'nave',t:'3 · Mejoras y salas',o:[['filas','A · Filas «ahora → siguiente»'],['plano','B · Plano y detalle']],
+  d:{filas:'Cada mejora en una fila con su nivel en segmentos, lo que tienes, lo que gana y el precio.',plano:'Pulsas una sala en el plano (o una pieza del exterior) y a la derecha ves el antes y el después y el botón de mejorar.'}},
+ {k:'hang',t:'4 · Hangar',o:[['bahias','A · Bahías'],['ld','B · Lista y detalle']],
+  d:{bahias:'Cada plaza es una bahía con el caza posado, luz de estado y sus botones. La libre deja construir.',ld:'Lista de cazas y plazas a la izquierda; ficha grande del elegido a la derecha.'}},
+ {k:'trip',t:'5 · Tripulación',o:[['tarjetas','A · Tarjetas'],['equipo','B · Equipo de abordaje y ficha']],
+  d:{tarjetas:'Una tarjeta por tripulante con medidores de moral y experiencia y avisos claros.',equipo:'Arriba, los huecos del equipo que baja contigo; abajo la lista; a la derecha la ficha del elegido.'}},
+ {k:'cap',t:'6 · Capitán',o:[['pagina','A · Una página'],['huecos','B · Equipo por huecos']],
+  d:{pagina:'Armas, habilidad y objetos a la izquierda; sinergias y reputación a la derecha.',huecos:'Las armas y objetos como huecos de equipo (los vacíos se ven), y las sinergias con contadores.'}}
+];
+const S={marco:'A',tabs:'4',nave:'plano',hang:'bahias',trip:'tarjetas',cap:'pagina',tab:'nave',selN:'s:camarotes',selH:0,selT:0};
+const $=s=>document.querySelector(s);
+function pintaOpciones(){$('#opciones').innerHTML=OPC.map(g=>`<div class="grupo"><span class="lbl">${g.t}</span><div class="sel" data-k="${g.k}">${g.o.map(([v,n])=>`<button data-v="${v}" class="${S[g.k]===v?'on':''}">${n}</button>`).join('')}</div><small>${g.d[S[g.k]]}</small></div>`).join('')}
+$('#opciones').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.parentNode.dataset.k;S[k]=b.dataset.v;
+ if(k==='tabs'){if(S.tabs==='4'&&(S.tab==='mej'||S.tab==='salas'))S.tab='nave';if(S.tabs==='5'&&S.tab==='nave')S.tab='salas'}
+ if(k==='nave'||k==='tabs'){if(S.tab==='mej'&&!S.selN.startsWith('r'))S.selN='r:canon';if(S.tab==='salas'&&!S.selN.startsWith('s'))S.selN='s:camarotes'}
+ if(k==='hang')S.tab='hang';if(k==='trip')S.tab='trip';if(k==='cap')S.tab='cap';if(k==='nave')S.tab=S.tabs==='4'?'nave':'salas';
+ pintaOpciones();pinta();resumen()});
+function resumen(){$('#res').innerHTML=OPC.map(g=>`<li><b>${g.t.replace(/^\d+ · /,'')}:</b> ${g.o.find(o=>o[0]===S[g.k])[1]}</li>`).join('')}
+$('#copiar').onclick=()=>{const t=OPC.map(g=>`${g.t.replace(/^\d+ · /,'')}: ${g.o.find(o=>o[0]===S[g.k])[1]}`).join('\n');navigator.clipboard.writeText(t).then(()=>{$('#copiado').textContent='copiado';setTimeout(()=>$('#copiado').textContent='',1500)})};
+
+/* ===================== datos reales del juego ===================== */
+let D=null;
+const EXTRAE=`(()=>{
+ const cap=Object.keys(CAPITANES)[0];nuevaPartida(cap,'mula',{campana:campanaElegida()});prepararPartida();
+ P.rec.cr=420;P.rec.chatarra=95;P.rec.piezas=38;P.nave.up.canon=2;P.nave.up.escudo=1;P.nave.salas.camarotes=2;P.nave.salas.esclusa=2;P.nave.salas.armeria=2;P.nave.salas.bodega=2;
+ registrarNave();P.nave.casco=Math.round(cascoMax(P)*.72);
+ while(P.trip.length<3)nuevoTrip(P);P.trip[0].nv=2;P.trip[0].xp=4;P.trip[0].moral=82;P.trip[1].herida=1;P.trip[1].moral=55;P.trip[2].nv=3;P.trip[2].xp=2;P.trip[2].moral=22;
+ P.flota=[{t:'avispa',nv:2,hp:3}];
+ const otra=Object.keys(ARMAS).find(k=>k!==P.cap.armas[0].id&&!ARMAS[k].res&&(ARMAS[k].et||[]).length);if(otra)P.cap.armas.push({id:otra,t:1});
+ P.cap.objetos=Object.keys(OBJETOS).slice(0,1);P.cap.xp=9;P.rep.mercantes=24;P.rep.piratas=-35;
+ const U=c=>c.toDataURL(),st=statsCap(P),C2=CAPITANES[P.cap.id],hk=P.hab||C2.hab||'embestida';
+ const mej=(s,lv,mx)=>({k:s.k,n:s.n,ef:s.ef,lv,mx,coste:lv<mx?costeMej(s,lv):null});
+ return JSON.stringify({sector:'SECTOR '+P.sector+' · '+secDe(P.sector).n,rec:P.rec,
+  nave:{n:SHIPS.find(s=>s.id===P.nave.id).n,casco:P.nave.casco,max:cascoMax(P),img:U(imgNave(P.nave.id,P.nave.up,96,144,P.nave.salas)),plano:U(planoNave(P.nave.id,P.nave.salas)),hangar:capHangar(P),cam:capTrip(P),grupo:capGrupo(P),armas:capArmas(P)},
+  sitios:PLANO_SITIOS,
+  ranuras:RANURAS.map(s=>{const lv=P.nave.up[s.k],mx=Math.min(s.ef.length-1,Math.max(lv,topeRanura(s.k)));return mej(s,lv,mx)}),
+  salas:SALAS.map(s=>{const lv=P.nave.salas[s.k],mx=s.ef.length-1;return{...mej(s,lv,mx),img:U(big(miniSala(s.k,lv),88,60)),img2:lv<mx?U(big(miniSala(s.k,lv+1),88,60)):null}}),
+  cazas:Object.entries(FT).map(([k,t])=>({k,n:nomCaza(k),rol:t.rol,d:t.d,cost:t.cost,col:t.col,hp:t.hp,img:U(big(spr[spCaza(k,1)][0],48))})),
+  flota:P.flota.map(f=>({t:f.t,n:nomCaza(f.t),rol:FT[f.t].rol,d:FT[f.t].d,col:FT[f.t].col,nv:f.nv,hp:f.hp,max:fmax(f),coste0:FT[f.t].cost[0],img:U(big(spr[spCaza(f.t,f.nv)][0],48))})),
+  mecanico:P.trip.some(c=>c.rol==='mecanico'&&!c.herida),
+  trip:P.trip.map(c=>{const R=ROLES[c.rol];return{n:c.n,rol:R.n,col:R.col,d:R.d,nave:R.nave||'',nv:c.nv,xp:c.xp,xpMax:xpNivel(c.nv),moral:c.moral,herida:c.herida,rama:c.rama,ramas:(R.ramas||[]).map(x=>({n:x.n,d:x.d})),sueldo:c.sueldo,img:U(retratoTrip(c,72))}}),
+  combos:COMBOS.filter(k=>P.trip.some(c=>c.rol===k.a)&&P.trip.some(c=>c.rol===k.b)).map(k=>({n:k.n,d:k.d})),
+  cap:{n:C2.n,nivel:P.cap.nivel,xp:P.cap.xp,xpMax:xpCap(P.cap.nivel),vida:P.cap.vida,vidaMax:st.vidaMax,img:U(retratoCap(P.cap.id,96)),
+   st:[['Vida',P.cap.vida+'/'+st.vidaMax],['Daño',Math.round(st.dano*100)+'%'],['Cadencia',Math.round(st.cadencia*100)+'%'],['Velocidad',Math.round(st.vel)],['Alcance',Math.round(st.alcance*100)+'%'],['Crítico',Math.round(st.crit*100)+'%'],['Regeneración',st.regen.toFixed(1)+'/s'],['Armadura',st.armadura],['Botín extra',Math.round(st.suerte*100)+'%']],
+   armas:P.cap.armas.map(a=>{const A=armaStat(a),Dd=ARMAS[a.id];return{n:Dd.n+' '+TIER[a.t||1],d:Dd.d,dano:A.dano.toFixed(1),cd:A.cd.toFixed(2),alc:A.alc,et:(Dd.et||[]).map(t=>({n:ETIQ[t].n,col:ETIQ[t].col})),img:U(big(icono(Dd.icono),44))}}),
+   sin:Object.keys(ETIQ).map(k=>{const n=etiquetas(P.cap.armas.slice(0,capArmas(P)))[k]||0;return{n:ETIQ[k].n,col:ETIQ[k].col,cnt:n,q:SINERGIAS.filter(q=>q.et===k).map(q=>({n:q.n,d:q.d}))}}),
+   hab:{n:HAB[hk].n,d:HAB[hk].d,cd:HAB[hk].cd},
+   obj:P.cap.objetos.map(o=>({n:OBJETOS[o].n,d:OBJETOS[o].d,img:U(big(icono(OBJETOS[o].icono),36))})),
+   rep:P.rep}})})()`;
+function cargar(){const f=$('#motor');let n=0;const t=setInterval(()=>{n++;try{const w=f.contentWindow;if(w.document.readyState==='complete'&&w.eval("typeof prepararPartida==='function'&&typeof LZ!=='undefined'")){clearInterval(t);setTimeout(()=>{try{D=JSON.parse(w.eval(EXTRAE));pinta()}catch(e){$('#carga').textContent='No pude sacar el arte del juego: '+e.message}},400)}}catch(e){}
+ if(n>80){clearInterval(t);if(!D)$('#carga').innerHTML='No se ha podido cargar el juego.<br>Abre la maqueta desde el servidor local (localhost:8642/maquetas/nave.html).'}},250)}
+
+/* ===================== piezas comunes ===================== */
+const niv=(lv,mx,tope)=>`<span class="niv">${Array.from({length:tope},(_,i)=>`<i class="${i<lv?'on':i===lv&&lv<mx?'sig':i>=mx?'no':''}"></i>`).join('')}</span>`;
+const barra=(v,mx,col)=>`<div class="barra" style="--bc:${col}"><i style="width:${Math.max(0,Math.min(100,v/mx*100))}%"></i></div>`;
+const puede=c=>D.rec.cr>=c[0]&&D.rec.piezas>=c[1];
+const prc=c=>`<span class="pr ${puede(c)?'':'falta'}">${c[0]} CR · ${c[1]} piezas</span>`;
+const ICO={canon:'¤',torretas:'⊕',motor:'»',escudo:'◎',blindaje:'▣',garfio:'⚓'};
+const nivTope=s=>s.ef.length-1,nivAct=s=>s.lv,nivMax=s=>s.mx;
+const nivTxt=s=>`NIVEL ${nivAct(s)}/${nivTope(s)}`;
+function filaMej(s,tipo){const max=s.lv>=s.mx,full=s.lv>=s.ef.length-1;
+ return`<div class="fila ${max?'max':''}" data-sel="${tipo}:${s.k}">
+  ${tipo==='s'?`<img class="mini" src="${s.img}">`:`<span class="ico">${ICO[s.k]||'•'}</span>`}
+  <div class="t"><div class="cab1"><b>${s.n}</b>${niv(nivAct(s),nivMax(s),nivTope(s))}<span class="tag">${nivTxt(s)}</span></div>
+   <div class="cambio"><span class="ah">${s.ef[s.lv]||'Sin construir'}</span>${!max?`<span class="fl">▶</span><span class="si">${s.ef[s.lv+1]}</span>`:''}</div></div>
+  <div class="coste">${!max?`${prc(s.coste)}<button class="btn peq" ${puede(s.coste)?'':'disabled'}>${s.lv===0||(s.ef[0]!==''&&s.lv===0)?'Construir':'Mejorar'}</button>`:`<span class="chip ${full?'vd':'dim'}">${full?'Máximo':'No cabe en esta nave'}</span>`}</div></div>`}
+function detMej(sel){const[t,k]=sel.split(':'),s=(t==='s'?D.salas:D.ranuras).find(x=>x.k===k),max=s.lv>=s.mx;
+ return`<div class="det"><span class="tag">${t==='s'?'Sala interior':'Exterior de la nave'}</span><h3>${s.n}</h3><div style="display:flex;gap:.7cqw;align-items:center">${niv(nivAct(s),nivMax(s),nivTope(s))}<span class="tag au">${nivTxt(s)}</span></div>
+  ${t==='s'?`<div class="antes"><img src="${s.img}"><span class="fl">${max?'':'▶'}</span>${s.img2?`<img src="${s.img2}">`:'<span class="tag vd" style="text-align:center">AL MÁXIMO</span>'}</div>`:`<img src="${D.nave.img}" style="width:9cqw;height:13.5cqw;object-fit:contain;align-self:center">`}
+  <div class="efecto"><span class="k">AHORA</span><span>${s.ef[s.lv]||'Sin construir'}</span>${!max?`<span class="k au">SIGUIENTE</span><span class="cy">${s.ef[s.lv+1]}</span>`:''}${s.ef.slice(s.lv+2).map((e,i)=>`<span class="k">LUEGO</span><span class="dim">${e}</span>`).join('')}</div>
+  <div class="pie">${max?`<span class="chip vd" style="align-self:flex-start">${s.lv>=s.ef.length-1?'Máximo':'No cabe en esta nave'}</span>`:`<div class="tienes"><span>Tienes ${D.rec.cr} CR</span><span>${D.rec.piezas} piezas</span></div><button class="btn" ${puede(s.coste)?'':'disabled'}>${s.lv===0?'Construir':'Mejorar'} · ${s.coste[0]} CR + ${s.coste[1]} piezas</button>`}</div></div>`}
+function plano(){const W=212,H=112;
+ return`<div class="plano"><img src="${D.nave.plano}">${Object.entries(D.sitios).map(([k,[x,y]])=>{const s=D.salas.find(q=>q.k===k);if(!s)return'';const up=s.lv<s.mx&&puede(s.coste);
+  return`<div class="hot ${S.selN==='s:'+k?'sel':''}" data-sel="s:${k}" style="left:${(x+1)/W*100}%;top:${(y+1)/H*100}%;width:${44/W*100}%;height:${30/H*100}%"><span class="nv ${s.lv>=s.mx?'mx':up?'up':''}">${s.lv>=s.mx?'MÁX':nivAct(s)+'/'+nivTope(s)}${up?' ▲':''}</span></div>`}).join('')}</div>`}
+const exterior=()=>`<div class="ext">${D.ranuras.map(s=>`<div class="${S.selN==='r:'+s.k?'sel':''}" data-sel="r:${s.k}"><span class="ico" style="width:1.9cqw;height:1.9cqw;font-size:1.1cqw">${ICO[s.k]}</span><b>${s.n}</b>${niv(nivAct(s),nivMax(s),nivTope(s))}</div>`).join('')}</div>`;
+
+/* ===================== pestañas ===================== */
+function tabNave(cual){/* cual: 'nave' (las dos), 'mej', 'salas' */
+ if(S.nave==='filas'){
+  const R=`<div class="sect" style="--c:#7cc4ff">Exterior <em>· ranuras</em></div><div class="lista">${D.ranuras.map(s=>filaMej(s,'r')).join('')}</div>`,
+   Sa=`<div class="sect">Interior <em>· salas</em></div><div class="lista">${D.salas.map(s=>filaMej(s,'s')).join('')}</div>`;
+  if(cual==='mej')return R;if(cual==='salas')return`<span class="nota">Cada sala cambia por dentro al mejorarla.</span>`+Sa;
+  return`<div class="dosc"><div class="col" style="display:flex;flex-direction:column;gap:.6cqw">${R}</div><div style="display:flex;flex-direction:column;gap:.6cqw">${Sa}</div></div>`}
+ /* plano y detalle */
+ if(cual==='mej'){if(!S.selN.startsWith('r'))S.selN='r:canon';return{pd:`<div class="pd"><div class="izq"><div class="sect" style="--c:#7cc4ff">Exterior <em>· pulsa una pieza</em></div><div class="lista">${D.ranuras.map(s=>filaMej(s,'r').replace('class="fila','class="fila'+(S.selN==='r:'+s.k?' sel':''))).join('')}</div></div>${detMej(S.selN)}</div>`}}
+ if(cual==='salas'&&!S.selN.startsWith('s'))S.selN='s:camarotes';
+ return{pd:`<div class="pd"><div class="izq"><div class="sect">Plano <em>· pulsa una sala</em></div>${plano()}${cual==='nave'?`<div class="sect" style="--c:#7cc4ff">Exterior</div>${exterior()}`:''}</div>${detMej(S.selN)}</div>`}}
+function tabHangar(){const cap=D.nave.hangar,mec=D.mecanico?.7:1,n=Math.max(cap,D.flota.length);
+ const est=f=>f.hp<=0?['Destruido','#ff4d6d']:f.hp<f.max?['Dañado','#ffd34d']:['Operativo','#5cff9a'];
+ const cRep=f=>Math.ceil((f.hp<=0?f.coste0:(f.max-f.hp)*4)*mec);
+ const nota=`<span class="nota">Los cazas despegan en los duelos de naves; si caen, hay que reconstruirlos.${D.mecanico?' <span class="au">Tu mecánico abarata las reparaciones un 30%.</span>':''}</span>`;
+ const constr=`<div class="constr">${D.cazas.map(c=>`<div><img src="${c.img}"><span><b style="color:${c.col}">${c.n}</b> <span class="tag">${c.rol}</span></span><button class="btn sec peq" ${D.rec.chatarra<c.cost[0]||D.rec.piezas<c.cost[1]?'disabled':''}>${c.cost[0]} chat. + ${c.cost[1]} pz</button></div>`).join('')}</div>`;
+ if(S.hang==='bahias'){return`<div class="sect" style="--c:#5ce1ff">Hangar <em>· ${D.flota.length}/${cap} plazas ocupadas</em></div>${nota}<div class="bahias" style="grid-template-columns:repeat(${Math.max(3,n)},minmax(0,1fr))">${Array.from({length:Math.max(3,n)},(_,i)=>{const f=D.flota[i];
+  if(i>=cap)return`<div class="bahia libre" style="opacity:.45"><span class="tag">Bahía ${i+1}</span><div class="pad"><span class="tag">CERRADA</span></div><span class="nota">Esta nave no tiene más plazas de hangar.</span></div>`;
+  if(!f)return`<div class="bahia libre"><span class="tag">Bahía ${i+1} · libre</span><span class="nota">Construye un caza:</span>${constr}</div>`;
+  const[e,c]=est(f);return`<div class="bahia" style="--lc:${c}"><span class="luz"></span><span class="tag">Bahía ${i+1}</span><div class="pad"><img src="${f.img}"></div><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="color:${f.col};font:400 1.6cqw 'Jersey 10'">${f.n}</b><span class="tag">${f.rol}</span></div>
+   <div style="display:flex;gap:.6cqw;align-items:center">${niv(f.nv,3,3)}<span class="tag">Nivel ${f.nv}/3</span></div><span class="nota">${f.d}</span>
+   <div class="medidor"><span class="tag" style="color:${c}">${e}</span>${barra(f.hp,f.max,c)}<span>${f.hp}/${f.max}</span></div>
+   <div class="acc">${f.hp<f.max?`<button class="btn peq" ${D.rec.chatarra<cRep(f)?'disabled':''}>${f.hp<=0?'Reconstruir':'Reparar'} · ${cRep(f)} chat.</button>`:''}${f.nv<3?`<button class="btn sec peq">Mejorar · ${f.nv*25} chat. + ${f.nv*15} pz</button>`:''}<button class="btn sec peq" title="Desguazar">Desguazar +${Math.round(f.coste0*.4)}</button></div></div>`}).join('')}</div>`}
+ /* lista y detalle */
+ const items=Array.from({length:n},(_,i)=>D.flota[i]||null);const sel=Math.min(S.selH,items.length-1),f=items[sel];
+ const izq=`<div class="izq">${nota}<div class="lista">${items.map((g,i)=>g?`<div class="item ${i===sel?'sel':''}" data-h="${i}"><img src="${g.img}"><div class="t"><b style="color:${g.col}">${g.n}</b><span class="tag">${g.rol} · nivel ${g.nv}</span></div><span class="chip" style="color:${est(g)[1]}">${est(g)[0]}</span></div>`:`<div class="item ${i===sel?'sel':''}" data-h="${i}" style="border-style:dashed"><div style="width:3cqw;height:3cqw;display:grid;place-items:center;font:400 1.8cqw 'Jersey 10';color:var(--f2)">+</div><div class="t"><b>Plaza libre</b><span class="tag">Construye un caza</span></div></div>`).join('')}</div></div>`;
+ let det;if(f){const[e,c]=est(f);det=`<div class="det"><span class="tag">Bahía ${sel+1}</span><h3 style="color:${f.col}">${f.n}</h3><img src="${f.img}" style="width:9cqw;height:9cqw;align-self:center"><div style="display:flex;gap:.6cqw;align-items:center">${niv(f.nv,3,3)}<span class="tag au">Nivel ${f.nv}/3</span></div><span class="nota">${f.d}</span><div class="medidor"><span class="tag" style="color:${c}">${e}</span>${barra(f.hp,f.max,c)}<span>${f.hp}/${f.max}</span></div>
+  <div class="efecto"><span class="k">MEJORA</span><span>Nivel ${f.nv+1}: +30% de vida y un aspecto nuevo</span></div>
+  <div class="pie">${f.hp<f.max?`<button class="btn">${f.hp<=0?'Reconstruir':'Reparar'} · ${cRep(f)} chatarra</button>`:''}${f.nv<3?`<button class="btn sec">Mejorar · ${f.nv*25} chatarra + ${f.nv*15} piezas</button>`:''}<button class="btn mal">Desguazar (+${Math.round(f.coste0*.4)} chatarra)</button></div></div>`}
+ else det=`<div class="det"><span class="tag">Bahía ${sel+1} · libre</span><h3>Construir caza</h3>${constr}<span class="nota" style="margin-top:auto">Tienes ${D.rec.chatarra} chatarra y ${D.rec.piezas} piezas.</span></div>`;
+ return{pd:`<div class="ld">${izq}${det}</div>`}}
+function medidores(c){const mc=c.moral<25?'#ff4d6d':c.moral<60?'#ffd34d':'#5cff9a';
+ return`<div class="medidor"><span class="tag">Moral</span>${barra(c.moral,100,mc)}<span style="color:${mc}">${c.moral}%</span></div><div class="medidor"><span class="tag">Experiencia</span>${barra(c.xp,c.xpMax,'#5ce1ff')}<span>${c.xp}/${c.xpMax}</span></div>`}
+function estados(c,i){return`<div class="estados">${i<D.nave.grupo?'<span class="chip au">En el equipo</span>':''}${c.herida?'<span class="chip rj">Herido · −25% daño</span>':''}${c.moral<25?'<span class="chip rj">Puede desertar</span>':''}${!c.rama&&c.nv>=3?'<span class="chip vd">¡Elige rama!</span>':''}</div>`}
+function ramas(c){return c.rama?`<span class="nota au">Rama: ${c.rama}</span>`:c.nv>=3?`<span class="tag vd">Elige rama</span>${c.ramas.map(x=>`<div class="rama"><b class="au">${x.n}</b><span class="dim">${x.d}</span></div>`).join('')}`:`<span class="nota">Elige rama al llegar a nivel 3.</span>`}
+function tabTrip(){const g=D.nave.grupo,T=D.trip;
+ const cab=`<div class="sect" style="--c:#7ee0a0">Tripulación <em>· camarotes ${T.length}/${D.nave.cam} · ${g} bajan contigo a los abordajes</em></div>${D.combos.map(k=>`<div class="combo"><span class="chip" style="color:var(--vio)">Combinación</span><b>${k.n}</b><span class="dim">${k.d}</span></div>`).join('')}`;
+ if(S.trip==='tarjetas')return cab+`<div class="g3">${T.map((c,i)=>`<div class="trip ${i<g?'grupo':''}" style="--rc:${c.col}"><div class="top"><img src="${c.img}"><div style="display:flex;flex-direction:column;gap:.15cqw"><span class="nom">${c.n}</span><span class="tag" style="color:${c.col}">${c.rol} · nivel ${c.nv}</span></div></div>${estados(c,i)}
+  <span class="nota">${c.d}</span>${c.nave?`<span class="nota cy">En la nave: ${c.nave}</span>`:''}${medidores(c)}${ramas(c)}
+  <div class="pie"><span class="tag">${c.sueldo} CR / salto</span>${i>0?'<button class="btn sec peq" title="Subir en el orden">▲</button>':''}<button class="btn mal peq">Despedir</button></div></div>`).join('')}</div>`;
+ const sel=Math.min(S.selT,T.length-1),c=T[sel];
+ const equipo=`<div class="equipo"><div style="display:flex;flex-direction:column;justify-content:center;gap:.2cqw;width:8cqw"><span class="tag au">Equipo de abordaje</span><span class="nota">El orden decide quién baja contigo.</span></div>
+  <div class="hueco cap"><span class="tag">Capitán</span><img src="${D.cap.img}"><b style="font-size:.9cqw">${D.cap.n}</b></div>
+  ${Array.from({length:Math.max(g,3)},(_,i)=>{const t=T[i];if(i>=g)return`<div class="hueco vacio">Hueco ${i+1}<br><span class="tag">mejora la esclusa</span></div>`;return t?`<div class="hueco" style="border-color:${t.col}"><span class="n">${i+1}</span><img src="${t.img}"><b style="font-size:.9cqw;color:${t.col}">${t.n.split(' ')[0]}</b></div>`:`<div class="hueco vacio">Libre</div>`}).join('')}</div>`;
+ const lista=`<div class="lista">${T.map((t,i)=>`<div class="item ${i===sel?'sel':''}" data-t="${i}"><img src="${t.img}"><div class="t"><b style="color:${t.col}">${t.n}</b><span class="tag">${t.rol} · nivel ${t.nv}</span></div>${estados(t,i)}<span class="tag" style="width:5cqw;text-align:right">MORAL ${t.moral}%</span></div>`).join('')}</div>`;
+ const det=`<div class="det ficha" style="--rc:${c.col}"><div class="top"><img src="${c.img}"><div style="display:flex;flex-direction:column;gap:.2cqw"><h3 style="color:${c.col}">${c.n}</h3><span class="tag" style="color:${c.col}">${c.rol} · nivel ${c.nv}</span></div></div>${estados(c,sel)}<span class="nota">${c.d}</span>${c.nave?`<span class="nota cy">En la nave: ${c.nave}</span>`:''}${medidores(c)}${ramas(c)}
+  <div class="pie"><span class="tag">Sueldo ${c.sueldo} CR por salto</span><div style="display:flex;gap:.4cqw">${sel>0?'<button class="btn sec" style="flex:1">▲ Subir en el orden</button>':''}<button class="btn mal" style="flex:1">Despedir</button></div></div></div>`;
+ return{pd:`<div class="ld"><div class="izq">${cab}${equipo}${lista}</div>${det}</div>`}}
+function tabCap(){const K=D.cap,stats=`<div class="stats">${K.st.map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('')}</div>`;
+ const armas=K.armas.map(a=>`<div class="arma"><img src="${a.img}"><div style="display:flex;flex-direction:column;gap:.15cqw"><div style="display:flex;gap:.6cqw;align-items:center"><b>${a.n}</b><span class="ets">${a.et.map(e=>`<span class="et" style="--ec:${e.col}">${e.n}</span>`).join('')}</span></div><span class="nota">${a.d}</span><div class="datos"><span>Daño <b>${a.dano}</b></span><span>Cada <b>${a.cd} s</b></span><span>Alcance <b>${a.alc}</b></span></div></div><span></span></div>`).join('');
+ const sin=K.sin.map(s=>{const tope=Math.max(...s.q.map(q=>q.n),3);return`<div class="sin" style="--ec:${s.col}"><b style="color:${s.col}">${s.n}</b><span class="cnt">${Array.from({length:tope},(_,i)=>`<i class="${i<s.cnt?'on':''}"></i>`).join('')}</span><span>${s.q.map(q=>`<span class="q ${s.cnt>=q.n?'ok':''}"><span>${q.n}:</span> ${q.d}</span>`).join(' · ')}</span></div>`}).join('');
+ const rep=Object.entries(K.rep).map(([k,v])=>{const col=v>20?'#7ee0a0':v<-20?'#ff6464':'#a29d92',w=Math.min(50,Math.abs(v)/2);return`<div class="rep"><span>${k[0].toUpperCase()+k.slice(1)}</span><div class="diver"><i style="background:${col};${v>=0?`left:50%;width:${w}%`:`right:50%;width:${w}%`}"></i></div><span style="color:${col};text-align:right">${v>0?'+':''}${v}</span></div>`}).join('');
+ const hab=`<div class="hab"><span class="bola" style="font-size:1cqw">ESP</span><div style="display:flex;flex-direction:column;gap:.15cqw"><span class="tag au">Habilidad · recarga ${K.hab.cd} s</span><b style="font:400 1.6cqw 'Jersey 10'">${K.hab.n}</b><span class="nota">${K.hab.d}</span></div></div>`;
+ const notaRep=`<span class="nota">Mercantes: cambian los precios. Piratas: si te aprecian, la persecución avanza menos. Armada: si te odia, manda patrullas.</span>`;
+ const ficha=S.marco==='B'?`<div style="display:flex;gap:1cqw;align-items:center"><img src="${K.img}" style="width:5cqw;height:5.4cqw;background:#06080b;border:1px solid #2c333e;border-radius:.3cqw"><div style="display:flex;flex-direction:column;gap:.2cqw;flex:1"><b class="au" style="font:400 1.8cqw 'Jersey 10'">${K.n}</b><span class="tag">Nivel ${K.nivel}</span>${barra(K.xp,K.xpMax,'#5ce1ff')}</div></div>`:'';
+ if(S.cap==='pagina')return`<div class="capdos"><div style="display:flex;flex-direction:column;gap:.7cqw">${ficha}<div class="sect">Armas <em>· ${K.armas.length}/${D.nave.armas}</em></div>${armas}<div class="sect">Habilidad</div>${hab}<div class="sect">Objetos</div>${K.obj.map(o=>`<div class="arma"><img src="${o.img}"><div style="display:flex;flex-direction:column"><b>${o.n}</b><span class="nota">${o.d}</span></div><span></span></div>`).join('')||'<span class="nota">Ninguno. Cómpralos en las estaciones.</span>'}</div>
+  <div style="display:flex;flex-direction:column;gap:.7cqw"><div class="sect" style="--c:#7cc4ff">Atributos</div>${stats}<div class="sect" style="--c:#c79bff">Sinergias</div><div>${sin}</div><span class="nota">Se activan al llevar varias armas con la misma etiqueta.</span><div class="sect" style="--c:#7ee0a0">Reputación</div>${rep}${notaRep}</div></div>`;
+ /* huecos */
+ const slotsA=Array.from({length:4},(_,i)=>{const a=K.armas[i];if(a)return`<div class="slot"><span class="tag au">Arma ${i+1}</span><img src="${a.img}"><span class="n">${a.n}</span><span class="ets">${a.et.map(e=>`<span class="et" style="--ec:${e.col}">${e.n}</span>`).join('')}</span><div class="datos" style="flex-wrap:wrap;gap:.4cqw .8cqw"><span>Daño <b>${a.dano}</b></span><span>Cada <b>${a.cd}s</b></span></div></div>`;
+  return i<D.nave.armas?`<div class="slot vacio"><span style="font:400 2cqw 'Jersey 10';color:var(--f2)">+</span>Hueco libre<br><span class="tag">compra armas en las estaciones</span></div>`:`<div class="slot vacio cerr"><span class="tag">Cerrado</span>Mejora la armería para llevar ${i+1} armas</div>`}).join('');
+ return`${ficha}<div class="sect">Armas <em>· ${K.armas.length}/${D.nave.armas} huecos de la armería</em></div><div class="slots">${slotsA}</div>
+  <div class="capdos"><div style="display:flex;flex-direction:column;gap:.7cqw"><div class="sect">Habilidad y objetos</div>${hab}<div class="slots" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[0,1,2].map(i=>{const o=K.obj[i];return o?`<div class="slot" style="min-height:0"><img src="${o.img}" style="width:3.4cqw;height:3.4cqw"><span class="n">${o.n}</span><span class="nota">${o.d}</span></div>`:`<div class="slot vacio" style="min-height:7cqw">Objeto libre</div>`}).join('')}</div><div class="sect" style="--c:#7cc4ff">Atributos</div>${stats}</div>
+  <div style="display:flex;flex-direction:column;gap:.7cqw"><div class="sect" style="--c:#c79bff">Sinergias</div><div>${sin}</div><div class="sect" style="--c:#7ee0a0">Reputación</div>${rep}${notaRep}</div></div>`}
+
+/* ===================== pantalla ===================== */
+function lado(){const N=D.nave,K=D.cap;return`<aside class="lado"><div class="nave"><img src="${N.img}"><div style="display:flex;flex-direction:column;gap:.25cqw;flex:1"><span class="tag">Tu nave</span><span class="nom">${N.n}</span><span class="tag">Casco ${N.casco}/${N.max}</span>${barra(N.casco,N.max,'#5ce1ff')}<button class="btn sec peq" ${D.rec.chatarra?'':'disabled'}>Reparar con chatarra</button></div></div>
+ <div class="caps"><div class="cap1"><span class="tag">Camarotes</span><b>${D.trip.length}/${N.cam}</b></div><div class="cap1"><span class="tag">Abordaje</span><b>${N.grupo} contigo</b></div><div class="cap1"><span class="tag">Hangar</span><b>${D.flota.length}/${N.hangar}</b></div><div class="cap1"><span class="tag">Armería</span><b>${K.armas.length}/${N.armas}</b></div></div>
+ <div class="capi"><img src="${K.img}"><div style="display:flex;flex-direction:column;gap:.2cqw;flex:1"><span class="tag">Capitán · nivel ${K.nivel}</span><b class="au">${K.n}</b><span class="tag">Vida ${K.vida}/${K.vidaMax}</span>${barra(K.vida,K.vidaMax,'#ff4d6d')}</div></div></aside>`}
+function cabResumen(){const N=D.nave,K=D.cap;return`<div class="resfila"><div class="cap1 ancha"><img src="${N.img}"><div style="flex:1;display:flex;flex-direction:column;gap:.2cqw"><span class="tag">${N.n} · casco ${N.casco}/${N.max}</span>${barra(N.casco,N.max,'#5ce1ff')}</div><button class="btn sec peq">Reparar</button></div>
+ <div class="cap1"><div style="display:flex;flex-direction:column"><span class="tag">Camarotes</span><b>${D.trip.length}/${N.cam}</b></div></div><div class="cap1"><div style="display:flex;flex-direction:column"><span class="tag">Abordaje</span><b>${N.grupo} contigo</b></div></div><div class="cap1"><div style="display:flex;flex-direction:column"><span class="tag">Hangar</span><b>${D.flota.length}/${N.hangar}</b></div></div><div class="cap1"><div style="display:flex;flex-direction:column"><span class="tag">Armería</span><b>${K.armas.length}/${N.armas}</b></div></div></div>`}
+const TABS={4:[['nave','Nave'],['hang','Hangar'],['trip','Tripulación'],['cap','Capitán']],5:[['mej','Mejoras'],['salas','Salas'],['hang','Hangar'],['trip','Tripulación'],['cap','Capitán']]};
+const AVISO={nave:()=>D.salas.concat(D.ranuras).filter(s=>s.lv<s.mx&&puede(s.coste)).length,mej:()=>D.ranuras.filter(s=>s.lv<s.mx&&puede(s.coste)).length,salas:()=>D.salas.filter(s=>s.lv<s.mx&&puede(s.coste)).length,trip:()=>D.trip.filter(c=>!c.rama&&c.nv>=3).length,hang:()=>D.flota.filter(f=>f.hp<f.max).length};
+function pinta(){if(!D)return;const r=D.rec;
+ let b=S.tab==='nave'||S.tab==='mej'||S.tab==='salas'?tabNave(S.tab):S.tab==='hang'?tabHangar():S.tab==='trip'?tabTrip():tabCap();
+ const cuerpo=typeof b==='object'?`<div style="display:flex;flex-direction:column;flex:1;min-height:0">${b.pd}</div>`:`<div class="cuerpo">${b}</div>`;
+ const tit={nave:'La nave',mej:'Mejoras',salas:'Salas',hang:'Hangar',trip:'Tripulación',cap:'Capitán'}[S.tab];
+ $('#pant').innerHTML=`<div class="sup"><span class="sec">${D.sector.toUpperCase()}</span>${[['cr','CR','#ffb547'],['chatarra','Chatarra','#c8c0b0'],['piezas','Piezas','#5ce1ff'],['mineral','Mineral','#c79bff'],['combustible','Combustible','#ff9a4d'],['raciones','Raciones','#7ee0a0']].map(([k,n,c])=>`<span class="rc"><b style="color:${c}">${r[k]??0}</b>${n}</span>`).join('')}<span class="der"><span>CASCO <b class="cy">${D.nave.casco}/${D.nave.max}</b></span><span>VIDA <b class="vd">${D.cap.vida}/${D.cap.vidaMax}</b></span></span></div>
+ <div class="vista"><div class="cab"><div><span class="miga">Carta del sector › Tu nave</span><h2>${tit}</h2></div><button class="btn">Volver</button></div>
+ <div class="tabs">${TABS[S.tabs].map(([k,n])=>{const a=AVISO[k]&&AVISO[k]();return`<span data-tab="${k}" class="${S.tab===k?'on':''}">${n}${a?`<i>${a}</i>`:''}</span>`}).join('')}<span class="ayuda">Q / E cambian de pestaña · ESC vuelve</span></div>
+ ${S.marco==='B'?cabResumen():''}
+ <div class="zona ${S.marco==='A'?'dos':''}">${S.marco==='A'?lado():''}${cuerpo}</div></div>`}
+$('#pant').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){S.tab=t.dataset.tab;if(S.tab==='mej')S.selN='r:canon';if(S.tab==='salas')S.selN='s:camarotes';pinta();return}
+ const s=e.target.closest('[data-sel]');if(s&&S.nave==='plano'){S.selN=s.dataset.sel;pinta();return}
+ const h=e.target.closest('[data-h]');if(h){S.selH=+h.dataset.h;pinta();return}
+ const tr=e.target.closest('[data-t]');if(tr){S.selT=+tr.dataset.t;pinta()}});
+pintaOpciones();resumen();cargar();
+</script>
+</body>
+</html>
