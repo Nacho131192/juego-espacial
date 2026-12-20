@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta · Pantalla de inicio</title>
+<style>
+@font-face{font-family:"IBM Plex Sans Condensed";src:url(../juego/fuentes/plexcond400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"IBM Plex Sans Condensed";src:url(../juego/fuentes/plexcond600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:"Jersey 10";src:url(../juego/fuentes/jersey10.woff2) format("woff2")}
+@font-face{font-family:Silkscreen;src:url(../juego/fuentes/silkscreen.woff2) format("woff2")}
+:root{color-scheme:dark;--f:#ffb547;--f2:#b7782a;--fg:rgba(255,176,70,.45);--m1:#161a21;--tinta:#ece6da;--tenue:#a29d92;--rojo:#ff6464;--ok:#7ee0a0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#050608;color:var(--tinta);font:400 15px/1.4 "IBM Plex Sans Condensed",system-ui,sans-serif}
+.lbl0{font:400 11px Silkscreen,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--tenue)}
+.mando{max-width:1320px;margin:0 auto;padding:22px 20px 8px;display:grid;gap:14px}
+.mando h1{margin:0;font:400 34px "Jersey 10";letter-spacing:.02em;color:var(--f)}
+.mando p{margin:0;color:var(--tenue);max-width:95ch}
+.opciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grupo{background:var(--m1);border:1px solid #06080b;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.grupo .lbl0{color:var(--f)}
+.grupo.prev{border-style:dashed;border-color:#2c333e}.grupo.prev .lbl0{color:var(--tenue)}
+.sel{display:flex;flex-wrap:wrap;gap:6px}
+.sel button{font:600 13px "IBM Plex Sans Condensed";color:var(--tinta);background:linear-gradient(180deg,#343c48,#232931);border:1px solid #06080b;border-radius:4px;padding:6px 10px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.sel button.on{background:linear-gradient(180deg,#5a4120,#3a2a14);border-color:var(--f2);color:var(--f)}
+.grupo small{color:var(--tenue);font-size:12.5px}
+.marco0{max-width:1320px;margin:0 auto;padding:6px 20px 10px}
+.textos{max-width:1320px;margin:0 auto;padding:4px 20px 30px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+.caja{background:var(--m1);border:1px solid #06080b;border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.caja.el{border-color:var(--f2)}
+.caja ul{margin:0;padding-left:18px}.caja li{margin:3px 0}
+.caja button{align-self:flex-start;font:600 14px "IBM Plex Sans Condensed";color:#1a1206;background:linear-gradient(180deg,#ffc76a,#e79a2c);border:1px solid #6b4612;border-radius:4px;padding:7px 14px;cursor:pointer}
+@media (max-width:900px){.opciones,.textos{grid-template-columns:1fr}}
+
+/* ============ la pantalla, 16:9 ============ */
+.pantalla{container-type:inline-size;aspect-ratio:16/9;width:100%;background:#04050a;border:1px solid #1e242c;border-radius:4px;overflow:hidden;position:relative;font-size:1.17cqw;user-select:none}
+.pantalla canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cristal{position:absolute;inset:0;pointer-events:none;background:
+ linear-gradient(112deg,transparent 27%,rgba(255,255,255,.028) 33%,rgba(255,255,255,.006) 39%,transparent 40%,transparent 61%,rgba(255,255,255,.018) 64%,transparent 68%),
+ radial-gradient(120% 95% at 58% 42%,transparent 52%,rgba(0,0,0,.6))}
+.marco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 .35cqw .7cqw rgba(0,0,0,.75))}
+.aviso{position:absolute;inset:0;display:grid;place-items:center;font:400 1.3cqw Silkscreen;color:var(--tenue);text-align:center;padding:4cqw;pointer-events:none}
+.lbl{font:400 .74cqw Silkscreen,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue);line-height:1.5}
+.lbl.fo{color:var(--f)}
+.led{display:inline-block;flex:none;width:.55cqw;height:.55cqw;border-radius:50%;background:#1a1e24;box-shadow:inset 0 1px 1px #000,0 1px 0 rgba(255,255,255,.08)}
+.led.on{background:var(--f);box-shadow:0 0 .47cqw var(--f),0 0 1.1cqw var(--fg)}
+.led.r{background:var(--rojo);box-shadow:0 0 .55cqw var(--rojo)}
+.led.v{background:var(--ok);box-shadow:0 0 .55cqw var(--ok)}
+/* placa del ventanal */
+.placa{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:1.2cqw;align-items:center;white-space:nowrap}
+.vA .placa{top:3.42cqw}.vB .placa{top:1.5cqw}.vC .placa{top:.95cqw}
+.placa .lbl{color:#8a93a0;font-size:.66cqw}
+/* título */
+.rot{position:absolute;left:var(--tx);top:var(--ty);display:flex;flex-direction:column;gap:1cqw}
+.vA{--tx:7.6cqw;--ty:7.4cqw}.vB{--tx:11.2cqw;--ty:9.2cqw}.vC{--tx:11.6cqw;--ty:9.4cqw}
+.rot h1{margin:0;font:400 10.6cqw/.84 "Jersey 10",sans-serif;letter-spacing:.012em;filter:drop-shadow(0 .32cqw 0 #170d12) drop-shadow(0 .5cqw 0 rgba(0,0,0,.5)) drop-shadow(0 0 2.6cqw rgba(0,0,0,.65))}
+.rot h1 .pre{display:block;font-size:.43em;line-height:1.05;letter-spacing:.06em;color:#c7d3d8}
+.rot h1 .gr{display:block;background:linear-gradient(180deg,#fffaf0 0 38%,#f3e6cb 38% 62%,#dcc199 62% 80%,#b89468 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.regla{display:flex;align-items:center;gap:.9cqw;white-space:nowrap}
+.regla i{width:8.5cqw;height:1px;background:linear-gradient(90deg,var(--f),rgba(255,181,71,.15))}
+.regla b{width:.5cqw;height:.5cqw;background:var(--f);transform:rotate(45deg);box-shadow:0 0 .7cqw var(--fg)}
+.regla .lbl{color:#b9c2c8;letter-spacing:.24em;font-size:.76cqw;text-shadow:0 .1cqw 0 #000}
+/* proyección en el cristal */
+.ret{position:absolute;left:50cqw;top:13.3cqw;width:36.7cqw;height:23.4cqw;pointer-events:none}
+.ret span{position:absolute;width:1.5cqw;height:1.5cqw;border:0 solid rgba(255,181,71,.8)}
+.ret .a{left:0;top:0;border-width:.16cqw 0 0 .16cqw}.ret .b{right:0;top:0;border-width:.16cqw .16cqw 0 0}
+.ret .c{left:0;bottom:0;border-width:0 0 .16cqw .16cqw}.ret .d{right:0;bottom:0;border-width:0 .16cqw .16cqw 0}
+.cinta{position:absolute;left:50%;transform:translateX(-50%);width:34cqw;height:2cqw;pointer-events:none;opacity:.95;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.vA .cinta{top:6.2cqw}.vB .cinta{top:6.4cqw}.vC .cinta{top:5.2cqw}
+.cinta i{position:absolute;top:0;width:1px;background:rgba(255,181,71,.7)}
+.cinta em{position:absolute;top:1cqw;transform:translateX(-50%);font:400 .58cqw Silkscreen;font-style:normal;color:rgba(255,181,71,.85);letter-spacing:.08em}
+.cinta::after{content:"";position:absolute;left:50%;top:-.5cqw;margin-left:-.35cqw;border:.35cqw solid transparent;border-top-color:var(--f)}
+/* piezas de consola */
+.bisel{padding:.42cqw;border-radius:.8cqw;background:linear-gradient(180deg,#3a424e,#1a1f26);box-shadow:0 .3cqw 0 #07090c,0 .7cqw 1.4cqw rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.2)}
+.crt{position:relative;height:100%;border-radius:.5cqw;background:radial-gradient(120% 100% at 50% 0%,#131109,#090907 70%);border:1px solid #000;box-shadow:inset 0 0 0 .14cqw #23201a,inset 0 0 2.4cqw rgba(255,181,71,.09);padding:.9cqw 1.1cqw;display:flex;flex-direction:column;gap:.35cqw;overflow:hidden}
+.crt::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);pointer-events:none;opacity:.6}
+.crt::before{content:"";position:absolute;left:0;right:0;top:0;height:35%;background:linear-gradient(180deg,rgba(255,255,255,.05),transparent);pointer-events:none}
+.crt .cab1{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #3a3020;padding-bottom:.3cqw}
+.crt .cab1 .lbl{color:var(--f);font-size:.64cqw}
+.cifra{display:flex;justify-content:space-between;align-items:baseline}
+.cifra .n{font:400 2.1cqw/1 "Jersey 10";color:var(--f);text-shadow:0 0 .8cqw rgba(255,181,71,.5)}
+.rango{display:flex;flex-direction:column;gap:.2cqw;margin-top:auto}
+.rango .b{height:.34cqw;background:#1c1810;border:1px solid #000}.rango .b i{display:block;height:100%;width:38%;background:var(--f);box-shadow:0 0 .5cqw var(--f)}
+.txtc{font-size:.95cqw;color:#c9bfa9;line-height:1.3}
+.btnf{display:flex;align-items:center;justify-content:center;height:2.4cqw;border:1px solid var(--f2);color:var(--f);font:400 .68cqw Silkscreen;letter-spacing:.14em;text-transform:uppercase;margin-top:auto;background:rgba(255,181,71,.05)}
+.tecla{display:flex;align-items:center;gap:.8cqw;height:3.3cqw;padding:0 1.15cqw;border-radius:.4cqw;background:linear-gradient(180deg,#373f4b,#232931);border:1px solid #06080b;box-shadow:inset 0 1px 0 rgba(255,255,255,.17),0 .3cqw 0 #090b0f,0 .6cqw 1.1cqw rgba(0,0,0,.5);color:#dcd6ca;font:600 1.1cqw/1 "IBM Plex Sans Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;cursor:pointer;transition:filter .12s,transform .08s}
+.tecla:hover{filter:brightness(1.15)}.tecla:active{transform:translateY(.2cqw)}
+.tecla .k2{margin-left:auto;font:400 .66cqw Silkscreen;letter-spacing:.1em;color:#7e8896}
+.tecla .ix{font:400 .6cqw Silkscreen;color:#6c7480;letter-spacing:.08em}
+.tecla.pri{background:linear-gradient(180deg,#5e4826,#33271a);border-color:var(--f2);color:#ffcf85;box-shadow:inset 0 1px 0 rgba(255,220,160,.3),0 .3cqw 0 #090b0f,0 0 1.8cqw rgba(255,181,71,.32)}
+.tecla.pri .k2{color:#d9a45a}
+.tecla.gr{height:4.2cqw;font-size:1.32cqw}
+.filo{position:absolute;height:.2cqw;background:linear-gradient(90deg,transparent,#ffb547 10%,#ffe0ae 50%,#ffb547 90%,transparent);box-shadow:0 0 1.2cqw rgba(255,181,71,.6),0 0 .3cqw #ffb547}
+.franja{position:absolute;height:.5cqw;background:repeating-linear-gradient(135deg,#e0a040 0 .7cqw,#15110a .7cqw 1.4cqw);box-shadow:0 .2cqw .5cqw rgba(0,0,0,.6)}
+.ver{position:absolute;font:400 .58cqw Silkscreen;letter-spacing:.14em;color:#5d6570;text-transform:uppercase}
+.metal{background:linear-gradient(180deg,#2d343f 0,#1c2129 14%,#12161c 100%)}
+.metal::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 4px);pointer-events:none}
+/* A · mesa de mando */
+.mesa{position:absolute;left:0;right:0;bottom:0;height:16cqw}
+.mesa .metal{position:absolute;inset:0;clip-path:polygon(4.6% 0,95.4% 0,100% 100%,0 100%)}
+.mesa .filo,.mesa .franja{left:5.2%;right:5.2%;top:-.1cqw}
+.mesa .franja{top:-.5cqw}
+.mesa .cont{position:absolute;inset:0;padding:1.9cqw 8cqw 1.7cqw;display:grid;grid-template-columns:18.6cqw minmax(0,1fr) 18.6cqw;gap:1.9cqw}
+.mesa .teclas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1cqw;align-content:center}
+.mesa .ver{right:6.4cqw;bottom:.45cqw}
+.mesa .tecla:not(.gr){font-size:1cqw;padding:0 .8cqw;gap:.55cqw;letter-spacing:.03em}
+.s2{grid-column:span 2}.s4{grid-column:span 4}.s3{grid-column:span 3}
+/* B · puesto lateral */
+.puesto{position:absolute;left:var(--tx);top:27.4cqw;width:22.5cqw;display:flex;flex-direction:column;gap:.55cqw}
+.puesto .tecla{height:3.05cqw}.puesto .tecla.gr{height:4.1cqw}
+.puesto .guia{position:absolute;left:-1.3cqw;top:0;bottom:0;width:.16cqw;background:linear-gradient(180deg,var(--f),rgba(255,181,71,.1))}
+.repisa{position:absolute;left:0;right:0;bottom:0;height:2.7cqw}
+.repisa .metal{position:absolute;inset:0}
+.repisa .filo,.repisa .franja{left:0;right:0;top:-.1cqw}.repisa .franja{top:-.5cqw}
+.repisa .ver{right:3cqw;top:1cqw}
+.pods{position:absolute;right:6.6cqw;bottom:2.7cqw;display:flex;gap:1.3cqw;align-items:flex-end}
+.pod{display:flex;flex-direction:column;align-items:center}
+.pod .bisel{width:17.4cqw;height:10.2cqw}
+.pod .pie{width:2.2cqw;height:1.5cqw;background:linear-gradient(90deg,#14181d,#39414d 45%,#14181d);border-left:1px solid #000;border-right:1px solid #000}
+/* C · consola baja */
+.baja{position:absolute;left:0;right:0;bottom:0;height:10.6cqw}
+.baja .metal{position:absolute;inset:0}
+.baja .filo,.baja .franja{left:0;right:0;top:-.1cqw}.baja .franja{top:-.5cqw}
+.baja .cont{position:absolute;inset:0;padding:1.5cqw 4.6cqw 1.5cqw;display:grid;grid-template-columns:21cqw minmax(0,1fr) 17cqw;gap:1.5cqw}
+.baja .teclas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7cqw 1cqw;align-content:center}
+.baja .tecla{height:3.1cqw}
+.baja .crt{padding:.6cqw .9cqw;gap:.2cqw}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:.6cqw;margin-top:.15cqw}
+.tres div{display:flex;flex-direction:column}
+.tres .n{font:400 2cqw/1 "Jersey 10";color:var(--f);text-shadow:0 0 .8cqw rgba(255,181,71,.5)}
+.baja .ver{right:4.6cqw;bottom:.25cqw}
+</style>
+</head>
+<body>
+<section class="mando">
+ <span class="lbl0">Maqueta · no está en el juego todavía</span>
+ <h1>Pantalla de inicio, rehecha</h1>
+ <p>El ventanal de proa de tu nave, con la consola delante. Pulsa las opciones y la pantalla cambia al momento: cualquier fondo se puede combinar con cualquier ventanal y cualquier consola. La nave, su llama y el cristal son los del juego, y todo se mueve como se moverá de verdad. Abajo te explico qué muevo o quito y por qué, y tienes el resumen de tu elección para copiar.</p>
+ <div class="opciones" id="opciones"></div>
+</section>
+<div class="marco0"><div class="pantalla vA" id="pant"><canvas id="lz" width="1920" height="1080"></canvas><div class="cristal"></div><div id="ui"></div><div class="aviso" id="aviso">Pintando el espacio…</div></div></div>
+<section class="textos">
+ <div class="caja"><span class="lbl0" style="color:var(--f)">Qué muevo o quito, y por qué</span><ul id="porque"></ul></div>
+ <div class="caja el"><span class="lbl0" style="color:var(--f)">Tu elección</span><ul id="res"></ul><button id="copiar">Copiar elección</button><span class="lbl0" id="copiado"></span></div>
+</section>
+<iframe id="motor" src="../juego/index.html" tabindex="-1" aria-hidden="true" style="position:fixed;left:-2000px;top:0;width:960px;height:540px;border:0;opacity:0;pointer-events:none"></iframe>
+<script>
+/* ===================== opciones ===================== */
+const OPC=[
+ {k:'fondo',t:'1 · El espacio al otro lado',o:[['A','A · Nebulosa carmesí'],['B','B · Gigante anillado'],['C','C · La sombra']],
+  d:{A:'La nebulosa de ahora, pintada de nuevo: nubes violetas y filamentos carmesí con vetas de polvo, y el resplandor detrás del cristal.',B:'En órbita sobre un gigante gaseoso: su horizonte iluminado bajo el título y los anillos cruzando el cielo por detrás de la nave.',C:'Un abismo azul con haces de luz… y una silueta enorme que ocupa media pantalla: la sombra del título, literal.'}},
+ {k:'vent',t:'2 · El ventanal',o:[['A','A · Panorámico'],['B','B · Blindado'],['C','C · Cúpula']],
+  d:{A:'Marco fino con dos cartelas en las esquinas: el máximo de cielo.',B:'Marco grueso de nave de guerra: esquinas en chaflán, pilares con pilotos y viga con rejillas.',C:'Un arco de lado a lado, como la cúpula de un puente de mando.'}},
+ {k:'cons',t:'3 · La consola',o:[['A','A · Mesa de mando'],['B','B · Puesto lateral'],['C','C · Consola baja']],
+  d:{A:'La mesa de ahora, rehecha: dos pantallas a los lados y las teclas en el centro, con Continuar bien grande.',B:'Los botones en columna bajo el título y las dos pantallitas colgadas abajo a la derecha: se ve mucho más cielo.',C:'Una franja baja de lado a lado: todo en una línea y la vista casi entera.'}},
+ {k:'hud',t:'4 · Proyección en el cristal',o:[['ret','Retícula'],['cinta','Retícula y cinta de rumbo'],['no','Limpio']],
+  d:{ret:'Las cuatro esquinas ámbar que enmarcan la nave y el cristal, como ahora.',cinta:'Además, una cinta de rumbo fina bajo la viga, como un visor proyectado.',no:'Nada sobre el cristal: solo el espacio.'}},
+ {k:'franja',t:'5 · Borde de la consola',o:[['luz','Filo de luz ámbar'],['peligro','Franja de peligro (como ahora)']],
+  d:{luz:'Una línea de luz cálida que separa la consola del cristal.',peligro:'La franja amarilla y negra actual.'}},
+ {k:'partida',t:'Vista previa · no es una decisión',prev:1,o:[['si','Con partida en curso'],['no','Sin partida']],
+  d:{si:'Sale Continuar y, bajo el título, el sector donde vas.',no:'Nueva partida es el botón principal y bajo el título sale la frase nueva.'}}
+];
+const S={fondo:'A',vent:'A',cons:'A',hud:'ret',franja:'luz',partida:'si'};
+const $=s=>document.querySelector(s);
+function pintaOpciones(){$('#opciones').innerHTML=OPC.map(g=>`<div class="grupo${g.prev?' prev':''}"><span class="lbl0">${g.t}</span><div class="sel" data-k="${g.k}">${g.o.map(([v,n])=>`<button data-v="${v}" class="${S[g.k]===v?'on':''}">${n}</button>`).join('')}</div><small>${g.d[S[g.k]]}</small></div>`).join('')}
+$('#opciones').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.parentNode.dataset.k;S[k]=b.dataset.v;pintaOpciones();pintaUI();resumen();if(k==='fondo')pideFondo()});
+const elegido=g=>g.o.find(o=>o[0]===S[g.k])[1];
+function resumen(){$('#res').innerHTML=OPC.filter(g=>!g.prev).map(g=>`<li><b>${g.t.replace(/^\d+ · /,'')}:</b> ${elegido(g)}</li>`).join('');
+ $('#porque').innerHTML=[
+  S.franja==='luz'?'<b>Franja amarilla y negra: la quito.</b> Es una señal de peligro, y aquí no avisa de nada: tira de la vista hacia el borde de la mesa y le quita protagonismo al título y al botón principal. En su sitio va un filo de luz ámbar. Si la echas de menos, la opción 5 la devuelve.':'<b>Franja amarilla y negra:</b> la mantienes (opción 5).',
+  S.hud==='no'?'<b>Esquinas ámbar alrededor de la nave: las quito</b> porque has elegido el cristal limpio (opción 4).':'<b>Esquinas ámbar alrededor de la nave:</b> se quedan, ahora como opción 4.',
+  '<b>Rótulo «Ventanal de proa» y sus dos pilotos:</b> se quedan, pero grabados en una placa del propio marco en vez de flotar sobre la viga.',
+  '<b>Versión del juego:</b> baja de la esquina de arriba al canto de la consola. Arriba competía con el cielo; abajo se lee igual y no molesta.',
+  '<b>Botones:</b> los seis de siempre (y Pantalla completa en el móvil). Solo cambia el orden: el principal es más grande, porque es el que más se pulsa.',
+  '<b>Hoja de servicio:</b> mismos tres datos y añado tu rango con su barra, que ya existe en el Legado.',
+  '<b>Cuenta:</b> igual: estado de la sesión, dónde se guarda y el botón de entrar.',
+  S.fondo==='C'?'<b>El leviatán pequeño que cruzaba al fondo: lo quito en este fondo</b> porque la silueta enorme ya hace su papel, y dos se estorbarían.':'<b>El leviatán que cruza muy lejos y la luz que sale del cristal:</b> se quedan.',
+  '<b>Las estrellas que corrían en línea recta: las cambio</b> por un cielo pintado con estrellas que titilan y un polvo fino que deriva despacio: se nota el viaje sin el efecto de «salvapantallas».',
+  '<b>Sin tocar:</b> el título, la frase o el sector debajo, la línea dorada del Arca cuando la tengas, el carguero con su llama y el cristal.'
+ ].map(t=>`<li>${t}</li>`).join('')}
+$('#copiar').onclick=()=>{const t=OPC.filter(g=>!g.prev).map(g=>`${g.t.replace(/^\d+ · /,'')}: ${elegido(g)}`).join('\n');navigator.clipboard.writeText(t).then(()=>{$('#copiado').textContent='copiado';setTimeout(()=>$('#copiado').textContent='',1500)})};
+
+/* ===================== interfaz ===================== */
+const bolt=(x,y)=>`<circle cx="${x}" cy="${y}" r="5.5" fill="#0b0e12"/><circle cx="${x}" cy="${y}" r="3.6" fill="url(#bo)"/>`;
+const DEFS=`<defs><linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d4551"/><stop offset=".45" stop-color="#252b34"/><stop offset="1" stop-color="#14181d"/></linearGradient>
+ <linearGradient id="ml" x1="0" x2="1"><stop offset="0" stop-color="#14181d"/><stop offset=".55" stop-color="#2e353f"/><stop offset="1" stop-color="#171b21"/></linearGradient>
+ <linearGradient id="mr" x1="1" x2="0"><stop offset="0" stop-color="#14181d"/><stop offset=".55" stop-color="#2e353f"/><stop offset="1" stop-color="#171b21"/></linearGradient>
+ <linearGradient id="pl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#333b46"/><stop offset="1" stop-color="#161a20"/></linearGradient>
+ <radialGradient id="bo" cx=".35" cy=".3"><stop offset="0" stop-color="#8a94a2"/><stop offset="1" stop-color="#2a313b"/></radialGradient></defs>`;
+function marcoSVG(){let s='';
+ if(S.vent==='A'){s=`<path d="M0,0H1600V40L1560,54H40L0,40Z" fill="url(#mt)"/><path d="M0,40L40,54H1560L1600,40" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="2"/><path d="M0,1H1600" stroke="#5a6472" stroke-opacity=".5"/>
+  <path d="M0,40L40,54L24,900H0Z" fill="url(#ml)"/><path d="M1600,40L1560,54L1576,900H1600Z" fill="url(#mr)"/>
+  <path d="M40,54H176L40,190Z" fill="url(#pl)" stroke="#000" stroke-opacity=".7"/><path d="M50,64H152L50,166Z" fill="none" stroke="#56606d" stroke-opacity=".45"/><path d="M62,76H112L62,126Z" fill="#0a0d11" fill-opacity=".55"/>
+  <path d="M1560,54H1424L1560,190Z" fill="url(#pl)" stroke="#000" stroke-opacity=".7"/><path d="M1550,64H1448L1550,166Z" fill="none" stroke="#56606d" stroke-opacity=".45"/><path d="M1538,76H1488L1538,126Z" fill="#0a0d11" fill-opacity=".55"/>
+  <path d="M640,54H960L934,86H666Z" fill="url(#mt)" stroke="#000" stroke-opacity=".7"/>
+  ${bolt(22,27)}${bolt(1578,27)}${bolt(400,27)}${bolt(1200,27)}${bolt(142,68)}${bolt(1458,68)}${bolt(54,156)}${bolt(1546,156)}`}
+ if(S.vent==='B'){const luces=(x)=>[0,1,2,3,4,5].map(i=>`<rect x="${x}" y="${420+i*40}" width="16" height="9" rx="2" fill="${i===1||i===4?'#ffb547':'#0b0e12'}" ${i===1||i===4?'style="filter:drop-shadow(0 0 5px #ffb547)"':''}/>`).join('');
+  const rej=[0,1,2,3,4,5,6,7].map(i=>`<rect x="${372+i*24}" y="22" width="14" height="34" rx="2" fill="#090b0e"/><rect x="${1034+i*24}" y="22" width="14" height="34" rx="2" fill="#090b0e"/>`).join('');
+  s=`<path d="M0,0H1600V78H0Z" fill="url(#mt)"/><path d="M0,1H1600" stroke="#5a6472" stroke-opacity=".5"/><rect x="330" y="12" width="940" height="54" rx="5" fill="#161a20" stroke="#000" stroke-opacity=".8"/><path d="M332,14H1268" stroke="#4a5360" stroke-opacity=".5"/>${rej}
+  <path d="M0,78H72V900H0Z" fill="url(#ml)"/><path d="M1600,78H1528V900H1600Z" fill="url(#mr)"/><path d="M72,300V900" stroke="#000" stroke-opacity=".7" stroke-width="2"/><path d="M1528,300V900" stroke="#000" stroke-opacity=".7" stroke-width="2"/>${luces(28)}${luces(1556)}
+  <path d="M0,78H270L72,276H0Z" fill="url(#pl)" stroke="#000" stroke-opacity=".8"/><path d="M14,92H236L72,256H14Z" fill="none" stroke="#56606d" stroke-opacity=".5"/><path d="M34,112H164L72,204H34Z" fill="#0a0d11" fill-opacity=".5"/>
+  <path d="M1600,78H1330L1528,276H1600Z" fill="url(#pl)" stroke="#000" stroke-opacity=".8"/><path d="M1586,92H1364L1528,256H1586Z" fill="none" stroke="#56606d" stroke-opacity=".5"/><path d="M1566,112H1436L1528,204H1566Z" fill="#0a0d11" fill-opacity=".5"/>
+  <path d="M76,900V279L273,82H1327L1524,279V900" fill="none" stroke="#ffb547" stroke-opacity=".28" stroke-width="2"/>
+  ${bolt(24,40)}${bolt(1576,40)}${bolt(300,40)}${bolt(1300,40)}${bolt(36,300)}${bolt(1564,300)}${bolt(232,104)}${bolt(1368,104)}${bolt(36,700)}${bolt(1564,700)}`}
+ if(S.vent==='C'){const arco='M64,900V250C64,105 210,58 800,58C1390,58 1536,105 1536,250V900';
+  /* tornillos siguiendo el arco, por fuera */
+  const B=(t)=>{const p=[[64,250],[64,105],[210,58],[800,58]],u=1-t,x=u*u*u*p[0][0]+3*u*u*t*p[1][0]+3*u*t*t*p[2][0]+t*t*t*p[3][0],y=u*u*u*p[0][1]+3*u*u*t*p[1][1]+3*u*t*t*p[2][1]+t*t*t*p[3][1],
+   dx=3*u*u*(p[1][0]-p[0][0])+6*u*t*(p[2][0]-p[1][0])+3*t*t*(p[3][0]-p[2][0]),dy=3*u*u*(p[1][1]-p[0][1])+6*u*t*(p[2][1]-p[1][1])+3*t*t*(p[3][1]-p[2][1]),l=Math.hypot(dx,dy);return[x+dy/l*22,y-dx/l*22]};
+  const bs=[.08,.3,.5,.68,.84].map(t=>{const[x,y]=B(t);return bolt(x.toFixed(0),y.toFixed(0))+bolt((1600-x).toFixed(0),y.toFixed(0))}).join('');
+  s=`<path fill-rule="evenodd" d="M0,0H1600V900H0Z ${arco}Z" fill="url(#mt)"/><path d="M0,1H1600" stroke="#5a6472" stroke-opacity=".5"/>
+  <path d="${arco}" fill="none" stroke="#000" stroke-opacity=".8" stroke-width="3"/><path d="M52,900V250C52,96 204,46 800,46C1396,46 1548,96 1548,250V900" fill="none" stroke="#5a6472" stroke-opacity=".35"/>
+  <path d="M70,900V250C70,110 214,64 800,64C1386,64 1530,110 1530,250V900" fill="none" stroke="#ffb547" stroke-opacity=".3" stroke-width="2"/>
+  <path d="M664,6H936L924,44H676Z" fill="#161a20" stroke="#000" stroke-opacity=".8"/>${bs}${bolt(32,520)}${bolt(1568,520)}${bolt(32,760)}${bolt(1568,760)}`}
+ return`<svg class="marco" viewBox="0 0 1600 900" preserveAspectRatio="none">${DEFS}${s}</svg>`}
+const hayP=()=>S.partida==='si';
+const tecla=(t,o={})=>`<div class="tecla${o.pri?' pri':''}${o.gr?' gr':''}${o.cls?' '+o.cls:''}">${o.ix?`<span class="ix">${o.ix}</span>`:`<span class="led${o.pri?' on':''}"></span>`}${t}${o.k2?`<span class="k2">${o.k2}</span>`:''}</div>`;
+const pantHoja=`<div class="bisel"><div class="crt"><div class="cab1"><span class="lbl">Hoja de servicio</span><span class="led on"></span></div>
+ <div class="cifra"><span class="lbl">Renombre</span><span class="n">340</span></div><div class="cifra"><span class="lbl">Partidas</span><span class="n">12</span></div><div class="cifra"><span class="lbl">Victorias</span><span class="n">3</span></div>
+ <div class="rango"><span class="lbl fo">Contramaestre</span><div class="b"><i></i></div></div></div></div>`;
+const pantCuenta=`<div class="bisel"><div class="crt"><div class="cab1"><span class="lbl">Cuenta</span><span class="led r"></span></div><span class="lbl" style="color:#d9cfb8">Sin sesión</span><span class="txtc">Se guarda solo en este dispositivo.</span><div class="btnf">Entrar o registrarse</div></div></div>`;
+function consolaHTML(){const p=hayP(),borde=S.franja==='luz'?'<div class="filo"></div>':'<div class="franja"></div>',ver='<span class="ver">Versión 0.48.0</span>';
+ if(S.cons==='A')return`<div class="mesa"><div class="metal"></div>${borde}<div class="cont">${pantHoja}<div class="teclas">${p?tecla('Continuar',{pri:1,gr:1,cls:'s2',k2:'Sector I'})+tecla('Nueva partida',{gr:1,cls:'s2'}):tecla('Nueva partida',{pri:1,gr:1,cls:'s4'})}${tecla('Legado')}${tecla('Bitácora')}${tecla('Cómo se juega')}${tecla('Opciones')}</div>${pantCuenta}</div>${ver}</div>`;
+ if(S.cons==='B'){const L=[...(p?[['Continuar',{pri:1,gr:1,k2:'Sector I'}]]:[]),['Nueva partida',p?{}:{pri:1,gr:1}],['Legado',{}],['Bitácora',{}],['Cómo se juega',{}],['Opciones',{}]];
+  return`<div class="puesto"><span class="guia"></span>${L.map(([t,o],i)=>tecla(t,{...o,ix:'0'+(i+1)})).join('')}</div><div class="pods"><div class="pod">${pantHoja}<span class="pie"></span></div><div class="pod">${pantCuenta}<span class="pie"></span></div></div><div class="repisa"><div class="metal"></div>${borde}${ver}</div>`}
+ return`<div class="baja"><div class="metal"></div>${borde}<div class="cont"><div class="bisel"><div class="crt"><div class="cab1"><span class="lbl">Hoja de servicio</span><span class="lbl" style="color:#d9cfb8">Contramaestre</span></div><div class="tres"><div><span class="lbl">Renombre</span><span class="n">340</span></div><div><span class="lbl">Partidas</span><span class="n">12</span></div><div><span class="lbl">Victorias</span><span class="n">3</span></div></div><div class="rango"><div class="b"><i></i></div></div></div></div>
+  <div class="teclas">${p?tecla('Continuar',{pri:1,k2:'Sector I'})+tecla('Nueva partida'):tecla('Nueva partida',{pri:1,cls:'s2'})}${tecla('Legado')}${tecla('Bitácora')}${tecla('Cómo se juega')}${tecla('Opciones')}</div>
+  <div class="bisel"><div class="crt"><div class="cab1"><span class="lbl">Sin sesión</span><span class="led r"></span></div><span class="txtc" style="font-size:.85cqw">Se guarda en este dispositivo.</span><div class="btnf" style="height:2cqw">Entrar</div></div></div></div>${ver}</div>`}
+function pintaUI(){const P=$('#pant');P.className='pantalla v'+S.vent;
+ const cinta=S.hud==='cinta'?`<div class="cinta">${Array.from({length:35},(_,i)=>`<i style="left:${i/34*100}%;height:${i%5===0?.8:.4}cqw"></i>`).join('')}${[['040',14.7],['050',29.4],['060',44.1],['070',58.8],['080',73.5],['090',88.2]].map(([n,x])=>`<em style="left:${x}%">${n}</em>`).join('')}</div>`:'';
+ $('#ui').innerHTML=`${S.hud!=='no'?'<div class="ret"><span class="a"></span><span class="b"></span><span class="c"></span><span class="d"></span></div>':''}${cinta}
+  <div class="rot"><h1><span class="pre">La sombra del</span><span class="gr">Leviatán</span></h1><div class="regla"><i></i><b></b><span class="lbl">${hayP()?'Sector I · Cinturón de Kessa':'Algo enorme despierta bajo las estrellas'}</span></div></div>
+  ${marcoSVG()}<div class="placa"><span class="led on"></span><span class="lbl">Ventanal de proa</span><span class="led"></span></div>${consolaHTML()}`}
+
+/* ===================== pintura del espacio ===================== */
+const LW=640,LH=360,AW=960,AH=540,AS=1.5;/* lógico 640×360; los fondos se pintan a 960×540 y se amplían ×2 */
+const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],RP=a=>a.map(hx);
+function h2(x,y,s){let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(s,1442695041);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
+function vn(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=h2(xi,yi,s),b=h2(xi+1,yi,s),c=h2(xi,yi+1,s),d=h2(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fbm(x,y,s,o){let a=.5,r=0,n=0;for(let i=0;i<o;i++){r+=a*vn(x,y,s+i*31);n+=a;a*=.5;x*=2.03;y*=2.03}return r/n}
+const BAY=(()=>{let m=[[0]];for(let k=0;k<3;k++){const n=m.length,r=[];for(let y=0;y<2*n;y++){r.push([]);for(let x=0;x<2*n;x++)r[y].push(m[y%n][x%n]*4+[[0,2],[3,1]][y/n|0][x/n|0])}m=r}return m.flat().map(v=>(v+.5)/64)})();
+const bay=(ax,ay)=>BAY[(ay&7)*8+(ax&7)];
+const pick=(ramp,v,ax,ay)=>{const n=ramp.length-1;v=v<0?0:v>.9999?.9999:v;const f=v*n,i=f|0;return ramp[(f-i)>bay(ax,ay)?i+1:i]};
+const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},sq=x=>x*x,cl=x=>x<0?0:x>1?1:x;
+function rnd(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function pinta(fn){const c=document.createElement('canvas');c.width=AW;c.height=AH;const g=c.getContext('2d'),im=g.createImageData(AW,AH),d=im.data;let i=0;
+ for(let ay=0;ay<AH;ay++)for(let ax=0;ax<AW;ax++){const q=fn(ax,ay,ax/AS,ay/AS);d[i++]=q[0];d[i++]=q[1];d[i++]=q[2];d[i++]=255}
+ g.putImageData(im,0,0);const o=document.createElement('canvas');o.width=1920;o.height=1080;const og=o.getContext('2d');og.imageSmoothingEnabled=false;og.drawImage(c,0,0,1920,1080);return o}
+/* estrellas pintadas a píxel real (1920×1080): densidad(x,y lógicos) decide dónde hay más */
+const COL_E=['#ffffff','#ffffff','#dbe6ff','#b9ccff','#ffeccb','#ffd2a0','#ffb0a0'];
+function estrellas(o,seed,n,dens,tinte){const g=o.getContext('2d'),r=rnd(seed),tw=[];let k=0,guard=0;
+ while(k<n&&guard++<n*30){const x=r()*1920|0,y=r()*1080|0;if(r()>dens(x/3,y/3))continue;k++;const m=r(),col=tinte&&r()<.6?tinte:COL_E[r()*COL_E.length|0];g.fillStyle=col;
+  if(m<.7){g.globalAlpha=.28+r()*.3;g.fillRect(x,y,2,2)}
+  else if(m<.955){g.globalAlpha=.75+r()*.25;g.fillRect(x,y,2,2);if(r()<.5)tw.push([x,y,2,r()*6.28,1+r()*2,col])}
+  else if(m<.992){g.globalAlpha=1;g.fillRect(x,y,3,3);g.globalAlpha=.5;g.fillRect(x-2,y+1,2,1);g.fillRect(x+3,y+1,2,1);g.fillRect(x+1,y-2,1,2);g.fillRect(x+1,y+3,1,2);tw.push([x,y,3,r()*6.28,.6+r()*1.6,col])}
+  else{const q=g.createRadialGradient(x+2,y+2,0,x+2,y+2,22);q.addColorStop(0,'rgba(190,210,255,.34)');q.addColorStop(1,'rgba(190,210,255,0)');g.globalAlpha=1;g.fillStyle=q;g.fillRect(x-20,y-20,44,44);g.fillStyle='#fff';g.fillRect(x,y,4,4);g.fillStyle=col;
+   for(let i=1;i<=7;i++){g.globalAlpha=.85-i*.11;g.fillRect(x-i*2,y+1,2,2);g.fillRect(x+2+i*2,y+1,2,2);g.fillRect(x+1,y-i*2,2,2);g.fillRect(x+1,y+2+i*2,2,2)}
+   g.globalAlpha=.4;g.fillRect(x-2,y-2,2,2);g.fillRect(x+4,y-2,2,2);g.fillRect(x-2,y+4,2,2);g.fillRect(x+4,y+4,2,2);tw.push([x,y,4,r()*6.28,.4+r(),'#fff'])}}
+ g.globalAlpha=1;return tw}
+/* una galaxia lejana, pequeña y ladeada */
+function galaxia(o,cx,cy,rad,rot,ramp,seed){const g=o.getContext('2d'),r=rnd(seed),c=Math.cos(rot),s=Math.sin(rot);
+ for(let py=-rad;py<=rad;py++)for(let px=-rad*2;px<=rad*2;px++){const x=px*c+py*s,y=(-px*s+py*c)/.42,d=Math.hypot(x,y)/(rad*1.9);if(d>1)continue;const an=Math.atan2(y,x),br=.5+.5*Math.cos(an*2-d*9),v=Math.pow(1-d,1.6)*(.45+.55*br)+Math.exp(-d*d*30)*.7;
+  const qx=cx*2+px*2,qy=cy*2+py*2;if(v>bay(px&7,py&7)*.9+.08){const col=ramp[Math.min(ramp.length-1,(v*ramp.length)|0)];g.fillStyle=`rgb(${col})`;g.fillRect(qx*1,qy*1,2,2)}}}
+
+/* ---------- A · nebulosa carmesí ---------- */
+function fondoA(){const MAIN=RP(['#06050d','#0a0716','#110a22','#1b0d33','#2b1049','#44135c','#671a66','#902565','#b93a68','#da5f78','#f29590','#ffcbb2','#fff0e0']),
+  VIO=RP(['#06050d','#090818','#0e0c26','#151238','#1e1950','#2c236c','#3f318c','#5a47ac','#7d68c8','#a894e2']),
+  DUST=RP(['#040308','#06050c','#0a0713','#110a1e','#1a0d2b']),RIM=RP(['#2b1049','#671a66','#b93a68','#f29590','#ffd9bc']);
+ const CX=470,CY=128,ca=Math.cos(-.42),sa=Math.sin(-.42),UM=.635;
+ const o=pinta((ax,ay,x,y)=>{const wx=fbm(x*.004+3.1,y*.004+7.7,11,3)-.5,wy=fbm(x*.004+9.2,y*.004+1.3,23,3)-.5;
+  const C=fbm(x*.0052+wx*2.6,y*.0052+wy*2.6,5,5),D=fbm(x*.021+wy*3,y*.021-wx*3,41,4);
+  const u=(x-430)*ca+(y-150)*sa,w=-(x-430)*sa+(y-150)*ca,M1=Math.exp(-(sq(u/350)+sq(w/135))),core=Math.exp(-(sq((x-CX)/125)+sq((y-CY)/92)));
+  const osc=1-.8*Math.exp(-(sq((x-150)/200)+sq((y-100)/88)));
+  const tex=.68+.64*fbm(x*.012+wx*4+60,y*.012+wy*4+33,99,4);let v=(cl((C*1.5+D*.2-.45)*1.9)*(M1*.92+core*.5+.03)*osc+core*.1*C)*tex;
+  const M2=Math.exp(-(sq((x-615)/150)+sq((y-300)/105)))+.75*Math.exp(-(sq((x-260)/210)+sq((y-14)/58)))+.5*Math.exp(-(sq((x-40)/120)+sq((y-250)/90)));
+  const v2=cl((fbm(x*.006+30+wy*2,y*.006+11+wx*2,53,5)*1.6-.6)*1.5)*M2*osc;
+  /* pilares de polvo a contraluz: oscuros, con el canto que mira al núcleo encendido */
+  const df=(px,py)=>fbm(px*.0085+wx*3.4+7,py*.0115+wy*3.4+2,77,5),um=UM+(1-Math.min(1,M1*1.5+core))*.3,dst=df(x,y);
+  if(dst>um){const dd=Math.hypot(CX-x,CY-y)||1,ux=(CX-x)/dd,uy=(CY-y)/dd;
+   if(df(x+ux*3,y+uy*3)<um)return pick(RIM,cl(1.12-dd/300)*(.3+v),ax,ay);
+   return pick(DUST,.1+v*.9+(D-.5)*.25,ax,ay)}
+  if(v2>v)return v2>.03?pick(VIO,v2,ax,ay):MAIN[0];
+  return v>.03?pick(MAIN,v*1.0,ax,ay):MAIN[0]});
+ const tw=estrellas(o,7,900,(x,y)=>.22+.78*Math.exp(-sq((y-(262-x*.36))/110)));
+ galaxia(o,566,58,7,-.5,RP(['#3a2a66','#6a56a8','#a59ad8','#e8e2ff']),5);
+ return{o,tw,lev:1,halo:'255,90,130',polvo:'#c9b8ff'}}
+
+/* ---------- B · gigante anillado ---------- */
+function fondoB(){const SP=RP(['#03040a','#05070f','#070a16','#0a0f20']),WIS=RP(['#05070f','#07101c','#0a1a2c','#0e2a3e','#154354','#1f6270']),
+  P1=RP(['#08060d','#170a12','#321319','#5a2020','#893a20','#b9622a','#e09444','#f7cb7c','#fff0c4']),P2=RP(['#08060d','#150914','#2b0f24','#4c1736','#742642','#9f424a','#c96e56','#ebaa78','#ffe0b0']),
+  RI=RP(['#191420','#342834','#5e4a4c','#927564','#c8a986','#f2dcb0','#fff6dc']),AT=RP(['#2a1418','#5e2a22','#a85a2c','#e8a050','#ffe0a0']);
+ const cx=150,cy=522,r=330,L=[.70,-.50,.51],ph=-28*Math.PI/180,cp=Math.cos(ph),sp=Math.sin(ph),kk=.38,r2=r*r;
+ const o=pinta((ax,ay,x,y)=>{const dx=x-cx,dy=y-cy,d2=dx*dx+dy*dy;
+  if(d2<r2){const nx=dx/r,ny=dy/r,nz=Math.sqrt(1-nx*nx-ny*ny),lam=nx*L[0]+ny*L[1]+nz*L[2];
+   const lat=ny*.94-nx*.34,w=(fbm(nx*7+lat*4,lat*60,7,4)-.5)*.045,b=fbm((lat+w)*52,nx*1.4+lat*2,13,4),b2=fbm((lat+w*.6)*23+9,nx*.8,29,3);
+   /* un óvalo de tormenta */
+   const st=Math.exp(-(sq((nx-.34)/.085)+sq((lat+.905)/.012)));
+   let v=cl(lam*1.32+.07)*(.52+.62*b)*(.5+.5*Math.pow(nz,.45))+st*.18*cl(lam*2);
+   const borde=r-Math.sqrt(d2);if(borde<1.6&&lam>-.05)v=Math.min(1,v+.34*cl(lam*3+.3));
+   return pick(b2>.52?P1:P2,v,ax,ay)}
+  const dd=Math.sqrt(d2),fuera=dd-r;
+  if(fuera<8){const ll=(dx/dd)*L[0]+(dy/dd)*L[1],a=(1-fuera/8)*cl(ll*1.9+.32);if(a*a>bay(ax,ay)*.95+.03)return pick(AT,a*a,ax,ay)}
+  /* anillos: el arco lejano, que asoma por detrás del planeta */
+  const xr=dx*cp+dy*sp,yr=-dx*sp+dy*cp,rho=Math.hypot(xr,yr/kk);
+  if(rho>540&&rho<735&&yr<0){const t=(rho-540)/195,pr=fbm(rho*.085,3.3,5,4),fino=fbm(rho*.6,1.1,19,2);
+   let den=sm(0,.05,t)*sm(1,.94,t)*(.25+1.05*pr)*(.75+.5*fino);if(t>.36&&t<.425)den*=.06;if(t>.71&&t<.735)den*=.1;if(t>.86&&t<.875)den*=.25;
+   const luz=.42+.5*sm(250,640,x);if(den>bay(ax,ay)*.8+.2)return pick(RI,den*luz*.86,ax,ay)}
+  const wx=fbm(x*.005+1.7,y*.005+4.2,61,4)-.5,n=fbm(x*.008+wx*3,y*.011+wx*2,67,5),gg=Math.exp(-(sq((x-500)/260)+sq((y-90)/150)));
+  const dv=(n*1.5-.62)*(gg+.12);if(dv>.04)return pick(WIS,dv*1.3,ax,ay);
+  return pick(SP,.25+.5*vn(x*.02,y*.02,3)+(y/360)*.25,ax,ay)});
+ const g=o.getContext('2d');
+ /* dos lunas */
+ const luna=(mx,my,mr,ramp)=>{for(let py=-mr;py<=mr;py++)for(let px=-mr;px<=mr;px++){const d=px*px+py*py;if(d>mr*mr)continue;const nx=px/mr,ny=py/mr,nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny)),lam=nx*L[0]+ny*L[1]+nz*L[2],cr=vn(px*.55+mx,py*.55+my,5);
+   const col=pick(ramp,cl(lam*1.2+.05)*(.7+.4*cr),px+64,py+64);g.fillStyle=`rgb(${col})`;g.fillRect(mx*3+px*2,my*3+py*2,2,2)}};
+ const tw=estrellas(o,19,900,(x,y)=>{const d=Math.hypot(x-cx,y-cy);return d<r+10?0:.35+.5*Math.exp(-sq((x-520)/300))});
+ luna(322,64,13,RP(['#0b0a12','#1c1a26','#3a3644','#6a6470','#a39a9c','#d8cfc4']));luna(598,96,6,RP(['#0b0a12','#2a1c1c','#5e3c30','#a8744e','#e8be8c']));
+ return{o,tw,lev:1,halo:'255,120,110',polvo:'#ffe2b8'}}
+
+/* ---------- C · la sombra ---------- */
+const LUCES_LEV=[[182,238],[228,244],[274,247],[320,247],[366,241],[412,233],[458,225],[504,217],[550,209],[596,201]];
+function levGrande(g){g.beginPath();g.moveTo(34,236);g.bezierCurveTo(60,214,96,202,128,196);g.lineTo(152,172);g.lineTo(166,192);g.bezierCurveTo(200,186,236,180,262,176);
+ for(const[x0,h]of[[268,24],[304,34],[344,31],[384,23],[422,15]]){g.lineTo(x0+12,176-h);g.lineTo(x0+32,176-(x0-268)*.012)}
+ g.bezierCurveTo(500,174,580,168,700,150);g.lineTo(700,214);g.bezierCurveTo(600,226,500,244,420,262);g.bezierCurveTo(380,272,330,281,300,281);g.lineTo(262,326);g.lineTo(238,287);
+ g.bezierCurveTo(200,285,160,277,132,269);g.bezierCurveTo(104,263,80,257,62,251);g.lineTo(98,243);g.lineTo(34,236);g.closePath()}
+function fondoC(){const DEEP=RP(['#01030a','#020611','#030b1a','#051426','#082035','#0c3049','#124560','#1b617c','#2c8499','#52aab8','#97d8dc']);
+ const mc=document.createElement('canvas');mc.width=AW;mc.height=AH;const mg=mc.getContext('2d');mg.scale(AS,AS);mg.fillStyle='#fff';levGrande(mg);mg.fill();
+ /* placas del lomo y branquias, como líneas más claras */
+ const lc=document.createElement('canvas');lc.width=AW;lc.height=AH;const lg=lc.getContext('2d');lg.scale(AS,AS);lg.strokeStyle='#fff';lg.lineWidth=1.3;
+ for(let i=0;i<9;i++){const x=250+i*46;lg.beginPath();lg.moveTo(x,186-i*1.6);lg.quadraticCurveTo(x-14,214-i*2,x-4,244-i*4.2);lg.stroke()}
+ for(let i=0;i<3;i++){lg.beginPath();lg.moveTo(170+i*9,214);lg.quadraticCurveTo(164+i*9,232,172+i*9,250);lg.stroke()}
+ lg.beginPath();lg.moveTo(40,238);lg.quadraticCurveTo(70,244,104,243);lg.stroke();for(let i=0;i<6;i++){lg.beginPath();lg.moveTo(50+i*9,240+i*.6);lg.lineTo(52+i*9,245+i*.5);lg.stroke()}
+ const M=mg.getImageData(0,0,AW,AH).data,Ln=lg.getImageData(0,0,AW,AH).data,m=(ax,ay)=>ax<0||ay<0||ax>=AW||ay>=AH?0:M[(ay*AW+ax)*4+3]>127;
+ const lx=596,ly=-70;
+ const o=pinta((ax,ay,x,y)=>{const dxl=x-lx,dyl=y-ly,dl=Math.hypot(dxl,dyl),ang=Math.atan2(dyl,dxl),glow=Math.exp(-dl/300);
+  const wx=fbm(x*.005+2.2,y*.005+8.1,3,4)-.5,haze=fbm(x*.007+wx*3,y*.009+wx*2,17,5),haz=sm(.42,.74,fbm(ang*30,dl*.0035,9,3));
+  let v=.05+glow*.66+(haze-.45)*.26*(.35+glow*1.5)+haz*.2*glow*1.7;v*=1-.3*(y/360);v+=.15*Math.exp(-sq((y-200)/78))*(.55+.9*haze)*(1-.45*Math.exp(-sq((x-150)/200)-sq((y-90)/80)))+.11*Math.exp(-sq((x-110)/230)-sq((y-238)/62))*(.5+haze);
+  if(m(ax,ay)){const arriba=!m(ax+2,ay-5)||!m(ax+4,ay-3)||!m(ax-3,ay-4),lin=Ln[(ay*AW+ax)*4+3]>110;v=v*.16+(arriba?.17+glow*.3:0)+(lin?.035+glow*.06:0)+(fbm(x*.05,y*.05,5,3)-.5)*.02}
+  return pick(DEEP,v,ax,ay)});
+ const tw=estrellas(o,31,420,(x,y)=>m(x*AS|0,y*AS|0)?.04:.3+.5*Math.exp(-Math.hypot(x-lx,y-ly)/260),'#bfeef2');
+ return{o,tw,lev:0,halo:'120,220,255',polvo:'#bfeef2',luces:1}}
+
+/* ===================== el juego por detrás: nave, llama y cristal reales ===================== */
+let J=null;
+function cargarJuego(){const f=$('#motor');let n=0;const t=setInterval(()=>{n++;try{const w=f.contentWindow;if(w.document.readyState==='complete'&&w.eval("typeof llamaTitulo==='function'&&typeof CINE!=='undefined'&&!!CINE.gema&&typeof LZ!=='undefined'")){clearInterval(t);
+   const nave=w.eval("raster(...tamNave(SHIPS[2]),shipP({canon:2,torretas:1,motor:2,escudo:0,blindaje:1,garfio:1},SHIPS[2],undefined,null))");J={nave,llama:w.llamaTitulo,gema:w.CINE.gema}}}catch(e){}
+  if(n>100)clearInterval(t)},250)}
+
+/* ===================== bucle ===================== */
+const LZ=$('#lz'),G=LZ.getContext('2d'),FONDOS={},PINT={A:fondoA,B:fondoB,C:fondoC};let F=null;
+const POLVO=(()=>{const r=rnd(99);return Array.from({length:46},()=>({x:r()*640,y:r()*262,z:.35+r()*1.3,f:r()*6.28}))})();
+function pideFondo(){const k=S.fondo;if(FONDOS[k]){F=FONDOS[k];return}$('#aviso').style.display='grid';setTimeout(()=>{FONDOS[k]=PINT[k]();if(S.fondo===k)F=FONDOS[k];$('#aviso').style.display='none'},40)}
+function levPeq(g,t){const x=((t*5)%980)-240,y=52+Math.sin(t*.2)*6;g.save();g.translate(Math.round(x),Math.round(y));g.globalAlpha=.5;g.fillStyle='#070b18';g.beginPath();g.moveTo(8,30);g.bezierCurveTo(40,6,150,4,196,26);g.lineTo(216,14);g.lineTo(210,30);g.lineTo(216,46);g.lineTo(196,34);g.bezierCurveTo(150,54,40,52,8,30);g.fill();g.beginPath();g.moveTo(90,44);g.lineTo(112,58);g.lineTo(120,42);g.fill();g.fillStyle='#1c2a4a';g.fillRect(26,26,3,2);g.restore()}
+function cuadro(ms){const t=ms/1000;requestAnimationFrame(cuadro);if(!F)return;const g=G;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(F.o,0,0);
+ /* titilar */
+ for(const[x,y,s,f,v,col]of F.tw){const a=.5+.5*Math.sin(t*v+f);if(a<.35){g.globalAlpha=(.35-a)*2.2;g.fillStyle='#04050a';g.fillRect(x,y,s,s)}else if(a>.8){g.globalAlpha=(a-.8)*3.5;g.fillStyle='#fff';g.fillRect(x-1,y-1,s+2,s+2)}}
+ g.globalAlpha=1;g.setTransform(3,0,0,3,0,0);
+ /* polvo que deriva */
+ g.fillStyle=F.polvo;for(const p of POLVO){const x=((p.x-t*5*p.z)%660+660)%660-10;g.globalAlpha=(.18+.22*Math.sin(t*.8+p.f))*Math.min(1,p.z);g.fillRect(x,p.y+Math.sin(t*.3+p.f)*2,p.z>1.2?1:.67,p.z>1.2?1:.67)}g.globalAlpha=1;
+ if(F.lev)levPeq(g,t);
+ if(F.luces){g.save();g.globalCompositeOperation='lighter';LUCES_LEV.forEach(([x,y],i)=>{const a=.25+.75*Math.max(0,Math.sin(t*1.25-i*.6));const q=g.createRadialGradient(x,y,0,x,y,5);q.addColorStop(0,`rgba(90,230,255,${.5*a})`);q.addColorStop(1,'rgba(90,230,255,0)');g.fillStyle=q;g.fillRect(x-5,y-5,10,10);g.fillStyle=`rgba(200,250,255,${a})`;g.fillRect(x-.5,y-.5,1.34,1.34)});
+  const ea=.55+.45*Math.sin(t*.9),q=g.createRadialGradient(127,221,0,127,221,14);q.addColorStop(0,`rgba(255,80,60,${.7*ea})`);q.addColorStop(1,'rgba(255,80,60,0)');g.fillStyle=q;g.fillRect(113,207,28,28);g.fillStyle=`rgba(255,200,160,${.7+.3*ea})`;g.fillRect(125,220,4,2);g.fillStyle='#1a0508';g.fillRect(126.67,220,.67,2);g.restore()}
+ /* el cristal */
+ const cx=470,cy=128+Math.sin(t*.7)*4;g.save();g.globalCompositeOperation='lighter';const q=g.createRadialGradient(cx,cy,0,cx,cy,120);q.addColorStop(0,`rgba(${F.halo},.2)`);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(cx-120,cy-120,240,240);
+ const per=11,u=(t%per)/per;if(u<.5){const k=Math.sin(u/.5*Math.PI),an=Math.floor(t/per)*2.4,x=cx+Math.cos(an)*k*300,y=cy+Math.sin(an)*k*130,q2=g.createRadialGradient(x,y,0,x,y,16);q2.addColorStop(0,'rgba(255,77,109,.8)');q2.addColorStop(1,'rgba(255,77,109,0)');g.fillStyle=q2;g.fillRect(x-16,y-16,32,32);g.strokeStyle='rgba(255,77,109,.18)';g.lineWidth=1;g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.stroke()}
+ g.restore();
+ if(J){try{J.gema(g,cx,cy,40,t*.25,{grietas:0,rojaOn:1})}catch(e){}
+  const s=J.nave,x=396+Math.sin(t*.4)*14,y=206+Math.sin(t*.7)*5;g.save();g.translate(x,y);g.rotate(Math.PI/2);g.imageSmoothingEnabled=false;g.drawImage(s,-s.width/2,-s.height/2,s.width,s.height);g.restore();try{J.llama(g,t,x,y,s)}catch(e){}}}
+pintaOpciones();pintaUI();resumen();pideFondo();cargarJuego();requestAnimationFrame(cuadro);
+</script>
+</body>
+</html>
