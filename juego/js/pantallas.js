@@ -171,8 +171,14 @@ function llegarNodo(msgs=[]){escena='mapa';const n=P.mapa.nodos[P.nodo],pend=P.p
  const img=n.tipo==='jefe'?im(big(spr[secDe(P.sector).jefe][0],120,90),14):im(big(iconosMapa()[n.tipo],60),7);
  modal(`${avisos}<div class="fila" style="align-items:flex-start">${img}<div class="col" style="flex:1"><span class="tag" style="color:${T2.col}">${T2.t}</span><h3>${cfg.titulo}</h3><span class="nota">${T2.d}</span>
   <span class="nota">${{A:'Combate a pie con tu tripulación.',B:'Duelo de naves: usa tu casco, tus armas de nave y tus cazas.',C:'Combate a pie en la superficie. Cuidado con los géiseres.'}[cfg.modo]} ${cfg.jefe?'':cfg.oleadas+' oleadas.'}</span></div></div>
-  <div class="fila"><button data-a="ir">${n.tipo==='jefe'?'Enfrentarse al jefe':cfg.modo==='B'?'Entrar en combate':'¡Al abordaje!'}</button>${n.tipo!=='jefe'?'<button class="sec" data-a="pasar">Pasar de largo</button>':''}</div>`,
-  {ir:()=>combatir(cfg,r=>tras(n,r)),pasar:()=>{n.hecho=1;P.pendiente=null;nota('Pasas de largo: '+T2.n.toLowerCase()+'.');guardar();cerrarModales();irMapa()}})}
+  <div class="fila"><button data-a="ir">${n.tipo==='jefe'?'Enfrentarse al jefe':cfg.modo==='B'?'Entrar en combate':'¡Al abordaje!'}</button>${n.tipo!=='jefe'?`<button class="sec" data-a="pasar">Pasar de largo (${costePasar(n,cfg).txt})</button>`:''}</div>`,
+  {ir:()=>combatir(cfg,r=>tras(n,r)),pasar:()=>{const c=costePasar(n,cfg);c.pagar();n.hecho=1;P.pendiente=null;nota('Pasas de largo: '+T2.n.toLowerCase()+' ('+c.txt+').');guardar();cerrarModales();irMapa()}})}
+/* pasar de largo cuesta algo, según lo que evitas: un lugarteniente te deja en evidencia (persecución y moral);
+   un duelo de naves se esquiva bajo fuego (casco); un abordaje, dando un rodeo que deja acercarse al perseguidor */
+function costePasar(n,cfg){const cas=Math.max(1,Math.round(cascoMax(P)*.1));
+ if(n.tipo==='elite')return{txt:'+20% persecución, −10 moral',pagar:()=>{P.amenaza+=20;moral(P,-10)}};
+ if(cfg.modo==='B')return{txt:'−'+cas+' casco',pagar:()=>{P.nave.casco=Math.max(1,P.nave.casco-cas)}};
+ return{txt:'+12% persecución',pagar:()=>{P.amenaza+=12}}}
 
 function tras(n,r){n.hecho=1;P.pendiente=null;ganchoSec('trasGanar',n,r);
  /* algunos jefes tienen un segundo combate (el Anciano te traga y hay que liberar su corazón) */

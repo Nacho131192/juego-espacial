@@ -23,7 +23,7 @@ function generarSector(s){
  /* destinos especiales del sector (templos, manada…) */
  if(P&&secDe(s)&&secDe(s).destinos)secDe(s).destinos(nodos);
  if(P&&secDe(s)&&secDe(s).corriente){let cur=ini;while(cur.col<COLS-1){const sal=enl.filter(l=>l[0]===cur.id&&!l[2]);if(!sal.length)break;const l=pick(sal);l[3]=1;cur=nodos[l[1]]}}
- const M={s,nodos,enl,inicio:ini.id,jefe:jefe.id};colocarCaido(M,s);colocarLeviatan(M,s);
+ const M={s,nodos,enl,inicio:ini.id,jefe:jefe.id,lejano:CARTA.lejanoNuevo(P&&P.mapa&&P.mapa.lejano)};colocarCaido(M,s);colocarLeviatan(M,s);
  /* la campaña puede tocar el mapa ya hecho (rutas ocultas, cerradas…) */
  if(P&&secDe(s)&&secDe(s).mapaListo)secDe(s).mapaListo(M);return M}
 
@@ -45,45 +45,63 @@ function iconosMapa(){const sec=secDe(P.sector),k=(P.campana||CAMPANA)+P.sector;
   tormenta:rICN(ICN.tormenta),negro:rICN(ICN.negro),astillero:rICN(ICN.astillero),refugio:rICN(ICN.refugio),elite:rICN(ICN.elite),patrulla:raster(30,28,SC(CAZA_A(),.8))};
  for(const k of DESTINOS_NUEVOS)ICONOS_MAPA[k]=rICN(ICN[k]);
  Object.assign(ICONOS_MAPA,ICONOS_LEV());for(const f of ICONOS_EXTRA)Object.assign(ICONOS_MAPA,f());
+ /* el Cinturón de Kessa ya tiene sus destinos redibujados (carta.js); el jefe y el lugarteniente se ven como su lugar, no como su figura */
+ if(sec.n==='Cinturón de Kessa')Object.assign(ICONOS_MAPA,CARTA.iconosKessa());
  return ICONOS_MAPA}
 /* el fondo del mapa usa el mismo espacio sobrio que los combates de su sector */
-function fondoMapa(){const s=P.sector,k=estiloSector(s)+'|'+s;if(!FONDO_MAPA[k])FONDO_MAPA[k]=escenaEspacio(estiloSector(s),'mapa',s);return FONDO_MAPA[k]}
+function fondoMapa(){const s=P.sector,lj=P.mapa.lejano||'',k=estiloSector(s)+'|'+s+'|'+lj;
+ if(!FONDO_MAPA[k]){const base=escenaEspacio(estiloSector(s),'mapa',s);if(!lj)FONDO_MAPA[k]=base;else{const[c,x]=cv2(W,H);x.drawImage(base,0,0);CARTA.pintaLejano(x,lj);FONDO_MAPA[k]=c}}return FONDO_MAPA[k]}
 
 let mapaSel=null,mapaHover=null;
 /* posición en pantalla de un destino: la carta se encoge un poco para caber dentro del monitor de la consola */
 const mapaPos=n=>[32+n.x*.86,27+n.y*.86];
-function dibujaMapa(g,t){const M=P.mapa,I=iconosMapa(),cur=M.nodos[P.nodo],vec=vecinos(P.nodo),[cx,cy]=mapaPos(cur);
+/* lo que ves desde donde estás: los destinos a tantos saltos como el nivel del motor (1 a 3) */
+const saltosVista=()=>Math.max(1,Math.min(3,P.nave.up.motor||1));
+function enVista(){const v=new Set([P.nodo]);let fr=[P.nodo];for(let i=0;i<saltosVista();i++){fr=fr.flatMap(vecinos);fr.forEach(x=>v.add(x))}return v}
+/* lo que conoces: lo que ves ahora, lo que viste antes, lo visitado y el jefe del sector (siempre a la vista) */
+const conocido=n=>n.conocido||n.visto||n.hecho||n.tipo==='jefe';
+function dibujaMapa(g,t){const M=P.mapa,I=iconosMapa(),cur=M.nodos[P.nodo],vec=vecinos(P.nodo),[cx,cy]=mapaPos(cur),vista=enVista();
+ for(const id of vista)M.nodos[id].conocido=1;
  g.drawImage(fondoMapa(),0,0);
- /* alcance del motor: un círculo que abarca los destinos a un salto */
- const rr=vec.reduce((m,i)=>{const[x,y]=mapaPos(M.nodos[i]);return Math.max(m,Math.hypot(x-cx,y-cy))},0)+16;
- if(vec.length){g.save();g.strokeStyle='rgba(255,181,71,.35)';g.lineWidth=.6;g.setLineDash([3,3]);g.beginPath();g.arc(cx,cy,rr,0,6.283);g.stroke();g.setLineDash([]);
-  const gr=g.createRadialGradient(cx,cy,0,cx,cy,rr);gr.addColorStop(0,'rgba(255,181,71,.07)');gr.addColorStop(1,'rgba(255,181,71,0)');g.fillStyle=gr;g.fill();
-  g.font='5px Silkscreen';g.textAlign='center';g.fillStyle='rgba(255,181,71,.8)';g.fillText('ALCANCE DEL MOTOR · 1 SALTO',Math.max(cx,70),Math.min(cy+rr+7,300));g.restore()}
- /* rutas */
- for(const l of M.enl){const[a,b,at,co]=l;if(!rutaOk(l)){ganchoSec('dibujaRuta',g,l,t);continue}const A=M.nodos[a],B=M.nodos[b],[ax,ay]=mapaPos(A),[bx,by]=mapaPos(B),n=Math.hypot(bx-ax,by-ay)/4|0,on=a===P.nodo,sel=on&&b===mapaSel,hecho=A.hecho&&B.visto;
-  const col=sel?'#ffe0a0':co?(on?'#9ff0ff':'#3a9ab8'):on?(at?'#c08aff':'#ffb547'):at?'#4a3a6a':hecho?'#6a7380':'#28323e',w=on||co?1.6:1.2;
-  /* la corriente brilla en azul */
-  /* (y las rutas de cristal del Velo, en violeta) */
+ /* lo desconocido: borroso y sin color, debajo de la nebulosa */
+ g.save();g.filter='blur(5px) grayscale(1) brightness(.75)';g.globalAlpha=.5;
+ for(const n of M.nodos)if(!conocido(n)){const s=I[n.tipo]||I.evento,[x,y]=mapaPos(n);g.drawImage(s,x-s.width/2|0,y-s.height/2|0)}g.restore();
+ /* rutas: solo las que salen de donde estás y las que ya has recorrido */
+ for(const l of M.enl){const[a,b,at,co]=l;const A=M.nodos[a],B=M.nodos[b],on=a===P.nodo,hecho=A.hecho&&B.visto;if(!on&&!hecho&&!(co&&conocido(A)&&conocido(B)))continue;
+  if(!rutaOk(l)){ganchoSec('dibujaRuta',g,l,t);continue}const[ax,ay]=mapaPos(A),[bx,by]=mapaPos(B),n=Math.hypot(bx-ax,by-ay)/4|0,sel=on&&b===mapaSel;
+  const col=sel?'#ffe0a0':co?(on?'#9ff0ff':'#3a9ab8'):on?(at?'#c08aff':'#ffb547'):at?'#4a3a6a':'#6a7380',w=on||co?1.6:1.2;
+  /* la corriente brilla en azul (y las rutas de cristal del Velo, en violeta) */
   const cri=l[4]&&l[4].cristal;if(co||cri){g.save();g.globalAlpha=.18+.08*Math.sin(t*2+a);g.strokeStyle=cri?'#c79bff':'#7fe3ff';g.lineWidth=4;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();g.restore()}
   for(let i=1;i<n;i++){if(on?((i+(t*6|0))%3===0):i%2)continue;g.fillStyle=col;g.fillRect(ax+(bx-ax)*i/n-w/2,ay+(by-ay)*i/n-w/2+(at?Math.sin(i*.9)*1.5:0),w,w)}}
- /* destinos */
+ /* destinos conocidos */
  g.save();g.textAlign='center';g.font='5px Silkscreen';
- for(const n of M.nodos){const mk=n.id===P.nodo?null:ganchoSec('marcaNodo',n),s=mk&&mk.oculto?(I.oculto||(I.oculto=iconoOculto())):I[n.tipo],alc=vec.includes(n.id),[x,y]=mapaPos(n),r=Math.max(s.width,s.height)/2+5;
-  if(n.hecho&&n.id!==P.nodo||mk&&mk.gris)g.globalAlpha=.4;
+ for(const n of M.nodos){if(!conocido(n))continue;const mk=n.id===P.nodo?null:ganchoSec('marcaNodo',n),s=mk&&mk.oculto?(I.oculto||(I.oculto=iconoOculto())):I[n.tipo],alc=vec.includes(n.id),[x,y]=mapaPos(n),r=Math.max(s.width,s.height)/2+5,lejos=!vista.has(n.id);
+  g.globalAlpha=n.hecho&&n.id!==P.nodo||mk&&mk.gris?.4:lejos?.6:1;
   g.drawImage(s,x-s.width/2|0,y-s.height/2|0);g.globalAlpha=1;
   if(mk&&mk.icono&&MARCAS_MAPA[mk.icono])MARCAS_MAPA[mk.icono](g,x,y,r,t);
-  if(n.hecho&&n.id!==P.nodo){g.fillStyle='#7ee0a0';g.fillRect(x+8,y+8,3,3)}
+  if(n.hecho&&n.id!==P.nodo){g.fillStyle='#7ee0a0';g.fillRect(x+10,y+10,3,3)}
   if(n.objetivo&&!n.hecho){const fx=x+6,fy=y-s.height/2-10+Math.sin(t*3)*1.5;g.fillStyle=OUT;g.fillRect(fx-1,fy-1,3,14);g.fillRect(fx+1,fy-1,10,8);g.fillStyle='#c8a858';g.fillRect(fx,fy,1,12);g.fillStyle='#ffd34d';g.fillRect(fx+1,fy,9,6);g.fillStyle='#1a1020';g.fillRect(fx+4,fy+2,3,2)}
-  if(n.tipo==='jefe'){g.strokeStyle='rgba(255,100,100,.7)';g.shadowColor='#ff5050';g.shadowBlur=8;g.lineWidth=.8;g.beginPath();g.arc(x,y,r,0,6.283);g.stroke();g.shadowBlur=0}
+  const grande=n.tipo==='jefe'||n.tipo==='elite';
+  if(grande){g.strokeStyle='rgba(255,100,100,.7)';g.shadowColor='#ff5050';g.shadowBlur=6+3*Math.sin(t*3);g.lineWidth=.8;g.beginPath();g.arc(x,y,r,0,6.283);g.stroke();g.shadowBlur=0}
   if(n.id===P.nodo){g.strokeStyle='#8a93a0';g.lineWidth=.6;g.beginPath();g.arc(x,y,r,0,6.283);g.stroke()}
   if(alc){const s2=n.id===mapaSel,h=n.id===mapaHover,pul=.75+Math.sin(t*4)*.25;g.strokeStyle=s2?'#ffe0a0':h?'#ffffff':'#ffb547';g.lineWidth=s2?1.4:.8;g.shadowColor='#ffb547';g.shadowBlur=s2?12:6*pul;g.globalAlpha=s2?1:.6+.4*pul;
-   g.beginPath();g.arc(x,y,r+(s2?1:0),0,6.283);g.stroke();g.shadowBlur=0;g.globalAlpha=1;
-   const nom=mk&&mk.oculto?'¿?':(n.tipo==='planeta'?'PLANETA':TIPOS[n.tipo].n.toUpperCase());g.fillStyle='#000a';g.fillText(nom,x+.5,y+r+7.5);g.fillStyle=s2?'#ffe0a0':'#ffb547';g.fillText(nom,x,y+r+7)}}
+   g.beginPath();g.arc(x,y,r+(s2?1:0),0,6.283);g.stroke();g.shadowBlur=0;g.globalAlpha=1}
+  if(alc||grande){const nom=mk&&mk.oculto?'¿?':nombreDestino(n);g.fillStyle='#000a';g.fillText(nom,x+.5,y+r+7.5);g.fillStyle=alc?(n.id===mapaSel?'#ffe0a0':'#ffb547'):'#ff7a6a';g.fillText(nom,x,y+r+7)}}
  g.restore();
- const me=spr.ship[0],q=.5/ESC_NAVE;g.drawImage(me,cx-me.width*q/2|0,cy-me.height*q-12|0,me.width*q,me.height*q);
+ /* la niebla por encima: deja ver alrededor de la nave, de lo que conoces y del camino recorrido */
+ const rr=vec.reduce((m,i)=>{const[x,y]=mapaPos(M.nodos[i]);return Math.max(m,Math.hypot(x-cx,y-cy))},40)+18,hue=[[cx,cy,rr+16,1]],cl=[P.nodo];
+ for(const n of M.nodos)if(conocido(n)){const[x,y]=mapaPos(n);hue.push([x,y,n.tipo==='jefe'?50:34,vista.has(n.id)?1:.7]);cl.push(n.id)}
+ for(const[a,b]of M.enl){const A=M.nodos[a],B=M.nodos[b];if(!(A.hecho&&B.visto))continue;const[ax,ay]=mapaPos(A),[bx,by]=mapaPos(B);for(let k=0;k<=4;k++)hue.push([ax+(bx-ax)*k/4,ay+(by-ay)*k/4,20,.6])}
+ g.save();g.imageSmoothingEnabled=true;g.drawImage(CARTA.niebla(hue,cl.join(',')+'|'+rr),0,0);g.restore();
+ /* alcance del motor */
+ if(vec.length){g.save();g.strokeStyle='rgba(255,181,71,.35)';g.lineWidth=.6;g.setLineDash([3,3]);g.beginPath();g.arc(cx,cy,rr,0,6.283);g.stroke();g.setLineDash([]);
+  const sv=saltosVista();g.font='5px Silkscreen';g.textAlign='center';g.fillStyle='rgba(255,181,71,.8)';g.fillText(`VISTA DEL MOTOR · ${sv} ${sv===1?'SALTO':'SALTOS'}`,Math.max(cx,70),Math.min(cy+rr+7,300));g.restore()}
+ const me=spr.ship[0],q=.5/ESC_NAVE;g.drawImage(me,cx-me.width*q/2|0,cy-me.height*q-(cur.tipo==='jefe'||cur.tipo==='elite'?26:20)|0,me.width*q,me.height*q);
  /* lo que cada campaña quiera añadir a la carta (la resonancia del Velo…) */
  ganchoSec('dibujaMapaExtra',g,t)}
-function nodoEn(x,y){const M=P.mapa;let b=null,bd=24;for(const n of M.nodos){const[nx,ny]=mapaPos(n),d=Math.hypot(nx-x,ny-y);if(d<bd){bd=d;b=n}}return b}
+/* nombre de un destino en la carta: en Kessa, el jefe y el lugarteniente se nombran por su lugar */
+function nombreDestino(n){const sec=secDe(P.sector);if(sec.n==='Cinturón de Kessa'){if(n.tipo==='jefe')return'EL OJO ROJO';if(n.tipo==='elite')return'LA FORJA'}return n.tipo==='planeta'?'PLANETA':TIPOS[n.tipo].n.toUpperCase()}
+function nodoEn(x,y){const M=P.mapa;let b=null,bd=24;for(const n of M.nodos){if(!conocido(n))continue;const[nx,ny]=mapaPos(n),d=Math.hypot(nx-x,ny-y);if(d<bd){bd=d;b=n}}return b}
 
 /* coste y efectos de un salto */
 /* rasgos de nave: el Almirante gasta el doble; la Golondrina cruza las tormentas sin gastar de más; Bandera Negra paga más sueldos y la Peregrina la mitad */
