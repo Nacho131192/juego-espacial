@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catálogo de escenarios de combate</title>
+<style>
+@font-face{font-family:Plex;src:url(../../juego/fuentes/plexcond400.woff2)}
+@font-face{font-family:Plex;font-weight:600;src:url(../../juego/fuentes/plexcond600.woff2)}
+@font-face{font-family:"Jersey 10";src:url(../../juego/fuentes/jersey10.woff2)}
+:root{--fondo:#0c0d14;--panel:#151722;--borde:#2a2e40;--texto:#d8dce8;--tenue:#8a90a8;--acento:#ffb547;--elegido:#ffcf5a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.45 Plex,system-ui,sans-serif}
+header{padding:20px 28px 12px;border-bottom:1px solid var(--borde);position:sticky;top:0;background:rgba(12,13,20,.97);z-index:3}
+h1{margin:0 0 4px;font:400 34px "Jersey 10";color:var(--acento)}
+header p{margin:0;color:var(--tenue);max-width:980px}
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{font:inherit;background:var(--panel);color:var(--texto);border:1px solid var(--borde);padding:5px 12px;border-radius:3px;cursor:pointer}
+button.on{border-color:var(--acento);color:var(--acento)}
+main{padding:4px 28px 140px}
+h2{font:400 26px "Jersey 10";color:var(--acento);margin:30px 0 0}
+h2 small{font:13px Plex;color:var(--tenue);margin-left:10px}
+.item{margin:18px 0 8px;padding-top:12px;border-top:1px solid #1c1f2c}
+.item h3{margin:0;font-size:18px;font-weight:600}
+.item .rol{color:var(--tenue);margin:2px 0 10px}
+.alts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.alt{background:var(--panel);border:1px solid var(--borde);border-radius:4px;padding:8px 8px 10px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.alt:hover{border-color:#4a5070}
+.alt.sel{border-color:var(--elegido);box-shadow:0 0 0 1px var(--elegido) inset}
+.alt.ref{cursor:zoom-in;opacity:.85}
+.alt canvas{width:100%;aspect-ratio:16/9;image-rendering:pixelated;display:block;border-radius:2px;background:#000}
+.alt b{font-weight:600}.alt b i{font-style:normal;color:var(--acento);margin-right:6px}.alt.sel b i{color:var(--elegido)}
+.alt small{color:var(--tenue)}
+.lupa{float:right;font-size:12px;color:var(--tenue)}
+footer{position:fixed;left:0;right:0;bottom:0;background:rgba(21,23,34,.98);border-top:1px solid var(--borde);padding:10px 28px;display:flex;gap:12px;align-items:center;z-index:3}
+footer pre{flex:1;margin:0;color:var(--elegido);font:12px/1.35 ui-monospace,Consolas,monospace;max-height:64px;overflow:auto;white-space:pre-wrap}
+#grande{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;place-items:center;z-index:9;cursor:zoom-out}
+#grande canvas{width:min(96vw,170vh);image-rendering:pixelated}
+#grande div{position:absolute;top:12px;left:0;right:0;text-align:center;color:var(--texto)}
+@media (max-width:900px){.alts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Escenarios de combate · catálogo</h1>
+ <p>Dibujados con el motor del juego, al tamaño real del combate (640×360). En cada escenario: a la izquierda, el que se usa ahora (referencia); a la derecha, dos alternativas nuevas. Pulsa A o B para elegir; pulsa la lupa para verlo en grande. En el juego, cada combate elegirá al azar entre el de siempre y el nuevo. Abajo se va escribiendo tu elección para copiármela.</p>
+ <div class="barra" id="filtros"></div>
+</header>
+<main id="lista"></main>
+<footer><pre id="resumen"></pre><button id="copiar">Copiar la elección</button><button id="semilla">Otra semilla</button></footer>
+<div id="grande"><div></div><canvas></canvas></div>
+<!-- lo que los archivos del juego esperan encontrar en la página -->
+<div hidden><div id="juego"><canvas id="lienzo"></canvas><div id="ui"></div></div><div id="girar"><button></button></div></div>
+<script src="../../juego/js/version.js"></script>
+<script src="../../juego/js/gfx.js"></script>
+<script src="../../juego/js/arte.js"></script>
+<script src="../../juego/js/mejoras.js"></script>
+<script src="../../juego/js/cazas.js"></script>
+<script src="../../juego/js/fondos.js"></script>
+<script src="../../juego/js/escenarios.js"></script>
+<script src="../../juego/js/datos.js"></script>
+<script src="../../juego/js/estado.js"></script>
+<script src="../../juego/js/campanas.js"></script>
+<script src="../../juego/js/nube.js"></script>
+<script src="../../juego/js/registro.js"></script>
+<script src="../../juego/js/sonido.js"></script>
+<script src="../../juego/js/carta-campanas.js"></script>
+<script src="../../juego/js/carta.js"></script>
+<script src="../../juego/js/mapa.js"></script>
+<script src="../../juego/js/combate.js"></script>
+<script src="../../juego/js/enemigos.js"></script>
+<script src="../../juego/js/transicion.js"></script>
+<script src="../../juego/js/pantallas.js"></script>
+<script src="../../juego/js/campana.js"></script>
+<script src="../../juego/js/leviatan.js"></script>
+<script src="../../juego/js/enjambre.js"></script>
+<script src="../../juego/js/velo.js"></script>
+<script src="../../juego/js/arca.js"></script>
+<script src="../../juego/js/legado.js"></script>
+<script src="../../juego/js/arcos.js"></script>
+<script src="../../juego/js/cosmeticos.js"></script>
+<script src="../../juego/js/logros.js"></script>
+<script src="../../juego/js/cofre.js"></script>
+<script src="../../juego/js/destinos.js"></script>
+<script src="../../juego/js/armas2.js"></script>
+<script src="../../juego/js/capitanes2.js"></script>
+<script src="../../juego/js/legendarios.js"></script>
+<script src="../../juego/js/modopruebas.js"></script>
+<script src="disenos-comun.js"></script>
+<script src="disenos-ojorojo.js"></script>
+<script src="disenos-leviatan.js"></script>
+<script src="disenos-enjambre.js"></script>
+<script src="disenos-velo.js"></script>
+<script src="disenos-arca.js"></script>
+<script src="catalogo.js"></script>
+</body>
+</html>
