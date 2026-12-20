@@ -101,7 +101,8 @@ function dibujaMapa(g,t){const M=P.mapa,I=iconosMapa(),cur=M.nodos[P.nodo],vec=v
  /* alcance del motor */
  if(vec.length){g.save();g.strokeStyle='rgba(255,181,71,.35)';g.lineWidth=.6;g.setLineDash([3,3]);g.beginPath();g.arc(cx,cy,rr,0,6.283);g.stroke();g.setLineDash([]);
   const sv=saltosVista();g.font='5px Silkscreen';g.textAlign='center';g.fillStyle='rgba(255,181,71,.8)';g.fillText(`VISTA DEL MOTOR · ${sv} ${sv===1?'SALTO':'SALTOS'}`,Math.max(cx,70),Math.min(cy+rr+7,300));g.restore()}
- const me=spr.ship[0],q=.5/ESC_NAVE;g.drawImage(me,cx-me.width*q/2|0,cy-me.height*q-(cur.tipo==='jefe'||cur.tipo==='elite'?26:20)|0,me.width*q,me.height*q);
+ /* nuestra nave, de lado: mirando a la derecha */
+ const me=spr.ship[0],q=.5/ESC_NAVE,mw=me.width*q,mh=me.height*q,my=cy-mw/2-(cur.tipo==='jefe'||cur.tipo==='elite'?26:20)|0;g.save();g.translate(cx|0,my);g.rotate(Math.PI/2);g.drawImage(me,-mw/2,-mh/2,mw,mh);g.restore();
  /* lo que cada campaña quiera añadir a la carta (la resonancia del Velo…) */
  ganchoSec('dibujaMapaExtra',g,t)}
 /* nombre de un destino en la carta: en Kessa, el jefe y el lugarteniente se nombran por su lugar */
