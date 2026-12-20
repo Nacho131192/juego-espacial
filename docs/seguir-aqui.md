@@ -2,11 +2,13 @@
 
 Nota para retomar el trabajo en otro equipo. Escrita el 17-12-2026 y puesta al día con la versión 0.27.0, que cierra el bloque C (commit en `main`; se sube a GitHub cuando Nacho lo pida). El detalle completo de la campaña está en [campana-arca.md](campana-arca.md).
 
-## Lo último (20-12-2026, versiones 0.43.0 y 0.44.0)
+## Lo último (20-12-2026, versiones 0.43.0 a 0.45.0)
 
 - **Carta del sector en todas las campañas.** Lo que se hizo con el Cinturón de Kessa (0.42) está ahora en Leviatán, Enjambre, Velo y Arca: el jefe y el lugarteniente de cada sector se ven como su lugar, los destinos propios tienen su dibujo, los de siempre usan los de Kessa con el planeta de cada sector y las bases, cargueros, pecios y patrullas de cada facción, y cada campaña suma dos fondos lejanos propios.
 - Nacho eligió en `maquetas/carta-campanas.html`; lo elegido está en `ELEGIDO` (`juego/js/carta.js`). Los dibujos están en `maquetas/carta-campanas/` y se copian al juego con `node herramientas/carta-campanas.js` (escribe `juego/js/carta-campanas.js`, que no se edita a mano).
 - En la 0.44.0, también los sectores 2 y 3 de Ojo Rojo (Nebulosa del Velo y Frontera de la Armada): con esto, todas las cartas de todas las campañas están rehechas.
+- **Escenarios de combate nuevos (0.45.0).** Fase 3 del plan de escenarios, hecha: 31 escenarios (abordajes, tierra y espacio de las cinco campañas) elegidos en `herramientas/escenarios/catalogo.html`. Cada combate sale al azar la mitad de las veces con el escenario nuevo; el asalto al santuario (Contramaestre) va siempre dentro del templo y el corazón del Anciano, dentro del leviatán. Qué combate usa cada uno: `escNuevo` en `juego/js/escenarios.js`; lo elegido, `ESC_ELEGIDO`. Los dibujos se copian con `node herramientas/escenarios/al-juego.js` (escribe `juego/js/escenarios-campanas.js`, que no se edita a mano).
+- **Combate nuevo:** la nave cazadora del Comprador, un destino de abordaje en los sectores 2 y 3 del Arca (al final de `juego/js/arca.js`). Números sin probar jugando.
 - Ojo: en este ordenador en la nube muchas pruebas fallan porque los combates no terminan a tiempo (máquina lenta); ya fallaban antes de este cambio.
 
 ## Dónde estamos

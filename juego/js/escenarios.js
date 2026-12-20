@@ -179,11 +179,35 @@ function escenaPlaneta(tipo,jefe,seed){const rnd=rngE(seed*313+tipo.length*41+(j
 
 /* ---------- elección del escenario de cada combate ---------- */
 function facCombate(cfg){if(cfg.fondo==='propia')return'propia';if(cfg.interior)return cfg.interior;if(cfg.tipo==='mercante')return cfg.sector>=3?'mercante_f':'mercante';return cfg.jefe?'pirata_j':'pirata'}
+/* ---------- escenarios nuevos de cada campaña (elegidos en herramientas/escenarios/catalogo.html; dibujos en js/escenarios-campanas.js) ----------
+   ESC_ELEGIDO: la alternativa elegida de cada uno. escNuevo: qué escenario nuevo puede salir en un combate y si sale siempre (1)
+   o al azar la mitad de las veces (0). Los jefes conservan su fondo, salvo el asalto al santuario y el corazón del Anciano.
+   Un abordaje por salas usa el mismo escenario nuevo en todas, cada una con otra semilla. */
+const ESC_ELEGIDO={'ojorojo.corbeta':'b','ojorojo.mina':'a','ojorojo.esp1':'a','ojorojo.esp2':'a','ojorojo.esp3':'a',
+ 'leviatan.ballenera':'a','leviatan.templo':'a','leviatan.dentro':'a','leviatan.lomo':'b','leviatan.playa':'a','leviatan.esp1':'a','leviatan.esp2':'b','leviatan.esp3':'b','leviatan.esp4':'b',
+ 'enjambre.colmenaviva':'b','enjambre.cultivo':'a','enjambre.esp1':'a','enjambre.esp2':'a','enjambre.esp3':'a',
+ 'velo.venn':'b','velo.monasterio':'b','velo.esp1':'a','velo.esp2':'a','velo.esp3':'b',
+ 'arca.insignia':'b','arca.estacion':'a','arca.cazadora':'a','arca.jardin':'a','arca.esp1':'b','arca.esp2':'b','arca.esp3':'a'};
+/* espacio: el escenario nuevo de cada estilo de sector (1 a 3 Ojo Rojo, 4 a 7 Leviatán, 8 a 10 Enjambre, 11 a 13 Velo, 14 a 16 Arca) */
+const ESP_NUEVO=[null,'ojorojo.esp1','ojorojo.esp2','ojorojo.esp3','leviatan.esp1','leviatan.esp2','leviatan.esp3','leviatan.esp4','enjambre.esp1','enjambre.esp2','enjambre.esp3','velo.esp1','velo.esp2','velo.esp3','arca.esp1','arca.esp2','arca.esp3'];
+function escNuevo(cfg){const camp=(typeof P!=='undefined'&&P&&P.campana)||CAMPANA,s=cfg.sector,J=cfg.jefe;
+ if(cfg.modo==='B')return J?null:[ESP_NUEVO[estiloSector(s)],0];
+ if(cfg.modo==='C'){if(J==='contramaestre')return['leviatan.templo',1];if(J==='arponcomp')return['leviatan.dentro',1];if(J)return null;
+  const f=cfg.fondo;
+  return f==='rojo'?['ojorojo.mina',0]:camp==='leviatan'&&f==='hielo'&&s===3?['leviatan.lomo',0]:camp==='leviatan'&&f==='hueso'?['leviatan.playa',0]:
+   f==='colonia'?['enjambre.cultivo',0]:f==='cristal'?['velo.monasterio',0]:f==='corazon'?['arca.jardin',0]:null}
+ if(cfg.modo==='A'){const fac=facCombate(cfg);if(fac==='cazadora')return['arca.cazadora',1];if(fac==='propia')return null;
+  if(camp==='leviatan'&&J!=='ojorec')return['leviatan.ballenera',0];if(fac==='laboratorio')return['velo.venn',0];if(fac==='colonial'&&s===3)return['enjambre.colmenaviva',0];
+  if(camp==='arca'&&cfg.tipo==='mercante')return s===1?['arca.insignia',0]:s===2?['arca.estacion',0]:null;
+  if(camp==='ojorojo'&&fac==='mercante_f')return['ojorojo.corbeta',0]}
+ return null}
 function claveEscenario(cfg,sala){const s=C.semilla||0;
  if(cfg.fondoPJ)return'pj|'+(sala||cfg.fondoPJ)+'|'+s;
+ const nv=typeof ESC_CAMP!=='undefined'&&escNuevo(cfg);
+ if(nv&&nv[0]&&ESC_CAMP[nv[0]]){if(cfg._nuevo===undefined)cfg._nuevo=!!nv[1]||Math.random()<.5;if(cfg._nuevo)return'nue|'+nv[0]+'|'+(sala?(C.sala||0)+1:0)+'|'+s}
  if(cfg.modo==='A')return'esc|'+facCombate(cfg)+'|'+(sala||'')+'|'+s;
  if(cfg.modo==='B'){const enc=cfg.jefe?'jefe':esArmada(cfg)?'armada':cfg.tipo==='pecio'?'pecio':'emboscada';return'esp|'+estiloSector(cfg.sector)+'|'+enc+'|'+s}
  return'pla|'+cfg.fondo+'|'+(cfg.jefe?1:0)+'|'+s}
-function construirEscenario(k){const[t,a,b,s]=k.split('|');if(t==='esc')return a==='propia'?fondoPropia():escenaCubierta(a,b||null,+s);if(t==='esp')return escenaEspacio(+a,b,+s);return escenaPlaneta(a,b==='1',+s)}
+function construirEscenario(k){const[t,a,b,s]=k.split('|');if(t==='nue'){const e=ESC_CAMP[a];return e.alts[ESC_ELEGIDO[a]||'a'].f(+s*5+ +b+1)}if(t==='esc')return a==='propia'?fondoPropia():escenaCubierta(a,b||null,+s);if(t==='esp')return escenaEspacio(+a,b,+s);return escenaPlaneta(a,b==='1',+s)}
 /* los escenarios ocupan mucha memoria: solo se guardan los del combate en curso */
-function limpiarEscenarios(){for(const k in FONDOS)if(/^(esc|esp|pla|pj)\|/.test(k))delete FONDOS[k]}
+function limpiarEscenarios(){for(const k in FONDOS)if(/^(esc|esp|pla|pj|nue)\|/.test(k))delete FONDOS[k]}

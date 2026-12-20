@@ -1107,6 +1107,7 @@ const PRUEBAS={
    /* escenarios del Enjambre */ks.push('pla|colonia|0|2','pla|colonia|1|2','esc|colonial||0','esc|colonial|bodega|0','esp|8|pecio|1');ks.push('pla|galeria|0|2','pla|galeria|1|2','esp|9|pecio|1');ks.push('pla|colmena|0|2','pla|colmena|1|2','esp|10|pecio|1');
    /* escenarios del Velo */ks.push('pla|niebla|0|2','pla|niebla|1|2','esc|laboratorio||0','esc|laboratorio|puente|0','esp|11|pecio|1');ks.push('pla|cristal|0|2','pla|cristal|1|2','esp|12|pecio|1');ks.push('pla|archivo|0|2','pla|archivo|1|2','esp|13|pecio|1');
    /* escenarios del Arca */ks.push('pla|antesala|0|2','pla|antesala|1|2','esp|14|pecio|1','pla|anillos|0|2','pla|anillos|1|2','esp|15|pecio|1','pla|corazon|0|2','pla|corazon|1|2','esp|16|pecio|1');
+   /* los escenarios nuevos de cada campaña (js/escenarios-campanas.js) */for(const id in ESC_ELEGIDO)ks.push('nue|'+id+'|0|1');
    let max=0,maxK='';for(const k of ks){const t0=performance.now();construirEscenario(k);const d=performance.now()-t0;if(d>max){max=d;maxK=k}}return{n:ks.length,max:Math.round(max),maxK}});
   p.nota=`${t.n} escenarios; el más lento ${t.maxK}: ${t.max} ms${LENTO?' (CPU ×4 más lenta)':''}`;afirmar(t.max<(LENTO?2500:800),'un escenario tarda demasiado: '+p.nota);return p},
  'bitácora: todos los enemigos del juego salen, agrupados por campaña':async b=>{const p=await abrir(b);

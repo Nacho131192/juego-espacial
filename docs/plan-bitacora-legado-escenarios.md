@@ -54,6 +54,8 @@ Cada sector tiene **un solo** estilo de espacio, que solo cambia un poco según 
 | Llave templada | 50 | Empiezas el Arca con una carga más de la llave | Ganar el Arca |
 
 ### Fase 3 · Escenarios: catálogo primero, luego el juego (0.30.0 en adelante)
+**Hecha el 20-12-2026 (versión 0.45.0):** ver «Lo último» en [seguir-aqui.md](seguir-aqui.md). Las fases 1 (bitácora, 0.39.0) y 2 (legado, 0.41.0) también están hechas.
+
 Primero un **catálogo en `herramientas/escenarios/`** con dos alternativas de cada escenario, dibujadas con el motor del juego, como el catálogo del Arca. Nacho elige y después se implementa, una campaña por commit.
 
 | Campaña | Abordajes nuevos | Tierra nueva | Espacio nuevo |

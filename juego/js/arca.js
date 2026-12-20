@@ -904,3 +904,17 @@ Object.assign(ESCENAS,{nave_arcap:[{q:'voz',t:'La nave Arca despierta al acercar
  {q:'voz',t:'La llave sigue viva dentro de ella: en combate, el pulso se carga más despacio y dura menos, pero está ahí. Y no tiene hangar: los cazas se quedan en tierra.'}]});
 /* el pulso débil: fuera del Arca, con esta nave */
 const pulsoDebil=()=>!!(P&&P.campana!=='arca'&&naveEs('arcap'));
+
+/* ---------- la nave cazadora del Comprador: un abordaje en los Anillos y en el Corazón ----------
+   Un destino por sector. Su interior (la bodega de capturas) está en js/escenarios-campanas.js y sale siempre (escNuevo en escenarios.js). */
+TIPOS.cazadora={n:'Nave cazadora del Comprador',t:'ABORDAJE',col:'#e0b84a',d:'Una nave negra y oro de los cazadores del Comprador. En su bodega guarda todo lo que ha cazado: si la abordas, es tuyo.'};
+CAMP_DATOS.arca.combates.cazadora=s=>({modo:'A',fondo:'cubierta',interior:'cazadora',oleadas:3,dur:20,en:{cazadorC:1.4,garra:.5,vigia:.4},botin:'cr',mult:1.5,
+ titulo:'Abordaje a la nave cazadora',salas:['bodega','pasillo','puente']});
+ICONOS_EXTRA.push(()=>({cazadora:raster(34,26,[['e',17,22,15,3,'#0a0810'],['p',[3,8,22,6,32,13,22,20,3,18],'#18161c'],['p',[3,8,22,6,32,13,3,13],'#24222a'],
+ ['p',[3,8,8,3,12,8],'#34303c'],['p',[3,18,8,23,12,18],'#34303c'],['l',5,13,30,13,.8,'#e0b84a'],['r',14,15,6,3,'#e0b84a'],['r',15,15.6,.8,1.8,'#18161c'],['r',17,15.6,.8,1.8,'#18161c'],
+ ['e',24,11,1,1,'#ffd86a',{glow:1}],['e',27,11,1,1,'#ffd86a',{glow:1}],['r',0,11,3,4,'#e0b84a',{glow:1}]])}));
+{const ponCazadora=(nodos,cols)=>{const L=nodos.filter(q=>cols.includes(q.col)&&['mercante','pecio','evento','tormenta','planeta'].includes(q.tipo));if(L.length)pick(L).tipo='cazadora'};
+ const S2=CAMP_DATOS.arca.sectores.find(x=>x.n==='Los Anillos'),S3=CAMP_DATOS.arca.sectores.find(x=>x.n==='El Corazón del Arca');
+ const d2=S2.destinos;S2.destinos=nodos=>{if(d2)d2(nodos);ponCazadora(nodos,[2,3,4,5])};
+ /* en el Corazón, fuera de las columnas de las cerraduras */
+ const m3=S3.mapaListo;S3.mapaListo=M=>{m3(M);ponCazadora(M.nodos,[1,3,4,6].filter(c=>!(M.cerrCols||[]).includes(c)))}}
