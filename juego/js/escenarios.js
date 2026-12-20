@@ -1,4 +1,4 @@
-/* Stolen Course: escenarios de combate
+/* La Sombra del Leviatán: escenarios de combate
    - Abordajes por facción, cada una con su variante de jefe o de tramo final:
      mercante (limpio y ordenado) y mercante_f (convoy blindado del sector 3),
      pirata (chatarra soldada y óxido) y pirata_j (guarida del jefe: trono, estandartes y braseros),

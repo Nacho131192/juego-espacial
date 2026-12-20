@@ -1,7 +1,7 @@
 {
-  "name": "stolen-course",
+  "name": "sombra-del-leviatan",
   "private": true,
-  "description": "Stolen Course: juego de piratas espaciales en pixel art",
+  "description": "La Sombra del Leviatán: juego de piratas espaciales en pixel art",
   "scripts": {
     "pruebas": "node pruebas/ejecutar.js",
     "pruebas:lento": "node pruebas/ejecutar.js --lento"

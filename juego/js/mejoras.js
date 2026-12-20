@@ -1,4 +1,4 @@
-/* Stolen Course: las mejoras se ven en las naves
+/* La Sombra del Leviatán: las mejoras se ven en las naves
    Cada carguero tiene puntos de anclaje (coordenadas base, morro arriba) donde se montan las piezas:
    aux  propulsores auxiliares (motor 3)        esc  emisores del escudo (uno por nivel)
    bl   franjas de blindaje (segmentos)          pods módulos de carga (bodega 2 y 3)

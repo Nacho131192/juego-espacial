@@ -53,7 +53,7 @@ async function audio(){const{s,b,pg,errores}=await abrir();
   console.log(`banda: medida ${j.input_i} LUFS, pico ${j.input_tp} dBTP → -16 LUFS`);if(errores.length)console.log('ERRORES:\n'+errores.join('\n'))}
  finally{await b.close();s.close()}}
 
-function monta(mudo){const wav=path.join(SAL,'banda.wav'),o1=path.join(SAL,'STOLEN_COURSE_intro_1080p60.mp4'),o4=path.join(SAL,'STOLEN_COURSE_intro_2160p60.mp4');
+function monta(mudo){const wav=path.join(SAL,'banda.wav'),o1=path.join(SAL,'SOMBRA_LEVIATAN_intro_1080p60.mp4'),o4=path.join(SAL,'SOMBRA_LEVIATAN_intro_2160p60.mp4');
  const comun=['-c:a','aac','-b:a','320k','-ar','48000','-movflags','+faststart','-shortest'];
  spawnSync('ffmpeg',['-y','-loglevel','error','-i',mudo,'-i',wav,'-map','0:v','-map','1:a','-c:v','libx264','-preset','slow','-crf','12','-tune','animation','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',...comun,o1],{stdio:'inherit'});
  /* 4K: cada punto se duplica, sin suavizar. A esta resolución el color submuestreado cae justo en un punto de 1080p y no mancha */

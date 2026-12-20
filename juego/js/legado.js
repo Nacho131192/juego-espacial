@@ -1,4 +1,4 @@
-/* Stolen Course: mecánicas de legado entre partidas
+/* La Sombra del Leviatán: mecánicas de legado entre partidas
    - Marcas de Ojo Rojo: dificultad voluntaria que multiplica el renombre
    - Pecio del caído: tu nave hundida queda en el mapa de la partida siguiente
    - Reliquias: empiezas con un arma u objeto que tuviste en otra partida

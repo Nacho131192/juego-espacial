@@ -1,4 +1,4 @@
-/* Stolen Course: cinemáticas de «La ruta del Leviatán» · B1 «El eco frío» y B2 «El Anciano canta»
+/* La Sombra del Leviatán: cinemáticas de «La ruta del Leviatán» · B1 «El eco frío» y B2 «El Anciano canta»
    Usan el motor de cine-base.js, el reproductor de cine-a1.js y el puente del carguero de cine-a2a3.js:
    cinematicaPeli('b1', cb) y cinematicaPeli('b2', cb). Guion: docs/guion/02-leviatan.md.
    Colores de la campaña: azul hueso y blanco frío; el único color cálido es el naranja de los balleneros (y el oro del arpón).

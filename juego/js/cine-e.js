@@ -1,4 +1,4 @@
-/* Stolen Course: cinemáticas de «El Arca» · E1 «La llave entera» y E2 «La puerta se abre».
+/* La Sombra del Leviatán: cinemáticas de «El Arca» · E1 «La llave entera» y E2 «La puerta se abre».
    (E3 «Cruzar», E4 «Sellar» y E5 «Epílogo y el Comprador» están en cine-e2.js y usan las piezas de este archivo: CINE.E.)
    Usan el motor de cine-base.js, el reproductor de cine-a1.js y el puente del carguero de cine-a2a3.js:
    cinematicaPeli('e1', cb) y cinematicaPeli('e2', cb). Guion: docs/guion/05-arca.md.

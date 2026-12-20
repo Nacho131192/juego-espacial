@@ -1,4 +1,4 @@
-/* Stolen Course: campañas como datos
+/* La Sombra del Leviatán: campañas como datos
    Cada campaña tiene sus sectores (con su lugarteniente, su jefe y su estilo de fondo), su perseguidor,
    su dificultad por sector, sus escenas y sus trofeos. La partida guarda en P.campana cuál se juega.
    Añadir una campaña es añadir una entrada a CAMP_DATOS y encender su cara en CAMPANAS (js/estado.js).

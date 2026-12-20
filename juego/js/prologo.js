@@ -1,4 +1,4 @@
-/* Stolen Course: cinemática del prólogo
+/* La Sombra del Leviatán: cinemática del prólogo
    La cinemática es A1, «La huida de Puerto Garfio» (js/cine-a1.js): quince planos con decorados pintados, voces reales
    (generadas una vez y guardadas en audio/voces/prologo), música propia y efectos.
    Aquí quedan la entrada y la carga de voces. Tocar pasa al plano siguiente; «Saltar ▸» la termina. */

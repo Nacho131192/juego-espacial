@@ -1,4 +1,4 @@
-/* Stolen Course: la ruta del Leviatán (campaña principal, docs/campana-leviatan.md)
+/* La Sombra del Leviatán: la ruta del Leviatán (campaña principal, docs/campana-leviatan.md)
    Fase 2: el sector 1, la Corriente de los Ecos. Balleneros (arponero, despiezador, gasero y ballenera),
    el viejo Tobías Espina (lugarteniente) y la capitana Ámbar (jefa y perseguidora).
    Los dibujos salen del catálogo de la fase 0 (herramientas/leviatan/), con la paleta «óxido y cuero». */

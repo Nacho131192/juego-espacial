@@ -1,4 +1,4 @@
-/* Stolen Course: el Arca (docs/campana-arca.md)
+/* La Sombra del Leviatán: el Arca (docs/campana-arca.md)
    La campaña final. Con los tres fragmentos, la carta vuelve a ser una llave entera: abre puertas precursoras en el mapa
    (gastando cargas) y, en combate, lanza el pulso de la llave (botón propio, tecla Q). Todos los que querían la carta
    convergen: la Armada de Hask (sector 1), Ojo Rojo y el Comprador (sector 2) y todos a la vez (sector 3).

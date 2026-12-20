@@ -1,4 +1,4 @@
-/* Stolen Course: pinturas de nave y uniformes de capitán (taquilla del legado) */
+/* La Sombra del Leviatán: pinturas de nave y uniformes de capitán (taquilla del legado) */
 /* de: cómo se consigue. coste>0: se compra con renombre; si no, lo da un rango, un logro o el cofre */
 const UNIFORMES={
  base:{n:'El de siempre',d:'Los colores propios de cada capitán.',coste:0},

@@ -1,4 +1,4 @@
--- Stolen Course: cuentas con usuario y contraseña y guardado de partidas (ya aplicado en Supabase).
+-- La Sombra del Leviatán: cuentas con usuario y contraseña y guardado de partidas (ya aplicado en Supabase).
 create schema if not exists cv;
 revoke all on schema cv from public, anon, authenticated;
 

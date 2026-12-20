@@ -1,4 +1,4 @@
-/* Stolen Course: cuatro capitanes nuevos (Hessel Garra, Madre Okoro, Zhe la Silente y Barón Vantor).
+/* La Sombra del Leviatán: cuatro capitanes nuevos (Hessel Garra, Madre Okoro, Zhe la Silente y Barón Vantor).
    Su arte parte del capitán base: se recolorea (con el uniforme encima) y se le añaden piezas propias. */
 const _GL={glow:1};
 const _topY=q=>q[0]==='p'?Math.min(...q[1].filter((v,i)=>i%2)):q[0]==='e'?q[2]-q[4]:q[2];

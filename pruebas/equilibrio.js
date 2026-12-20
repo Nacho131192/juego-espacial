@@ -1,4 +1,4 @@
-/* Stolen Course: simulador de equilibrio
+/* La Sombra del Leviatán: simulador de equilibrio
    Juega combates enteros con el piloto automático del juego (esquiva y recoge botín), sin dibujar y a toda
    velocidad, con equipos típicos de cada sector. Mide victorias, duración, vida que queda y botín.
    Uso:  node pruebas/equilibrio.js            (6 partidas por caso)

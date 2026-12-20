@@ -1,4 +1,4 @@
-/* Stolen Course: campaña (historia con diálogos, contratos, nodos especiales y eventos encadenados) */
+/* La Sombra del Leviatán: campaña (historia con diálogos, contratos, nodos especiales y eventos encadenados) */
 
 /* ---------- retratos de diálogo: bustos dibujados a mano (32x30) ---------- */
 /* o: piel, pelo, barba, fem, ropa, ropa2, cuello, som ('tricornio'|'bandana'|'capucha'|'gorra'), somC, somC2, parche, gafas, ciber, cresta, mascara, alien, galones */

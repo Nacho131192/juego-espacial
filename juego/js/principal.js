@@ -1,4 +1,4 @@
-/* Stolen Course: arranque, bucle principal y entrada */
+/* La Sombra del Leviatán: arranque, bucle principal y entrada */
 const LZ=document.getElementById('lienzo');LZ.width=W;LZ.height=H;const G=hiCanvas(LZ);
 const TECLAS={};let PUNT=null;
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();TECLAS[k]=1;

@@ -1,4 +1,4 @@
-/* Stolen Course: destinos nuevos del mapa, armas de la reserva del mercado y cadena del Leviatán */
+/* La Sombra del Leviatán: destinos nuevos del mapa, armas de la reserva del mercado y cadena del Leviatán */
 
 /* ---------- iconos de los destinos (dibujados a mano, mismo lenguaje que el resto) ---------- */
 Object.assign(ICN,{

@@ -1,10 +1,10 @@
-/* STOLEN COURSE · intro de presentación (19 s)
+/* LA SOMBRA DEL LEVIATÁN · intro de presentación (19 s)
    Se dibuja a 640×360 con el píxel del juego: 3 puntos reales por píxel (1920×1080). La trama va en celdas de 2 puntos reales,
    como en las cinemáticas. Usa las piezas del motor: la Carta (CINE.gema), el leviatán (CINE.B.pintaLev), la Mula y los cazas.
    - renderAt(t): pinta el instante t (función pura de t: lo mismo para el mismo t).
    - banda(): sintetiza la música y los efectos, a 48 kHz, con los mismos tiempos (T).
    - introJuego(cb): la intro al abrir el juego (la llama principal.js), con «Pulsa para empezar» y el salto al sello del estudio.
-   Diseño: docs/superpowers/specs/2026-12-19-intro-stolen-course-design.md. Grabación a vídeo: herramientas/intro/ (intro.html y grabar.js). */
+   Diseño: docs/superpowers/specs/2026-12-19-intro-sombra-leviatan-design.md. Grabación a vídeo: herramientas/intro/ (intro.html y grabar.js). */
 (()=>{
 const{cl,lerp,ease,azar,h2,fbm,ruido,rampa,q,Lam,tinte}=CINE;
 const W=640,H=360,DUR=19,C=2/R;/* C: una celda de trama (2 puntos reales) en píxeles lógicos */
@@ -73,7 +73,12 @@ const LET={
  I:['#####','..#..','..#..','..#..','..#..','..#..','#####'],
  G:['d####','#....','#....','#.###','#...#','#...#','b###a'],
  A:['d###c','#...#','#...#','#####','#...#','#...#','#...#'],
- M:['#c.d#','##.##','#b#a#','#.#.#','#...#','#...#','#...#']};
+ M:['#c.d#','##.##','#b#a#','#.#.#','#...#','#...#','#...#'],
+ B:['####c','#...#','#...#','####.','#...#','#...#','####a'],
+ D:['####c','#...#','#...#','#...#','#...#','#...#','####a'],
+ V:['#...#','#...#','#...#','b#.#a','.#.#.','.b#a.','..#..']};
+/* la Á es la A con su tilde encima (la dibuja quien escribe el texto: ver TILDE) */
+LET['Á']=LET.A;const TILDE=['...d#','..d#a'];
 const enCelda=(ch,u,v)=>ch==='#'||(ch==='a'&&u+v<1)||(ch==='b'&&u>v)||(ch==='c'&&u<v)||(ch==='d'&&u+v>1);
 /* ancho de un texto en celdas */
 const anchoTxt=s=>{let n=0;for(const ch of s)n+=ch===' '?3:6;return n-1};
@@ -135,9 +140,14 @@ async function prepara(){
  L.sdeg(0,150,1700,140,'aba',1.1,.55);L.luz([[700,-260,560,1.25,[150,190,255]],[1250,-200,420,.8,[150,190,255]]],.1,{osc:[.55,.3],frio:1.25});A.lev=L.fin();await pausa();
  A.nebC=nebulosa(W+200,H,8.3,NEC,NEA,.3);await pausa();A.nebR=nebulosa(W+520,H,5.1,NER,NEP,.5);await pausa();
  /* el título y el sello */
- const ct=10*C,tt='STOLEN COURSE',tw=anchoTxt(tt)*ct;
- A.tit=relieve(tw+12,7*ct+14,(X,Y)=>dentroTxt(tt,ct,X-4,Y-4),['#04121c','#123c52','#2f7e98','#86d8ec','#f2fdff'],{ext:4,y0:4,y1:4+7*ct,extC:'#03080e',extC2:'#0a2232',
-  cara:(v,X,Y)=>v*.85+.12+(Math.abs(Y-4-ct*3.5)<C*.9?-.35:0)});
+ /* el título, en dos líneas: «LA SOMBRA DEL» pequeña arriba y «LEVIATÁN» grande debajo, con la tilde encima de la A */
+ const c1=6*C,c2=12*C,t1='LA SOMBRA DEL',t2='LEVIATÁN',w1=anchoTxt(t1)*c1,w2=anchoTxt(t2)*c2,tw=Math.max(w1,w2),x1=Math.round((tw-w1)/2/C)*C,x2=Math.round((tw-w2)/2/C)*C,
+  y1=0,y2=Math.round((7*c1+12*C+2.6*c2)/C)*C,xA=x2+[...t2].indexOf('Á')*6*c2,
+  tilde=(X,Y)=>{const u=(X-xA)/c2,v=(Y-y2)/c2+2.6;if(u<0||u>=5||v<0||v>=2)return false;const cx=u|0,cy=v|0;return enCelda(TILDE[cy][cx],u-cx,v-cy)},
+  dentro=(X,Y)=>dentroTxt(t1,c1,X-x1,Y-y1)||dentroTxt(t2,c2,X-x2,Y-y2)||tilde(X,Y),th=y2+7*c2;
+ A.tit=relieve(tw+12,th+14,(X,Y)=>dentro(X-4,Y-4),['#04121c','#123c52','#2f7e98','#86d8ec','#f2fdff'],{ext:4,extC:'#03080e',extC2:'#0a2232',
+  /* cada línea con su propio degradado y su ranura a media altura */
+  cara:(v,X,Y)=>{const g=Y-4<y2-c2?[y1,c1]:[y2,c2],yl=Y-4-g[0],k=1-yl/(7*g[1]);return k*.85+.12+(Math.abs(yl-g[1]*3.5)<C*.9?-.35:0)}});
  A.titW=tw;A.titM=null;
  const cs=4*C,st='SINGLE SEATER GAMES',sw=anchoTxt(st)*cs;
  A.est=relieve(sw+6,7*cs+8,(X,Y)=>dentroTxt(st,cs,X-2,Y-2),['#1a0e06','#6a4a24','#b08a52','#e8cc96','#fff6e2'],{ext:1,y0:2,y1:2+7*cs,extC:'#0a0604'});
@@ -228,10 +238,10 @@ function planoCazas(t){/* 9,6 → 10,85: tres cazas de Ojo Rojo pasan rozando la
   f.drawImage(im,Math.round(x/C)*C,Math.round(y/C)*C)});
  f.restore();negro(1-sstep(0,.04,tt))}
 
-function planoTitulo(t){/* 11,6 → 15,35: la ruta cruza y revela STOLEN COURSE */
+function planoTitulo(t){/* 11,6 → 15,35: la ruta cruza y revela LA SOMBRA DEL LEVIATÁN */
  const tt=t-T.titulo;f.fillStyle='#000';f.fillRect(0,0,W,H);
  pintaEst(A.E1,t,1.2,.45,500);
- const tw=A.tit.width,th=A.tit.height,X0=Math.round((W-tw)/2/C)*C,Y0=Math.round(140/C)*C,yR=Y0+th+12;
+ const tw=A.tit.width,th=A.tit.height,X0=Math.round((W-tw)/2/C)*C,Y0=Math.round((168-th/2)/C)*C,yR=Y0+th+12;
  /* la ruta: cruza en un instante, de izquierda a derecha */
  const kr=1-Math.pow(1-cl(tt/.42),3),xh=lerp(-30,W+30,kr),xa=X0-6,xb=X0+tw-14;
  /* el título aparece a medida que pasa la cabeza de la ruta, con su resplandor */

@@ -1,4 +1,4 @@
-/* Stolen Course: cinemática del prólogo (A1) · «La huida de Puerto Garfio» · planos y reproductor
+/* La Sombra del Leviatán: cinemática del prólogo (A1) · «La huida de Puerto Garfio» · planos y reproductor
    Usa cine-base.js y cine-decorados.js. La llama cinematicaPrologo (prologo.js). Página de pruebas: herramientas/cinematicas/a1.html.
    La película mide 640×278 (panorámica) con el píxel del juego. Guion: docs/guion/01-ojo-rojo.md.
    Toque o espacio: plano siguiente. «Saltar ▸» o Esc: se acaba. */

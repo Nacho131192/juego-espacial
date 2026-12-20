@@ -1,4 +1,4 @@
-/* Stolen Course: guardado en la nube (Supabase) con usuario y contraseña.
+/* La Sombra del Leviatán: guardado en la nube (Supabase) con usuario y contraseña.
    El juego sigue guardando en el navegador; si hay sesión, además sube una copia
    y al arrancar se queda con la más reciente (la de la nube o la local).
    La clave pública de Supabase puede ir en el código: solo permite llamar a las

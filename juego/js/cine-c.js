@@ -1,4 +1,4 @@
-/* Stolen Course: cinemáticas de «El canto del Enjambre» · C1 «La colmena despierta» y C2 «Hay otra que canta»
+/* La Sombra del Leviatán: cinemáticas de «El canto del Enjambre» · C1 «La colmena despierta» y C2 «Hay otra que canta»
    Usan el motor de cine-base.js, el reproductor de cine-a1.js y el puente del carguero de cine-a2a3.js:
    cinematicaPeli('c1', cb) y cinematicaPeli('c2', cb). Guion: docs/guion/03-enjambre.md.
    Colores de la campaña: ámbar enfermo, violeta de quitina y verde de colmena. La luz de la carta es verde (el Zumbido).

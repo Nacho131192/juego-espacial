@@ -1,4 +1,4 @@
-/* Stolen Course: estado de la partida, guardado automático y legado */
+/* La Sombra del Leviatán: estado de la partida, guardado automático y legado */
 const K_PARTIDA='cv_partida_v1',K_LEGADO='cv_legado_v1',K_OPC='cv_opciones_v1';
 let P=null;
 const leer=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??def}catch(e){return def}};

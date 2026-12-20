@@ -1,4 +1,4 @@
-/* Stolen Course: arte (primitivas de cada sprite) */
+/* La Sombra del Leviatán: arte (primitivas de cada sprite) */
 /* ---------- personajes ---------- */
 const SK='#e8a87c',BOOT='#4a3426',BELT='#3a2a20',AU='#f2c14e',STEEL='#8a94b8',DK='#3e4870';
 /* proporciones de adulto: cabeza ~1/5 de la altura, hombros en y=12, cadera en y=23 */

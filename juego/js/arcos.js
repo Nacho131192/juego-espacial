@@ -1,4 +1,4 @@
-/* Stolen Course: arcos personales de los capitanes (docs/historia.md §6)
+/* La Sombra del Leviatán: arcos personales de los capitanes (docs/historia.md §6)
    Cada capitán tiene tres capítulos que se desbloquean con su maestría (niveles 1, 3 y 5) y se ven al empezar
    la siguiente partida con él, uno por partida. Con la maestría 5 y los tres capítulos vistos, puede salir en el
    mapa su evento personal: una decisión que se guarda en el legado (LEG.arcos[id].fin) y deja el final abierto

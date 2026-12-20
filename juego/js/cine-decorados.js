@@ -1,4 +1,4 @@
-/* Stolen Course: decorados de las cinemáticas
+/* La Sombra del Leviatán: decorados de las cinemáticas
    Cada decorado devuelve sus láminas ya pintadas e iluminadas, y las medidas que necesitan los planos:
    s (píxeles por metro), k (escala de una persona), suelo (la altura donde se pisa) y los puntos de interés. */
 (()=>{

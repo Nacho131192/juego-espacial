@@ -1,4 +1,4 @@
-/* Stolen Course: rango de capitán y logros con premio */
+/* La Sombra del Leviatán: rango de capitán y logros con premio */
 /* rango: sube con el renombre total ganado. Cada rango da un premio (renombre o algo de la taquilla) */
 const RANGOS=[
  {n:'Grumete',min:0},

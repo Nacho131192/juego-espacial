@@ -1,4 +1,4 @@
-/* Stolen Course: datos de juego (valores de equilibrio en un solo sitio) */
+/* La Sombra del Leviatán: datos de juego (valores de equilibrio en un solo sitio) */
 
 /* ---------- capitanes ---------- */
 const CAPITANES={

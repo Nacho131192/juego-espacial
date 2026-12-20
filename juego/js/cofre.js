@@ -1,4 +1,4 @@
-/* Stolen Course: cofre de botín al terminar la partida (elige 1 de 3 premios; 4 desde el rango Corsario) */
+/* La Sombra del Leviatán: cofre de botín al terminar la partida (elige 1 de 3 premios; 4 desde el rango Corsario) */
 const COFRES=[
  {n:'Cofre de madera',col:'#c8884a',cuerpo:['#8a5a30','#6a4020','#4a2a14'],banda:['#6a7280','#4a505c'],brillo:'#ffd9a0'},
  {n:'Cofre de hierro',col:'#9ab8d8',cuerpo:['#5f6c7c','#424d5c','#2e3642'],banda:['#8a97a6','#5a6472'],brillo:'#cfe8ff'},

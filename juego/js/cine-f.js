@@ -1,4 +1,4 @@
-/* Stolen Course: piezas comunes de las cinemáticas · F4 «Una luz más» y F5, la cabecera del juego.
+/* La Sombra del Leviatán: piezas comunes de las cinemáticas · F4 «Una luz más» y F5, la cabecera del juego.
    (F1, la caída del jefe; F2, el salto entre sectores; y F3, la derrota, están en transicion.js: salen siempre, dentro del juego.)
    F4 cierra las tres campañas del medio: viene después de B2, C2, D2 o D3. cinematicaPeli('f4', cb). No lleva voz.
    F5 no es una película: es lo que dibuja el fondo de la pantalla de título (cabeceraTitulo, llamada desde principal.js).

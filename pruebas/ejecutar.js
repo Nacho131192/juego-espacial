@@ -1,4 +1,4 @@
-/* Stolen Course: pruebas automáticas
+/* La Sombra del Leviatán: pruebas automáticas
    Abren el juego en un navegador (Playwright + Chromium), juegan los flujos importantes y fallan si
    algo se atasca, no aparece donde debe o salta un error de JavaScript.
    Uso:  node pruebas/ejecutar.js            todas las pruebas

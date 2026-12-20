@@ -1,4 +1,4 @@
-/* Stolen Course: base común de las cinemáticas (decorados pintados, materiales, luz, objetos y personajes)
+/* La Sombra del Leviatán: base común de las cinemáticas (decorados pintados, materiales, luz, objetos y personajes)
    Guion: docs/guion/. La usan cine-decorados.js y cine-a1.js.
 
    Tres reglas que cumple todo lo que se dibuja aquí:

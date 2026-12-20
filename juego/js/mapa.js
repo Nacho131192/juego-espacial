@@ -1,4 +1,4 @@
-/* Stolen Course: generación y dibujo del mapa de sector */
+/* La Sombra del Leviatán: generación y dibujo del mapa de sector */
 function generarSector(s){
  const nodos=[],enl=[],COLS=8;
  const add=(col,y,tipo)=>{const n={id:nodos.length,col,x:26+col*57+(col>0&&col<COLS-1?(Math.random()-.5)*12:0),y,tipo,hecho:0,visto:0};nodos.push(n);return n};

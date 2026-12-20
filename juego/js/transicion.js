@@ -1,4 +1,4 @@
-/* Stolen Course: animaciones del cambio de sector
+/* La Sombra del Leviatán: animaciones del cambio de sector
    1) Caída del jefe (en el combate): cámara lenta, cadena de explosiones, destello, onda expansiva y sello.
    2) Carta de navegación: el sector conquistado recibe su sello, la ruta se traza hasta el siguiente y la vista se acerca.
    3) Salto hiperespacial: las estrellas se estiran, túnel con los colores del nuevo sector y llegada con su nombre.

@@ -1,4 +1,4 @@
-/* Stolen Course: sube la versión del juego antes de publicar.
+/* La Sombra del Leviatán: sube la versión del juego antes de publicar.
    Uso:  node herramientas/version.js parche     0.5.0 → 0.5.1  (arreglos y ajustes)
          node herramientas/version.js menor      0.5.3 → 0.6.0  (algo nuevo)
          node herramientas/version.js 0.7.2      versión concreta

@@ -1,4 +1,4 @@
-/* Stolen Course: cinemáticas de «El corazón del Velo» · D1 «La llave rota», D2 «Lo que guardamos» (final cálido)
+/* La Sombra del Leviatán: cinemáticas de «El corazón del Velo» · D1 «La llave rota», D2 «Lo que guardamos» (final cálido)
    y D3 «Lo que es tuyo» (final frío).
    Usan el motor de cine-base.js, el reproductor de cine-a1.js y el puente del carguero de cine-a2a3.js:
    cinematicaPeli('d1', cb), cinematicaPeli('d2', cb) y cinematicaPeli('d3', cb). Guion: docs/guion/04-velo.md.
