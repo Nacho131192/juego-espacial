@@ -258,7 +258,7 @@ const CONSEJOS={
   ['.tabs [data-v=ctr]','Los contratos dan créditos, piezas y reputación. El objetivo aparece en el mapa con una bandera.'],
   ['[data-a=zarpar]','Cuando acabes, zarpa para volver al mapa.']],
  /* quien ya vio el consejo antiguo de la carta solo ve el del botón nuevo */
- botonNave:[['#btn-nave','Los botones de la nave ahora son uno solo: entra aquí para mejorar el exterior y las salas, el hangar, la tripulación y el capitán.']],
+ botonNave:[['#btn-nave','Con este botón entras a tu nave: mejoras el exterior y las salas, gestionas el hangar y la tripulación, y ves las armas y sinergias del capitán.']],
  nave2:[['.tabs','Nave: pulsa una sala del plano o una pieza del exterior para ver qué gana y mejorarla. Hangar: tus cazas. Tripulación: tu gente y quién baja contigo. Capitán: armas, sinergias y habilidad. El número verde avisa de lo pendiente.'],
   ['.nv-lado','Tu nave de un vistazo: el casco y el botón de reparar con chatarra, los camarotes, quién baja contigo, las plazas del hangar, la armería y tu capitán.']],
  combate:[['.hud .tl','Tu vida y tu nivel. El botín da experiencia: al subir de nivel eliges una mejora.'],
