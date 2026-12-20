@@ -17,7 +17,7 @@ Lista de cosas que se dejan para más adelante, apuntada el 16-12-2026, al termi
 
 ## Más adelante, sin fecha
 - **Equilibrio:** probar jugando la vida y el daño de los enemigos y jefes nuevos de la ruta del Leviatán, del Enjambre y del Velo (también la marea, la defensa de colonias, el radio de luz de las Galerías y la resonancia). Ahora son una primera estimación. El simulador (`CAMPANA=enjambre node pruebas/equilibrio.js 4 1-1-jefe`) ayuda con los combates normales, pero pierde siempre contra los jefes con mecánica (el Pastor y la Colmena Madre, que exigen romper protecciones; el Faro, que solo se hiere de espaldas; el Coro, que exige un orden), así que esos hay que probarlos jugando.
-- **Armas «Colmena» en cofres y nidos:** el plan las quería también en el botín de los nidos; ahora solo salen en las tiendas.
+- ~~**Armas «Colmena» en cofres y nidos**~~: hecho en la 0.46.0 para los nidos (30 % al ganar un combate infestado); en cofres se decidió que no.
 - ~~**Campaña que falta:** el Arca~~: terminada en la versión 0.27.0. Plan en [campana-arca.md](campana-arca.md).
 - **Equilibrio de la nave cazadora del Comprador** (0.45.0): probar jugando sus números.
 

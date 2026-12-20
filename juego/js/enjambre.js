@@ -22,7 +22,13 @@ function mareaTrasSalto(msgs){const M=P.mapa,col=M.nodos[P.nodo].col,ya=M.nodos.
  if(P.calma>0)P.calma--}
 /* un combate en un destino infestado: más enemigos, un nido que rompe y menos botín */
 function combateInfestado(cfg,n){if(!n.infestado||n.hecho)return;cfg.nido=1;cfg.mas=1.4;cfg.mult=(cfg.mult||1)*.6;cfg.titulo+=' · infestado'}
-function limpiaInfestado(n){if(!n.infestado)return;n.infestado=0;n.limpio=1;P.amenaza=Math.max(0,P.amenaza-12);toast('Destino limpio: la marea retrocede.')}
+function limpiaInfestado(n){if(!n.infestado)return;n.infestado=0;n.limpio=1;P.amenaza=Math.max(0,P.amenaza-12);toast('Destino limpio: la marea retrocede.');armaDelNido()}
+/* el nido reventado suelta a veces un arma «Colmena» (30 %), como los cristales del Velo: si ya la tienes, se fusiona y sube de nivel;
+   sin hueco para otra arma, solo puede salir una que ya tengas */
+function armaDelNido(){if(Math.random()>=.3)return;const lleno=P.cap.armas.length>=capArmas(P);
+ const ks=Object.keys(ARMAS).filter(k=>(ARMAS[k].et||[]).includes('colmena')).filter(k=>{const ya=P.cap.armas.find(a=>a.id===k);return ya?ya.t<3:!lleno});if(!ks.length)return;
+ const id=pick(ks),ya=P.cap.armas.find(a=>a.id===id);if(ya)ya.t++;else P.cap.armas.push({id,t:1});
+ const txt='Entre los restos del nido encuentras un arma: '+ARMAS[id].n+(ya?'. Se fusiona con la tuya (nivel '+ya.t+').':'.');toast(txt);nota(txt)}
 const marcaEnj=n=>n.infestado&&!n.hecho?{icono:'infestado'}:null;
 /* en el mapa: anillo morado que respira y patas de bicho asomando */
 MARCAS_MAPA.infestado=(g,x,y,r,t)=>{g.save();const k=.5+.5*Math.sin(t*3+x);g.globalAlpha=.35+.3*k;g.strokeStyle='#b07bff';g.lineWidth=1.2;g.setLineDash([2,2]);g.beginPath();g.arc(x,y,r+2+k,0,6.283);g.stroke();g.setLineDash([]);

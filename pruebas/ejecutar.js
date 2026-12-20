@@ -1110,6 +1110,15 @@ const PRUEBAS={
    /* los escenarios nuevos de cada campaña (js/escenarios-campanas.js) */for(const id in ESC_ELEGIDO)ks.push('nue|'+id+'|0|1');
    let max=0,maxK='';for(const k of ks){const t0=performance.now();construirEscenario(k);const d=performance.now()-t0;if(d>max){max=d;maxK=k}}return{n:ks.length,max:Math.round(max),maxK}});
   p.nota=`${t.n} escenarios; el más lento ${t.maxK}: ${t.max} ms${LENTO?' (CPU ×4 más lenta)':''}`;afirmar(t.max<(LENTO?2500:800),'un escenario tarda demasiado: '+p.nota);return p},
+ 'campaña del Enjambre: el nido reventado suelta a veces un arma «Colmena»':async b=>{const p=await abrir(b);
+  const r=await p.evaluate(()=>{nuevaPartida(Object.keys(CAPITANES)[0],'mula',{campana:'enjambre'});const rnd=Math.random,col=k=>(ARMAS[k].et||[]).includes('colmena'),n=()=>({infestado:1});
+   const colm=()=>P.cap.armas.filter(a=>col(a.id));
+   Math.random=()=>.5;limpiaInfestado(n());const sin=colm().length;
+   Math.random=()=>0;limpiaInfestado(n());const una=colm().length;
+   /* sin hueco: solo sube de nivel la que ya tienes; con todas al máximo, nada */
+   while(P.cap.armas.length<capArmas(P))P.cap.armas.push({id:'pistola',t:1});const t0=colm()[0].t;limpiaInfestado(n());const sube=colm()[0].t===t0+1&&colm().length===1;
+   colm()[0].t=3;limpiaInfestado(n());const nada=colm().length===1&&colm()[0].t===3;Math.random=rnd;return{sin,una,sube,nada}});
+  afirmar(r.sin===0&&r.una===1,'el nido no suelta bien el arma: '+JSON.stringify(r));afirmar(r.sube&&r.nada,'sin hueco no se fusiona bien: '+JSON.stringify(r));return p},
  'bitácora: todos los enemigos del juego salen, agrupados por campaña':async b=>{const p=await abrir(b);
   const r=await p.evaluate(()=>{const piezas=['mina','cristal','nidosup','cristalOrden','cantor','portalK','brote'],g=GRUPOS_EN.flatMap(x=>x[2]);
    return{sin:Object.keys(ENEM).filter(k=>!piezas.includes(k)&&!ENOM[k]),fuera:Object.keys(ENOM).filter(k=>!g.includes(k)),rep:g.filter((k,i)=>g.indexOf(k)!==i)}});
