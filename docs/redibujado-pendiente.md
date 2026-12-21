@@ -59,7 +59,10 @@ El usuario decidió dejarlos como están, para más adelante si se decide hacerl
 
 ## Otras cosas pendientes
 
-- **Revisar la tanda 0.53.0 con el usuario:** se hizo sin su revisión previa. Ver el resumen de cambios en el commit de la versión 0.53.0.
+- **Revisar la tanda 0.53.0 con el usuario (apuntado a petición suya, para después):** se hizo sin su revisión previa. Ver el resumen de cambios en el commit de la versión 0.53.0. Lo que conviene que mire, por grupos en la maqueta (`?solo=Leviatán`, `Enjambre`, `Velo`, `Arca`, `Criaturas`):
+  - las decisiones que se tomaron sin preguntar: Venn sin barba (como su retrato), la comandante como mujer con gorra (como su retrato), Hask con la cara a la vista tras el visor, la máscara del Guardián más grande;
+  - los que más cambian respecto al dibujo de antes: Hask con armadura (de robot a armadura sobre el almirante), el Guardián y su copia, Madre Brasa;
+  - los jefes en combate, que solo se han visto como sprites sueltos.
 - **Repasar las películas:** de los planos con personajes de campaña se vieron B1 P05 (Ámbar y Tobías), B2 P05 (Ámbar), E2 P01 (el Guardián arrodillado, con las gemas en su sitio), A3 P03 (Hask en la cápsula) y E1 P04b (Ojo Rojo con piezas precursoras). Están cambiados sin ver: los cantores de B2, Venn en D1 P06 y el resto de planos del Guardián (E2, E4). Siguen sin ver de antes: todos los planos del almirante Hask, el operador de radio de la colonia y las siluetas del Velo. Se repasan en `localhost:8642/herramientas/cinematicas/a1.html`.
 - **Un error anterior a todo esto:** el plano «A contraluz» de la primera película llama a `vContraluz`, que no existe en ningún archivo, y falla al prepararse.
 - **Enemigos sin ver en combate:** el bruto, el escudero, el granadero y Ojo Rojo como jefe solo se han visto como sprites sueltos. De la tanda 0.53.0 se vieron en un combate de prueba los balleneros, los soldados, el colono, el cazador y las criaturas pequeñas; los jefes solo como sprites y en los iconos.
