@@ -59,9 +59,12 @@ function armaCap2(k,ps={}){const ac=ps.c||K_ACERO,luz=ps.luz||K_CIAN,MAD='#6a463
    o.fem: versión femenina (melena, sin barba; torso más estrecho con cintura, hombros más caídos y abrigo con más vuelo) · o.sinGorra · o.sinPelo
    o.brazo: {c, mano} brazo de delante de otro material (el de metal de Hessel) · o.pistola: {c, luz}
    o.arma: el arma que lleva en la mano (ver armaCap2); con 'sable' la vaina de la cadera va vacía */
-function CAPT2(f,o={}){const a=f,b=1-f,sw=f?.7:-.3,A=K_ABR,A2=K_ABR2,bz=o.brazo,ps=o.pistola||{},F=o.fem;
+function CAPT2(f,o={}){const a=f,b=1-f,sw=f?.7:-.3,A=K_ABR,A2=K_ABR2,bz=o.brazo,ps=o.pistola||{},F=o.fem,
+  /* giro del cuerpo: la abertura del abrigo se corre a la derecha (d el borde del lado de delante, e el de atrás, m el centro),
+     así el paño de delante se ve ancho y el de atrás estrecho, y la figura se lee girada y no de frente */
+  d=1.6,e=F?.8:1.2,m=(d+e)/2;
  const piernas=[
-  ['p',F?[10.4,21,23.2,21,27,30+sw,21.9,31.4,17,29,12,31.4,7.7,30.1-sw]:[9,21,24.6,21,26.2,29.8+sw,21.8,31.2,17,29,12.2,31.2,7.4,29.8-sw],A2,{m:'tela',g:'forro'}],
+  ['p',F?[10.4,21,23.2,21,27,30+sw,21.9+e*.6,31.4,17+m,29,12+d,31.4,7.7,30.1-sw]:[9,21,24.6,21,26.2,29.8+sw,21.8+e*.6,31.2,17+m,29,12.2+d,31.2,7.4,29.8-sw],A2,{m:'tela',g:'forro'}],
   ['p',[17.7,22.4,22.3,22.4,22.5,30.2-b,18,30.2-b],K_PANT,{m:'tela',g:'pl'}],...bota2(18,b,K_BOTA2,K_VUELTA2,'bl',.6),
   ['p',[11.2,22.4,16.7,22.4,16.5,30.2-a,11.6,30.2-a],K_PANT,{m:'tela',g:'pc'}],...bota2(11.6,a,K_BOTA,K_VUELTA,'bc',.75),
   pxl(13.8,23,13.6,29-a,K_PANT,.05),pxl(12.2,23.5,12.2,28-a,K_PANT,.95),pxl(14.6,26.6-a,16.2,26.8-a,K_PANT,.05),pxl(20,23,20.2,29-b,K_PANT,.05),pxl(20.8,26.6-b,22.2,26.8-b,K_PANT,.05)];
@@ -74,21 +77,21 @@ function CAPT2(f,o={}){const a=f,b=1-f,sw=f?.7:-.3,A=K_ABR,A2=K_ABR2,bz=o.brazo,
   pxl(28.67,23,28.67,24.4,K_PIEL,.2),pxl(29.5,23,29.5,24.4,K_PIEL,.2),pxl(27.9,22.5,30.2,22.6,K_PIEL,1),pxr(30.34,22.84,.9,.4,K_PIEL,.6)];
  const cuerpo=[
   ['p',F?[12,11.9,21.4,11.9,22.3,15,21.5,20.4,22.3,21.8,11.2,21.8,12,20.4,11.3,15]:[11.2,11.6,22.2,11.6,23.4,15.6,23.4,21.8,10.2,21.8,10.4,15.6],A,{m:'tela',g:'abr',s:1}],
-  ['p',F?[11.2,21.2,14.9,21.2,14,26.5,12,31.6,7.9,30.5-sw,9.2,25.4]:[9.9,21.2,14.7,21.2,13.9,26.5,12.2,31.4,7.6,30.2-sw,9,25.5],A,{m:'tela',g:'abr',s:1.2}],
-  ['p',F?[19.3,21.2,22.4,21.2,25.2,25.4,26.8,30.4+sw,21.9,31.6,20.5,26.5]:[19.4,21.2,23.8,21.2,24.8,25.6,26,30.2+sw,21.8,31.4,20.6,26.5],A,{m:'tela',g:'abr',s:1.2}],
-  ['p',[14,11.6,20.2,11.6,19.6,21.6,14.5,21.6],K_PANT,{m:'tela',g:'chal'}],
-  ['p',[15.4,11.4,18.9,11.4,17.1,16.2],K_CAM,{g:'cam'}],
-  ['p',[13.4,11.5,15.5,11.5,16.5,17.2,14.5,19.6],A2,{m:'tela',g:'sol1',s:.8}],
-  ['p',[18.8,11.5,20.8,11.5,19.8,19.6,17.9,17.2],A2,{m:'tela',g:'sol2',s:.8}],
+  ['p',F?[11.2,21.2,14.9+d,21.2,14+d,26.5,12+d,31.6,7.9,30.5-sw,9.2,25.4]:[9.9,21.2,14.7+d,21.2,13.9+d,26.5,12.2+d,31.4,7.6,30.2-sw,9,25.5],A,{m:'tela',g:'abr',s:1.2}],
+  ['p',F?[19.3+e,21.2,22.4,21.2,25.2,25.4,26.8,30.4+sw,21.9+e*.6,31.6,20.5+e,26.5]:[19.4+e,21.2,23.8,21.2,24.8,25.6,26,30.2+sw,21.8+e*.6,31.4,20.6+e,26.5],A,{m:'tela',g:'abr',s:1.2}],
+  ['p',[14+d,11.6,20.2+e,11.6,19.6+e,21.6,14.5+d,21.6],K_PANT,{m:'tela',g:'chal'}],
+  ['p',[15.4+d,11.4,18.9+e,11.4,17.1+m,16.2],K_CAM,{g:'cam'}],
+  ['p',[13.4+d,11.5,15.5+d,11.5,16.5+d,17.2,14.5+d,19.6],A2,{m:'tela',g:'sol1',s:.8}],
+  ['p',[18.8+e,11.5,20.5+e,11.5,19.6+e,19.6,17.9+e,17.2],A2,{m:'tela',g:'sol2',s:.8}],
   ['l',13.2,12.4,20.6,20.6,1.3,K_CUERO,{g:'band'}],
   F?['r',11.2,20.4,11.2,1.7,K_CUERO,{m:'cuero',g:'cint',rr:.3}]:['r',9.8,20.5,14.2,1.9,K_CUERO,{m:'cuero',g:'cint',rr:.3}],
-  ['r',15.6,20.1,2.9,2.7,K_ORO,{m:'metal',g:'heb',rr:.4}],
+  ['r',15.6+m,20.1,2.9,2.7,K_ORO,{m:'metal',g:'heb',rr:.4}],
   ['r',20.9,21.4,2.7,2.9,K_CUERO,{m:'cuero',g:'bolsa',rr:.7}],
-  ...(F?[pxl(14.7,21.4,12.3,31.3,K_ORO,.75),pxl(19.5,21.4,21.7,31.3,K_ORO,.75),pxl(8.2,30.3-sw,12,31.4,K_ORO,.6),pxl(22,31.4,26.6,30.2+sw,K_ORO,.6)]:[pxl(14.5,21.4,12.5,31.1,K_ORO,.75),pxl(19.6,21.4,21.6,31.1,K_ORO,.75),pxl(7.9,30-sw,12.2,31.2,K_ORO,.6),pxl(21.9,31.2,25.8,30+sw,K_ORO,.6)]),
+  ...(F?[pxl(14.7+d,21.4,12.3+d,31.3,K_ORO,.75),pxl(19.5+e,21.4,21.7+e*.6,31.3,K_ORO,.75),pxl(8.2,30.3-sw,12+d,31.4,K_ORO,.6),pxl(22+e*.6,31.4,26.6,30.2+sw,K_ORO,.6)]:[pxl(14.5+d,21.4,12.5+d,31.1,K_ORO,.75),pxl(19.6+e,21.4,21.6+e*.6,31.1,K_ORO,.75),pxl(7.9,30-sw,12.2+d,31.2,K_ORO,.6),pxl(21.9+e*.6,31.2,25.8,30+sw,K_ORO,.6)]),
   pxl(12.6,14,12.4,20,A,.05),pxl(F?21.4:21.8,14.4,F?21.2:22.2,20,A,.05),pxl(F?11:11.2,24,F?10.2:10.4,29,A,.05),pxl(23,24,F?24.6:23.9,29,A,.05),pxl(12.6,23,12.2,27,A,.95),
-  pxl(13.6,11.7,14.6,19.3,K_ORO,.7),pxl(20.6,11.7,19.7,19.3,K_ORO,.7),pxl(10.5,25.5,9.8,28.4,A2,.1),pxl(24.4,26,24.8,28.6,A2,.1),
-  ...[0,1,2].map(i=>pxr(17,17.34+i*1,.33,.33,K_ORO,1)),pxl(17.5,16.4,17.5,20.2,K_PANT,.05),pxl(15.9,11.9,17,15.4,'#a8a290',.5),
-  pxl(13.5,12.2,20.9,20.2,K_CUERO,.7),pxr(16.34,15.34,1,1,K_ORO,.9),pxl(F?11.5:10.2,20.7,F?22.2:23.6,20.7,K_CUERO,.55),pxr(16.34,20.84,1.4,1.2,'#3a2410',.1),pxr(22,22.34,.66,.66,K_ORO,1),pxl(21,22,23.5,22,K_CUERO,.05),
+  pxl(13.6+d,11.7,14.6+d,19.3,K_ORO,.7),pxl(20.3+e,11.7,19.5+e,19.3,K_ORO,.7),pxl(10.5,25.5,9.8,28.4,A2,.1),pxl(24.4,26,24.8,28.6,A2,.1),
+  ...[0,1,2].map(i=>pxr(17+m,17.34+i*1,.33,.33,K_ORO,1)),pxl(17.5+m,16.4,17.5+m,20.2,K_PANT,.05),pxl(15.9+d,11.9,17+m,15.4,'#a8a290',.5),
+  pxl(13.5,12.2,20.9,20.2,K_CUERO,.7),pxr(16.34,15.34,1,1,K_ORO,.9),pxl(F?11.5:10.2,20.7,F?22.2:23.6,20.7,K_CUERO,.55),pxr(16.34+m,20.84,1.4,1.2,'#3a2410',.1),pxr(22,22.34,.66,.66,K_ORO,1),pxl(21,22,23.5,22,K_CUERO,.05),
   pxl(22.2,14,23.6,17.6,A2,.1),pxl(24,18.4,27,21.6,A2,.95),pxl(26.7,20.4,28.1,19.5,K_ORO,.75)];
  const sable=[
   ['l',9.6,25.8,5.2,33,1.4,'#241c2c',{g:'vaina'}],['e',4.9,33.4,.9,.9,K_ORO,{g:'cont'}],
@@ -143,8 +146,8 @@ const _G2={glow:1};
 const CAP2X={
  /* Varo: dos condecoraciones en el pecho y fajín rojo bajo el cinturón */
  varo:{o:{arma:'pistola'},extra:f=>nomb('extra',[
-  pxr(13.5,15,1,.67,'#5ce1ff',.6),pxr(13.5,15.67,1,1,K_ORO,.9),pxr(13.84,16,.33,.33,'#fff3c0',1),pxr(13.5,17.34,1,.67,'#c8324e',.7),pxr(13.5,18,1,1,'#c8ccd8',.9),
-  ['p',[19.6,21.9,22,21.9,22.6,26.6,21,27.4,20.2,25],'#b02a3a',{m:'tela',g:'fajin',s:.6}],pxl(20.6,22.4,21.4,26.8,'#b02a3a',.05),pxl(20.2,25.2,22.5,26.6,K_ORO,.8)])},
+  pxr(12.34,15,1,.67,'#5ce1ff',.6),pxr(12.34,15.67,1,1,K_ORO,.9),pxr(12.67,16,.33,.33,'#fff3c0',1),pxr(12.34,17.34,1,.67,'#c8324e',.7),pxr(12.34,18,1,1,'#c8ccd8',.9),
+  ['p',[13.4,21.9,15.8,21.9,16,26.6,14.4,27.4,13.8,25],'#b02a3a',{m:'tela',g:'fajin',s:.6}],pxl(14.4,22.4,14.9,26.8,'#b02a3a',.05),pxl(13.9,25.2,15.9,26.6,K_ORO,.8)])},
  /* Nera: parche en el ojo, pendiente de aro y el sable desenvainado */
  nera:{o:{arma:'sable'},extra:f=>nomb('extra',[
   ['r',17,6.1,1.67,1.9,K_NEG,{g:'parche',rr:.4}],pxl(14.6,5.6,17,6.4,K_NEG,0),pxl(18.6,6.4,20.8,5.9,K_NEG,0),pxr(17.34,6.34,.33,.33,'#4a4458',1),
@@ -179,7 +182,7 @@ const CAP2X={
   ['r',14.7,-1.2,5.6,4.6,'#1a1a20',{m:'tela',g:'chis',rr:.5,s:1}],['r',13.3,3,8.6,1.3,'#1a1a20',{g:'ala',rr:.5,s:1.2}],['r',14.7,2,5.6,1,'#7a1a2a',{g:'cintaV',rr:0}],
   pxl(15.4,-.5,15.4,1.4,'#2e2e38',.75),pxl(13.9,3.2,18,3.2,'#2e2e38',.75),
   ['e',20,7,1.25,1.25,'#ffd34d',{g:'mono'}],['e',20,7,.75,.75,'#bfe8ff',{g:'mono2'}],pxl(20.9,7.9,21.4,11.8,'#ffd34d',.7),pxr(19.67,6.67,.33,.33,'#ffffff',1),
-  ['p',[15.5,11.3,18.9,11.3,18.5,14.8,17.2,16.2,16,14.8],'#f4f0e8',{m:'tela',g:'panu'}],pxl(16.2,12.6,18.2,12.6,'#f4f0e8',.1),pxr(17,13.4,.5,.5,'#ffd34d',1)])}};
+  ['p',[16.9,11.3,20.2,11.3,19.8,14.8,18.6,16.2,17.4,14.8],'#f4f0e8',{m:'tela',g:'panu'}],pxl(17.6,12.6,19.6,12.6,'#f4f0e8',.1),pxr(18.4,13.4,.5,.5,'#ffd34d',1)])}};
 /* arte del capitán (combate, retratos, taquilla y todo lo que no sea cinemática pasa por aquí).
    Las cinemáticas siguen con el dibujo anterior (capArte, en capitanes2.js) hasta que se repasen una a una. */
 /* som: sombrero de la taquilla (cosmeticos.js); si no se dice, el que lleve puesto. Con sombrero, la gorra del dibujo base
