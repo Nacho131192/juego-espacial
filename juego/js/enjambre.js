@@ -681,7 +681,7 @@ Object.assign(NOMBRE,{colmenamadre:'La Colmena Madre'});
 Object.assign(ENEM,{
  colmenamadre:{k:'colmenamadre',vida:1150,vel:0,dano:8,xp:30,ia:'jefe_colmenamadre',r:72,jefe:1,nave:1,n:'LA COLMENA MADRE'},
  nidosup:{k:'nidosup',vida:28,vel:0,dano:0,xp:2,ia:'nidosup',r:13,fija:1,vuela:1,d:'Los nidos de la superficie de la Colmena Madre: rómpelos para poder herirla.'},
- corazoncolmena:{k:'corazoncolmena',vida:800,vel:0,dano:6,xp:30,ia:'jefe_corazon',r:28,jefe:1,fija:1,n:'EL CORAZÓN DE LA COLMENA'}});
+ corazoncolmena:{k:'corazoncolmena',vida:800,vel:0,dano:6,xp:30,ia:'jefe_corazon',r:28,jefe:1,fija:1,mulDano0:0,n:'EL CORAZÓN DE LA COLMENA'}});
 const NIDOS_POS=[[-58,-22],[58,-22],[-62,28],[62,28],[0,-50]];
 Object.assign(IA_NUEVAS,{
  nidosup(e,dt){if(e.madre&&e.madre.hp>0){e.x=e.madre.x+e.dx;e.y=e.madre.y+e.dy}return[0,0]},

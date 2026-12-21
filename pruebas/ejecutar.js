@@ -25,8 +25,8 @@ async function abrir(b,ctxOpc={viewport:{width:1280,height:720}}){const ctx=awai
   /* la mejora «Aguante» recalcula la vida máxima: si la prueba la había subido a 9999, se conserva */
   if(mx>=9000){pl.max=mx;pl.hp=hp}}
   /* la ficha de «Nuevo enemigo» pausa el combate a propósito hasta que el jugador pulsa «¡Entendido!»: la prueba la cierra
-     como haría él, y el combate sigue */
-  const r=paso0(dt);if(typeof FICHA!=='undefined'&&FICHA)FICHA.cerrar();return r}});
+     como haría él y repite el paso, que se fue en abrir la ficha (si no, una prueba que cuenta con un solo paso lo pierde) */
+  let r=paso0(dt);if(typeof FICHA!=='undefined'&&FICHA){FICHA.cerrar();r=paso0(dt)}return r}});
  p.errores=errores;p.cerrar=()=>ctx.close();ULTIMA=p;return p}
 const sinConsejos=p=>p.evaluate(()=>{OPC.consejos=false;document.querySelectorAll('[data-k="no"]').forEach(e=>e.click())});
 async function partida(p,cap='varo',nave='mula'){await p.evaluate(([c,n])=>{OPC.consejos=false;LEG.prologo=1;nuevaPartida(c,n,{});prepararPartida();irMapa()},[cap,nave]);await sinConsejos(p)}

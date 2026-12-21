@@ -62,12 +62,18 @@ const saltosVista=()=>Math.max(1,Math.min(3,P.nave.up.motor||1));
 function enVista(){const v=new Set([P.nodo]);let fr=[P.nodo];for(let i=0;i<saltosVista();i++){fr=fr.flatMap(vecinos);fr.forEach(x=>v.add(x))}return v}
 /* lo que conoces: lo que ves ahora, lo que viste antes y lo visitado. Del jefe, hasta tenerlo a la vista, solo se ve su resplandor */
 const conocido=n=>n.conocido||n.visto||n.hecho;
+let CAPA_DESC={M:null,k:'',c:null};
+function capaDesconocido(M,I){const ns=M.nodos.filter(n=>!conocido(n)&&n.tipo!=='jefe'),k=I.k+'|'+ns.map(n=>M.nodos.indexOf(n)+n.tipo).join(',');
+ if(CAPA_DESC.M===M&&CAPA_DESC.k===k)return CAPA_DESC.c;
+ const[c,x]=cv2(W,H);x.filter='blur(5px) grayscale(1) brightness(.75)';x.globalAlpha=.5;
+ for(const n of ns){const s=I[n.tipo]||I.evento,[px,py]=mapaPos(n);x.drawImage(s,px-s.width/2|0,py-s.height/2|0)}
+ CAPA_DESC={M,k,c};return c}
 function dibujaMapa(g,t){const M=P.mapa,I=iconosMapa(),cur=M.nodos[P.nodo],vec=vecinos(P.nodo),[cx,cy]=mapaPos(cur),vista=enVista();
  for(const id of vista)M.nodos[id].conocido=1;
  g.drawImage(fondoMapa(),0,0);
- /* lo desconocido: borroso y sin color, debajo de la nebulosa */
- g.save();g.filter='blur(5px) grayscale(1) brightness(.75)';g.globalAlpha=.5;
- for(const n of M.nodos)if(!conocido(n)&&n.tipo!=='jefe'){const s=I[n.tipo]||I.evento,[x,y]=mapaPos(n);g.drawImage(s,x-s.width/2|0,y-s.height/2|0)}g.restore();
+ /* lo desconocido: borroso y sin color, debajo de la nebulosa. El desenfoque es caro sin tarjeta gráfica (unos 300 ms por
+    fotograma en un navegador sin aceleración), así que la capa se pinta una vez y solo se rehace cuando cambia lo desconocido */
+ g.drawImage(capaDesconocido(M,I),0,0);
  /* rutas: solo las que salen de donde estás y las que ya has recorrido */
  for(const l of M.enl){const[a,b,at,co]=l;const A=M.nodos[a],B=M.nodos[b],on=a===P.nodo,hecho=A.hecho&&B.visto;if(!on&&!hecho&&!(co&&conocido(A)&&conocido(B)))continue;
   if(!rutaOk(l)){ganchoSec('dibujaRuta',g,l,t);continue}const[ax,ay]=mapaPos(A),[bx,by]=mapaPos(B),n=Math.hypot(bx-ax,by-ay)/4|0,sel=on&&b===mapaSel;

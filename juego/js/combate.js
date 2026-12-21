@@ -54,6 +54,8 @@ function entraSala(prim){const k=C.cfg.salas[C.sala],p=C.pl;C.salas=1;C.fondoK=c
 function escala(){const s=C.cfg.sector;return{v:campActual().escala[s-1]*(P&&P.campana&&P.campana!==CAMPANA&&!campActual().sinFrag?1+.15*(P.fragIni||0):1)*(1+.1*(C.ola-1))*marcaVida(),d:(campActual().danoBase||1)*(1+.3*(s-1))*marcaDano()}}
 function spawnEn(k,x,y,elite){const E=ENEM[k],sc=escala(),m=(elite?3:1)*(E.jefe?marcaJefe():1);
  const e={k,E,x,y,hp:E.vida*sc.v*m,max:E.vida*sc.v*m,dano:E.dano*sc.d*(elite?1.3:1),sp:E.vel*(E.jefe?1:1+.03*C.ola)*(C.cfg.modo==='C'&&['bug','larva','nodriza'].includes(k)?1+.15*(C.cfg.sector-1):1),fl:0,wob:Math.random()*6,face:1,cd:E.cd?Math.random()*E.cd:0,hitcd:0,t:0,vx:0,vy:0,elite:!!elite,st:0,qt:0,quema:0};
+ /* mulDano0: el daño que recibe desde que aparece, antes de que su IA lo ajuste (p. ej. un jefe que solo se hiere en un momento, mientras entra en escena) */
+ if(E.mulDano0!==undefined)e.mulDano=E.mulDano0;
  if(spr[k+'A']&&esArmada(C.cfg))e.sk=k+'A';C.en.push(e);return e}
 const esArmada=c=>c.tipo==='patrulla'||!!c.armada||c.jefe==='acorazado'||c.jefe==='centinela';
 function puntoSpawn(){const m=C.cfg.modo;

@@ -32,7 +32,7 @@ Lista de cosas que se dejan para más adelante. Se apuntó el 16-12-2026, al ter
 - ~~**Armas «Colmena» en cofres y nidos**~~: hecho en la 0.46.0 para los nidos (30 % al ganar un combate infestado); en cofres se decidió que no.
 - ~~**Campaña que falta:** el Arca~~: terminada en la versión 0.27.0. Plan en [campana-arca.md](campana-arca.md).
 - **Equilibrio de la nave cazadora del Comprador** (0.45.0): probar jugando sus números.
-- ~~**Subir a GitHub**~~: subido a `main` el 21-12-2026 con la versión 0.54.0, sin pasar `npm run pruebas` (el usuario pidió subir sin pasarlas). **Queda** pasar `npm run pruebas` y arreglar lo que salga.
+- ~~**Subir a GitHub**~~: subido a `main` el 21-12-2026 con la versión 0.54.0, sin pasar `npm run pruebas` (el usuario pidió subir sin pasarlas). ~~Queda pasar `npm run pruebas` y arreglar lo que salga.~~ Hecho el 21-12-2026 (versión 0.54.4): pasan las 62. Las pruebas se pusieron al día con la ficha de «Nuevo enemigo» (la cierran como el jugador y repiten el paso que se come) y con las pantallas rehechas; de paso se arregló la lentitud del mapa sin tarjeta gráfica y un hueco de la Colmena Madre (se la podía herir mientras entraba en escena).
 - **Herramientas de arte** (pxl, vex, kiln, loom, chirp) instaladas fuera del juego; de momento solo se usa chirp, para el sonido de las películas (`herramientas/sonido-cine/`). Para pasar los sonidos a MP3 se instaló el paquete de Python `lameenc`.
 
 ## Redibujado de personajes: lo que queda
