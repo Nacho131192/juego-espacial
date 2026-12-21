@@ -83,17 +83,19 @@ const ICON={
 const ICS={},ICM={[GM3]:'#45484f',[GM2]:'#5d6068',[GM1]:'#80838b'};const icono=k=>ICS[k]||(ICS[k]=raster(ICON[k][0],ICON[k][1],SOB(RE(ICON[k][2],ICM),.9)));
 
 function registrarBase(){
- regS('pir',29,35,PIR);regS('tir',31,35,TIR);regS('bruto',41,49,BRUTO);reg('dron',30,25,DRON);regB('bug',36,25,BUG);
- regS('ojo',60,70,OJO);regB('reina',80,58,f=>T(REINA(f),0,3));
+ /* los enemigos a pie comunes, con el dibujo nuevo (enemigos-arte.js) */
+ const ea=k=>regS(k,...ENE2[k]);
+ ea('pir');ea('tir');ea('bruto');reg('dron',30,25,DRON);regB('bug',36,25,BUG);
+ ea('ojo');regB('reina',80,58,f=>T(REINA(f),0,3));
  /* naves: se amplían al registrarlas (ESC_CAZA para las pequeñas, ESC_NAVE para las grandes) */
  const cz=(k,P)=>reg(k,54,51,()=>SCN(P,ESC_CAZA)),gr=(k,w,h,P)=>reg1(k,Math.ceil(w*ESC_NAVE),Math.ceil(h*ESC_NAVE),SCN(P,ESC_NAVE));
  cz('caza',CAZA());cz('caza2',CAZA('#3a7a72',1));cz('cazaA',CAZA_A());cz('caza2A',CAZA_A(1));
  gr('fragata',54,51,FRAGATA());gr('fragataA',54,51,FRAGATA_A());gr('acorazado',128,84,ACORAZADO());
- regS('escudero',31,35,ESCUDERO);reg('kami',30,26,f=>T(KAMI(f),0,1));regS('cura',30,35,CURA);reg('torreta',30,31,TORRETA);
+ ea('escudero');reg('kami',30,26,f=>T(KAMI(f),0,1));ea('cura');reg('torreta',30,31,TORRETA);
  regB('nodriza',51,36,NODRIZA);regB('larva',23,16,LARVA);reg1('minador',54,51,SCN(MINADOR(),ESC_CAZA));reg1('mina',10,10,MINA);
  regS('brasa',53,56,BRASA);
  /* enemigos nuevos; el bombardero usa el dibujo de la fragata */
- regS('franco',42,35,FRANCO);regS('granadero',33,35,GRANADERO);reg('reparador',45,39,f=>SCN(REPARADOR(f),ESC_CAZA));
+ ea('franco');ea('granadero');reg('reparador',45,39,f=>SCN(REPARADOR(f),ESC_CAZA));
  regB('escupidor',36,26,ESCUPIDOR);regB('excavador',36,28,EXCAVADOR);reg('monticulo',28,15,MONTICULO);spr.bombardero=spr.fragata;flash.bombardero=flash.fragata;regB('escarcha',66,52,f=>T(ESCARCHA(f),0,6));gr('centinela',62,58,CENTINELA());
  /* un sprite por nivel de caza: el nivel 2 y el 3 llevan piezas extra */
  regCazas('industrial');
