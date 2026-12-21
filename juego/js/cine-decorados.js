@@ -126,7 +126,7 @@ D.cantina=()=>{const VX=320,VY=112,HC=1.5,F=384,ZB=9,sB=F/ZB,yB=VY+HC*sB,AL=3.4,
  P.push(...U.barril(476,yB+1,sB,'#6b4a30'),...U.barril(503,yB+2,sB,'#624428'),...U.barril(489,yB-37,sB,'#7a5636',{w:.5,h:.6}),...U.saco(526,yB+2,sB));
  echa();
  /* el tabernero, detrás de la barra: va pintado en el decorado para que la barra lo tape hasta la cintura */
- {const kb=sY(178)/20,T=CINE.figura([...SOB(sinEspada(PIR(0))),['r',3.2,22.4,3.6,4.2,'#b8a880'],['r',3.2,22.4,3.6,.8,'#f0e8d0',{n:1,t:1}]],29,35,kb);L.img(T.im,236-T.ax,178-T.ay)}
+ {const kb=sY(178)/20,T=CINE.figura([...SOB(sinPieza(ENE_PIR(0),'arma')),['r',9,26,3.6,4.2,'#b8a880'],['r',9,26,3.6,.8,'#f0e8d0',{n:1,t:1}]],FIG2[0],FIG2[1],kb,FIG2[2]);L.img(T.im,236-T.ax,178-T.ay)}
  /* --- la barra: 1,1 m de alto, con su frente de paneles y un reposapiés de latón --- */
  {const yb=181,st=sY(yb),h=1.1*st,y=yb-h;P.push(['r',110,y,190,h,'#4a3022',{rr:0}],...rep(9,i=>['r',113+i*20.6,y+6,18.6,h-13,i%2?'#523624':'#4c3221']),['r',110,yb-5,190,5,'#33201a',{rr:0}],['r',106,y-3.2,198,4.6,'#7a5234',{rr:1}],['r',112,yb-12,186,1.5,LAT,{rr:0}]);
   DD.push(['r',106,y-3.2,198,.7,'#b08458',1],['r',110,y+1.4,190,.6,'#2e1c12',.1],...rep(9,i=>['r',114.4+i*20.6,y+7.4,15.8,.5,'#6a4a30',.9]),...rep(5,i=>['r',118+i*44,yb-12,1,7,LAT,.5]),['r',112,yb-12,186,.5,'#f0d890',1]);

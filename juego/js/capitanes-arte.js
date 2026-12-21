@@ -7,6 +7,8 @@
      no se cambia por los sombreros de la taquilla. */
 
 const CW2=38,CH2=40;
+/* para las películas: [ancho, alto, apoyo] de una figura nueva. El apoyo es el centro de los pies (ax, ay) y el medio ancho de la sombra (an) */
+const FIG2=[CW2,CH2,{ax:18,ay:39.2,an:8}],FIG2_OJO=[CW2*2,CH2*2,{ax:36,ay:78.4,an:16}];
 /* colores clave: los que recolorean los mapas de los capitanes y los uniformes */
 const K_ABR='#a8323e',K_ABR2='#8f2a36',K_PELO='#6b3d2a',K_PANT='#2e3150',K_GORRA='#2b3a7a',K_CINTA='#1a2350',K_CAM='#e6e9f5',K_PIEL='#e8a87c',K_ORO='#f2c14e';
 const K_NEG='#1a1020',K_BOTA='#5a3f2c',K_BOTA2='#44301f',K_VUELTA='#76553a',K_VUELTA2='#584029',K_SUELA='#1e1612',K_CUERO='#523828',K_ACERO='#8a94b8',K_ACERO2='#4a5278',K_CACHA='#3a3148',K_CIAN='#5ce1ff';
@@ -24,8 +26,8 @@ const bota2=(x,k,c,v,g,t)=>[
  pxl(x+.2,33.2-k,x+4.6,33.2-k,c,.08),pxr(x+2.34,32.84-k,.66,.66,K_ORO,t),pxl(x+3.9,31.6-k,x+4,34-k,c,t),pxl(x+5.2,34.9-k,x+6.6,35.5-k,c,t),pxl(x-.4,29.5-k,x+5,29.5-k,v,t+.15),pxl(x+.6,31.6-k,x+.6,34-k,c,.1)];
 
 /* el arma que lleva en la mano de atrás, tendida hacia delante. La empuñadura queda bajo la mano (27.7–30.4, 22.2–24.7).
-   pistola · sable · escopeta · rifle · mortero · dardos · latigo */
-function armaCap2(k,ps={}){const ac=ps.c||K_ACERO,luz=ps.luz||K_CIAN,MAD='#6a4630',cacha=['p',[28.5,22.4,30.7,22.4,30.1,25.8,27.9,25.8],K_CACHA,{g:'pis2',s:.3}];
+   pistola · sable · escopeta · rifle · mortero · dardos · latigo · nada (con la mano vacía) */
+function armaCap2(k,ps={}){if(k==='nada')return[];const ac=ps.c||K_ACERO,luz=ps.luz||K_CIAN,MAD='#6a4630',cacha=['p',[28.5,22.4,30.7,22.4,30.1,25.8,27.9,25.8],K_CACHA,{g:'pis2',s:.3}];
  if(k==='sable')return[
   ['l',29.4,22.6,35.4,13.4,1.3,'#cfd6dc',{g:'hoja',s:.3}],['l',27.6,21.4,31,23.2,1.2,K_ORO,{g:'guardaS',s:.3}],['l',28.6,23.6,28,25,1,K_CACHA,{g:'punoS'}],
   pxl(29.8,22.4,35.3,14,'#ffffff',1),pxl(30.4,22.4,35.6,14.4,'#8a94a8',.3),pxr(35.2,13,.5,.5,'#ffffff',1)];
@@ -183,8 +185,8 @@ const CAP2X={
   pxl(15.4,-.5,15.4,1.4,'#2e2e38',.75),pxl(13.9,3.2,18,3.2,'#2e2e38',.75),
   ['e',20,7,1.25,1.25,'#ffd34d',{g:'mono'}],['e',20,7,.75,.75,'#bfe8ff',{g:'mono2'}],pxl(20.9,7.9,21.4,11.8,'#ffd34d',.7),pxr(19.67,6.67,.33,.33,'#ffffff',1),
   ['p',[16.9,11.3,20.2,11.3,19.8,14.8,18.6,16.2,17.4,14.8],'#f4f0e8',{m:'tela',g:'panu'}],pxl(17.6,12.6,19.6,12.6,'#f4f0e8',.1),pxr(18.4,13.4,.5,.5,'#ffd34d',1)])}};
-/* arte del capitán (combate, retratos, taquilla y todo lo que no sea cinemática pasa por aquí).
-   Las cinemáticas siguen con el dibujo anterior (capArte, en capitanes2.js) hasta que se repasen una a una. */
+/* arte del capitán: combate, retratos, taquilla y películas pasan por aquí (las películas piden el sombrero 'base',
+   para que el capitán salga con su gorra o su tocado y no con el sombrero comprado) */
 /* som: sombrero de la taquilla (cosmeticos.js); si no se dice, el que lleve puesto. Con sombrero, la gorra del dibujo base
    se quita y las piezas propias saben que va cubierto (extra(f,conSombrero)) */
 const puedeSombrero=id=>!(CAP2X[id]||{}).tocado;

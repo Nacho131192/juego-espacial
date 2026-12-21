@@ -106,7 +106,8 @@ function regCazas(est){Object.keys(FT).forEach(q=>[1,2,3].forEach(nv=>reg1(clave
 const claveCaza=(t,nv,est)=>'ft_'+t+(nv>1?nv:'')+(est==='industrial'?'':'_'+est);
 const spCaza=(t,nv,est=estiloCaza())=>{const k=claveCaza(t,nv,est);if(!spr[k])regCazas(est);return k};
 function registrarCap(id){regS('cap',CW2,CH2,f=>capArte2(id,f))}
-/* dibujo anterior de los tripulantes: ya solo lo usan las cinemáticas. El del juego es artTrip2 (tripulantes-arte.js) */
+/* dibujo anterior de los tripulantes: ya no lo usa el juego ni las películas (solo las maquetas, para comparar).
+   El de ahora es artTrip2 (tripulantes-arte.js) */
 function artTrip(id,f){const T2=TRIPS[id],base=T2.arte==='tir'?TIR(f):CREWP[T2.arte](f);return SOB([...RE(base,T2.map),...(T2.extra?T2.extra(f):[])])}
 function registrarTrip(c){if(!spr['c_'+c.id])reg('c_'+c.id,CW2,CH2,f=>artTrip2(c.id,f))}
 function registrarNave(){const d=SHIPS.find(s=>s.id===P.nave.id),Pp=shipP(P.nave.up,d,P.nave.salas);reg1('ship',...tamNave(d),Pp)}

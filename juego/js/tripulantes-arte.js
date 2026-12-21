@@ -3,7 +3,7 @@
    - Cinco plantillas: artillera, mecánico, médica, abordador y tirador. Usan los colores clave de siempre, así que el
      recoloreado de cada tripulante (TRIPS[id].map) vale tal cual.
    - TRIP2X guarda lo propio de cada uno: opciones de su plantilla, piezas que no lleva y sus rasgos.
-   Las cinemáticas siguen con el dibujo anterior (artTrip, en registro.js) hasta que se repasen una a una. */
+   El dibujo anterior (artTrip, en registro.js) solo queda para comparar en las maquetas. */
 
 /* ---------- cuerpo común ---------- */
 /* s: {pant, pantA (pierna de atrás, si es distinta), bota, botaA, fem, fuerte,

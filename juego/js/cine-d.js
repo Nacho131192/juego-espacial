@@ -79,7 +79,7 @@ function comunesD(K){const{f,A,nec,fg,suma,halo,nota}=K;
   f.fillStyle=`rgba(125,220,247,${nu})`;f.beginPath();f.ellipse(cx,cy,7*sc,6.4*sc,0,0,6.283);f.fill();f.fillStyle=`rgba(255,255,255,${nu})`;f.beginPath();f.ellipse(cx,cy,3.6*sc,3.2*sc,0,0,6.283);f.fill();
   f.restore();if(nu>0)suma(()=>halo(cx,cy,60*sc*(.6+.4*nu),`rgba(${CIA},${.5*nu*(o.al??1)})`))};
  /* siluetas de quienes llevaron la carta. v: la del primero (el contorno de Varo); p: la del otro */
- const sil=(quien,k)=>nec('sil'+quien+'@'+k,()=>[0,1].map(n=>figTinte(figura(SOB(quien==='v'?capArte('varo',n):sinEspada(PIR(n))),quien==='v'?28:29,quien==='v'?36:35,k),'#070c26',.95)));
+ const sil=(quien,k)=>nec('sil'+quien+'@'+k,()=>[0,1].map(n=>figTinte(figura(SOB(quien==='v'?capArte2('varo',n,'base','base'):sinPieza(ENE_PIR(n),'arma')),FIG2[0],FIG2[1],k,FIG2[2]),'#070c26',.95)));
  /* una estantería encendida, como una ventana de luz. fn pinta dentro, recortado */
  const panel=([x,y,w,h],a,fn,col=AZU)=>{f.fillStyle='#060a1e';f.fillRect(x,y,w,h);suma(()=>{const g=f.createLinearGradient(0,y,0,y+h);g.addColorStop(0,`rgba(${col},${.16*a})`);g.addColorStop(1,`rgba(${col},${.5*a})`);f.fillStyle=g;f.fillRect(x,y,w,h)});
   /* es una estantería encendida: se le ven las baldas y los lomos */

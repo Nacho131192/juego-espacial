@@ -278,7 +278,7 @@ function planosA3(K){const{f,F,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,
 
  /* P06 · la grieta: la carta cruje sobre la consola */
  PL[5]={n:'A3 P06 · La grieta',dur:6.8,musica:0,voz:[['a3_narr2',2.6,'voz',{d:3.6}]],son:[[.9,'click'],[1.9,'click'],[2.3,'golpeMetal']],ton:[[.9,()=>{nota(3200,0,.12,.1,'square');nota(180,0,.3,.12,'triangle')}],[1.9,()=>{nota(2600,0,.14,.1,'square');nota(150,0,.3,.12,'triangle')}]],
-  pre(){const d=nec('puente',puente);nec('capDes',()=>figTinte(figura(SOB(capArte(cap,0)),28,36,5),'#05060c',.72))},
+  pre(){const d=nec('puente',puente);nec('capDes',()=>figTinte(figura(SOB(capArte2(cap,0,undefined,'base')),FIG2[0],FIG2[1],5,FIG2[2]),'#05060c',.72))},
   dib(t){const d=A.puente,gr=cl((t-.9)/2.2)*(t>.9?1:0),roja=t<2.6,cx=FW/2,cy=124,lev=ease((t-3.4)/1.2);
    f.fillStyle='#04060a';f.fillRect(0,0,FW,FH);
    /* el puente al fondo, fuera de foco, y el capitán que se levanta */
@@ -320,7 +320,7 @@ function planosA3(K){const{f,F,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,
 
  /* P09 · tres rutas: el tripulante y el capitán, ante los tres haces */
  PL[8]={n:'A3 P09 · Tres rutas',dur:8.2,musica:2,voz:[['a3_trip_'+(fem?'f':'m'),.8,'tripA',{d:2.4}],['a3_cap',3.8,'cap',{d:3.4}]],ton:[[7.4,()=>golpe(.35)]],
-  pre(){nec('bust',()=>[figura(artTrip(K.tA,0),31,35,6.4),figura(SOB(capArte(cap,0)),28,36,6.4)])},
+  pre(){nec('bust',()=>[figura(artTrip2(K.tA,0),FIG2[0],FIG2[1],6.4,FIG2[2]),figura(SOB(capArte2(cap,0,undefined,'base')),FIG2[0],FIG2[1],6.4,FIG2[2])])},
   dib(t){const[TA,C]=A.bust,z=ease(t/8.2)*6;f.fillStyle='#04050b';f.fillRect(0,0,FW,FH);estrellas(t,.3);
    haces(320,300,t,1,520,.04);
    /* los parteluces del ventanal, entre ellos y el vacío */

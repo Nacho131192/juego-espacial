@@ -78,9 +78,8 @@ const camarote=()=>{const{madera}=CINE,L=new Lam(FW,FH),mW=madera('#5a3e2a',{an:
 
 /* ================= personajes ================= */
 /* el almirante Hask: uniforme blanco, gorra azul con galón dorado y barba blanca, como en su retrato */
-const HASK=n=>[...RE(sinEspada(PIR(n)),{'#c8324e':'#1a2a5a','#a8283e':'#0e1a3a','#e6e0d0':'#e6e8f0','#7a5034':'#a8b0cc','#3a2c44':'#1a2a5a','#3a2418':'#e6e0d0'})
-  .filter(p=>!((p[0]==='p'&&p[1][0]===16.6)||(p[0]==='r'&&p[3]===.5&&p[4]===.5&&p[2]<4.5)||(p[0]==='l'&&p[6]==='#7a1a2a')||(p[0]==='r'&&p[1]===10.4&&p[2]===6.2)||(p[0]==='l'&&p[1]===9.4&&p[2]===5))),
- ['r',11.3,6.4,.9,1.1,'#1a1020',{t:0}],['r',8.6,4.5,8.8,.9,'#c9a227'],['r',6.3,12,3,1.3,'#c9a227'],['r',17.3,12,3,1.3,'#c9a227']];
+/* sale del dibujo de los capitanes: abrigo y gorra de oficial, hombreras y la mano vacía */
+const HASK=n=>T(RE(CAPT2(n,{arma:'nada'}),{[K_ABR]:'#e6e8f0',[K_ABR2]:'#a8b0cc',[K_GORRA]:'#1a2a5a',[K_CINTA]:'#0e1a3a',[K_PELO]:'#e6e0d0',[K_PANT]:'#1a2a5a'}),0,2);
 /* el Guardián sin las gemas (se pintan aparte, para apagarlas). rod: con una rodilla en el suelo y la cabeza baja (cab: cuánto) */
 const GUARD=(rod,cab=0)=>{const B=GUARDIANP(0).filter(p=>!(p[p.length-1]&&p[p.length-1].glow)),esCab=p=>(p[0]==='p'&&p[1][1]===2)||(p[0]==='r'&&p[2]===8)||(p[0]==='l'&&p[2]===2),cu=B.slice(3);
  if(!rod)return cab?[...B.filter(p=>!esCab(p)),...T(B.filter(esCab),0,cab)]:B;
@@ -177,7 +176,7 @@ function planosE1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
  /* P04 · los que la oyen: cuatro planos cortos. Cada uno empieza cuando la luz dorada entra en el sitio */
  /* 1 · Hask: ni se gira. Levanta una mano y toda la flota, detrás del ventanal, enciende motores a la vez */
  PL.push({n:'E1 P04a · La oye Hask',dur:4.4,musica:1,son:[[2.5,'nave']],ton:[[.2,()=>golpe(.24)],[.9,()=>nota(1760,0,1.4,.03,'sine')]],
-  pre(){nec('puenteH',puenteHask);bg();nec('insig',()=>tinte(raster(Math.ceil(60*.62),Math.ceil(92*.62),SCN(INSIGNIAH(0),.62)),'#0c1420',.5));nec('haskEsp',()=>figTinte(figura(SOB(HASK(0)),29,35,3.5),'#05070c',.8))},
+  pre(){nec('puenteH',puenteHask);bg();nec('insig',()=>tinte(raster(Math.ceil(60*.62),Math.ceil(92*.62),SCN(INSIGNIAH(0),.62)),'#0c1420',.5));nec('haskEsp',()=>figTinte(figura(SOB(HASK(0)),FIG2[0],FIG2[1],3.5,FIG2[2]),'#05070c',.8))},
   dib(t){const d=A.puenteH,[vx,vy,vw,vh]=d.vent,I=A.insig,man=ease((t-1.9)/.5),enc=ease((t-2.5)/.5),H=A.haskEsp,hx=300,hy=258;
    f.save();f.beginPath();f.rect(vx,vy,vw,vh);f.clip();f.drawImage(A.bgEsp,-200,-60);estrellas(t,.1,vx,vy,vw,vh,120);
    /* la flota, en tres filas que se pierden */
@@ -234,7 +233,7 @@ function planosE1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
    f.drawImage(d.im,0,0);dotacion(d,{sentado:1});llave(gx,gy,7,t*.5);tinta('rgb(255,232,180)',.24);
    luz(.4,[{x:320,y:110,r:300,f:.8,col:'rgba(90,255,150,.3)',a:.2},{x:gx,y:gy,r:150,col:`rgba(${ORO},.5)`,a:.34,f:.6}])}});
  PL.push({n:'E1 P06b · Hask',dur:9,musica:1,voz:[[V.entregados?'e1_hask2':'e1_hask1',1.3,'hask',{d:7}]],son:[[.5,'escudo']],
-  pre(){const d=nec('puente',puente);for(const n of['cap','triA','triB'])fg(n,d.k);nec('haskHolo',()=>{const G=figTinte(figura(SOB(HASK(0)),29,35,3.1),'#d8c890',.5),x=G.im.getContext('2d');x.globalCompositeOperation='destination-out';for(let y=0;y<G.im.height;y+=1.34){x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,y,G.im.width,.45)}return G})},
+  pre(){const d=nec('puente',puente);for(const n of['cap','triA','triB'])fg(n,d.k);nec('haskHolo',()=>{const G=figTinte(figura(SOB(HASK(0)),FIG2[0],FIG2[1],3.1,FIG2[2]),'#d8c890',.5),x=G.im.getContext('2d');x.globalCompositeOperation='destination-out';for(let y=0;y<G.im.height;y+=1.34){x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,y,G.im.width,.45)}return G})},
   dib(t){const d=A.puente,en=ease((t-.5)/.5),hx=250,hy=264,par=(Math.sin(t*23)>.9?.6:1)*(Math.sin(t*5.1)>.975?.3:1),gx=d.carta[0],gy=d.carta[1]-46+Math.sin(t*1.3)*1.4;
    ventanal(d,(x,y,w,h)=>{estrellas(t,.3,x,y,w,h,150);suma(()=>halo(x+w*.8,y+h*.4,120,`rgba(${ORO},.12)`))});f.drawImage(d.im,0,0);dotacion(d);llave(gx,gy,7,t*.5);
    if(en>0){suma(()=>{cono(hx,hy,-1.57,.5,150,`rgba(200,190,150,${.07*en})`);halo(hx,hy,26,`rgba(${ORO},${.6*en})`)});pisa(f,A.haskHolo,hx+(Math.sin(t*31)>.96?2:0),hy-4,{al:.9*en*par,so:0});suma(()=>pisa(f,A.haskHolo,hx,hy-4,{al:.3*en*par,so:0}));suma(()=>halo(hx,hy-60,70,`rgba(210,200,160,${.26*en*par})`))}
@@ -247,7 +246,7 @@ function planosE1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
 
  /* P07 · a sus puestos: el capitán corta el holograma con la mano y coge la carta del aire */
  PL.push({n:'E1 P07 · A sus puestos',dur:6.6,musica:2,voz:[['e1_cap',1.7,'cap',{d:4.4}]],son:[[.5,'click']],ton:[[1.2,()=>motivo(.07)]],
-  pre(){nec('puente',puente);nec('capP',()=>fg('cap',8));nec('haskHolo2',()=>figTinte(figura(SOB(HASK(0)),29,35,6),'#d8c890',.5))},
+  pre(){nec('puente',puente);nec('capP',()=>fg('cap',8));nec('haskHolo2',()=>figTinte(figura(SOB(HASK(0)),FIG2[0],FIG2[1],6,FIG2[2]),'#d8c890',.5))},
   dib(t){const C=A.capP[0],co=ease((t-.9)/.6),gx=lerp(486,420,co),gy=lerp(70,150,co)+Math.sin(t*1.4)*1.5*(1-co),ho=1-ease((t-.3)/.3),ba=(t-.6)/2.2;
    f.fillStyle='#06050a';f.fillRect(0,0,FW,FH);f.save();f.globalAlpha=.3;f.drawImage(A.puente.im,-30,-30);f.restore();
    if(ho>0){f.save();f.translate(0,300);f.scale(1,Math.max(.03,ho));f.translate(0,-300);pisa(f,A.haskHolo2,110,300,{al:.6*ho*(Math.sin(t*40)>0?1:.5),so:0});f.restore()}

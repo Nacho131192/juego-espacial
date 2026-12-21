@@ -317,10 +317,10 @@ function planosB2(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
 
  /* P10 · el capitán mira el hueco por el ventanal */
  PL[9]={n:'B2 P10 · El capitán',dur:5.4,musica:1,voz:[['b2_cap',.8,'cap',{d:3.8}]],
-  pre(){nec('capCaraB',()=>{const k=13,im=raster(28*k,20*k,SCN(SOB(capArte(cap,0)),k)),[c2,g]=cv2(im.width,im.height);g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';const gr=g.createLinearGradient(0,40,0,im.height);gr.addColorStop(0,'rgba(8,10,20,.5)');gr.addColorStop(.55,'rgba(30,70,90,.35)');gr.addColorStop(1,'rgba(150,235,255,.5)');g.fillStyle=gr;g.fillRect(0,0,im.width,im.height);return c2})},
-  dib(t){const k=13,z=ease(t/5.4)*6,X=FW/2-A.capCaraB.width/2+8,Y=22-z,gl=.6+.4*Math.sin(t*2);f.fillStyle='#05070c';f.fillRect(0,0,FW,FH);estrellas(t,.3);
+  pre(){nec('capCaraB',()=>{const k=13,im=raster(CW2*k,21*k,SCN(SOB(capArte2(cap,0,undefined,'base')),k)),[c2,g]=cv2(im.width,im.height);g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';const gr=g.createLinearGradient(0,40,0,im.height);gr.addColorStop(0,'rgba(8,10,20,.5)');gr.addColorStop(.55,'rgba(30,70,90,.35)');gr.addColorStop(1,'rgba(150,235,255,.5)');g.fillStyle=gr;g.fillRect(0,0,im.width,im.height);return c2})},
+  dib(t){const k=13,z=ease(t/5.4)*6,X=FW/2-5-17.4*k,Y=14-z,gl=.6+.4*Math.sin(t*2);f.fillStyle='#05070c';f.fillRect(0,0,FW,FH);estrellas(t,.3);
    f.fillStyle='#10141c';f.fillRect(96,0,12,FH);f.fillRect(530,0,12,FH);suma(()=>halo(FW/2,FH+60,300,'rgba(150,235,255,.3)'));f.drawImage(A.capCaraB,sn(X),sn(Y+Math.sin(t*1.3)*.8));
-   f.fillStyle=`rgba(190,245,255,${gl})`;for(const ux of[11.75,14.85])f.fillRect(sn(X+1+ux*k-1.4),sn(Y+1+7.15*k+Math.sin(t*1.3)*.8),2.8,2.8);
+   f.fillStyle=`rgba(190,245,255,${gl})`;for(const ux of[17.84,20])f.fillRect(sn(X+1+ux*k-1.4),sn(Y+1+9*k+Math.sin(t*1.3)*.8),2.8,2.8);
    luz(.5,[{x:FW/2+30,y:330,r:330+gl*14,col:'rgba(150,235,255,.7)',a:.5},{x:FW/2,y:120,r:190,f:.8}])}};
 
  /* P11 · cierre: la nave se aleja; detrás, el Anciano sigue cantando */

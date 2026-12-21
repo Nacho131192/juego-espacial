@@ -48,32 +48,39 @@ function cinematicaA1(cb,opc={}){
 
  /* ---------- recursos: cada plano pide lo que necesita con nec(); se dibuja una sola vez ---------- */
  const A={},nec=(k,fn)=>A[k]||(A[k]=fn());
- const ARTE={cap:n=>SOB(capArte(cap,n)),pir:n=>SOB(PIR(n)),pirN:n=>SOB(sinEspada(PIR(n))),ojo:n=>SOB(OJO(n)),triA:n=>artTrip(tA,n),triB:n=>artTrip(tB,n),
+ const ARTE={cap:n=>SOB(capArte2(cap,n,undefined,'base')),pir:n=>SOB(ENE_PIR(n)),pirN:n=>SOB(pirSin(n)),ojo:n=>SOB(ENE_OJO(n)),triA:n=>artTrip2(tA,n),triB:n=>artTrip2(tB,n),
   /* piratas de la cantina con la jarra en la mano (baja) o brindando (alza); Ojo Rojo, igual, y además de espaldas */
-  pirBaja:n=>SOB([...sinEspada(PIR(n)),...JAR(3.2,23.4)]),
-  pirAlza:n=>SOB([...sinBrazo(sinEspada(PIR(n))),['p',[3.6,13.2,7,13.2,5.6,6.4,2.4,7],'#e6e0d0'],...JAR(1.8,1.6),['e',3.9,6.4,1.5,1.5,'#d49a6a']]),
-  ojoBaja:n=>SOB([...OJO(n),...JARO(5.6,46)]),
-  ojoAlza:n=>SOB([...sinBrazoO(OJO(n)),['p',[7.2,26.4,14,26.4,11,12.8,4.8,14],'#8a2030'],...JARO(3.2,2.6),['e',7.8,12.8,3,3,'#d49a6a']]),
-  ojoEsp:n=>SOB([...OJO(n).filter(p=>!(p[p.length-1]&&p[p.length-1].glow)),['p',[13,24,39,24,41,48,11,48],'#2a1a20'],['r',11,43,30,4,BELT],['e',26,15.4,7.4,8,'#2a1a20'],['p',[14,9,26,1,40,9,37,12,17,12],'#1a1020'],['r',14,10.6,26,1,AU,{t:.8}],
-   ...DT([['l',26,25,26,42,.6,'#140c10',.2],['l',18,25,16,42,.6,'#3a2a30',.8]]),...JARO(5.6,46)]),
+  pirBaja:n=>SOB([...pirSin(n),...JAR(9,26)]),
+  pirAlza:n=>SOB([...sinBrazo(pirSin(n)),...BRAZO_ALZA(P_CAM,P_PIEL)]),
+  ojoBaja:n=>SOB([...ENE_OJO(n),...JARO(18,52)]),
+  ojoAlza:n=>SOB([...sinBrazo(ENE_OJO(n)),['p',[18.4,30,25.6,30,22.4,16,16,17.2],'#8a2030'],...JARO(15.2,6.4),['e',19.2,16,3,3,P_PIEL]]),
+  ojoEsp:n=>{const O=ENE_OJO(n).filter(p=>!(p[p.length-1]&&p[p.length-1].glow)),es=k=>p=>(p[p.length-1]||{}).k===k;
+   /* de espaldas: el abrigo y la nuca tapan el frente, y el tricornio vuelve encima */
+   return SOB([...O.filter(p=>!es('tricornio')(p)),['p',[20.8,27,46.6,27,47.6,48,20,48],'#241a26'],['p',[18.4,47,48.6,47,53,65,14,65],'#241a26'],['r',20,44.4,27.6,3.8,BELT],['e',34.8,18.6,7.8,8.6,'#2a1a20'],
+   ...DT([['l',34,28,34,62,.6,'#140c10',.2],['l',26,28,23,62,.6,'#3a2a30',.8]]),...O.filter(es('tricornio')),...JARO(18,52)])},
   /* el capitán con el brazo tendido hacia la carta */
-  capCoge:n=>SOB([...capArte(cap,n).filter(p=>!((p[0]==='r'&&((p[1]===18.5&&(p[2]===13||p[2]===20.5))||(p[1]===19.5&&p[2]===21.4)||(p[1]===20.5&&p[2]===23.4)||(p[1]===26&&p[2]===21.6)||(p[1]===22&&p[2]===22.2)))||(p[0]==='e'&&p[1]===20.6&&p[2]===22.6)||(p[0]==='l'&&p[1]===19&&p[2]===13))),
-   ['p',[18.6,13,21.6,13.4,29.4,12.2,29.4,15.2,20,16.8],MANGA],['r',28.4,12,1,3.4,AU,{t:.8}],['e',30.6,13.7,1.6,1.5,PIEL]]),
+  capCoge:n=>SOB([...sinPieza(capArte2(cap,n,undefined,'base'),'brazoAtras','pistola','manoAtras'),
+   ['p',[20.8,14.6,24,15,34.2,16.4,34.2,19.4,22.4,18.8],MANGA],['r',33.2,16.2,1,3.4,AU,{t:.8}],['e',35.4,17.9,1.6,1.5,PIEL]]),
   /* la cara, para el primer plano */
-  capCara:n=>SOB(capArte(cap,n)),
+  capCara:n=>SOB(capArte2(cap,n,undefined,'base')),
   /* el guardia lleva un farol en la mano izquierda */
-  guardia:n=>[...SOB(PIR(n)),['l',4.6,24,4.6,26.6,.6,'#5a4a3a'],['r',2.9,26.4,3.6,4.6,'#3a3030'],['r',3.6,27.2,2.2,3,'#ffd34d',{glow:1}]]};
- const prC=capArte(cap,0),MANGA=(prC.find(p=>p[0]==='r'&&p[1]===18.5&&p[2]===13)||[])[5]||'#a8323e',PIEL=(prC.find(p=>p[0]==='e'&&p[1]===20.6&&p[2]===22.6)||[])[5]||SK;
- const sinBrazo=Q=>Q.filter(p=>!((p[0]==='r'&&p[1]===3.5&&(p[2]===13||p[2]===19.5))||(p[0]==='e'&&p[1]===5.2&&p[2]===23.2)));
- const sinBrazoO=Q=>Q.filter(p=>!((p[0]==='r'&&p[1]===7&&(p[2]===26||p[2]===39))||(p[0]==='e'&&p[1]===10.4&&p[2]===46.4)));
+  guardia:n=>[...SOB(ENE_PIR(n)),['l',11,28.2,11,30.2,.6,'#5a4a3a'],['r',9.3,30,3.6,4.6,'#3a3030'],['r',10,30.8,2.2,3,'#ffd34d',{glow:1}]]};
+ /* los dibujos nuevos llevan las piezas con nombre: se quitan por nombre, no por coordenadas. El color de la manga y de la
+    piel del capitán salen de su mapa de color */
+ const mC=mapaCap(cap),MANGA=mC[K_ABR2]||K_ABR2,PIEL=mC[K_PIEL]||K_PIEL;
+ const pirSin=n=>ENE_PIR(n).filter(p=>(p[p.length-1]||{}).k!=='arma');
+ const sinBrazo=Q=>sinPieza(Q,'brazoDelante');
+ /* el brazo de delante levantado con la jarra, para el brindis */
+ const BRAZO_ALZA=(manga,piel)=>[['p',[9.2,15,12.8,15,11.2,8,8,8.6],manga],...JAR(7.6,3.2),['e',9.6,8,1.5,1.5,piel]];
+
  const JAR=(X,Y)=>[['r',X,Y,3.8,4.4,'#b8a880'],['r',X-1,Y+1,1.2,2.4,'#8a7858'],['r',X,Y,3.8,.9,'#f4ecd8',{n:1,t:1}]];
  const JARO=(X,Y)=>[['r',X,Y,8,9.4,'#b8a880'],['r',X-2.4,Y+2,2.6,5,'#8a7858'],['r',X,Y,8,1.8,'#f4ecd8',{n:1,t:1}],['r',X,Y+6.4,8,.8,'#8a7858',{n:1,t:.3}]];
- const DIM={capCoge:[34,36],cap:[28,36],pirBaja:[29,35],pirAlza:[29,35],ojoBaja:[60,72,{ax:26.4,ay:70,an:15}],ojoAlza:[60,72,{ax:26.4,ay:70,an:15}],ojoEsp:[60,72,{ax:26.4,ay:70,an:15}],pir:[29,35],pirN:[29,35],guardia:[29,35],ojo:[60,72,{ax:26.4,ay:70,an:15}],triA:[31,35],triB:[31,35]};
+ const DIM={capCoge:[40,CH2,FIG2[2]],cap:FIG2,pirBaja:FIG2,pirAlza:FIG2,ojoBaja:FIG2_OJO,ojoAlza:FIG2_OJO,ojoEsp:FIG2_OJO,pir:FIG2,pirN:FIG2,guardia:FIG2,ojo:FIG2_OJO,triA:FIG2,triB:FIG2};
  /* variantes de pirata para que la tripulación de Ojo Rojo no sea un solo hombre repetido: pañuelo, chaleco, piel, barba y pantalón */
  const VAR=[null,{'#c8324e':'#2a6a8a','#a8283e':'#1e4e6a','#7a5034':'#4a4a5a'},{'#c8324e':'#3a7a4a','#a8283e':'#2a5a36','#d49a6a':'#a8704a','#3a2418':'#1a1210','#7a5034':'#6a3a2a'},{'#c8324e':'#c8a040','#a8283e':'#a07a2a','#3a2418':'#8a8a90','#3a2c44':'#4a3a2a'},
   {'#c8324e':'#6a3a7a','#a8283e':'#4e2a5c','#d49a6a':'#e0b088','#7a5034':'#2a3a4a','#3a2418':'#6a3a1c'},{'#c8324e':'#8a8a94','#a8283e':'#6a6a74','#d49a6a':'#8a5a3a','#7a5034':'#7a2a2a','#3a2c44':'#2a2a30'}];
- const pirV=(pose,k,v)=>nec(pose+'#'+v+'@'+k,()=>{const m=VAR[v%VAR.length],base=n=>{let Q=sinEspada(PIR(n));if(v%3===2)Q=sinBarba(Q);if(pose==='pirAlza')Q=[...sinBrazo(Q),['p',[3.6,13.2,7,13.2,5.6,6.4,2.4,7],'#e6e0d0'],...JAR(1.8,1.6),['e',3.9,6.4,1.5,1.5,'#d49a6a']];else Q=[...Q,...JAR(3.2,23.4)];return SOB(m?RE(Q,m):Q)};
-  return[0,1].map(i=>figura(base(i),29,35,k))});
+ const pirV=(pose,k,v)=>nec(pose+'#'+v+'@'+k,()=>{const m=VAR[v%VAR.length],base=n=>{let Q=pirSin(n);if(v%3===2)Q=sinPieza(Q,'barba');if(pose==='pirAlza')Q=[...sinBrazo(Q),...BRAZO_ALZA(P_CAM,P_PIEL)];else Q=[...Q,...JAR(9,26)];return SOB(m?RE(Q,m):Q)};
+  return[0,1].map(i=>figura(base(i),FIG2[0],FIG2[1],k,FIG2[2]))});
  /* fg('cap',2.8) → los dos fotogramas de andar del capitán a esa escala */
  const fg=(n,k)=>nec(n+'@'+k,()=>[0,1].map(i=>figura(ARTE[n](i),DIM[n][0],DIM[n][1],k,DIM[n][2])));
 
@@ -158,7 +165,7 @@ function cinematicaA1(cb,opc={}){
   pre(){nec('intercom',D.intercom);fg('ojo',4.6)},
   dib(t){const d=A.intercom,[px,py,pw,ph]=d.pant,gT=t-3.9,O=fg('ojo',4.6)[0],sx=(Math.random()-.5)*(gT>0&&gT<.3?9:1.4),sy=(Math.random()-.5)*1.4;
    f.drawImage(d.im,sn(sx*.4),sn(sy*.4));f.save();f.beginPath();f.rect(px,py,pw,ph);f.clip();f.fillStyle='#1a0608';f.fillRect(px,py,pw,ph);
-   if(gT<.12){const z=gT>0?1+gT*5:1+Math.sin(t*2.3)*.015;f.save();f.translate(px+pw/2+sx,py+ph/2+14+sy+Math.sin(t*14)*1.2);f.scale(z,z);f.drawImage(O.im,-(1+26*4.6),-(1+17*4.6));f.restore();
+   if(gT<.12){const z=gT>0?1+gT*5:1+Math.sin(t*2.3)*.015;f.save();f.translate(px+pw/2+sx,py+ph/2+14+sy+Math.sin(t*14)*1.2);f.scale(z,z);f.drawImage(O.im,-(1+34.8*4.6),-(1+19*4.6));f.restore();
     f.fillStyle='rgba(255,50,50,.22)';f.fillRect(px,py,pw,ph);
     /* desgarros de la señal */
     for(let i=0;i<3;i++)if(Math.sin(t*(7+i*3.1)+i)>.82){const Y=py+((t*37*(i+1))%ph),hh=3+i*2;f.drawImage(F,px,Y,pw,hh,px+(i%2?7:-7),Y,pw,hh)}}
@@ -213,7 +220,7 @@ function cinematicaA1(cb,opc={}){
 
  /* P15 · a contraluz, ante la puerta de la bodega */
  PLANOS[14]={n:'P15 · A contraluz',dur:5.4,voz:['cap2_'+cap,.9,'cap'],musica:3,ton:[[4.8,()=>golpe(.35)]],son:[[3.1,'click']],
-  pre(){nec('bodega',D.bodega);nec('sil',()=>{const k=6.4,Q=SCN(SOB(capArte(cap,0)),k);return tinte(vContraluz(raster(Math.ceil(28*k),Math.ceil(36*k),Q),raster(Math.ceil(28*k),Math.ceil(36*k),Q,true),'#ffb35a'),'#05040a',.0)})},
+  pre(){nec('bodega',D.bodega);nec('sil',()=>{const k=6.4,Q=SCN(SOB(capArte2(cap,0,undefined,'base')),k);return tinte(vContraluz(raster(Math.ceil(CW2*k),Math.ceil(CH2*k),Q),raster(Math.ceil(CW2*k),Math.ceil(CH2*k),Q,true),'#ffb35a'),'#05040a',.0)})},
   dib(t){const d=A.bodega,k=6.4,z=ease(t/5.4);f.drawImage(d.im,0,0);
    /* la luz naranja que se cuela por las juntas de la compuerta */
    suma(()=>{for(const[x1,y1,x2,y2]of d.rendijas)for(let i=0;i<7;i++){const u=(i+.5)/7,X=lerp(x1,x2,u),Y=lerp(y1,y2,u),iz=X<320?-1:1;cono(X,Y,iz>0?.25:Math.PI-.25,.12+.03*Math.sin(t*3+i),300,`rgba(255,150,60,${.035+.012*Math.sin(t*5+i*2)})`)}
@@ -246,7 +253,7 @@ function cinematicaA1(cb,opc={}){
  /* P03 y P11 · la cantina. frio = todos quietos bajo la alarma */
  const kR=v=>Math.round(v*100)/100;
  const preCantina=()=>{const d=nec('cantina',D.cantina);d.gente.forEach((g,i)=>{pirV('pirBaja',kR(d.kY(g.y)),i);pirV('pirAlza',kR(d.kY(g.y)),i)});const kO=kR(d.kY(d.ojo.y)*.625);fg('ojoBaja',kO);fg('ojoAlza',kO);fg('ojoEsp',kO);
-  nec('pirSomb',()=>[0,1].map(i=>figTinte(figura(SOB(sinEspada(PIR(i))),29,35,6.2),'#06050a',.93)));
+  nec('pirSomb',()=>[0,1].map(i=>figTinte(figura(SOB(pirSin(i)),FIG2[0],FIG2[1],6.2,FIG2[2]),'#06050a',.93)));
   nec('humo',()=>Array.from({length:10},(_,i)=>({x:h2(i,7)*FW,y:44+h2(i,8)*96,r:34+h2(i,9)*44,v:4+h2(i,10)*6,p:i})))};
  const TG=8.1;/* el golpe en la mesa, al acabar el brindis */
  function cantina(t,frio){const d=A.cantina,kO=kR(d.kY(d.ojo.y)*.625);f.drawImage(d.im,0,0);
@@ -257,7 +264,7 @@ function cinematicaA1(cb,opc={}){
   f.drawImage(d.mesa,0,golpeT>0&&golpeT<.12&&!frio?1:0);
   /* humo */
   for(const h of A.humo){const X=((h.x+t*h.v)%(FW+160))-80;f.globalAlpha=.045;f.fillStyle=frio?'#ffb0a0':'#e8d8c0';f.beginPath();f.ellipse(X,h.y+Math.sin(t*.4+h.p)*6,h.r,h.r*.36,0,0,6.283);f.fill()}f.globalAlpha=1;
-  return{ex:o.x-3.2*kO,ey:o.y-56*kO,ojoVisto:!deEsp,golpeT}}
+  return{ex:o.x-.3*kO,ey:o.y-60.4*kO,ojoVisto:!deEsp,golpeT}}
  PLANOS[2]={n:'P03 · La cantina',dur:12.2,musica:1,pre:preCantina,son:[[TG+.02,'golpeM']],
   /* el jaleo de la taberna, el brindis de Ojo Rojo, el coro de los piratas y su carcajada, que se corta con el plano */
   voz:[['jaleo',0,'',{sub:0,cola:1,vol:.5,baja:0}],['jaleo',7.6,'',{sub:0,cola:1,vol:.5,baja:0}],['ojo_brindis',2.5,'ojoC',{vol:1.1}],
@@ -319,14 +326,14 @@ function cinematicaA1(cb,opc={}){
 
  /* P09 · primer plano del capitán, iluminado desde abajo por la carta */
  PLANOS[8]={n:'P09 · El capitán',dur:3,voz:['cap1_'+cap,.6,'cap'],musica:1,
-  pre(){nec('capCara',()=>{const k=13,im=raster(28*k,20*k,SCN(SOB(capArte(cap,0)),k)),[c2,g]=cv2(im.width,im.height);g.drawImage(im,0,0);
+  pre(){nec('capCara',()=>{const k=13,im=raster(CW2*k,21*k,SCN(SOB(capArte2(cap,0,undefined,'base')),k)),[c2,g]=cv2(im.width,im.height);g.drawImage(im,0,0);
     /* luz cian desde abajo: tiñe la parte baja de cada forma */
     g.globalCompositeOperation='source-atop';const gr=g.createLinearGradient(0,40,0,im.height);gr.addColorStop(0,'rgba(8,10,20,.5)');gr.addColorStop(.55,'rgba(20,60,80,.35)');gr.addColorStop(1,'rgba(92,225,255,.5)');g.fillStyle=gr;g.fillRect(0,0,im.width,im.height);return c2})},
-  dib(t){const k=13,z=ease(t/3)*6,X=FW/2-A.capCara.width/2+8,Y=22-z;f.fillStyle='#07060b';f.fillRect(0,0,FW,FH);
+  dib(t){const k=13,z=ease(t/3)*6,X=FW/2-5-17.4*k,Y=14-z;f.fillStyle='#07060b';f.fillRect(0,0,FW,FH);
    suma(()=>{halo(90,70,60,'rgba(255,170,80,.16)',1);halo(560,90,50,'rgba(255,170,80,.14)',1);halo(FW/2,FH+60,300,'rgba(92,225,255,.3)',1)});
    f.drawImage(A.capCara,sn(X),sn(Y+Math.sin(t*1.3)*.8));
    /* la carta reflejada en los ojos */
-   const gl=.6+.4*Math.sin(t*3);f.fillStyle=`rgba(150,240,255,${gl})`;for(const ux of[11.75,14.85]){f.fillRect(sn(X+1+ux*k-1.4),sn(Y+1+7.15*k+Math.sin(t*1.3)*.8),2.8,2.8)}
+   const gl=.6+.4*Math.sin(t*3);f.fillStyle=`rgba(150,240,255,${gl})`;for(const ux of[17.84,20]){f.fillRect(sn(X+1+ux*k-1.4),sn(Y+1+9*k+Math.sin(t*1.3)*.8),2.8,2.8)}
    luz(.5,[{x:FW/2+30,y:330,r:330+gl*14,col:'rgba(92,225,255,.7)',a:.5},{x:FW/2,y:120,r:190,f:.8}])}};
 
  /* P10 · coge la carta: la luz se va con ella, silencio, y salta la alarma */

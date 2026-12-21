@@ -2,7 +2,8 @@
    Usa lo de capitanes-arte.js y tripulantes-arte.js: pxl, pxr, nomb, sinPieza, CUERPO2, CINT2 y los colores K_*.
    Todos salen de un pirata base (PIR2), que usa los colores clave del pirata de siempre (pañuelo, camisa, chaleco,
    piel, barba y pantalón): cada variante es un recoloreado más sus piezas propias. ENE2 dice el tamaño de cada uno.
-   Los enemigos de las campañas y las cinemáticas siguen con el pirata anterior (PIR, en arte.js) hasta que les toque. */
+   Las películas ya usan estos dibujos. Los enemigos propios de cada campaña siguen saliendo del pirata anterior
+   (PIR, en arte.js) hasta que les toque. */
 
 const P_PAN='#c8324e',P_PAN2='#a8283e',P_CAM='#e6e0d0',P_CHA='#7a5034',P_PIEL='#d49a6a',P_BAR='#3a2418',P_PANT='#3a2c44';
 /* el pirata base. o.arma: 'sable' (por defecto), 'rifle' o 'nada' · o.sinPanuelo · o.ojo: 'parche' (por defecto) o 'rojo' (encendido)
