@@ -65,11 +65,11 @@ const AMBAR=f=>T(SC([
  ...DT([['l',5,22,4.4,30,.5,LB1,.9],['l',17,22,18,30,.5,LB1,.6],['l',6.6,4.8,19.6,4.8,.5,'#5a4a40',1]])],2),2,6);
 
 /* registro de sprites (se llama desde registrarBase) */
-function registrarLev(){regS('arponero',37,35,ARPONERO);regS('despiezador',34,35,DESPIEZADOR);regS('gasero',31,35,GASERO);
+function registrarLev(){regN('arponero');regN('despiezador');regN('gasero');
  reg1('ballenera',Math.ceil(54*ESC_NAVE),Math.ceil(51*ESC_NAVE),SCN(BALLENERA(),ESC_NAVE));
- regS('tobias',50,62,TOBIAS);regS('ambar',64,78,AMBAR);registrarLev2()}
+ regN('tobias');regN('ambar');registrarLev2()}
 /* icono de la jefa en el mapa */
-const JEFE_ICONO={ambar:()=>raster(36,44,SOB(SC(AMBAR(0),.55)))};
+const JEFE_ICONO={ambar:()=>iconoN('ambar',36,44)};
 /* retratos para los diálogos */
 Object.assign(RETR,{
  ambar:()=>raster(32,30,SOB(BUSTO({piel:'#d9a07a',pelo:'#2a1a14',fem:1,ropa:LB1,ropa2:LB2,cuello:'#2a2420',som:'tricornio',somC:'#2a2420',somC2:'#a83a2a'}))),
@@ -227,7 +227,7 @@ const CANTOR_AL=f=>[...RE(cabezaLimpia(sinEspada(PIR(f))),{'#e6e0d0':'#4a3a5a','
  ['l',20.6,23,22+f,28,.5,LCAB],['e',22+f,29,2.2,1.8,'#c8a040'],['e',22+f,28.6,1,1,'#ffe3a0',{glow:1}]];
 /* la nave insignia de Ámbar: una ballenera grande (lugarteniente del sector 2, en el espacio) */
 const INSIGNIA=()=>[...SC(BALLENERA(),1.5),['e',40.5,36,4,4,'#a83a2a'],['e',40.5,36,2,2,LLAM,{glow:1}]];
-function registrarLev2(){regS('contramaestre',60,66,CONTRAMAESTRE);regS('cantorAl',30,35,CANTOR_AL);
+function registrarLev2(){regN('contramaestre');regN('cantorAl');
  reg1('insignia',Math.ceil(81*ESC_NAVE),Math.ceil(77*ESC_NAVE),SCN(INSIGNIA(),ESC_NAVE));registrarLev3()}
 Object.assign(ENEM,{
  contramaestre:{k:'contramaestre',vida:850,vel:24,dano:8,xp:30,ia:'jefe_contra',r:30,jefe:1,escudo:1,n:'EL CONTRAMAESTRE'},
@@ -313,9 +313,9 @@ const FAUCES=abierta=>[
 const ESC_FAUCES=1.6;
 /* si muere una cría, la manada (y la Orden) se enfadan */
 function criaMuere(){P.amenaza+=12;cambiaOrden(-8);banner('LA MANADA SE ENFADA',1.6);grito('criaMuerta','¡Hemos matado a una cría! La manada nos va a seguir…')}
-function registrarLev3(){regB('remora',30,17,REMORA);regB('cria',36,21,CRIA);reg('polipo',21,23,f=>SOB(POLIPO(f),.72));regB('pez',13,9,PEZ);
+function registrarLev3(){regN('remora');regN('cria');regN('polipo');regN('pez');
  reg1('fauces',Math.ceil(90*ESC_FAUCES),Math.ceil(64*ESC_FAUCES),SCN(FAUCES(0),ESC_FAUCES));reg1('faucesA',Math.ceil(90*ESC_FAUCES),Math.ceil(64*ESC_FAUCES),SCN(FAUCES(1),ESC_FAUCES));registrarLev4()}
-Object.assign(JEFE_ICONO,{contramaestre:()=>raster(36,42,SOB(SC(CONTRAMAESTRE(0),.62))),fauces:()=>raster(60,42,SC(FAUCES(1),.62))});
+Object.assign(JEFE_ICONO,{contramaestre:()=>iconoN('contramaestre',36,42),fauces:()=>raster(60,42,SC(FAUCES(1),.62))});
 Object.assign(ENEM,{
  remora:{k:'remora',vida:8,vel:62,dano:1,xp:1,ia:'remora',r:11,d:'Se te pega y te chupa la vida. Corre para quitártela de encima.'},
  cria:{k:'cria',vida:60,vel:16,dano:5,xp:3,ia:'cria',r:17,alMorir:criaMuere,d:'Una cría de leviatán: no ataca si no la atacas. Si muere, la manada se enfada.'},
@@ -472,9 +472,9 @@ Object.assign(ESTILO_NAVE,{ballenavacio:'leviatan'});
 /* dónde se ven sus mejoras (ver js/mejoras.js) */
 Object.assign(VIS,{ballenavacio:{aux:[[24,80],[46,80]],esc:[[22,22],[48,22],[35,6]],bl:[[18,30,18,58],[52,30,52,58]],pods:[[12,48],[58,48],[14,60],[56,60]],
  win:[[28,30,42,30]],ant:[[35,10]],med:[[30,56]],dock:[[50,40]],arm:[[24,34],[46,34]],franja:[[22,64,48,64]]}});
-function registrarLev4(){regS('ojorec',62,72,OJOREC);reg1('anciano',Math.ceil(100*ESC_ANCIANO),Math.ceil(74*ESC_ANCIANO),SCN(ANCIANO(0),ESC_ANCIANO));
+function registrarLev4(){regN('ojorec');regN('anciano');
  regB('cristal',9,15,CRISTAL);regB('arponcomp',52,52,ARPONCOMP)}
-Object.assign(JEFE_ICONO,{anciano:()=>raster(48,36,SC(ANCIANO(0),.46))});
+Object.assign(JEFE_ICONO,{anciano:()=>raster(48,36,SC(ANCIANO2(0),.46))});
 Object.assign(ENEM,{
  ojorec:{k:'ojorec',vida:600,vel:36,dano:7,xp:20,ia:'jefe_ojorec',r:26,jefe:1,lug:1,n:'OJO ROJO, RECONSTRUIDO',alMorir:()=>banner('¡OJO ROJO HUYE EN UNA CÁPSULA!',2)},
  anciano:{k:'anciano',vida:1400,vel:0,dano:8,xp:30,ia:'jefe_anciano',r:70,jefe:1,nave:1,n:'EL LEVIATÁN ANCIANO'},

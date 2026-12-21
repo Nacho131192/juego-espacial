@@ -117,7 +117,7 @@ function comunesB(K){const{f,A,nec,suma,halo,nota,gira90}=K;
  const corriente=(t,yc,alto,fu=1,x0=0,w=FW,on=0)=>suma(()=>{for(let i=0;i<9;i++){const X=x0+(i+.5)*w/9,Y=yc+Math.sin(X*.008+on)*alto*.3;halo(X,Y,alto*1.1,`rgba(120,190,255,${.07*fu})`)}
   for(const[a,b,c,d]of RIO){const X=x0+((a*w*1.3-t*(40+c*90))%(w*1.3)+w*1.3)%(w*1.3)-w*.15,Y=yc+Math.sin(X*.008+on)*alto*.3+(b-.5)*alto,k=1-Math.abs(b-.5)*2;f.fillStyle=`rgba(${d>.7?'230,245,255':'140,200,255'},${(.18+.5*k)*fu})`;f.fillRect(sn(X),sn(Y),10+c*46,d>.7?.67:.34)}});
  const ballenera=k=>nec('ball:'+k,()=>gira90(raster(Math.ceil(54*k),Math.ceil(56*k),SCN(BALLENERA(),k))));
- const anciano=k=>nec('anc:'+k,()=>CINE.curte(raster(Math.ceil(100*k),Math.ceil(74*k),SCN(ANCIANO(0),k)),{tipo:'piel',pw:9*k,ph:7*k,s:11}));
+ const anciano=k=>nec('anc:'+k,()=>CINE.curte(raster(Math.ceil(100*k),Math.ceil(74*k),SCN(ANCIANO2(0),k)),{tipo:'piel',pw:9*k,ph:7*k,s:11}));
  /* el canto: una voz grave y lejana */
  const canto=(v=.1)=>{nota(98,0,2.6,v,'sine');nota(147,.5,2.2,v*.6,'sine');nota(82,1.5,3,v,'sine');nota(196,1.9,1.6,v*.3,'sine')};
  /* el anillo de luz del canto */
@@ -170,7 +170,7 @@ function planosB1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
 
  /* P05 · los balleneros: luces naranjas a lo lejos; después, el puente de la ballenera, con Ámbar y Tobías */
  PL[4]={n:'B1 P05 · Los balleneros',dur:10.4,musica:2,voz:[['b1_narr4',1.6,'voz',{d:3.2}]],son:[[5,'golpeMetal']],ton:[[.2,()=>{for(let i=0;i<8;i++)nota(52+i%3*7,i*.4,.6,.1,'sawtooth')}]],
-  pre(){nec('manada',manada);nec('manadaL',()=>manada(.62));nec('manadaV',()=>manada(.4));nec('puenteBall',puenteBall);bg();ballenera(1.3);ballenera(.6);nec('ambar',()=>figura(SOB(AMBAR(0)),64,78,2.2,{ax:32,ay:76,an:9}));nec('tobias',()=>figura(SOB(TOBIAS(0)),50,62,2.7,{ax:25,ay:60,an:9}))},
+  pre(){nec('manada',manada);nec('manadaL',()=>manada(.62));nec('manadaV',()=>manada(.4));nec('puenteBall',puenteBall);bg();ballenera(1.3);ballenera(.6);nec('ambar',()=>figura(SOB(PER_AMBAR(0)),...NUEVO2.ambar.slice(0,2),2.2,{ax:18*ESC_AMBAR,ay:(37.2+9)*ESC_AMBAR,an:14}));nec('tobias',()=>figura(SOB(PER_TOBIAS(0)),...NUEVO2.tobias.slice(0,2),2.7,{ax:18*ESC_TOBIAS,ay:(37.2+9)*ESC_TOBIAS,an:11}))},
   dib(t){if(t<5){/* fuera: la manada se aleja y, detrás, llegan las balleneras */
     const d=A.manada,B=ballenera(1.3),b=ballenera(.6),k=ease(t/5);cielo(100,50);estrellas(t,1.5);corriente(t,150,90,.6);f.drawImage(A.manadaL.im,sn(54+k*120),sn(20));
     for(const[x,y,im,v,ph]of[[-150,170,B,62,0],[-230,96,b,44,1],[-200,226,b,48,2],[-330,150,b,40,3],[-380,60,b,36,4]]){const X=x+t*v,Y=y+Math.sin(t*1.3+ph)*2;suma(()=>{f.fillStyle='rgba(255,150,60,.5)';f.fillRect(X-16,Y+im.height/2-2,18,4);halo(X,Y+im.height/2,im===B?26:14,'rgba(255,150,60,.7)');halo(X+im.width*.7,Y+im.height/2,im===B?40:20,'rgba(255,140,50,.25)')});f.drawImage(im,sn(X),sn(Y))}
@@ -263,7 +263,7 @@ function planosB2(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
 
  /* P05 · los que escuchan: los Cantores, Ámbar y la manada */
  PL[4]={n:'B2 P05 · Los que escuchan',dur:7.6,musica:0,son:[[4.6,'click']],ton:[[.2,()=>canto(.12)],[3,()=>canto(.1)],[5.2,()=>canto(.14)]],
-  pre(){nec('templo',templo);nec('puenteBall',puenteBall);nec('manada',manada);bg();nec('cantores',()=>figura(SOB(CANTOR_AL(0)),30,35,2.4));nec('salm',()=>{const k=1.7,im=raster(Math.ceil(32*k),Math.ceil(30*k),SCN(SOB(BUSTO({piel:'#b98a6a',pelo:'#c8c0d0',fem:1,ropa:'#4a3a5a',ropa2:'#32283e',cuello:'#c8a040',som:'capucha',somC:'#6a5a7a'})),k));return im});nec('ambar',()=>figura(SOB(AMBAR(0)),64,78,2.2,{ax:32,ay:76,an:9}))},
+  pre(){nec('templo',templo);nec('puenteBall',puenteBall);nec('manada',manada);bg();nec('cantores',()=>figura(SOB(PER_CANTOR(0)),36,CH2,2.4,FIG2[2]));nec('salm',()=>{const k=1.7,im=raster(Math.ceil(32*k),Math.ceil(30*k),SCN(SOB(BUSTO({piel:'#b98a6a',pelo:'#c8c0d0',fem:1,ropa:'#4a3a5a',ropa2:'#32283e',cuello:'#c8a040',som:'capucha',somC:'#6a5a7a'})),k));return im});nec('ambar',()=>figura(SOB(PER_AMBAR(0)),...NUEVO2.ambar.slice(0,2),2.2,{ax:18*ESC_AMBAR,ay:(37.2+9)*ESC_AMBAR,an:14}))},
   dib(t){if(t<2.5){/* 1 · los fieles caen de rodillas; Madre Salmodia, de pie, cierra los ojos */
     const d=A.templo,C=A.cantores,ar=ease((t-.5)/.5);f.drawImage(d.im,0,0);for(let i=0;i<8;i++){const x=70+i*72+(i>3?40:0);pisa(f,C,x,d.suelo+(i%2)*8,{dy:ar*22,rec:d.suelo+(i%2)*8+1,fl:i>3})}
     /* de pie: el busto sobre su hábito, que cae hasta el suelo */f.fillStyle='#0f0e16';f.beginPath();f.moveTo(299,d.suelo-62);f.lineTo(341,d.suelo-62);f.lineTo(349,d.suelo+1);f.lineTo(291,d.suelo+1);f.fill();f.fillStyle='#3a2e48';f.beginPath();f.moveTo(300,d.suelo-62);f.lineTo(340,d.suelo-62);f.lineTo(347,d.suelo);f.lineTo(293,d.suelo);f.fill();f.fillStyle='#2a2036';f.fillRect(318,d.suelo-60,4,60);f.fillStyle='#c8a040';f.fillRect(300,d.suelo-34,40,1.34);f.fillStyle='rgba(4,3,9,.4)';f.beginPath();f.ellipse(320,d.suelo+1,30,3,0,0,6.283);f.fill();f.drawImage(A.salm,sn(320-A.salm.width/2),sn(d.suelo-56-A.salm.height));

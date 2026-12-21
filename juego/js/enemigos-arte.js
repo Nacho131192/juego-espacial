@@ -67,7 +67,8 @@ const ENE_BRUTO=f=>{const P=SCN(alto2(RE(PIR2(f),{[P_CAM]:'#6a6a7a',[P_CHA]:'#3a
 const meteAntes=(P,k,Q)=>{const i=P.findIndex(p=>(p[p.length-1]||{}).k===k);return i<0?[...P,...Q]:[...P.slice(0,i),...Q,...P.slice(i)]};
 /* Ojo Rojo, rey pirata: al doble de tamaño. Abrigo largo negro con forro de sangre y ribete dorado, hombreras,
    fajín, tricornio con calavera y pluma, y el ojo encendido en su cuenca, cruzado por una cicatriz */
-const ENE_OJO=f=>{const NEGRO='#241a26',FORRO='#5a1420',sw=f?.7:-.3,d=2,e=d*.75;
+/* OJO2_P: Ojo Rojo sin ampliar (el de Ojo Rojo reconstruido sale de él); ENE_OJO: al doble de tamaño */
+const OJO2_P=f=>{const NEGRO='#241a26',FORRO='#5a1420',sw=f?.7:-.3,d=2,e=d*.75;
  let P=RE(PIR2(f,{sinPanuelo:1,ojo:'rojo',giro:d}),{[P_CAM]:'#8a2030',[P_CHA]:NEGRO,[P_PANT]:'#1a1420'});
  P=sinPieza(P,'ojo');
  /* el faldón de atrás va debajo de todo; los de delante, sobre las piernas y bajo el brazo de delante */
@@ -80,11 +81,12 @@ const ENE_OJO=f=>{const NEGRO='#241a26',FORRO='#5a1420',sw=f?.7:-.3,d=2,e=d*.75;
   pxl(14.5+d,11.8,14.1+d,21.2,K_ORO,.75),pxl(19+e,11.8,19.3+e,21.2,K_ORO,.75),...[0,1,2,3].map(i=>pxr(13.2+d,13+i*2,.5,.5,K_ORO,1)),...[0,1,2,3].map(i=>pxr(20.2+e,13+i*2,.5,.5,K_ORO,1)),
   pxl(11.2,24,10.4,30,NEGRO,.95),pxl(23,24,23.9,30,NEGRO,.05),
   ['e',11.7,12.2,2.3,1.4,K_ORO,{m:'metal',g:'h1',s:.9}],['e',21.6,11.95,1.6,.7,K_ORO,{g:'h2',s:.3}],...[0,1,2,3].map(i=>pxl(10.2+i*.9,13,10.2+i*.9,14.2,K_ORO,i%2?.6:.95))]));
- return SCN(alto2([...P,...nomb('ojo',[pxl(17.9,4.6,18,9.4,'#7a1a2a',.2),['r',16.8,5.9,2.1,2.2,K_NEG,{g:'cuenca',rr:.5}],['r',17.34,6.5,1,1,'#ff3030',_E2],pxl(14.6,5.8,16.8,6.4,K_NEG,0),pxl(18.9,6.4,20.8,6.1,K_NEG,0)]),
+ return alto2([...P,...nomb('ojo',[pxl(17.9,4.6,18,9.4,'#7a1a2a',.2),['r',16.8,5.9,2.1,2.2,K_NEG,{g:'cuenca',rr:.5}],['r',17.34,6.5,1,1,'#ff3030',_E2],pxl(14.6,5.8,16.8,6.4,K_NEG,0),pxl(18.9,6.4,20.8,6.1,K_NEG,0)]),
   ...nomb('tricornio',[['p',[13,3.8,10.2,1,11.4,5.2],'#c8324e',{m:'tela',g:'pluma'}],
    ['p',[13.6,4.6,21.4,4.6,20.6,1.7,17.5,.6,14.4,1.7],'#1a1020',{m:'cuero',g:'tri',s:1}],['p',[11.6,4.9,16.2,3.2,24.2,4.5,23.2,6.1,12.6,6.1],'#1a1020',{m:'cuero',g:'triAla',s:1}],
    ['e',18,2.9,1,.85,'#e6e9f5',{g:'cal'}],pxl(12.2,5.7,23.2,5.6,K_ORO,.8),pxl(12.6,5,16.2,3.5,K_ORO,.8),pxl(16.4,3.5,23.6,4.6,K_ORO,.6),pxl(14.8,1.9,17.4,1,'#3a2a3a',1),pxr(17.6,2.7,.33,.33,K_NEG,0),pxr(18.2,2.7,.33,.33,K_NEG,0),
-   pxl(12.6,3.6,10.8,1.6,'#ff7a8a',.9)])]),ESC_OJO)};
+   pxl(12.6,3.6,10.8,1.6,'#ff7a8a',.9)])])};
+const ENE_OJO=f=>SCN(OJO2_P(f),ESC_OJO);
 /* [ancho, alto, dibujo] de cada uno */
 const ENE2={pir:[CW2,CH2,ENE_PIR],tir:[CW2,CH2,ENE_TIR],escudero:[CW2,CH2,ENE_ESCUDERO],cura:[CW2,CH2,ENE_CURA],franco:[46,CH2,ENE_FRANCO],granadero:[CW2,CH2,ENE_GRANADERO],
  bruto:[Math.ceil(CW2*ESC_BRUTO),Math.ceil(CH2*ESC_BRUTO),ENE_BRUTO],ojo:[CW2*ESC_OJO,CH2*ESC_OJO,ENE_OJO]};

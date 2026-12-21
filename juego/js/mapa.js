@@ -40,7 +40,7 @@ const iconoOculto=()=>raster(22,22,[['e',11,11,9,9,'#2a3040'],['e',11,11,7,7,'#3
 function iconosMapa(){const sec=secDe(P.sector),k=(P.campana||CAMPANA)+P.sector;if(ICONOS_MAPA&&ICONOS_MAPA.k===k)return ICONOS_MAPA;
  const merc=SC(RE(shipP({canon:1,torretas:0,blindaje:0,garfio:0},SHIPS[0],undefined,null),{'#74777f':'#8a7a5a','#7a6548':'#8a6a3a','#4e6163':'#6a5a40','#6c3b33':'#7a5a3a'}),.42/ESC_NAVE);
  const pec=[...SC(greyP(shipP({canon:1,torretas:0,blindaje:0,garfio:0},SHIPS[1],undefined,null)),.36/ESC_NAVE),['e',14,20,2,2,'#ff9a3c',{glow:1}]];
- const jefeP={ojo:()=>raster(34,40,SC(OJO(0),.55)),reina:()=>raster(48,36,SC(T(REINA(0),0,3),.58)),acorazado:()=>raster(64,42,SC(ACORAZADO(),.5))};
+ const jefeP={ojo:()=>raster(34,40,T(SC(ENE_OJO(0),.44),.3,4.8)),reina:()=>raster(48,36,SC(T(REINA2(0),0,3),.58)),acorazado:()=>raster(64,42,SC(ACORAZADO(),.5))};
  ICONOS_MAPA={k,estacion:rICN(ICN.estacion),mercante:raster(28,44,merc),pecio:raster(28,40,pec),caido:raster(28,40,[...pec.slice(0,-1),['e',14,20,2.4,2.4,'#6cc8dc',{glow:1}]]),planeta:planet(13,sec.pc),base:rICN(ICN.base),evento:rICN(ICN.evento),jefe:(jefeP[sec.jefe]||JEFE_ICONO[sec.jefe]||(()=>big(spr[sec.jefe][0],48,40)))(),
   tormenta:rICN(ICN.tormenta),negro:rICN(ICN.negro),astillero:rICN(ICN.astillero),refugio:rICN(ICN.refugio),elite:rICN(ICN.elite),patrulla:raster(30,28,SC(CAZA_A(),.8))};
  for(const k of DESTINOS_NUEVOS)ICONOS_MAPA[k]=rICN(ICN[k]);

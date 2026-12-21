@@ -160,7 +160,7 @@ function planosC1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
 
  /* P02 · la Reina cae: un recuerdo. Antes de quedar quieta, canta: del cuerpo sale una onda verde que sube al cielo */
  PL[1]={n:'C1 P02 · La Reina cae',dur:9.8,musica:0,voz:[['c1_narr1',2.4,'voz',{d:5}]],ton:[[1.3,()=>golpe(.3)],[3.2,()=>{nota(1568,0,4.6,.07,'sine');nota(1577,0,4.6,.05,'sine');nota(784,.4,3.8,.04,'sine')}]],
-  pre(){nec('nidoH',nidoHielo);bg();nec('reinaC',()=>[0,1].map(n=>tinte(CINE.curte(raster(Math.ceil(80*2.6),Math.ceil(58*2.6),SCN(SOB(T(REINA(n),0,3),.55),2.6)),{tipo:'piel',pw:16,ph:12,s:2}),'#6a7078',.28)))},
+  pre(){nec('nidoH',nidoHielo);bg();nec('reinaC',()=>[0,1].map(n=>tinte(CINE.curte(raster(Math.ceil(80*2.6),Math.ceil(62*2.6),SCN(SOB(T(REINA2(n),0,3),.55),2.6)),{tipo:'piel',pw:16,ph:12,s:2}),'#6a7078',.28)))},
   dib(t){const d=A.nidoH,sub=ease((t-5.4)/4.2)*150,cae=ease(t/1.5),alza=ease((t-2.6)/.6)*(1-ease((t-6)/1.2)),R2=A.reinaC[t<1.4?paso(t,8):t>3&&t<6?paso(t,3):0],cx=320,cy=d.suelo+sub,can=cl((t-3.2)/.4)*(1-ease((t-6.6)/1.2));
    cielo(20,40);estrellas(t,.2);f.drawImage(d.im,0,sn(sub));
    f.fillStyle='rgba(4,3,9,.42)';f.beginPath();f.ellipse(cx,cy+2,96,9,0,0,6.283);f.fill();
@@ -302,7 +302,7 @@ function planosC2(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
     El cuerpo es el dibujo del juego sin pétalos; los pétalos se pintan aquí para poder cerrarlos */
  /* trama de sombra a puntos reales (celdas de 2×2), para rellenar formas que se mueven */
  const trama=()=>nec('tramaSombra',()=>{const c=document.createElement('canvas');c.width=c.height=4;const g=c.getContext('2d');g.fillStyle='rgba(12,8,24,.5)';g.fillRect(0,0,2,2);g.fillRect(2,2,2,2);const p=f.createPattern(c,'repeat');p.setTransform(new DOMMatrix().scale(1/3));return p});
- const KC=3.3,cm=()=>nec('cmadre',()=>CINE.curte(raster(Math.ceil(110*KC),Math.ceil(84*KC),SCN(COLMENAMADRE(-15),KC)),{tipo:'piel',pw:8*KC,ph:6*KC,s:5})),cmG=()=>nec('cmadreG',()=>tinte(cm(),'#3a3842',.74)),mez=(a,b,k)=>`rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],k))).join(',')})`;
+ const KC=3.3,cm=()=>nec('cmadre',()=>CINE.curte(raster(Math.ceil(110*KC),Math.ceil(84*KC),SCN(COLMENAMADRE2(-15),KC)),{tipo:'piel',pw:8*KC,ph:6*KC,s:5})),cmG=()=>nec('cmadreG',()=>tinte(cm(),'#3a3842',.74)),mez=(a,b,k)=>`rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],k))).join(',')})`;
  PL[4]={n:'C2 P05 · La colmena se cierra',dur:9.8,musica:0,mudo:[5,10],ton:[[0,()=>zum(.06,4.6)],[0,()=>zum(.04,4.2,165)]],
   pre(){bg();cm();cmG();nave(28)},
   dib(t){const im=cm(),nv=nave(28),cx=300,cy=138,gr=ease((t-1.6)/5),qd=ease((t-3)/3.4),ta=Math.min(t,3)+(1-(1-cl((t-3)/3.4))**2)*1.7,X0=cx-52*KC-1,Y0=cy-42*KC-1,k=ease((t-.6)/3.4),ci=ease((t-1.2)/5.4),Rt=lerp(47,-3,ci)*KC;

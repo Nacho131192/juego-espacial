@@ -37,13 +37,13 @@ button.on{background:linear-gradient(180deg,#5a4120,#3a2a14);border-color:var(--
 <body>
 <main>
  <div style="display:grid;gap:6px">
-  <span class="lbl">Maqueta · capitanes, tripulantes y enemigos a pie ya están en el juego (versión 0.52)</span>
+  <span class="lbl">Maqueta · todas las personas a pie y las criaturas ya están en el juego (versión 0.53)</span>
   <h1>Personajes redibujados</h1>
-  <p>Cada personaje con el dibujo de antes y redibujado con más piezas, en tres cuartos y con materiales. Los dibujos nuevos siguen siendo código, andan con el mismo parámetro y usan los mismos colores clave, así que los mapas de color de cada capitán y los uniformes valen tal cual. Los capitanes, los tripulantes y los enemigos a pie redibujados ya son los del juego y los de las películas; el dibujo de antes solo queda aquí, para comparar.</p>
+  <p>Cada personaje con el dibujo de antes y redibujado con más piezas, en tres cuartos y con materiales. Los dibujos nuevos siguen siendo código, andan con el mismo parámetro y usan los mismos colores clave, así que los mapas de color de cada capitán y los uniformes valen tal cual. Capitanes, tripulantes, enemigos a pie, personas de las campañas y criaturas redibujados ya son los del juego y los de las películas; el dibujo de antes solo queda aquí, para comparar. Con <code>?solo=</code> en la dirección se ve un grupo solo (por ejemplo <code>?solo=Enjambre</code>).</p>
  </div>
  <div class="mando">
   <button id="andar">Parar</button>
-  <span class="sel" id="zoom"><span class="lbl">Tamaño</span><button data-z="1">×1</button><button data-z="2" class="on">×2</button><button data-z="3">×3</button></span>
+  <span class="sel" id="zoom"><span class="lbl">Tamaño</span><button data-z="1">×1</button><button data-z="2" class="on">×2</button><button data-z="3">×3</button><button data-z="4">×4</button></span>
   <span id="estado">Cargando el arte del juego…</span>
  </div>
  <div id="cat"></div>
@@ -53,12 +53,19 @@ button.on{background:linear-gradient(180deg,#5a4120,#3a2a14);border-color:var(--
 const $=s=>document.querySelector(s);
 /* con la hora en la dirección, el navegador no sirve una copia vieja del juego */
 $('#motor').src='../juego/index.html?m='+Date.now();
-/* los dibujos nuevos que aún no están en el juego, por tandas: cada archivo se ejecuta dentro del juego.
-   Capitanes, tripulantes y enemigos a pie ya viven en juego/js/capitanes-arte.js, tripulantes-arte.js y enemigos-arte.js */
-const ARCHIVOS=[];
+/* archivos que se ejecutan dentro del juego: los de las tandas en curso y la lista de comparación de campañas y criaturas.
+   Capitanes, tripulantes, enemigos a pie, personas de campaña y criaturas ya viven en juego/js/ (capitanes-arte.js,
+   tripulantes-arte.js, enemigos-arte.js, personas-arte.js y criaturas-arte.js) */
+const ARCHIVOS=['personajes/campanas.js'];
 let G=null,Z=2,f=0,anda=true;
 /* dentro del juego: devuelve los grupos con cada personaje antes y después, en sus dos fotogramas */
 const TOMAR=`(()=>{const U=c=>c.toDataURL(),G=[];
+ /* las tandas de personajes de campaña y criaturas: cada archivo de personajes/ mete en window.MAQ2 entradas
+    {t: grupo, n: nombre, viejo: [ancho, alto, dibujo, sobriedad], nuevo: [ancho, alto, dibujo, sobriedad]} */
+ const R2=([w,h,fn,k],f)=>U(raster(w,h,k?SOB(fn(f),k):fn(f))),grupos={};
+ for(const e of(window.MAQ2||[])){(grupos[e.t]=grupos[e.t]||[]).push({n:e.n,a:e.viejo?[0,1].map(f=>R2(e.viejo,f)):[],d:e.nuevo?[0,1].map(f=>R2(e.nuevo,f)):[],
+  pa:e.viejo?e.viejo[2](0).length:'',pd:e.nuevo?e.nuevo[2](0).length:0})}
+ for(const t in grupos)G.push({t,it:grupos[t]});
  const NOM={pir:'Pirata',tir:'Tirador',escudero:'Escudero',cura:'Curandero',franco:'Francotirador',granadero:'Granadero',bruto:'Bruto',ojo:'Ojo Rojo, rey pirata'};
  const VIEJO={pir:f=>raster(29,35,SOB(PIR(f))),tir:f=>raster(31,35,SOB(TIR(f))),bruto:f=>raster(41,49,SOB(BRUTO(f))),ojo:f=>raster(60,70,SOB(OJO(f))),escudero:f=>raster(31,35,SOB(ESCUDERO(f))),cura:f=>raster(30,35,SOB(CURA(f))),franco:f=>raster(42,35,SOB(FRANCO(f))),granadero:f=>raster(33,35,SOB(GRANADERO(f)))};
  G.push({t:'Enemigos a pie comunes · ya en el juego',it:Object.keys(ENE2).map(k=>{const[w,h,fn]=ENE2[k];return{n:NOM[k]||k,
@@ -74,8 +81,10 @@ const TOMAR=`(()=>{const U=c=>c.toDataURL(),G=[];
   a:[0,1].map(f=>U(raster(28,36,SOB(capArte(id,f,u))))),d:[0,1].map(f=>U(raster(CW2,CH2,SOB(capArte2(id,f,u))))),
   pa:capArte(id,0,u).length,pd:capArte2(id,0,u).length}))});
  return JSON.stringify(G)})()`;
+/* ?solo=texto enseña solo los grupos cuyo título lo lleve */
+const SOLO=new URLSearchParams(location.search).get('solo');
 function pinta(){if(!G)return;let n=0;
- $('#cat').innerHTML=G.map(g=>{n+=g.it.length;return`<h2>${g.t} <small>${g.it.length}</small></h2><div class="rejilla">${g.it.map(s=>`<div class="carta"><div class="par"><div><img data-f0="${s.a[0]}" data-f1="${s.a[1]}" src="${s.a[f]}"><span>ANTES${s.pa?' · '+s.pa+' PIEZAS':''}</span></div><div><img data-f0="${s.d[0]}" data-f1="${s.d[1]}" src="${s.d[f]}"><span>REDIBUJADO · ${s.pd} PIEZAS</span></div></div><b>${s.n}</b></div>`).join('')}</div>`}).join('');
+ $('#cat').innerHTML=G.filter(g=>!SOLO||g.t.toLowerCase().includes(SOLO.toLowerCase())).map(g=>{n+=g.it.length;return`<h2>${g.t} <small>${g.it.length}</small></h2><div class="rejilla">${g.it.map(s=>`<div class="carta"><div class="par">${s.a.length?`<div><img data-f0="${s.a[0]}" data-f1="${s.a[1]}" src="${s.a[f]}"><span>ANTES${s.pa?' · '+s.pa+' PIEZAS':''}</span></div>`:''}${s.d.length?`<div><img data-f0="${s.d[0]}" data-f1="${s.d[1]}" src="${s.d[f]}"><span>REDIBUJADO · ${s.pd} PIEZAS</span></div>`:''}</div><b>${s.n}</b></div>`).join('')}</div>`}).join('');
  $('#estado').textContent=n+' dibujos';escala()}
 function escala(){document.querySelectorAll('#cat img').forEach(im=>{const k=()=>{im.style.width=im.naturalWidth*Z+'px'};im.complete&&im.naturalWidth?k():im.onload=k})}
 $('#zoom').onclick=e=>{const b=e.target.closest('button');if(!b)return;Z=+b.dataset.z;document.querySelectorAll('#zoom button').forEach(x=>x.classList.toggle('on',x===b));escala()};

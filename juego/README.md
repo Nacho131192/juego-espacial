@@ -24,6 +24,8 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/capitanes-arte.js` | Dibujo de los capitanes en tres cuartos, con piezas nombradas, arma propia y rasgos de cada uno |
 | `js/tripulantes-arte.js` | Dibujo de los tripulantes: cinco plantillas en tres cuartos y los rasgos de cada uno |
 | `js/enemigos-arte.js` | Dibujo de los enemigos a pie comunes: un pirata base en tres cuartos y sus ocho variantes |
+| `js/personas-arte.js` | Dibujo de las personas a pie de las campañas (balleneros, colonos, soldados de la Armada, jefes y lugartenientes) y la lista NUEVO2 con el tamaño de cada sprite redibujado |
+| `js/criaturas-arte.js` | Dibujo de las criaturas: el bicho base y sus variantes, y las del Leviatán, el Enjambre y el Velo |
 | `js/fondos.js` | Fondos de combate y mapa |
 | `js/datos.js` | Todos los números de equilibrio: capitanes, armas, objetos, tripulación, nave, enemigos, sectores, eventos |
 | `js/estado.js` | Partida, guardado automático y legado |

@@ -1,0 +1,67 @@
+/* Maqueta: personajes de campaña y criaturas, el dibujo de antes y el redibujado.
+   Cada entrada: {t: grupo, n: nombre, viejo: [ancho, alto, dibujo, sobriedad], nuevo: [...]}.
+   Sobriedad: .78 los que se registran con regS, .72 los de regB, 0 los que no la llevan. */
+window.MAQ2=[];
+{const S=.78,B=.72,M=(t,n,viejo,nuevo)=>window.MAQ2.push({t,n,viejo,nuevo}),
+ N=k=>typeof NUEVO2==='object'&&NUEVO2[k]?NUEVO2[k]:undefined;
+ const L='Personas a pie · Leviatán y Ojo Rojo',E='Personas a pie · Enjambre',V='Personas a pie · Velo',A='Personas a pie · Arca';
+ M(L,'Madre Brasa',[53,56,BRASA,S],N('brasa'));
+ M(L,'Arponero',[37,35,ARPONERO,S],N('arponero'));
+ M(L,'Despiezador',[34,35,DESPIEZADOR,S],N('despiezador'));
+ M(L,'Gasero',[31,35,GASERO,S],N('gasero'));
+ M(L,'Cantor',[30,35,CANTOR_AL,S],N('cantorAl'));
+ M(L,'Tobías Espina',[50,62,TOBIAS,S],N('tobias'));
+ M(L,'Capitana Ámbar',[64,78,AMBAR,S],N('ambar'));
+ M(L,'El Contramaestre',[60,66,CONTRAMAESTRE,S],N('contramaestre'));
+ M(L,'Ojo Rojo reconstruido',[62,72,OJOREC,S],N('ojorec'));
+ M(E,'Colono',[30,35,COLONO,S],N('colono'));
+ M(E,'Comandante',[34,36,COMANDANTE,S],N('comandante'));
+ M(E,'El Pastor',[50,62,PASTOR,S],N('pastor'));
+ M(V,'Crío',[32,35,CRIO,S],N('crio'));
+ M(V,'Científico',[30,35,CIENTIFICO,S],N('cientifico'));
+ M(V,'Capitán Venn',[32,36,VENN,S],N('venn'));
+ M(V,'Venn en armadura de cristal',[46,52,VENNARMADURA,S],N('vennarmadura'));
+ M(A,'Granadero precursor',[32,35,GRANADEROP,S],N('granaderoP'));
+ M(A,'Cazador del Comprador',[30,35,CAZADORC,S],N('cazadorC'));
+ M(A,'Copia del Guardián',[32,32,COPIAG,S],N('copiaG'));
+ M(A,'El Heraldo',[48,60,HERALDO,S],N('heraldo'));
+ M(A,'Ojo Rojo con piezas precursoras',[62,72,OJOREC2,S],N('ojorec2'));
+ M(A,'Hask con armadura',[46,56,HASKARM,S],N('haskarm'));
+ M(A,'El Guardián ante la puerta',[84,81,f=>SC(GUARDIANP(f),1.3),0],N('guardianP'));
+ const C='Criaturas · comunes',CL='Criaturas · Leviatán',CE='Criaturas · Enjambre',CV='Criaturas · Velo';
+ M(C,'Bicho',[36,25,BUG,B],N('bug'));
+ M(C,'Nodriza',[51,36,NODRIZA,B],N('nodriza'));
+ M(C,'Larva',[23,16,LARVA,B],N('larva'));
+ M(C,'Escupidor',[36,26,ESCUPIDOR,B],N('escupidor'));
+ M(C,'Excavador',[36,28,EXCAVADOR,B],N('excavador'));
+ M(C,'Montículo',[28,15,MONTICULO,0],N('monticulo'));
+ M(C,'Reina del Enjambre',[80,58,f=>T(REINA(f),0,3),B],N('reina'));
+ M(CL,'Rémora',[30,17,REMORA,B],N('remora'));
+ M(CL,'Cría',[36,21,CRIA,B],N('cria'));
+ M(CL,'Pólipo',[21,23,POLIPO,B],N('polipo'));
+ M(CL,'Pez',[13,9,PEZ,B],N('pez'));
+ M(CL,'Leviatán Anciano',[160,119,f=>SCN(ANCIANO(f),ESC_ANCIANO),0],N('anciano'));
+ M(CE,'Zángano',[26,22,ZANGANO,B],N('zangano'));
+ M(CE,'Ariete',[40,26,ARIETE,B],N('ariete'));
+ M(CE,'Portaesporas',[36,28,PORTAESPORAS,B],N('portaesporas'));
+ M(CE,'Brote',[16,18,BROTE,B],N('brote'));
+ M(CE,'Tejedora',[38,28,TEJEDORA,B],N('tejedora'));
+ M(CE,'Nido',[42,36,NIDO,B],N('nido'));
+ M(CE,'Langosta',[39,45,f=>SCN(LANGOSTA(f),ESC_CAZA),.85],N('langosta'));
+ M(CE,'Saco de esporas',[28,30,f=>SCN(SACOESP(f),ESC_NAVE),.8],N('sacoesp'));
+ M(CE,'Colmena flotante',[55,50,f=>SCN(COLMENAFLOT(f),ESC_NAVE),.85],N('colmenaflot'));
+ M(CE,'Nido superior',[28,25,f=>SCN(NIDOSUP(f),ESC_NAVE),0],N('nidosup'));
+ M(CE,'Reina Hiladora',[76,58,HILADORA,B],N('hiladora'));
+ M(CE,'Reina Zumbadora',[70,54,ZUMBADORA,B],N('zumbadora'));
+ M(CE,'Gusano de las Galerías',[56,66,GUSANO,B],N('gusano'));
+ M(CE,'Colmena Madre',[176,135,f=>SCN(COLMENAMADRE(f),ESC_COLMENA),0],N('colmenamadre'));
+ M(CE,'Corazón de la Colmena',[56,52,CORAZONCOLMENA,0],N('corazoncolmena'));
+ M(CV,'Astilla',[20,18,ASTILLA,B],N('astilla'));
+ M(CV,'Prismático',[32,36,PRISMATICO,S],N('prismatico'));
+ M(CV,'Lente',[22,22,LENTE,B],N('lente'));
+ M(CV,'Cascarón',[30,24,CASCARON,B],N('cascaron'));
+ M(CV,'Cascarón abierto',[30,24,()=>CASCARON(1),B],N('cascaronA'));
+ M(CV,'Fantasma',[24,26,FANTASMA,B],N('fantasma'));
+ M(CV,'Espina',[30,30,f=>SCN(ESPINA(f),ESC_NAVE),0],N('espina'));
+ M(CV,'Escarcha',[66,52,f=>T(ESCARCHA(f),0,6),B],N('escarcha'));
+}

@@ -233,10 +233,10 @@ const CORBETA=f=>[
   ...[15,30].flatMap(x=>[['r',x,0,6,6,GM3],['r',x+1,.4,4,2,ENG,{glow:1}]]),['p',[10,6,40,6,44,22,30,42,20,42,6,22],VAR1,{g:'h'}],['p',[25,6,40,6,44,22,30,42,25,42],VAR2,{g:'h'}],
   ['l',8,14,2,4,.8,'#8a96a6'],['l',42,14,48,4,.8,'#8a96a6'],['e',2,4,1,1,'#ff5a4a',{glow:1}],['e',48,4,1,1,'#ff5a4a',{glow:1}],['r',19,12,12,6,VAR3],['r',21,13.6,8,2,GLASS],
   ['e',25,44,7,4,'#2a3a48'],['e',25,44,5,2.6,VFR,{glow:1}],['r',12,24,26,1.6,VARO],...DT([['l',10,6,6,22,.5,'#8a96a6',.95]])];
-REG_VEL.push(()=>{regB('astilla',20,18,ASTILLA);regB('astillaM',12,11,f=>SC(ASTILLA(f),.6));regS('prismatico',32,36,PRISMATICO);regB('lente',22,22,LENTE);
- reg('cascaron',30,24,()=>SOB(CASCARON(0),.72));reg('cascaronA',30,24,()=>SOB(CASCARON(1),.72));regB('fantasma',24,26,FANTASMA);reg1('vacio',1,1,[]);
- regS('crio',32,35,CRIO);regS('cientifico',30,35,CIENTIFICO);reg('espina',Math.ceil(24*ESC_NAVE),Math.ceil(24*ESC_NAVE),f=>SCN(ESPINA(f),ESC_NAVE));
- reg('espinaM',Math.ceil(13*ESC_NAVE),Math.ceil(13*ESC_NAVE),f=>SCN(SC(ESPINA(f),.6),ESC_NAVE));reg('corbeta',Math.ceil(50*ESC_NAVE),Math.ceil(52*ESC_NAVE),f=>SCN(CORBETA(f),ESC_NAVE))});
+REG_VEL.push(()=>{regN('astilla');regN('astillaM');regN('prismatico');regN('lente');
+ regN('cascaron');regN('cascaronA');regN('fantasma');reg1('vacio',1,1,[]);
+ regN('crio');regN('cientifico');regN('espina');
+ regN('espinaM');reg('corbeta',Math.ceil(50*ESC_NAVE),Math.ceil(52*ESC_NAVE),f=>SCN(CORBETA(f),ESC_NAVE))});
 Object.assign(ENEM,{
  astilla:{k:'astilla',vida:8,vel:84,dano:3,xp:1,ia:'astilla',r:9,d:'Rápida; al romperse se parte en tres astillas pequeñas.'},
  prismatico:{k:'prismatico',vida:22,vel:26,dano:5,xp:2,ia:'prismatico',r:13,refleja:1,d:'Sus espejos devuelven las balas que le dan de frente. Rodéalo o usa armas de filo.'},
@@ -345,7 +345,7 @@ const FARO=f=>[
   ['e',26,16,16,14,V2],['e',26,16,13,11,V3],['e',26,16,9,8,'#ffffff',{t:.95}],...nucleoV(26,16,4,'#fff0a0'),...DT([['l',14,10,22,4,.6,VB,1],['l',22,26,22,60,.5,VB,.7]])];
 /* la lanzadera de los científicos (en el espacio recoge los restos como el científico a pie) */
 const LANZADERACI=()=>[['p',[4,2,14,2,16,10,10,16,2,10],VAR1],['p',[9,2,14,2,16,10,10,16],VAR2],['r',6,5,6,3,GLASS],['e',9,14,2,1.4,VFR,{glow:1}]];
-REG_VEL.push(()=>{regS('venn',32,36,VENN);reg1('corbetavenn',Math.ceil(64*ESC_NAVE),Math.ceil(60*ESC_NAVE),SCN(CORBETAVENN(0),ESC_NAVE));regB('faro',52,70,FARO);
+REG_VEL.push(()=>{regN('venn');reg1('corbetavenn',Math.ceil(64*ESC_NAVE),Math.ceil(60*ESC_NAVE),SCN(CORBETAVENN(0),ESC_NAVE));regB('faro',52,70,FARO);
  reg1('lanzaderaCi',Math.ceil(18*ESC_NAVE),Math.ceil(18*ESC_NAVE),SCN(LANZADERACI(),ESC_NAVE))});
 Object.assign(JEFE_ICONO,{faro:()=>raster(34,44,SC(FARO(0),.6)),corbetavenn:()=>raster(40,38,SC(CORBETAVENN(0),.6))});
 Object.assign(RETR,{venn:()=>raster(32,30,SOB(BUSTO({piel:'#e0b49a',pelo:'#8a8a90',barba:0,ropa:VAR1,ropa2:VAR2,cuello:VARO,som:'gorra',somC:VAR3,somC2:VARO}))),
@@ -418,7 +418,7 @@ const spEspejo=id=>{const k='espejo_'+id;if(!spr[k])reg(k,CW2,CH2,f=>aCristal(ca
 const espejoDe=spEspejo;
 REG_VEL.push(()=>{reg1('coro',26,40,CORO(0));reg1('coroL',26,40,CORO(1));
  /* dibujos por defecto (con el pirata) hasta que el eco o el Espejo toman la forma del capitán */
- reg('eco',30,35,f=>SOB(aEco(PIR(f))));reg('espejo',30,35,f=>aCristal(PIR(f)))});
+ reg('eco',CW2,CH2,f=>SOB(aEco(ENE_PIR(f))));reg('espejo',CW2,CH2,f=>aCristal(ENE_PIR(f)))});
 Object.assign(JEFE_ICONO,{coro:()=>raster(30,40,SC(CORO(1),.9))});
 Object.assign(RETR,{coro:()=>raster(32,30,T(SC(CORO(1),.7),7,-1))});
 Object.assign(NOMBRE,{coro:'El Coro',espejo:'El Espejo'});
@@ -544,8 +544,8 @@ for(const k of['niebla','cristal'])PLA_EXTRA[k].sinNido=1;
 const VENNARMADURA=f=>T(SC([
   ...RE(sinEspada(PIR(f)),{'#c8324e':VAR1,'#a8283e':VAR2,'#e6e0d0':V1,'#7a5034':V4,'#3a2c44':'#22262c'}),['p',[7,11,13,9,19,11,19,20,7,20],V1,{g:'k'}],['p',[13,9,19,11,19,20,13,20],V4,{g:'k'}],
   ['p',[8,4,18,3,20,6,7,6.4],VAR3],['r',9,1.6,9,3,VAR2],['r',12,2,2,1.4,VARO],['p',[20,8,29,15,20,27],V5,{g:'s'}],['p',[20,8,23,15,20,27],V3,{g:'s'}],...nucleoV(23,16,1.2),...nucleoV(13,15,1)],1.5),2,4);
-REG_VEL.push(()=>regS('vennarmadura',46,52,VENNARMADURA));
-Object.assign(JEFE_ICONO,{vennarmadura:()=>raster(32,38,SOB(SC(VENNARMADURA(0),.7)))});
+REG_VEL.push(()=>regN('vennarmadura'));
+Object.assign(JEFE_ICONO,{vennarmadura:()=>iconoN('vennarmadura',32,38)});
 Object.assign(ENEM,{vennarmadura:{k:'vennarmadura',vida:640,vel:30,dano:7,xp:20,ia:'jefe_vennarmadura',r:20,jefe:1,lug:1,refleja:1,n:'EL CAPITÁN VENN, EN ARMADURA DE CRISTAL',
  /* al caer no muere: huye en una cápsula (Hask y los suyos no mueren) */
  alMorir:()=>{banner('¡VENN HUYE EN UNA CÁPSULA!',2.2);if(P){P.flags=P.flags||{};P.flags.vennHuye=1}}}});

@@ -166,7 +166,7 @@ GANCHOS.push({
    ===================================================================================== */
 /* el portal del Heraldo: un anillo de oro con la luz dentro */
 const PORTALK=f=>[['e',12,27,8,1.6,'#0a0806'],...anilloK(12,13,9,11,2,KO2),...anilloK(12,13,9,11,.8,KO,f*30,f*30+200),['e',12,13,6.4,8.4,'#120e16'],['e',12,13,4,6,KL,{glow:1}],['e',12,13,2,3,'#ffffff',{glow:1}]];
-REG_ARC.push(()=>{regB('vigia',26,34,VIGIA);regB('garra',28,28,GARRA);reg('selloP',24,40,f=>SOB(SELLOP(f),.85));regS('granaderoP',32,35,GRANADEROP);
+REG_ARC.push(()=>{regB('vigia',26,34,VIGIA);regB('garra',28,28,GARRA);reg('selloP',24,40,f=>SOB(SELLOP(f),.85));regN('granaderoP');
  reg('heraldom',Math.ceil(20*ESC_NAVE),Math.ceil(20*ESC_NAVE),f=>SCN(HERALDOM(f),ESC_NAVE));reg('orbe',Math.ceil(22*ESC_NAVE),Math.ceil(22*ESC_NAVE),f=>SCN(ORBE(f),ESC_NAVE));
  reg('fragluz',Math.ceil(40*ESC_NAVE),Math.ceil(48*ESC_NAVE),f=>SCN(FRAGLUZ(f),ESC_NAVE));reg('portalK',24,30,PORTALK)});
 ICONOS_EXTRA.push(()=>({control:raster(30,30,ICO_CONTROL()),puertaK:raster(30,30,ICO_PUERTA()),cerraduraK:raster(30,30,ICO_CERRADURA())}));
@@ -228,9 +228,9 @@ GANCHOS.push({
 /* =====================================================================================
    Sector 1: el Heraldo (lugarteniente), la nave insignia de Hask (jefe), escenas, escenarios y música
    ===================================================================================== */
-REG_ARC.push(()=>{regS('heraldo',48,60,HERALDO);reg1('insigniaH',Math.ceil(60*ESC_NAVE),Math.ceil(90*ESC_NAVE),SCN(INSIGNIAH(0),ESC_NAVE))});
-Object.assign(JEFE_ICONO,{heraldo:()=>raster(30,38,SOB(SC(HERALDO(0),.62))),insigniaH:()=>raster(30,44,SC(INSIGNIAH(0),.48))});
-Object.assign(RETR,{heraldo:()=>raster(32,30,T(SC(HERALDO(0),.55),2.8,-1))});
+REG_ARC.push(()=>{regN('heraldo');reg1('insigniaH',Math.ceil(60*ESC_NAVE),Math.ceil(90*ESC_NAVE),SCN(INSIGNIAH(0),ESC_NAVE))});
+Object.assign(JEFE_ICONO,{heraldo:()=>iconoN('heraldo',30,38),insigniaH:()=>raster(30,44,SC(INSIGNIAH(0),.48))});
+Object.assign(RETR,{heraldo:()=>raster(32,30,T(SC(PER_HERALDO(0),.55),2.8,-1))});
 Object.assign(NOMBRE,{heraldo:'El Heraldo'});
 BOCAS.insigniaH=[[0,56]];
 Object.assign(ENEM,{
@@ -360,14 +360,14 @@ function cantoresArca(msgs){if(P.sector===2&&!P.cantArca&&cantoresAliados()){P.c
  msgs.push('Una nave hospital de los Cantores aparece entre los anillos: «La Orden no olvida a quien cantó con los leviatanes». Reparan el casco (+35%) y curan a la tripulación.')}}
 
 /* ---------- enemigos: el cazador del Comprador y su nave ---------- */
-REG_ARC.push(()=>{regS('cazadorC',30,35,CAZADORC);reg('navecaz',Math.ceil(30*ESC_NAVE),Math.ceil(22*ESC_NAVE),f=>SCN(NAVECAZ(f),ESC_NAVE));regS('ojorec2',62,72,OJOREC2);
+REG_ARC.push(()=>{regN('cazadorC');reg('navecaz',Math.ceil(30*ESC_NAVE),Math.ceil(22*ESC_NAVE),f=>SCN(NAVECAZ(f),ESC_NAVE));regN('ojorec2');
  reg1('cazadorJ',Math.ceil(64*ESC_NAVE),Math.ceil(58*ESC_NAVE),SCN(CAZADORJ(0),ESC_NAVE))});
 Object.assign(ENEM,{
  cazadorC:{k:'cazadorC',vida:16,vel:34,dano:3,xp:2,ia:'cazadorC',r:12,cd:4,dist:150,d:'Cazador del Comprador: lanza una red dorada que te frena. Esquívala.'},
  navecaz:{k:'navecaz',vida:16,vel:100,dano:3,xp:2,ia:'navecaz',r:16,nave:1,cd:2.4,d:'Nave cazadora del Comprador: rápida, ataca en pasadas.'},
  ojorec2:{...ENEM.ojorec,k:'ojorec2',vida:760,ia:'jefe_ojorec2',n:'OJO ROJO, CON PIEZAS PRECURSORAS'},
  cazadorJ:{k:'cazadorJ',vida:820,vel:0,dano:7,xp:30,ia:'jefe_cazadorJ',r:38,jefe:1,nave:1,n:'EL CAZADOR DEL COMPRADOR',alMorir:()=>banner('¡EL CAZADOR HUYE!',2)}});
-Object.assign(JEFE_ICONO,{ojorec2:()=>raster(30,38,SOB(SC(OJOREC2(0),.5))),cazadorJ:()=>raster(36,34,SC(CAZADORJ(0),.55))});
+Object.assign(JEFE_ICONO,{ojorec2:()=>iconoN('ojorec2',30,38),cazadorJ:()=>raster(36,34,SC(CAZADORJ(0),.55))});
 Object.assign(IA_NUEVAS,{
  /* el cazador: guarda la distancia y lanza la red (un proyectil lento); si te da, te frena */
  cazadorC(e,dt,tg,dT,ang,vel){const E=e.E,p=C.pl;if(dT<E.dist-20)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;
@@ -635,10 +635,10 @@ const GUARDIANP=f=>[
 /* la copia de cristal: el coloso en pequeño y de cristal azul */
 const COPIAG=f=>RE(SC(GUARDIANP(f),.5),{[K1]:'#2a6a88',[K2]:'#1e4e66',[K3]:'#4a98c0',[KO]:'#bfefff',[KO2]:'#7ddcf7',[KO3]:'#9fe6ff'});
 const ESC_GUARD=1.7;
-REG_ARC.push(()=>{regS('haskarm',46,56,HASKARM);reg('guardianF',Math.ceil(70*ESC_GUARD),Math.ceil(62*ESC_GUARD),f=>SCN(GUARDIANF(f),ESC_GUARD));
- reg('guardianP',Math.ceil(64*1.3),Math.ceil(62*1.3),f=>SC(GUARDIANP(f),1.3));reg('copiaG',32,32,f=>SOB(COPIAG(f)))});
-Object.assign(JEFE_ICONO,{haskarm:()=>raster(30,38,SOB(SC(HASKARM(0),.64))),guardianF:()=>raster(42,38,SC(GUARDIANF(0),.6))});
-RETR.guardian=()=>raster(32,30,T(SC(GUARDIANP(0),1.1),-19,3));NOMBRE.guardian='El Guardián';
+REG_ARC.push(()=>{regN('haskarm');reg('guardianF',Math.ceil(70*ESC_GUARD),Math.ceil(62*ESC_GUARD),f=>SCN(GUARDIANF(f),ESC_GUARD));
+ regN('guardianP');regN('copiaG')});
+Object.assign(JEFE_ICONO,{haskarm:()=>iconoN('haskarm',30,38),guardianF:()=>raster(42,38,SC(GUARDIANF(0),.6))});
+RETR.guardian=()=>raster(32,30,T(PER_GUARDIANP(0),-15.6,3));NOMBRE.guardian='El Guardián';
 Object.assign(ENEM,{
  haskarm:{k:'haskarm',vida:900,vel:34,dano:7,xp:20,ia:'jefe_haskarm',r:22,jefe:1,lug:1,n:'HASK, CON ARMADURA PRECURSORA',alMorir:()=>banner('¡HASK SE RETIRA, HERIDO!',2.2)},
  guardianF:{k:'guardianF',vida:1100,vel:0,dano:7,xp:30,ia:'jefe_guardianF',r:56,jefe:1,nave:1,n:'EL GUARDIÁN DEL ARCA'},

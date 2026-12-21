@@ -81,10 +81,10 @@ const camarote=()=>{const{madera}=CINE,L=new Lam(FW,FH),mW=madera('#5a3e2a',{an:
 /* sale del dibujo de los capitanes: abrigo y gorra de oficial, hombreras y la mano vacía */
 const HASK=n=>T(RE(CAPT2(n,{arma:'nada'}),{[K_ABR]:'#e6e8f0',[K_ABR2]:'#a8b0cc',[K_GORRA]:'#1a2a5a',[K_CINTA]:'#0e1a3a',[K_PELO]:'#e6e0d0',[K_PANT]:'#1a2a5a'}),0,2);
 /* el Guardián sin las gemas (se pintan aparte, para apagarlas). rod: con una rodilla en el suelo y la cabeza baja (cab: cuánto) */
-const GUARD=(rod,cab=0)=>{const B=GUARDIANP(0).filter(p=>!(p[p.length-1]&&p[p.length-1].glow)),esCab=p=>(p[0]==='p'&&p[1][1]===2)||(p[0]==='r'&&p[2]===8)||(p[0]==='l'&&p[2]===2),cu=B.slice(3);
- if(!rod)return cab?[...B.filter(p=>!esCab(p)),...T(B.filter(esCab),0,cab)]:B;
- return[B[0],['p',[12,52,30,52,31,57,24,57,24,62,12,62],'#2a2630'],['p',[34,52,50,52,57,61,57,62,36,62],'#141218'],...T(cu.filter(p=>!esCab(p)),0,8),...T(cu.filter(esCab),0,cab)]};
-const GEMAS=[[VER,22],[AZU,32],[CIA,42]];
+const GUARD=(rod,cab=0)=>{const es=k=>p=>(p[p.length-1]||{}).k===k,B=PER_GUARDIANP(0).filter(p=>!(es('gemas')(p)&&p[p.length-1].glow)),cabeza=B.filter(es('cabeza')),resto=B.filter(p=>!es('cabeza')(p));
+ if(!rod)return cab?[...resto,...T(cabeza,0,cab)]:B;
+ return[...B.filter(es('sombra')),['p',[12,52,30,52,31,57,24,57,24,62,12,62],'#2a2630'],['p',[34,52,50,52,57,61,57,62,36,62],'#141218'],...T(resto.filter(p=>!es('sombra')(p)&&!es('piernas')(p)),0,8),...T(cabeza,0,cab)]};
+const GEMAS=[[VER,GEMAS_GUARD2[0]],[AZU,GEMAS_GUARD2[1]],[CIA,GEMAS_GUARD2[2]]];
 
 /* ================= lo común a las cinco películas ================= */
 function comunesE(K){const{f,A,nec,fg,suma,halo,cono,nota,gema,fem,opc}=K,o=opc||{},Lg=typeof LEG!=='undefined'?LEG:{},fin=Lg.finales||{};
@@ -190,7 +190,7 @@ function planosE1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
    ola(t,0,1.1);luz(.36,[{x:320,y:100,r:340,f:.85},{x:437,y:202,r:80*ob,col:`rgba(${ORO},.6)`,a:.5*ob,f:ob}])}});
  /* 2 · Ojo Rojo: mitad hombre, mitad máquina. Se enciende un ojo. Después, el otro. Se pone de pie */
  PL.push({n:'E1 P04b · La oye Ojo Rojo',dur:4.4,musica:1,son:[[1.2,'click'],[1.9,'click'],[2.9,'golpeMetal'],[3.3,'golpeMetal']],ton:[[.2,()=>golpe(.24)],[2.8,()=>{nota(62,0,1.4,.2,'sawtooth');nota(93,.05,1,.1,'square')}]],
-  pre(){nec('taller',taller);nec('ojoR',()=>figura(SOB(OJOREC2(0)),60,72,2.3,{ax:26.4,ay:70,an:15}))},
+  pre(){nec('taller',taller);nec('ojoR',()=>figura(SOB(PER_OJOREC2(0)),FIG2_OJO[0],FIG2_OJO[1],2.1,FIG2_OJO[2]))},
   dib(t){const d=A.taller,F=A.ojoR,x=330,up=ease((t-2.8)/.9),dy=30*(1-up),o1=ease((t-1.2)/.12),o2=ease((t-1.9)/.12),E=[[24.2,14],[28.9,14.3]].map(([gx,gy])=>[x-F.ax+1+gx*2.3,d.suelo-F.ay+1+gy*2.3+dy]);if(t>2.8&&t<3.5)sacudir(.05);
    f.drawImage(d.im,0,0);pisa(f,F,x,d.suelo,{dy,rec:d.suelo+1,so:.5});
    /* el taburete de hierro donde estaba sentado */

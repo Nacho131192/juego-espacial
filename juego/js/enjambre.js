@@ -163,8 +163,8 @@ const NIDO=f=>[
   ['p',[18,32,19,36,20,32],QAMB],...DT([['l',8,30,6,15,.5,'#f0c070',.9],['l',13,5,25,5,.5,'#f0c070',.8]])];
 /* el ariete vuelto panza arriba tras la carga (el dibujo, del revés) */
 const volteaY=(P,h)=>P.map(p=>{const q=[...p];if(q[0]==='p')q[1]=q[1].map((v,i)=>i%2?h-v:v);else if(q[0]==='r')q[2]=h-q[2]-q[4];else{q[2]=h-q[2];if(q[0]==='l')q[4]=h-q[4]}return q});
-function registrarEnj(){regB('zangano',26,22,ZANGANO);regB('ariete',40,26,ARIETE);regB('arieteV',40,26,f=>volteaY(ARIETE(f),26));regB('portaesporas',36,28,PORTAESPORAS);
- regB('brote',16,18,BROTE);regS('colono',30,35,COLONO);regB('tejedora',38,28,TEJEDORA);regB('nido',42,36,NIDO);
+function registrarEnj(){regN('zangano');regN('ariete');regN('arieteV');regN('portaesporas');
+ regN('brote');regN('colono');regN('tejedora');regN('nido');
  for(const f of REG_ENJ)f()}
 /* cada parte de la campaña añade aquí lo que registra (se llama desde registrarBase, con el resto de sprites) */
 const REG_ENJ=[];
@@ -291,11 +291,11 @@ Object.assign(ICON,{
  agui:[28,28,[['l',5,24,9,20,2.4,'#3e2c22'],['e',9,19,2,2,'#8c6c44'],['p',[9,19,14,8,22,3,26,3,18,10,12,21],Q3],['p',[22,3,26,3,24,6],QVE],
   ...[[16,12],[19,9]].map(([x,y])=>['e',x,y,.8,1,QVE,{glow:1}]),...DT([['l',12,17,20,5,.5,QL,.9]])]],
  mesp:[28,22,[['p',[4,14,9,14,8,21,3,21],'#3e2c22'],['e',13,11,9,7,Q3],['e',12,9,6,4,Q1],['e',22,11,4,5,Q5],['e',22,11,2.4,3,QVE,{glow:1}],...DT([['l',6,7,14,5,.5,QL,.9]])]]});
-REG_ENJ.push(()=>{regS('pastor',50,62,PASTOR);regB('hiladora',76,58,HILADORA)});
-Object.assign(JEFE_ICONO,{hiladora:()=>raster(48,38,SC(HILADORA(0),.62)),pastor:()=>raster(30,40,SOB(SC(PASTOR(0),.62)))});
+REG_ENJ.push(()=>{regN('pastor');regN('hiladora')});
+Object.assign(JEFE_ICONO,{hiladora:()=>raster(48,38,SC(HILADORA2(0),.62)),pastor:()=>iconoN('pastor',30,40)});
 Object.assign(RETR,{
- pastor:()=>raster(32,30,SOB(T(SC(PASTOR(0),.95),-6,-2))),
- hiladora:()=>raster(32,30,T(SC(HILADORA(0),.62),-8,-3)),
+ pastor:()=>raster(32,30,SOB(T(SC(PER_PASTOR(0),1.2),-17.5,-4))),
+ hiladora:()=>raster(32,30,T(SC(HILADORA2(0),.62),-8,-3)),
  colona:()=>raster(32,30,SOB(BUSTO({piel:'#c8906a',pelo:'#5a3a24',fem:1,ropa:'#8a8a78',ropa2:'#5a5a4a',cuello:'#e8b860'})))});
 Object.assign(NOMBRE,{pastor:'El Pastor',hiladora:'La Reina Hiladora',colona:'Ione, alcaldesa de la colonia'});
 
@@ -430,8 +430,8 @@ const COLMENAFLOT=f=>[
   ['p',[4,20,10,6,24,2,38,8,42,22,34,36,18,38,6,32],'#3a3430'],['p',[8,20,12,8,24,5,36,10,38,22,24,24],'#4a423a'],
   ...[[14,14,4],[28,12,3.4],[30,26,4.4],[16,28,3]].flatMap(([x,y,r])=>[['e',x,y,r+1.4,r+1,Q3],['e',x,y,r,r*.8,Q5],['e',x,y,r*.5,r*.4+f*.3,QVE,{glow:1}]]),
   ...DT([['l',10,10,22,4,.5,'#6a6058',.95],['l',36,30,40,22,.5,'#2a2420',.2]])];
-REG_ENJ.push(()=>{reg('langosta',Math.ceil(26*ESC_CAZA),Math.ceil(30*ESC_CAZA),f=>SOB(SCN(LANGOSTA(f),ESC_CAZA),.85));reg('sacoesp',Math.ceil(22*ESC_NAVE),Math.ceil(24*ESC_NAVE),f=>SOB(SCN(SACOESP(f),ESC_NAVE),.8));
- reg('colmenaflot',Math.ceil(44*ESC_NAVE),Math.ceil(40*ESC_NAVE),f=>SOB(SCN(COLMENAFLOT(f),ESC_NAVE),.85))});
+REG_ENJ.push(()=>{regN('langosta');regN('sacoesp');
+ regN('colmenaflot')});
 Object.assign(ENEM,{
  langosta:{k:'langosta',vida:10,vel:92,dano:3,xp:1,ia:'langosta',r:15,nave:1,cd:1.8,d:'Cazas del Enjambre: llegan en bandadas de cuatro y giran alrededor de tu nave.'},
  sacoesp:{k:'sacoesp',vida:12,vel:26,dano:6,xp:1,ia:'sacoesp',r:14,vuela:1,d:'Una mina viva: deriva hacia tu nave y revienta en una nube que frena. Revientalo de lejos.'},
@@ -489,9 +489,9 @@ const GUSANO=f=>[
   ...[0,1,2,3,4].map(i=>{const a=-Math.PI/2+(i-2)*.62;return['p',[28,14,28+Math.cos(a-.3)*10,14+Math.sin(a-.3)*10,28+Math.cos(a)*(18+f*2),14+Math.sin(a)*(18+f*2),28+Math.cos(a+.3)*10,14+Math.sin(a+.3)*10],i%2?Q2:QMEM]}),
   ['e',28,14,8,5,'#2a0a1a'],...[0,1,2,3,4,5].map(i=>['p',[22+i*2.4,12,23.2+i*2.4,16,24.4+i*2.4,12],QB]),['e',28,15,3,2,QVE,{glow:1}],
   ...DT([...[0,1,2,3,4].map(i=>['l',16+i*.8,54-i*9,40-i*.8,54-i*9,.6,QB,.6])])];
-REG_ENJ.push(()=>{regB('zumbadora',70,54,ZUMBADORA);regB('gusano',56,66,GUSANO)});
-Object.assign(JEFE_ICONO,{gusano:()=>raster(36,44,SC(GUSANO(0),.62)),zumbadora:()=>raster(40,34,SC(ZUMBADORA(0),.62))});
-Object.assign(RETR,{zumbadora:()=>raster(32,30,T(SC(ZUMBADORA(0),.5),0,-2)),gusano:()=>raster(32,30,T(SC(GUSANO(0),.55),1,-3))});
+REG_ENJ.push(()=>{regN('zumbadora');regN('gusano')});
+Object.assign(JEFE_ICONO,{gusano:()=>raster(36,44,SC(GUSANO2(0),.62)),zumbadora:()=>raster(40,34,SC(ZUMBADORA2(0),.62))});
+Object.assign(RETR,{zumbadora:()=>raster(32,30,T(SC(ZUMBADORA2(0),.5),0,-2)),gusano:()=>raster(32,30,T(SC(GUSANO2(0),.55),1,-3))});
 Object.assign(NOMBRE,{zumbadora:'La Reina Zumbadora',gusano:'El Gusano de las Galerías'});
 Object.assign(ENEM,{
  zumbadora:{k:'zumbadora',vida:560,vel:52,dano:6,xp:20,ia:'jefe_zumbadora',r:26,jefe:1,lug:1,vuela:1,n:'LA REINA ZUMBADORA'},
@@ -617,7 +617,7 @@ const COMANDANTE=f=>[
   ...RE(sinEspada(PIR(f)),{'#c8324e':QAR1,'#a8283e':QAR2,'#e6e0d0':'#8a929e','#7a5034':QAR2,'#3a2c44':QAR3}),['e',13,6.4,5.4,5.2,QAR1],['e',14.8,7,3.2,2.6,'#2a4050'],['e',14.2,6.4,1,.8,'#9fd8ff',{glow:1}],
   ['r',6,16,13,2,QARO],['r',12,20,14,2.4,QAR3],['r',26,20.6,3,1.4,'#ff9a3c',{glow:1}],['r',2,12,4,9,QAR2],
   ...DT([['l',8,3,14,1.4,.5,'#c8d0da',.95],...[0,1,2].map(i=>['r',7+i*4,16,2,2,'#1a1a1a',.1])])];
-REG_ENJ.push(()=>{reg('incineradora',Math.ceil(56*ESC_NAVE),Math.ceil(56*ESC_NAVE),f=>SCN(INCINERADORA(f),ESC_NAVE));regS('comandante',34,36,COMANDANTE)});
+REG_ENJ.push(()=>{reg('incineradora',Math.ceil(56*ESC_NAVE),Math.ceil(56*ESC_NAVE),f=>SCN(INCINERADORA(f),ESC_NAVE));regN('comandante')});
 Object.assign(JEFE_ICONO,{incineradora:()=>raster(40,40,SC(INCINERADORA(0),.7))});
 Object.assign(RETR,{comandante:()=>raster(32,30,SOB(BUSTO({piel:'#d8a888',pelo:'#2a2420',fem:1,ropa:QAR1,ropa2:QAR2,cuello:QARO,som:'gorra',somC:QAR3,somC2:QARO})))});
 Object.assign(NOMBRE,{comandante:'La comandante Vasko, de la cuarentena'});
@@ -673,10 +673,10 @@ const SEMILLA=()=>[
 const ESC_COLMENA=1.6;
 /* nido de la superficie de la Colmena Madre: hay que reventarlos para poder herirla */
 const NIDOSUP=f=>SC(COLMENAFLOT(f),.5);
-REG_ENJ.push(()=>{reg1('colmenamadre',Math.ceil(110*ESC_COLMENA),Math.ceil(84*ESC_COLMENA),SCN(COLMENAMADRE(0),ESC_COLMENA));reg1('colmenamadreL',Math.ceil(110*ESC_COLMENA),Math.ceil(84*ESC_COLMENA),SCN(COLMENAMADRE(1),ESC_COLMENA));
- reg('nidosup',Math.ceil(22*ESC_NAVE),Math.ceil(20*ESC_NAVE),f=>SCN(NIDOSUP(f),ESC_NAVE));reg1('corazoncolmena',56,52,CORAZONCOLMENA(0));reg1('corazonL',56,52,CORAZONCOLMENA(1))});
-Object.assign(JEFE_ICONO,{colmenamadre:()=>raster(52,38,SC(COLMENAMADRE(0),.46))});
-Object.assign(RETR,{colmenamadre:()=>raster(32,30,T(SC(COLMENAMADRE(0),.36),-4,-1))});
+REG_ENJ.push(()=>{regN('colmenamadre');regN('colmenamadreL');
+ regN('nidosup');regN('corazoncolmena');regN('corazonL')});
+Object.assign(JEFE_ICONO,{colmenamadre:()=>raster(52,38,SC(COLMENAMADRE2(0),.46))});
+Object.assign(RETR,{colmenamadre:()=>raster(32,30,T(SC(COLMENAMADRE2(0),.36),-4,-1))});
 Object.assign(NOMBRE,{colmenamadre:'La Colmena Madre'});
 Object.assign(ENEM,{
  colmenamadre:{k:'colmenamadre',vida:1150,vel:0,dano:8,xp:30,ia:'jefe_colmenamadre',r:72,jefe:1,nave:1,n:'LA COLMENA MADRE'},

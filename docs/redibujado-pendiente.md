@@ -1,0 +1,68 @@
+# Redibujado de personajes: estado y lo que falta
+
+Apuntado el 21 de diciembre de 2026 y puesto al día con el juego en la versión 0.53.0. Sirve para retomar el trabajo en otra sesión.
+
+## Qué se está haciendo
+
+Todos los personajes del juego se están redibujando con más detalle, sin dejar de dibujarlos por código: en tres cuartos, con el doble de piezas, con materiales (tela, cuero, metal) y con sombras de una pieza sobre otra.
+
+## Lo que ya está hecho y en el juego
+
+| Qué | Dónde está | Versión |
+|---|---|---|
+| Motor ampliado: materiales, sombras arrojadas, rampa de seis tonos, piel con su sombreado | `juego/js/gfx.js` | 0.49.0 |
+| Los 8 capitanes, con silueta femenina, arma propia y rasgos de cada uno | `juego/js/capitanes-arte.js` | 0.50.0 |
+| Sombreros en la taquilla del legado (tres diseños provisionales) | `juego/js/cosmeticos.js` | 0.50.1 |
+| Los 16 tripulantes: cinco plantillas y un rasgo propio por tripulante | `juego/js/tripulantes-arte.js` | 0.51.0 |
+| Los 8 enemigos a pie comunes: pirata, tirador, escudero, curandero, francotirador, granadero, bruto y Ojo Rojo | `juego/js/enemigos-arte.js` | 0.52.0 |
+| Las películas, pasadas a los dibujos nuevos de capitán, tripulantes, piratas, Ojo Rojo y Hask | `juego/js/cine-*.js` | 0.52.1 |
+| Las 23 personas a pie de las campañas (balleneros, colonos, soldados de la Armada, lugartenientes y jefes) | `juego/js/personas-arte.js` | 0.53.0 |
+| Las 40 criaturas: las comunes, las del Leviatán, las del Enjambre y las del Velo (63 sprites contando variantes) | `juego/js/criaturas-arte.js` | 0.53.0 |
+| Iconos de jefe del mapa, retratos de diálogo y películas de los personajes de campaña, con el dibujo nuevo | campañas y `cine-*.js` | 0.53.0 |
+
+Todo está en commits locales, sin subir. Las pruebas (`npm run pruebas`) no se han pasado: quedan para cuando se pida subir.
+
+La tanda 0.53.0 se hizo de una vez, sin revisión previa en maqueta, porque el usuario pidió hacerla entera y que se le informara después. Está para revisar en `localhost:8642/maquetas/personajes.html` (con `?solo=Leviatán`, `?solo=Enjambre`, `?solo=Criaturas`… se ve un grupo solo).
+
+## Cómo se trabaja cada tanda
+
+1. Se dibuja en una maqueta, en `maquetas/personajes/<tanda>.js`, y se añade a la lista `ARCHIVOS` de `maquetas/personajes.html`. La maqueta enseña cada personaje con el dibujo de antes al lado, andando. Se ve en `localhost:8642/maquetas/personajes.html` con el servidor local.
+   Para los de campaña y las criaturas, `maquetas/personajes/campanas.js` ya tiene la lista de comparación (dibujo de antes y el de `NUEVO2`).
+2. El usuario la revisa y pide cambios.
+3. Cuando da el visto bueno, el archivo pasa a `juego/js/`, se engancha en `registro.js`, se añade a `juego/index.html`, a las cuatro páginas de `herramientas/` que cargan el juego y al `juego/README.md`, se sube la versión con `node herramientas/version.js menor` y se hace un commit local.
+
+## Reglas del dibujo nuevo
+
+- **Tamaño:** una figura normal mide 38 × 40 (`CW2`, `CH2`). El apoyo para las películas es `FIG2` (pies en x 18, y 39,2). Los grandes se amplían con `SCN`: el bruto a 1,4 y Ojo Rojo a 2. En `personas-arte.js`, `grande2(P, k, dy)` baja la figura dy (para lo que asoma por arriba, como lanzas) y la amplía k; sus pies quedan en x 18·k, y (37,2 + dy)·k.
+- **Cuerpo común:** `CUERPO2` (en `tripulantes-arte.js`) da piernas, brazos, torso y cabeza, con variantes `fem` y `fuerte`.
+- **Bases de campaña:** `BALL2` (ballenero con chaquetón de hule), `SOLDADO2` (soldado de la Armada con coraza y casco) y `CAPT2` recoloreado (Ámbar, Venn). Las criaturas comunes salen de `BUG2`, con los mismos colores clave que el bicho de antes, así que los recoloreados (nodriza, larva, escupidor, reina, Escarcha) valen tal cual.
+- **Registro:** `NUEVO2[k]` guarda `[ancho, alto, dibujo, sobriedad, un solo fotograma]` de cada sprite; `regN(k)` lo registra e `iconoN(k, w, h)` saca su icono para el mapa.
+- **Piezas con nombre:** cada grupo lleva su nombre en `o.k` (se pone con `nomb`). Para quitar una pieza se usa `sinPieza(P,'nombre')`, nunca coordenadas. El Guardián tiene `cabeza`, `piernas`, `gemas`, `sombra` y `cuerpo` para que las películas lo arrodillen; sus gemas están en `GEMAS_GUARD2`.
+- **Colores clave:** el dibujo nuevo usa los mismos colores clave que el antiguo, para que los recoloreados (`RE` con su mapa) sigan valiendo.
+- **Cuerpo girado:** la abertura de la ropa va corrida a la derecha (el paño de delante ancho, el de atrás estrecho). En el pirata es `o.giro`, 2 por defecto. Sin esto la figura parece puesta de frente.
+- **Detalle fino:** `pxl` y `pxr` dibujan a un píxel real de grosor con tono fijo.
+- **Luz:** viene de arriba a la izquierda. Nada de brillos en el lado derecho.
+- **Cosas que el usuario ya corrigió y hay que respetar:** ojos de 3 × 4 píxeles (no más pequeños), cabeza con forma (mandíbula y mentón, no un óvalo), hombros estrechos, la hombrera de atrás solo asoma por arriba, los sombreros ajustados al ancho de la cabeza, nada de piezas de metal redondas y grandes en los hombros.
+
+## Lo que falta por redibujar
+
+Ya no quedan personas a pie ni criaturas. Lo que sigue sin redibujar es lo que el usuario dejó fuera del plan.
+
+### Fuera del plan por ahora: drones, naves y objetos
+
+El usuario decidió dejarlos como están, para más adelante si se decide hacerlos.
+
+- **Drones y torretas:** `dron`, `kami`, `torreta`, `mina`, `vigia`, `garra`, `selloP`, `orbe`, `portalK`.
+- **Naves enemigas:** `caza`, `caza2`, `cazaA`, `caza2A`, `fragata`, `fragataA`, `bombardero`, `minador`, `reparador`, `acorazado`, `centinela`, `ballenera`, `insignia`, `fauces`, `faucesA`, `incineradora`, `corbeta`, `corbetavenn`, `lanzaderaCi`, `heraldom`, `fragluz`, `navecaz`, `cazadorJ`, `insigniaH`, `guardianF`.
+- **Estructuras jefe:** el Faro (`faro`), el Coro (`coro`, `coroL`), el Archivero (`archivero`), el Arpón del Comprador (`arponcomp`), el cristal (`cristal`).
+- **Las del jugador:** las 19 naves con sus mejoras y los cazas (12 sprites por estilo, 9 estilos).
+
+## Otras cosas pendientes
+
+- **Revisar la tanda 0.53.0 con el usuario:** se hizo sin su revisión previa. Ver el resumen de cambios en el commit de la versión 0.53.0.
+- **Repasar las películas:** de los planos con personajes de campaña se vieron B1 P05 (Ámbar y Tobías), B2 P05 (Ámbar), E2 P01 (el Guardián arrodillado, con las gemas en su sitio), A3 P03 (Hask en la cápsula) y E1 P04b (Ojo Rojo con piezas precursoras). Están cambiados sin ver: los cantores de B2, Venn en D1 P06 y el resto de planos del Guardián (E2, E4). Siguen sin ver de antes: todos los planos del almirante Hask, el operador de radio de la colonia y las siluetas del Velo. Se repasan en `localhost:8642/herramientas/cinematicas/a1.html`.
+- **Un error anterior a todo esto:** el plano «A contraluz» de la primera película llama a `vContraluz`, que no existe en ningún archivo, y falla al prepararse.
+- **Enemigos sin ver en combate:** el bruto, el escudero, el granadero y Ojo Rojo como jefe solo se han visto como sprites sueltos. De la tanda 0.53.0 se vieron en un combate de prueba los balleneros, los soldados, el colono, el cazador y las criaturas pequeñas; los jefes solo como sprites y en los iconos.
+- **Sombreros de la taquilla:** los tres que hay (tricornio, pañuelo, gorro) son provisionales; faltan los diseños y los precios definitivos.
+- **Tirador de la tripulación y pirata base:** `TRIP_TIR2` (Zek, Vex) y `PIR2` son casi el mismo dibujo en dos archivos. Convendría que el tirador saliera de `PIR2`.
+- **Dibujos antiguos que ya no usa el juego:** `CAPT`, `CREWP`, `PIR`, `TIR`, `BRUTO`, `OJO` y compañía siguen en `arte.js`, y los de campaña (`ARPONERO`, `BUG`, `HILADORA`…) en sus archivos, porque los catálogos de `herramientas/` (`disenos.js` de cada campaña, `estilo/`), las maquetas y algún recoloreado antiguo aún salen de ellos. Se podrán borrar cuando no quede nada que los use.

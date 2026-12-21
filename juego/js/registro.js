@@ -85,18 +85,18 @@ const ICS={},ICM={[GM3]:'#45484f',[GM2]:'#5d6068',[GM1]:'#80838b'};const icono=k
 function registrarBase(){
  /* los enemigos a pie comunes, con el dibujo nuevo (enemigos-arte.js) */
  const ea=k=>regS(k,...ENE2[k]);
- ea('pir');ea('tir');ea('bruto');reg('dron',30,25,DRON);regB('bug',36,25,BUG);
- ea('ojo');regB('reina',80,58,f=>T(REINA(f),0,3));
+ ea('pir');ea('tir');ea('bruto');reg('dron',30,25,DRON);regN('bug');
+ ea('ojo');regN('reina');
  /* naves: se amplían al registrarlas (ESC_CAZA para las pequeñas, ESC_NAVE para las grandes) */
  const cz=(k,P)=>reg(k,54,51,()=>SCN(P,ESC_CAZA)),gr=(k,w,h,P)=>reg1(k,Math.ceil(w*ESC_NAVE),Math.ceil(h*ESC_NAVE),SCN(P,ESC_NAVE));
  cz('caza',CAZA());cz('caza2',CAZA('#3a7a72',1));cz('cazaA',CAZA_A());cz('caza2A',CAZA_A(1));
  gr('fragata',54,51,FRAGATA());gr('fragataA',54,51,FRAGATA_A());gr('acorazado',128,84,ACORAZADO());
  ea('escudero');reg('kami',30,26,f=>T(KAMI(f),0,1));ea('cura');reg('torreta',30,31,TORRETA);
- regB('nodriza',51,36,NODRIZA);regB('larva',23,16,LARVA);reg1('minador',54,51,SCN(MINADOR(),ESC_CAZA));reg1('mina',10,10,MINA);
- regS('brasa',53,56,BRASA);
+ regN('nodriza');regN('larva');reg1('minador',54,51,SCN(MINADOR(),ESC_CAZA));reg1('mina',10,10,MINA);
+ regN('brasa');
  /* enemigos nuevos; el bombardero usa el dibujo de la fragata */
  ea('franco');ea('granadero');reg('reparador',45,39,f=>SCN(REPARADOR(f),ESC_CAZA));
- regB('escupidor',36,26,ESCUPIDOR);regB('excavador',36,28,EXCAVADOR);reg('monticulo',28,15,MONTICULO);spr.bombardero=spr.fragata;flash.bombardero=flash.fragata;regB('escarcha',66,52,f=>T(ESCARCHA(f),0,6));gr('centinela',62,58,CENTINELA());
+ regN('escupidor');regN('excavador');regN('monticulo');spr.bombardero=spr.fragata;flash.bombardero=flash.fragata;regN('escarcha');gr('centinela',62,58,CENTINELA());
  /* un sprite por nivel de caza: el nivel 2 y el 3 llevan piezas extra */
  regCazas('industrial');
  /* balleneros y jefes de la ruta del Leviatán (js/leviatan.js) */
