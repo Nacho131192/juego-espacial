@@ -1,6 +1,6 @@
 # Redibujado de personajes: estado y lo que falta
 
-Apuntado el 21 de diciembre de 2026 y puesto al día con el juego en la versión 0.53.1. Sirve para retomar el trabajo en otra sesión.
+Apuntado el 21 de diciembre de 2026 y puesto al día con el juego en la versión 0.53.2. Sirve para retomar el trabajo en otra sesión.
 
 ## Qué se está haciendo
 
@@ -59,6 +59,7 @@ El usuario decidió dejarlos como están, para más adelante si se decide hacerl
 
 ## Otras cosas pendientes
 
+- **Primera ronda de correcciones del usuario (0.53.2):** Brasa enseña los dos ojos (el mechón pasa al otro lado), el ancla del Contramaestre va del revés, hombrera de Venn con armadura más pegada al hombro, capucha nueva del cazador, núcleo de Hask corrido a la derecha, Guardián de obsidiana lisa con gorjal de oro, copia del Guardián más grande (a 0,62) y con destellos, Anciano redondeado (`suave`, `manchaR`), ala izquierda del zángano, corona de cuatro púas centrada en la Hiladora, alas de la Zumbadora que baten más, y la Colmena Madre y el Corazón con dos fotogramas en cada estado.
 - **Revisar la tanda 0.53.0 con el usuario (apuntado a petición suya, para después):** se hizo sin su revisión previa. Ver el resumen de cambios en el commit de la versión 0.53.0. Lo que conviene que mire, por grupos en la maqueta (`?solo=Leviatán`, `Enjambre`, `Velo`, `Arca`, `Criaturas`):
   - las decisiones que se tomaron sin preguntar: Venn sin barba (como su retrato), la comandante como mujer con gorra (como su retrato), Hask con la cara a la vista tras el visor, la máscara del Guardián más grande;
   - los que más cambian respecto al dibujo de antes: Hask con armadura (de robot a armadura sobre el almirante), el Guardián y su copia, Madre Brasa;

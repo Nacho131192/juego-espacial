@@ -102,29 +102,38 @@ const PEZ2=f=>{const x=3,y=4.5+f*.4;
  return[['p',[x-2.4,y-1.8,x+.2,y,x-2.4,y+1.8,x-1.4,y],LHU2,{g:'cola'}],['l',x,y,x+6,y,.7,LHU,{g:'espinazo'}],
   ...[1.4,2.8,4.2].map((d,i)=>['l',x+d,y-1.9+i*.15,x+d+.3,y+1.9-i*.15,.5,LHU,{g:'cost'+i}]),
   ['p',[x+5.4,y-1.9,x+8.4,y-.8,x+9.4,y+.2,x+8,y+1.2,x+5.4,y+1.8],LHU,{g:'cabeza'}],['e',x+7.2,y-.4,.65,.65,LOJO,{glow:1}],pxl(x+5.8,y-1.5,x+8.2,y-.8,'#ffffff',.9),pxl(x+8.2,y+.6,x+9,y+.4,LHU2,.1)]};
-/* el Leviatán Anciano (morro abajo): coraza de escudos de hueso en filas, cresta de rombos, aletas con radios,
-   cicatrices de arpones viejos (con sus cabos), el arpón de oro del Comprador clavado y la cabeza con cuatro ojos y barbas */
-const ANCIANO2=f=>{const C1=LCAR1,C2=LCAR2,C3=LCAR3,C4='#968c76',HU='#ece6da';
- const escudos=[0,1,2,3].flatMap(i=>[['p',[33,19+i*8,40,18+i*8,43,22+i*8,40,26+i*8,34,25.6+i*8],i%2?'#d8d0ba':C1,{g:'eI'+i,s:.6}],['p',[57,18+i*8,64,19+i*8,66,25.6+i*8,60,26+i*8,57,22+i*8],i%2?C2:'#c9c1aa',{g:'eD'+i,s:.6}],
-  pxl(33.4,19.4+i*8,39.6,18.4+i*8,'#ffffff',.9),pxl(57.6,25.6+i*8,65.4,25.4+i*8,'#6a6250',.1),pxr(37+((i*7)%3),21+i*8,.8,.8,LOJO,.9)]);
- return[...nomb('cola',[['p',[50,12,30+f,0,34,8,50,18,66,8,70-f,0],C3,{m:'cuero',g:'cola',s:.6}],pxl(31+f,1,48,11,C1,.95),pxl(69-f,1,52,11,'#6a6250',.15),pxl(40,6,46,11,C4,.2),pxl(60,6,54,11,C4,.2)]),
-  ...nomb('aletas',[['p',[28,32,4,40+f,8,50,30,42],C3,{m:'cuero',g:'aI',s:.6}],['p',[72,32,96,40+f,92,50,70,42],C4,{m:'cuero',g:'aD',s:.6}],
-   ...[0,1,2].map(i=>pxl(26-i*.4,34+i*2.4,8+i*1.4,42+f+i*2.4,C1,.85)),...[0,1,2].map(i=>pxl(74+i*.4,34+i*2.4,92-i*1.4,42+f+i*2.4,'#6a6250',.2))]),
-  ...nomb('cuerpo',[['p',[50,10,66,16,76,32,74,48,66,58,50,62,34,58,26,48,24,32,34,16],C3,{m:'cuero',g:'c',s:1}],['p',[50,10,66,16,76,32,74,48,66,58,50,62],C4,{m:'cuero',g:'c'}],
-   ...escudos,
-   ...[0,1,2,3,4,5].map(i=>['p',[45.6,14+i*6.4,50,10.6+i*6.4,54.4,14+i*6.4,50,17.8+i*6.4],HU,{g:'cresta'+i,s:.5}]),...[0,1,2,3,4,5].map(i=>pxl(46.2,14+i*6.4,50,11.2+i*6.4,'#ffffff',1)),
-   pxl(26,26,36,12,'#f0ead8',.95),pxl(25,32,24.6,46,'#f0ead8',.85),pxl(66.6,16.6,75.6,31.6,'#6a6250',.15),...[[30,40],[70,38],[42,50],[60,52],[28,30]].map(([x,y])=>pxr(x,y,1,1,'#5a5040',.15)),
-   pxl(38,40,44,44,'#8e8670',.3),pxl(58,26,64,30,'#8e8670',.3),pxl(64,44,70,46,'#8e8670',.3)]),
+/* redondea un polígono cerrando sus esquinas (Chaikin): n pasadas. Quita lo geométrico sin cambiar la silueta */
+const suave=(a,n=2)=>{let P=a;for(let k=0;k<n;k++){const Q=[],m=P.length;for(let i=0;i<m;i+=2){const x1=P[i],y1=P[i+1],x2=P[(i+2)%m],y2=P[(i+3)%m];Q.push(x1*.75+x2*.25,y1*.75+y2*.25,x1*.25+x2*.75,y1*.25+y2*.75)}P=Q}return P};
+/* una mancha redonda e irregular: escudos de hueso, verrugas */
+const manchaR=(cx,cy,rx,ry,sem,n=7)=>{const a=[];for(let i=0;i<n;i++){const t=i/n*6.283,k=.82+h2r(sem,i)*.32;a.push(cx+Math.cos(t)*rx*k,cy+Math.sin(t)*ry*k)}return suave(a,2)};
+/* el Leviatán Anciano (morro abajo): piel de cuero viejo, escudos de hueso de tamaños desiguales, la cresta de placas a lo largo
+   del lomo, aletas con radios, cicatrices de arpones viejos (con sus cabos), el arpón de oro del Comprador clavado y la cabeza
+   con cuatro ojos y barbas. Todo redondeado: es un animal, no una nave */
+const ANCIANO2=f=>{const C1=LCAR1,C2=LCAR2,C3=LCAR3,C4='#968c76',HU='#ece6da',SO='#6a6250';
+ const escudos=[[36.6,22,4,3.4],[37.4,30.4,4.4,3.6],[36.4,38.6,3.8,3.2],[38,46.4,3.4,3],[61.4,22.4,3.6,3.2],[62.6,30.6,4.2,3.6],[61.6,38.8,3.8,3.4],[60.2,46.6,3.2,2.8],[30.6,27,2.4,2.2],[69.6,34,2.4,2]]
+  .flatMap(([x,y,rx,ry],i)=>[['p',manchaR(x,y,rx,ry,i+3),x<50?(i%2?'#d8d0ba':C1):(i%2?C2:'#c9c1aa'),{g:'esc'+i,s:.6}],
+   pxl(x-rx*.7,y-ry*.4,x-rx*.1,y-ry*.9,'#ffffff',x<50?.9:.75),pxl(x+rx*.2,y+ry*.8,x+rx*.8,y+ry*.3,SO,.12),...(i%3===0?[pxr(x+.4,y-.2,.8,.8,LOJO,.9)]:[])]);
+ const cresta=[0,1,2,3,4,5].map(i=>{const y=14+i*6.4,w=4.4-Math.abs(i-2.4)*.35;return['p',suave([50-w,y,50,y-3.4,50+w,y,50,y+3.8],1),HU,{g:'cresta'+i,s:.5}]});
+ return[...nomb('cola',[['p',suave([50,13,44,9,36+f,1.4,30+f,0,31,4,36,9,44,15,50,19,56,15,64,9,69,4,70-f,0,64-f,1.4,56,9],2),C3,{m:'cuero',g:'cola',s:.6}],
+   pxl(31.6+f,1.4,47,11.6,C1,.95),pxl(68.4-f,1.4,53,11.6,SO,.15),pxl(40,6.4,46,11.4,C4,.25),pxl(60,6.4,54,11.4,C4,.25)]),
+  ...nomb('aletas',[['p',suave([29,31,18,33,8,37+f,3,41+f,5,46,12,49,22,46,30,42],2),C3,{m:'cuero',g:'aI',s:.6}],['p',suave([71,31,82,33,92,37+f,97,41+f,95,46,88,49,78,46,70,42],2),C4,{m:'cuero',g:'aD',s:.6}],
+   ...[0,1,2].map(i=>pxl(27-i*.6,34+i*2.6,9+i*2,41+f+i*2.2,C1,.8)),...[0,1,2].map(i=>pxl(73+i*.6,34+i*2.6,91-i*2,41+f+i*2.2,SO,.2))]),
+  ...nomb('cuerpo',[['p',suave([50,10,60,12,68,17,74,25,76.4,34,75,44,70,52,62,58.4,50,61.6,38,58.4,30,52,25,44,23.6,34,26,25,32,17,40,12],2),C3,{m:'cuero',g:'c',s:1}],
+   ['p',suave([66,17,72,24,75.6,33,74.4,43,70,51,63,57,66,46,68,34,67,24],2),C4,{m:'cuero',g:'sombra',t:.25}],
+   ...escudos,...cresta,...[0,1,2,3,4,5].map(i=>pxl(46.6+Math.abs(i-2.4)*.35,14+i*6.4,50,10.8+i*6.4,'#ffffff',1)),
+   pxl(27,24,33,16,'#f0ead8',.95),pxl(24.6,30,24.4,40,'#f0ead8',.85),pxl(68,17.6,74.6,26.6,SO,.15),...[[29.6,40.6],[71,40],[43,50.6],[57,52.6],[29,33]].map(([x,y])=>pxr(x,y,1,1,'#5a5040',.15)),
+   pxl(38,41,43,44,'#8e8670',.3),pxl(57,27,62,30,'#8e8670',.3),pxl(64,44,69,46.4,'#8e8670',.3),pxl(44,53,48,55,'#8e8670',.25)]),
   ...nomb('arpones',[['l',22,30,32,36,1.2,LHIE,{g:'arp1'}],['l',76,46,68,50,1.2,LHIE,{g:'arp2'}],['l',36,50,30,58,1.2,LHIE,{g:'arp3'}],
    ['l',22,30,16,26.4,.6,LCAB,{g:'cabo1'}],['l',16,26.4,12,27.6,.6,LCAB,{g:'cabo1b'}],['l',76,46,81,45,.6,LCAB,{g:'cabo2'}],['l',36,50,41,46.4,.6,LCAB,{g:'cabo3'}],
    pxl(22.4,29.6,31.6,35.4,'#a8aeb8',.9),pxr(32,35.6,.8,.8,'#5a2a20',.3),pxr(67.6,49.6,.8,.8,'#5a2a20',.3),
    ['l',60,40,71,29,1.5,'#c8a040',{g:'oro',m:'metal'}],['p',[57.6,41,60.6,38.2,61.6,41.6],'#e0c060',{g:'oroP'}],['e',71,29,1.3,1.3,'#ffd34d',{glow:1}],['e',64.6,35.6,.7,.7,'#ffd34d',{glow:1}],pxl(60.2,39.4,70.6,28.6,'#fff0b0',.9)]),
-  ...nomb('cabeza',[['p',[36,52,64,52,66,62,58,71,50,73,42,71,34,62],C1,{m:'cuero',g:'cab',s:.8}],['p',[50,52,64,52,66,62,58,71,50,73],C2,{m:'cuero',g:'cab'}],
-   ['p',[36.6,54,48,55.4,47.2,57.6,36,57],'#d8d0ba',{g:'ceja1'}],['p',[52,55.4,63.4,54,64,57,52.8,57.6],C2,{g:'ceja2'}],
+  ...nomb('cabeza',[['p',suave([38,52.6,46,51.6,54,51.6,62,52.6,66.4,58,65.4,64.4,60.6,70,54,72.8,50,73.2,46,72.8,39.4,70,34.6,64.4,33.6,58],2),C1,{m:'cuero',g:'cab',s:.8}],
+   ['p',suave([59,53,64.6,55,66.2,60,64.6,65.6,60,70.4,55,72.6,61,64,62,57],2),C2,{m:'cuero',g:'cabS',t:.3}],
+   ['p',suave([36.8,55,42,54.2,48,55.6,47,57.8,41,57.4,36.4,57.6],1),'#d8d0ba',{g:'ceja1'}],['p',suave([52,55.6,58,54.2,63.2,55,63.6,57.6,59,57.4,53,57.8],1),C2,{g:'ceja2'}],
    ['e',42,60,2,1.9,'#1a2a34',{g:'c1'}],['e',58,60,2,1.9,'#1a2a34',{g:'c2'}],['e',42,60,1.4,1.4,LOJO,{glow:1}],['e',58,60,1.4,1.4,LOJO,{glow:1}],
    ['e',45,65,1.3,1.3,LOJO,{glow:1}],['e',55,65,1.3,1.3,LOJO,{glow:1}],pxr(41.6,59.4,.6,.6,'#ffffff',1),pxr(57.6,59.4,.6,.6,'#ffffff',1),
-   ['r',40,68.6,20,2.4,'#3a2a20',{g:'boca',rr:.6}],...[0,1,2,3,4,5,6].map(i=>pxl(41.4+i*2.8,68.8,41+i*2.8,71,HU,.9)),
-   pxl(36.4,53,49.6,52.6,'#ffffff',.9),pxl(34.6,61.6,41.6,70.6,'#f0ead8',.8),pxl(64.6,62,58.4,70.4,'#6a6250',.15),pxl(50,62.6,50,67,C3,.2)])]};
+   ['p',suave([40.6,68.4,50,67.6,59.4,68.4,58.4,70.6,50,71.4,41.6,70.6],2),'#3a2a20',{g:'boca'}],...[0,1,2,3,4,5,6].map(i=>pxl(42+i*2.65,68.6+Math.abs(i-3)*.12,41.8+i*2.65,70.6-Math.abs(i-3)*.1,HU,.9)),
+   pxl(38,53.2,48,52.2,'#ffffff',.9),pxl(35,61,40.6,69,'#f0ead8',.8),pxl(64.8,61.6,59.6,69.6,SO,.15),pxl(50,62.6,50,66.6,C3,.2)])]};
 
 /* ---------- Enjambre ---------- */
 /* una pata de quitina en tres tramos (como las del bicho), del color que se diga. k: grosor */
@@ -133,7 +142,7 @@ const pataQ2=(x,y,dx,dy,w,g,C=Q3,P=Q5,k=1)=>{const kx=x+dx*.45,ky=y+dy*.45-2.6*k
   ['e',kx,ky,.85*k,.85*k,C,{g:g+'r'}],pxl(x,y-.5,kx,ky-.5,C,.8),pxr(kx-.3,ky-.6,.5,.5,QL,.75)]};
 const patasQ2=(pares,f,C,P,k)=>pares.flatMap(([x,y,dx,dy],i)=>pataQ2(x,y,dx,dy,(i%2?1:-1)*(f?1.2:-1.2),'pata'+i,C,P,k));
 /* un ala de membrana (con sus nervios) desde (x,y) hasta la punta (px,py), hacia el lado s */
-const alaQ2=(x,y,px,py,s,c,g)=>[['p',[x,y,px,py,px+s*1.6,py+2.6,x+s*(px-x>0?1:-1)*Math.abs(px-x)*.7,y+3.4],c,{g,t:.82}],
+const alaQ2=(x,y,px,py,s,c,g)=>[['p',[x,y,px,py,px+s*1.6,py+2.6,x+(px-x)*.7,y+3.4],c,{g,t:.82}],
  pxl(x,y+.4,px,py+.4,QB,.95),pxl(x+s*.6,y+1.4,px-s*1.6,py+2.4,'#8a70c8',.5),pxl(x+s*1,y+2.6,px-s*3.4,py+3.6,'#8a70c8',.5)];
 
 /* zángano: avispa del Enjambre. Alas de membrana que baten, cabeza con antenas, tórax y abdomen de anillos con el aguijón verde */
@@ -219,10 +228,10 @@ const HILADORA2=f=>[...nomb('patas',patasQ2([[30,24,-24,-16],[28,30,-26,-4],[28,
  ...nomb('cefalo',[['e',38,18,15,12,Q1,{m:'cuero',g:'cef',s:1}],['e',38,16,10,7.6,Q2,{m:'cuero',g:'cef2'}],['e',38,9.2,3.4,3.4,QVE2,{g:'engaste'}],['e',38,9,2.6,2.6,QVE,{glow:1}],['e',37.4,8.4,.9,.9,'#ffffff',{glow:1}],
   ['e',38,20.4,4.4,3.2,QVE2,{g:'boca'}],['e',38,20.4,2,1.6,QVE,{glow:1}],['p',[33.4,21,35.4,20,35,25.4],QB,{g:'quel1'}],['p',[42.6,21,40.6,20,41,25.4],QB,{g:'quel2'}],
   pxl(26,14,50,14,QB,.8),pxl(24,18,27,10,QL,.9),...[0,1,2].map(i=>pxl(31+i*7,20,33+i*7,26,Q5,.15)),pxl(30,10.6,34,8.4,'#ffffff',.85)]),
- ...nomb('corona',[0,1,2,3,4].flatMap(i=>[['p',[29+i*4.4,30,30.6+i*4.4,24-(i%2)*3,32.4+i*4.4,30],AU,{m:'metal',g:'pua'+i,s:.4}],pxl(29.6+i*4.4,29.6,30.6+i*4.4,24.6-(i%2)*3,'#fff0b0',.95)]))];
+ ...nomb('corona',[[31.4,25.4],[35.8,22],[40.2,22],[44.6,25.4]].flatMap(([c,p],i)=>[['p',[c-1.8,30,c,p,c+1.8,30],AU,{m:'metal',g:'pua'+i,s:.4}],pxl(c-1.2,29.6,c-.1,p+.6,'#fff0b0',.95)]))];
 /* la Reina Zumbadora: polilla gigante. Cuatro alas de escamas con dos ocelos de ámbar, cuerpo peludo de anillos y antenas de pluma */
-const ZUMBADORA2=f=>{const a=f*3;
- return[...nomb('alasB',[['p',[33,28,14,36,12,48,32,34],Q4,{m:'tela',g:'abI',s:.5}],['p',[37,28,56,36,58,48,38,34],Q4,{m:'tela',g:'abD',s:.5}],pxl(32,30,15,46,'#6a4aa8',.6),pxl(38,30,55,46,Q5,.3)]),
+const ZUMBADORA2=f=>{const a=f?6:-2.4,b=f?3:-1.2;
+ return[...nomb('alasB',[['p',[33,28,14,36-b,12,48-b,32,34],Q4,{m:'tela',g:'abI',s:.5}],['p',[37,28,56,36-b,58,48-b,38,34],Q4,{m:'tela',g:'abD',s:.5}],pxl(32,30,15,46-b,'#6a4aa8',.6),pxl(38,30,55,46-b,Q5,.3)]),
   ...nomb('alas',[['p',[35,18,4,4+a,0,24,10,36,33,28],Q3,{m:'tela',g:'aI',s:.8}],['p',[35,18,66,4+a,70,24,60,36,37,28],Q3,{m:'tela',g:'aD',s:.8}],
    ['p',[30,20,9,8+a,5,20,12,31,30,26],Q1,{m:'tela',g:'aI2',t:.45}],['p',[40,20,61,8+a,65,20,58,31,40,26],Q1,{m:'tela',g:'aD2',t:.35}],
    ...[[16,18],[54,18]].flatMap(([x,y],i)=>[['e',x,y+a*.3,6,5,QAMB2,{g:'oc'+i,s:.3}],['e',x,y+a*.3,4.4,3.6,Q5,{g:'oc2'+i}],['e',x,y+a*.3,3.4,3,QVE,{glow:1}],['e',x-.8,y+a*.3-.8,1.2,1.2,'#ffffff',{glow:1}]]),
@@ -240,20 +249,20 @@ const GUSANO2=f=>{const g=f*2;
    pxl(28+c(a)*4,14+s(a)*4,28+c(a)*(R-2),14+s(a)*(R-2),i%2?QB:'#c89ab8',.7),['p',[28+c(a-.12)*8,14+s(a-.12)*8,28+c(a)*11,14+s(a)*11,28+c(a+.12)*8,14+s(a+.12)*8],QB,{g:'dp'+i}]]})),
   ...nomb('boca',[['e',28,14,8,5,'#2a0a1a',{g:'boca'}],['e',28,14.6,5,3,'#4a0a2a',{g:'garg'}],...[0,1,2,3,4,5].map(i=>['p',[22+i*2.4,12,23.2+i*2.4,16,24.4+i*2.4,12],QB,{g:'d'+i}]),['e',28,15.4,3,2,QVE,{glow:1}]])]};
 /* la Colmena Madre: el ojo enorme de la colmena (iris amarillo y pupila de rendija) en su cerco de quitina, con ocho púas y cuatro nodos verdes */
-const COLMENAMADRE2=f=>{const g=f*2;
+const COLMENAMADRE2=(f,an=0)=>{const g=f*2+an*1.6;
  return[...nomb('puas',[0,1,2,3,4,5,6,7].flatMap(i=>{const a=i*Math.PI/4,c=Math.cos,s=Math.sin;return[['p',[52+c(a-.35)*16,42+s(a-.35)*14,52+c(a)*(46+g),42+s(a)*(38+g),52+c(a+.35)*16,42+s(a+.35)*14],i%2?Q1:Q3,{m:'cuero',g:'pua'+i,s:.6}],
    pxl(52+c(a-.2)*18,42+s(a-.2)*16,52+c(a)*(44+g),42+s(a)*(36+g),i<4?Q5:QL,i<4?.15:.8)]})),
-  ...nomb('nodos',[0,2,4,6].flatMap(i=>{const a=i*Math.PI/4,x=52+Math.cos(a)*34,y=42+Math.sin(a)*28;return[['e',x,y,3.6,3.6,QVE2,{g:'nodo'+i}],['e',x,y,2.6,2.6,QVE,{glow:1}],['e',x-.8,y-.8,.9,.9,'#ffffff',{glow:1}]]})),
+  ...nomb('nodos',[0,2,4,6].flatMap(i=>{const a=i*Math.PI/4,x=52+Math.cos(a)*(34+an*.8),y=42+Math.sin(a)*(28+an*.8);return[['e',x,y,3.6,3.6,QVE2,{g:'nodo'+i}],['e',x,y,2.6+an*.5,2.6+an*.5,QVE,{glow:1}],['e',x-.8,y-.8,.9,.9,'#ffffff',{glow:1}]]})),
   ...nomb('ojo',[['e',52,42,23,20,Q4,{m:'cuero',g:'cerco',s:1}],...[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>{const a=i*Math.PI/6+.26;return['p',[52+Math.cos(a-.2)*18,42+Math.sin(a-.2)*15.6,52+Math.cos(a)*22.6,42+Math.sin(a)*19.6,52+Math.cos(a+.2)*18,42+Math.sin(a+.2)*15.6],i%2?Q3:Q1,{g:'pl'+i}]}),
-   ['e',52,42,16,13.6,'#2a1040',{g:'parpado'}],['e',52,42,14,12,'#f0e0a0',{g:'blanco'}],['e',52,42,8.4,10,QOJ,{glow:1}],['e',52,42,6,8,'#ffb83a',{glow:1}],['e',52,42,2.6+Math.max(0,f)*.4,8,'#1a1020',{g:'pupila'}],
+   ['e',52,42,16,13.6,'#2a1040',{g:'parpado'}],['e',52,42,14,12,'#f0e0a0',{g:'blanco'}],['e',52,42,8.4,10,QOJ,{glow:1}],['e',52,42,6+an*.4,8+an*.4,'#ffb83a',{glow:1}],['e',52,42,2.6+Math.max(0,f)*.4-an*.5,8,'#1a1020',{g:'pupila'}],
    ['e',48.6,37.4,1.6,1.6,'#ffffff',{glow:1}],pxl(40,34,46,30,'#ffffff',.9),pxl(38,48,42,52,'#a89060',.3),...[0,1,2,3].map(i=>pxl(44+i*5,33.4,45+i*5,35.4,'#c8a060',.4)),
    pxl(30.6,30,36,24,QL,.85),pxl(70,56,74,50,Q5,.1)])]};
 /* el Corazón de la Colmena: corazón de carne con venas, el núcleo verde y el rombo de luz que late dentro */
-const CORAZONCOLMENA2=f=>[...nomb('venas',[0,1,2,3,4,5].flatMap(i=>{const a=i*1.05+.3,c=Math.cos,s=Math.sin;return[['l',28+c(a)*14,26+s(a)*12,28+c(a)*21,26+s(a)*18,1.8,QMEM2,{g:'v'+i,m:'cuero'}],['l',28+c(a)*21,26+s(a)*18,28+c(a+.2)*27,26+s(a+.2)*24,1.1,QMEM2,{g:'vb'+i}],
+const CORAZONCOLMENA2=(f,an=0)=>[...nomb('venas',[0,1,2,3,4,5].flatMap(i=>{const a=i*1.05+.3,c=Math.cos,s=Math.sin;return[['l',28+c(a)*14,26+s(a)*12,28+c(a)*21,26+s(a)*18,1.8,QMEM2,{g:'v'+i,m:'cuero'}],['l',28+c(a)*21,26+s(a)*18,28+c(a+.2)*27,26+s(a+.2)*24,1.1,QMEM2,{g:'vb'+i}],
   ['l',28+c(a)*21,26+s(a)*18,28+c(a-.25)*26,26+s(a-.25)*23,.8,QMEM2,{g:'vc'+i}],pxl(28+c(a)*15,26+s(a)*13-.5,28+c(a)*20,26+s(a)*17-.5,'#b08aa8',.7)]})),
- ...nomb('corazon',[['e',28,26,20+f,18+f,'#7a3a5a',{m:'cuero',g:'carne',s:1}],['e',25,23,13,11,'#9a4a6a',{m:'cuero',g:'carne2',t:.62}],
+ ...nomb('corazon',[['e',28,26,20+f+an*.8,18+f+an*.8,'#7a3a5a',{m:'cuero',g:'carne',s:1}],['e',25,23,13,11,'#9a4a6a',{m:'cuero',g:'carne2',t:.62}],
   ['p',[14,22,18,14,24,10,22,16,18,22],'#a85a7a',{m:'cuero',g:'lobulo'}],...[[12,28],[20,38],[38,36],[44,22]].map(([x,y],i)=>pxl(x,y,x+3,y+1+i%2,'#4a1a34',.15)),
-  ['e',28,26,10.4,9.4,QVE2,{g:'nucleo',s:.4}],['e',28,26,8,7.4,'#1a3a24',{g:'nucleo2'}],['p',[28,17,33,26,28,35,23,26],'#ffe08a',{glow:1}],['p',[28,20,31,26,28,32,25,26],'#ffffff',{glow:1}],
+  ['e',28,26,10.4,9.4,QVE2,{g:'nucleo',s:.4}],['e',28,26,8,7.4,'#1a3a24',{g:'nucleo2'}],['p',[28,17-an*.6,33+an*.6,26,28,35+an*.6,23-an*.6,26],'#ffe08a',{glow:1}],['p',[28,20,31,26,28,32,25,26],'#ffffff',{glow:1}],
   pxl(14,20,20,12,'#e0a8c8',.9),...[0,1,2].map(i=>pxl(18+i*8,38+f,20+i*8,44+f,QVE,.6)),pxr(16,17,1,1,'#f0c8d8',1)])];
 
 /* ---------- Velo ---------- */
@@ -309,8 +318,8 @@ Object.assign(NUEVO2,{bug:[36,26,BUG2,.72],nodriza:[51,40,NODRIZA2,.72],larva:[2
  sacoesp:[Math.ceil(22*ESC_NAVE),Math.ceil(24*ESC_NAVE),f=>SCN(SACOESP2(f),ESC_NAVE),.8],colmenaflot:[Math.ceil(44*ESC_NAVE),Math.ceil(40*ESC_NAVE),f=>SCN(COLMENAFLOT2(f),ESC_NAVE),.85],
  nidosup:[Math.ceil(22*ESC_NAVE),Math.ceil(20*ESC_NAVE),f=>SCN(NIDOSUP2(f),ESC_NAVE),0],
  hiladora:[76,58,HILADORA2,.72],zumbadora:[70,54,ZUMBADORA2,.72],gusano:[56,66,GUSANO2,.72],
- colmenamadre:[Math.ceil(110*ESC_COLMENA),Math.ceil(84*ESC_COLMENA),()=>SCN(COLMENAMADRE2(0),ESC_COLMENA),0,1],colmenamadreL:[Math.ceil(110*ESC_COLMENA),Math.ceil(84*ESC_COLMENA),()=>SCN(COLMENAMADRE2(1),ESC_COLMENA),0,1],
- corazoncolmena:[56,52,()=>CORAZONCOLMENA2(0),0,1],corazonL:[56,52,()=>CORAZONCOLMENA2(1),0,1],
+ colmenamadre:[Math.ceil(110*ESC_COLMENA),Math.ceil(84*ESC_COLMENA),f=>SCN(COLMENAMADRE2(0,f),ESC_COLMENA),0],colmenamadreL:[Math.ceil(110*ESC_COLMENA),Math.ceil(84*ESC_COLMENA),f=>SCN(COLMENAMADRE2(1,f),ESC_COLMENA),0],
+ corazoncolmena:[56,52,f=>CORAZONCOLMENA2(0,f),0],corazonL:[56,52,f=>CORAZONCOLMENA2(1,f),0],
  astilla:[20,18,ASTILLA2,.72],astillaM:[12,11,f=>SC(ASTILLA2(f),.6),.72],prismatico:[32,36,PRISMATICO2,.78],lente:[22,22,LENTE2,.72],
  cascaron:[30,24,()=>CASCARON2(0),.72],cascaronA:[30,24,()=>CASCARON2(1),.72],fantasma:[24,26,FANTASMA2,.72],
  espina:[Math.ceil(24*ESC_NAVE),Math.ceil(24*ESC_NAVE),f=>SCN(ESPINA2(f),ESC_NAVE),0],espinaM:[Math.ceil(13*ESC_NAVE),Math.ceil(13*ESC_NAVE),f=>SCN(SC(ESPINA2(f),.6),ESC_NAVE),0],
