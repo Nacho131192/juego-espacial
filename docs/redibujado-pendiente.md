@@ -13,7 +13,7 @@ En orden de prioridad. El detalle de cada punto está más abajo, en «Otras cos
 5. **Limpieza de código:** que el tirador de la tripulación (`TRIP_TIR2`) salga del pirata base (`PIR2`), y borrar los dibujos antiguos cuando nada los use.
 6. **Fuera del plan por decisión del usuario:** naves, drones y estructuras de jefe.
 
-Además: todo está en commits locales hasta la 0.53.2, sin subir a GitHub, y `npm run pruebas` sigue sin pasarse (se pasa cuando el usuario pida subir).
+Además: ~~todo está en commits locales~~, subido a GitHub (`main`) el 21-12-2026 con la versión 0.54.0, sin pasar `npm run pruebas` porque el usuario pidió subir sin pasarlas; siguen pendientes.
 
 Herramientas de arte instaladas el mismo día, fuera del juego, en `C:\Users\nache\Documents\PROYECTOS\herramientas-arte` y registradas como habilidades de Claude Code: pxl (pixel art, con `pxl lint` para revisar sprites y un modo para anotar encima), vex (vectorial), kiln (3D), loom (texturas) y chirp (sonido). No están enganchadas al juego, que dibuja con su propio motor (`gfx.js`).
 

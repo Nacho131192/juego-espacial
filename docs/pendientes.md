@@ -1,6 +1,6 @@
 # Pendientes
 
-Lista de cosas que se dejan para más adelante. Se apuntó el 16-12-2026, al terminar la campaña del Leviatán (versión 0.14.0), y se repasó el 21-12-2026 con el juego en la versión 0.53.2: lo hecho está tachado. El detalle de lo hecho está en [campana-leviatan.md](campana-leviatan.md) y la historia general, en [historia.md](historia.md). Lo del redibujado de personajes se lleva aparte, en [redibujado-pendiente.md](redibujado-pendiente.md).
+Lista de cosas que se dejan para más adelante. Se apuntó el 16-12-2026, al terminar la campaña del Leviatán (versión 0.14.0), y se repasó el 21-12-2026 con el juego en la versión 0.54.0: lo hecho está tachado. El detalle de lo hecho está en [campana-leviatan.md](campana-leviatan.md) y la historia general, en [historia.md](historia.md). Lo del redibujado de personajes se lleva aparte, en [redibujado-pendiente.md](redibujado-pendiente.md).
 
 ## Para cuando estén todas las campañas (ya están las cuatro)
 1. ~~**Cinemáticas** acordes con la historia y con cada campaña.~~ Hechas las 20 piezas del guion (A1 a F5) y los dos tramos jugables del prólogo (J1 y J2), versiones 0.28.0 a 0.37.0, con voces, y repasadas con los dibujos nuevos en la 0.53.1. Detalle en [seguir-cinematicas.md](seguir-cinematicas.md). **Queda:**
@@ -8,6 +8,8 @@ Lista de cosas que se dejan para más adelante. Se apuntó el 16-12-2026, al ter
    - validar el guion del prólogo (J1, A2, J2, A3) y cerrar las decisiones abiertas de la [biblia](guion/00-biblia.md) y las cinco de J1 y J2;
    - medir en un móvil lo que tarda en prepararse cada película (unos 6 s en el ordenador) y, si hace falta, guardar los decorados ya pintados;
    - detalles de A1: el guardia no bosteza ni se rasca, la frase lenta de Vantor y la de Hessel, muy baja, y probarla con el resto de capitanes y naves.
+   - ~~ambiente y efectos propios en las películas A2 a F4~~: hecho en la 0.54.0 con chirp (detalle en [seguir-cinematicas.md](seguir-cinematicas.md)). **Queda:** oírlas dentro de las películas y ajustar el volumen del ambiente y de los efectos frente a la música y las voces (solo se ha reproducido B2); decidir si los planos de colmena y colonia del Enjambre llevan otro ambiente (los dos que había se quitaron porque no gustaban) y si el blanco de E3 P05 debe quedar en silencio total;
+   - tres cosas vistas en los planos del Arca revisados el 21-12-2026: el holograma de Hask (E1 P06b) se ve casi sólido, el Guardián arrodillado parece un busto sin piernas y al final de E4 P02 el capitán casi no se ve en la oscuridad.
 2. ~~**Abordajes nuevos:** diseñar interiores de abordaje acordes con cada campaña.~~ Hecho en la versión 0.45.0 (escenarios nuevos de abordaje, tierra y espacio de todas las campañas).
 3. **Revisión paso a paso** de todo. ~~El punto que había apuntado (que el jefe no saliera en la carta como un personaje flotando)~~ se resolvió en las versiones 0.42 a 0.44: ahora se ve su lugar. **Queda** la revisión en sí, que no se ha empezado.
 
@@ -30,7 +32,16 @@ Lista de cosas que se dejan para más adelante. Se apuntó el 16-12-2026, al ter
 - ~~**Armas «Colmena» en cofres y nidos**~~: hecho en la 0.46.0 para los nidos (30 % al ganar un combate infestado); en cofres se decidió que no.
 - ~~**Campaña que falta:** el Arca~~: terminada en la versión 0.27.0. Plan en [campana-arca.md](campana-arca.md).
 - **Equilibrio de la nave cazadora del Comprador** (0.45.0): probar jugando sus números.
-- **Subir a GitHub:** todo está en commits locales desde hace muchas versiones. Antes de subir hay que pasar `npm run pruebas`.
+- ~~**Subir a GitHub**~~: subido a `main` el 21-12-2026 con la versión 0.54.0, sin pasar `npm run pruebas` (el usuario pidió subir sin pasarlas). **Queda** pasar `npm run pruebas` y arreglar lo que salga.
+- **Herramientas de arte** (pxl, vex, kiln, loom, chirp) instaladas fuera del juego; de momento solo se usa chirp, para el sonido de las películas (`herramientas/sonido-cine/`). Para pasar los sonidos a MP3 se instaló el paquete de Python `lameenc`.
+
+## Redibujado de personajes: lo que queda
+Detalle en [redibujado-pendiente.md](redibujado-pendiente.md).
+- Ver los jefes en combate (el bruto, el escudero, el granadero, Ojo Rojo y los jefes y lugartenientes de campaña solo se han visto como sprites sueltos).
+- Que el usuario revise las decisiones de la tanda 0.53.0 que se tomaron sin preguntar: Venn sin barba, la comandante como mujer con gorra, Hask con la cara a la vista y la máscara del Guardián más grande.
+- Sombreros de la taquilla: los tres son provisionales; faltan los diseños y los precios definitivos.
+- Limpieza de código: que el tirador de la tripulación (`TRIP_TIR2`) salga del pirata base (`PIR2`) y borrar los dibujos antiguos cuando nada los use.
+- Fuera del plan por decisión del usuario: drones, naves y estructuras de jefe.
 
 ## Reglas de trabajo que siguen en pie
 - Antes de empezar cualquier trabajo, se explica el plan y se espera a que se valide.
