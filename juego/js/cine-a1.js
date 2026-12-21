@@ -371,6 +371,21 @@ function cinematicaA1(cb,opc={}){
  const cargaClip=n=>(!AC||!BUS||location.protocol==='file:')?cargarVoz(n):fetch(VOZD+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(buf=>({dur:buf.duration,play:(v=1)=>{
    const sc=AC.createBufferSource(),g=AC.createGain();sc.buffer=buf;g.gain.value=Math.min(1.4,(OPC.sonido??.6)*1.5*v);sc.connect(g);g.connect(BUS.comp);sc.start();return()=>{try{g.gain.setTargetAtTime(0,AC.currentTime,.03);sc.stop(AC.currentTime+.15)}catch(e){}}}})).catch(()=>cargarVoz(n));
  const necesarias=[...new Set(LISTA.flatMap(p=>p.voces.map(v=>v[0])))],VOCES={};
+ /* SONIDO PROPIO de las películas (hecho con chirp en herramientas/sonido-cine, en audio/cine-sonido): el ambiente de cada plano
+    (p.amb; si no lo dice, el de la película, DEF.ambC; null = ninguno) suena en bucle y funde al cambiar, y los efectos 'fx_…'
+    van en p.son como los demás: [segundo, 'fx_nombre', volumen]. */
+ const SND={},VAMB=.9,VFX=.9,ambDe=p=>p.amb!==undefined?p.amb:(DEF&&DEF.ambC)||null;
+ const sndNec=[...new Set(LISTA.flatMap(p=>[ambDe(p),...(p.son||[]).map(s=>s[1]).filter(s=>/^fx_/.test(s))]).filter(Boolean))];
+ const cargaSnd=n=>(!AC||location.protocol==='file:')?Promise.resolve():fetch('audio/cine-sonido/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(buf=>{SND[n]=buf}).catch(()=>{});
+ let ambA=null;const fxVivos=[];
+ /* el bucle va de 0,5 s a 12,5 s: el archivo lleva un segundo de más para que el silencio que mete el MP3 al principio no se oiga */
+ const ponAmb=n=>{if(!AC||!BUS||(ambA&&ambA.n===n))return;const t=AC.currentTime;
+  if(ambA){const v=ambA;v.g.gain.setTargetAtTime(0,t,.35);setTimeout(()=>{try{v.src.stop()}catch(e){}},2500);ambA=null}
+  if(!n||!SND[n])return;const src=AC.createBufferSource(),g=AC.createGain();src.buffer=SND[n];src.loop=true;src.loopStart=.5;src.loopEnd=Math.min(12.5,SND[n].duration);
+  g.gain.value=0;g.gain.setTargetAtTime(VAMB,t,.4);src.connect(g);g.connect(BUS.sfx);src.start(t,.5);ambA={n,src,g}};
+ const fxSnd=(n,v=1)=>{if(!AC||!BUS||!SND[n])return;const src=AC.createBufferSource(),g=AC.createGain();src.buffer=SND[n];g.gain.value=v*VFX;src.connect(g);g.connect(BUS.sfx);src.start();fxVivos.push({src,g});src.onended=()=>{const i=fxVivos.findIndex(o=>o.src===src);if(i>=0)fxVivos.splice(i,1)}};
+ /* los efectos siguen sonando al cambiar de plano (la cola de un golpe pasa al siguiente) y se cortan al cerrar la película */
+ const callaFx=()=>{for(const{src,g}of fxVivos)try{g.gain.setTargetAtTime(0,AC.currentTime,.05);src.stop(AC.currentTime+.3)}catch(e){}fxVivos.length=0};
 
  /* ---------- reproducción ---------- */
  const TEMA0=DEF&&DEF.mus!==undefined?DEF.mus:'prologo';/* un plano puede llevar su propio tema (p.tema) */
@@ -378,7 +393,7 @@ function cinematicaA1(cb,opc={}){
  const volM=k=>{if(BUS)BUS.mus.gain.setTargetAtTime(volMus()*VM*k,AC.currentTime,.08)};
  const parar=()=>{for(const s of activas)try{s.parar()}catch(e){}activas=[];volM(1)};
  /* cb recibe true si el jugador la ha saltado (botón o Esc), para no encadenarle otra detrás */
- const cerrar=salt=>{if(!vivo)return;vivo=0;parar();MUS.forzado=null;AMB.forzado=null;if(BUS)volumenes();c.remove();btn.remove();removeEventListener('keydown',tecla);escena=escPrev;cb&&cb(salt===true)};
+ const cerrar=salt=>{if(!vivo)return;vivo=0;parar();ponAmb(null);callaFx();MUS.forzado=null;AMB.forzado=null;if(BUS)volumenes();c.remove();btn.remove();removeEventListener('keydown',tecla);escena=escPrev;cb&&cb(salt===true)};
  const dv=(n,o)=>(VOCES[n]&&VOCES[n].dur)||(o&&o.d)||2.5;
  /* con las voces ya cargadas: si una frase dura más que su hueco, el plano va más despacio (p.k) desde que empieza la primera frase (p.a0),
     y así la imagen, los efectos y las voces siguen casando. Solo en las películas nuevas; como mucho, al doble de su duración */
@@ -386,7 +401,7 @@ function cinematicaA1(cb,opc={}){
    if(p.dur>v[1]+.5)k=Math.max(k,(d+.5)/(p.dur-v[1]));if(ant&&v[1]>ant[0])k=Math.max(k,(ant[1]+.3)/(v[1]-ant[0]));ant=[v[1],d];if(p.a0==null)p.a0=v[1]}p.k=Math.min(2,k);p.a0=p.a0||0}};
  const real=(p,t)=>{const k=p.k||1,a0=p.a0||0;return t<a0?t:a0+(t-a0)*k};
  const durDe=p=>Math.max(real(p,p.dur),...p.voces.filter(v=>!(v[3]&&v[3].cola)).map(([n,a,,o])=>real(p,a)+dv(n,o)+.5));
- const entra=()=>{t0=performance.now();sonados={};pasoT=0;disp.on=0;comp.on=0;const st=$('#estado');if(st&&LISTA[iP])st.textContent=LISTA[iP].n};
+ const entra=()=>{t0=performance.now();sonados={};pasoT=0;disp.on=0;comp.on=0;if(pausaT==null&&LISTA[iP])ponAmb(ambDe(LISTA[iP]));const st=$('#estado');if(st&&LISTA[iP])st.textContent=LISTA[iP].n};
  /* TRANSICIONES entre planos. Por defecto, fundido a negro. Un plano puede entrar por 'tramado' (el anterior se deshace en una trama ordenada,
     en 16 pasos, sin mezclar colores) o por 'corte' (seco). Se declaran en el plano (p.trans) o en CINE.TRANS por su nombre ('B1 P04') */
  const transDe=p=>p?(p.trans||(CINE.TRANS&&CINE.TRANS[p.n.split(' ·')[0]])||''):'',T_TRAMA=.7;
@@ -395,14 +410,14 @@ function cinematicaA1(cb,opc={}){
  const siguiente=()=>{parar();if(transDe(LISTA[iP+1])==='tramado'){snap.drawImage(F,0,0);haySnap=1}else haySnap=0;iP++;if(iP>=LISTA.length){cerrar();return}entra()};
  const tecla=e=>{if(e.key==='Escape'){e.preventDefault();cerrar(true)}else if([' ','Enter'].includes(e.key)){e.preventDefault();siguiente()}};
  c.addEventListener('pointerdown',siguiente);btn.addEventListener('click',e=>{e.stopPropagation();cerrar(true)});addEventListener('keydown',tecla);
- window.A1cerrar=cerrar;window.A1ir=(p,t)=>{parar();iP=Math.max(0,LISTA.indexOf(PLANOS[p]));pausaT=t;alarma.on=0;entra()};window.A1A=A;window.A1irL=(i,t)=>{parar();iP=i;pausaT=t;alarma.on=0;entra()};window.A1dur=LISTA.map(p=>[p.n,p.dur]);window.A1F=c;
+ window.A1cerrar=cerrar;window.A1snd=()=>({amb:ambA&&ambA.n,cargados:Object.keys(SND).length,nec:sndNec.length,faltan:sndNec.filter(n=>!SND[n]),fx:fxVivos.length});window.A1ir=(p,t)=>{parar();iP=Math.max(0,LISTA.indexOf(PLANOS[p]));pausaT=t;alarma.on=0;entra()};window.A1A=A;window.A1irL=(i,t)=>{parar();iP=i;pausaT=t;alarma.on=0;entra()};window.A1dur=LISTA.map(p=>[p.n,p.dur]);window.A1F=c;
  /* un solo cuadro pendiente cada vez (A1cuadro permite avanzar a mano con la página en segundo plano, para las comprobaciones) */
  let rafP=0;const pide=()=>{if(!rafP){rafP=1;requestAnimationFrame(()=>{rafP=0;cuadro()})}};window.A1cuadro=()=>cuadro();
  function cuadro(){if(!vivo)return;const tC=performance.now(),p=LISTA[iP],kp=p.k||1,a0=p.a0||0,tr=pausaT!=null?real(p,pausaT):(performance.now()-t0)/1000,t=tr<a0?tr:a0+(tr-a0)/kp,Dd=durDe(p);/* tr: tiempo real; t: tiempo del plano */
   MUS.intForzado=p.musica;if(p.tema!==undefined||TEMA0!==MUS.forzado)MUS.forzado=p.tema!==undefined?p.tema:TEMA0;
   if(pausaT==null){
    p.voces.forEach(([n,a,,o={}],k)=>{if(t>=a&&!sonados['v'+k]){sonados['v'+k]=1;const v=VOCES[n];if(v&&v.dur){const pa=v.play(o.vol??1);activas.push({parar:pa});if(o.hasta)setTimeout(pa,o.hasta*1000);if(o.baja!==0){volM(.35);setTimeout(()=>{if(vivo)volM(1)},v.dur*1000)}}}});
-   (p.son||[]).forEach(([a,s],k)=>{if(t>=a&&!sonados['s'+k]){sonados['s'+k]=1;if(s==='ruidoTV'){for(let i=0;i<6;i++)nota(2000+Math.random()*4000,i*.05,.12,.03,'sawtooth')}else sfx(s)}});
+   (p.son||[]).forEach(([a,s,v],k)=>{if(t>=a&&!sonados['s'+k]){sonados['s'+k]=1;if(s==='ruidoTV'){for(let i=0;i<6;i++)nota(2000+Math.random()*4000,i*.05,.12,.03,'sawtooth')}else if(/^fx_/.test(s))fxSnd(s,v);else sfx(s)}});
    (p.ton||[]).forEach(([a,fn],k)=>{if(t>=a&&!sonados['t'+k]){sonados['t'+k]=1;fn()}});
    if(p.mudo){const m=t>=p.mudo[0]&&t<p.mudo[1];if(m!==!!sonados.mudo){sonados.mudo=m;volM(m?0:1)}}
    sonarAlarma(t)}
@@ -426,7 +441,7 @@ function cinematicaA1(cb,opc={}){
   for(let i=0;i<lista.length;i++){const a=performance.now();try{lista[i].pre&&await lista[i].pre()}catch(e){window.A1err='recursos '+lista[i].n+': '+e.message;console.error('recursos',lista[i].n,e)}window.A1tiempos[lista[i].n]=Math.round(performance.now()-a);
    cartel('PREPARANDO LA PELÍCULA… '+Math.round((i+1)/lista.length*100)+' %');await new Promise(r=>setTimeout(r,0));if(!vivo)return}
   window.A1carga=Math.round(performance.now()-T0);
-  if(pausaT==null)await Promise.race([Promise.all(necesarias.map(n=>cargaClip(archivo(n)).then(v=>{VOCES[n]=v}))),new Promise(r=>setTimeout(r,6000))]);encadena();
+  if(pausaT==null)await Promise.race([Promise.all([...necesarias.map(n=>cargaClip(archivo(n)).then(v=>{VOCES[n]=v})),...sndNec.map(cargaSnd)]),new Promise(r=>setTimeout(r,6000))]);encadena();
   window.A1voces=LISTA.map(p=>[p.n,+(p.k||1).toFixed(2),+durDe(p).toFixed(1),...p.voces.map(v=>v[0]+(VOCES[v[0]]&&VOCES[v[0]].dur?' '+VOCES[v[0]].dur.toFixed(1):' SIN'))]);
   if(!vivo)return;MUS.forzado=TEMA0;MUS.intForzado=0;AMB.forzado=DEF&&DEF.amb!==undefined?DEF.amb:'pirata';if(BUS)volM(1);entra();window.A1lista=1;pide()})();
  return LISTA.map(p=>p.n)}

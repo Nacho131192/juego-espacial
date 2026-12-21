@@ -197,6 +197,14 @@ Los dos tramos del guion (`docs/guion/01-ojo-rojo.md`) están hechos en `juego/j
 
 **Límites:** entre un tramo y la cinemática siguiente hay una espera de 1 a 2 s (se pintan los decorados de A2), y al empezar J2 unos 0,7 s (se pinta Puerto Garfio): la huida no es del todo «sin cortes». De A1 a J1 se pasa con la puerta de la bodega abriéndose, pero A1 es de perfil y el juego se ve desde arriba. Puerto Garfio se aleja deslizándose, no encogiendo (encoger un dibujo tramado lo emborrona).
 
+## Ambiente y efectos propios (21-12-2026, versión 0.54.0)
+
+- **Qué es:** hasta ahora las películas A2 a F4 tenían voces, música y algún efecto del juego, pero ningún ambiente (`amb:null`). Ahora cada plano tiene su ambiente de fondo y efectos hechos a propósito. A1 sigue con su ambiente de siempre.
+- **Los sonidos:** se hacen con chirp en `herramientas/sonido-cine/cine.cx.js` (10 ambientes en bucle de 12 s y 27 efectos), y `herramientas/sonido-cine/exportar.py` los pasa a MP3 en `juego/audio/cine-sonido/` (2,1 MB). El usuario los escuchó y pidió quitar los ambientes de la colmena y la colonia y rehacer el salto, el holograma (al encenderse y al apagarse), el enjambre y la gema que se apaga.
+- **Cómo se usan** (`cine-a1.js`): `ambC` en la película es su ambiente por defecto; `amb` en un plano lo cambia (o lo calla con null), con fundido. Los efectos van en `son` como los demás, con su nombre `fx_…` y un volumen opcional: `[2.2,'fx_arpon_clava',.8]`. Los efectos no se cortan al cambiar de plano; sí al cerrar la película. El bucle de los ambientes va de 0,5 s a 12,5 s, porque el MP3 mete un poco de silencio al principio.
+- **Sustituidos:** los efectos provisionales del juego que hacían de holograma (`escudo` en A2 P04, B2 P08 y E1 P06b) y de arpón (`canon` y `golpeMetal` en B1 P06) pasan a ser los nuevos.
+- **Comprobado:** todos los nombres usados existen, los ocho archivos pasan la sintaxis y B2 se ha reproducido con el ambiente cambiando por plano, el silencio de «Silencio» y los efectos sonando. **Sin comprobar:** nadie lo ha oído dentro de las películas; los volúmenes de ambiente (`VAMB`) y efectos (`VFX`) son una primera estimación.
+
 ## Lo siguiente
 
 1. **Preparación en móvil, sin medir.** Antes de empezar, la cinemática pinta sus decorados: unos 6 segundos en este ordenador, con un cartel de «Preparando la película». En un móvil puede tardar bastante más. La solución prevista es guardar los decorados ya pintados como imágenes (solo la nave del hangar depende de la partida).

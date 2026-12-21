@@ -17,26 +17,26 @@ function planosF4(K){const{f,suma,halo,cono,gema,motivo,golpe,nota,opc}=K,{letra
  const polvo=t=>{for(let i=0;i<40;i++){const x=(h2(i,1)*FW+t*3*(1+h2(i,2)))%FW,y=h2(i,3)*FH,b=.5+.5*Math.sin(t*1.4+i);f.fillStyle=`rgba(200,214,240,${.3*b})`;f.fillRect(sn(x),sn(y),.67,.67)}};
 
  /* P01 · el cristal: negro. La carta, sola. La cara de la campaña que acabas de ganar se enciende desde dentro y se queda fija */
- PL.push({n:'F4 P01 · El cristal',dur:6.2,musica:0,mudo:[0,7],ton:[[2.4,()=>timbre()],[2.5,()=>golpe(.16)]],
+ PL.push({n:'F4 P01 · El cristal',dur:6.2,musica:0,mudo:[0,7],son:[[2.3,'fx_fragmento']],ton:[[2.4,()=>timbre()],[2.5,()=>golpe(.16)]],
   dib(t){const on=ease((t-2.4)/.9),fl=1-cl(Math.abs(t-2.5)/.35);f.fillStyle='#020204';f.fillRect(0,0,FW,FH);polvo(t);
    if(on>0)suma(()=>{for(let i=0;i<10;i++){const a=i/10*6.283+t*.16;cono(320,139,a,.04,300,`rgba(${rgb},${.05*on})`)}if(fl>0)halo(320,139,220*fl,`rgba(255,255,255,${.5*fl})`)});
    cristal(320,139,56,t,on)}});
  /* P02 · el título: a un lado del cristal, el nombre del final y una frase */
- PL.push({n:'F4 P02 · El título',dur:6.6,musica:0,mudo:[0,7],ton:[[.8,()=>motivo(.05)]],
+ PL.push({n:'F4 P02 · El título',dur:6.6,musica:0,mudo:[0,7],son:[[1.2,'fx_golpe_titulo',.7]],ton:[[.8,()=>motivo(.05)]],
   dib(t){const cx=lerp(320,170,ease(t/1.4)),a=ease((t-3)/.8),b=ease((t-4)/.8);f.fillStyle='#020204';f.fillRect(0,0,FW,FH);polvo(t+6.2);cristal(cx,139,56,t+6.2,1);
    letras(tit,430,122,frio?30:34,t,1.2,'#eaf2ff',.06);
    f.globalAlpha=a;f.textAlign='center';f.fillStyle=`rgba(${rgb},.7)`;f.fillRect(318,132,224,.67);f.font='14px "Jersey 10"';f.fillStyle='#0b0a10';f.fillText(fra,430.67,150.67);f.fillStyle='#c8d4e6';f.fillText(fra,430,150);
    f.globalAlpha=b;f.font='8px Silkscreen';f.fillStyle=`rgb(${rgb})`;f.fillText('LA CARTA GUARDA UNA LUZ MÁS · '+n+' DE 3',430,178);
    for(let i=0;i<3;i++){f.fillStyle=i<n?`rgb(${rgb})`:'#2a3040';f.fillRect(414+i*12,186,8,3)}f.globalAlpha=1}});
  /* P03 · la tercera luz: las tres se inclinan un poco unas hacia otras, sin llegar a tocarse. Una cara que nunca se había visto empieza a entibiarse en dorado */
- if(n>=3)PL.push({n:'F4 P03 · La tercera luz',dur:5.8,musica:0,mudo:[0,7],ton:[[.6,()=>{nota(146.8,0,3.4,.05,'sawtooth');nota(762,.3,3,.05,'sine');nota(113,.6,3.4,.08,'sine')}]],
+ if(n>=3)PL.push({n:'F4 P03 · La tercera luz',dur:5.8,musica:0,mudo:[0,7],son:[[2,'fx_cristal',.5]],ton:[[.6,()=>{nota(146.8,0,3.4,.05,'sawtooth');nota(762,.3,3,.05,'sine');nota(113,.6,3.4,.08,'sine')}]],
   dib(t){const k=ease((t-.6)/3),or=ease((t-2)/2.6),a=ease((t-2.6)/.8),A1=[-2.5,-1.571,-.64],cx=320,cy=150;f.fillStyle='#020204';f.fillRect(0,0,FW,FH);polvo(t+13);
    suma(()=>{['125,255,154','110,160,255','125,220,247'].forEach((c,i)=>{const an=lerp(A1[i],-1.571+(i-1)*.3,k);cono(cx,cy-18,an,.05,260,`rgba(${c},.16)`);cono(cx,cy-18,an,.014,260,`rgba(${c},.5)`)});halo(cx+16,cy+6,40+or*30,`rgba(255,216,106,${.5*or})`)});
    gema(f,cx,cy,52,-.3+Math.sin(t*.35)*.1,{grietas:.8,rojaOn:0,caras:{0:'a',1:'n',3:'a',6:'n',2:'v',4:'b',5:'f'}});
    if(or>0){f.save();f.globalAlpha=or*.6;gema(f,cx,cy,52,-.3+Math.sin(t*.35)*.1,{grietas:.8,rojaOn:0,caras:{0:'o',1:'n',3:'o',6:'n',2:'v',4:'b',5:'f'}});f.restore()}
    f.globalAlpha=a;f.textAlign='center';f.font='8px Silkscreen';f.fillStyle='#ffd86a';f.fillText('3 DE 3',cx,236);f.font='14px "Jersey 10"';f.fillStyle='#e8dcc0';f.fillText('Algo nuevo despierta en la carta.',cx,254);f.globalAlpha=1}});
  return PL}
-Object.assign(CINE.PELIS,{f4:K=>({planos:planosF4(K),textos:{},quien:{},amb:null})});
+Object.assign(CINE.PELIS,{f4:K=>({planos:planosF4(K),textos:{},quien:{},amb:null,ambC:'amb_espacio'})});
 /* enganche: tras la cinemática final de las tres campañas del medio (pantallas.js mira cineLuz) */
 if(typeof CAMP_DATOS!=='undefined')for(const c of['leviatan','enjambre','velo'])if(CAMP_DATOS[c])CAMP_DATOS[c].cineLuz='f4';
 

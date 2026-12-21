@@ -140,7 +140,7 @@ function planosE1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
  const bg=()=>{CINE.cieloLugar('kessa');return nec('bgEsp',()=>fondo('espacio'))},elArca=()=>nec('arca',arcaDec);
 
  /* P01 · tres luces: siempre habían apuntado a sitios distintos. Se inclinan unas hacia otras, despacio, y se tocan */
- PL.push({n:'E1 P01 · Tres luces',dur:8,musica:0,mudo:[0,9],voz:[['e1_narr1',2.6,'voz',{d:4.6}]],ton:[[.5,()=>tim[0](293.66,0,.06,2.4)],[1.4,()=>tim[1](381,0,.06,2.4)],[2.3,()=>tim[2](452,0,.06,2.6)],[6.7,()=>motivo(.06)]],
+ PL.push({n:'E1 P01 · Tres luces',dur:8,musica:0,mudo:[0,9],voz:[['e1_narr1',2.6,'voz',{d:4.6}]],son:[[6.6,'fx_cristal',.6]],ton:[[.5,()=>tim[0](293.66,0,.06,2.4)],[1.4,()=>tim[1](381,0,.06,2.4)],[2.3,()=>tim[2](452,0,.06,2.6)],[6.7,()=>motivo(.06)]],
   pre(){nec('puente',puente)},
   dib(t){const cx=320,cy=158,k=ease((t-1.2)/5.4),toc=ease((t-6.6)/.5),A0=[-2.5,-1.571,-.64],la=.5+.5*Math.sin(t*4);f.fillStyle='#04040a';f.fillRect(0,0,FW,FH);f.save();f.globalAlpha=.22;f.drawImage(A.puente.im,0,-10);f.restore();
    f.fillStyle='#0a0c14';f.fillRect(0,232,FW,46);f.fillStyle='#1c2230';f.fillRect(0,232,FW,1.34);
@@ -152,7 +152,7 @@ function planosE1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
 
  /* P02 · oro: las tres luces son una sola. Las grietas se cierran, con un sonido de hielo al revés, y la carta se eleva.
     Corte al puente entero, bañado en oro */
- PL.push({n:'E1 P02 · Oro',dur:9.4,musica:0,mudo:[0,4.4],voz:[['e1_narr2',1,'voz',{d:8}]],ton:[[.2,()=>{for(let i=0;i<9;i++)nota(900+i*170,.3+i*.36,.3,.03,'triangle')}],[4.5,()=>acorde(0,.07,5)],[4.6,()=>golpe(.24)]],
+ PL.push({n:'E1 P02 · Oro',dur:9.4,musica:0,mudo:[0,4.4],voz:[['e1_narr2',1,'voz',{d:8}]],son:[[.3,'fx_llave',.8],[4.5,'fx_fragmento',.6]],ton:[[.2,()=>{for(let i=0;i<9;i++)nota(900+i*170,.3+i*.36,.3,.03,'triangle')}],[4.5,()=>acorde(0,.07,5)],[4.6,()=>golpe(.24)]],
   pre(){const d=nec('puente',puente);for(const n of['cap','triA','triB'])fg(n,d.k)},
   dib(t){if(t<4.5){const cx=320,cy=158-ease((t-1)/3.4)*26,gr=1-ease((t-.4)/3.4)*.78,la=.5+.5*Math.sin(t*3),oro=ease(t/.5);f.fillStyle='#06050a';f.fillRect(0,0,FW,FH);f.save();f.globalAlpha=.22;f.drawImage(A.puente.im,0,-10);f.restore();f.fillStyle='#0a0c14';f.fillRect(0,232,FW,46);f.fillStyle='#2a2414';f.fillRect(0,232,FW,1.34);
     suma(()=>{cono(cx,cy-18,-1.571,.05,300,`rgba(${ORO},${.2*oro})`);cono(cx,cy-18,-1.571,.016,300,`rgba(255,246,208,${.5*oro})`);halo(cx,cy,150+la*14,`rgba(${ORO},.34)`)});
@@ -166,7 +166,7 @@ function planosE1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
     luz(.36,[{x:gx,y:gy,r:300+la*20,col:`rgba(${ORO},.6)`,a:.42},{x:320,y:150,r:330,f:.7}]);const fl=1-cl(u/.5);if(fl>0){f.fillStyle=`rgba(255,246,208,${fl})`;f.fillRect(0,0,FW,FH)}}}});
 
  /* P03 · canta: tu nave, pequeña en el vacío. De ella sale una onda dorada que se abre hasta salirse de la pantalla */
- PL.push({n:'E1 P03 · Canta',dur:7.4,musica:0,mudo:[0,8],voz:[['e1_narr3',1.6,'voz',{d:3.8}]],ton:[[.5,()=>{acorde(0,.06,6.4);for(const n of[587.33,739.99,880])nota(n,.2,6,.03,'sine')}]],
+ PL.push({n:'E1 P03 · Canta',dur:7.4,amb:'amb_espacio',musica:0,mudo:[0,8],voz:[['e1_narr3',1.6,'voz',{d:3.8}]],ton:[[.5,()=>{acorde(0,.06,6.4);for(const n of[587.33,739.99,880])nota(n,.2,6,.03,'sine')}]],
   pre(){bg();nave(20)},
   dib(t){const nv=nave(20),X=310,Y=139-nv.height/2;cielo(120+t*2,40);estrellas(t,.15);
    suma(()=>{for(let i=0;i<5;i++){const u=(t-.5-i*1.25)/5.2;if(u<=0||u>1)continue;const r=u*520,a=(1-u)*(1-u);for(const[w,al]of[[9,.1],[3.4,.3],[1,.9]]){f.strokeStyle=`rgba(${w<2?'255,240,190':ORO},${al*a})`;f.lineWidth=w;f.beginPath();f.arc(X+10,139,r,0,6.2832);f.stroke()}}
@@ -189,7 +189,7 @@ function planosE1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
    pisa(f,H,hx,hy,{so:.5});if(man>0){const bx=hx+13,by=hy-84,a=lerp(1.2,-.9,man),ex=bx+Math.cos(a)*34,ey=by+Math.sin(a)*34;f.strokeStyle='#05070c';f.lineWidth=11;f.lineCap='round';f.beginPath();f.moveTo(bx,by);f.lineTo(ex,ey);f.stroke();f.lineCap='butt';f.fillStyle='#0a0e16';f.fillRect(sn(ex-5),sn(ey-9),10,10)}
    ola(t,0,1.1);luz(.36,[{x:320,y:100,r:340,f:.85},{x:437,y:202,r:80*ob,col:`rgba(${ORO},.6)`,a:.5*ob,f:ob}])}});
  /* 2 · Ojo Rojo: mitad hombre, mitad máquina. Se enciende un ojo. Después, el otro. Se pone de pie */
- PL.push({n:'E1 P04b · La oye Ojo Rojo',dur:4.4,musica:1,son:[[1.2,'click'],[1.9,'click'],[2.9,'golpeMetal'],[3.3,'golpeMetal']],ton:[[.2,()=>golpe(.24)],[2.8,()=>{nota(62,0,1.4,.2,'sawtooth');nota(93,.05,1,.1,'square')}]],
+ PL.push({n:'E1 P04b · La oye Ojo Rojo',dur:4.4,amb:'amb_hangar',musica:1,son:[[1.2,'click'],[1.9,'click'],[2.9,'golpeMetal'],[3.3,'golpeMetal']],ton:[[.2,()=>golpe(.24)],[2.8,()=>{nota(62,0,1.4,.2,'sawtooth');nota(93,.05,1,.1,'square')}]],
   pre(){nec('taller',taller);nec('ojoR',()=>figura(SOB(PER_OJOREC2(0)),FIG2_OJO[0],FIG2_OJO[1],2.1,FIG2_OJO[2]))},
   dib(t){const d=A.taller,F=A.ojoR,x=330,up=ease((t-2.8)/.9),dy=30*(1-up),o1=ease((t-1.2)/.12),o2=ease((t-1.9)/.12),E=[[35.6,17.8],[40,16.8]].map(([gx,gy])=>[x-F.ax+1+gx*F.k,d.suelo-F.ay+1+gy*F.k+dy])/* la lente de la placa y el otro ojo, en el dibujo nuevo */;if(t>2.8&&t<3.5)sacudir(.05);
    f.drawImage(d.im,0,0);pisa(f,F,x,d.suelo,{dy,rec:d.suelo+1,so:.5});
@@ -198,20 +198,20 @@ function planosE1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
    ola(t,0,1.1);luz(.74,[{x:90,y:46,r:170,f:.6},{x:520,y:170,r:120,f:.4},{x:x,y:d.suelo-70,r:120*up,f:.5*up},...[[o1,0],[o2,1]].map(([a,i])=>({x:E[i][0],y:E[i][1],r:(34+Math.sin(t*7+i)*3)*a,col:'rgba(255,50,60,.95)',a:.9*a,f:.7*a}))]);
    suma(()=>{[[o1,0],[o2,1]].forEach(([a,i])=>{if(a>0){f.fillStyle=`rgba(255,220,220,${a})`;f.fillRect(sn(E[i][0]-1),sn(E[i][1]-1),2,2)}})})}});
  /* 3 · el leviatán que duerme en la Frontera: la onda le pasa por encima y abre el ojo del todo */
- PL.push({n:'E1 P04c · La oye el que duerme',dur:4.4,musica:1,ton:[[.2,()=>golpe(.24)],[1.7,()=>{tim[2](440,0,.08,3);nota(82,0,3,.1,'sine')}]],
+ PL.push({n:'E1 P04c · La oye el que duerme',dur:4.4,amb:'amb_espacio',musica:1,son:[[1.6,'fx_canto',.8]],ton:[[.2,()=>golpe(.24)],[1.7,()=>{tim[2](440,0,.08,3);nota(82,0,3,.1,'sine')}]],
   pre(){nec('durmiente',CINE.B.durmiente);bg()},
   dib(t){const d=A.durmiente,oj=ease((t-1.7)/.9),re=Math.sin(t*.55)*1.2,[ox,oy]=d.ojo;cielo(40,50);estrellas(t,.2);f.drawImage(d.im,0,sn(re));
    if(oj>0){f.fillStyle='#04060c';f.beginPath();f.ellipse(ox,oy+re,13,7*oj+.6,0,0,6.283);f.fill();suma(()=>{f.fillStyle=`rgba(150,240,255,${.9*oj})`;f.beginPath();f.ellipse(ox,oy+re,9*oj,5.4*oj,0,0,6.283);f.fill();halo(ox,oy+re,54*oj,`rgba(120,230,255,${.6*oj})`)});f.fillStyle='#04060c';f.fillRect(ox-.8,oy+re-5*oj,1.6,10*oj)}
    ola(t,0,1.5);luz(.6,[{x:330,y:140,r:520,f:.8},{x:ox,y:oy,r:100*oj,col:'rgba(120,230,255,.6)',a:.5*oj,f:oj}])}});
  /* 4 · el Comprador: un comunicador se enciende sobre una mesa. Detrás, dos puntos de luz dorada */
- PL.push({n:'E1 P04d · La oye el Comprador',dur:5,musica:0,mudo:[0,6],son:[[.9,'click']],ton:[[.2,()=>golpe(.24)],[1.3,()=>dosNotas()]],
+ PL.push({n:'E1 P04d · La oye el Comprador',dur:5,amb:null,musica:0,mudo:[0,6],son:[[.9,'click']],ton:[[.2,()=>golpe(.24)],[1.3,()=>dosNotas()]],
   dib(t){const cx=FW/2,en=ease((t-.9)/.5),oj=ease((t-2.6)/.6),pp=en*(.5+.5*Math.sin(t*9));f.fillStyle='#020203';f.fillRect(0,0,FW,FH);comprador(cx,82,1,oj,en);
    f.fillStyle='#07070b';f.fillRect(0,214,FW,64);f.fillStyle='#14141c';f.fillRect(0,214,FW,1.34);
    f.fillStyle='#15161e';f.fillRect(cx-150,204,44,12);f.fillStyle='#0a0b10';f.fillRect(cx-146,206,26,7);suma(()=>{f.fillStyle=`rgba(255,190,80,${pp})`;f.fillRect(cx-116,207,5,5);halo(cx-113,209,30,`rgba(255,190,80,${.5*pp})`)});
    ola(t,0,1.3)}});
 
  /* P05 · el Arca: la luz dorada descubre, de izquierda a derecha, lo que había en la zona sin estrellas */
- PL.push({n:'E1 P05 · El Arca',dur:12.4,musica:2,ton:[[1,()=>{for(let i=0;i<8;i++)nota([146.8,220,293.7,370,440,587,740,880][i],i*.9,3,.025,'sine')}],[8.6,()=>golpe(.3)]],
+ PL.push({n:'E1 P05 · El Arca',dur:12.4,amb:'amb_arca',musica:2,son:[[8.4,'fx_paso_nave',.5]],ton:[[1,()=>{for(let i=0;i<8;i++)nota([146.8,220,293.7,370,440,587,740,880][i],i*.9,3,.025,'sine')}],[8.6,()=>golpe(.3)]],
   pre(){elArca();bg();nave(14)},
   dib(t){const lx=lerp(-40,FW+80,ease((t-.8)/7.6)),nv=nave(14),X=-20+ease((t-8.6)/3.6)*74,Y=236;f.fillStyle='#020205';f.fillRect(0,0,FW,FH);
    /* las últimas estrellas y los últimos huesos del cementerio, a la izquierda */
@@ -222,7 +222,7 @@ function planosE1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
    luz(.1,[{x:320,y:140,r:500,f:.9}])}});
 
  /* P06 · lo que hiciste: hasta tres planos cortos, según la partida */
- if(V.salvados)PL.push({n:'E1 P06a · Una señal amiga',dur:6.4,musica:1,voz:[['e1_trip_'+(fem?'f':'m'),1.2,'tripA',{d:5}]],son:[[.4,'radar'],[1.4,'radar'],[2.4,'radar']],
+ if(V.salvados)PL.push({n:'E1 P06a · Una señal amiga',dur:6.4,musica:1,voz:[['e1_trip_'+(fem?'f':'m'),1.2,'tripA',{d:5}]],son:[[.4,'radar'],[1,'fx_radio',.5],[1.4,'radar'],[2.4,'radar']],
   pre(){const d=nec('puente',puente);for(const n of['cap','triA','triB'])fg(n,d.k)},
   dib(t){const d=A.puente,gx=d.carta[0],gy=d.carta[1]-46+Math.sin(t*1.3)*1.4;
    /* el ventanal hace de pantalla: las naves de los colonos, remendadas, esperando en formación */
@@ -232,20 +232,20 @@ function planosE1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
     f.globalAlpha=cl((t-.6)/.4);f.font='8px Silkscreen';f.textAlign='left';f.fillStyle='#7dff9a';f.fillText('SEÑAL AMIGA · COLONIAS CAÍDAS',x+10,y+12);f.globalAlpha=1});
    f.drawImage(d.im,0,0);dotacion(d,{sentado:1});llave(gx,gy,7,t*.5);tinta('rgb(255,232,180)',.24);
    luz(.4,[{x:320,y:110,r:300,f:.8,col:'rgba(90,255,150,.3)',a:.2},{x:gx,y:gy,r:150,col:`rgba(${ORO},.5)`,a:.34,f:.6}])}});
- PL.push({n:'E1 P06b · Hask',dur:9,musica:1,voz:[[V.entregados?'e1_hask2':'e1_hask1',1.3,'hask',{d:7}]],son:[[.5,'escudo']],
+ PL.push({n:'E1 P06b · Hask',dur:9,musica:1,voz:[[V.entregados?'e1_hask2':'e1_hask1',1.3,'hask',{d:7}]],son:[[.5,'fx_holo_on',.8]],
   pre(){const d=nec('puente',puente);for(const n of['cap','triA','triB'])fg(n,d.k);nec('haskHolo',()=>{const G=figTinte(figura(SOB(HASK(0)),FIG2[0],FIG2[1],3.1,FIG2[2]),'#d8c890',.5),x=G.im.getContext('2d');x.globalCompositeOperation='destination-out';for(let y=0;y<G.im.height;y+=1.34){x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,y,G.im.width,.45)}return G})},
   dib(t){const d=A.puente,en=ease((t-.5)/.5),hx=250,hy=264,par=(Math.sin(t*23)>.9?.6:1)*(Math.sin(t*5.1)>.975?.3:1),gx=d.carta[0],gy=d.carta[1]-46+Math.sin(t*1.3)*1.4;
    ventanal(d,(x,y,w,h)=>{estrellas(t,.3,x,y,w,h,150);suma(()=>halo(x+w*.8,y+h*.4,120,`rgba(${ORO},.12)`))});f.drawImage(d.im,0,0);dotacion(d);llave(gx,gy,7,t*.5);
    if(en>0){suma(()=>{cono(hx,hy,-1.57,.5,150,`rgba(200,190,150,${.07*en})`);halo(hx,hy,26,`rgba(${ORO},${.6*en})`)});pisa(f,A.haskHolo,hx+(Math.sin(t*31)>.96?2:0),hy-4,{al:.9*en*par,so:0});suma(()=>pisa(f,A.haskHolo,hx,hy-4,{al:.3*en*par,so:0}));suma(()=>halo(hx,hy-60,70,`rgba(210,200,160,${.26*en*par})`))}
    tinta('rgb(255,232,180)',.24);luz(.4,[{x:320,y:150,r:320,f:.85},{x:hx,y:hy-60,r:150,col:'rgba(210,200,160,.5)',a:.4*en,f:en},{x:gx,y:gy,r:150,col:`rgba(${ORO},.5)`,a:.34,f:.6}])}});
- if(V.velo==='calido')PL.push({n:'E1 P06c · El Reflejo late',dur:5.6,musica:1,voz:[['e1_narr4',.8,'voz',{d:4.4}]],ton:[[.6,()=>tim[1](369.99,0,.05,3)],[2.6,()=>tim[1](369.99,0,.04,3)]],
+ if(V.velo==='calido')PL.push({n:'E1 P06c · El Reflejo late',dur:5.6,musica:1,voz:[['e1_narr4',.8,'voz',{d:4.4}]],son:[[.5,'fx_latido',.6]],ton:[[.6,()=>tim[1](369.99,0,.05,3)],[2.6,()=>tim[1](369.99,0,.04,3)]],
   pre(){nec('puente',puente)},
   dib(t){const cx=320,cy=136,p=.5+.5*Math.sin(t*2.1);f.fillStyle='#06050a';f.fillRect(0,0,FW,FH);f.save();f.globalAlpha=.2;f.drawImage(A.puente.im,0,0);f.restore();llave(cx,cy,54,-.6+t*.04);
    suma(()=>{halo(cx-6,cy+8,30+p*16,`rgba(${AZU},${.5+.3*p})`);f.fillStyle=`rgba(220,232,255,${.5+.4*p})`;f.fillRect(sn(cx-7.34),sn(cy+6.67),2.67,2.67)});
    luz(.46,[{x:cx,y:cy,r:240,col:`rgba(${ORO},.5)`,a:.36}])}});
 
  /* P07 · a sus puestos: el capitán corta el holograma con la mano y coge la carta del aire */
- PL.push({n:'E1 P07 · A sus puestos',dur:6.6,musica:2,voz:[['e1_cap',1.7,'cap',{d:4.4}]],son:[[.5,'click']],ton:[[1.2,()=>motivo(.07)]],
+ PL.push({n:'E1 P07 · A sus puestos',dur:6.6,musica:2,voz:[['e1_cap',1.7,'cap',{d:4.4}]],son:[[.3,'fx_holo_off',.8],[.5,'click']],ton:[[1.2,()=>motivo(.07)]],
   pre(){nec('puente',puente);nec('capP',()=>fg('cap',8));nec('haskHolo2',()=>figTinte(figura(SOB(HASK(0)),FIG2[0],FIG2[1],6,FIG2[2]),'#d8c890',.5))},
   dib(t){const C=A.capP[0],co=ease((t-.9)/.6),gx=lerp(486,420,co),gy=lerp(70,150,co)+Math.sin(t*1.4)*1.5*(1-co),ho=1-ease((t-.3)/.3),ba=(t-.6)/2.2;
    f.fillStyle='#06050a';f.fillRect(0,0,FW,FH);f.save();f.globalAlpha=.3;f.drawImage(A.puente.im,-30,-30);f.restore();
@@ -256,7 +256,7 @@ function planosE1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
    luz(.4,[{x:gx,y:gy,r:230,col:`rgba(${ORO},.6)`,a:.44},{x:300,y:130,r:220,f:.8}])}});
 
  /* P08 · título: tu nave avanza hacia la línea de la Armada y, detrás, el Arca */
- PL.push({n:'E1 P08 · Título',dur:9.4,musica:3,ton:[[1.5,()=>golpe(.3)],[1.6,()=>acorde(0,.05,6)]],
+ PL.push({n:'E1 P08 · Título',dur:9.4,amb:'amb_espacio',musica:3,son:[[.1,'fx_subida',.7],[1.5,'fx_golpe_titulo']],ton:[[1.5,()=>golpe(.3)],[1.6,()=>acorde(0,.05,6)]],
   pre(){elArca();bg();nave(22)},
   dib(t){const nv=nave(22),X=24+t*9,Y=208;f.fillStyle='#020205';f.fillRect(0,0,FW,FH);f.save();f.beginPath();f.rect(0,0,230,FH);f.clip();estrellas(t,.1,0,0,230,FH,80);f.restore();
    arca(t,{});flota(t,9999,1);suma(()=>halo(X+nv.width*.5,Y+nv.height/2,24,`rgba(${ORO},.5)`));tobera(X+1,Y+nv.height/2,nv.height*.5,t,.6);f.drawImage(nv,sn(X),sn(Y));
@@ -270,7 +270,7 @@ function planosE2(K){const{f,A,nec,fg,luz,cono,suma,halo,motas,paso,gema,motivo,
  const latido=(d,t,fu=1)=>enciende(d.glifos,i=>fu*(.25+.2*Math.sin(t*1.6+i*.7)));
 
  /* P01 · el coloso se arrodilla: las tres gemas de su pecho se apagan una tras otra */
- PL.push({n:'E2 P01 · El coloso se arrodilla',dur:9.4,musica:0,mudo:[0,10],voz:[['e2_narr1',2.6,'voz',{d:6.4}]],son:[[1.7,'golpeMetal'],[2,'golpeMetal'],[4.6,'click'],[5.7,'click'],[6.8,'click']],ton:[[1.8,()=>golpe(.34)],[4.6,()=>tim[0](293.66,0,.05,1.4)],[5.7,()=>tim[1](369.99,0,.05,1.4)],[6.8,()=>tim[2](440,0,.05,1.6)]],
+ PL.push({n:'E2 P01 · El coloso se arrodilla',dur:9.4,musica:0,mudo:[0,10],voz:[['e2_narr1',2.6,'voz',{d:6.4}]],son:[[1.7,'fx_guardian'],[1.7,'golpeMetal'],[2,'golpeMetal'],[4.6,'click'],[4.6,'fx_gema_apaga',.8],[5.7,'click'],[5.7,'fx_gema_apaga',.8],[6.8,'click'],[6.8,'fx_gema_apaga',.9]],ton:[[1.8,()=>golpe(.34)],[4.6,()=>tim[0](293.66,0,.05,1.4)],[5.7,()=>tim[1](369.99,0,.05,1.4)],[6.8,()=>tim[2](440,0,.05,1.6)]],
   pre(){sala();guard(0);guard(1);capEsp()},
   dib(t){const d=sala(),rod=t>1.8,g=[4.6,5.7,6.8].map(a=>1-ease((t-a)/.5));if(t>1.75&&t<2.2)sacudir(.1);
    f.drawImage(d.im,0,0);puertaD(d,0);latido(d,t);guardian(GX,d.suelo-4+(rod?0:-ease((t-1)/.8)*-6),rod?1:0,g);
@@ -280,7 +280,7 @@ function planosE2(K){const{f,A,nec,fg,luz,cono,suma,halo,motas,paso,gema,motivo,
    luz(.46,[{x:320,y:110,r:300,f:.8},{x:GX,y:d.suelo-90,r:190,f:.6}])}});
 
  /* P02 · la rendija: una línea de luz blanca entre las dos hojas. No se ve nada al otro lado. La carta se calla */
- PL.push({n:'E2 P02 · La rendija',dur:10.4,musica:0,mudo:[0,11],voz:[['e2_narr2',2.4,'voz',{d:6}]],son:[[.4,'puertaLejos']],ton:[[0,()=>acorde(0,.035,6.4)],[.5,()=>nota(49,0,5,.1,'sine')],[6.4,()=>blanco(0,4.4)]],
+ PL.push({n:'E2 P02 · La rendija',dur:10.4,musica:0,mudo:[0,11],voz:[['e2_narr2',2.4,'voz',{d:6}]],son:[[.4,'puertaLejos'],[6.4,'fx_gema_apaga',.6]],ton:[[0,()=>acorde(0,.035,6.4)],[.5,()=>nota(49,0,5,.1,'sine')],[6.4,()=>blanco(0,4.4)]],
   pre(){sala();guard(1);capEsp()},
   dib(t){const d=sala(),ab=ease((t-.5)/9)*.34,ca=t<6.4,la=ca?.5+.5*Math.sin(t*5):.3,gx=433,gy=238;
    f.drawImage(d.im,0,0);puertaD(d,ab);latido(d,t,1-ab);guardian(GX,d.suelo-4,1,[0,0,0]);
@@ -300,7 +300,7 @@ function planosE2(K){const{f,A,nec,fg,luz,cono,suma,halo,motas,paso,gema,motivo,
   dib(t){const d=sala();f.fillStyle='#0a0910';f.fillRect(0,0,FW,FH);f.save();f.globalAlpha=.4;f.drawImage(d.im,-150,0);f.restore();
    suma(()=>{halo(700,130,520,'rgba(255,255,255,.75)');halo(640,130,260,'rgba(255,255,255,.4)')});pisa(f,A.capP[0],300,338,{so:0});
    f.fillStyle='rgba(255,255,255,.12)';f.fillRect(0,0,FW,FH);luz(.34,[{x:520,y:130,r:420,f:.95,col:'rgba(255,255,255,.4)',a:.24}])}});
- if(V.velo==='frio')PL.push({n:'E2 P03 · El Archivero',dur:8.6,musica:0,mudo:[0,9],voz:[['e2_arc',1,'arch',{d:7}]],ton:[[.5,()=>{nota(1568,0,.5,.05,'sine');nota(1661,.04,.5,.04,'sine')}],[.9,()=>tim[1](415,0,.05,3)]],
+ if(V.velo==='frio')PL.push({n:'E2 P03 · El Archivero',dur:8.6,amb:'amb_archivo',musica:0,mudo:[0,9],voz:[['e2_arc',1,'arch',{d:7}]],ton:[[.5,()=>{nota(1568,0,.5,.05,'sine');nota(1661,.04,.5,.04,'sine')}],[.9,()=>tim[1](415,0,.05,3)]],
   pre(){sala()},
   dib(t){const d=sala(),cx=320,cy=136,fl=h2((t*11)|0,3)>.3?1:.4;f.fillStyle='#07060b';f.fillRect(0,0,FW,FH);f.save();f.globalAlpha=.22;f.drawImage(d.im,0,0);f.restore();llave(cx,cy,54,-.6,.6);
    /* el destello azul dentro del oro: áspero, a tirones */
@@ -308,7 +308,7 @@ function planosE2(K){const{f,A,nec,fg,luz,cono,suma,halo,motas,paso,gema,motivo,
    luz(.5,[{x:cx,y:cy,r:230,col:`rgba(${AZU},.45)`,a:.3*fl}])}});
 
  /* P04 · ¿y ahora qué?: la tripulación, detrás del capitán, con la luz blanca en la cara. Uno da un paso */
- PL.push({n:'E2 P04 · ¿Y ahora qué?',dur:8,musica:0,mudo:[0,9],voz:[['e2_trip_'+(fem?'f':'m'),2.5,'tripA',{d:2.6}]],ton:[[0,()=>blanco(0,8.4)]],
+ PL.push({n:'E2 P04 · ¿Y ahora qué?',dur:8,amb:'amb_blanco',musica:0,mudo:[0,9],voz:[['e2_trip_'+(fem?'f':'m'),2.5,'tripA',{d:2.6}]],ton:[[0,()=>blanco(0,8.4)]],
   pre(){sala();nec('capM',()=>fg('cap',6));nec('triAG',()=>fg('triA',5));nec('triBG',()=>fg('triB',5))},
   dib(t){const d=sala(),pa=ease((t-1.2)/.9),mi=t>5.4,gx=462,gy=196;f.fillStyle='#0a0910';f.fillRect(0,0,FW,FH);f.save();f.globalAlpha=.36;f.drawImage(d.im,-180,0);f.restore();
    suma(()=>{halo(700,130,520,'rgba(255,255,255,.75)');halo(640,130,260,'rgba(255,255,255,.4)')});
@@ -329,7 +329,7 @@ const TEX=fem=>({e1_narr1:'Con los tres fragmentos, la carta deja de ser un mapa
  e2_trip_m:'¿Y ahora qué, capitán?',e2_trip_f:'¿Y ahora qué, capitana?'});
 const QU={hask:['Almirante Hask · holograma','#c9a227'],guar:['El Guardián','#e0b84a'],arch:['El Archivero','#b8a8e8'],com:['El Comprador','#c8a04a']};
 CINE.E={comunesE,arcaDec,salaDec,hojaDec,camarote,GUARD,HASK,CAR3,CARO,CARG,PU,ORO,VER,AZU,CIA,TRES,TEX,QU};
-Object.assign(CINE.PELIS,{e1:K=>({planos:planosE1(K),textos:TEX(K.fem),quien:QU,amb:null,mus:'arca'}),e2:K=>({planos:planosE2(K),textos:TEX(K.fem),quien:QU,amb:null,mus:'arca'})});
+Object.assign(CINE.PELIS,{e1:K=>({planos:planosE1(K),textos:TEX(K.fem),quien:QU,amb:null,ambC:'amb_puente',mus:'arca'}),e2:K=>({planos:planosE2(K),textos:TEX(K.fem),quien:QU,amb:null,ambC:'amb_arca',mus:'arca'})});
 /* enganche en el juego: E1 al empezar la campaña y E2 al vencer al Guardián (después viene la decisión de la puerta) */
 if(typeof CAMP_DATOS!=='undefined'&&CAMP_DATOS.arca)Object.assign(CAMP_DATOS.arca,{cineInicio:'e1',cineFinal:'e2'});
 })();

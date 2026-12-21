@@ -100,7 +100,7 @@ function planosD1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
  const camino=(d,n,t,ox,oy)=>{const O=orden(d,ox,oy);suma(()=>{let px=ox,py=oy;for(let k=0;k<Math.min(n,O.length);k++){const[x,y,dd]=d.tips[O[k]],b=.6+.4*Math.sin(t*2.4+k);f.strokeStyle=`rgba(${AZU},${.3*b})`;f.lineWidth=.67;f.beginPath();f.moveTo(px,py);f.lineTo(x,y);f.stroke();halo(x,y,10+dd*14,`rgba(${AZU},${.7*b})`);f.fillStyle='#e8f0ff';f.fillRect(sn(x-.67),sn(y-.67),1.34,1.34);px=x;py=y}})};
 
  /* P01 · la luz del Reflejo: no sale recta. Rebota en el ventanal, en una botella y en una hebilla, y llena el puente de puntos de luz */
- PL[0]={n:'D1 P01 · La luz del Reflejo',dur:7.4,musica:0,voz:[['d1_narr1',1.4,'voz',{d:5}]],ton:[[.5,()=>cri(784)],[1.3,()=>cri(1047)],[2.1,()=>cri(880)],[2.9,()=>cri(1319)],[4.1,()=>{for(let i=0;i<10;i++)cri(PENTA[i%8],i*.12,.03,1)}]],
+ PL[0]={n:'D1 P01 · La luz del Reflejo',dur:7.4,musica:0,amb:'amb_puente',son:[[.4,'fx_fragmento',.6]],voz:[['d1_narr1',1.4,'voz',{d:5}]],ton:[[.5,()=>cri(784)],[1.3,()=>cri(1047)],[2.1,()=>cri(880)],[2.9,()=>cri(1319)],[4.1,()=>{for(let i=0;i<10;i++)cri(PENTA[i%8],i*.12,.03,1)}]],
   pre(){nec('puente',puente)},
   dib(t){const d=A.puente,cx=150,cy=152,PT=[[cx,cy],[446,74],[560,206],[262,231],[604,40]],la=.5+.5*Math.sin(t*5);
    f.fillStyle='#03050a';f.fillRect(0,0,FW,FH);f.save();f.globalAlpha=.3;f.drawImage(d.im,-40,-14);f.restore();f.fillStyle='#0a0e16';f.fillRect(0,238,FW,40);f.fillStyle='#1c2430';f.fillRect(0,238,FW,1.34);
@@ -138,7 +138,7 @@ function planosD1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
    motas(t,'232,244,255',60,.6);luz(.12,[{x:320,y:150,r:420,f:.9}])}};
 
  /* P04 · los cristales hablan: en una cara de cristal se refleja el puente. Durante un segundo, el que lleva la carta es otro */
- PL[3]={n:'D1 P04 · Los cristales hablan',dur:11,musica:0,voz:[['d1_cri1',2.6,'cri',{d:6.6}]],ton:[[2.4,()=>{for(const n of[196,294,392,587])nota(n,0,6.4,.03,'sine')}],[7.2,()=>cri(2093,0,.05,1)]],
+ PL[3]={n:'D1 P04 · Los cristales hablan',dur:11,musica:0,son:[[7.15,'fx_latido',.7]],voz:[['d1_cri1',2.6,'cri',{d:6.6}]],ton:[[2.4,()=>{for(const n of[196,294,392,587])nota(n,0,6.4,.03,'sine')}],[7.2,()=>cri(2093,0,.05,1)]],
   pre(){nec('puente',puente);nec('cara',caraCristal);fg('cap',2.2);nec('otroR',()=>figTinte(fg('pirN',2.2)[0],'#9a7af0',.62));nec('capEsp',()=>figTinte(fg('cap',4.4)[0],'#03040a',.94))},
   dib(t){const d=A.puente,otro=t>7.2&&t<8.3,C=otro?A.otroR:fg('cap',2.2)[0],la=.5+.5*Math.sin(t*3),gx=otro?310:342,gy=188;
    f.fillStyle='#04050c';f.fillRect(0,0,FW,FH);
@@ -156,7 +156,7 @@ function planosD1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
 
  /* P05 · pesa, ¿verdad?: una vez por cada fragmento que ya llevas. Su cara se enciende sola */
  llevo.forEach((fgm,n)=>{const pa=fgm==='eco'?'f':'v',cara=fgm==='eco'?5:2,rgb=fgm==='eco'?CIA:'125,255,154';
-  PL[4+n]={n:'D1 P05 · Pesa, ¿verdad? ('+fgm+')',dur:5.4,musica:0,voz:[['d1_cri_'+fgm,.7,'cri',{d:4.2}]],ton:[[.5,()=>cri(fgm==='eco'?392:659,0,.06,2.6)]],
+  PL[4+n]={n:'D1 P05 · Pesa, ¿verdad? ('+fgm+')',dur:5.4,musica:0,son:[[.5,'fx_fragmento',.6]],voz:[['d1_cri_'+fgm,.7,'cri',{d:4.2}]],ton:[[.5,()=>cri(fgm==='eco'?392:659,0,.06,2.6)]],
    pre(){nec('puente',puente)},
    dib(t){const cx=320,cy=132,p=ease((t-.5)/.5)*(.6+.4*Math.sin(t*4));f.fillStyle='#04030a';f.fillRect(0,0,FW,FH);f.save();f.globalAlpha=.16;f.drawImage(A.puente.im,0,0);f.restore();
     suma(()=>{halo(cx,cy,120,`rgba(${AZU},.2)`);halo(cx+(pa==='f'?-30:30),cy,90+p*30,`rgba(${rgb},${.5*p})`);cono(cx,cy,pa==='f'?-2.72:-.42,.03,220,`rgba(${rgb},${.3*p})`)});
@@ -164,7 +164,7 @@ function planosD1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
     luz(.5,[{x:cx,y:cy,r:230+p*30,col:`rgba(${rgb},.5)`,a:.3*p}])}}});
 
  /* P06 · la expedición: una corbeta científica de la Armada corta una aguja con un láser. El cristal grita. En su puente, Daro Venn toma notas */
- PL[6]={n:'D1 P06 · La expedición',dur:10,musica:2,mudo:[2.4,5.6],son:[[1.2,'laser'],[1.9,'laser'],[2.6,'laser'],[3.6,'laser'],[4.6,'laser'],[5.6,'click']],ton:[[2.4,()=>{nota(2794,0,3,.07,'sawtooth');nota(2811,0,3,.05,'sawtooth');nota(1397,.1,2.8,.04,'square')}]],
+ PL[6]={n:'D1 P06 · La expedición',dur:10,musica:2,mudo:[2.4,5.6],son:[[1.2,'laser'],[1.9,'laser'],[2.6,'laser'],[3.6,'laser'],[4.6,'laser'],[5.6,'click'],[2.4,'fx_cristal_rompe',.9],[5.7,'fx_consola',.5]],ton:[[2.4,()=>{nota(2794,0,3,.07,'sawtooth');nota(2811,0,3,.05,'sawtooth');nota(1397,.1,2.8,.04,'square')}]],
   pre(){const d=nec('bos2',()=>bosque(2));if(!d.diana){const c=d.tips.filter(p=>!p[3]&&p[2]>.5).sort((a,b)=>Math.abs(a[0]-330)-Math.abs(b[0]-330))[0]||[330,170];d.diana=[c[0],c[1]+34]}
    nec('corb',()=>CINE.curte(raster(Math.ceil(64*2.4),Math.ceil(60*2.4),SCN(CORBETAVENN(0),2.4)),{tipo:'chapa',pw:15,ph:8.5,s:4}));const p=nec('puente',puente);nec('puenteA',()=>tinte(p.im,'#dfe8f0',.42));nec('puenteAfg',()=>tinte(p.fg,'#dfe8f0',.42));nec('venn',()=>[0,1].map(n=>figura(SOB(PER_VENN(n,'nada')),CW2,CH2,p.k,FIG2[2])))},
   dib(t){if(t<5.6){const d=A.bos2,Cb=A.corb,[dx,dy]=d.diana,X=96+Math.sin(t*.5)*2,Y=14,nx=X+32*2.4,ny=Y+56*2.4,on=t>1.2,gr=t>2.4;f.drawImage(d.im,0,0);
@@ -185,7 +185,7 @@ function planosD1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
     f.drawImage(A.puenteAfg,0,0);luz(.05,[{x:320,y:140,r:460,f:.9}])}}};
 
  /* P07 · el puente: el grito ha llegado hasta aquí. El capitán guarda la carta */
- PL[7]={n:'D1 P07 · El puente',dur:8.2,musica:1,voz:[['d1_cap',2.6,'cap',{d:5}]],ton:[[0,()=>{nota(2794,0,1.6,.05,'sawtooth');nota(1397,0,1.4,.03,'square')}]],
+ PL[7]={n:'D1 P07 · El puente',dur:8.2,musica:1,amb:'amb_puente',son:[[0,'fx_cruje',.8],[1.9,'fx_gema_apaga',.5]],voz:[['d1_cap',2.6,'cap',{d:5}]],ton:[[0,()=>{nota(2794,0,1.6,.05,'sawtooth');nota(1397,0,1.4,.03,'square')}]],
   pre(){const d=nec('puente',puente);for(const n of['cap','triA','triB'])fg(n,d.k);medio()},
   /* general mientras tiembla y guarda la carta; plano medio del capitán cuando habla */
   dib(t){const med=t>2.45,d=med?medio():A.puente,e=d.e,te=1-cl(t/1.6),gu=1-ease((t-1.8)/1),la=.5+.5*Math.sin(t*5),gx=d.cap[0]+24*e,gy=d.cap[1]+(-50+ease((t-1.8)/1)*16)*e;if(te>0)sacudir(.08*te);
@@ -195,7 +195,7 @@ function planosD1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
    tinta('rgb(206,222,246)',.3);luz(.4,[{x:d.cap[0],y:d.cap[1]-102*e,r:340*e,f:.8},{x:gx,y:gy,r:110*gu*e,col:`rgba(${AZU},.5)`,a:.4*gu,f:0}])}};
 
  /* P08 · título: la nave sigue el camino de cristales encendidos, niebla adentro */
- PL[8]={n:'D1 P08 · Título',dur:8.4,musica:3,ton:[[.3,()=>{for(let i=0;i<14;i++)cri(PENTA[(i*3)%8],i*.5,.035,2)}],[3,()=>golpe(.3)]],
+ PL[8]={n:'D1 P08 · Título',dur:8.4,musica:3,son:[[1.4,'fx_subida']],ton:[[.3,()=>{for(let i=0;i<14;i++)cri(PENTA[(i*3)%8],i*.5,.035,2)}],[3,()=>golpe(.3)]],
   pre(){nec('bos1',()=>bosque(1));nave(64,'arr')},
   dib(t){const d=A.bos1,nv=nave(64,'arr'),X=320,Y=214-t*5;f.drawImage(d.im,0,0);camino(d,26,t,X,Y+4);
    tobArr(X,Y+nv.height-2,nv.width*.5,t,.9);f.drawImage(nv,sn(X-nv.width/2),sn(Y));motas(t,'232,244,255',60,.6);
@@ -226,7 +226,7 @@ function planosFinal(K,frio){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas
    dib(t){const v=t<1.8?'ancha':t<6?'arc':'capI',nu=.34+.3*Math.max(0,Math.sin(t*7))*(Math.sin(t*2.3)>0?1:.2);
     mundo(v,d=>{const[cx,cy]=d.c;arch(cx,cy,2.3,t,{rotos:ROT,nuc:nu});restos(t);pz(capF()[0],cx-96,d.suelo,{so:.5});tinta('rgb(190,170,230)',.3)});
     luzV(v,.5,[{x:320,y:108,r:230,col:`rgba(${VIO},.4)`,a:.24*nu,f:.8},{x:224,y:222,r:90,f:.5}])}}
-  :{n:'D2 P01 · Los anillos se paran',dur:8.4,musica:0,voz:[['d2_arc1',2.2,'arch',{d:5.6}]],ton:[[.2,()=>{for(let i=0;i<8;i++)cri(PENTA[(i*3)%8]/2,i*.3*(1+i*.12),.04,1.2)}],[3,()=>{cri(523,0,.06,3);cri(784,.1,.05,3)}]],
+  :{n:'D2 P01 · Los anillos se paran',dur:8.4,musica:0,son:[[.6,'fx_anillos_paran',.9]],voz:[['d2_arc1',2.2,'arch',{d:5.6}]],ton:[[.2,()=>{for(let i=0;i<8;i++)cri(PENTA[(i*3)%8]/2,i*.3*(1+i*.12),.04,1.2)}],[3,()=>{cri(523,0,.06,3);cri(784,.1,.05,3)}]],
    pre(){dec();capF();pre2('arc','cap')},
    /* general, los anillos parándose de cerca, y el capitán mirando hacia arriba */
    dib(t){const v=t<1.6?'ancha':t<5.4?'arc':'cap',al=ease((t-.6)/2.4);
@@ -234,7 +234,7 @@ function planosFinal(K,frio){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas
     luzV(v,.4,[{x:320,y:108,r:260+al*60,col:`rgba(${CIA},.4)`,a:.3,f:.9},{x:320,y:222,r:90,f:.6}])}};
 
  /* P02 · la llave: las piezas de luz encajan, se ve una puerta un instante y la llave se parte otra vez. En el frío no llegan a encajar */
- PL[1]=frio?{n:'D3 P02 · La llave',dur:10,musica:0,mudo:[0,11],voz:[['d_arc2',.8,'arch',{d:8.6}]],ton:[[1.5,()=>{for(let i=0;i<5;i++)cri(PENTA[i]/2,i*.9,.03,.7)}]],
+ PL[1]=frio?{n:'D3 P02 · La llave',dur:10,musica:0,mudo:[0,11],son:[[7.4,'fx_gema_apaga',.6]],voz:[['d_arc2',.8,'arch',{d:8.6}]],ton:[[1.5,()=>{for(let i=0;i<5;i++)cri(PENTA[i]/2,i*.9,.03,.7)}]],
    pre(){dec();capF();pre2('arc')},
    /* general; de cerca, las piezas que no llegan a encajar */
    dib(t){const v=t<4?'ancha':'arc',a=ease((t-1.5)/1)*(1-ease((t-7.4)/1.5)),R=lerp(84,44,ease((t-4)/3));
@@ -242,7 +242,7 @@ function planosFinal(K,frio){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas
      cascada(d,cl((t-1)/3)*.4,.5*a);piezas(cx,cy,t,R,a,1);suma(()=>halo(cx,cy,30,`rgba(${AZU},${.4*a})`));f.save();f.globalAlpha=.5+.5*a;gema(f,cx,cy,12,t*.4,{grietas:G0,rojaOn:0,caras:CAR0});f.restore();
      tinta('rgb(190,170,230)',.3)});
     luzV(v,.52,[{x:320,y:108,r:200,f:.8},{x:224,y:222,r:90,f:.5}])}}
-  :{n:'D2 P02 · La llave',dur:14,musica:1,voz:[['d_arc2',1.6,'arch',{d:9.4}]],ton:[[2,()=>{for(let i=0;i<12;i++)cri(PENTA[i%8]/2,i*.2,.03,1.2)}],[4.4,()=>{nota(98,0,3,.07,'sawtooth');cri(1568,1.2,.05,2);nota(98,2.4,3,.08,'sine')}],[8.8,()=>motivo(.1)],[11,()=>golpe(.3)]],
+  :{n:'D2 P02 · La llave',dur:14,musica:1,son:[[8.5,'fx_llave'],[9.3,'fx_luz_blanca',.6],[11,'fx_cristal_rompe']],voz:[['d_arc2',1.6,'arch',{d:9.4}]],ton:[[2,()=>{for(let i=0;i<12;i++)cri(PENTA[i%8]/2,i*.2,.03,1.2)}],[4.4,()=>{nota(98,0,3,.07,'sawtooth');cri(1568,1.2,.05,2);nota(98,2.4,3,.08,'sine')}],[8.8,()=>motivo(.1)],[11,()=>golpe(.3)]],
    pre(){dec();capF();pre2('arc','cap')},
    /* el capitán suelta la carta (de cerca), general para la cascada y las piezas, la llave de cerca, y general cuando se parte */
    dib(t){const v=t<2.6?'cap':t<8.4?'ancha':t<11?'arc':'ancha',sube=ease((t-.4)/2.2),a=ease((t-4.2)/1),jn=ease((t-7)/1.8),ll=ease((t-8.6)/.5)*(1-cl((t-11)/.15)),pu=ease((t-9.3)/.5)*(1-ease((t-10.5)/.5)),e=t-11;
@@ -273,12 +273,12 @@ function planosFinal(K,frio){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas
   gemita(lerp(x0,x1,t<5?cl((t-1)/4):t<10?1:0)+8,yb-34,t<6.5||t>=9.6)};
  const gemita=(x,y,on)=>{if(on)suma(()=>halo(x,y,8,`rgba(${AZU},.8)`))};
  const quieta=(P,quien,t,o={})=>{const[x,y,w,h]=P,S=silE(quien),yb=y+h-10;pz(S[0],x+w/2,yb+Math.sin(t*1.6)*.5,{so:0,fl:o.fl});gemita(x+w/2+(o.fl?-8:8),yb-34,1)};
- PL[2]=frio?{n:'D3 P03 · Dos siluetas',dur:8.2,musica:0,mudo:[0,9],voz:[['d3_narr1',1,'voz',{d:5.4}]],ton:[[.6,()=>cri(880,0,.04,2)],[5.8,()=>cri(440,0,.04,2)]],
+ PL[2]=frio?{n:'D3 P03 · Dos siluetas',dur:8.2,musica:0,mudo:[0,9],son:[[.6,'fx_holo_on',.6],[5.8,'fx_holo_off',.6]],voz:[['d3_narr1',1,'voz',{d:5.4}]],ton:[[.6,()=>cri(880,0,.04,2)],[5.8,()=>cri(440,0,.04,2)]],
    pre(){dec();capF();sil('v',2);sil('p',2)},
    dib(t){const d=dec(),a=ease((t-.6)/1)*(1-ease((t-5.8)/1))*(.4+.2*(h2((t*9)|0,1)>.3?1:0));f.drawImage(d.im,0,0);restos(t);
     panel(PAN_I,a,()=>{f.globalAlpha=cl(a*2.4);quieta(PAN_I,'v',0)},VIO);panel(PAN_D,a,()=>{f.globalAlpha=cl(a*2.4);quieta(PAN_D,'p',0,{fl:1})},VIO);
     pisa(f,capF()[0],320,d.suelo,{so:.5});tinta('rgb(190,170,230)',.3);luz(.5,[{x:320,y:140,r:300,f:.8}])}}
-  :{n:'D2 P03 · Los que la llevaron',dur:14.2,musica:1,voz:[['d2_arc3',1.4,'arch',{d:11}]],ton:[[.6,()=>cri(880,0,.04,2)],[5,()=>nota(110,0,1.6,.08,'sine')],[6.5,()=>{for(let i=0;i<12;i++)cri(2093-i*110,i*.1,.02,.5)}],[8.2,()=>{for(let i=0;i<12;i++)cri(880+i*110,i*.14,.02,.5)}]],
+  :{n:'D2 P03 · Los que la llevaron',dur:14.2,musica:1,son:[[.4,'fx_holo_on',.6]],voz:[['d2_arc3',1.4,'arch',{d:11}]],ton:[[.6,()=>cri(880,0,.04,2)],[5,()=>nota(110,0,1.6,.08,'sine')],[6.5,()=>{for(let i=0;i<12;i++)cri(2093-i*110,i*.1,.02,.5)}],[8.2,()=>{for(let i=0;i<12;i++)cri(880+i*110,i*.14,.02,.5)}]],
    pre(){dec();capF();sil('v',2);sil('p',2);pre2('panI','panD')},
    /* general cuando se encienden; después, cada estantería de cerca: el que camina hasta la puerta, y el que espera de espaldas */
    dib(t){const v=t<1.8?'ancha':t<10?'panI':'panD',a=ease((t-.4)/1);
@@ -287,7 +287,7 @@ function planosFinal(K,frio){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas
 
  if(frio){
   /* D3 P04 · el fragmento: el último anillo se abre y suelta la esquirla, que cae al suelo sin flotar. El capitán la recoge */
-  PL[3]={n:'D3 P04 · El fragmento',dur:9.2,musica:0,mudo:[0,10],voz:[['d3_narr2',4.6,'voz',{d:6.6}]],son:[[1.75,'golpeMetal']],ton:[[5,()=>{for(const[n,a]of[[659,0],[784,.3],[988,.6]])cri(n,a,.06,1.6)}]],
+  PL[3]={n:'D3 P04 · El fragmento',dur:9.2,musica:0,mudo:[0,10],voz:[['d3_narr2',4.6,'voz',{d:6.6}]],son:[[1.75,'golpeMetal'],[1.75,'fx_cristal',.6],[4.6,'fx_fragmento',.7]],ton:[[5,()=>{for(const[n,a]of[[659,0],[784,.3],[988,.6]])cri(n,a,.06,1.6)}]],
    pre(){dec();capF();pre2('suelo')},
    /* general mientras cae; a ras de suelo cuando el capitán va a por ella y la recoge */
    dib(t){const v=t<2.2?'ancha':'suelo',cx=320,cy=108,su=242,ab=ease((t-.3)/.8),ca=cl((t-1.1)/.65),ex=cx+18,yS=su-3,ey=lerp(cy+34,yS,ca*ca),X=t<2.2?cx-96:lerp(cx-96,ex-12,ease((t-2.2)/1.4)),ag=ease((t-3.6)/.5)*(1-ease((t-4.3)/.5)),cog=t>4.2,fu=ease((t-4.6)/.4),gx=X+10,gy=su-34;
@@ -298,7 +298,7 @@ function planosFinal(K,frio){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas
      tinta('rgb(190,170,230)',.3)});
     luzV(v,.52,[{x:cx,y:cy,r:200,f:.7*(1-ease((t-2)/3))},{x:X,y:su-24,r:100+fu*40,f:.7,col:`rgba(${AZU},.4)`,a:cog?.3:0}])}};
   /* D3 P05 · las luces se apagan detrás del capitán. Fuera, la niebla no se aparta y se cierra detrás de la nave */
-  PL[4]={n:'D3 P05 · Las luces se apagan',dur:12.4,musica:0,mudo:[0,13],
+  PL[4]={n:'D3 P05 · Las luces se apagan',dur:12.4,musica:0,mudo:[0,13],son:[[4.6,'fx_gema_apaga',.8]],
    pre(){dec();capF();nec('bos3',()=>bosque(3,1));nave(50)},
    dib(t){if(t<7.4){const d=dec(),[cx,cy]=d.c,X=lerp(cx-70,FW+30,ease(t/6.6)),nu=.3*(1-ease((t-4.6)/1.6));f.drawImage(d.im,0,0);arch(cx,cy,2.3,t,{rotos:ROT,nuc:nu,abre:1});restos(t);
      pisa(f,capF()[paso(t,5)],X,d.suelo,{so:.5});pasos(t,.42,.5);
@@ -314,7 +314,7 @@ function planosFinal(K,frio){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas
   return PL}
 
  /* D2 P04 · el primero: tres versiones */
- if(cap==='varo')PL[3]={n:'D2 P04 · El primero (Varo)',dur:vis>=3?16.4:13.6,musica:0,mudo:[0,20],voz:[['d2_narrV',.8,'voz',{d:4.8}],['d2_varo1',6.4,'cap',{d:4}],...(vis>=3?[['d2_varo2',11.4,'cap',{d:4.4}]]:[])],ton:[[5.6,()=>cri(1319,0,.05,3)]],
+ if(cap==='varo')PL[3]={n:'D2 P04 · El primero (Varo)',dur:vis>=3?16.4:13.6,musica:0,mudo:[0,20],voz:[['d2_narrV',.8,'voz',{d:4.8}],['d2_varo1',6.4,'cap',{d:4}],...(vis>=3?[['d2_varo2',11.4,'cap',{d:4.4}]]:[])],son:[[1.6,'fx_holo_on',.5],[5.4,'fx_latido',.6]],ton:[[5.6,()=>cri(1319,0,.05,3)]],
    pre(){dec();nec('capG',()=>fg('cap',5));nec('capR',()=>figTinte(fg('cap',5)[0],'#9fc4ff',.34))},
    dib(t){const d=dec(),C=A.capG[0],ac=ease((t-5)/2.4),gi=ease((t-1.6)/1.2);f.fillStyle='#04050c';f.fillRect(0,0,FW,FH);f.save();f.globalAlpha=.4;f.drawImage(d.im,0,0);f.restore();
     /* el cristal, con el reflejo: la misma cara y la misma cicatriz */
@@ -324,7 +324,7 @@ function planosFinal(K,frio){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas
     /* donde se encuentran las dos manos */
     if(ac>0)suma(()=>halo(366,184,20+ac*20,`rgba(${AZU},${.7*ac})`));
     luz(.4,[{x:487,y:130,r:230,f:.9,col:`rgba(${AZU},.4)`,a:.26},{x:210,y:150,r:190,f:.8}])}};
- else if(cap==='zhe')PL[3]={n:'D2 P04 · El primero (Zhe)',dur:vis>=3?16.6:13.8,musica:0,mudo:[0,20],voz:[['d2_narrZ',.8,'voz',{d:4.8}],['d2_zhe1',8.6,'cap',{d:4}],...(vis>=3?[['d2_zhe2',13,'cap',{d:3.2}]]:[])],son:[[7.9,'golpeMetal']],ton:[[.4,()=>{for(let i=0;i<10;i++)nota(440+i*22,i*.6,.9,.02+i*.004,'sine')}],[6.6,()=>cri(880,0,.06,2.4)]],
+ else if(cap==='zhe')PL[3]={n:'D2 P04 · El primero (Zhe)',dur:vis>=3?16.6:13.8,musica:0,mudo:[0,20],voz:[['d2_narrZ',.8,'voz',{d:4.8}],['d2_zhe1',8.6,'cap',{d:4}],...(vis>=3?[['d2_zhe2',13,'cap',{d:3.2}]]:[])],son:[[6.6,'fx_fragmento',.5],[7.9,'golpeMetal']],ton:[[.4,()=>{for(let i=0;i<10;i++)nota(440+i*22,i*.6,.9,.02+i*.004,'sine')}],[6.6,()=>cri(880,0,.06,2.4)]],
    pre(){dec();fg('cap',2.2);nec('capG',()=>fg('cap',5))},
    dib(t){const d=dec(),Z=[430,d.suelo],gar=[Z[0]+2,Z[1]-52],cerca=t>8.2,u=ease(t/5),N=60;
     if(!cerca){f.drawImage(d.im,0,0);arch(320,d.c[1],2.3,t*.3,{alin:1,nuc:.8,al:.7});pisa(f,fg('cap',2.2)[0],Z[0],Z[1],{so:.5,fl:1});
@@ -339,13 +339,13 @@ function planosFinal(K,frio){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas
     else{/* primer plano: se lleva la mano al cuello y habla */
      f.fillStyle='#04050c';f.fillRect(0,0,FW,FH);f.save();f.globalAlpha=.4;f.drawImage(d.im,0,0);f.restore();pisa(f,A.capG[0],320,340,{so:0});
      const p=.5+.5*Math.sin(t*6);suma(()=>halo(322,228,26+p*10,`rgba(${AZU},${.5+.3*p})`));luz(.4,[{x:320,y:150,r:230,f:.85,col:`rgba(${AZU},.4)`,a:.2}])}}};
- else PL[3]={n:'D2 P04 · El primero',dur:5.2,musica:0,ton:[[.6,()=>cri(440,0,.04,3)]],
+ else PL[3]={n:'D2 P04 · El primero',dur:5.2,musica:0,son:[[.6,'fx_holo_off',.5]],ton:[[.6,()=>cri(440,0,.04,3)]],
    pre(){dec();capF();sil('v',2);sil('p',2)},
    dib(t){const d=dec(),a=1-ease((t-.6)/2.4)*.8;f.drawImage(d.im,0,0);panel(PAN_I,a,()=>quieta(PAN_I,'v',t));panel(PAN_D,a,()=>quieta(PAN_D,'p',t,{fl:1}));
     pisa(f,capF()[0],320,d.suelo,{so:.5,fl:Math.floor(t/1.7)%2});luz(.44+.1*(1-a),[{x:142,y:144,r:150,f:.9*a},{x:498,y:144,r:150,f:.9*a},{x:320,y:d.suelo-20,r:100,f:.6}])}};
 
  /* D2 P05 · el fragmento del Reflejo: un anillo se abre, la esquirla baja flotando hasta la carta y se funden */
- PL[4]={n:'D2 P05 · El fragmento del Reflejo',dur:10,musica:2,voz:[['d2_narr1',5,'voz',{d:3.6}]],ton:[[.3,()=>cri(1047,0,.05,2.6)],[4.4,()=>{for(const[n,a]of[[659,0],[784,.3],[988,.6],[1319,.9]])cri(n,a,.06,2)}]],
+ PL[4]={n:'D2 P05 · El fragmento del Reflejo',dur:10,musica:2,son:[[4.4,'fx_fragmento',.9],[4.4,'fx_luz_blanca',.5]],voz:[['d2_narr1',5,'voz',{d:3.6}]],ton:[[.3,()=>cri(1047,0,.05,2.6)],[4.4,()=>{for(const[n,a]of[[659,0],[784,.3],[988,.6],[1319,.9]])cri(n,a,.06,2)}]],
   pre(){dec()},
   dib(t){const d=dec(),cx=350,cy=140,k=ease((t-.6)/3.8),hecho=t>4.4,fl=ease((t-4.4)/.25)*(1-ease((t-4.7)/1.8)),ex=cx+Math.sin(t*1.6)*10*(1-k),ey=lerp(-6,cy-58,k),la=.5+.5*Math.sin(t*(hecho?2:5)),bar=cl((t-4.4)/1.6);
    f.fillStyle='#04050c';f.fillRect(0,0,FW,FH);f.save();f.globalAlpha=.34;f.drawImage(d.im,0,0);f.restore();arch(cx,-10,1.8,t*.3,{alin:1,nuc:.7,abre:ease(t/1),al:.8});
@@ -358,7 +358,7 @@ function planosFinal(K,frio){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas
    luz(.5,[{x:cx,y:cy,r:220+la*20+(hecho?90:0),col:`rgba(${AZU},.5)`,a:.4},{x:ex,y:ey,r:hecho?0:80,f:.8}])}};
 
  /* D2 P06 · alguien más lo sabe: el capitán se va. A su espalda, la silueta que estaba de espaldas gira la cabeza */
- PL[5]={n:'D2 P06 · Alguien más lo sabe',dur:9.2,musica:0,mudo:[0,10],voz:[['d2_narr2',2.2,'voz',{d:4.6}]],ton:[[5.6,()=>cri(1568,0,.07,3.4)]],
+ PL[5]={n:'D2 P06 · Alguien más lo sabe',dur:9.2,musica:0,mudo:[0,10],son:[[5.6,'fx_latido',.7]],voz:[['d2_narr2',2.2,'voz',{d:4.6}]],ton:[[5.6,()=>cri(1568,0,.07,3.4)]],
   pre(){dec();capF();sil('p',2)},
   dib(t){const d=dec(),cam=ease(t/5)*70,X=lerp(300,-40,ease(t/4.6))-cam,gira=t>5.6&&t<7.6,a=1-ease((t-7.4)/1),PN=[PAN_D[0]-cam,PAN_D[1],PAN_D[2],PAN_D[3]];f.drawImage(d.im,sn(-cam),0);f.drawImage(d.im,sn(FW-cam),0);
    panel(PN,a,()=>{f.globalAlpha=cl(a*2);quieta(PN,'p',t,{fl:!gira})});
@@ -366,7 +366,7 @@ function planosFinal(K,frio){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas
    luz(.5+.14*(1-a),[{x:PN[0]+80,y:144,r:160,f:.9*a},{x:X,y:d.suelo-24,r:90,f:.6}])}};
 
  /* D2 P07 · la niebla se abre: deja un pasillo limpio hasta las estrellas. Las agujas se encienden a su paso, como una guardia de honor */
- PL[6]={n:'D2 P07 · La niebla se abre',dur:10,musica:3,ton:[[.4,()=>{for(let i=0;i<16;i++)cri(PENTA[(i*3)%8],i*.5,.04,2.2)}],[5,()=>{for(const n of[523,659,784,1047])cri(n,0,.05,4)}]],
+ PL[6]={n:'D2 P07 · La niebla se abre',dur:10,musica:3,amb:'amb_velo',son:[[3.4,'fx_subida',.6]],ton:[[.4,()=>{for(let i=0;i<16;i++)cri(PENTA[(i*3)%8],i*.5,.04,2.2)}],[5,()=>{for(const n of[523,659,784,1047])cri(n,0,.05,4)}]],
   pre(){nec('bos1',()=>bosque(1));bg();nave(56)},
   dib(t){const d=A.bos1,nv=nave(56),X=40+ease(t/9.4)*440,Y=140+Math.sin(t)*2,cyN=Y+nv.height/2,k=ease(t/5),ng=ease((t-9)/.9);cielo(80+t*5,30);estrellas(t,1);
    /* la niebla, menos el pasillo que se abre delante de la nave */
@@ -393,5 +393,5 @@ const TEX=()=>({d1_narr1:'Al cruzar la Frontera, una de las luces de la carta se
 const QU={cri:['Los cristales del Velo','#7ddcf7'],arch:['El Archivero','#b8a8e8']};
 /* enganche en el juego: la apertura y, según cómo acabe el examen del Archivero, el final cálido o el frío */
 if(typeof CAMP_DATOS!=='undefined'&&CAMP_DATOS.velo){CAMP_DATOS.velo.cineInicio='d1';Object.defineProperty(CAMP_DATOS.velo,'cineFinal',{enumerable:true,configurable:true,get:()=>typeof P!=='undefined'&&P&&P.finalVelo==='calido'?'d2':'d3'})}
-Object.assign(CINE.PELIS,{d1:K=>({planos:planosD1(K),textos:TEX(),quien:QU,amb:null}),d2:K=>({planos:planosFinal(K,0),textos:TEX(),quien:QU,amb:null}),d3:K=>({planos:planosFinal(K,1),textos:TEX(),quien:QU,amb:null})});
+Object.assign(CINE.PELIS,{d1:K=>({planos:planosD1(K),textos:TEX(),quien:QU,amb:null,ambC:'amb_velo'}),d2:K=>({planos:planosFinal(K,0),textos:TEX(),quien:QU,amb:null,ambC:'amb_archivo'}),d3:K=>({planos:planosFinal(K,1),textos:TEX(),quien:QU,amb:null,ambC:'amb_archivo'})});
 })();

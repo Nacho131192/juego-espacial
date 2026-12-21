@@ -144,7 +144,7 @@ function comunesC(K){const{f,nec,suma,halo,nota,gira90}=K;
 function planosC1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,gema,golpe,nota}=K,{nave,tobera,ventanal,dotacion,tinta,letras,cielo,medio}=comunes(K,'colmena'),{zum,onda,fragA,inc,lanz}=comunesC(K),PL=[];
  const bg=()=>{CINE.cieloLugar('colmena');CINE.cieloLugar('colonias')};
  /* P01 · la carta zumba: la luz verde vibra tan deprisa que el cristal se desplaza solo por la consola. Un vaso tiembla al lado */
- PL[0]={n:'C1 P01 · La carta zumba',dur:6.4,musica:0,ton:[[.2,()=>{for(let i=0;i<42;i++)nota(2500+h2(i,1)*900,i*.14+h2(i,2)*.05,.03,.035,'square')}],[.2,()=>zum(.03,3)],[3,()=>zum(.06,3.4)]],
+ PL[0]={n:'C1 P01 · La carta zumba',amb:'amb_puente',son:[[.4,'fx_cristal',.5]],dur:6.4,musica:0,ton:[[.2,()=>{for(let i=0;i<42;i++)nota(2500+h2(i,1)*900,i*.14+h2(i,2)*.05,.03,.035,'square')}],[.2,()=>zum(.03,3)],[3,()=>zum(.06,3.4)]],
   pre(){nec('puente',puente)},
   dib(t){const d=A.puente,fu=.5+t*.2,cx=236+t*7+Math.sin(t*70)*fu,cy=150+Math.sin(t*53)*.5,la=.5+.5*Math.sin(t*38),vx=430+Math.sin(t*61)*.6;f.fillStyle='#03050a';f.fillRect(0,0,FW,FH);
    f.save();f.globalAlpha=.3;f.drawImage(d.im,-40,-14);f.restore();f.fillStyle='#0a0e16';f.fillRect(0,238,FW,40);f.fillStyle='#1c2430';f.fillRect(0,238,FW,1.34);
@@ -159,7 +159,7 @@ function planosC1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
    luz(.5,[{x:cx,y:cy,r:210+la*20,col:'rgba(125,255,154,.5)',a:.36},{x:vx,y:226,r:60,f:.6}])}};
 
  /* P02 · la Reina cae: un recuerdo. Antes de quedar quieta, canta: del cuerpo sale una onda verde que sube al cielo */
- PL[1]={n:'C1 P02 · La Reina cae',dur:9.8,musica:0,voz:[['c1_narr1',2.4,'voz',{d:5}]],ton:[[1.3,()=>golpe(.3)],[3.2,()=>{nota(1568,0,4.6,.07,'sine');nota(1577,0,4.6,.05,'sine');nota(784,.4,3.8,.04,'sine')}]],
+ PL[1]={n:'C1 P02 · La Reina cae',amb:'amb_velo',dur:9.8,musica:0,voz:[['c1_narr1',2.4,'voz',{d:5}]],ton:[[1.3,()=>golpe(.3)],[3.2,()=>{nota(1568,0,4.6,.07,'sine');nota(1577,0,4.6,.05,'sine');nota(784,.4,3.8,.04,'sine')}]],
   pre(){nec('nidoH',nidoHielo);bg();nec('reinaC',()=>[0,1].map(n=>tinte(CINE.curte(raster(Math.ceil(80*2.6),Math.ceil(62*2.6),SCN(SOB(T(REINA2(n),0,3),.55),2.6)),{tipo:'piel',pw:16,ph:12,s:2}),'#6a7078',.28)))},
   dib(t){const d=A.nidoH,sub=ease((t-5.4)/4.2)*150,cae=ease(t/1.5),alza=ease((t-2.6)/.6)*(1-ease((t-6)/1.2)),R2=A.reinaC[t<1.4?paso(t,8):t>3&&t<6?paso(t,3):0],cx=320,cy=d.suelo+sub,can=cl((t-3.2)/.4)*(1-ease((t-6.6)/1.2));
    cielo(20,40);estrellas(t,.2);f.drawImage(d.im,0,sn(sub));
@@ -171,7 +171,7 @@ function planosC1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
    tinta('rgb(176,186,196)',.34);luz(.42,[{x:cx,y:cy-60,r:270,f:.9},{x:cx,y:cy-70,r:200,col:'rgba(125,255,154,.5)',a:.4*can,f:0}])}};
 
  /* P03 · la colmena abre los ojos: tres planos cortos, cada uno más lejos que el anterior */
- PL[2]={n:'C1 P03 · La colmena abre los ojos',dur:10,musica:1,voz:[['c1_narr2',3.6,'voz',{d:4.6}]],ton:[[.2,()=>zum(.03,3)],[3.2,()=>{zum(.04,3.2);zum(.03,3.2,165)}],[6.4,()=>{zum(.05,3.4);zum(.04,3.4,165);zum(.04,3.4,82)}],[4.6,()=>nota(300,0,.5,.1,'sawtooth')]],
+ PL[2]={n:'C1 P03 · La colmena abre los ojos',amb:null,son:[[7.4,'fx_latido',.7]],dur:10,musica:1,voz:[['c1_narr2',3.6,'voz',{d:4.6}]],ton:[[.2,()=>zum(.03,3)],[3.2,()=>{zum(.04,3.2);zum(.03,3.2,165)}],[6.4,()=>{zum(.05,3.4);zum(.04,3.4,165);zum(.04,3.4,82)}],[4.6,()=>nota(300,0,.5,.1,'sawtooth')]],
   pre(){nec('hueco',hueco);nec('capullos',capullos);nec('luna',luna);bg()},
   dib(t){const barre=(u,dur=1.5)=>{const X=-80+u/dur*(FW+160);if(u>0&&u<dur)suma(()=>{const g=f.createLinearGradient(X-90,0,X+20,0);g.addColorStop(0,'rgba(125,255,154,0)');g.addColorStop(.8,'rgba(125,255,154,.3)');g.addColorStop(1,'rgba(220,255,230,.7)');f.fillStyle=g;f.fillRect(X-90,0,110,FH)});return X};
    if(t<3.2){/* 1 · un asteroide hueco. La onda lo atraviesa: un ojo, diez, miles */
@@ -195,7 +195,7 @@ function planosC1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
   if(nb>0){for(let i=0;i<30;i++){const bx=x+w+50-nb*w*(.35+h2(i,1)*.9)+h2(i,2)*40+Math.sin(t*2+i)*2,by=y+h2(i,3)*(h-20),r=14+h2(i,4)*44*nb,g2=f.createRadialGradient(bx,by,0,bx,by,r);g2.addColorStop(0,'rgba(34,16,52,.95)');g2.addColorStop(.6,'rgba(40,20,60,.7)');g2.addColorStop(1,'rgba(40,20,60,0)');f.fillStyle=g2;f.fillRect(bx-r,by-r,r*2,r*2)}
    f.fillStyle='#1a0c28';for(let i=0;i<150;i++){const bx=x+w+10-nb*w*h2(i,5)*1.15+Math.sin(t*5+i)*4,by=y+h2(i,6)*(h-16)+Math.cos(t*4+i*2)*3;if(bx<x+w)f.fillRect(sn(bx),sn(by),1.34,.67)}}
   f.restore()};
- PL[3]={n:'C1 P04 · La colonia',dur:12.8,musica:1,mudo:[8.4,13],voz:[['c1_narr3',8.8,'voz',{d:3.5}]],son:[[8.4,'ruidoTV'],[9.5,'ruidoTV'],[10.5,'ruidoTV'],[11.6,'ruidoTV']],ton:[[.3,()=>{for(const[n,a]of[[392,0],[494,.5],[587,1],[494,1.6],[440,2.2]])nota(n,a,.5,.05,'triangle')}],[6.6,()=>zum(.05,1.8,82)]],
+ PL[3]={n:'C1 P04 · La colonia',amb:null,dur:12.8,musica:1,mudo:[8.4,13],voz:[['c1_narr3',8.8,'voz',{d:3.5}]],son:[[3.6,'fx_radio',.5],[4.8,'fx_enjambre',.7],[8.4,'ruidoTV'],[9.5,'ruidoTV'],[10.5,'ruidoTV'],[11.6,'ruidoTV']],ton:[[.3,()=>{for(const[n,a]of[[392,0],[494,.5],[587,1],[494,1.6],[440,2.2]])nota(n,a,.5,.05,'triangle')}],[6.6,()=>zum(.05,1.8,82)]],
   pre(){nec('colonia',colonia);nec('sala0',()=>salaRadio(0));nec('sala1',()=>salaRadio(1));nec('oper',()=>figura(SOB(PER_OPERADORA(0)),FIG2[0],FIG2[1],2.6,FIG2[2]))},
   dib(t){if(t<3.6){/* 1 · la colonia al atardecer: los niños juegan */
     const d=A.colonia;f.drawImage(d.im,0,0);for(let i=0;i<5;i++){const x=470+i*24+Math.sin(t*1.6+i*2)*16,y=206+(i%3)*12+Math.abs(Math.sin(t*5+i))*-3;f.fillStyle='rgba(20,10,10,.4)';f.fillRect(sn(x-9),sn(206+(i%3)*12+4),9,.67);f.fillStyle='#2a1c1c';f.fillRect(sn(x),sn(y),1.34,4);f.fillStyle=['#c84a3a','#3a7a8a','#c8a040'][i%3];f.fillRect(sn(x-.34),sn(y+1.34),2,1.67)}
@@ -213,7 +213,7 @@ function planosC1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
     motas(t,'200,160,230',50,.5);luz(.26,[{x:456,y:104,r:220,f:.7},{x:150,y:170,r:120,col:'rgba(125,255,154,.4)',a:.3+.1*Math.sin(t*5),f:.5}])}}};
 
  /* P05 · la cuarentena: el cordón de la Armada, la incineradora y una nave civil a la que obligan a volver */
- PL[4]={n:'C1 P05 · La cuarentena',dur:10.6,musica:2,voz:[['c1_narr4',1.6,'voz',{d:3.2}]],son:[[5.4,'canon'],[5.95,'canon']],ton:[[.3,()=>{for(let i=0;i<11;i++){nota(98,i*.9,.3,.12,'triangle');nota(147,i*.9+.45,.2,.07,'triangle')}}]],
+ PL[4]={n:'C1 P05 · La cuarentena',amb:'amb_espacio',dur:10.6,musica:2,voz:[['c1_narr4',1.6,'voz',{d:3.2}]],son:[[2.6,'fx_paso_nave',.5],[5.4,'canon'],[5.95,'canon']],ton:[[.3,()=>{for(let i=0;i<11;i++){nota(98,i*.9,.3,.12,'triangle');nota(147,i*.9+.45,.2,.07,'triangle')}}]],
   pre(){nec('planA',()=>planeta());bg();fragA(1.5,0);inc(1.9,0);lanz(1.3,0)},
   dib(t){const d=A.planA,cam=40+ease(t/10.6)*210,Fr=fragA(1.5,0),In=inc(1.9,0),Lz=lanz(1.3,0),ix=250+t*17-cam,iy=64;cielo(60+cam*.2,40,'colonias');estrellas(t,.3);f.drawImage(d.im,sn(-cam),0);
    /* la nave civil sube desde el planeta; dos cañonazos de aviso; da media vuelta */
@@ -224,7 +224,7 @@ function planosC1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
    tinta('rgb(226,222,206)',.3);luz(.3,[{x:320,y:120,r:470,f:.9}])}};
 
  /* P06 · el puente: el capitán sujeta la carta para que se esté quieta. La luz verde se le cuela entre los dedos y señala el ventanal */
- PL[5]={n:'C1 P06 · El puente',dur:10,musica:1,voz:[['c1_narr5',.8,'voz',{d:3}],['c1_cap',4.4,'cap',{d:5.2}]],ton:[[.2,()=>zum(.05,2.6)],[3,()=>zum(.02,6)]],
+ PL[5]={n:'C1 P06 · El puente',amb:'amb_puente',son:[[2.4,'fx_fragmento',.6]],dur:10,musica:1,voz:[['c1_narr5',.8,'voz',{d:3}],['c1_cap',4.4,'cap',{d:5.2}]],ton:[[.2,()=>zum(.05,2.6)],[3,()=>zum(.02,6)]],
   pre(){const d=nec('puente',puente);for(const n of['cap','triA','triB'])fg(n,d.k);medio()},
   /* general mientras la carta zumba y se aquieta; plano medio del capitán cuando habla */
   dib(t){const med=t>4.1,d=med?medio():A.puente,e=d.e,qui=ease((t-2.4)/.6),la=.5+.5*Math.sin(t*(30-qui*24)),[vx,vy,vw,vh]=d.vent,px=vx+vw*.72,py=vy+vh*.42;
@@ -235,7 +235,7 @@ function planosC1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
    tinta('rgb(186,246,200)',.34);luz(.44,[{x:d.cap[0],y:d.cap[1]-102*e,r:340*e,f:.8},{x:gx,y:gy,r:(120+la*14)*e,col:'rgba(125,255,154,.5)',a:.4}])}};
 
  /* P07 · la marea y el título */
- PL[6]={n:'C1 P07 · La marea',dur:8.8,musica:3,ton:[[.3,()=>zum(.05,4)],[4,()=>{zum(.07,4);zum(.05,4,165)}],[3,()=>golpe(.35)]],
+ PL[6]={n:'C1 P07 · La marea',amb:'amb_espacio',son:[[.1,'fx_subida'],[.3,'fx_enjambre',.6],[1.6,'fx_golpe_titulo']],dur:8.8,musica:3,ton:[[.3,()=>zum(.05,4)],[4,()=>{zum(.07,4);zum(.05,4,165)}],[3,()=>golpe(.35)]],
   pre(){nec('marea',marea);bg();nave(90)},
   dib(t){const d=A.marea,nv=nave(90),X=70+ease(t/8.8)*170,Y=176+Math.sin(t)*2,mx=FW-70-ease(t/8.4)*330;cielo(60+t*10,50,'colonias');estrellas(t,5);
    for(const[x,y,r]of[[470,84,9],[546,152,6],[424,196,5],[596,58,4],[512,232,7],[372,60,4]]){const xx=x-t*3;f.fillStyle='#5a3a22';f.beginPath();f.arc(xx,y,r,0,6.283);f.fill();f.fillStyle='#c8843a';f.beginPath();f.arc(xx-r*.22,y-r*.22,r*.74,0,6.283);f.fill()}
@@ -250,7 +250,7 @@ function planosC2(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
  const bg=()=>{CINE.cieloLugar('colonias');CINE.cieloLugar('colmena')},fr=(typeof LEG!=='undefined'&&LEG.fragmentos)||[],o=opc||{},eco=o.eco??fr.includes('eco'),ref=o.reflejo??fr.includes('reflejo'),kc=o.colonos??colonos();
  const late=(d,t,fu=1)=>{const p=Math.pow(Math.max(0,Math.sin(t*3.4)),3);suma(()=>halo(d.cor[0],d.cor[1],80+p*36,`rgba(125,255,154,${(.16+.3*p)*fu})`));return p};
  /* P01 · el corazón se rompe: el fragmento cae y el capitán lo coge al vuelo. El guante humea */
- PL[0]={n:'C2 P01 · El corazón se rompe',dur:6.8,musica:1,mudo:[1,9],voz:[['c2_narr1',1.8,'voz',{d:4.4}]],son:[[.95,'tajo']],ton:[[0,()=>{nota(50,0,.4,.2,'sine');nota(50,.46,.4,.2,'sine')}],[2.9,()=>zum(.04,1.2,220)]],
+ PL[0]={n:'C2 P01 · El corazón se rompe',amb:null,dur:6.8,musica:1,mudo:[1,9],voz:[['c2_narr1',1.8,'voz',{d:4.4}]],son:[[0,'fx_latido',.8],[1.4,'fx_fragmento',.6],[.95,'tajo']],ton:[[0,()=>{nota(50,0,.4,.2,'sine');nota(50,.46,.4,.2,'sine')}],[2.9,()=>zum(.04,1.2,220)]],
   pre(){nec('camara',camara);fg('cap',1.7)},
   dib(t){const d=A.camara,C=fg('cap',1.7),[hx,hy,hr]=d.cor,ra=ease((t-.95)/.5),ca=cl((t-1.4)/1.5),mxm=hx-68,mym=d.suelo-27,cog=ca>=1,X=cog?mxm:lerp(hx,mxm,ca),Y=cog?mym:lerp(hy+12,mym,ca*ca);
    f.drawImage(d.im,0,0);if(t<.95)late(d,t);
@@ -262,7 +262,7 @@ function planosC2(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
    motas(t,'150,255,180',50,.5);luz(.46,[{x:hx,y:hy,r:230,f:.9},{x:X,y:Y,r:90,col:'rgba(125,255,154,.5)',a:t>1.4?.4:0,f:t>1.4?.8:0}])}};
 
  /* P02 · se funden: los dos cristales tiran el uno del otro, se tocan y una grieta se cierra */
- PL[1]={n:'C2 P02 · Se funden',dur:7.6,musica:2,voz:[['c2_narr2',1.2,'voz',{d:4}]],ton:[[.3,()=>zum(.04,2.8,220)],[3.3,()=>{motivo(.1);nota(659,0,2.4,.06,'sine');nota(988,.2,2.2,.05,'sine')}]],
+ PL[1]={n:'C2 P02 · Se funden',amb:null,son:[[3.2,'fx_llave']],dur:7.6,musica:2,voz:[['c2_narr2',1.2,'voz',{d:4}]],ton:[[.3,()=>zum(.04,2.8,220)],[3.3,()=>{motivo(.1);nota(659,0,2.4,.06,'sine');nota(988,.2,2.2,.05,'sine')}]],
   pre(){nec('camara',camara)},
   dib(t){const d=A.camara,k=ease(t/3.2),hecho=t>3.2,fl=ease((t-3.2)/.25)*(1-ease((t-3.5)/1.8)),cx=350,cy=134,ex=lerp(130,cx-34,k*k),ey=cy+14+Math.sin(t*3)*4*(1-k),la=.5+.5*Math.sin(t*(hecho?2:26)),gx=cx-(hecho?0:k*k*8+Math.sin(t*40)*k);
    f.fillStyle='#04030a';f.fillRect(0,0,FW,FH);f.save();f.globalAlpha=.34;f.drawImage(d.im,0,0);f.restore();
@@ -273,7 +273,7 @@ function planosC2(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
    luz(.5,[{x:cx,y:cy,r:220+la*20+(hecho?90:0),col:'rgba(125,255,154,.5)',a:.4},{x:ex,y:ey,r:hecho?0:80,f:.8}])}};
 
  /* P03 · la jaula: el destello recorre las paredes, la membrana se seca y cae a tiras. Debajo hay obsidiana y oro */
- PL[2]={n:'C2 P03 · La jaula',dur:13.4,musica:0,mudo:[0,14],voz:[['c2_narr3a',.8,'voz',{d:4.6}],['c2_narr3b',6,'voz',{d:6.8}]],ton:[[.4,()=>{for(let i=0;i<30;i++)nota(170+h2(i,3)*420,i*.3+h2(i,4)*.2,.05,.05,'sawtooth')}],[8.6,()=>golpe(.25)]],
+ PL[2]={n:'C2 P03 · La jaula',amb:null,son:[[7,'fx_subida',.6]],dur:13.4,musica:0,mudo:[0,14],voz:[['c2_narr3a',.8,'voz',{d:4.6}],['c2_narr3b',6,'voz',{d:6.8}]],ton:[[.4,()=>{for(let i=0;i<30;i++)nota(170+h2(i,3)*420,i*.3+h2(i,4)*.2,.05,.05,'sawtooth')}],[8.6,()=>golpe(.25)]],
   pre(){nec('camara',camara);nec('jaula',jaula);fg('cap',1.3)},
   dib(t){const d=A.jaula,m=A.camara,C=fg('cap',1.3),px=320,py=140,r=ease(t/8.6)*470,N=44,pt=i=>{const a=i/N*6.283,rr=r*(.84+.3*h2(i%N,7));return[px+Math.cos(a)*rr,py+Math.sin(a)*rr*.72]};
    f.drawImage(d.im,0,0);
@@ -289,7 +289,7 @@ function planosC2(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
    const ab=ease(t/9);luz(.6-ab*.2,[{x:px,y:py+30,r:110+ab*420,f:.92},{x:px,y:py,r:200+r*.5,col:`rgba(${t<5?'125,255,154':'255,210,120'},.4)`,a:.3,f:0}])}};
 
  /* P04 · dos luces: la cara del Eco late al mismo ritmo que la del Zumbido. Solo si ya llevas el fragmento del Eco */
- if(eco)PL[3]={n:'C2 P04 · Dos luces',dur:5.8,musica:1,voz:[[ref?'c2_narr4b':'c2_narr4',.6,'voz',{d:4.8}]],ton:[[.4,()=>{motivo(.06);nota(98,0,2.6,.08,'sine')}],[3,()=>motivo(.05)]],
+ if(eco)PL[3]={n:'C2 P04 · Dos luces',amb:null,son:[[.4,'fx_fragmento',.6]],dur:5.8,musica:1,voz:[[ref?'c2_narr4b':'c2_narr4',.6,'voz',{d:4.8}]],ton:[[.4,()=>{motivo(.06);nota(98,0,2.6,.08,'sine')}],[3,()=>motivo(.05)]],
   pre(){nec('camara',camara)},
   dib(t){const cx=320,cy=134,p=Math.pow(.5+.5*Math.sin(t*4.2),2);f.fillStyle='#04030a';f.fillRect(0,0,FW,FH);f.save();f.globalAlpha=.14;f.drawImage(A.camara.im,0,0);f.restore();
    suma(()=>{halo(cx+34,cy,90+p*30,`rgba(125,255,154,${.26+.2*p})`);halo(cx-34,cy,90+p*30,`rgba(150,235,255,${.26+.2*p})`);if(ref)halo(cx,cy-40,90+p*30,`rgba(110,150,255,${.26+.2*p})`);
@@ -303,7 +303,7 @@ function planosC2(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
  /* trama de sombra a puntos reales (celdas de 2×2), para rellenar formas que se mueven */
  const trama=()=>nec('tramaSombra',()=>{const c=document.createElement('canvas');c.width=c.height=4;const g=c.getContext('2d');g.fillStyle='rgba(12,8,24,.5)';g.fillRect(0,0,2,2);g.fillRect(2,2,2,2);const p=f.createPattern(c,'repeat');p.setTransform(new DOMMatrix().scale(1/3));return p});
  const KC=3.3,cm=()=>nec('cmadre',()=>CINE.curte(raster(Math.ceil(110*KC),Math.ceil(84*KC),SCN(COLMENAMADRE2(-15),KC)),{tipo:'piel',pw:8*KC,ph:6*KC,s:5})),cmG=()=>nec('cmadreG',()=>tinte(cm(),'#3a3842',.74)),mez=(a,b,k)=>`rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],k))).join(',')})`;
- PL[4]={n:'C2 P05 · La colmena se cierra',dur:9.8,musica:0,mudo:[5,10],ton:[[0,()=>zum(.06,4.6)],[0,()=>zum(.04,4.2,165)]],
+ PL[4]={n:'C2 P05 · La colmena se cierra',amb:null,son:[[.6,'fx_paso_nave',.6],[3,'fx_gema_apaga',.8]],dur:9.8,musica:0,mudo:[5,10],ton:[[0,()=>zum(.06,4.6)],[0,()=>zum(.04,4.2,165)]],
   pre(){bg();cm();cmG();nave(28)},
   dib(t){const im=cm(),nv=nave(28),cx=300,cy=138,gr=ease((t-1.6)/5),qd=ease((t-3)/3.4),ta=Math.min(t,3)+(1-(1-cl((t-3)/3.4))**2)*1.7,X0=cx-52*KC-1,Y0=cy-42*KC-1,k=ease((t-.6)/3.4),ci=ease((t-1.2)/5.4),Rt=lerp(47,-3,ci)*KC;
    cielo(40,0,'colmena');estrellas(t,.2);
@@ -330,7 +330,7 @@ function planosC2(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
 
  /* P06 · los colonos: tres versiones, según cuántos hayas salvado */
  const ver=kc>=20?'A':kc>0?'B':'C';
- PL[5]={n:'C2 P06 · Los colonos',dur:9.8,musica:kc>=20?2:1,voz:[['c2_cap'+ver,1.6,'cap',{d:5.8}]],ton:kc>=20?[[3.6,()=>golpe(.2)]]:[],
+ PL[5]={n:'C2 P06 · Los colonos',amb:'amb_espacio',son:[[2,'fx_paso_nave',.5]],dur:9.8,musica:kc>=20?2:1,voz:[['c2_cap'+ver,1.6,'cap',{d:5.8}]],ton:kc>=20?[[3.6,()=>golpe(.2)]]:[],
   pre(){nec('plan'+ver,()=>planeta('#b8743a',kc?0:.36));bg();nave(70);fragA(.95,1);inc(1.25,1);lanz(1.1,1)},
   dib(t){const d=A['plan'+ver],nv=nave(70),Fr=fragA(.95,1),In=inc(1.25,1),Lz=lanz(1.1,1),ab=kc>=20?ease((t-3.6)/4):0,av=ease(t/9.8),X=kc>=20?130+av*250:kc?120+av*110:150+av*40,Y=124+Math.sin(t)*2,n=kc>=20?9:Math.min(3,kc),cy0=139;
    cielo(80+t*4,40);estrellas(t,.5);f.drawImage(d.im,sn(-130),sn(34));
@@ -343,7 +343,7 @@ function planosC2(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
    luz(kc?.3:.5,[{x:320,y:130,r:470,f:.9}])}};
 
  /* P07 · la radio: en la pantalla hay dos ondas; una grande, que se apaga, y otra muy pequeña, que sigue */
- PL[6]={n:'C2 P07 · La radio',dur:10.8,musica:0,voz:[['c2_trip_'+(fem?'f':'m'),3.2,'tripA',{d:6.2}]],son:[[.4,'ruidoTV'],[2,'ruidoTV'],[5,'ruidoTV']],ton:[[4.8,()=>zum(.015,5.6,196)]],
+ PL[6]={n:'C2 P07 · La radio',amb:'amb_puente',dur:10.8,musica:0,voz:[['c2_trip_'+(fem?'f':'m'),3.2,'tripA',{d:6.2}]],son:[[4.8,'fx_consola',.5],[.4,'ruidoTV'],[2,'ruidoTV'],[5,'ruidoTV']],ton:[[4.8,()=>zum(.015,5.6,196)]],
   pre(){const d=nec('puente',puente);for(const n of['cap','triA','triB'])fg(n,d.k);nec('radioP',radioPant)},
   dib(t){const g1=30*(1-ease((t-5)/4.4))+1.2;
    if(t<4.8){/* el puente, en calma. Un tripulante lleva puestos los auriculares */
@@ -358,7 +358,7 @@ function planosC2(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
     luz(.4,[{x:320,y:118,r:300,f:.9,col:'rgba(125,255,154,.3)',a:.2}])}}};
 
  /* P08 · hay otra que canta: la cámara deja atrás la nave y se va hacia lo oscuro */
- PL[7]={n:'C2 P08 · Hay otra que canta',dur:10,musica:0,mudo:[0,11],voz:[['c2_narr5',1.4,'voz',{d:6.2}]],ton:[[1,()=>zum(.02,3,196)],[4,()=>zum(.04,3,196)],[7,()=>zum(.08,1.9,196)]],
+ PL[7]={n:'C2 P08 · Hay otra que canta',amb:'amb_espacio',son:[[2.4,'fx_radio',.4]],dur:10,musica:0,mudo:[0,11],voz:[['c2_narr5',1.4,'voz',{d:6.2}]],ton:[[1,()=>zum(.02,3,196)],[4,()=>zum(.04,3,196)],[7,()=>zum(.08,1.9,196)]],
   pre(){bg();nave(54)},
   dib(t){const nv=nave(54),X=250-ease(t/7)*330,Y=150+Math.sin(t)*1.5,ng=ease((t-8.9)/.9),os=ease(t/7);cielo(60+ease(t/9)*260,0);estrellas(t,2+t);
    tobera(X+2,Y+nv.height/2,nv.height*.5,t,.2);f.drawImage(nv,sn(X),sn(Y));
@@ -380,5 +380,5 @@ const TEX=K=>{const fem=K.fem,o=K.opc||{},k=o.colonos??colonos();return{
  c2_narr5:'Al fondo de la radio, muy débil, algo responde. Otro zumbido. Hay otra que canta.'}};
 /* enganche en el juego: apertura y final de la campaña del Enjambre */
 if(typeof CAMP_DATOS!=='undefined'&&CAMP_DATOS.enjambre)Object.assign(CAMP_DATOS.enjambre,{cineInicio:'c1',cineFinal:'c2'});
-Object.assign(CINE.PELIS,{c1:K=>({planos:planosC1(K),textos:TEX(K),quien:{},amb:null}),c2:K=>({planos:planosC2(K),textos:TEX(K),quien:{},amb:null})});
+Object.assign(CINE.PELIS,{c1:K=>({planos:planosC1(K),textos:TEX(K),quien:{},amb:null,ambC:'amb_espacio'}),c2:K=>({planos:planosC2(K),textos:TEX(K),quien:{},amb:null,ambC:null})});
 })();
