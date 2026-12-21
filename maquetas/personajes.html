@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta · Personajes redibujados</title>
+<style>
+@font-face{font-family:"IBM Plex Sans Condensed";src:url(../juego/fuentes/plexcond400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"IBM Plex Sans Condensed";src:url(../juego/fuentes/plexcond600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:"Jersey 10";src:url(../juego/fuentes/jersey10.woff2) format("woff2")}
+@font-face{font-family:Silkscreen;src:url(../juego/fuentes/silkscreen.woff2) format("woff2")}
+:root{color-scheme:dark;--f:#ffb547;--f2:#b7782a;--m1:#161a21;--tinta:#ece6da;--tenue:#a29d92}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#050608;color:var(--tinta);font:400 15px/1.45 "IBM Plex Sans Condensed",system-ui,sans-serif}
+img{image-rendering:pixelated;display:block}
+main{max-width:1500px;margin:0 auto;padding:22px 20px 60px;display:grid;gap:16px}
+.lbl{font:400 11px Silkscreen,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--tenue)}
+h1{margin:0;font:400 34px "Jersey 10";letter-spacing:.02em;color:var(--f)}
+h2{margin:14px 0 0;font:400 24px "Jersey 10";letter-spacing:.02em;color:var(--f);display:flex;gap:10px;align-items:baseline}
+h2 small{font:400 11px Silkscreen;color:var(--tenue);letter-spacing:.06em}
+p{margin:0;color:var(--tenue);max-width:100ch}
+.mando{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--m1);border:1px solid #06080b;border-radius:6px;padding:10px 12px;box-shadow:0 6px 14px #000a}
+.sel{display:flex;gap:4px;align-items:center}
+button{font:600 13px "IBM Plex Sans Condensed";color:var(--tinta);background:linear-gradient(180deg,#343c48,#232931);border:1px solid #06080b;border-radius:4px;padding:5px 10px;cursor:pointer}
+button.on{background:linear-gradient(180deg,#5a4120,#3a2a14);border-color:var(--f2);color:var(--f)}
+#estado{color:var(--tenue);font:400 12px Silkscreen}
+.rejilla{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.carta{background:var(--m1);border:1px solid #06080b;border-radius:6px;padding:8px;display:grid;gap:6px;grid-template-rows:1fr auto}
+.par{display:flex;gap:14px;align-items:flex-end;justify-content:center;background:#232831;border-radius:4px;padding:10px 12px}
+.par div{display:grid;gap:4px;justify-items:center}
+.par span{font:400 9px Silkscreen;color:#6f7682;letter-spacing:.06em}
+.par div+div span{color:var(--f)}
+.carta b{font:400 11px Silkscreen;letter-spacing:.04em;text-align:center;color:var(--tinta)}
+.carta i{font:400 12px "IBM Plex Sans Condensed";font-style:normal;color:var(--tenue);text-align:center}
+</style>
+</head>
+<body>
+<main>
+ <div style="display:grid;gap:6px">
+  <span class="lbl">Maqueta · los capitanes ya están en el juego (versión 0.50)</span>
+  <h1>Personajes redibujados</h1>
+  <p>Cada personaje con el dibujo de antes y redibujado con más piezas, en tres cuartos y con materiales. Los dibujos nuevos siguen siendo código, andan con el mismo parámetro y usan los mismos colores clave, así que los mapas de color de cada capitán y los uniformes valen tal cual. Los capitanes redibujados ya son los del juego; el dibujo de antes solo queda en las cinemáticas.</p>
+ </div>
+ <div class="mando">
+  <button id="andar">Parar</button>
+  <span class="sel" id="zoom"><span class="lbl">Tamaño</span><button data-z="1">×1</button><button data-z="2" class="on">×2</button><button data-z="3">×3</button></span>
+  <span id="estado">Cargando el arte del juego…</span>
+ </div>
+ <div id="cat"></div>
+</main>
+<iframe id="motor" tabindex="-1" aria-hidden="true" style="position:fixed;left:-2000px;top:0;width:960px;height:540px;border:0;opacity:0;pointer-events:none"></iframe>
+<script>
+const $=s=>document.querySelector(s);
+/* con la hora en la dirección, el navegador no sirve una copia vieja del juego */
+$('#motor').src='../juego/index.html?m='+Date.now();
+/* los dibujos nuevos que aún no están en el juego, por tandas: cada archivo se ejecuta dentro del juego.
+   Los capitanes ya viven en juego/js/capitanes-arte.js */
+const ARCHIVOS=[];
+let G=null,Z=2,f=0,anda=true;
+/* dentro del juego: devuelve los grupos con cada personaje antes y después, en sus dos fotogramas */
+const TOMAR=`(()=>{const U=c=>c.toDataURL(),G=[];
+ G.push({t:'Capitanes',it:Object.keys(CAPITANES).map(id=>({n:CAPITANES[id].n,
+  a:[0,1].map(f=>U(raster(28,36,SOB(capArte(id,f))))),d:[0,1].map(f=>U(raster(CW2,CH2,SOB(capArte2(id,f))))),
+  pa:capArte(id,0).length,pd:capArte2(id,0).length}))});
+ /* los uniformes de la taquilla, puestos sobre dos capitanes: comprueba que los mapas de color valen para el dibujo nuevo */
+ for(const id of['varo','nera','okoro'])G.push({t:'Uniformes · '+CAPITANES[id].n,it:Object.keys(UNIFORMES).filter(u=>u!=='base').map(u=>({n:UNIFORMES[u].n,
+  a:[0,1].map(f=>U(raster(28,36,SOB(capArte(id,f,u))))),d:[0,1].map(f=>U(raster(CW2,CH2,SOB(capArte2(id,f,u))))),
+  pa:capArte(id,0,u).length,pd:capArte2(id,0,u).length}))});
+ return JSON.stringify(G)})()`;
+function pinta(){if(!G)return;let n=0;
+ $('#cat').innerHTML=G.map(g=>{n+=g.it.length;return`<h2>${g.t} <small>${g.it.length}</small></h2><div class="rejilla">${g.it.map(s=>`<div class="carta"><div class="par"><div><img data-f0="${s.a[0]}" data-f1="${s.a[1]}" src="${s.a[f]}"><span>ANTES · ${s.pa} PIEZAS</span></div><div><img data-f0="${s.d[0]}" data-f1="${s.d[1]}" src="${s.d[f]}"><span>REDIBUJADO · ${s.pd} PIEZAS</span></div></div><b>${s.n}</b></div>`).join('')}</div>`}).join('');
+ $('#estado').textContent=n+' dibujos';escala()}
+function escala(){document.querySelectorAll('#cat img').forEach(im=>{const k=()=>{im.style.width=im.naturalWidth*Z+'px'};im.complete&&im.naturalWidth?k():im.onload=k})}
+$('#zoom').onclick=e=>{const b=e.target.closest('button');if(!b)return;Z=+b.dataset.z;document.querySelectorAll('#zoom button').forEach(x=>x.classList.toggle('on',x===b));escala()};
+$('#andar').onclick=e=>{anda=!anda;e.target.textContent=anda?'Parar':'Andar'};
+setInterval(()=>{if(!anda||!G)return;f=1-f;document.querySelectorAll('#cat img').forEach(im=>im.src=im.dataset['f'+f])},320);
+(async function cargar(){const src=(await Promise.all(ARCHIVOS.map(a=>fetch(a+'?m='+Date.now()).then(r=>r.text())))).join('\n'),fr=$('#motor');let n=0;
+ const t=setInterval(()=>{n++;try{const w=fr.contentWindow;if(w.document.readyState==='complete'&&w.eval("typeof capArte==='function'&&typeof capArte2==='function'&&typeof mapaCap==='function'&&typeof registrarBase==='function'")){clearInterval(t);
+   setTimeout(()=>{try{G=JSON.parse(w.eval(src+'\n;'+TOMAR));pinta()}catch(e){$('#estado').textContent='Error: '+e.message;console.error(e)}},300)}}catch(e){}
+  if(n>80){clearInterval(t);if(!G)$('#estado').textContent='No se ha podido cargar el juego. Abre la maqueta desde el servidor local (localhost:8642/maquetas/personajes.html).'}},250)})();
+</script>
+</body>
+</html>

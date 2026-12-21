@@ -20,7 +20,7 @@ Object.assign(CAPITANES,{
   map:{'#a8323e':'#4a1e5a','#8f2a36':'#361644','#6b3d2a':'#c8c8d0','#2e3150':'#1a1a22'},
   extra:f=>[['r',9.6,-.2,6.8,4.4,'#1a1a20'],['r',9.6,2.8,6.8,.9,'#7a1a2a'],['r',7.6,3.8,10.8,1.3,'#1a1a20'],['r',10.2,.2,1,3,'#3a3a44'],
    ['e',14.8,6.8,1.3,1.3,'#ffd34d',{o:.9}],['e',14.8,6.8,.8,.8,'#bfe8ff'],['l',15.8,7.4,16.6,12,.4,'#ffd34d'],['p',[11,12,15,12,14.4,16,13,17,11.6,16],'#f4f0e8']]}});
-/* arte del capitán (todas las pantallas pasan por aquí) */
+/* arte del capitán con el dibujo anterior: ya solo lo usan las cinemáticas. El del juego es capArte2 (capitanes-arte.js) */
 function capArte(id,f,uni){const c=CAPITANES[id],b=CAPT(f,c.fem);return[...RE(c.sinSomb?sinSombrero(b):b,mapaCap(id,uni)),...(c.extra?c.extra(f):[])]}
 Object.assign(HAB,{
  sobrecarga:{n:'Sobrecarga',d:'Durante 4 s disparas un 60% más rápido y recibes la mitad de daño.',cd:9},

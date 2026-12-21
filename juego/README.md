@@ -21,6 +21,7 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/version.js` | Versión del juego (0.x en desarrollo); la sube `herramientas/version.js` |
 | `js/gfx.js` | Motor de pixel art: rasterizado, sombreado, densidad x2 |
 | `js/arte.js` | Sprites hechos con primitivas (personajes, naves, cazas, jefes) |
+| `js/capitanes-arte.js` | Dibujo de los capitanes en tres cuartos, con piezas nombradas, arma propia y rasgos de cada uno |
 | `js/fondos.js` | Fondos de combate y mapa |
 | `js/datos.js` | Todos los números de equilibrio: capitanes, armas, objetos, tripulación, nave, enemigos, sectores, eventos |
 | `js/estado.js` | Partida, guardado automático y legado |

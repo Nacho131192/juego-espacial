@@ -413,8 +413,8 @@ Object.assign(ICON,{
  esqu:[28,20,[['p',[4,12,8,12,9,18,5,18],'#3e2c22'],['r',5,8,14,4,GM2],['l',16,3,16,17,1.2,GM3],...[-2,0,2].map(d=>['p',[18,9+d,26,9+d*1.6,18,10.4+d],V3])]],
  espj:[22,22,[['e',11,11,9,9,'#8c6c44'],['e',11,11,7.6,7.6,V3],['e',9,9,3,2,'#ffffff',{t:.95}],...DT([['l',6,14,14,6,.5,'#ffffff',.9]])]]});
 /* el capitán de la partida hecho eco (sombra) o espejo (cristal): un sprite por capitán, que se registra la primera vez */
-const spEco=id=>{const k='eco_'+id;if(!spr[k])reg(k,28,36,f=>SOB(aEco(capArte(id,f))));return k};
-const spEspejo=id=>{const k='espejo_'+id;if(!spr[k])reg(k,28,36,f=>aCristal(capArte(id,f)));return k};
+const spEco=id=>{const k='eco_'+id;if(!spr[k])reg(k,CW2,CH2,f=>SOB(aEco(capArte2(id,f))));return k};
+const spEspejo=id=>{const k='espejo_'+id;if(!spr[k])reg(k,CW2,CH2,f=>aCristal(capArte2(id,f)));return k};
 const espejoDe=spEspejo;
 REG_VEL.push(()=>{reg1('coro',26,40,CORO(0));reg1('coroL',26,40,CORO(1));
  /* dibujos por defecto (con el pirata) hasta que el eco o el Espejo toman la forma del capitán */
