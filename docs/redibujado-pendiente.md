@@ -7,7 +7,7 @@ Apuntado el 21 de diciembre de 2026 y puesto al día con el juego en la versión
 En orden de prioridad. El detalle de cada punto está más abajo, en «Otras cosas pendientes».
 
 1. **Ver los jefes en combate.** El bruto, el escudero, el granadero, Ojo Rojo y todos los jefes y lugartenientes de campaña solo se han visto como sprites sueltos y en los iconos, nunca peleando. Es lo siguiente que el usuario tenía en la lista.
-2. **Que el usuario revise la tanda 0.53.0.** Ya hizo una primera ronda de correcciones (aplicada en la 0.53.2). Quedan por enseñarle sobre todo las decisiones que se tomaron sin preguntar: Venn sin barba, la comandante como mujer con gorra, Hask con la cara a la vista tras el visor y la máscara del Guardián más grande. Él va dictando correcciones por nombre de personaje.
+2. **Que el usuario revise la tanda 0.53.0.** ~~Primera ronda de correcciones~~ (aplicada en la 0.53.2). Quedan por enseñarle sobre todo las decisiones que se tomaron sin preguntar: Venn sin barba, la comandante como mujer con gorra, Hask con la cara a la vista tras el visor y la máscara del Guardián más grande. Él va dictando correcciones por nombre de personaje.
 3. **Planos de película sin mirar:** E3 P01 y P03 y E4 P01 y P02 (el Guardián, con las mismas posturas que ya se vieron bien) y los dos del holograma de Hask en E1 P06.
 4. **Sombreros de la taquilla:** los tres que hay son provisionales; faltan los diseños y los precios definitivos.
 5. **Limpieza de código:** que el tirador de la tripulación (`TRIP_TIR2`) salga del pirata base (`PIR2`), y borrar los dibujos antiguos cuando nada los use.
@@ -61,7 +61,7 @@ La tanda 0.53.0 se hizo de una vez, sin revisión previa en maqueta, porque el u
 
 ## Lo que falta por redibujar
 
-Ya no quedan personas a pie ni criaturas. Lo que sigue sin redibujar es lo que el usuario dejó fuera del plan.
+~~Personas a pie y criaturas~~: ya no queda ninguna. Lo que sigue sin redibujar es lo que el usuario dejó fuera del plan.
 
 ### Fuera del plan por ahora: drones, naves y objetos
 
@@ -74,12 +74,12 @@ El usuario decidió dejarlos como están, para más adelante si se decide hacerl
 
 ## Otras cosas pendientes
 
-- **Primera ronda de correcciones del usuario (0.53.2):** Brasa enseña los dos ojos (el mechón pasa al otro lado), el ancla del Contramaestre va del revés, hombrera de Venn con armadura más pegada al hombro, capucha nueva del cazador, núcleo de Hask corrido a la derecha, Guardián de obsidiana lisa con gorjal de oro, copia del Guardián más grande (a 0,62) y con destellos, Anciano redondeado (`suave`, `manchaR`), ala izquierda del zángano, corona de cuatro púas centrada en la Hiladora, alas de la Zumbadora que baten más, y la Colmena Madre y el Corazón con dos fotogramas en cada estado.
+- ~~**Primera ronda de correcciones del usuario**~~ (hecha en la 0.53.2): Brasa enseña los dos ojos (el mechón pasa al otro lado), el ancla del Contramaestre va del revés, hombrera de Venn con armadura más pegada al hombro, capucha nueva del cazador, núcleo de Hask corrido a la derecha, Guardián de obsidiana lisa con gorjal de oro, copia del Guardián más grande (a 0,62) y con destellos, Anciano redondeado (`suave`, `manchaR`), ala izquierda del zángano, corona de cuatro púas centrada en la Hiladora, alas de la Zumbadora que baten más, y la Colmena Madre y el Corazón con dos fotogramas en cada estado.
 - **Revisar la tanda 0.53.0 con el usuario (apuntado a petición suya, para después):** se hizo sin su revisión previa. Ver el resumen de cambios en el commit de la versión 0.53.0. Lo que conviene que mire, por grupos en la maqueta (`?solo=Leviatán`, `Enjambre`, `Velo`, `Arca`, `Criaturas`):
   - las decisiones que se tomaron sin preguntar: Venn sin barba (como su retrato), la comandante como mujer con gorra (como su retrato), Hask con la cara a la vista tras el visor, la máscara del Guardián más grande;
   - los que más cambian respecto al dibujo de antes: Hask con armadura (de robot a armadura sobre el almirante), el Guardián y su copia, Madre Brasa;
   - los jefes en combate, que solo se han visto como sprites sueltos.
-- **Películas:** repasadas en la 0.53.1 todas las que estaban cambiadas sin ver. Se arregló el plano «A contraluz» de A1 (faltaba `vContraluz`, borrada en la 0.38.3; ahora está en `cine-base.js`) y el brillo de su pistola; la operadora de radio de C1 tiene dibujo propio (`PER_OPERADORA`; antes era el pirata con parche); Venn toma notas en D1 con la tablilla en la mano; Hask en E1 P04a se ve a contraluz de verdad y levanta el brazo desde su hombro; los ojos de Ojo Rojo en E1 P04b se encienden sobre la cara. Del Guardián se vieron E2 P01 a P03 y E4 P04; quedan sin mirar E3 P01 y P03 y E4 P01 y P02 (usan las mismas posturas). Del almirante Hask quedan sin mirar los dos planos del holograma de E1 (P06).
+- **Películas:** ~~repasarlas con los dibujos nuevos~~, hecho en la 0.53.1 con todas las que estaban cambiadas sin ver. Se arregló el plano «A contraluz» de A1 (faltaba `vContraluz`, borrada en la 0.38.3; ahora está en `cine-base.js`) y el brillo de su pistola; la operadora de radio de C1 tiene dibujo propio (`PER_OPERADORA`; antes era el pirata con parche); Venn toma notas en D1 con la tablilla en la mano; Hask en E1 P04a se ve a contraluz de verdad y levanta el brazo desde su hombro; los ojos de Ojo Rojo en E1 P04b se encienden sobre la cara. Del Guardián se vieron E2 P01 a P03 y E4 P04; quedan sin mirar E3 P01 y P03 y E4 P01 y P02 (usan las mismas posturas). Del almirante Hask quedan sin mirar los dos planos del holograma de E1 (P06).
 - **Enemigos sin ver en combate:** el bruto, el escudero, el granadero y Ojo Rojo como jefe solo se han visto como sprites sueltos. De la tanda 0.53.0 se vieron en un combate de prueba los balleneros, los soldados, el colono, el cazador y las criaturas pequeñas; los jefes solo como sprites y en los iconos.
 - **Sombreros de la taquilla:** los tres que hay (tricornio, pañuelo, gorro) son provisionales; faltan los diseños y los precios definitivos.
 - **Tirador de la tripulación y pirata base:** `TRIP_TIR2` (Zek, Vex) y `PIR2` son casi el mismo dibujo en dos archivos. Convendría que el tirador saliera de `PIR2`.
