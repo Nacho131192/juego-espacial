@@ -624,3 +624,15 @@ body.sinscan .mapa .crt-capa::after{background:linear-gradient(165deg,rgba(255,2
 #ui .nv-diver::after{content:"";position:absolute;left:50%;top:-.2cqw;bottom:-.2cqw;width:1px;background:#4a5260}
 #ui .nv-diver i{position:absolute;top:0;bottom:0;border-radius:.2cqw}
 #ui .consola-mapa button.btn-nave{padding:0 1.6cqw;gap:.8cqw}#ui .tecla .nv-pend{margin-left:.4cqw;color:var(--ok)}
+
+/* menú provisional para revisar las cinemáticas (js/revision-cine.js) */
+#ui #inicio button.ini-rev{position:absolute;left:6.4cqw;bottom:.1cqw;min-height:0;height:max(1.1cqw,13px);line-height:1;padding:0 .6cqw;font-size:max(.55cqw,6.5px);opacity:.8}
+#ui #inicio button.ini-rev:hover{opacity:1}
+.rc-modal{width:min(62cqw,100%)}
+.rc-top{align-items:center;gap:1.2cqw}
+.rc-top select{font:inherit;background:#0b0f14;color:#e8eef2;border:1px solid #3a414c;padding:.2cqw .4cqw}
+.rc-lista{display:flex;flex-direction:column;gap:.7cqw;max-height:58cqh;overflow:auto;padding-right:.4cqw}
+.rc-fila{display:flex;flex-direction:column;gap:.3cqw;border-top:1px solid #232a33;padding-top:.6cqw}
+.rc-cab{display:flex;align-items:center;justify-content:space-between;gap:1cqw}
+.rc-nota,.rc-todo{width:100%;box-sizing:border-box;background:#0b0f14;color:#e8eef2;border:1px solid #3a414c;font:max(1cqw,12px)/1.35 "IBM Plex Sans Condensed",sans-serif;padding:.4cqw .6cqw;resize:vertical}
+.rc-todo{font-family:monospace;font-size:max(.9cqw,11px)}

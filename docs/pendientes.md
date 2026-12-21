@@ -4,7 +4,7 @@ Lista de cosas que se dejan para más adelante. Se apuntó el 16-12-2026, al ter
 
 ## Para cuando estén todas las campañas (ya están las cuatro)
 1. ~~**Cinemáticas** acordes con la historia y con cada campaña.~~ Hechas las 20 piezas del guion (A1 a F5) y los dos tramos jugables del prólogo (J1 y J2), versiones 0.28.0 a 0.37.0, con voces, y repasadas con los dibujos nuevos en la 0.53.1. Detalle en [seguir-cinematicas.md](seguir-cinematicas.md). **Queda:**
-   - que Nacho las vea, las juegue y las oiga enteras y diga qué cambia (nadie ha oído las voces dentro de las películas);
+   - que Nacho las vea, las juegue y las oiga enteras y diga qué cambia (nadie ha oído las voces dentro de las películas); para eso está el menú provisional **«Revisar cinemáticas»** de la pantalla de inicio (abajo a la izquierda, versión 0.54.1): cada película con su botón para verla y un cuadro de notas, y «Ver todas las notas» las junta para copiarlas. Quitarlo al acabar la revisión (`juego/js/revision-cine.js`, su `<script>` en `index.html`, el botón en `irTitulo` y sus estilos en `consola.css`);
    - validar el guion del prólogo (J1, A2, J2, A3) y cerrar las decisiones abiertas de la [biblia](guion/00-biblia.md) y las cinco de J1 y J2;
    - medir en un móvil lo que tarda en prepararse cada película (unos 6 s en el ordenador) y, si hace falta, guardar los decorados ya pintados;
    - detalles de A1: el guardia no bosteza ni se rasca, la frase lenta de Vantor y la de Hessel, muy baja, y probarla con el resto de capitanes y naves.

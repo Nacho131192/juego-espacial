@@ -44,6 +44,8 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/campana.js` | Historia y diálogos, contratos, nodos especiales, eventos encadenados, prólogo y consejos |
 | `js/vinetas.js` | Viñetas animadas de las escenas (prólogo e inicio) |
 | `js/principal.js` | Arranque, bucle y controles |
+| `js/revision-cine.js` | PROVISIONAL: menú «Revisar cinemáticas» de la pantalla de inicio, para ver cada película y apuntar notas (se quita al acabar la revisión) |
+| `audio/cine-sonido/` | Ambientes y efectos de las películas, hechos con chirp (`herramientas/sonido-cine/`) |
 
 Para retocar el equilibrio, casi todo está en `js/datos.js`.
 

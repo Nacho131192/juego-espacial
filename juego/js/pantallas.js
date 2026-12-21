@@ -49,9 +49,9 @@ function irTitulo(){escena='titulo';C=null;const hp=hayPartida(),gp=hp?leer(K_PA
    <div class="bisel"><div class="crt"><div class="ini-cab"><span class="lbl">Cuenta</span><span class="led ${SES?'v':'r'}"></span></div><span class="lbl estado-cuenta">${SES?'Sesión: '+SES.usuario:'Sin sesión'}</span>
     <span class="cuenta-txt" id="nubeEst">${textoNube()}</span>
     <div class="cuenta-bts"><button class="btnf" data-a="cuenta">${SES?'Cuenta':'Entrar<span class="largo"> o registrarse</span>'}</button></div></div></div>
-  </div><span class="lbl ini-ver">Versión ${VERSION}</span></div></div>`,
+  </div><span class="lbl ini-ver">Versión ${VERSION}</span>${typeof abrirRevisionCine==='function'?'<button class="btnf ini-rev" data-a="revcine">Revisar cinemáticas</button>':''}</div></div>`,
  {cont:()=>{cargar();prepararPartida();continuarPartida()},nueva:()=>{if(hayPartida()){modal(`<h3>¿Empezar de cero?</h3><p class="dim">Hay una partida en curso. Si empiezas otra, se pierde.</p><div class="fila"><button class="mal" data-a="si">Sí, empezar otra</button><button class="sec" data-a="no">Cancelar</button></div>`,{si:()=>{borrarPartida();irNueva()},no:cerrarModales})}else irNueva()},
-  legado:irLegado,bitacora:()=>irBitacora(),ayuda:irAyuda,opc:()=>irOpciones(irTitulo),full:pantallaCompleta,cuenta:irCuenta})}
+  legado:irLegado,bitacora:()=>irBitacora(),ayuda:irAyuda,opc:()=>irOpciones(irTitulo),full:pantallaCompleta,cuenta:irCuenta,revcine:()=>abrirRevisionCine()})}
 
 /* ================= NUEVA PARTIDA ================= */
 let selCap='varo',selNave='mula';
