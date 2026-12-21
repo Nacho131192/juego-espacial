@@ -66,8 +66,8 @@ const pintarCasco=(P,d,pin)=>{const M=mapaPintura(d,pin===undefined?pinturaAct()
 function htmlTaquilla(){
  const muestraCap=u=>{const id=P&&P.cap?P.cap.id:'varo';return im(retratoCap(id,72,u),6.4)};
  const muestraNave=p=>{const d=SHIPS.find(s=>s.id===(P&&P.nave?P.nave.id:'ballena'))||SHIPS[0],c=raster(...tamNave(d),shipP({canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},d,undefined,p)),k=Math.max(c.width,c.height)*2;return im(big(c,k,k),6.4)};
-  /* el sombrero se enseña sobre el capitán de la partida; si lleva tocado propio, sobre Varo */
- const capS=P&&P.cap&&puedeSombrero(P.cap.id)?P.cap.id:'varo',muestraSomb=s=>im(retratoCap(capS,72,undefined,s),6.4);
+  /* cada sombrero se enseña suelto y en grande; el «de siempre» es la gorra del capitán de la partida (o la de Varo, si lleva tocado propio) */
+ const capS=P&&P.cap&&puedeSombrero(P.cap.id)?P.cap.id:'varo',muestraSomb=s=>{const A=arteSombrero(s,capS),[x0,y0,x1,y1]=cajaPiezas(A);return im(big(raster(Math.ceil(x1-x0),Math.ceil(y1-y0),SOB(T(A,-x0,-y0))),72),6.4)};
  const carta=(tipo,id,o,img)=>{const k=tipo+':'+id,t=cosmTiene(k),puesto=cosmAct(tipo)===id;
   return`<div class="carta${puesto?' on':''}${t?'':' bloq'}">${img}<b class="au">${o.n}</b><span class="nota">${o.d}</span>${
    puesto?'<span class="tag vd">PUESTO</span>':t?`<button class="sec" data-a="poner" data-v="${k}">Ponérselo</button>`:o.coste?`<button data-a="cosm" data-v="${k}" ${LEG.renombre<o.coste?'disabled':''}>${o.coste} renombre</button>`:`<span class="tag">${o.de}</span>`}</div>`};

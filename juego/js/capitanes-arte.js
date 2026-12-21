@@ -185,6 +185,11 @@ const CAP2X={
 /* som: sombrero de la taquilla (cosmeticos.js); si no se dice, el que lleve puesto. Con sombrero, la gorra del dibujo base
    se quita y las piezas propias saben que va cubierto (extra(f,conSombrero)) */
 const puedeSombrero=id=>!(CAP2X[id]||{}).tocado;
+/* el recuadro que ocupa un grupo de piezas: [x0, y0, x1, y1] */
+const cajaPiezas=P=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;const m=(x,y)=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)};
+ for(const p of P){if(p[0]==='r'){m(p[1],p[2]);m(p[1]+p[3],p[2]+p[4])}else if(p[0]==='e'){m(p[1]-p[3],p[2]-p[4]);m(p[1]+p[3],p[2]+p[4])}else if(p[0]==='p'){for(let i=0;i<p[1].length;i+=2)m(p[1][i],p[1][i+1])}else{const r=p[5]/2;m(Math.min(p[1],p[3])-r,Math.min(p[2],p[4])-r);m(Math.max(p[1],p[3])+r,Math.max(p[2],p[4])+r)}}return[a,b,c,d]};
+/* las piezas de un sombrero suelto, para enseñarlo en la taquilla; el «de siempre» es la gorra del capitán id, con sus colores */
+const arteSombrero=(som,id='varo')=>{const s=SOMBREROS[som];return s&&s.P?s.P(0):RE(CAPT2(0).filter(p=>(p[p.length-1]||{}).k==='gorra'),mapaCap(id))};
 function capArte2(id,f,uni,som){const c=CAPITANES[id],x=CAP2X[id]||{},s=x.tocado?null:SOMBREROS[som||sombreroAct()],hat=s&&s.P?s.P(f):null,
   b=CAPT2(f,{...(x.o||{}),fem:c.fem,...(hat?{sinGorra:1}:{})});
  return T([...RE(b,mapaCap(id,uni)),...(x.extra?x.extra(f,!!hat):[]),...(hat?nomb('gorra',hat):[])],0,2)}
