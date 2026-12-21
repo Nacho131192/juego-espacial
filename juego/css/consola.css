@@ -533,6 +533,8 @@ body.sinscan .mapa .crt-capa::after{background:linear-gradient(165deg,rgba(255,2
 #ui .nv-navemini canvas{width:6.4cqw!important;height:auto;filter:drop-shadow(0 0 .6cqw rgba(92,225,255,.12))}
 #ui .nv-titnave{font:400 max(2cqw,15px)/1 "Jersey 10",sans-serif;color:var(--f)}
 #ui button.nv-peq{font-size:max(.95cqw,10px);min-height:0;padding:.3cqw .6cqw}
+/* en pantallas táctiles o bajas (móvil), del tamaño del dedo */
+@media (pointer:coarse),(max-height:520px){#ui button.nv-peq{min-height:30px}}
 #ui .nv-caps{display:grid;grid-template-columns:1fr 1fr;gap:.4cqw}
 #ui .nv-caps>div{display:flex;flex-direction:column;gap:.1cqw;padding:.4cqw .55cqw;background:#0b0e12;border:1px solid #232a33;border-radius:.3cqw}
 #ui .nv-caps b{font:400 max(1.5cqw,13px)/1 "Jersey 10",sans-serif}
@@ -638,7 +640,7 @@ body.sinscan .mapa .crt-capa::after{background:linear-gradient(165deg,rgba(255,2
 .rc-todo{font-family:monospace;font-size:max(.9cqw,11px)}
 /* en el móvil (pantalla baja): el botón, del tamaño del dedo, bajo el subtítulo; y el panel, casi a pantalla entera */
 @media (max-height:520px){
- #ui #inicio button.ini-rev{left:8.4cqw;top:auto;bottom:calc(100% + 54px);height:26px;font-size:8px;padding:0 10px}
+ #ui #inicio button.ini-rev{left:8.4cqw;top:auto;bottom:calc(100% + 54px);height:30px;font-size:8px;padding:0 10px}
  .rc-modal{width:min(94cqw,100%)}
  .rc-lista{max-height:none;flex:1 1 auto;min-height:0}
  .rc{display:flex;flex-direction:column;gap:6px;max-height:calc(92cqh - 3cqw)}

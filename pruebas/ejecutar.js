@@ -23,7 +23,10 @@ async function abrir(b,ctxOpc={viewport:{width:1280,height:720}}){const ctx=awai
     y el bucle no avanza (así fallaban a veces las pruebas): se elige la primera mejora con un clic, como haría el jugador */
  await p.evaluate(()=>{const paso0=pasoCombate;window.pasoCombate=function(dt){if(C&&C.estado==='nivel'){const b=document.querySelector('[data-a="m"]'),pl=C.pl,hp=pl.hp,mx=pl.max;if(b)b.click();
   /* la mejora «Aguante» recalcula la vida máxima: si la prueba la había subido a 9999, se conserva */
-  if(mx>=9000){pl.max=mx;pl.hp=hp}}return paso0(dt)}});
+  if(mx>=9000){pl.max=mx;pl.hp=hp}}
+  /* la ficha de «Nuevo enemigo» pausa el combate a propósito hasta que el jugador pulsa «¡Entendido!»: la prueba la cierra
+     como haría él, y el combate sigue */
+  const r=paso0(dt);if(typeof FICHA!=='undefined'&&FICHA)FICHA.cerrar();return r}});
  p.errores=errores;p.cerrar=()=>ctx.close();ULTIMA=p;return p}
 const sinConsejos=p=>p.evaluate(()=>{OPC.consejos=false;document.querySelectorAll('[data-k="no"]').forEach(e=>e.click())});
 async function partida(p,cap='varo',nave='mula'){await p.evaluate(([c,n])=>{OPC.consejos=false;LEG.prologo=1;nuevaPartida(c,n,{});prepararPartida();irMapa()},[cap,nave]);await sinConsejos(p)}
@@ -42,7 +45,7 @@ const PRUEBAS={
   const fs=require('fs'),html=fs.readFileSync(path.resolve(__dirname,'../juego/index.html'),'utf8'),v=await p.evaluate(()=>VERSION);
   const sin=[...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)].map(m=>m[1]).filter(u=>!u.endsWith('?v='+v));
   afirmar(/^0\.\d+\.\d+$/.test(v),'la versión no es 0.x: '+v);afirmar(!sin.length,'archivos sin ?v='+v+': '+sin.join(', ')+' (usa node herramientas/version.js)');
-  afirmar((await p.textContent('#inicio .version')).includes(v),'el título no muestra la versión');return p},
+  afirmar((await p.textContent('#inicio .ini-ver')).includes(v),'el título no muestra la versión');return p},
  'partida nueva: capitán, carguero y mapa':async b=>{const p=await abrir(b);await p.click('[data-a="nueva"]');await p.click('[data-a="sig"]');await p.click('[data-a="nave"][data-v="ballena"]');
   await p.click('[data-a="zarpar"]');await esperar(500);afirmar(await p.evaluate(()=>!!P&&P.nave.id==='ballena'),'no se creó la partida');return p},
  'naves desbloqueables: licencia con renombre y trofeos, rasgos, cazas de su estilo y un duelo con cada una':async b=>{const p=await abrir(b);
@@ -119,13 +122,13 @@ const PRUEBAS={
   for(const t of['arena','faro','contrab','nebciega','leviatan','tormenta','refugio','negro','astillero']){await p.evaluate(t=>{cerrarModales();irMapa();const n=P.mapa.nodos[3];n.tipo=t;n.hecho=0;P.nodo=3;P.rec.cr=500;llegarNodo([])},t);await esperar(300);
    afirmar(await p.evaluate(()=>document.querySelectorAll('[data-a]').length>2),'el destino '+t+' no muestra nada')}return p},
  'nave: mejoras, salas, plano y cazas por nivel':async b=>{const p=await abrir(b);await partida(p);await p.evaluate(()=>{P.rec.cr=9999;P.rec.piezas=999;irNave('salas')});await esperar(300);
-  const antes=await p.evaluate(()=>spr.ship[0].toDataURL().length);await p.click('[data-a="sala"][data-v="bodega"]');await esperar(300);
+  const antes=await p.evaluate(()=>spr.ship[0].toDataURL().length);await p.click('[data-a="selN"][data-v="s:bodega"]');await esperar(200);await p.click('[data-a="sala"][data-v="bodega"]');await esperar(300);
   afirmar(await p.evaluate(()=>spr.ship[0].toDataURL().length)!==antes,'comprar una sala no cambia el dibujo de la nave');
-  await p.evaluate(()=>irNave('mej'));await p.click('[data-a="ran"][data-v="motor"]');await esperar(300);afirmar(await p.evaluate(()=>P.nave.up.motor===2),'no se compró el motor');
+  await p.evaluate(()=>irNave('mej'));await p.click('[data-a="selN"][data-v="r:motor"]');await esperar(200);await p.click('[data-a="ran"][data-v="motor"]');await esperar(300);afirmar(await p.evaluate(()=>P.nave.up.motor===2),'no se compró el motor');
   const falta=await p.evaluate(()=>{const f=[];for(const t of Object.keys(FT))for(const nv of[1,2,3])if(!spr[spCaza(t,nv)])f.push(t+' '+nv);return f});afirmar(!falta.length,'faltan cazas: '+falta.join(', '));return p},
  'ayuda, legado por pestañas y modo de pruebas':async b=>{const p=await abrir(b);await p.click('[data-a="ayuda"]');
   for(const t of['bas','com','nav','cam','leg']){await p.click(`[data-a="ayt"][data-v="${t}"]`);afirmar(await p.isVisible(`.ayp[data-p="${t}"]`),'la ayuda no cambia a '+t)}await p.click('[data-a="ok"]');
-  await p.click('[data-a="legado"]');for(const t of['ven','cap','des','rec']){await p.click(`[data-a="tab"][data-v="${t}"]`);afirmar(await p.isVisible(`[data-a="tab"][data-v="${t}"].on`),'el legado no cambia a '+t)}
+  await p.click('[data-a="legado"]');for(const t of['ven','cap','des','hoja']){await p.click(`[data-a="tab"][data-v="${t}"]`);afirmar(await p.isVisible(`[data-a="tab"][data-v="${t}"].on`),'el legado no cambia a '+t)}
   afirmar(!(await p.isVisible('#btnPruebas')),'el modo de pruebas se ve sin pedirlo');
   await p.goto(p.url()+'?pruebas=1');await p.waitForSelector('#btnPruebas');await partida(p);await p.click('#btnPruebas');
   for(const i of[0,3,5])await p.click(`[data-a="pr"][data-v="${i}"]`);await p.click('[data-a="ok"]');
@@ -353,9 +356,10 @@ const PRUEBAS={
    C.brecha={L:LOCKS[0],t:2};C.charcos.push({x:100,y:100,r:20,t:3,dmg:1});C.arcos.push({x0:50,y0:50,tx:300,ty:200,t:0,dur:1,tipo:'granada',dmg:1,r:30});
    for(let i=0;i<3;i++){C.timer=99;pasoCombate(1/60)}const vistos=Object.keys(LEG.gritos);
    const antes={...LEG.gritos};for(let i=0;i<30;i++){C.timer=99;pasoCombate(1/60)}const repite=Object.keys(LEG.gritos).some(k=>LEG.gritos[k]!==antes[k]);
-   return{vistos,repite,bocadillo:!!C.grito&&!!C.grito.quien}});
+   /* la primera vez que se ve algo sale la ficha que pausa el combate (a propósito); las siguientes, el bocadillo */
+   return{vistos,repite,bocadillo:!!C.grito&&!!C.grito.quien||Object.keys(LEG.fichas||{}).length>0||(C.fichas||[]).length>0}});
   for(const k of['escudero','cura','franco','kami','brecha','acido','granada'])afirmar(r.vistos.includes(k),'no avisa de: '+k+' ('+r.vistos.join(', ')+')');
-  afirmar(!r.repite&&r.bocadillo,'el aviso se repite en el mismo combate o no sale el bocadillo: '+JSON.stringify(r));
+  afirmar(!r.repite&&r.bocadillo,'el aviso se repite en el mismo combate o no sale ni la ficha ni el bocadillo: '+JSON.stringify(r));
   await esperar(600);return p},
  'base de campañas: enganches por sector y por campaña':async b=>{const p=await abrir(b);
   /* una campaña de prueba con todos los enganches: se cuentan las llamadas */
@@ -1245,7 +1249,7 @@ const PRUEBAS={
 (async()=>{const b=await chromium.launch();let ok=0,mal=0;const t0=Date.now();
  for(const[nombre,f]of Object.entries(PRUEBAS)){if(filtro&&!nombre.includes(filtro))continue;let p;
   try{p=await f(b);afirmar(!p.errores.length,'errores de JavaScript: '+p.errores.slice(0,3).join(' | '));console.log('  OK     '+nombre+(p.nota?'  — '+p.nota:''));ok++}
-  catch(e){console.log('  FALLO  '+nombre+'\n      '+e.message.split('\n')[0]);mal++;
+  catch(e){console.log('  FALLO  '+nombre+'\n      '+e.message.split('\n').slice(0,process.env.DETALLE?6:1).join('\n      '));mal++;
    if(ULTIMA){try{const fs=require('fs'),dir=path.join(__dirname,'fallos');fs.mkdirSync(dir,{recursive:true});const arch=path.join(dir,nombre.split(':')[0].replace(/[^a-záéíóúñ0-9]+/gi,'-')+'.png');
     await ULTIMA.screenshot({path:arch});console.log('      captura: '+path.relative(process.cwd(),arch)+(ULTIMA.errores.length?'\n      errores de la página: '+ULTIMA.errores.slice(0,3).join(' | '):''))}catch(x){}}
    p=p||ULTIMA}
