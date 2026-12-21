@@ -119,20 +119,6 @@ sfx("fx_explosion", { vol: 0.8, fx: [drive({ amount: 1.5 }), reverb({ size: 0.8,
   noise({ color: "white", dur: 0.08, env: [0.001, 0.05, 0.2, 0.1], vol: 0.4 }),
   tone({ wave: "sine", freq: 90, to: 28, dur: 0.8, env: [0.002, 0.5, 0.3, 0.8], vol: 0.8 }))
 
-/* salto: el motor carga y las estrellas se estiran */
-sfx("fx_salto", { vol: 0.55, fx: [reverb({ size: 0.6, mix: 0.25 })] },
-  tone({ wave: "saw", freq: 60, to: 700, slide: 1.6, dur: 1.6, env: [0.4, 0.1, 1, 0.05], vol: 0.35, filter: { type: "lp", from: 300, to: 4000 } }),
-  noise({ color: "pink", dur: 1.6, env: [1.2, 0.1, 1, 0.05], vol: 0.3, filter: { type: "bp", from: 400, to: 5000, q: 1 } }),
-  at(1.6, tone({ wave: "sine", freq: 220, to: 40, dur: 0.5, env: [0.001, 0.3, 0.3, 0.8], vol: 0.7 }),
-    noise({ color: "white", dur: 0.1, env: [0.001, 0.08, 0.2, 0.5], vol: 0.4, filter: { type: "lp", cutoff: 3000 } })))
-
-/* holograma: se enciende con un barrido y chisporroteo, y se apaga al revés */
-sfx("fx_holo_on", { vol: 0.4, fx: [crush({ bits: 8, rate: 16000 })] },
-  tone({ wave: "square", duty: 0.25, freq: 300, to: 1800, slide: 0.25, dur: 0.25, env: [0.005, 0.05, 0.6, 0.1] }),
-  noise({ color: "white", freq: 3000, dur: 0.35, env: [0.005, 0.1, 0.4, 0.15], vol: 0.25, filter: { type: "hp", cutoff: 2000 } }))
-sfx("fx_holo_off", { vol: 0.4, fx: [crush({ bits: 8, rate: 16000 })] },
-  tone({ wave: "square", duty: 0.25, freq: 1600, to: 200, slide: 0.2, dur: 0.2, env: [0.002, 0.05, 0.6, 0.08] }))
-
 /* estática de radio, con la voz que se corta */
 sfx("fx_radio", { vol: 0.5 },
   noise({ color: "white", freq: 6000, dur: 0.6, env: [0.005, 0.1, 0.6, 0.15], filter: { type: "bp", cutoff: 2200, q: 1.2 }, tremolo: { rate: 13, depth: 0.7 } }))
@@ -143,10 +129,33 @@ sfx("fx_latido", { vol: 0.75, fx: [reverb({ size: 0.6, mix: 0.25 })] },
   at(0.26, tone({ wave: "sine", freq: 55, to: 36, dur: 0.1, env: [0.003, 0.08, 0.2, 0.15], vol: 0.7 })),
   noise({ color: "brown", dur: 0.08, env: [0.002, 0.06, 0.2, 0.1], vol: 0.3, filter: { type: "lp", cutoff: 200 } }))
 
-/* el enjambre que crece: zumbido que sube y se acerca */
-sfx("fx_enjambre", { vol: 0.9, fx: [reverb({ size: 0.5, mix: 0.2 })] },
-  tone({ wave: "saw", freq: 110, to: 190, slide: 2, dur: 2, env: [1.6, 0.1, 1, 0.3], vol: 0.3, filter: { type: "bp", from: 400, to: 1500, q: 1.5 }, tremolo: { rate: 26, depth: 0.5 } }),
-  tone({ wave: "saw", freq: 147, to: 240, slide: 2, dur: 2, env: [1.6, 0.1, 1, 0.3], vol: 0.25, filter: { type: "bp", from: 600, to: 2000, q: 1.5 }, tremolo: { rate: 31, depth: 0.5 } }))
+/* salto: el motor coge vueltas (zumbido que acelera), un instante de vacío y el golpe que se aleja en eco */
+sfx("fx_salto", { vol: 0.6, fx: [reverb({ size: 0.7, mix: 0.25 })] },
+  tone({ wave: "sine", freq: 70, to: 260, slide: 1.4, dur: 1.4, env: [0.3, 0.1, 1, 0.02], vol: 0.5, tremolo: { rate: 9, depth: 0.35 } }),
+  tone({ wave: "triangle", freq: 500, to: 2600, slide: 1.4, dur: 1.4, env: [0.6, 0.1, 1, 0.02], vol: 0.06 }),
+  noise({ color: "pink", dur: 1.4, env: [1, 0.1, 1, 0.02], vol: 0.12, filter: { type: "bp", from: 600, to: 3500, q: 2 } }),
+  at(1.5, play("_salto_golpe")),
+  at(1.5, play("_salto_golpe", { vol: 0.35, pitch: -5 })), at(1.85, play("_salto_golpe", { vol: 0.15, pitch: -7 })))
+sfx("_salto_golpe", {},
+  tone({ wave: "sine", freq: 420, to: 45, slide: 0.35, dur: 0.4, env: [0.001, 0.3, 0.3, 0.6], vol: 0.8 }),
+  noise({ color: "white", dur: 0.06, env: [0.001, 0.05, 0.2, 0.25], vol: 0.35, filter: { type: "hp", cutoff: 1500 } }))
+
+/* holograma: se enciende con un brillo suave que sube en tres notas y un poco de chisporroteo */
+sfx("fx_holo_on", { vol: 0.75, fx: [chorus({ mix: 0.4 }), reverb({ size: 0.5, mix: 0.25 })] },
+  ["A4", "E5", "A5"].map((n, i) => at(i * 0.07, tone({ wave: "fm", fm: { ratio: 2, index: 1.2, decay: 0.2 }, freq: n, dur: 0.12, env: [0.01, 0.15, 0.4, 0.35], vol: 0.35 - i * 0.06 }))),
+  noise({ color: "white", dur: 0.4, env: [0.02, 0.2, 0.3, 0.15], vol: 0.07, filter: { type: "bp", cutoff: 5000, q: 2 }, tremolo: { rate: 30, depth: 0.8 } }),
+  tone({ wave: "sine", freq: 110, dur: 0.5, env: [0.08, 0.2, 0.5, 0.3], vol: 0.2 }))
+/* y se apaga: una nota que cae y parpadea hasta desaparecer */
+sfx("fx_holo_off", { vol: 0.95, fx: [reverb({ size: 0.5, mix: 0.25 })] },
+  tone({ wave: "fm", fm: { ratio: 2, index: 1, decay: 0.2 }, freq: "E5", to: "A3", slide: 0.35, dur: 0.35, env: [0.005, 0.1, 0.6, 0.15], vol: 0.35, tremolo: { rate: 22, depth: 0.7 } }),
+  noise({ color: "white", dur: 0.15, env: [0.005, 0.08, 0.3, 0.08], vol: 0.06, filter: { type: "bp", cutoff: 4000, q: 2 } }))
+
+/* el enjambre se acerca: muchas alas a ritmos distintos, a izquierda y derecha, que crecen, y chasquidos de quitina */
+semilla(21)
+sfx("fx_enjambre", { vol: 0.7, fx: [reverb({ size: 0.6, mix: 0.25 })] },
+  Array.from({ length: 10 }, (_, i) => tone({ wave: "triangle", freq: 170 + rnd() * 160, to: 230 + rnd() * 200, slide: 2.4, dur: 2.4, env: [1.6 + rnd() * 0.6, 0.1, 1, 0.5], vol: 0.07, pan: rnd() * 1.6 - 0.8, tremolo: { rate: 18 + rnd() * 20, depth: 0.7 }, filter: { type: "lp", cutoff: 1800 } })),
+  noise({ color: "pink", dur: 2.4, env: [1.8, 0.1, 1, 0.5], vol: 0.1, filter: { type: "bp", from: 800, to: 2400, q: 1 }, tremolo: { rate: 24, depth: 0.5 } }),
+  Array.from({ length: 14 }, () => at(0.8 + rnd() * 1.8, noise({ color: "white", dur: 0.008, env: [0.001, 0.006, 0.2, 0.02], vol: 0.12, pan: rnd() * 1.6 - 0.8, filter: { type: "bp", cutoff: 3000 + rnd() * 3000, q: 4 } }))))
 
 /* cristal: tintineo y cristal que se rompe */
 sfx("fx_cristal", { vol: 0.45, fx: [reverb({ size: 0.9, damp: 0.2, mix: 0.45 })] },
@@ -194,9 +203,12 @@ sfx("fx_luz_blanca", { vol: 0.9, fx: [reverb({ size: 0.98, mix: 0.6 })] },
   tone({ wave: "sine", freq: "D5", dur: 2.5, env: [1.5, 0.3, 0.8, 2], vol: 0.15 }),
   tone({ wave: "sine", freq: "A5", dur: 2.5, env: [1.8, 0.3, 0.8, 2], vol: 0.1 }))
 
-/* las gemas se apagan (una nota que cae y se ahoga) */
-sfx("fx_gema_apaga", { vol: 0.45, fx: [reverb({ size: 0.8, mix: 0.35 })] },
-  tone({ wave: "fm", fm: { ratio: 3, index: 2, decay: 0.3 }, freq: "A5", to: "A4", slide: 0.6, dur: 0.6, env: [0.005, 0.4, 0.4, 0.6], filter: { type: "lp", from: 4000, to: 600 } }))
+/* una gema se apaga: el cristal suena una vez, pierde el brillo poco a poco (el agudo se cierra), un soplo que se va y un golpe grave muy suave */
+sfx("fx_gema_apaga", { vol: 0.7, fx: [reverb({ size: 0.85, damp: 0.3, mix: 0.4 })] },
+  tone({ wave: "fm", fm: { ratio: 3.5, index: 3, decay: 0.5 }, freq: "D6", to: "C6", slide: 1.2, dur: 1.2, env: [0.002, 0.5, 0.5, 0.8], vol: 0.3, tremolo: { rate: 6, depth: 0.4 }, filter: { type: "lp", from: 8000, to: 700 } }),
+  tone({ wave: "sine", freq: "D5", dur: 1, env: [0.005, 0.4, 0.4, 0.8], vol: 0.18, filter: { type: "lp", from: 3000, to: 400 } }),
+  noise({ color: "pink", dur: 0.9, env: [0.01, 0.3, 0.4, 0.5], vol: 0.08, filter: { type: "bp", from: 5000, to: 500, q: 1.5 } }),
+  at(0.15, tone({ wave: "sine", freq: 65, to: 45, dur: 0.3, env: [0.01, 0.25, 0.2, 0.5], vol: 0.3 })))
 
 /* consola: pitidos cortos del puente */
 sfx("fx_consola", { vol: 0.3 },
