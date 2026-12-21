@@ -636,3 +636,12 @@ body.sinscan .mapa .crt-capa::after{background:linear-gradient(165deg,rgba(255,2
 .rc-cab{display:flex;align-items:center;justify-content:space-between;gap:1cqw}
 .rc-nota,.rc-todo{width:100%;box-sizing:border-box;background:#0b0f14;color:#e8eef2;border:1px solid #3a414c;font:max(1cqw,12px)/1.35 "IBM Plex Sans Condensed",sans-serif;padding:.4cqw .6cqw;resize:vertical}
 .rc-todo{font-family:monospace;font-size:max(.9cqw,11px)}
+/* en el móvil (pantalla baja): el botón, del tamaño del dedo, bajo el subtítulo; y el panel, casi a pantalla entera */
+@media (max-height:520px){
+ #ui #inicio button.ini-rev{left:8.4cqw;top:auto;bottom:calc(100% + 54px);height:26px;font-size:8px;padding:0 10px}
+ .rc-modal{width:min(94cqw,100%)}
+ .rc-lista{max-height:none;flex:1 1 auto;min-height:0}
+ .rc{display:flex;flex-direction:column;gap:6px;max-height:calc(92cqh - 3cqw)}
+ .rc h3{margin:0}
+ .rc-nota{min-height:40px}
+}
