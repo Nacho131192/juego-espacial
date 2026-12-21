@@ -32,7 +32,7 @@ function textoPremio(o){
  if(o.k==='plano')return['Planos: '+ARMAS[o.id].n,'El arma aparece en las tiendas desde ya, sin esperar al renombre.'];
  const[t,id]=o.id.split(':'),c=(t==='u'?UNIFORMES:PINTURAS)[id];return[c.n,(t==='u'?'Uniforme. ':'Pintura de nave. ')+c.d]}
 function imgPremio(o){
- if(o.k==='leg')return big(raster(31,35,artTrip(o.id,0)),76);
+ if(o.k==='leg')return retratoTripId(o.id,76);
  if(o.k==='plano')return big(icono(ARMAS[o.id].icono),48);
  if(o.k==='cosm'){const[t,id]=o.id.split(':');if(t==='u')return retratoCap(P&&P.cap?P.cap.id:'varo',72,id);
   const d=SHIPS.find(s=>s.id===(P&&P.nave?P.nave.id:'ballena'))||SHIPS[0],c=raster(...tamNave(d),shipP({canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},d,undefined,id)),k=Math.max(c.width,c.height);return big(c,k,k)}

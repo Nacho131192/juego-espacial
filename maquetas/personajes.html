@@ -37,9 +37,9 @@ button.on{background:linear-gradient(180deg,#5a4120,#3a2a14);border-color:var(--
 <body>
 <main>
  <div style="display:grid;gap:6px">
-  <span class="lbl">Maqueta · los capitanes ya están en el juego (versión 0.50)</span>
+  <span class="lbl">Maqueta · capitanes y tripulantes ya están en el juego (versión 0.51)</span>
   <h1>Personajes redibujados</h1>
-  <p>Cada personaje con el dibujo de antes y redibujado con más piezas, en tres cuartos y con materiales. Los dibujos nuevos siguen siendo código, andan con el mismo parámetro y usan los mismos colores clave, así que los mapas de color de cada capitán y los uniformes valen tal cual. Los capitanes redibujados ya son los del juego; el dibujo de antes solo queda en las cinemáticas.</p>
+  <p>Cada personaje con el dibujo de antes y redibujado con más piezas, en tres cuartos y con materiales. Los dibujos nuevos siguen siendo código, andan con el mismo parámetro y usan los mismos colores clave, así que los mapas de color de cada capitán y los uniformes valen tal cual. Los capitanes y los tripulantes redibujados ya son los del juego; el dibujo de antes solo queda en las cinemáticas.</p>
  </div>
  <div class="mando">
   <button id="andar">Parar</button>
@@ -54,12 +54,15 @@ const $=s=>document.querySelector(s);
 /* con la hora en la dirección, el navegador no sirve una copia vieja del juego */
 $('#motor').src='../juego/index.html?m='+Date.now();
 /* los dibujos nuevos que aún no están en el juego, por tandas: cada archivo se ejecuta dentro del juego.
-   Los capitanes ya viven en juego/js/capitanes-arte.js */
+   Los capitanes y los tripulantes ya viven en juego/js/capitanes-arte.js y tripulantes-arte.js */
 const ARCHIVOS=[];
 let G=null,Z=2,f=0,anda=true;
 /* dentro del juego: devuelve los grupos con cada personaje antes y después, en sus dos fotogramas */
 const TOMAR=`(()=>{const U=c=>c.toDataURL(),G=[];
- G.push({t:'Capitanes',it:Object.keys(CAPITANES).map(id=>({n:CAPITANES[id].n,
+ G.push({t:'Tripulantes · ya en el juego',it:Object.keys(TRIPS).map(id=>({n:TRIPS[id].n+' · '+ROLES[TRIPS[id].rol].n+(TRIPS[id].leg?' · legendario':''),
+  a:[0,1].map(f=>U(raster(31,35,artTrip(id,f)))),d:[0,1].map(f=>U(raster(CW2,CH2,artTrip2(id,f)))),
+  pa:artTrip(id,0).length,pd:artTrip2(id,0).length}))});
+ G.push({t:'Capitanes · ya en el juego',it:Object.keys(CAPITANES).map(id=>({n:CAPITANES[id].n,
   a:[0,1].map(f=>U(raster(28,36,SOB(capArte(id,f))))),d:[0,1].map(f=>U(raster(CW2,CH2,SOB(capArte2(id,f))))),
   pa:capArte(id,0).length,pd:capArte2(id,0).length}))});
  /* los uniformes de la taquilla, puestos sobre dos capitanes: comprueba que los mapas de color valen para el dibujo nuevo */
@@ -75,7 +78,7 @@ $('#zoom').onclick=e=>{const b=e.target.closest('button');if(!b)return;Z=+b.data
 $('#andar').onclick=e=>{anda=!anda;e.target.textContent=anda?'Parar':'Andar'};
 setInterval(()=>{if(!anda||!G)return;f=1-f;document.querySelectorAll('#cat img').forEach(im=>im.src=im.dataset['f'+f])},320);
 (async function cargar(){const src=(await Promise.all(ARCHIVOS.map(a=>fetch(a+'?m='+Date.now()).then(r=>r.text())))).join('\n'),fr=$('#motor');let n=0;
- const t=setInterval(()=>{n++;try{const w=fr.contentWindow;if(w.document.readyState==='complete'&&w.eval("typeof capArte==='function'&&typeof capArte2==='function'&&typeof mapaCap==='function'&&typeof registrarBase==='function'")){clearInterval(t);
+ const t=setInterval(()=>{n++;try{const w=fr.contentWindow;if(w.document.readyState==='complete'&&w.eval("typeof capArte==='function'&&typeof capArte2==='function'&&typeof artTrip2==='function'&&typeof mapaCap==='function'&&typeof registrarBase==='function'")){clearInterval(t);
    setTimeout(()=>{try{G=JSON.parse(w.eval(src+'\n;'+TOMAR));pinta()}catch(e){$('#estado').textContent='Error: '+e.message;console.error(e)}},300)}}catch(e){}
   if(n>80){clearInterval(t);if(!G)$('#estado').textContent='No se ha podido cargar el juego. Abre la maqueta desde el servidor local (localhost:8642/maquetas/personajes.html).'}},250)})();
 </script>

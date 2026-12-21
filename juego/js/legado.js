@@ -156,7 +156,7 @@ function irPreparativos(){escena='titulo';const mm=LEG.marcaMax||0,hr=huecosReli
  if(habAltLibre(selCap)){const h=PREP.hab||C2.hab;S.push(['hab','Habilidad activa',!!PREP.hab,HAB[h].n,'Tu capitán domina una habilidad alternativa. Elige cuál llevas a esta partida.',
   [C2.hab,alt].map(k=>opc('hab',k,h===k,HAB[k].n,HAB[k].d,'Recarga '+HAB[k].cd+' s')).join(''),2])}
  if(legs.length)S.push(['leg','Legendario a bordo',!!PREP.leg,PREP.leg?TRIPS[PREP.leg].n:'Nadie','Uno por partida. Empieza en nivel 3 con las dos ramas de su rol.',
-  legs.map(id=>{const T2=TRIPS[id];return opc('leg',id,PREP.leg===id,T2.n,T2.d,ROLES[T2.rol].n,im(big(raster(31,35,artTrip(id,0)),76)))}).join(''),Math.min(3,legs.length)]);
+  legs.map(id=>{const T2=TRIPS[id];return opc('leg',id,PREP.leg===id,T2.n,T2.d,ROLES[T2.rol].n,im(retratoTripId(id,76)))}).join(''),Math.min(3,legs.length)]);
  if(mm)S.push(['marca','Marca de Ojo Rojo',PREP.marca>0,MARCAS[PREP.marca].n+' · renombre '+mult(PREP.marca),'Más peligro, más renombre al final. Cada marca suma su efecto al de las anteriores.',
   MARCAS.slice(0,mm+1).map((m,i)=>opc('marca',i,PREP.marca===i,m.n,i>1?'Lo anterior, y '+m.d.charAt(0).toLowerCase()+m.d.slice(1):m.d,'Renombre '+mult(i))).join(''),Math.min(4,mm+1)]);
  if(LEG.mej.includes('astillero'))S.push(['mod','Astillero de legado',!!PREP.modulo,PREP.modulo?MODULOS[PREP.modulo].n:'Ninguno','Un módulo de serie para el carguero. Púlsalo otra vez para quitarlo.',
@@ -255,7 +255,7 @@ function guardarVeteranos(){if(!(P.sector>=2))return;LEG.vet=LEG.vet||[];
 function vetPara(P){const lib=(LEG.vet||[]).filter(v=>!P.trip.some(c=>c.id===v.id));return lib.length&&Math.random()<.5?pick(lib).id:null}
 const precioVet=v=>Math.round(TRIPS[v.id].precio*(1+.4*v.nv)*precioMod(P));
 function fichaVet(n,lib){const v=(LEG.vet||[]).find(x=>x.id===n.vet);if(!v||P.trip.some(c=>c.id===v.id))return'';const T2=TRIPS[v.id],R2=ROLES[T2.rol],pr=precioVet(v),rama=v.rama&&R2.ramas.find(x=>x.id===v.rama);
- return`<div class="item" style="box-shadow:inset 0 0 0 .12cqw var(--metal2),inset .25cqw 0 0 var(--ac)">${im(big(raster(31,35,artTrip(v.id,0)),64),6)}<div class="col" style="gap:.1cqw"><b style="color:${R2.col}">${T2.n}</b><span class="tag au">VETERANO · NIVEL ${v.nv}${rama?' · '+rama.n.toUpperCase():''}</span><span class="nota">Navegó con ${v.cap}. Vuelve con toda su experiencia.</span></div><button data-a="contratarVet" ${lib<=0||P.rec.cr<pr?'disabled':''}>${pr} CR</button></div>`}
+ return`<div class="item" style="box-shadow:inset 0 0 0 .12cqw var(--metal2),inset .25cqw 0 0 var(--ac)">${im(retratoTripId(v.id,64),6)}<div class="col" style="gap:.1cqw"><b style="color:${R2.col}">${T2.n}</b><span class="tag au">VETERANO · NIVEL ${v.nv}${rama?' · '+rama.n.toUpperCase():''}</span><span class="nota">Navegó con ${v.cap}. Vuelve con toda su experiencia.</span></div><button data-a="contratarVet" ${lib<=0||P.rec.cr<pr?'disabled':''}>${pr} CR</button></div>`}
 function contratarVet(n){const v=(LEG.vet||[]).find(x=>x.id===n.vet);if(!v||P.trip.length>=capTrip(P))return false;const pr=precioVet(v);if(P.rec.cr<pr)return false;
  P.rec.cr-=pr;const c=nuevoTrip(P,v.id,85);c.nv=v.nv;c.rama=v.rama;registrarTrip(c);n.vet=null;nota(c.n+', veterano de nivel '+c.nv+', vuelve a embarcar.');return true}
 

@@ -104,11 +104,14 @@ function regCazas(est){Object.keys(FT).forEach(q=>[1,2,3].forEach(nv=>reg1(clave
 const claveCaza=(t,nv,est)=>'ft_'+t+(nv>1?nv:'')+(est==='industrial'?'':'_'+est);
 const spCaza=(t,nv,est=estiloCaza())=>{const k=claveCaza(t,nv,est);if(!spr[k])regCazas(est);return k};
 function registrarCap(id){regS('cap',CW2,CH2,f=>capArte2(id,f))}
+/* dibujo anterior de los tripulantes: ya solo lo usan las cinemáticas. El del juego es artTrip2 (tripulantes-arte.js) */
 function artTrip(id,f){const T2=TRIPS[id],base=T2.arte==='tir'?TIR(f):CREWP[T2.arte](f);return SOB([...RE(base,T2.map),...(T2.extra?T2.extra(f):[])])}
-function registrarTrip(c){if(!spr['c_'+c.id])reg('c_'+c.id,31,35,f=>artTrip(c.id,f))}
+function registrarTrip(c){if(!spr['c_'+c.id])reg('c_'+c.id,CW2,CH2,f=>artTrip2(c.id,f))}
 function registrarNave(){const d=SHIPS.find(s=>s.id===P.nave.id),Pp=shipP(P.nave.up,d,P.nave.salas);reg1('ship',...tamNave(d),Pp)}
 /* el sprite mide 40x42 con el contorno: el recuadro se ajusta para que entre a la misma escala entera de siempre */
 const retratoCap=(id,size,uni,som)=>big(raster(CW2,CH2,SOB(capArte2(id,0,uni,som))),Math.ceil(size*(CH2+2)/36));
-const retratoTrip=(c,size)=>big(spr['c_'+c.id][0],size);
+/* el sprite mide 40x42 con el contorno (antes 33x37): el recuadro crece lo justo para conservar la escala entera de siempre */
+const retratoTrip=(c,size)=>big(spr['c_'+c.id][0],Math.ceil(size*(CH2+2)/37));
+const retratoTripId=(id,size)=>big(raster(CW2,CH2,artTrip2(id,0)),Math.ceil(size*(CH2+2)/37));
 /* el recuadro crece si la nave no cabe, para que nunca se recorte */
 const imgNave=(id,up,size,hh,salas)=>{const d=SHIPS.find(s=>s.id===id),c=raster(...tamNave(d),shipP(up||{canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},d,salas));return big(c,Math.max(size,c.width),Math.max(hh||size,c.height))};
