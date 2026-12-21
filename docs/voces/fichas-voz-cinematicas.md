@@ -19,7 +19,7 @@ Todas las frases dichas en voz alta en las cinemáticas del juego, agrupadas **p
 - **Personalidad vocal:** cómo suena el personaje por dentro.
 - **Cómo lo dice:** la emoción y la intención (enfadado, amenazante, borracho, susurrando…).
 - **Acción / motivo:** qué hace mientras habla o por qué lo dice.
-- **Voz actual:** la voz del catálogo de ElevenLabs que se usa hoy.
+- **Voz actual:** la voz del catálogo de ElevenLabs que se usa hoy. Los audios están en `juego/audio/voces/cine2` y los genera `herramientas/voces_cine2.py`.
 
 ## Índice
 
@@ -724,7 +724,7 @@ El capitán que elige el jugador, si es un hombre (hoy: Varo, Marrow, Hessel y V
 | Tesitura | Barítono |
 | Pronunciación | Castellano de España, seco y claro; frases cortas que terminan en firme |
 | Personalidad vocal | Habla poco y lo que dice se recuerda. Humor seco, bravuconería tranquila, y debajo, cansancio y conciencia |
-| Voz actual | Una por capitán: brian (Varo), george (Marrow), arnold (Hessel) y bill (Vantor) |
+| Voz actual | brian (una sola para todos los capitanes) |
 
 ### Frases
 
@@ -974,7 +974,7 @@ La capitana que elige el jugador, si es una mujer (hoy: Nera, Ilse, Okoro y Zhe)
 | Tesitura | Mezzosoprano grave (habla en la zona baja) |
 | Pronunciación | Castellano de España, seco y claro; frases cortas que terminan en firme |
 | Personalidad vocal | Habla poco y lo que dice se recuerda. Humor seco, bravuconería tranquila, y debajo, cansancio y conciencia |
-| Voz actual | Una por capitana: domi (Nera), charlotte (Ilse), dorothy (Okoro) y sarah (Zhe) |
+| Voz actual | domi (una sola para todas las capitanas) |
 
 ### Frases
 
@@ -1224,7 +1224,7 @@ El tripulante que habla en la película es el primero o el segundo de la tripula
 | Tesitura | Barítono alto / tenor grave |
 | Pronunciación | Castellano de España, natural y directa, sin formalidades |
 | Personalidad vocal | Leal y práctico; el que avisa, pregunta y pone los pies en el suelo |
-| Voz actual | antoni (Ondo) y adam (Brask, con la voz más grave) |
+| Voz actual | antoni (para cualquier tripulante de voz masculina) |
 
 ### Frases
 
@@ -1314,7 +1314,7 @@ Igual que la anterior, cuando el tripulante que habla es una mujer (hoy: Rook o 
 | Tesitura | Mezzosoprano |
 | Pronunciación | Castellano de España, natural y directa, sin formalidades |
 | Personalidad vocal | Leal y despierta; la que avisa, pregunta y pone los pies en el suelo |
-| Voz actual | lily (Rook) y matilda (Ixa) |
+| Voz actual | matilda (para cualquier tripulante de voz femenina) |
 
 ### Frases
 
@@ -1442,7 +1442,7 @@ Nunca se le ve la cara: es una silueta a contraluz con dos puntos de luz dorada.
 | Tesitura | Barítono |
 | Pronunciación | Castellano de España militar: dicción muy clara, ritmo medido, nunca atropellado |
 | Personalidad vocal | Viejo almirante cortés y helado. No levanta la voz: no le hace falta |
-| Voz actual | fin |
+| Voz actual | george (antes fin, demasiado aguda para un almirante de 65 años) |
 
 ### Frases
 
@@ -1510,7 +1510,7 @@ Muchas voces a la vez que dicen lo mismo, sin emoción. Se graba una y después 
 | Tesitura | Mezzosoprano media-alta |
 | Pronunciación | Castellano de España, lenta, plana, sin acentos de emoción; cada sílaba igual de larga |
 | Personalidad vocal | Una memoria colectiva que observa y examina; ni amiga ni enemiga |
-| Voz actual | emily (multiplicada con `herramientas/revisar_voces_cine.py`) |
+| Voz actual | emily (multiplicada en coro con `herramientas/voces_cine2.py --efectos`) |
 
 ### Frases
 
