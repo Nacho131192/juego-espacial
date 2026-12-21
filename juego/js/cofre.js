@@ -48,7 +48,7 @@ function darPremioCofre(o){
  else if(o.k==='sello'){LEG.sellos=LEG.sellos||{};LEG.sellos[o.id]=o.id==='recluta'?Math.max(LEG.sellos[o.id]||0,o.v):(LEG.sellos[o.id]||0)+o.v}
  else if(o.k==='leg'){LEG.legend=LEG.legend||[];if(!LEG.legend.includes(o.id))LEG.legend.push(o.id)}
  else if(o.k==='plano'){LEG.planos=LEG.planos||[];if(!LEG.planos.includes(o.id))LEG.planos.push(o.id)}
- else if(o.k==='cosm'){desbloquearCosm(o.id);const[t,id]=o.id.split(':');if(t==='u')LEG.uniforme=id;else LEG.pintura=id}
+ else if(o.k==='cosm'){desbloquearCosm(o.id);const[t,id]=o.id.split(':');LEG[COSM_C[t]]=id}
  comprobarRango();guardarLegado()}
 /* los sellos se gastan al zarpar (lo llama aplicarLegado) */
 function aplicarSellos(P){const S=LEG.sellos;if(!S)return;

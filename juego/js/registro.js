@@ -108,7 +108,7 @@ function artTrip(id,f){const T2=TRIPS[id],base=T2.arte==='tir'?TIR(f):CREWP[T2.a
 function registrarTrip(c){if(!spr['c_'+c.id])reg('c_'+c.id,31,35,f=>artTrip(c.id,f))}
 function registrarNave(){const d=SHIPS.find(s=>s.id===P.nave.id),Pp=shipP(P.nave.up,d,P.nave.salas);reg1('ship',...tamNave(d),Pp)}
 /* el sprite mide 40x42 con el contorno: el recuadro se ajusta para que entre a la misma escala entera de siempre */
-const retratoCap=(id,size,uni)=>big(raster(CW2,CH2,SOB(capArte2(id,0,uni))),Math.ceil(size*(CH2+2)/36));
+const retratoCap=(id,size,uni,som)=>big(raster(CW2,CH2,SOB(capArte2(id,0,uni,som))),Math.ceil(size*(CH2+2)/36));
 const retratoTrip=(c,size)=>big(spr['c_'+c.id][0],size);
 /* el recuadro crece si la nave no cabe, para que nunca se recorte */
 const imgNave=(id,up,size,hh,salas)=>{const d=SHIPS.find(s=>s.id===id),c=raster(...tamNave(d),shipP(up||{canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},d,salas));return big(c,Math.max(size,c.width),Math.max(hh||size,c.height))};

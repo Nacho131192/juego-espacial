@@ -3,7 +3,8 @@
      gorra, piel…), así que el mapa de color de cada capitán y los uniformes de la taquilla valen tal cual.
    - Cada grupo de piezas lleva su nombre en o.k ('gorra', 'pistola', 'barba', 'sable'…): para quitar o cambiar una
      pieza se busca por nombre (sinPieza), nunca por coordenadas.
-   - CAP2X guarda lo propio de cada capitán: su arma en la mano y sus rasgos. */
+   - CAP2X guarda lo propio de cada capitán: su arma en la mano, sus rasgos y si lleva tocado propio (tocado:1), que
+     no se cambia por los sombreros de la taquilla. */
 
 const CW2=38,CH2=40;
 /* colores clave: los que recolorean los mapas de los capitanes y los uniformes */
@@ -149,8 +150,8 @@ const CAP2X={
   ['r',17,6.1,1.67,1.9,K_NEG,{g:'parche',rr:.4}],pxl(14.6,5.6,17,6.4,K_NEG,0),pxl(18.6,6.4,20.8,5.9,K_NEG,0),pxr(17.34,6.34,.33,.33,'#4a4458',1),
   pxr(15.67,8.34,.67,.67,K_ORO,.9),pxr(15.9,8.5,.33,.33,K_NEG,0)])},
  /* Ilse: gafas de vuelo sobre la gorra, pañuelo al cuello y la escopeta */
- ilse:{o:{arma:'escopeta'},extra:f=>nomb('extra',[
-  ['r',16.2,2.9,5.2,1.5,'#3a2a20',{g:'gafasC',rr:.5}],['e',17.5,3.65,.95,.75,'#7fd6ff',{glow:1}],['e',20,3.65,.9,.75,'#7fd6ff',{glow:1}],pxr(17.2,3.3,.33,.33,'#ffffff',1),pxr(19.7,3.3,.33,.33,'#ffffff',1),
+ ilse:{o:{arma:'escopeta'},extra:(f,som)=>nomb('extra',[...(som?[]:[
+  ['r',16.2,2.9,5.2,1.5,'#3a2a20',{g:'gafasC',rr:.5}],['e',17.5,3.65,.95,.75,'#7fd6ff',{glow:1}],['e',20,3.65,.9,.75,'#7fd6ff',{glow:1}],pxr(17.2,3.3,.33,.33,'#ffffff',1),pxr(19.7,3.3,.33,.33,'#ffffff',1)]),
   ['p',[15.2,10.6,19.8,10.6,19.4,12.4,18,13.2,17.4,14.8,16.4,13.2,15.4,12.2],'#e8c060',{m:'tela',g:'panu',s:.6}],pxl(15.6,11.6,19.4,11.6,'#e8c060',.05),pxl(17,13,17.3,14.4,'#e8c060',.05)])},
  /* Marrow: anteojos redondos, brazalete de sanitario y el rifle de riel */
  marrow:{o:{arma:'rifle'},extra:f=>nomb('extra',[
@@ -161,19 +162,19 @@ const CAP2X={
   pxl(15.6,4.4,17.4,6.2,'#8a4a3a',.3),pxl(16.2,4.2,16.8,5,'#8a4a3a',.3),pxl(15,5,17,4,K_PIEL,1),
   ['r',19.1,6,1.7,2,'#2a2a30',{g:'impl',rr:.3}],['r',19.5,6.5,1,1,'#ff3030',_G2],pxl(19.2,6.1,20.7,6.1,'#6a6a78',.9),
   ['r',9.3,14.6,3.5,.7,'#ff4d4d',{glow:1,n:1}],['r',9.3,20,3.4,.7,'#ff4d4d',{glow:1,n:1}],pxr(10.67,17.5,.66,.66,'#ff4d4d',1)])},
- okoro:{o:{arma:'dardos',sinGorra:1},extra:f=>nomb('extra',[
+ okoro:{tocado:1,o:{arma:'dardos',sinGorra:1},extra:f=>nomb('extra',[
   /* turbante con su gema y la pipa humeando */
   ['e',17.4,3,4.1,2.9,'#e08a2a',{m:'tela',g:'turb',s:1.2}],['e',17,1.9,3,1.7,'#f0a848',{m:'tela',g:'turb2',s:.6}],['e',19.3,4.4,1.1,1.05,'#5cff9a',_G2],
   pxl(13.8,3.8,16.6,5.5,'#e08a2a',.05),pxl(14.6,1.6,20.4,3.4,'#e08a2a',.05),pxl(14.6,1.8,17.2,.5,'#f0a848',1),pxl(18.4,5.5,21,4,'#e08a2a',.05),
   ['l',20.2,9.5,23.6,10.7,.7,'#3a2418',{g:'pipa'}],['r',23.2,9.7,1.7,1.5,'#5a3a24',{g:'pipa2',rr:.3}],pxr(23.5,9.7,1,.33,'#ff9a3c',1),
   ['e',24.4,7.6-f*.6,1.2,1,'#c8c8c8',{t:.6}],['e',25.6,5.2-f*.8,1.5,1.2,'#c8c8c8',{t:.45}]])},
- zhe:{o:{arma:'latigo',sinGorra:1,sinPelo:1,pistola:{luz:'#5ce1ff'}},extra:f=>nomb('extra',[
+ zhe:{tocado:1,o:{arma:'latigo',sinGorra:1,sinPelo:1,pistola:{luz:'#5ce1ff'}},extra:f=>nomb('extra',[
   /* capucha, embozo y ojos encendidos */
   ['p',[13.1,12.6,13.5,4,15.5,.9,19.5,.9,21.4,3.8,21.7,11.6,20.9,12.2,20.7,5.4,15.6,5.2,15.3,12.8],'#2a2a3a',{m:'tela',g:'capu',s:1.4}],
   ['p',[15.2,8.2,20.8,8.2,20.5,10.8,18.4,12.2,15.8,11.4],'#2a2a3a',{m:'tela',g:'emb'}],
   ['r',17,6.34,1.67,1,'#5ce1ff',_G2],['r',19.34,6.34,1.34,1,'#5ce1ff',_G2],
   pxl(14,4.2,15.7,1.6,'#2a2a3a',1),pxl(21,4.2,21.3,11,'#2a2a3a',.02),pxl(13.9,5.6,13.7,12,'#2a2a3a',.95),pxl(15.6,8.5,20.6,8.5,'#2a2a3a',.95),pxl(17.4,9.6,18.2,11.6,'#2a2a3a',.02)])},
- vantor:{o:{arma:'pistola',sinGorra:1},extra:f=>nomb('extra',[
+ vantor:{tocado:1,o:{arma:'pistola',sinGorra:1},extra:f=>nomb('extra',[
   /* chistera con su cinta, monóculo con cadena y pañuelo al cuello */
   ['r',14.7,-1.2,5.6,4.6,'#1a1a20',{m:'tela',g:'chis',rr:.5,s:1}],['r',13.3,3,8.6,1.3,'#1a1a20',{g:'ala',rr:.5,s:1.2}],['r',14.7,2,5.6,1,'#7a1a2a',{g:'cintaV',rr:0}],
   pxl(15.4,-.5,15.4,1.4,'#2e2e38',.75),pxl(13.9,3.2,18,3.2,'#2e2e38',.75),
@@ -181,5 +182,9 @@ const CAP2X={
   ['p',[15.5,11.3,18.9,11.3,18.5,14.8,17.2,16.2,16,14.8],'#f4f0e8',{m:'tela',g:'panu'}],pxl(16.2,12.6,18.2,12.6,'#f4f0e8',.1),pxr(17,13.4,.5,.5,'#ffd34d',1)])}};
 /* arte del capitán (combate, retratos, taquilla y todo lo que no sea cinemática pasa por aquí).
    Las cinemáticas siguen con el dibujo anterior (capArte, en capitanes2.js) hasta que se repasen una a una. */
-function capArte2(id,f,uni){const c=CAPITANES[id],x=CAP2X[id]||{},b=CAPT2(f,{...(x.o||{}),fem:c.fem});
- return T([...RE(b,mapaCap(id,uni)),...(x.extra?x.extra(f):[])],0,2)}
+/* som: sombrero de la taquilla (cosmeticos.js); si no se dice, el que lleve puesto. Con sombrero, la gorra del dibujo base
+   se quita y las piezas propias saben que va cubierto (extra(f,conSombrero)) */
+const puedeSombrero=id=>!(CAP2X[id]||{}).tocado;
+function capArte2(id,f,uni,som){const c=CAPITANES[id],x=CAP2X[id]||{},s=x.tocado?null:SOMBREROS[som||sombreroAct()],hat=s&&s.P?s.P(f):null,
+  b=CAPT2(f,{...(x.o||{}),fem:c.fem,...(hat?{sinGorra:1}:{})});
+ return T([...RE(b,mapaCap(id,uni)),...(x.extra?x.extra(f,!!hat):[]),...(hat?nomb('gorra',hat):[])],0,2)}
