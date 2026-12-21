@@ -2,6 +2,21 @@
 
 Apuntado el 21 de diciembre de 2026 y puesto al día con el juego en la versión 0.53.2. Sirve para retomar el trabajo en otra sesión.
 
+## Por dónde seguir (apuntado el 21 de diciembre de 2026, versión 0.53.2)
+
+En orden de prioridad. El detalle de cada punto está más abajo, en «Otras cosas pendientes».
+
+1. **Ver los jefes en combate.** El bruto, el escudero, el granadero, Ojo Rojo y todos los jefes y lugartenientes de campaña solo se han visto como sprites sueltos y en los iconos, nunca peleando. Es lo siguiente que el usuario tenía en la lista.
+2. **Que el usuario revise la tanda 0.53.0.** Ya hizo una primera ronda de correcciones (aplicada en la 0.53.2). Quedan por enseñarle sobre todo las decisiones que se tomaron sin preguntar: Venn sin barba, la comandante como mujer con gorra, Hask con la cara a la vista tras el visor y la máscara del Guardián más grande. Él va dictando correcciones por nombre de personaje.
+3. **Planos de película sin mirar:** E3 P01 y P03 y E4 P01 y P02 (el Guardián, con las mismas posturas que ya se vieron bien) y los dos del holograma de Hask en E1 P06.
+4. **Sombreros de la taquilla:** los tres que hay son provisionales; faltan los diseños y los precios definitivos.
+5. **Limpieza de código:** que el tirador de la tripulación (`TRIP_TIR2`) salga del pirata base (`PIR2`), y borrar los dibujos antiguos cuando nada los use.
+6. **Fuera del plan por decisión del usuario:** naves, drones y estructuras de jefe.
+
+Además: todo está en commits locales hasta la 0.53.2, sin subir a GitHub, y `npm run pruebas` sigue sin pasarse (se pasa cuando el usuario pida subir).
+
+Herramientas de arte instaladas el mismo día, fuera del juego, en `C:\Users\nache\Documents\PROYECTOS\herramientas-arte` y registradas como habilidades de Claude Code: pxl (pixel art, con `pxl lint` para revisar sprites y un modo para anotar encima), vex (vectorial), kiln (3D), loom (texturas) y chirp (sonido). No están enganchadas al juego, que dibuja con su propio motor (`gfx.js`).
+
 ## Qué se está haciendo
 
 Todos los personajes del juego se están redibujando con más detalle, sin dejar de dibujarlos por código: en tres cuartos, con el doble de piezas, con materiales (tela, cuero, metal) y con sombras de una pieza sobre otra.
