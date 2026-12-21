@@ -7,7 +7,10 @@ const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];const dith=(x,y,v)=>v*16>BY[((y
 function rgb2hsl([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0,l=(mx+mn)/2;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
 function hsl2hex(h,s,l){h=((h%360)+360)%360;s=Math.max(0,Math.min(1,s));l=Math.max(0,Math.min(1,l));const f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return'#'+[f(0),f(8),f(4)].map(v=>v.toString(16).padStart(2,'0')).join('')}
 const toward=(h,t,a)=>{const d=((t-h+540)%360)-180;return h+Math.sign(d)*Math.min(Math.abs(d),a)};
-const RC={};function ramp(c){if(RC[c])return RC[c];const[h,s,l]=rgb2hsl(hex(c));return RC[c]=[-.27,-.13,0,.11,.21].map(d=>hsl2hex(d<0?toward(h,235,-d*45):toward(h,50,d*35),s*(d<0?.95:.85),l+d)).map(hex)}
+/* rampa de seis tonos: tres de sombra (hacia el azul), el color y dos de luz (hacia el amarillo).
+   La piel clara se sombrea sin irse al rojo: gira menos el tono y pierde algo de color. */
+const RC={};function ramp(c){if(RC[c])return RC[c];const[h,s,l]=rgb2hsl(hex(c)),k=Math.min(1,l*2.4+.1),piel=h>=12&&h<=36&&l>.5&&s>.25;
+ return RC[c]=[-.36,-.25,-.13,0,.1,.2].map(d=>hsl2hex(d<0?toward(h,235,-d*(piel?14:55)):toward(h,48,d*40),s*(d<0?(piel?.82:1):.85),l+(d<0?d*k*(piel?.85:1):d))).map(hex)}
 const NC={};function nucleo(c){if(NC[c])return NC[c];const[h,s,l]=rgb2hsl(hex(c));return NC[c]=hex(hsl2hex(h,s,Math.min(.9,l+.17)))}
 const R=3;/* densidad: cada pixel logico son RxR pixeles reales */
 function cv2(w,h){const c=document.createElement('canvas');c.width=w*R;c.height=h*R;Object.defineProperty(c,'width',{value:w});Object.defineProperty(c,'height',{value:h});c._r=R;const x=c.getContext('2d');x.setTransform(R,0,0,R,0,0);x.imageSmoothingEnabled=false;return[c,x]}
@@ -23,25 +26,34 @@ function pixR(x,X0,Y0,w,h,fn){const r=x.canvas._r||1,BW=x.canvas.width*r,BH=x.ca
 const pip=(X,Y,a)=>{let n=false;for(let i=0,j=a.length-2;i<a.length;j=i,i+=2){const xi=a[i],yi=a[i+1],xj=a[j],yj=a[j+1];if((yi>Y)!==(yj>Y)&&X<(xj-xi)*(Y-yi)/(yj-yi)+xi)n=!n}return n};
 function segd(X,Y,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((X-x1)*dx+(Y-y1)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(X-x1-dx*t,Y-y1-dy*t)}
 /* primitivas: ['r',x,y,w,h,col,o] ['e',cx,cy,rx,ry,col,o] ['p',[pts],col,o] ['l',x1,y1,x2,y2,ancho,col,o]
-   o: {g:grupo, t:tono fijo 0..1, glow:1, n:1 detalle fino, rr:radio de las esquinas de un rectángulo (0 = rectas)}
+   o: {g:grupo, t:tono fijo 0..1, glow:1, n:1 detalle fino, rr:radio de las esquinas de un rectángulo (0 = rectas),
+       m:material ('tela', 'cuero', 'metal'; sin él, un grano suave), s:largo de la sombra que arroja, en píxeles lógicos (0.7 si no se dice)}
    Estilo «motor B» (elegido en herramientas/estilo/prueba.html):
    1. los rectángulos llevan las esquinas redondeadas (radio automático, o el de o.rr);
    2. rectángulos y polígonos tienen volumen: el borde se aclara del lado de la luz (arriba a la izquierda) y se oscurece del otro;
    3. donde una pieza tapa a otra, la junta es una sombra (dos tonos menos), no una raya negra;
-   4. del lado de la luz, el contorno toma un tono oscuro del color de la pieza en vez del negro. */
+   4. del lado de la luz, el contorno toma un tono oscuro del color de la pieza en vez del negro.
+   5. cada pieza tiene material: el tono no es liso, lleva grano y tramado;
+   6. una pieza arroja sombra sobre la que tiene debajo, del lado contrario a la luz. */
 const BISEL=1.3,VOLUMEN=.48,LUZ=[-.6,-.8];
 /* distancia de un punto al borde de un polígono (solo si está a menos de m) y normal hacia fuera de ese lado */
 function bordePol(X,Y,a,m,hor){let best=m,nx=0,ny=0;for(let i=0,j=a.length-2;i<a.length;j=i,i+=2){const x1=a[j],y1=a[j+1],x2=a[i],y2=a[i+1];
   if(X<Math.min(x1,x2)-m||X>Math.max(x1,x2)+m||Y<Math.min(y1,y2)-m||Y>Math.max(y1,y2)+m)continue;
   const d=segd(X,Y,x1,y1,x2,y2);if(d<best){best=d;const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1;nx=dy/L*hor;ny=-dx/L*hor}}
  return[best,nx,ny]}
-function raster(w,h,P,flash=false){const W2=(w+2)*R,H2=(h+2)*R,N=W2*H2,id=new Int16Array(N).fill(-1),tv=new Float32Array(N);
+/* ruido suave para los materiales */
+const h2r=(x,y)=>{let n=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
+const ruidoR=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),a=h2r(xi,yi),b=h2r(xi+1,yi),c=h2r(xi,yi+1),d=h2r(xi+1,yi+1);return a+(b-a)*u+(c+(d-c)*u-a-(b-a)*u)*v};
+/* interruptores del motor (para comparar en las maquetas): materiales y sombras arrojadas */
+const MOTOR={mat:true,somb:true};
+function raster(w,h,P,flash=false){const W2=(w+2)*R,H2=(h+2)*R,N=W2*H2,id=new Int16Array(N).fill(-1),tv=new Float32Array(N),E=P.esc||1,EG=Math.sqrt(E);let smax=0;
  P.forEach((p,k)=>{const o=typeof p[p.length-1]==='object'&&!Array.isArray(p[p.length-1])?p[p.length-1]:{};p.o=o;p.c=o===p[p.length-1]?p[p.length-2]:p[p.length-1];
   let x0,y0,x1,y1,hor=1;const t=p[0];
   if(t==='r'){x0=p[1];y0=p[2];x1=x0+p[3];y1=y0+p[4]}else if(t==='e'){x0=p[1]-p[3];x1=p[1]+p[3];y0=p[2]-p[4];y1=p[2]+p[4]}
   else if(t==='p'){const a=p[1];x0=1e9;y0=1e9;x1=-1e9;y1=-1e9;let ar=0;for(let i=0,j=a.length-2;i<a.length;j=i,i+=2){x0=Math.min(x0,a[i]);x1=Math.max(x1,a[i]);y0=Math.min(y0,a[i+1]);y1=Math.max(y1,a[i+1]);ar+=a[j]*a[i+1]-a[i]*a[j+1]}hor=ar>0?-1:1}
   else{const r=p[5]/2+1;x0=Math.min(p[1],p[3])-r;x1=Math.max(p[1],p[3])+r;y0=Math.min(p[2],p[4])-r;y1=Math.max(p[2],p[4])+r}
   p.sm=(x1-x0)*(y1-y0)<=4.5;const fino=o.n||p.sm,vol=!fino&&o.t==null,rc=t==='r'?(o.rr??(fino?0:Math.min(1.4,Math.min(x1-x0,y1-y0)*.38))):0;
+  const mat=MOTOR.mat&&!flash&&vol&&!o.glow?(o.m||'liso'):null,sem=k*7.3;p.sl=fino||o.glow?0:(o.s??.7)*R*E;if(p.sl>smax)smax=p.sl;
   for(let j=Math.max(0,Math.floor(y0*R));j<Math.min(h*R,Math.ceil(y1*R));j++)for(let i=Math.max(0,Math.floor(x0*R));i<Math.min(w*R,Math.ceil(x1*R));i++){const X=(i+.5)/R,Y=(j+.5)/R;let ins=false,l=.5;
    const u=(X-x0)/(x1-x0||1),v=(Y-y0)/(y1-y0||1);
    if(t==='r'){ins=X>=x0&&X<x1&&Y>=y0&&Y<y1;
@@ -52,19 +64,37 @@ function raster(w,h,P,flash=false){const W2=(w+2)*R,H2=(h+2)*R,N=W2*H2,id=new In
    else if(t==='p'){ins=pip(X,Y,p[1]);l=.7-.38*v-.1*u;
     if(ins&&vol){const[e,nx,ny]=bordePol(X,Y,p[1],BISEL,hor);if(e<BISEL)l+=-(nx*LUZ[0]+ny*LUZ[1])*VOLUMEN*(1-e/BISEL)}}
    else{ins=segd(X,Y,p[1],p[2],p[3],p[4])<=p[5]/2;l=.62}
-   if(ins){const n=(j+R)*W2+i+R;id[n]=k;tv[n]=o.t!=null?o.t:l}}});
+   if(ins){
+    /* materiales: la tela hace pliegues a lo largo, el cuero se mancha, el metal tiene más contraste y un brillo en banda;
+       lo que no declara material lleva un grano suave. Con el dibujo ampliado (P.esc) el grano crece, pero menos
+       que el dibujo (con su raíz), para que un primer plano no salga a manchas */
+    if(mat){const A=X/EG,B=Y/EG;
+     if(mat==='tela')l+=(ruidoR(A*.95+sem,B*.33+sem)-.5)*.42+(ruidoR(A*2.3,B*2.3+sem)-.5)*.1;
+     else if(mat==='cuero')l+=(ruidoR(A*1.5+sem,B*1.5)-.5)*.34+(h2r(i,j)-.5)*.1;
+     else if(mat==='metal'){l=(l-.5)*1.5+.52+(ruidoR(A*1.2+sem,B*1.2)-.5)*.12;if(Math.abs(((A*.8+B)%4+4)%4-1)<.42)l+=.2}
+     else l+=(ruidoR(A*1.3+sem,B*1.3)-.5)*.14}
+    const n=(j+R)*W2+i+R;id[n]=k;tv[n]=o.t!=null?o.t:l}}});
  const[c,x]=cv2(w+2,h+2),im=x.createImageData(W2,H2),d=im.data,G=k=>P[k].o.g??k,O=hex(OUT),SO={};
  /* contorno tintado: el tono más oscuro de la pieza, mezclado con el negro del contorno */
  const selOut=k=>SO[k]||(SO[k]=(r=>[(r[0]+O[0]*1.4)/2.4|0,(r[1]+O[1]*1.4)/2.4|0,(r[2]+O[2]*1.4)/2.4|0])(ramp(P[k].c)[0]));
+ const tapa=(q,k)=>q>k&&G(q)!==G(k)&&!P[q].o.glow&&!P[q].o.n&&!P[q].sm;
+ const somb=MOTOR.somb&&!flash;smax=Math.min(90,Math.ceil(smax));
  for(let j=0;j<H2;j++)for(let i=0;i<W2;i++){const n=j*W2+i,k=id[n];let col=null;
   if(k<0){const ab=j<H2-1?id[n+W2]:-1,de=i<W2-1?id[n+1]:-1;
    if(ab>=0||de>=0||(j>0&&id[n-W2]>=0)||(i>0&&id[n-1]>=0)){const q=ab>=0?ab:de;col=q>=0&&!P[q].o.glow?selOut(q):O}}
+  else if(flash)col=O;
   else if(P[k].o.glow){/* luz: el borde conserva su color y solo el centro de las luces grandes se aclara */
    col=id[n-1]===k&&id[n+1]===k&&id[n-W2]===k&&id[n+W2]===k?nucleo(P[k].c):hex(P[k].c)}
-  else{const p=P[k],RP=ramp(p.c);const v=tv[n]*4;let ti=Math.floor(v);const fr=v-ti;if(fr>.64||(fr>.36&&((i+j)&1)))ti++;ti=Math.max(1,Math.min(4,ti));
-   if(ti<4&&(id[n-1]<0||id[n-W2]<0))ti++;else if(ti>1&&(id[n+1]<0||id[n+W2]<0))ti--;
-    for(const m of[n-1,n+1,n-W2,n+W2]){const q=id[m];if(q>k&&G(q)!==G(k)&&!P[q].o.glow&&!P[q].o.n&&!P[q].sm){ti=Math.max(0,ti-2);break}}
-   col=RP[ti]}
+  else{const p=P[k],RP=ramp(p.c);let ti;
+   if(p.o.t!=null)ti=Math.round(p.o.t*4)+1;
+   else{const v=tv[n]*5;ti=Math.floor(v);const fr=v-ti;if(fr>.64||(fr>.36&&((i+j)&1)))ti++;ti=Math.max(1,Math.min(5,ti));
+    if(ti<5&&(id[n-1]<0||id[n-W2]<0))ti++;else if(ti>1&&(id[n+1]<0||id[n+W2]<0))ti--}
+   /* donde una pieza tapa a otra, la junta baja dos tonos; más allá, la pieza de encima arroja su sombra
+      (un tono menos) hacia abajo a la derecha, tan larga como diga su o.s */
+   let junta=false;for(const m of[n-1,n+1,n-W2,n+W2]){if(tapa(id[m],k)){junta=true;break}}
+   if(junta)ti=Math.max(0,ti-2);
+   else if(somb&&!p.o.n&&!p.sm){for(let s=2;s<=smax;s++){const dx=Math.round(s*.7);if(i<dx||j<s)break;const q=id[n-s*W2-dx];if(q>=0&&tapa(q,k)&&s<=P[q].sl){ti=Math.max(0,ti-1);break}}}
+   col=RP[Math.max(0,Math.min(5,ti))]}
   if(col){const a=n*4;if(flash){d[a]=d[a+1]=d[a+2]=255}else{d[a]=col[0];d[a+1]=col[1];d[a+2]=col[2]}d[a+3]=255}}
  x.putImageData(im,0,0);return c}
 const T=(P,dx,dy)=>P.map(p=>{const q=[...p];if(q[0]==='p')q[1]=q[1].map((v,i)=>v+(i%2?dy:dx));else{q[1]+=dx;q[2]+=dy;if(q[0]==='l'){q[3]+=dx;q[4]+=dy}}return q});
@@ -82,12 +112,14 @@ const DG={0:'111101101101111',1:'010110010010111',2:'111001111100111',3:'1110011
 function num(g,n,x,y,col){String(n).split('').forEach((d,k)=>{const m=DG[d];if(!m)return;for(let i=0;i<15;i++)if(m[i]==='1'){g.fillStyle=OUT;g.fillRect(x+k*8+(i%3)*2+1,y+(i/3|0)*2+1,2,2);g.fillStyle=col;g.fillRect(x+k*8+(i%3)*2,y+(i/3|0)*2,2,2)}})}
 /* escala entera de un sprite dentro de un lienzo cuadrado (para la interfaz) */
 function big(s,size,hh){const[c,x]=cv2(size,hh||size);const q=Math.max(1,Math.floor(Math.min(size/s.width,(hh||size)/s.height)));x.drawImage(s,(size-s.width*q)/2|0,((hh||size)-s.height*q)/2|0,s.width*q,s.height*q);return c}
+/* SCN y SC apuntan en la lista su escala (esc), para que el grano y las sombras del rasterizado crezcan con el dibujo */
 /* escala de naves: las piezas crecen, pero los detalles finos (DT) mantienen su grosor,
    así que una nave más grande gana resolución en lugar de engordar sus líneas */
-const SCN=(P,k)=>P.map(p=>{const q=[...p],o=q[q.length-1],fino=o&&typeof o==='object'&&!Array.isArray(o)&&o.n,f=v=>fino&&Math.abs(v)<=.6?v:v*k;
- if(q[0]==='p')q[1]=q[1].map(v=>v*k);else if(q[0]==='l'){for(let i=1;i<5;i++)q[i]*=k;if(!fino)q[5]*=k}else{q[1]*=k;q[2]*=k;q[3]=f(q[3]);q[4]=f(q[4])}return q});
+const conEsc=(Q,P,k)=>{Q.esc=(P.esc||1)*k;return Q};
+const SCN=(P,k)=>conEsc(P.map(p=>{const q=[...p],o=q[q.length-1],fino=o&&typeof o==='object'&&!Array.isArray(o)&&o.n,f=v=>fino&&Math.abs(v)<=.6?v:v*k;
+ if(q[0]==='p')q[1]=q[1].map(v=>v*k);else if(q[0]==='l'){for(let i=1;i<5;i++)q[i]*=k;if(!fino)q[5]*=k}else{q[1]*=k;q[2]*=k;q[3]=f(q[3]);q[4]=f(q[4])}return q}),P,k);
 /* escala de primitivas */
-const SC=(P,k)=>P.map(p=>{const q=[...p];if(q[0]==='p')q[1]=q[1].map(v=>v*k);else{const n=q[0]==='l'?6:5;for(let i=1;i<n;i++)q[i]*=k}return q});
+const SC=(P,k)=>conEsc(P.map(p=>{const q=[...p];if(q[0]==='p')q[1]=q[1].map(v=>v*k);else{const n=q[0]==='l'?6:5;for(let i=1;i<n;i++)q[i]*=k}return q}),P,k);
 
 /* sobriedad: baja la saturación de un sprite (los brillos se respetan) */
 const SOBC={};const sobC=(c,k)=>SOBC[c+k]||(SOBC[c+k]=(([h,s,l])=>hsl2hex(h,s*k,l))(rgb2hsl(hex(c))));
