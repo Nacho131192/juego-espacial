@@ -55,19 +55,6 @@ sfx("amb_cementerio", { dur: L, loop: true, vol: 0.55, fx: [reverb({ size: 0.95,
   noise({ color: "pink", dur: L + 0.5, env: [0, 0, 1, 0], vol: 0.06, filter: { type: "bp", cutoff: 1400, q: 2 }, tremolo: { rate: 1 / 3, depth: 0.8 } }),
   [2.7, 9.2].map(t => at(t, Array.from({ length: 6 }, (_, k) => at(k * 0.06 + rnd() * 0.03, noise({ color: "white", dur: 0.015, env: [0.001, 0.01, 0.2, 0.02], vol: 0.08, filter: { type: "bp", cutoff: 900, q: 3 } }))))))
 
-/* La colmena del Enjambre: zumbido de miles de alas, que sube y baja, y un pulso húmedo */
-sfx("amb_colmena", { dur: L, loop: true, vol: 1.35, fx: [reverb({ size: 0.7, mix: 0.25 })] },
-  tone({ wave: "saw", freq: 118, dur: L + 0.5, env: [0, 0, 1, 0], vol: 0.05, filter: { type: "bp", cutoff: 600, q: 1.5 }, tremolo: { rate: 23, depth: 0.5 }, vibrato: { rate: 0.3, depth: 0.4 } }),
-  tone({ wave: "saw", freq: 157, dur: L + 0.5, env: [0, 0, 1, 0], vol: 0.04, filter: { type: "bp", cutoff: 900, q: 1.5 }, tremolo: { rate: 29, depth: 0.5 }, vibrato: { rate: 0.21, depth: 0.5 } }),
-  noise({ color: "pink", dur: L + 0.5, env: [0, 0, 1, 0], vol: 0.08, filter: { type: "bp", cutoff: 2500, q: 1 }, tremolo: { rate: 1 / 3, depth: 0.6 } }),
-  Array.from({ length: 8 }, (_, i) => at(i * 1.5, tone({ wave: "sine", freq: 58, to: 40, dur: 0.25, env: [0.02, 0.15, 0.3, 0.3], vol: 0.12 }))))
-
-/* La colonia: zumbido eléctrico de red, radio de fondo y viento fuera */
-sfx("amb_colonia", { dur: L, loop: true, vol: 1.3, fx: [reverb({ size: 0.35, mix: 0.12 })] },
-  tone({ wave: "saw", freq: 50, dur: L + 0.5, env: [0, 0, 1, 0], vol: 0.04, filter: { type: "lp", cutoff: 400 } }),
-  noise({ color: "white", dur: L + 0.5, env: [0, 0, 1, 0], vol: 0.025, filter: { type: "bp", cutoff: 3000, q: 1.2 }, tremolo: { rate: 0.7, depth: 0.7 } }),
-  noise({ color: "pink", dur: L + 0.5, env: [0, 0, 1, 0], vol: 0.12, filter: { type: "bp", cutoff: 350, q: 0.7 }, tremolo: { rate: 1 / 4, depth: 0.6 } }))
-
 /* El Velo: niebla que sopla bajo y cristales que tintinean solos */
 semilla(9)
 sfx("amb_velo", { dur: L, loop: true, vol: 0.86, fx: [reverb({ size: 0.95, damp: 0.2, mix: 0.5 }), delay({ time: 0.37, feedback: 0.3, mix: 0.2, pingpong: true })] },
