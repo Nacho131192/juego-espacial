@@ -16,6 +16,7 @@ window.MAQ2=[];
  M(L,'Ojo Rojo reconstruido',[62,72,OJOREC,S],N('ojorec'));
  M(E,'Colono',[30,35,COLONO,S],N('colono'));
  M(E,'Comandante',[34,36,COMANDANTE,S],N('comandante'));
+ M(E,'Operadora de radio (película C1)',null,[CW2,CH2,PER_OPERADORA,S]);
  M(E,'El Pastor',[50,62,PASTOR,S],N('pastor'));
  M(V,'Crío',[32,35,CRIO,S],N('crio'));
  M(V,'Científico',[30,35,CIENTIFICO,S],N('cientifico'));

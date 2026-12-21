@@ -166,7 +166,7 @@ function planosD1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
  /* P06 · la expedición: una corbeta científica de la Armada corta una aguja con un láser. El cristal grita. En su puente, Daro Venn toma notas */
  PL[6]={n:'D1 P06 · La expedición',dur:10,musica:2,mudo:[2.4,5.6],son:[[1.2,'laser'],[1.9,'laser'],[2.6,'laser'],[3.6,'laser'],[4.6,'laser'],[5.6,'click']],ton:[[2.4,()=>{nota(2794,0,3,.07,'sawtooth');nota(2811,0,3,.05,'sawtooth');nota(1397,.1,2.8,.04,'square')}]],
   pre(){const d=nec('bos2',()=>bosque(2));if(!d.diana){const c=d.tips.filter(p=>!p[3]&&p[2]>.5).sort((a,b)=>Math.abs(a[0]-330)-Math.abs(b[0]-330))[0]||[330,170];d.diana=[c[0],c[1]+34]}
-   nec('corb',()=>CINE.curte(raster(Math.ceil(64*2.4),Math.ceil(60*2.4),SCN(CORBETAVENN(0),2.4)),{tipo:'chapa',pw:15,ph:8.5,s:4}));const p=nec('puente',puente);nec('puenteA',()=>tinte(p.im,'#dfe8f0',.42));nec('puenteAfg',()=>tinte(p.fg,'#dfe8f0',.42));nec('venn',()=>[0,1].map(n=>figura(SOB(PER_VENN(n)),CW2,CH2,p.k,FIG2[2])))},
+   nec('corb',()=>CINE.curte(raster(Math.ceil(64*2.4),Math.ceil(60*2.4),SCN(CORBETAVENN(0),2.4)),{tipo:'chapa',pw:15,ph:8.5,s:4}));const p=nec('puente',puente);nec('puenteA',()=>tinte(p.im,'#dfe8f0',.42));nec('puenteAfg',()=>tinte(p.fg,'#dfe8f0',.42));nec('venn',()=>[0,1].map(n=>figura(SOB(PER_VENN(n,'nada')),CW2,CH2,p.k,FIG2[2])))},
   dib(t){if(t<5.6){const d=A.bos2,Cb=A.corb,[dx,dy]=d.diana,X=96+Math.sin(t*.5)*2,Y=14,nx=X+32*2.4,ny=Y+56*2.4,on=t>1.2,gr=t>2.4;f.drawImage(d.im,0,0);
      /* los focos, blancos y duros */
      suma(()=>{cono(nx,ny-20,Math.atan2(dy-ny,dx-nx),.5,460,'rgba(255,255,255,.1)');cono(nx,ny-20,Math.atan2(dy-ny,dx-nx),.24,460,'rgba(255,255,255,.12)')});
@@ -180,7 +180,8 @@ function planosD1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
     const d=A.puente,V=A.venn,u=t-5.6;ventanal(d,(x,y,w,h)=>{f.fillStyle='#b9cde0';f.fillRect(x,y,w,h);suma(()=>halo(x+w*.3,y+h*.6,90,'rgba(255,255,255,.6)'))});
     f.drawImage(A.puenteA,0,0);pisa(f,V[0],d.cap[0]+34,d.cap[1],{so:.3});
     /* la tablilla donde toma notas */
-    f.fillStyle='#0f0e16';f.fillRect(d.cap[0]+41,d.cap[1]-50,12,9);f.fillStyle='#dfe8f0';f.fillRect(d.cap[0]+42.34,d.cap[1]-48.67,9.34,6.34);f.fillStyle='#5a6470';for(let i=0;i<Math.min(3,1+(u*1.2|0));i++)f.fillRect(d.cap[0]+43.67,d.cap[1]-47.34+i*1.67,4+h2(i,3)*3,.67);
+    /* (en la mano de atrás del dibujo nuevo: 27 px a la derecha de los pies y 34 por encima) */
+    const tx=d.cap[0]+54,ty=d.cap[1]-41;f.fillStyle='#0f0e16';f.fillRect(tx,ty,12,9);f.fillStyle='#dfe8f0';f.fillRect(tx+1.34,ty+1.33,9.34,6.34);f.fillStyle='#5a6470';for(let i=0;i<Math.min(3,1+(u*1.2|0));i++)f.fillRect(tx+2.67,ty+2.66+i*1.67,4+h2(i,3)*3,.67);
     f.drawImage(A.puenteAfg,0,0);luz(.05,[{x:320,y:140,r:460,f:.9}])}}};
 
  /* P07 · el puente: el grito ha llegado hasta aquí. El capitán guarda la carta */

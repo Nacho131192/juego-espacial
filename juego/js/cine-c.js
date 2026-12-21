@@ -196,7 +196,7 @@ function planosC1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
    f.fillStyle='#1a0c28';for(let i=0;i<150;i++){const bx=x+w+10-nb*w*h2(i,5)*1.15+Math.sin(t*5+i)*4,by=y+h2(i,6)*(h-16)+Math.cos(t*4+i*2)*3;if(bx<x+w)f.fillRect(sn(bx),sn(by),1.34,.67)}}
   f.restore()};
  PL[3]={n:'C1 P04 · La colonia',dur:12.8,musica:1,mudo:[8.4,13],voz:[['c1_narr3',8.8,'voz',{d:3.5}]],son:[[8.4,'ruidoTV'],[9.5,'ruidoTV'],[10.5,'ruidoTV'],[11.6,'ruidoTV']],ton:[[.3,()=>{for(const[n,a]of[[392,0],[494,.5],[587,1],[494,1.6],[440,2.2]])nota(n,a,.5,.05,'triangle')}],[6.6,()=>zum(.05,1.8,82)]],
-  pre(){nec('colonia',colonia);nec('sala0',()=>salaRadio(0));nec('sala1',()=>salaRadio(1));nec('oper',()=>figura(SOB(RE(sinPieza(ENE_PIR(0),'arma','barba'),{'#c8324e':'#4a6a7a','#a8283e':'#3a5462','#e6e0d0':'#b8b0a0','#7a5034':'#5a5a4a','#3a2c44':'#3a3a40'})),FIG2[0],FIG2[1],2.6,FIG2[2]))},
+  pre(){nec('colonia',colonia);nec('sala0',()=>salaRadio(0));nec('sala1',()=>salaRadio(1));nec('oper',()=>figura(SOB(PER_OPERADORA(0)),FIG2[0],FIG2[1],2.6,FIG2[2]))},
   dib(t){if(t<3.6){/* 1 · la colonia al atardecer: los niños juegan */
     const d=A.colonia;f.drawImage(d.im,0,0);for(let i=0;i<5;i++){const x=470+i*24+Math.sin(t*1.6+i*2)*16,y=206+(i%3)*12+Math.abs(Math.sin(t*5+i))*-3;f.fillStyle='rgba(20,10,10,.4)';f.fillRect(sn(x-9),sn(206+(i%3)*12+4),9,.67);f.fillStyle='#2a1c1c';f.fillRect(sn(x),sn(y),1.34,4);f.fillStyle=['#c84a3a','#3a7a8a','#c8a040'][i%3];f.fillRect(sn(x-.34),sn(y+1.34),2,1.67)}
     motas(t,'255,220,160',60,.5);luz(.16,[{x:470,y:142,r:420,col:'rgba(255,170,80,.4)',a:.3}])}

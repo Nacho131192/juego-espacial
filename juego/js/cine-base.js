@@ -151,6 +151,11 @@ U.cuerda=(x,yb,s)=>{const r=.24*s;return[['e',x,yb-r*.32,r,r*.34,'#9a8458'],['e'
 
 /* ---------- personajes ---------- */
 /* dibuja un personaje a la escala k. ax, ay: punto de apoyo en unidades del dibujo (centro de los pies) */
+/* silueta a contraluz: el cuerpo casi negro con un borde de luz del color que se diga (spr: el dibujo; flash: el mismo en blanco) */
+function vContraluz(spr,flash,luz){const w=spr.width,h=spr.height,[c,x]=cv2(w+2,h);
+ const[t,tx]=cv2(w,h);tx.drawImage(flash,0,0);tx.globalCompositeOperation='source-atop';tx.fillStyle=luz;tx.fillRect(0,0,w,h);
+ x.drawImage(t,2,0);x.drawImage(t,0,0);x.drawImage(spr,1,0);x.globalCompositeOperation='source-atop';x.globalAlpha=.86;x.fillStyle='#08070d';x.fillRect(1,0,w,h);x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ return c}
 function figura(prims,w,h,k,o={}){const im=raster(Math.ceil(w*k)+1,Math.ceil(h*k)+1,SCN(prims,k));return{im,k,ax:(o.ax??13.2)*k+1,ay:(o.ay??35)*k+1,w:im.width,h:im.height,an:(o.an??7.4)*k}}
 const tinte=(im,col,a)=>{const[c,x]=cv2(im.width,im.height);x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=a;x.fillStyle=col;x.fillRect(0,0,im.width,im.height);return c};
 const figTinte=(F,col,a)=>({...F,im:tinte(F.im,col,a)});
@@ -245,5 +250,5 @@ for(const n of['A2 P05','A2 P06','A3 P07','A3 P08','A3 P09','B1 P02','B1 P04','B
  'D1 P02','D1 P04','D1 P08','D2 P02','D2 P03','D2 P05','D3 P02','D3 P03','D3 P04'])TRANS[n]='tramado';
 for(const n of['A2 P02','A3 P02','A3 P03','B1 P06','B2 P02','C1 P05'])TRANS[n]='corte';
 
-window.CINE={FW,FH,TRANS,curte,cieloLugar,pintaCielo,LUGARES,cl,lerp,ease,rep,azar,h2,ruido,fbm,rampa,tono,q,Lam,madera,chapa,rejilla,piedra,tela,liso,U,BOT,MAD,MAD2,MADO,LAT,HIE,figura,tinte,figTinte,girar,sn,pisa};
+window.CINE={FW,FH,TRANS,curte,cieloLugar,pintaCielo,LUGARES,cl,lerp,ease,rep,azar,h2,ruido,fbm,rampa,tono,q,Lam,madera,chapa,rejilla,piedra,tela,liso,U,BOT,MAD,MAD2,MADO,LAT,HIE,figura,vContraluz,tinte,figTinte,girar,sn,pisa};
 })();

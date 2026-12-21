@@ -312,11 +312,12 @@ const PER_CIENTIFICO=f=>{const BA='#a8b0ba',BA2='#7a828e',PI='#e0b49a',sw=f?.5:-
   ...nomb('gorra',[['p',[13.8,4,21.2,4,20.9,1.4,17.6,.2,14.3,1.2],VAR3,{m:'tela',g:'gorra',s:1}],['p',[16.3,4.3,23.4,4.4,22.6,5.6,16.3,5.4],K_NEG,{g:'vis',s:.8}],pxl(13.8,3.4,21.3,3.4,VAR2,.9),pxl(14.6,1.4,17.5,.5,VAR1,1),
    ['e',18.4,2,.8,.7,VARO,{g:'emb'}]])])};
 
-/* el capitán Venn: el capitán de la Armada de gris, con galones dorados, pelo cano y el monóculo de cristal del Velo */
+/* el capitán Venn: el capitán de la Armada de gris, con galones dorados, pelo cano y el monóculo de cristal del Velo.
+   arma: la de la mano (pistola; 'nada' en la película donde toma notas) */
 const VENN_MAP={[K_ABR]:VAR1,[K_ABR2]:VAR2,[K_PANT]:'#22262c',[K_GORRA]:VAR3,[K_CINTA]:'#1a1e24',[K_PELO]:'#8a8a90',[K_ORO]:VARO,[K_CAM]:'#c8d0da',[K_PIEL]:'#e0b49a'};
 const monoculo2=[['e',17.85,7,1.3,1.35,VARO,{g:'mono',t:.8}],['e',17.85,7,.95,1,V3,{g:'monoV',t:.6}],pxr(17.34,6.34,1,1.33,K_NEG,0),['r',17.6,6.6,.6,.6,VN,{glow:1,n:1}],
  pxl(16.8,8.2,15.4,12.6,VARO,.85),pxl(15.4,12.6,14.6,15,VARO,.85)];
-const PER_VENN=f=>alto2([...sinPieza(RE(CAPT2(f,{pistola:{luz:VFR}}),VENN_MAP),'barba'),...nomb('monoculo',monoculo2)]);
+const PER_VENN=(f,arma='pistola')=>alto2([...sinPieza(RE(CAPT2(f,{arma,pistola:{luz:VFR}}),VENN_MAP),'barba'),...nomb('monoculo',monoculo2)]);
 
 /* Venn en su armadura de cristal: el uniforme bajo una coraza de placas de cristal del Velo, una hombrera de esquirlas,
    el monóculo y una espada-esquirla enorme con el núcleo encendido */
@@ -331,6 +332,19 @@ const PER_VENNARMADURA=f=>{let P=RE(CAPT2(f,{arma:'nada'}),VENN_MAP);P=sinPieza(
    pxl(7.6,12.4,9.8,10.4,VB,1),pxl(8,14.4,13,13,V4,.2)]),...nomb('monoculo',monoculo2),
   ...nomb('cristales',[['p',[14.2,3.4,14.8,1,15.8,3.2],V3,{g:'cr1'}],['p',[15.6,3,16.6,-.4,17.4,3],V5,{g:'cr2'}],pxl(15.8,2.8,16.4,.2,VB,.9)])],ESC_VENNA,5)};
 
+
+
+/* la operadora de radio de la colonia (película C1): colona con mono de faena, el pelo recogido en un moño y los auriculares (habla por el micro de la mesa) */
+const PER_OPERADORA=f=>{const MO='#b8b0a0',MO2='#5a5a4a',PEL='#4a3020',PI='#d8a888';
+ const c=CUERPO2(f,{fem:1,pant:'#3a3a40',torso:{c:MO},bd:{c:MO,m:'tela',mano:PI},ba:{c:MO,m:'tela',mano:PI},piel:PI});
+ return alto2([...nomb('pelo',[['e',13.4,5.6,1.8,1.6,PEL,{m:'cuero',g:'mono',s:.5}],['p',[13.6,3.8,16,3.4,15.8,6.8,15.2,9.6,13.8,9],PEL,{m:'cuero',g:'melena'}]]),
+  ...nomb('piernas',c.piernas),...nomb('brazoAtras',c.brazoAtras),...nomb('manoAtras',c.manoAtras),
+  ...nomb('cuerpo',[...c.torso,['p',[12,11.9,14.6,11.9,14.2,21.8,11.2,21.8,12,20.4,11.3,15],MO2,{m:'tela',g:'tir1',s:.6}],['r',18.8,11.9,1.8,9.9,MO2,{m:'tela',g:'tir2',rr:.3}],
+   ['r',15.4,15.4,2.8,2.4,MO2,{m:'tela',g:'bolsillo',rr:.3}],pxr(15.8,14.8,.4,1.4,'#3a5a8a',.5),...CINT2(11.4,10.8,20.3),pxl(12.6,13,12.2,20,MO,.95),pxl(21.4,14,21.6,20,MO,.1)]),
+  ...nomb('brazoDelante',c.brazoDelante),
+  ...nomb('cabeza',[...c.cabeza,...ojos2(PEL,.3),...labios2()]),
+  ...nomb('pelo',[['p',[14.6,5.4,15.2,3,18,2.2,20.8,3.4,21.1,5.2,18,4.4],PEL,{m:'cuero',g:'flequillo',s:.6}],pxl(15.6,3.4,18.4,2.6,'#6a4a30',.9)]),
+  ...nomb('cascos',[['l',14.8,6.4,17.6,1.8,.7,'#2a2a30',{g:'diadema'}],['e',15,7.6,1.3,1.6,'#3a3a42',{g:'auricular',s:.3}],pxr(14.6,7,.4,.4,'#7a7a88',1)])])};
 
 /* ---------- Arca ---------- */
 /* granadero de la Armada de Hask: soldado de gris con el anillo precursor por escudo (una mitad por detrás del brazo

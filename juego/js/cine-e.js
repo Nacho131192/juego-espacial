@@ -176,7 +176,7 @@ function planosE1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
  /* P04 · los que la oyen: cuatro planos cortos. Cada uno empieza cuando la luz dorada entra en el sitio */
  /* 1 · Hask: ni se gira. Levanta una mano y toda la flota, detrás del ventanal, enciende motores a la vez */
  PL.push({n:'E1 P04a · La oye Hask',dur:4.4,musica:1,son:[[2.5,'nave']],ton:[[.2,()=>golpe(.24)],[.9,()=>nota(1760,0,1.4,.03,'sine')]],
-  pre(){nec('puenteH',puenteHask);bg();nec('insig',()=>tinte(raster(Math.ceil(60*.62),Math.ceil(92*.62),SCN(INSIGNIAH(0),.62)),'#0c1420',.5));nec('haskEsp',()=>figTinte(figura(SOB(HASK(0)),FIG2[0],FIG2[1],3.5,FIG2[2]),'#05070c',.8))},
+  pre(){nec('puenteH',puenteHask);bg();nec('insig',()=>tinte(raster(Math.ceil(60*.62),Math.ceil(92*.62),SCN(INSIGNIAH(0),.62)),'#0c1420',.5));nec('haskEsp',()=>figTinte(figura(SOB(HASK(0)),FIG2[0],FIG2[1],3.5,FIG2[2]),'#05070c',.94))},
   dib(t){const d=A.puenteH,[vx,vy,vw,vh]=d.vent,I=A.insig,man=ease((t-1.9)/.5),enc=ease((t-2.5)/.5),H=A.haskEsp,hx=300,hy=258;
    f.save();f.beginPath();f.rect(vx,vy,vw,vh);f.clip();f.drawImage(A.bgEsp,-200,-60);estrellas(t,.1,vx,vy,vw,vh,120);
    /* la flota, en tres filas que se pierden */
@@ -186,12 +186,12 @@ function planosE1(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
    /* el objeto que no es de la Armada: obsidiana con una veta de oro */
    const ob=ease((t-.75)/.3);f.fillStyle='#0b0a10';f.fillRect(425.3,196.3,23.4,12.4);f.fillStyle='#1c1a22';f.fillRect(426.67,197.67,20.67,9.67);f.fillStyle='#2e2a36';f.fillRect(426.67,197.67,20.67,1.34);f.fillStyle=ob>0?'#ffd86a':'#5a4418';f.fillRect(429.34,202,15.34,1.34);if(ob>0)suma(()=>halo(437,202,26+Math.sin(t*6)*3,`rgba(${ORO},${.7*ob})`));
    /* Hask, de espaldas, a contraluz. El brazo */
-   pisa(f,H,hx,hy,{so:.5});if(man>0){const bx=hx+26,by=hy-78,a=lerp(1.2,-.9,man),ex=bx+Math.cos(a)*34,ey=by+Math.sin(a)*34;f.strokeStyle='#05070c';f.lineWidth=11;f.lineCap='round';f.beginPath();f.moveTo(bx,by);f.lineTo(ex,ey);f.stroke();f.lineCap='butt';f.fillStyle='#0a0e16';f.fillRect(sn(ex-5),sn(ey-9),10,10)}
+   pisa(f,H,hx,hy,{so:.5});if(man>0){const bx=hx+13,by=hy-84,a=lerp(1.2,-.9,man),ex=bx+Math.cos(a)*34,ey=by+Math.sin(a)*34;f.strokeStyle='#05070c';f.lineWidth=11;f.lineCap='round';f.beginPath();f.moveTo(bx,by);f.lineTo(ex,ey);f.stroke();f.lineCap='butt';f.fillStyle='#0a0e16';f.fillRect(sn(ex-5),sn(ey-9),10,10)}
    ola(t,0,1.1);luz(.36,[{x:320,y:100,r:340,f:.85},{x:437,y:202,r:80*ob,col:`rgba(${ORO},.6)`,a:.5*ob,f:ob}])}});
  /* 2 · Ojo Rojo: mitad hombre, mitad máquina. Se enciende un ojo. Después, el otro. Se pone de pie */
  PL.push({n:'E1 P04b · La oye Ojo Rojo',dur:4.4,musica:1,son:[[1.2,'click'],[1.9,'click'],[2.9,'golpeMetal'],[3.3,'golpeMetal']],ton:[[.2,()=>golpe(.24)],[2.8,()=>{nota(62,0,1.4,.2,'sawtooth');nota(93,.05,1,.1,'square')}]],
   pre(){nec('taller',taller);nec('ojoR',()=>figura(SOB(PER_OJOREC2(0)),FIG2_OJO[0],FIG2_OJO[1],2.1,FIG2_OJO[2]))},
-  dib(t){const d=A.taller,F=A.ojoR,x=330,up=ease((t-2.8)/.9),dy=30*(1-up),o1=ease((t-1.2)/.12),o2=ease((t-1.9)/.12),E=[[24.2,14],[28.9,14.3]].map(([gx,gy])=>[x-F.ax+1+gx*2.3,d.suelo-F.ay+1+gy*2.3+dy]);if(t>2.8&&t<3.5)sacudir(.05);
+  dib(t){const d=A.taller,F=A.ojoR,x=330,up=ease((t-2.8)/.9),dy=30*(1-up),o1=ease((t-1.2)/.12),o2=ease((t-1.9)/.12),E=[[35.6,17.8],[40,16.8]].map(([gx,gy])=>[x-F.ax+1+gx*F.k,d.suelo-F.ay+1+gy*F.k+dy])/* la lente de la placa y el otro ojo, en el dibujo nuevo */;if(t>2.8&&t<3.5)sacudir(.05);
    f.drawImage(d.im,0,0);pisa(f,F,x,d.suelo,{dy,rec:d.suelo+1,so:.5});
    /* el taburete de hierro donde estaba sentado */
    if(up<.6){f.fillStyle='#0b0a10';f.fillRect(x-30,d.suelo-22,60,5);f.fillRect(x-24,d.suelo-17,6,17);f.fillRect(x+18,d.suelo-17,6,17)}

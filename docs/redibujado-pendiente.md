@@ -1,6 +1,6 @@
 # Redibujado de personajes: estado y lo que falta
 
-Apuntado el 21 de diciembre de 2026 y puesto al día con el juego en la versión 0.53.0. Sirve para retomar el trabajo en otra sesión.
+Apuntado el 21 de diciembre de 2026 y puesto al día con el juego en la versión 0.53.1. Sirve para retomar el trabajo en otra sesión.
 
 ## Qué se está haciendo
 
@@ -63,8 +63,7 @@ El usuario decidió dejarlos como están, para más adelante si se decide hacerl
   - las decisiones que se tomaron sin preguntar: Venn sin barba (como su retrato), la comandante como mujer con gorra (como su retrato), Hask con la cara a la vista tras el visor, la máscara del Guardián más grande;
   - los que más cambian respecto al dibujo de antes: Hask con armadura (de robot a armadura sobre el almirante), el Guardián y su copia, Madre Brasa;
   - los jefes en combate, que solo se han visto como sprites sueltos.
-- **Repasar las películas:** de los planos con personajes de campaña se vieron B1 P05 (Ámbar y Tobías), B2 P05 (Ámbar), E2 P01 (el Guardián arrodillado, con las gemas en su sitio), A3 P03 (Hask en la cápsula) y E1 P04b (Ojo Rojo con piezas precursoras). Están cambiados sin ver: los cantores de B2, Venn en D1 P06 y el resto de planos del Guardián (E2, E4). Siguen sin ver de antes: todos los planos del almirante Hask, el operador de radio de la colonia y las siluetas del Velo. Se repasan en `localhost:8642/herramientas/cinematicas/a1.html`.
-- **Un error anterior a todo esto:** el plano «A contraluz» de la primera película llama a `vContraluz`, que no existe en ningún archivo, y falla al prepararse.
+- **Películas:** repasadas en la 0.53.1 todas las que estaban cambiadas sin ver. Se arregló el plano «A contraluz» de A1 (faltaba `vContraluz`, borrada en la 0.38.3; ahora está en `cine-base.js`) y el brillo de su pistola; la operadora de radio de C1 tiene dibujo propio (`PER_OPERADORA`; antes era el pirata con parche); Venn toma notas en D1 con la tablilla en la mano; Hask en E1 P04a se ve a contraluz de verdad y levanta el brazo desde su hombro; los ojos de Ojo Rojo en E1 P04b se encienden sobre la cara. Del Guardián se vieron E2 P01 a P03 y E4 P04; quedan sin mirar E3 P01 y P03 y E4 P01 y P02 (usan las mismas posturas). Del almirante Hask quedan sin mirar los dos planos del holograma de E1 (P06).
 - **Enemigos sin ver en combate:** el bruto, el escudero, el granadero y Ojo Rojo como jefe solo se han visto como sprites sueltos. De la tanda 0.53.0 se vieron en un combate de prueba los balleneros, los soldados, el colono, el cazador y las criaturas pequeñas; los jefes solo como sprites y en los iconos.
 - **Sombreros de la taquilla:** los tres que hay (tricornio, pañuelo, gorro) son provisionales; faltan los diseños y los precios definitivos.
 - **Tirador de la tripulación y pirata base:** `TRIP_TIR2` (Zek, Vex) y `PIR2` son casi el mismo dibujo en dos archivos. Convendría que el tirador saliera de `PIR2`.

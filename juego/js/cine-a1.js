@@ -3,7 +3,7 @@
    La película mide 640×278 (panorámica) con el píxel del juego. Guion: docs/guion/01-ojo-rojo.md.
    Toque o espacio: plano siguiente. «Saltar ▸» o Esc: se acaba. */
 (()=>{
-const{FW,FH,cl,lerp,ease,rep,azar,h2,ruido,figura,tinte,figTinte,girar,sn,pisa,U,D}=CINE;
+const{FW,FH,cl,lerp,ease,rep,azar,h2,ruido,figura,vContraluz,tinte,figTinte,girar,sn,pisa,U,D}=CINE;
 const Y0=34,VM=.13,VOZD='audio/voces/prologo/',$=q=>document.querySelector(q);
 
 /* ---------- sonido propio ---------- */
@@ -229,7 +229,7 @@ function cinematicaA1(cb,opc={}){
    const S=A.sil,sx=FW/2-S.width/2,sy=FH+26-S.height+Math.round((1-ease(t/1.2))*8)-z*6;f.drawImage(S,sn(sx),sn(sy));
    /* la carta se apaga al guardarla en el abrigo; después, el arma se enciende */
    const ap=1-ease((t-.4)/1.4);if(ap>0)suma(()=>halo(sx+1+13*k,sy+17*k,60*ap+4,`rgba(92,225,255,${.85*ap})`));
-   const ar=ease((t-3.1)/.3);if(ar>0)suma(()=>{halo(sx+1+26.4*k,sy+22*k,10+ar*8+Math.sin(t*9)*1.5,`rgba(92,225,255,${.9*ar})`);f.fillStyle=`rgba(210,250,255,${ar})`;f.fillRect(sx+1+25.6*k,sy+21.4*k,k*1.2,k*1.2)});
+   const ar=ease((t-3.1)/.3);if(ar>0)suma(()=>{halo(sx+1+35.6*k,sy+22.8*k,10+ar*8+Math.sin(t*9)*1.5,`rgba(92,225,255,${.9*ar})`);f.fillStyle=`rgba(210,250,255,${ar})`;f.fillRect(sx+1+35.1*k,sy+22.2*k,k*1.2,k*1.2)});
    f.drawImage(d.fg,0,0,320,FH,sn(-z*10),0,320,FH);f.drawImage(d.fg,320,0,320,FH,sn(320+z*10),0,320,FH);
    luzAlarma(t,FW/2,-10,.7);luz(.3,[{x:320,y:130,r:330,f:.9}])}};
 
