@@ -132,9 +132,9 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);d
  if(ship)girarNave(p,p.dash?p.dash.vx:mx,p.dash?p.dash.vy:my,dt);
  if(p.dash){const D=p.dash;D.t-=dt;p.inv=Math.max(p.inv,.08);p.x=Math.max(hw+12,Math.min(CW-hw-12,p.x+D.vx*dt));p.y=Math.max(hh+14,Math.min(CH-hh-14,p.y+D.vy*dt));
   C.fx.push({x:p.x+(Math.random()-.5)*8,y:p.y+(Math.random()-.5)*10,vx:-D.vx*.1,vy:-D.vy*.1,life:.25,col:D.dmg?'#f0b860':'#9aa3c0'});
-  if(D.dmg)for(const e of C.en)if(e.hp>0&&!D.hit.includes(e)&&Math.hypot(e.x-p.x,e.y-p.y)<e.E.r+12){D.hit.push(e);golpe(e,D.dmg,'#ffd34d');if(!e.E.jefe){e.x+=D.vx*.08;e.y+=D.vy*.08}}
+  if(D.dmg)for(const e of C.en)if(e.hp>0&&!D.hit.includes(e)&&Math.hypot(e.x-p.x,e.y-p.y)<e.E.r+12){D.hit.push(e);golpe(e,D.dmg,'#ffd34d');if(D.caza&&e.hp<=0){p.hab=Math.min(p.hab,.15);p.repite=D.caza}if(!e.E.jefe){e.x+=D.vx*.08;e.y+=D.vy*.08}}
   if(D.fuego&&(D.tf=(D.tf||0)-dt)<=0){D.tf=.04;brasa(p.x,p.y+8,15,3,D.fuego*.5)}
-  if(D.t<=0)p.dash=null}
+  if(D.t<=0){p.dash=null;if(D.fin)D.fin()}}
  else{p.x=Math.max(hw+12,Math.min(CW-hw-12,p.x+mx/l*sp*dt));p.y=Math.max(hh+14,Math.min(CH-hh-14,p.y+my/l*sp*dt))}if(C.limite)C.limite(p);if(C.sol.length){const q=chocaSol(p,6);if(q&&window.__auto)rodea(p,p.x+mx*60,p.y+my*60,q,sp*.8,dt)}if(mx)p.face=mx>0?1:-1;p.mv=!!(mx||my)||!!p.dash;
  if(C.obj&&!C.obj.done&&Math.hypot(C.obj.x-p.x,C.obj.y+20-p.y)<40){C.obj.p+=dt/3;if(C.obj.p>=1){C.obj.done=1;C.botin.piezas+=8;banner('CONSOLA HACKEADA: +8 PIEZAS');boom(C.obj.x,C.obj.y,10);sfx('nivel')}}
  p.inv-=dt;if(C.oculta>0)C.oculta-=dt;
@@ -251,7 +251,7 @@ function armasCap(dt){if(C.cfg.sinArmas||C.cfg.sinDisparar)return;const p=C.pl,c
 /* habilidad activa */
 let HABPED=0;
 function pedirHabilidad(){HABPED=1}
-function usarHab(mx,my){const p=C.pl,k=p.habK,cs=!C.ship&&hm('hab_fuerte')?{...C.cs,dano:C.cs.dano*1.4}:C.cs;p.hab=p.habMax;C.habUsada=1;
+function usarHab(mx,my){const p=C.pl,k=p.habK,cs=C.cs;p.hab=p.habMax;C.habUsada=1;
  let dx=mx||p.vx||0,dy=my||p.vy||0;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
  if(C.ship){usarHabNave(k,dx,dy);return}
  if(usarHab2(k,p,cs,dx,dy)){trasHab(k,p,cs);return}
@@ -261,21 +261,21 @@ function usarHab(mx,my){const p=C.pl,k=p.habK,cs=!C.ship&&hm('hab_fuerte')?{...C
  else if(k==='humo'){const e=near(p.x,p.y,C.en,400);if(e){const a=Math.atan2(p.y-e.y,p.x-e.x);dx=Math.cos(a);dy=Math.sin(a)}C.humo={x:p.x,y:p.y,t:3.5,r:62};p.dash={t:.18,vx:dx*320,vy:dy*320,dmg:0,hit:[]};p.inv=.4;sfx('escopeta')}
  else if(k==='inyeccion'){const c=Math.round(p.max*.15);p.hp=Math.min(p.max,p.hp+c);p.inv=1;p.rapido=3;C.nums.push({x:p.x,y:p.y-30,v:c,life:.8,col:'#9fffb0'});sfx('inyeccion',p.x);
   for(let i=0;i<24;i++){const a=Math.random()*6.28;C.fx.push({x:p.x,y:p.y,vx:Math.cos(a)*60,vy:Math.sin(a)*60-20,life:.5,col:'#5cff9a'})}}
- else if(k==='descarga'){for(let i=0;i<12;i++){const a=i/12*6.283;disparo(p.x,p.y-4,p.x+Math.cos(a)*50,p.y-4+Math.sin(a)*50,{vel:300,col:'#5cd4f0',dmg:6*cs.dano,life:.9})}sfx('descarga',p.x)}
+ else if(k==='descarga'){anilloPlasma(p,cs,0);sfx('descarga',p.x)}
  else if(k==='abordaje'){const e=near(p.x,p.y,C.en,280);if(e){const a=Math.atan2(e.y-p.y,e.x-p.x);dx=Math.cos(a);dy=Math.sin(a)}p.dash={t:.28,vx:dx*460,vy:dy*460,dmg:20*cs.dano,hit:[]};p.inv=.4;sfx('tajo')}
- else if(k==='trampa'){for(let i=0;i<3;i++){const a=i/3*6.283+C.t;C.minas.push({x:p.x+Math.cos(a)*26,y:p.y+8+Math.sin(a)*20,t:0,dmg:14*cs.dano,area:34})}sfx('minaPon',p.x)}
+ else if(k==='trampa'){const n=hm('tra_campo')?5:3,se=hm('tra_senuelo'),R=n>3||se?34:26;for(let i=0;i<n;i++){const a=i/n*6.283+C.t;C.minas.push({x:p.x+Math.cos(a)*R,y:p.y+8+Math.sin(a)*R*.78,t:0,dmg:14*cs.dano,/* el señuelo tarda un poco más en armarse, para que dé tiempo a juntarlos */...(se?{area:42,imanta:2,mecha:.8}:{area:34})})}sfx('minaPon',p.x)}
  else if(k==='sedante'){C.humo={x:p.x,y:p.y,t:4,r:80,dano:5*cs.dano};sfx('humo',p.x)}
 
  trasHab(k,p,cs)}
 
 /* minas propias, ondas, rayos, humo y mascota */
 function extras(dt){const p=C.pl;
- for(const m of C.minas){m.t+=dt;if(m.imanta)for(const e of C.en)if(e.hp>0&&!e.E.jefe&&!e.E.fija){const d=Math.hypot(e.x-m.x,e.y-m.y);if(d<95&&d>4){e.x-=(e.x-m.x)/d*42*dt;e.y-=(e.y-m.y)/d*42*dt}}
-  if(m.t>.5){const e=near(m.x,m.y,C.en,18);if(e||m.t>20){m.fin=1;if(e){explosion(m.x,m.y,m.area,m.dmg);if(m.metralla)esquirlas(m)}}}}C.minas=C.minas.filter(m=>!m.fin);
+ for(const m of C.minas){m.t+=dt;if(m.imanta)for(const e of C.en)if(e.hp>0&&!e.E.jefe&&!e.E.fija){const d=Math.hypot(e.x-m.x,e.y-m.y);if(d<95&&d>4){const v=42*m.imanta*dt;e.x-=(e.x-m.x)/d*v;e.y-=(e.y-m.y)/d*v}}
+  if(m.t>(m.mecha||.5)){const e=near(m.x,m.y,C.en,18);if(e||m.t>20){m.fin=1;if(e){explosion(m.x,m.y,m.area,m.dmg);if(m.metralla)esquirlas(m)}}}}C.minas=C.minas.filter(m=>!m.fin);
  for(const q of C.pulsos){if(q.espera>0){q.espera-=dt;q.x=p.x;q.y=p.y;continue}q.r+=230*dt;if(q.borra)for(const b of C.eb)if(Math.abs(Math.hypot(b.x-q.x,b.y-q.y)-q.r)<9){b.life=0;C.fx.push({x:b.x,y:b.y,vx:0,vy:0,life:.15,col:q.col,big:1})}
   for(const e of C.en){if(e.hp<=0||q.hit.includes(e))continue;const d=Math.hypot(e.x-q.x,e.y-q.y);if(Math.abs(d-q.r)<e.E.r+4){q.hit.push(e);golpe(e,q.dmg,q.col);if(q.aturde)aturdir(e,q.aturde);if(!e.E.jefe&&!e.E.fija&&d>0){const f=22*(q.empuje||1);e.x+=(e.x-q.x)/d*f;e.y+=(e.y-q.y)/d*f}}}}C.pulsos=C.pulsos.filter(q=>q.r<q.max);
  for(const r of C.rayos)r.life-=dt;C.rayos=C.rayos.filter(r=>r.life>0);actualizaNuevos(dt);actualizaArmas2(dt);actualizaHab2(dt);actualizaCartas(dt);actualizaTerreno(dt);actualizaMision(dt);actualizaNave(dt);
- if(C.humo){C.humo.t-=dt;if(Math.random()<.5){const a=Math.random()*6.28,r=Math.random()*C.humo.r;C.fx.push({x:C.humo.x+Math.cos(a)*r,y:C.humo.y+Math.sin(a)*r*.7,vx:0,vy:-8,life:.6,col:Math.random()<.5?'#9aa3c0':'#6a7088'})}const H2=C.humo;if(H2.dano){H2.tk=(H2.tk||0)-dt;if(H2.tk<=0){H2.tk=.5;for(const e of C.en)if(e.hp>0&&Math.hypot(e.x-H2.x,e.y-H2.y)<H2.r)golpe(e,H2.dano,'#9fc8a0')}}if(C.humo.t<=0)C.humo=null}
+ if(C.humo){C.humo.t-=dt;if(Math.random()<.5){const a=Math.random()*6.28,r=Math.random()*C.humo.r;C.fx.push({x:C.humo.x+Math.cos(a)*r,y:C.humo.y+Math.sin(a)*r*.7,vx:0,vy:-8,life:.6,col:Math.random()<.5?'#9aa3c0':'#6a7088'})}const H2=C.humo;if(H2.dano){H2.tk=(H2.tk||0)-dt;if(H2.tk<=0){H2.tk=.5;for(const e of C.en)if(e.hp>0&&Math.hypot(e.x-H2.x,e.y-H2.y)<H2.r){golpe(e,H2.dano,'#9fc8a0');if(H2.duerme)adormece(e)}if(H2.cura)anestesia(H2)}}if(C.humo.t<=0)C.humo=null}
  const L=C.loro;if(L){L.ang+=dt*1.6;L.cd-=dt;const e=near(p.x,p.y,C.en,160);let tx=p.x+Math.cos(L.ang)*26,ty=p.y-26+Math.sin(L.ang)*8;if(e&&L.cd<.5){tx=e.x;ty=e.y-6}
   L.face=tx>L.x?1:-1;L.x+=(tx-L.x)*Math.min(1,dt*6);L.y+=(ty-L.y)*Math.min(1,dt*6);if(e&&L.cd<=0&&Math.hypot(e.x-L.x,e.y-L.y)<e.E.r+8){golpe(e,4*C.esp.loro*C.cs.dano,'#5cff9a');L.cd=.8}}}
 
@@ -417,8 +417,9 @@ function dibujaCombate(g){const p=C.pl,ship=C.ship,cfg=C.cfg;g.save();if(C.shake
   const o=C.obj;if(o){g.drawImage(prop.cons,o.x-13,o.y-10);g.fillStyle=OUT;g.fillRect(o.x-16,o.y-20,32,6);g.fillStyle='#1a1d30';g.fillRect(o.x-15,o.y-19,30,4);g.fillStyle=o.done?'#5cff9a':'#5ce1ff';g.fillRect(o.x-15,o.y-19,o.done?30:30*o.p,4);
    if(!o.done&&(C.t*3|0)%2){g.fillStyle='#5ce1ff';for(let a=0;a<28;a++)g.fillRect(o.x+Math.cos(a*.224)*30,o.y+20+Math.sin(a*.224)*14,1,1)}}}
  if(C.memb.length)dibujaMembranas(g);dibujaMisionSuelo(g);if(ship)dibujaPostura(g);dibujaSueloNuevos(g);dibujaBrasas(g);
- for(const m of C.minas){const X=m.x|0,Y=m.y|0;g.fillStyle=OUT;g.fillRect(X-4,Y-3,9,7);g.fillStyle='#3a3040';g.fillRect(X-3,Y-2,7,5);g.fillStyle=m.t>.5&&(C.t*5|0)%2?'#ff4d6d':'#5a1a28';g.fillRect(X-1,Y-1,3,2)}
- if(C.humo){const h=C.humo,a=Math.min(1,h.t);g.globalAlpha=.45*a;g.fillStyle=h.dano?'#5e7a64':'#6a7088';for(let i=0;i<14;i++){const an=i*.9+C.t*.3,r=h.r*(.3+(i%4)*.18);g.fillRect(h.x+Math.cos(an)*r-12,h.y+Math.sin(an)*r*.7-8,24,16)}g.globalAlpha=1}
+ for(const m of C.minas){const X=m.x|0,Y=m.y|0;if(m.imanta){/* la que atrae: un aro que se cierra sobre ella */const q=1-(C.t*1.3+X*.07)%1;g.globalAlpha=.45*(1-q*.7);g.strokeStyle='#ff8a9a';g.lineWidth=.7;g.beginPath();g.ellipse(X,Y,6+q*22,4+q*14,0,0,6.283);g.stroke();g.globalAlpha=1}g.fillStyle=OUT;g.fillRect(X-4,Y-3,9,7);g.fillStyle='#4a3e54';g.fillRect(X-3,Y-2,7,5);g.fillStyle='#8a7a98';g.fillRect(X-3,Y-2,7,1);g.fillStyle=m.t>.5&&(C.t*5|0)%2?'#ff4d6d':'#5a1a28';g.fillRect(X-1,Y-1,3,2)}
+ if(C.humo){const h=C.humo,a=Math.min(1,h.t);/* bocanadas: sombra abajo y luz arriba, más densas en el centro */const[c1,c2,c3]=h.dano?['#3f5a48','#5e7a64','#8fb09a']:['#4a5068','#6a7088','#9aa0b8'];
+  for(const[c,dy,k,al]of[[c1,3,1,.3],[c2,0,.84,.26],[c3,-3.4,.46,.24]]){g.fillStyle=c;g.globalAlpha=al*a;for(let i=0;i<16;i++){const an=i*2.4+C.t*.22,r=h.r*.8*Math.sqrt((i+.3)/16),s=(h.r*(.36-i*.006)+Math.sin(C.t*1.3+i*1.7)*2)*k;g.beginPath();g.ellipse(h.x+Math.cos(an)*r,h.y+Math.sin(an)*r*.7+dy,s,s*.72,0,0,6.283);g.fill()}}g.globalAlpha=1}
  for(const e of C.en)if(e.elite){g.fillStyle='#f2c14e';const R=e.E.r+3;for(let a=0;a<20;a++){if((a+(C.t*8|0))%4===0)continue;g.fillRect(e.x+Math.cos(a*.314)*R,e.y+12+Math.sin(a*.314)*R*.35,1.5,1)}}
  for(const r of C.rocks)g.drawImage(r.r,r.x-r.r.width/2|0,r.y-r.r.height/2|0);
  dibujaBotin(g);
@@ -447,7 +448,7 @@ function dibujaCombate(g){const p=C.pl,ship=C.ship,cfg=C.cfg;g.save();if(C.shake
  for(const e of C.en){if(e.tel!==undefined){g.fillStyle=(C.t*12|0)%2?'#ff4d6d':'#7a1a2a';for(let r=20;r<220;r+=6)g.fillRect(e.x+Math.cos(e.tel)*r-1,e.y+Math.sin(e.tel)*r-1,2,2)}
   const L=e.las;if(L&&L.f>=1){const cx=Math.cos(L.a),cy=Math.sin(L.a);if(L.f===1){if((C.t*14|0)%2){g.fillStyle='#ff4d6d';for(let r=24;r<700;r+=4)g.fillRect(e.x+cx*r,e.y+cy*r,1,1)}}
    else{g.globalCompositeOperation='lighter';for(const[w,c]of[[9,'#2a6a88'],[5,'#5ce1ff'],[2,'#ffffff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(e.x+cx*20,e.y+cy*20);g.lineTo(e.x+cx*700,e.y+cy*700);g.stroke()}g.globalCompositeOperation='source-over'}}}
- dibujaArmas2(g);
+ dibujaArmas2(g);dibujaDormidos(g);
  g.globalCompositeOperation='lighter';dibujaArmas2Luz(g);
  for(const q of C.pulsos){if(q.espera>0)continue;g.fillStyle=q.col;g.globalAlpha=1-q.r/q.max;const n=Math.max(16,q.r*.8|0);for(let a=0;a<n;a++){const an=a/n*6.283;g.fillRect(q.x+Math.cos(an)*q.r-1,q.y+Math.sin(an)*q.r*.8-1,2,2)}g.globalAlpha=1}
  dibujaHabNave(g);dibujaMisionAire(g);dibujaAireNuevos(g);dibujaCaida(g);dibujaMuerte(g);

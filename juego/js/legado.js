@@ -168,7 +168,7 @@ function irPreparativos(){escena='titulo';const mm=difElegida()==='capitan'?LEG.
  /* bloques disponibles: [clave, nombre, configurado, valor, explicación, opciones, columnas] */
  const S=[];
  if(habAltLibre(selCap)){const h=PREP.hab||C2.hab;S.push(['hab','Habilidad activa',!!PREP.hab,HAB[h].n,'Tu capitán domina una habilidad alternativa. Elige cuál llevas a esta partida.',
-  [C2.hab,alt].map(k=>opc('hab',k,h===k,HAB[k].n,HAB[k].d,'Recarga '+HAB[k].cd+' s')).join(''),2])}
+  [C2.hab,alt].map(k=>opc('hab',k,h===k,HAB[k].n,HAB[k].d,'Recarga '+HAB[k].cd+' s',im(big(icono(icoHab(k)),30),4.6))).join(''),2])}
  if(legs.length)S.push(['leg','Legendario a bordo',!!PREP.leg,PREP.leg?TRIPS[PREP.leg].n:'Nadie','Uno por partida. Empieza en nivel 3 con las dos ramas de su rol.',
   legs.map(id=>{const T2=TRIPS[id];return opc('leg',id,PREP.leg===id,T2.n,T2.d,ROLES[T2.rol].n,im(retratoTripId(id,76)))}).join(''),Math.min(3,legs.length)]);
  if(mm)S.push(['marca','Marca de Ojo Rojo',PREP.marca>0,MARCAS[PREP.marca].n+' · renombre '+mult(PREP.marca),'Más peligro, más renombre al final. Cada marca suma su efecto al de las anteriores.',

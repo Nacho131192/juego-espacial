@@ -42,9 +42,9 @@ Escrito el 24-12-2026 tras revisar la versión 0.54.5 de principio a fin. **Idea
 - Simulador nuevo: cierra las fichas, esquiva arpones, reparte los casos entre los núcleos y prueba también `MODO=quieto` y `MODO=pacifista`.
 
 ## Fase 3 · Subir de nivel de verdad (hecha)
-- **Cartas** con icono y rareza, tres por nivel y una segunda mano gratis (`js/cartas.js`). Son 16 de atributo, una de rango por arma, 56 ramas, 28 evoluciones y 18 mejoras de habilidad. En cada partida salen las de tu capitán y tus armas.
+- **Cartas** con icono y rareza, tres por nivel y una segunda mano gratis (`js/cartas.js`). Son 16 de atributo, una de rango por arma, 56 ramas, 28 evoluciones y 32 mejoras de habilidad. En cada partida salen las de tu capitán y tus armas.
 - **Ramas:** las 11 armas base eligen una de dos al llegar a rango III. **Evoluciones:** rango III más un objeto concreto; la tienda y la pestaña Capitán dicen cuál.
-- **Mejoras de habilidad:** dos por cada una de las ocho habilidades principales; las alternativas comparten dos genéricas.
+- **Mejoras de habilidad:** dos por cada una de las 16 habilidades, las ocho principales y las ocho alternativas.
 - **Armas de campaña** (0.60.0): las nueve tienen dos ramas y una evolución. Están junto a cada arma, en `enjambre.js`, `velo.js` y `arca.js`.
 
 | Arma | Ramas | Evolución (objeto) |
@@ -72,7 +72,20 @@ Escrito el 24-12-2026 tras revisar la versión 0.54.5 de principio a fin. **Idea
 | Arpón con cadena | Tres arpones · Arpón de ancla | Arpón de leviatanes (diente de leviatán) |
 | Cañón de vapor | Alta presión · Caldera rota | Válvula abierta (placa reactiva) |
 
-- **Queda:** mejoras propias para las habilidades alternativas.
+- **Habilidades alternativas** (0.62.0): dos mejoras propias y un icono para cada una, en lugar de las dos genéricas que compartían (−20 % de recarga y +40 % de daño). La primera da fuerza; la segunda cambia cómo se usa.
+
+| Habilidad | Más fuerza | Cambia cómo se usa |
+|---|---|---|
+| Descarga de plasma (Varo) | Segunda oleada | Pantalla de plasma: borra balas |
+| Salto de abordaje (Nera) | Aterrizaje: onda que aturde | Al asalto: si mata, se repite (tres veces como mucho) |
+| Trampa de minas (Ilse) | Campo minado: cinco minas | Señuelo: atraen a los enemigos |
+| Gas sedante (Marrow) | Sueño profundo | Anestesia: cura a los tuyos |
+| Lluvia de metralla (Hessel) | Tierra quemada | Buena puntería: caen sobre los enemigos |
+| Abanico de dardos (Okoro) | Contagio | Vuelta completa |
+| Danza de cuchillas (Zhe) | Sin descanso | Paso de baile: salta de uno a otro |
+| Bolsa explosiva (Vantor) | Bolsa sin fondo: diez bombas | Cebo: espera en el suelo y atrae |
+
+  Las granadas de la Lluvia de metralla caen ahora más juntas: antes dejaban un hueco en el centro y apenas daban a quien tenías encima. Una partida guardada con las mejoras genéricas las cambia por las propias al continuar.
 
 ## Fase 4 · Terreno y objetivos (hecha)
 - **Terreno** (`js/terreno.js`): ocho disposiciones hechas a mano, que se giran y se visten según el escenario con 21 temas. Cierran el paso y paran las balas de los dos bandos; los que vuelan pasan por encima y los jefes los rompen. Bidones que se encadenan, cristales que devuelven balas (Velo) y membranas que frenan (Enjambre).

@@ -1189,6 +1189,35 @@ const PRUEBAS={
    for(const k in HAB){if(k==='andanada')continue;for(const m of mejorasHab(k)){P.hab=k;P.cap.hm=[m.id];C=null;P.cap.armas=[{id:'pistola',t:1}];iniciarCombate({...combateDe('planeta',1),cuota:99,sinTerreno:1},()=>{});C.pl.hp=C.pl.max=9999;for(let i=0;i<60;i++)pasoCombate(1/30);C.pl.hab=0;usarHab(1,0);for(let i=0;i<90;i++)pasoCombate(1/30);if(!C||C.estado==='fin')e.push(k+'/'+m.id+' rompe el combate')}}
    P.hab=null;P.cap.hm=['emb_doble'];C=null;iniciarCombate({...combateDe('planeta',1),sinTerreno:1},()=>{});C.pl.hab=0;usarHab(1,0);if(!(C.pl.hab<.5))e.push('doble carga: no deja repetir');usarHab(1,0);if(!(C.pl.hab>2))e.push('doble carga: no se gasta');C=null;return e});
   afirmar(!r.length,r.join(' | '));return p},
+ 'habilidades alternativas: dos mejoras propias cada una, y lo que hace cada una':async b=>{const p=await abrir(b);await partida(p);
+  const r=await p.evaluate(()=>{const e=[];LEG.fichas=new Proxy({},{get:()=>1});LEG.gritos=new Proxy({},{get:()=>9});
+   for(const k in HAB){if(HAB[k].nave||!(HAB[k].cap||Object.values(CAPITANES).some(c=>c.hab===k)))continue;const M=mejorasHab(k);if(M.length!==2||M[0].id===M[1].id)e.push(k+' no tiene dos mejoras propias');if(!ICON[icoHab(k)])e.push(k+' no tiene icono')}
+   const ids=Object.values(MEJ_HAB).flat().map(q=>q.id);if(new Set(ids).size!==ids.length)e.push('identificadores repetidos');
+   /* montaje: el capitán en el centro sin armas, enemigos quietos donde se diga, se usa la habilidad y pasan tantos segundos */
+   const F=1e6,anda=s=>{for(let i=0;i<Math.round(s*60);i++){C.estado='jugando';C.nivPend=0;pasoCombate(1/60)}return C};
+   const monta=(k,hms,en,seg,antes)=>{C=null;P.trip=[];P.cap.objetos=[];P.cap.armas=[{id:'pistola',t:1}];P.hab=k;P.cap.hm=hms;iniciarCombate({...combateDe('planeta',1),cuota:999,geiser:0,sinTerreno:1,dur:999},()=>{});C.en=[];C.sol=[];C.memb=[];C.spawn=1e9;C.pl.x=CW/2;C.pl.y=CH/2;C.pl.hp=C.pl.max=9999;C.pl.armas=[];
+    for(const[dx,dy,hp]of en){const q=spawnEn('bruto',CW/2+dx,CH/2+dy);q.hp=q.max=hp;q.sp=0;q.dano=0;q.cd=1e9}C.pl.inv=0;antes&&antes();C.pl.hab=0;usarHab(1,0);return anda(seg)};
+   let c;const herido=i=>c.en[i]&&c.en[i].hp<c.en[i].max;
+   c=monta('descarga',[],[],.6);const b0=c.bl.length;c=monta('descarga',['des_oleada'],[],.6);if(b0!==12||c.bl.length!==24)e.push('segunda oleada: '+b0+' y '+c.bl.length+' disparos');
+   const bala=()=>{C.eb=[{x:C.pl.x+42,y:C.pl.y+6,vx:0,vy:0,dmg:1,col:'#ff4d6d',life:9}]};c=monta('descarga',[],[],.3,bala);const q0=c.eb.length;c=monta('descarga',['des_pantalla'],[],.3,bala);if(q0!==1||c.eb.length)e.push('pantalla de plasma: '+q0+' y '+c.eb.length+' balas');
+   c=monta('abordaje',[],[[110,0,F],[110,50,F]],.6);const a0=c.en.some(q=>q.aturdido>0);c=monta('abordaje',['abo_onda'],[[110,0,F],[110,50,F]],.6);if(a0||!c.en.every(q=>q.aturdido>0&&q.hp<F))e.push('aterrizaje: la onda no daña o no aturde');
+   for(const[hms,n]of[[[],1],[['abo_asalto'],4]]){c=monta('abordaje',hms,[[40,0,1],[-60,30,1],[60,-40,1],[-50,-50,1],[30,60,1],[80,20,1],[-90,0,1]],.35);let u=1;for(let i=0;i<8&&C.pl.hab<=.2;i++){anda(.2);usarHab(1,0);u++;anda(.35)}if(u!==n)e.push('al asalto: '+u+' saltos en vez de '+n)}
+   c=monta('trampa',['tra_campo'],[],.1);if(c.minas.length!==5)e.push('campo minado: '+c.minas.length+' minas');c=monta('trampa',[],[],.1);if(c.minas.length!==3)e.push('trampa: '+c.minas.length+' minas');
+   const lejos=()=>Math.abs(C.en[0].x-CW/2);c=monta('trampa',[],[[95,0,F]],.6);const l0=lejos();c=monta('trampa',['tra_senuelo'],[[95,0,F]],.6);if(!(lejos()<l0-15))e.push('señuelo: no atrae');
+   c=monta('sedante',[],[[30,0,F]],1.3);const s0=c.dormidos;c=monta('sedante',['sed_sueno'],[[30,0,F],[200,0,F]],1.3);if(s0||c.dormidos!==1||!(c.en[0].aturdido>0))e.push('sueño profundo: '+c.dormidos+' dormidos');anda(2.6);if(c.dormidos!==1)e.push('sueño profundo: duerme sin parar');
+   c=monta('sedante',['sed_anestesia'],[[200,0,F]],2.2,()=>{C.pl.hp=50});if(!(c.pl.hp>=54&&c.pl.hp<=56))e.push('anestesia: vida '+c.pl.hp);
+   c=monta('metralla',['met_fuego'],[],.8);if((c.brasas||[]).length!==6)e.push('tierra quemada: '+(c.brasas||[]).length+' fuegos');
+   c=monta('metralla',[],[[150,0,F]],.9);const m0=herido(0);c=monta('metralla',['met_punteria'],[[150,0,F],[-140,40,F]],.9);if(m0||!herido(0)||!herido(1))e.push('buena puntería: no cae sobre los enemigos');
+   c=monta('abanico',['aba_vuelta'],[],.1);if(c.bl.length!==22)e.push('vuelta completa: '+c.bl.length+' dardos');
+   c=monta('abanico',[],[[50,0,8],[60,34,F]],2.5);const k0=c.contagios;c=monta('abanico',['aba_contagio'],[[50,0,8],[60,34,F]],2.5);if(k0||!(c.contagios>0))e.push('contagio: no pasa el veneno');
+   const corro=hp=>Array.from({length:12},(_,i)=>[Math.cos(i*.52)*70,Math.sin(i*.52)*60,hp]);
+   c=monta('danza',[],corro(1),1.6);const d0=c.latigazos;c=monta('danza',['dan_descanso'],corro(1),1.6);if(d0!==5||c.latigazos!==10)e.push('sin descanso: '+d0+' y '+c.latigazos+' latigazos');
+   c=monta('danza',[],[[80,0,F],[170,0,F]],1);const p0=c.pl.x,h0=herido(1);c=monta('danza',['dan_paso'],[[80,0,F],[170,0,F]],1);if(p0!==CW/2||h0||!(c.pl.x>CW/2+40)||!herido(1))e.push('paso de baile: no salta al siguiente');
+   c=monta('oro',['oro_fondo'],[[100,0,F]],.65);if(c.a2.mor.length!==10)e.push('bolsa sin fondo: '+c.a2.mor.length+' bombas');
+   c=monta('oro',['oro_cebo'],[[100,0,F],[60,70,F]],1.4);if(!c.a2.mor.some(m=>m.cebo)||!(c.en[1].aturdido>0)||!(Math.hypot(c.en[1].x-c.en[0].x,c.en[1].y-c.en[0].y)<45))e.push('cebo: no atrae');anda(1);if(!herido(0)||!herido(1))e.push('cebo: no estalla');
+   /* una partida guardada con las dos mejoras genéricas de antes */
+   C=null;P.hab='danza';P.cap.hm=['hab_rapida','hab_fuerte'];cambiaHabGen();if([...P.cap.hm].sort().join()!=='dan_descanso,dan_paso')e.push('partida antigua: '+P.cap.hm);P.hab=null;P.cap.hm=[];return e});
+  afirmar(!r.length,r.join(' | '));return p},
  'armas de campaña, de la tienda y de la reserva: ramas, evoluciones y lo que hace cada una':async b=>{const p=await abrir(b);await partida(p);
   const r=await p.evaluate(()=>{const e=[];LEG.fichas=new Proxy({},{get:()=>1});LEG.gritos=new Proxy({},{get:()=>9});
    for(const k in ARMAS){const R=RAMAS_ARMA[k],E=EVOS[k];if(!R||R.length!==2||R[0].id===R[1].id)e.push(k+' no tiene dos ramas');if(!E||!OBJETOS[E.obj])e.push(k+' no evoluciona')}
@@ -1401,7 +1430,8 @@ const PRUEBAS={
   afirmar(await p.evaluate(()=>window.__h===1),'la F no usa la habilidad (o el espacio la sigue usando): '+await p.evaluate(()=>window.__h));
   /* el mando, simulado: 17 botones y 4 ejes, como el estándar */
   await p.evaluate(()=>{delete OPC.teclas;guardarOpc();window.__g={id:'prueba',connected:true,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};navigator.getGamepads=()=>[window.__g];
-   window.pulsa=async(i,ms=90)=>{__g.buttons[i].pressed=true;await new Promise(r=>setTimeout(r,ms));__g.buttons[i].pressed=false;await new Promise(r=>setTimeout(r,70))}});
+   /* pulsa y suelta contando también cuadros: con la máquina cargada, uno puede durar más que la pulsación y el juego no la vería */
+   const pasa=async ms=>{await new Promise(r=>setTimeout(r,ms));for(let k=0;k<2;k++)await new Promise(r=>requestAnimationFrame(r))};window.pulsa=async(i,ms=90)=>{__g.buttons[i].pressed=true;await pasa(ms);__g.buttons[i].pressed=false;await pasa(70)}});
   await esperar(700);/* que acabe la embestida */await p.evaluate(()=>{window.__x=C.pl.x;__g.axes[0]=1});await esperar(400);await p.evaluate(()=>{__g.axes[0]=0});
   afirmar(await p.evaluate(()=>C.pl.x>window.__x+8&&PAD.on),'la palanca no mueve al capitán');const h0=await p.evaluate(()=>window.__h);await p.evaluate(()=>pulsa(0));afirmar(await p.evaluate(()=>window.__h)===h0+1,'la A no usa la habilidad');
   afirmar(await p.evaluate(()=>document.querySelector('#hhab b').textContent==='A'),'con el mando, el botón no dice A');

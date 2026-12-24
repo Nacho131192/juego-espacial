@@ -17,6 +17,7 @@
          OBJ=no node pruebas/equilibrio.js 6 1-1                 (sin objetivos; o uno fijo: sabotear, rescatar, cazar, proteger, bodega)
          COND=oscuras node pruebas/equilibrio.js 6 2-2           (con una condición: oscuras, llena, guardia, alerta, iones, minado, polvorin)
          DIF=grumete node pruebas/equilibrio.js 6 2-2             (con otra dificultad: grumete, marinero o capitan)
+         HAB=alt CAP=zhe node pruebas/equilibrio.js 6 2-2       (con la habilidad alternativa del capitán)
          DEPURA=1 …  (además, imprime el resultado de cada partida: tiempo, vida y bajas)
    Los tiempos del juego (ráfagas, final del combate…) se pasan a un reloj simulado para que ocurran a su hora. */
 const path=require('path'),os=require('os');
@@ -32,12 +33,12 @@ const EQUIPOS={
  3:{armas:[[0,3],['escopeta',2],['arco',2]],up:{canon:3,motor:3,escudo:2,blindaje:2,torretas:2,garfio:1},salas:{armeria:3,esclusa:3,camarotes:3,enfermeria:1},cazas:[['avispa',3],['escarabajo',2],['escarabajo',2]],trip:[4,3],mejoras:10,cartas:6},
  4:{armas:[[0,3],['escopeta',3],['arco',2]],up:{canon:3,motor:3,escudo:3,blindaje:2,torretas:2,garfio:1},salas:{armeria:3,esclusa:3,camarotes:3,enfermeria:2},cazas:[['avispa',3],['escarabajo',3],['escarabajo',3]],trip:[5,4],mejoras:15,cartas:8}};
 const TIPOS=['mercante','base','pecio','planeta','emboscada','patrulla','elite','jefe'];
-const OPCS={evo:+process.env.EVO||0,dif:process.env.DIF||'capitan',modo:process.env.MODO||'auto',obj:process.env.OBJ||'',cond:process.env.COND||'',camp:process.env.CAMPANA||'',cap:process.env.CAP||'varo',nave:process.env.NAVE||'mula',arma:process.env.ARMA||'',leg:+process.env.LEG||0,legId:process.env.LEGID||'',trip:(process.env.TRIP||'').split(',').filter(Boolean)};
+const OPCS={hab:process.env.HAB||'',evo:+process.env.EVO||0,dif:process.env.DIF||'capitan',modo:process.env.MODO||'auto',obj:process.env.OBJ||'',cond:process.env.COND||'',camp:process.env.CAMPANA||'',cap:process.env.CAP||'varo',nave:process.env.NAVE||'mula',arma:process.env.ARMA||'',leg:+process.env.LEG||0,legId:process.env.LEGID||'',trip:(process.env.TRIP||'').split(',').filter(Boolean)};
 /* presión buscada en el espacio (docs/plan-mejoras.md): 1 = justo, más de 1,4 = muro */
 const META={ojorojo:[.8,1,1.1],enjambre:[.9,1,1.2],velo:[.9,1.1,1.2],leviatan:[.9,1,1.1,1.3],arca:[1,1.2,1.3]};
 
 /* se ejecutan dentro del juego */
-const monta=([E,O])=>{nuevaPartida(O.cap,O.nave,{dif:O.dif,...(O.camp?{campana:O.camp}:{})});prepararPartida();const arma0=O.arma||CAPITANES[P.cap.id].arma;P.cap.armas=E.armas.map(([id,t])=>({id:id===0?arma0:id,t}));
+const monta=([E,O])=>{nuevaPartida(O.cap,O.nave,{dif:O.dif,...(O.camp?{campana:O.camp}:{})});prepararPartida();if(O.hab)P.hab=habAlt(P.cap.id);const arma0=O.arma||CAPITANES[P.cap.id].arma;P.cap.armas=E.armas.map(([id,t])=>({id:id===0?arma0:id,t}));
  for(const a of P.cap.armas)if(a.t>=3&&RAMAS_ARMA[a.id]){a.r=pick(RAMAS_ARMA[a.id]).id;if(O.evo&&a===P.cap.armas[0]&&EVOS[a.id])a.ev=1}
  Object.assign(P.nave.up,E.up);Object.assign(P.nave.salas,E.salas);P.flota=E.cazas.map(([t,nv])=>{const f={t,nv,hp:0};f.hp=fmax(f);return f});
  P.trip=[];for(let i=0;i<E.trip[0];i++){const LL=O.legId?[O.legId]:LEGENDARIOS,c=i<O.leg&&LL[i]?(LEG.legend=[...LEGENDARIOS],embarcarLegendario(P,LL[i])):nuevoTrip(P,O.trip[i]||null);c.nv=Math.max(c.nv,E.trip[1])}

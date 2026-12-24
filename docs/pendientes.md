@@ -8,7 +8,7 @@ Plan completo en [plan-mejoras.md](plan-mejoras.md). Las ocho fases están hecha
 - los jefes con truco (los dos de Leviatán en el sector 1, Velo 1, el Anciano), que el simulador no sabe vencer;
 - el mando de verdad (se ha probado con uno simulado) y las bandas en un móvil de verdad;
 
-Sin hacer: mejoras propias para las habilidades alternativas de los capitanes (hoy comparten dos genéricas). Las ramas y evoluciones están en las 28 armas desde la 0.61.0.
+Las ramas y evoluciones están en las 28 armas desde la 0.61.0, y las 16 habilidades de capitán tienen sus dos mejoras propias desde la 0.62.0.
 
 ## Para cuando estén todas las campañas (ya están las cuatro)
 1. ~~**Cinemáticas** acordes con la historia y con cada campaña.~~ Hechas las 20 piezas del guion (A1 a F5) y los dos tramos jugables del prólogo (J1 y J2), versiones 0.28.0 a 0.37.0, con voces, y repasadas con los dibujos nuevos en la 0.53.1. Detalle en [seguir-cinematicas.md](seguir-cinematicas.md). **Queda:**

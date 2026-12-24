@@ -3,7 +3,7 @@
    - Lo que lleva ?v=VERSIÓN (código, estilos, láminas) no cambia nunca: se guarda y no se vuelve a pedir.
    - Las voces y los efectos se guardan al oírlos y se comprueban por detrás.
    VERSION la escribe herramientas/version.js; al cambiar, se borra lo guardado de la versión anterior. */
-const VERSION='0.61.0',CACHE='leviatan-'+VERSION,CACHE_AUDIO='leviatan-audio',RAIZ=new URL('./',self.location).href;
+const VERSION='0.62.0',CACHE='leviatan-'+VERSION,CACHE_AUDIO='leviatan-audio',RAIZ=new URL('./',self.location).href;
 const guarda=async(c,q,r)=>{if(r&&r.status===200&&r.type==='basic')await(await caches.open(c)).put(q,r.clone());return r};
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE),r=await fetch(RAIZ,{cache:'no-store'}),html=await r.clone().text();
  /* la lista sale de la propia página: no hay que mantenerla a mano */
