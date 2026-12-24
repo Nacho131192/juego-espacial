@@ -40,6 +40,7 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/registro.js` | Registro de sprites e iconos |
 | `js/sonido.js` | Efectos sintetizados con WebAudio |
 | `js/mapa.js` | Generación y dibujo del mapa de sector, saltos |
+| `js/condiciones.js` | Lo que se decide en la carta: dos rutas, pistas y condiciones de los combates; y la moral |
 | `js/combate.js` | Motor de combate (a pie, naves y planetas) |
 | `js/cartas.js` | Subir de nivel: cartas con rareza, ramas y evoluciones de las armas y mejoras de habilidad |
 | `js/terreno.js` | Terreno de los combates a pie: sólidos, bidones, cristales y membranas, con sus dibujos por escenario |

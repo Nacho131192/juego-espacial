@@ -16,6 +16,7 @@ function generarSector(s){
   A.forEach((a,i)=>{const j=A.length===1?null:Math.round(i*(B.length-1)/(A.length-1));if(j===null){B.forEach(b=>enl.push([a.id,b.id]));return}
    enl.push([a.id,B[j].id]);const k=j+(Math.random()<.5?1:-1);if(B[k]&&Math.random()<.45)enl.push([a.id,B[k].id])});
   B.forEach(b=>{if(!enl.some(([x,y])=>y===b.id)){const a=A.reduce((m,q)=>Math.abs(q.y-b.y)<Math.abs(m.y-b.y)?q:m);enl.push([a.id,b.id])}})}
+ dosRutas(nodos,enl,COLS-1);
  /* atajos: saltan una columna a cambio de más combustible y riesgo */
  for(let i=0;i<1+rnd(2);i++){const c=1+rnd(4),a=pick(col(c)),b=pick(col(c+2));if(a&&b&&!enl.some(([x,y])=>x===a.id&&y===b.id))enl.push([a.id,b.id,1])}
  nodos.forEach(n=>{if(n.tipo==='evento')n.ev=null});
@@ -25,7 +26,7 @@ function generarSector(s){
  if(P&&secDe(s)&&secDe(s).corriente){let cur=ini;while(cur.col<COLS-1){const sal=enl.filter(l=>l[0]===cur.id&&!l[2]);if(!sal.length)break;const l=pick(sal);l[3]=1;cur=nodos[l[1]]}}
  const M={s,nodos,enl,inicio:ini.id,jefe:jefe.id,lejano:CARTA.lejanoNuevo(P&&P.mapa&&P.mapa.lejano,s)};colocarCaido(M,s);colocarLeviatan(M,s);
  /* la campaña puede tocar el mapa ya hecho (rutas ocultas, cerradas…) */
- if(P&&secDe(s)&&secDe(s).mapaListo)secDe(s).mapaListo(M);return M}
+ if(P&&secDe(s)&&secDe(s).mapaListo)secDe(s).mapaListo(M);ponCondiciones(nodos,s);return M}
 
 const vecinos=id=>P.mapa.enl.filter(l=>l[0]===id&&rutaOk(l)).map(([,b])=>b);
 const esAtajo=(a,b)=>P.mapa.enl.some(([x,y,t])=>x===a&&y===b&&t);
@@ -81,12 +82,15 @@ function dibujaMapa(g,t){const M=P.mapa,I=iconosMapa(),cur=M.nodos[P.nodo],vec=v
   /* la corriente brilla en azul (y las rutas de cristal del Velo, en violeta) */
   const cri=l[4]&&l[4].cristal;if(co||cri){g.save();g.globalAlpha=.18+.08*Math.sin(t*2+a);g.strokeStyle=cri?'#c79bff':'#7fe3ff';g.lineWidth=4;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();g.restore()}
   for(let i=1;i<n;i++){if(on?((i+(t*6|0))%3===0):i%2)continue;g.fillStyle=col;g.fillRect(ax+(bx-ax)*i/n-w/2,ay+(by-ay)*i/n-w/2+(at?Math.sin(i*.9)*1.5:0),w,w)}}
+ /* lo que se intuye: las rutas de la columna siguiente y si más allá hay combate, tienda o suceso (js/condiciones.js) */
+ dibujaRutasPista(g);dibujaPistas(g,t);
  /* destinos conocidos */
  g.save();g.textAlign='center';g.font='5px Silkscreen';
  for(const n of M.nodos){if(!conocido(n))continue;const mk=n.id===P.nodo?null:ganchoSec('marcaNodo',n),s=mk&&mk.oculto?(I.oculto||(I.oculto=iconoOculto())):I[n.tipo],alc=vec.includes(n.id),[x,y]=mapaPos(n),r=Math.max(s.width,s.height)/2+5,lejos=!vista.has(n.id);
   g.globalAlpha=n.hecho&&n.id!==P.nodo||mk&&mk.gris?.4:lejos?.6:1;
   g.drawImage(s,x-s.width/2|0,y-s.height/2|0);g.globalAlpha=1;
   if(mk&&mk.icono&&MARCAS_MAPA[mk.icono])MARCAS_MAPA[mk.icono](g,x,y,r,t);
+  if(!(mk&&mk.oculto))dibujaCond(g,n,x,y,r-4,t);
   if(n.hecho&&n.id!==P.nodo){g.fillStyle='#7ee0a0';g.fillRect(x+10,y+10,3,3)}
   if(n.objetivo&&!n.hecho){const fx=x+6,fy=y-s.height/2-10+Math.sin(t*3)*1.5;g.fillStyle=OUT;g.fillRect(fx-1,fy-1,3,14);g.fillRect(fx+1,fy-1,10,8);g.fillStyle='#c8a858';g.fillRect(fx,fy,1,12);g.fillStyle='#ffd34d';g.fillRect(fx+1,fy,9,6);g.fillStyle='#1a1020';g.fillRect(fx+4,fy+2,3,2)}
   const grande=n.tipo==='jefe'||n.tipo==='elite';
@@ -99,6 +103,8 @@ function dibujaMapa(g,t){const M=P.mapa,I=iconosMapa(),cur=M.nodos[P.nodo],vec=v
  /* la niebla por encima: deja ver alrededor de la nave, de lo que conoces y del camino recorrido */
  const rr=vec.reduce((m,i)=>{const[x,y]=mapaPos(M.nodos[i]);return Math.max(m,Math.hypot(x-cx,y-cy))},40)+18,hue=[[cx,cy,rr+16,1]],cl=[P.nodo];
  for(const n of M.nodos)if(conocido(n)){const[x,y]=mapaPos(n);hue.push([x,y,n.tipo==='jefe'?50:34,vista.has(n.id)?1:.7]);cl.push(n.id)}
+ for(const n of pistasMapa()){const[x,y]=mapaPos(n);hue.push([x,y,26,.8]);cl.push('p'+n.id)}
+ for(const l of M.enl)if(vec.includes(l[0])&&rutaOk(l)){const[ax,ay]=mapaPos(M.nodos[l[0]]),[bx,by]=mapaPos(M.nodos[l[1]]);for(let k=1;k<6;k++)hue.push([ax+(bx-ax)*k/6,ay+(by-ay)*k/6,13,.6])}
  for(const[a,b]of M.enl){const A=M.nodos[a],B=M.nodos[b];if(!(A.hecho&&B.visto))continue;const[ax,ay]=mapaPos(A),[bx,by]=mapaPos(B);for(let k=0;k<=4;k++)hue.push([ax+(bx-ax)*k/4,ay+(by-ay)*k/4,20,.6])}
  g.save();g.imageSmoothingEnabled=true;g.drawImage(CARTA.niebla(hue,cl.join(',')+'|'+rr),0,0);g.restore();
  /* el jefe sin descubrir: un resplandor rojo al fondo, sin icono ni camino */

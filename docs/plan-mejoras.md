@@ -10,7 +10,7 @@ Escrito el 24-12-2026 tras revisar la versión 0.54.5 de principio a fin. **Idea
 | 3 | Subir de nivel de verdad: ramas, evoluciones y cartas | grande | hecha (0.55.0), falta jugarla |
 | 4 | Terreno sólido y objetivos | grande | hecha (0.55.0), falta jugarla |
 | 5 | La nave decide: posturas, habilidad por estilo y experiencia | mediana | hecha (0.56.0), falta jugarla |
-| 6 | Mapa y tripulación | mediana | pendiente |
+| 6 | Mapa y tripulación | mediana | hecha (0.57.0), falta jugarla |
 | 7 | Estaciones, eventos y caras | grande | pendiente |
 | 8 | Para todos y en todas partes: mando, dificultad, móvil | mediana | pendiente |
 
@@ -69,11 +69,12 @@ Todo en `js/nave-combate.js`.
 - **Experiencia en el espacio:** el botín sube de nivel la nave y da cartas de nave: 15 de atributo, dos genéricas de habilidad y una propia de cada habilidad.
 - **Equilibrio:** las cartas de nave hacen a la nave más fuerte, así que `escEsp` sube en los sectores 2 y 3. La regla de «ningún jefe quieto» ahora cuenta lo que te mueves tú, no lo que te arrastra un arpón.
 
-## Fase 6 · Mapa y tripulación (pendiente)
-- Siempre dos rutas, salvo antes del jefe. Medido: los saltos con un solo destino pasan del 56 % al 15 % añadiendo una segunda ruta a cada destino que solo tiene una.
-- Dos columnas por delante con el tipo de destino (combate, tienda o suceso). El motor sigue sirviendo para ver el detalle.
-- **Condiciones visibles** en los combates: «a oscuras», «bodega llena», «guardia de élite». Más riesgo, más premio.
-- **Moral con efecto:** alta, un 10 % más de daño de la tripulación; baja, un 10 % menos.
+## Fase 6 · Mapa y tripulación (hecha)
+Todo en `js/condiciones.js`.
+- **Siempre dos rutas** desde cada destino, salvo justo antes del jefe. Medido en las cinco campañas: 0 de 6.211 destinos con una sola salida (antes, el 56 %). Las rutas ocultas, las puertas y las membranas de cada campaña siguen pudiendo cerrar alguna.
+- **Pistas:** dos columnas por delante se ve si hay combate, tienda o suceso, y las rutas que llevan a ellas. El motor sigue diciendo qué es exactamente. En la niebla del Velo, la pista es un interrogante.
+- **Siete condiciones** en uno de cada tres combates: a oscuras, bodega llena, guardia de élite, en alerta, tormenta iónica, campo minado y polvorín. Se ven en la carta y al llegar, con su riesgo y su premio. El simulador gana algo menos con ellas y cobra entre un 30 % y un 70 % más.
+- **Moral:** con más del 70 %, cada tripulante hace un 10 % más de daño; con menos del 35 %, un 10 % menos. Se lee en su tarjeta.
 
 ## Fase 7 · Estaciones, eventos y caras (pendiente)
 - Interior ilustrado y tendero propio en las estaciones de cada campaña.

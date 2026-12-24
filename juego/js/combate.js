@@ -21,7 +21,7 @@ function iniciarCombate(cfg,fin){
  const p=C.pl;
  if(ship){p.max=cascoMax(P);p.hp=P.nave.casco;p.shield=0;
   /* Sombra: empieza fuera del radar (intocable 3 s), pero en las emboscadas no carga el escudo */
-  if(d.id==='sombra'){p.inv=3;C.oculta=3;C.sinEscudo=cfg.tipo==='emboscada'}}
+  if(d.id==='sombra'){p.inv=3;C.oculta=3;C.sinEscudo=cfg.tipo==='emboscada'}if(cfg.sinEscudo)C.sinEscudo=1}
  else{p.max=cs.vidaMax;p.hp=Math.min(P.cap.vida,p.max);p.armas=P.cap.armas.slice(0,capArmas(P)).map(a=>({a,cd:Math.random()*.5}))}
  if(ship){C.ft=(cfg.sinCazas?[]:P.flota.slice(0,capHangar(P)).filter(f=>f.hp>0)).map((f,i)=>({f,k:spCaza(f.t,f.nv),x:CW/2+(i-1)*30,y:CH/2+50,cd:Math.random(),ang:i*2.1,inv:0,vx:0,vy:-1}));
   for(let i=0;i<(cfg.rocas||0);i++)C.rocks.push({x:Math.random()*CW,y:Math.random()*CH,vx:(Math.random()-.5)*10,vy:(Math.random()-.5)*10,r:ROCKS[i%4],hp:14})}
@@ -37,7 +37,7 @@ function iniciarCombate(cfg,fin){
  if(cfg.salas&&!cfg.jefe){C.sala=0;entraSala(true)}
  C.combos=COMBOS.filter(k=>{const roles=ship?P.trip.map(c=>c.rol):C.al.map(a=>a.rol);return roles.includes(k.a)&&roles.includes(k.b)});
  if(cfg.jefe){const J=ENEM[cfg.jefe];const e=spawnEn(cfg.jefe,CW/2,-30);C.jefe=e;e.y=J.nave&&!J.lug?-40:-30;e.entra=1;banner(J.n,3);sfx('jefe')}
- else if(!C.salas&&!cfg.guion)banner(cfg.titulo.toUpperCase(),2);
+ else if(!C.salas&&!cfg.guion)banner(cfg.titulo.toUpperCase()+(cfg.cond?' · '+CONDICIONES[cfg.cond].n.toUpperCase():''),2);
  if(cfg.blanco){const[x,y]=puntoSpawn(),e=spawnEn({A:'bruto',B:'fragata',C:'nodriza'}[cfg.modo],x,y,true);e.hp*=1.3;e.max*=1.3;e.blanco=1;banner('OBJETIVO: '+cfg.blanco.toUpperCase(),2.6)}
  hudCombate(true);if(cfg.guion)ganchosCombate('inicio')}
 
@@ -50,7 +50,7 @@ function entraSala(prim){const k=C.cfg.salas[C.sala],p=C.pl;C.salas=1;C.fondoK=c
  C.obj=C.cfg.obj&&k==='puente'?{x:CW/2+170,y:CH/2-92,p:0,done:0}:null;montaTerreno();
  /* tramos con guion (el prólogo jugable): la sala la monta su director */
  if(C.cfg.guion){ganchosCombate('sala',k);return}
- banner(SALAN[k]+(prim?'':' · OLEADA '+(C.ola+1)),2);
+ banner(SALAN[k]+(prim?(C.cfg.cond?' · '+CONDICIONES[C.cfg.cond].n.toUpperCase():''):' · OLEADA '+(C.ola+1)),2);
  if(k==='puente')for(const X of[CW/2-130,CW/2+130]){const t=spawnEn('torreta',X,92);t.fija=1}}
 /* ajuste de cada campaña por sector, para que ninguna sea un muro ni un paseo: escEsp en el espacio (se mide con «node pruebas/equilibrio.js --presion»)
    y escPie a pie (también mueve un poco el daño). No toca los combates de jefe */
@@ -58,6 +58,7 @@ const ajusteCamp=()=>C.cfg.jefe?1:((C.cfg.modo==='B'?campActual().escEsp:campAct
 function escala(){const s=C.cfg.sector,aj=ajusteCamp();return{v:campActual().escala[s-1]*aj*(P&&P.campana&&P.campana!==CAMPANA&&!campActual().sinFrag?1+.15*(P.fragIni||0):1)*(1+.1*(C.ola-1))*marcaVida(),d:(campActual().danoBase||1)*(C.cfg.modo==='B'?1:Math.sqrt(aj))*(1+.3*(s-1))*marcaDano()}}
 function spawnEn(k,x,y,elite){const E=ENEM[k],sc=escala(),m=(elite?3:1)*(E.jefe?marcaJefe()*(C.cfg.vidaJefe||1):1);
  const e={k,E,x,y,hp:E.vida*sc.v*m,max:E.vida*sc.v*m,dano:E.dano*sc.d*(elite?1.3:1),sp:E.vel*(E.jefe?1:1+.03*C.ola)*(C.cfg.modo==='C'&&['bug','larva','nodriza'].includes(k)?1+.15*(C.cfg.sector-1):1),fl:0,wob:Math.random()*6,face:1,cd:E.cd?Math.random()*E.cd:0,hitcd:0,t:0,vx:0,vy:0,elite:!!elite,st:0,qt:0,quema:0};
+ if(C.cfg.prisa){e.sp*=C.cfg.prisa;e.dano*=C.cfg.prisa}
  /* mulDano0: el daño que recibe desde que aparece, antes de que su IA lo ajuste (p. ej. un jefe que solo se hiere en un momento, mientras entra en escena) */
  if(E.mulDano0!==undefined)e.mulDano=E.mulDano0;
  if(spr[k+'A']&&esArmada(C.cfg))e.sk=k+'A';C.en.push(e);return e}
@@ -143,7 +144,7 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);d
  /* en el espacio el campo es más amplio: más enemigos a la vez y llegan antes para mantener la presión */
  C.spawn-=dt;const dens=ship&&!cfg.jefe?DENS_ESPACIO:1,tope=Math.round(((cfg.jefe?4:10+C.ola*4)+cfg.sector*3)*dens*(cfg.mas||1)*(C.extra?1.2:1));
  if(C.inter<=0&&!C.puerta&&!cfg.guion&&C.spawn<=0&&C.en.length<tope&&!(cfg.jefe&&!C.jefe)){const[x,y]=puntoSpawn(),k=pesoAl(cfg.en);
-  const el=!cfg.jefe&&!['larva','mina','kami'].includes(k)&&Math.random()<.03+.02*cfg.sector;spawnEn(k,x,y,el);C.spawn=(cfg.jefe?2.2:Math.max(.28,1.05-C.ola*.13-cfg.sector*.08))*(.6+Math.random()*.6)/dens/(cfg.mas||1)}
+  const el=!cfg.jefe&&!['larva','mina','kami'].includes(k)&&Math.random()<.03+.02*cfg.sector+(cfg.elites||0);spawnEn(k,x,y,el);C.spawn=(cfg.jefe?2.2:Math.max(.28,1.05-C.ola*.13-cfg.sector*.08))*(.6+Math.random()*.6)/dens/(cfg.mas||1)}
  enemigos(dt);extras(dt);
  /* rocas */
  /* las rocas van a la deriva despacio y reaparecen por el lado contrario al salir */
@@ -302,7 +303,7 @@ function aliados(dt){const p=C.pl,cmb=id=>C.combos.some(k=>k.n===id);
   if(a.rol==='abordador'){const o=near(p.x,p.y,C.en,120);if(o){const d=Math.hypot(o.x-a.x,o.y-a.y)||1;tx=o.x-(o.x-a.x)/d*(o.E.r+4);ty=o.y-(o.y-a.y)/d*(o.E.r+4);vk=3}}
   a.x+=(tx-a.x)*Math.min(1,dt*vk);a.y+=(ty-a.y)*Math.min(1,dt*vk);if(C.sol.length&&Math.hypot(a.x-p.x,a.y-p.y)<120){const q=chocaSol(a,5);if(q)rodea(a,tx,ty,q,60,dt)}a.cd-=dt;
   const R=ROLES[a.rol],c=a.c,her=c.herida?.75:1,alc=R.alc*(tieneRama(c,'franco')?1.6:1),e=cercaVisto(a.x,a.y,alc);a.face=e?(e.x>a.x?1:-1):(a.x>ox?1:-1);
-  let dmg=(R.dano+(c.nv-1))*her+(c.rama==='franco'?3:0)/* la legendaria solo toma el alcance de esta rama: con 5 disparos sería demasiado */+(tieneRama(c,'rompe')?6:0)+(cmb('Fuego cruzado')&&(a.rol==='tirador'||a.rol==='artillera')?3:0);if(tieneRama(c,'halcon'))dmg*=1.5;dmg*=1+(C.cs.mando||0);
+  let dmg=(R.dano+(c.nv-1))*her+(c.rama==='franco'?3:0)/* la legendaria solo toma el alcance de esta rama: con 5 disparos sería demasiado */+(tieneRama(c,'rompe')?6:0)+(cmb('Fuego cruzado')&&(a.rol==='tirador'||a.rol==='artillera')?3:0);if(tieneRama(c,'halcon'))dmg*=1.5;dmg*=(1+(C.cs.mando||0))*moralDano(c);
   if(e&&a.cd<=0){
    if(a.rol==='artillera'){const n=3+(c.rama==='metra'?2:esLeg(c)?1:0)+(cmb('Fuego sostenido')?1:0);for(let q=0;q<n;q++)setTimeout(()=>C&&e&&disparo(a.x+a.face*12,a.y-3,e.x,e.y,{vel:300,col:R.col,dmg}),q*70);a.cd=R.cd}
    else if(a.rol==='abordador'){golpe(e,dmg,R.col);if(esLeg(c))for(const o of C.en)if(o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<36)golpe(o,dmg*.6,R.col);if(!e.E.jefe){e.x+=(e.x-a.x)*.4;e.y+=(e.y-a.y)*.4}boom(e.x,e.y,5);if(cmb('Carnicero y cirujana'))p.hp=Math.min(p.max,p.hp+1);a.cd=R.cd*(esLeg(c)?.7:1)}
@@ -339,7 +340,7 @@ function enemigos(dt){const p=C.pl,ship=C.ship;
   else if(E.ia==='minador'){if(e.da===undefined){e.da=Math.atan2(CH/2-e.y+(Math.random()-.5)*120,CW/2-e.x)}ang=e.da;
    if(e.x<-50||e.x>CW+50||e.y<-50||e.y>CH+50){e.da=Math.atan2(CH/2-e.y,CW/2-e.x)+(Math.random()-.5)*.8}
    if(e.cd<=0&&e.x>20&&e.x<CW-20&&e.y>20&&e.y<CH-20){spawnEn('mina',e.x,e.y);e.cd=E.cd;sfx('minaPon',e.x)}}
-  else if(E.ia==='mina'){vel=0;if(e.t>14){e.hp=0;e.sucked=1;e.boom=1}
+  else if(E.ia==='mina'){vel=0;if(e.t>14&&!e.eterna){e.hp=0;e.sucked=1;e.boom=1}
    else if(e.t>.6&&Math.hypot(p.x-e.x,p.y-e.y)<(ship?spr.ship[0].width/(3*ESC_NAVE)+12:22)){e.hp=0;e.boom=1;e.sucked=1;boom(e.x,e.y,20);sfx('explosion');herirJugador(e.dano,e.x,e.y)}}
   else if(IA_NUEVAS[E.ia]){[ang,vel]=IA_NUEVAS[E.ia](e,dt,tg,dT,ang,vel)}
   else if(E.ia==='jefe_brasa'){const c=e.t%6.5;
@@ -379,6 +380,7 @@ function abrirSubidaNivel(){C.estado='nivel';C.nivPend--;sfx('nivel');if(C.ship)
  mostrarSubida(cartasNivel(),c=>{const a=aplicarCarta(c);if(a)elegirRama(a,fin);else fin()},{otra:cartasNivel})}
 
 function terminar(victoria){if(!C||C.estado==='fin')return;C.estado='fin';
+ if(victoria&&C.cfg.premio)for(const k in C.cfg.premio)C.botin[k]=(C.botin[k]||0)+C.cfg.premio[k];
  const r={victoria,botin:C.botin,kills:C.kills,cfg:C.cfg,heridos:[],subidas:[],cazasPerdidos:0,mision:C.mis&&C.mis.est==='hecha'?{n:OBJETIVOS[C.mis.k].n,premio:C.mis.premio}:null,cuotas:C.cuotas||0};
  if(victoria){for(const d of C.dr)recoger(d);C.dr=[]}
  if(C.ship){P.nave.casco=Math.max(0,Math.round(C.pl.hp))}else{P.cap.vida=Math.max(0,Math.round(C.pl.hp))}

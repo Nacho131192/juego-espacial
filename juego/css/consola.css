@@ -683,3 +683,18 @@ body.sinscan .mapa .crt-capa::after{background:linear-gradient(165deg,rgba(255,2
 #ui .nv-combate b{color:#c79bff;font-weight:600}
 #ui .nv-combate .nv-cartas{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 @container (max-width:900px){#ui .nv-combate .nv-cartas{-webkit-line-clamp:2}}
+/* condición de un combate: en la carta y al llegar */
+.cond{display:flex;gap:.7cqw;align-items:center;padding:.55cqw .7cqw;background:color-mix(in srgb,var(--cc) 9%,#0d1116);border:1px solid color-mix(in srgb,var(--cc) 45%,#1a2028);border-radius:.35cqw;font-size:max(1.02cqw,10.5px);line-height:1.25;color:#c9c3b6;text-align:left}
+.cond canvas{flex:none;image-rendering:pixelated}
+.cond .col{gap:.1cqw}.cond b{color:var(--cc);font:400 max(1.35cqw,12px)/1.05 "Jersey 10",sans-serif;letter-spacing:.02em}
+.cond .ok{color:#8fe3a0}
+.lado-mapa .cond{margin-top:.3cqw}
+/* con una condición hay más que contar: el dibujo y el título se encogen para que los botones queden siempre a la vista */
+.lado-mapa.con-cond{gap:.6cqw}.lado-mapa.con-cond .ico .crt{height:4.8cqw}.lado-mapa.con-cond .ico canvas{height:3.9cqw!important}.lado-mapa.con-cond h2{font-size:max(2.3cqw,15px)}.lado-mapa.con-cond .costes{gap:.3cqw .8cqw}.lado-mapa.con-cond .acciones{gap:.5cqw}
+@container (max-width:900px){
+ .lado-mapa .acciones{position:sticky;bottom:-1cqw;margin-bottom:-1cqw;padding:.6cqw 0 1cqw;background:linear-gradient(180deg,transparent,#161b22 22%);flex-direction:row}
+ .lado-mapa .acciones .tecla{flex:1}.lado-mapa .acciones [data-a=desel]{flex:0 0 38%}
+ .lado-mapa.con-cond>.lbl:first-child,.lado-mapa.con-cond .col>p:not(.vi):not(.oro){display:none}
+ .lado-mapa.con-cond .cond{padding:.4cqw .6cqw}.lado-mapa.con-cond .costes{gap:0 .8cqw}
+ #ui .lado-mapa .acciones .tecla{padding:0 .4cqw;text-align:center}
+}

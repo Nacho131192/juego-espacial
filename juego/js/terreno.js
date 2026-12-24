@@ -121,7 +121,9 @@ function montaTerreno(){C.sol=[];C.memb=[];C.terreno=conTerreno(C.cfg)?1:0;if(!C
   if(t==='x'){if(!T.x)continue;for(let i=0;i<T.x[1];i++){const a=i?CW-x:x,b=i?CH-y:y;if(T.x[0]==='membrana')C.memb.push({x:a,y:b,rx:44+rnd()*14,ry:26+rnd()*8,s:rnd()*9});else if(libre(a,b,30,16,-8))pon('cristal','cristal',a,b,30,16,16)}continue}
   if(t==='b'){if(nb<(cfg.jefe?1:2)&&rnd()<.8&&libre(x,y,13,12,-14)){pon('bidon','bidon',x,y,13,12,8);nb++}continue}
   const[w,h]=TAM[t],L=t==='h'||t==='v';if(cfg.jefe&&L&&rnd()<.5)continue;if(!libre(x,y,w,h))continue;
-  const forma=pick(L?T.l:T.f);pon(forma==='cristal'?'cristal':'solido',forma,x,y,w,h,forma==='cristal'?16:forma==='pilar'?14:t==='p'?9:11);nx++}}
+  const forma=pick(L?T.l:T.f);pon(forma==='cristal'?'cristal':'solido',forma,x,y,w,h,forma==='cristal'?16:forma==='pilar'?14:t==='p'?9:11);nx++}
+ /* polvorín: bidones repartidos por la sala */
+ for(let i=0,g=0;i<(cfg.polvorin||0)&&g<80;g++){const x=50+rnd()*(CW-100),y=60+rnd()*(CH-130);if(!libre(x,y,13,12,-12))continue;pon('bidon','bidon',x,y,13,12,8);i++}}
 /* dibuja el objetivo y los solidos: el orden por profundidad lo pone dibujaCombate */
 function dibujaSolido(g,s){if(!s.spr)return;const X=s.x-s.w/2,Y=s.y-s.h/2-s.z,v=s.mecha>0;
  g.fillStyle='#00000055';g.fillRect(X-1,s.y+s.h/2-1,s.w+4,3.5);g.fillRect(X+s.w,s.y-s.h/2+2,3,s.h);

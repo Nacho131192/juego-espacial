@@ -14,6 +14,7 @@
          NAVE=morsa node pruebas/equilibrio.js 6 1-1             (otra nave)
          CAMPANA=enjambre node pruebas/equilibrio.js 4 2-2-jefe  (otra campaña: enjambre, velo, leviatan, arca)
          OBJ=no node pruebas/equilibrio.js 6 1-1                 (sin objetivos; o uno fijo: sabotear, rescatar, cazar, proteger, bodega)
+         COND=oscuras node pruebas/equilibrio.js 6 2-2           (con una condición: oscuras, llena, guardia, alerta, iones, minado, polvorin)
          DEPURA=1 …  (además, imprime el resultado de cada partida: tiempo, vida y bajas)
    Los tiempos del juego (ráfagas, final del combate…) se pasan a un reloj simulado para que ocurran a su hora. */
 const path=require('path'),os=require('os');
@@ -29,7 +30,7 @@ const EQUIPOS={
  3:{armas:[[0,3],['escopeta',2],['arco',2]],up:{canon:3,motor:3,escudo:2,blindaje:2,torretas:2,garfio:1},salas:{armeria:3,esclusa:3,camarotes:3,enfermeria:1},cazas:[['avispa',3],['escarabajo',2],['escarabajo',2]],trip:[4,3],mejoras:10,cartas:6},
  4:{armas:[[0,3],['escopeta',3],['arco',2]],up:{canon:3,motor:3,escudo:3,blindaje:2,torretas:2,garfio:1},salas:{armeria:3,esclusa:3,camarotes:3,enfermeria:2},cazas:[['avispa',3],['escarabajo',3],['escarabajo',3]],trip:[5,4],mejoras:15,cartas:8}};
 const TIPOS=['mercante','base','pecio','planeta','emboscada','patrulla','elite','jefe'];
-const OPCS={modo:process.env.MODO||'auto',obj:process.env.OBJ||'',camp:process.env.CAMPANA||'',cap:process.env.CAP||'varo',nave:process.env.NAVE||'mula',arma:process.env.ARMA||'',leg:+process.env.LEG||0,legId:process.env.LEGID||'',trip:(process.env.TRIP||'').split(',').filter(Boolean)};
+const OPCS={modo:process.env.MODO||'auto',obj:process.env.OBJ||'',cond:process.env.COND||'',camp:process.env.CAMPANA||'',cap:process.env.CAP||'varo',nave:process.env.NAVE||'mula',arma:process.env.ARMA||'',leg:+process.env.LEG||0,legId:process.env.LEGID||'',trip:(process.env.TRIP||'').split(',').filter(Boolean)};
 /* presión buscada en el espacio (docs/plan-mejoras.md): 1 = justo, más de 1,4 = muro */
 const META={ojorojo:[.8,1,1.1],enjambre:[.9,1,1.2],velo:[.9,1.1,1.2],leviatan:[.9,1,1.1,1.3],arca:[1,1.2,1.3]};
 
@@ -47,7 +48,7 @@ const simula=async([tipo,s,E,N,O])=>{const res=[];
   let simT=0;const Q=[],stOrig=window.setTimeout;window.setTimeout=(fn,ms)=>{Q.push({t:simT+(ms||0)/1000,fn});return 0};
   let R=null;const tOrig=window.terminar;window.terminar=v=>{if(C&&C.estado!=='fin')R={v,t:simT,hp:Math.max(0,C.pl.hp)/C.pl.max,botin:{...C.botin},kills:C.kills,cuotas:C.cuotas||0,olas:C.cfg.oleadas,ola:C.ola,mis:C.mis?C.mis.k+':'+C.mis.est:'',niv:C.ship?P.nave.nivel||1:P.cap.nivel,jefe:C.cfg.jefe?(C.jefe?Math.max(0,C.jefe.hp)/C.jefe.max:0):null};tOrig(v)};
   try{OPC.consejos=false;LEG.prologo=1;window.__monta([E,O]);P.sector=Math.min(s,numSectores());
-   window.__auto=O.modo!=='quieto';window.__objetivo=O.obj||undefined;C=null;const cfg=combateDe(tipo,s);if(O.modo==='pacifista')cfg.sinDisparar=1;combatir(cfg,()=>{});
+   window.__auto=O.modo!=='quieto';window.__objetivo=O.obj||undefined;C=null;const cfg=combateDe(tipo,s);if(O.modo==='pacifista')cfg.sinDisparar=1;if(O.cond)aplicaCondicion(cfg,O.cond);combatir(cfg,()=>{});
    const dt=1/30;while(C&&C.estado!=='fin'&&simT<300){for(let i=Q.length-1;i>=0;i--)if(Q[i].t<=simT){const q=Q.splice(i,1)[0];try{q.fn()}catch(e){}}
     if(typeof FICHA!=='undefined'&&FICHA)FICHA.cerrar();if(O.modo==='quieto'&&C&&C.puerta){C.pl.x=CW/2;C.pl.y=34}
     pasoCombate(dt);simT+=dt}

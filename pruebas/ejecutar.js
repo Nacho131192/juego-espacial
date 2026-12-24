@@ -251,7 +251,7 @@ const PRUEBAS={
   await p.evaluate(()=>{cerrarModales();C=null});
   /* la ballenera tira de tu nave en el espacio */
   await combatir(p,'combateDe("pecio",1)');
-  r=await p.evaluate(()=>{C.pl.hp=C.pl.max=9999;C.inter=0;C.en=[];const e=spawnEn('ballenera',CW/2,90);e.cd=0;C.pl.x=CW/2;C.pl.y=CH-120;let t=0,y0=C.pl.y,mov=0;
+  r=await p.evaluate(()=>{C.pl.hp=C.pl.max=9999;C.inter=0;C.en=[];const e=spawnEn('ballenera',CW/2,90);e.cd=0;/* aguanta lo que haga falta: ahora tiene menos vida y podía caer antes de disparar */e.hp=e.max=1e5;C.pl.x=CW/2;C.pl.y=CH-120;let t=0,y0=C.pl.y,mov=0;
    for(let i=0;i<700;i++){C.timer=99;pasoCombate(1/60);if(C.tiron){t=1;mov=Math.max(mov,y0-C.pl.y)}}return{t,mov:Math.round(mov)}});
   afirmar(r.t&&r.mov>5,'la ballenera no arrastra la nave: '+JSON.stringify(r));
   await p.evaluate(()=>{cerrarModales();C=null});
@@ -1248,6 +1248,22 @@ const PRUEBAS={
    for(const c of[...CARTAS_NAVE,...NAVE_HAB_GEN.map(q=>({...q,una:1})),{...MEJ_NAVE.andanada,una:1}])aplicarCartaNave(c);if(cascoMax(P)!==40+45+12)e.push('los mamparos no suman casco: '+cascoMax(P));for(let i=0;i<40;i++)if(cartasNave().some(c=>c.una))e.push('repite una carta única');
    for(let i=0;i<200;i++){if(i%40===0)spawnEn('caza',CW/2+60,CH/2);C.timer=9;pasoCombate(1/30)}const m=resumenCartasNave();if(!m.includes('Cañón calibrado'))e.push('la nave no enseña sus cartas');
    C=null;return e});afirmar(!r.length,[...new Set(r)].join(' | '));return p},
+ 'carta: dos rutas, pistas, condiciones de combate y moral':async b=>{const p=await abrir(b);await partida(p);
+  const r=await p.evaluate(()=>{const e=[];LEG.fichas=new Proxy({},{get:()=>1});LEG.gritos=new Proxy({},{get:()=>9});let una=0,con=0,com=0,n=0;
+   for(const c of Object.keys(CAMP_DATOS)){if(!CAMPANAS.some(q=>q.id===c))continue;nuevaPartida('varo','mula',{campana:c});for(let s=1;s<=numSectores();s++)for(let k=0;k<12;k++){P.sector=s;const M=generarSector(s);for(const q of M.nodos){if(COND_TIPOS[q.tipo]){com++;if(q.cond){con++;if(!CONDICIONES[q.cond].modos.includes(COND_TIPOS[q.tipo]))e.push(q.cond+' no vale en '+q.tipo)}}else if(q.cond)e.push(q.tipo+' trae condición');if(q.col<6){n++;if(new Set(M.enl.filter(l=>l[0]===q.id).map(l=>l[1])).size<2)una++}}}}
+   if(una)e.push(una+' de '+n+' destinos con una sola salida');if(con/com<.2||con/com>.45)e.push('condiciones fuera de lo previsto: '+(con/com).toFixed(2));
+   nuevaPartida('varo','mula',{});prepararPartida();irMapa();const L=pistasMapa();if(!L.length||L.some(q=>q.col>2||conocido(q)))e.push('las pistas no son las dos columnas siguientes');for(const t in TIPOS)if(!GLIFO[catNodo(t)]&&t!=='jefe')e.push('sin pista: '+t);
+   /* cada condición se nota en su combate y se cobra */
+   const rec=()=>JSON.stringify(P.rec);for(const k in CONDICIONES){const Q=CONDICIONES[k],t={A:'mercante',B:'pecio'}[Q.modos[0]];C=null;window.__sinTerreno=0;const cfg=aplicaCondicion(combateDe(t,2),k);if(cfg.cond!==k){e.push(k+': no se aplica');continue}iniciarCombate(cfg,()=>{});
+    if(k==='oscuras'&&!oscuroEnj())e.push('no está a oscuras');if(k==='minado'&&C.en.filter(q=>q.k==='mina').length<5)e.push('no hay minas');if(k==='polvorin'&&C.sol.filter(q=>q.tipo==='bidon').length<4)e.push('no hay bidones: '+C.sol.filter(q=>q.tipo==='bidon').length);
+    if(k==='iones'){P.nave.up.escudo=3;C.pl.shield=0;for(let i=0;i<200;i++){C.pl.hp=9e3;pasoCombate(1/30)}if(C.pl.shield>0)e.push('el escudo carga en la tormenta')}
+    if(k==='alerta'){const a=spawnEn('pir',50,50).sp;C.cfg.prisa=0;const z=spawnEn('pir',50,50).sp;if(!(a>z*1.1))e.push('en alerta no corren más')}
+    if(k==='guardia'&&!(cfg.elites>.1))e.push('sin guardia de élite');if(['oscuras','llena','iones','polvorin'].includes(k)?!(cfg.mult>1.2):!cfg.premio)e.push(k+' no paga más');
+    if(cfg.premio){const q=Object.keys(cfg.premio)[0],a=P.rec[q];C.estado='jugando';C.dr=[];C.botin={cr:0,chatarra:0,piezas:0,mineral:0,artefactos:0};C.fin=()=>{};terminar(true);if(!(P.rec[q]>=a+cfg.premio[q]*.8))e.push(k+': no se cobra el premio')}}
+   /* moral */
+   if(moralDano({moral:80})!==1.1||moralDano({moral:50})!==1||moralDano({moral:20})!==.9)e.push('la moral no mueve el daño');C=null;return e});
+  afirmar(!r.length,[...new Set(r)].join(' | '));await p.evaluate(()=>{window.__sinTerreno=1;C=null;cerrarModales();irMapa();const w=P.mapa.nodos[vecinos(P.nodo)[0]];w.tipo='mercante';w.cond='llena';mapaSel=w.id;pintarMapa()});await esperar(200);
+  afirmar(await p.evaluate(()=>document.querySelector('.lado-mapa .cond').textContent.includes('Bodega llena')),'la condición no se ve en la carta');return p},
  'prólogo J1: la huida a pie avanza paso a paso, espera al jugador y no deja morir':async b=>{const p=await abrir(b);
   await p.evaluate(()=>{OPC.consejos=false;LEG.prologo=1;nuevaPartida('varo','mula',{});prepararPartida();cerrarModales();window.__r=null;window.__pasos=[];
    window.sim=(cond,s)=>{let n=0;while(C&&!cond()&&n++<s*30){pasoCombate(1/30);const q=C&&C.pj&&C.pj.paso;if(q!=null&&__pasos[__pasos.length-1]!==q)__pasos.push(q)}return!!(C&&cond())};

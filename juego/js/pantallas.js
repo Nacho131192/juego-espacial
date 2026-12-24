@@ -131,21 +131,21 @@ function barraRec(){const r=P.rec,cm=cascoMax(P),vm=statsCap(P).vidaMax;const e=
  return`<div class="barra-rec chapa k"><span class="lbl fo sector">Sector ${ROMANOS[P.sector]} · ${secDe(P.sector).n}</span>
   ${e(r.cr,'cr','#f2c14e')}${e(r.chatarra,'chatarra','#c8cfe6')}${e(r.piezas,'piezas','#5ce1ff')}${e(r.mineral,'mineral','#c79bff')}${r.artefactos?e(r.artefactos,'artefactos','#5cff9a'):''}${e(r.combustible,'combustible',r.combustible<2?'#ff6464':'#ffa64d')}${e(r.raciones,'raciones','#8fe3a0')}
   <span class="vitales"><span class="lbl">Casco <b style="color:${P.nave.casco<cm*.35?'#ff6464':'#5ce1ff'}">${P.nave.casco}/${cm}</b></span><span class="lbl">Vida <b style="color:#7ee0a0">${P.cap.vida}/${vm}</b></span></span></div>`}
-function pintarMapa(){const M=P.mapa,cur=M.nodos[P.nodo],vec=vecinos(P.nodo),sel=mapaSel!=null?M.nodos[mapaSel]:null,c=costeSalto(),S=secDe(P.sector);
+function pintarMapa(){const M=P.mapa,cur=M.nodos[P.nodo],vec=vecinos(P.nodo),sel=mapaSel!=null?M.nodos[mapaSel]:null,oculto=!!(sel&&(ganchoSec('marcaNodo',sel)||{}).oculto),c=costeSalto(),S=secDe(P.sector);
  const T2=sel?TIPOS[sel.tipo]:null,ame=P.amenaza,col=ame>70?'#ff6464':'#ff9a3c';
  let lado;
  if(sel){const cs=costeSalto(sel.id),nom=sel.tipo==='planeta'?({rojo:'Planeta rojo',hielo:'Planeta helado',selva:'Planeta selvático',colonia:'Colonia caída',galeria:'Galería',colmena:'Interior de la colmena',niebla:'Banco de niebla',cristal:'Sala de cristal',archivo:'El Archivo'}[S.planeta]||T2.n):T2.n;
   lado=`<span class="lbl">Destino seleccionado</span>
    <div class="bisel ico"><div class="crt">${im(Object.assign(big(iconosMapa()[sel.tipo],96),{className:"ico-dest"}))}</div></div>
    <div class="col" style="gap:.3cqw"><span class="lbl" style="color:${T2.col}">${T2.t}</span><h2 class="jt">${nom}</h2><p>${T2.d}</p>
-    ${esAtajo(P.nodo,sel.id)?`<p class="vi">Ruta por la tormenta: te saltas una parada${naveEs('golondrina')?'':', pero gasta más combustible'} y puede dañar el casco${danoTormenta()>1?' (doble daño en tu nave)':''}.</p>`:''}${esCorriente(P.nodo,sel.id)?'<p class="vi">Ruta de la corriente: vas a favor de la migración y el salto no gasta combustible.</p>':''}${sel.objetivo?'<p class="oro">Objetivo de un contrato.</p>':''}</div>
+    ${esAtajo(P.nodo,sel.id)?`<p class="vi">Ruta por la tormenta: te saltas una parada${naveEs('golondrina')?'':', pero gasta más combustible'} y puede dañar el casco${danoTormenta()>1?' (doble daño en tu nave)':''}.</p>`:''}${esCorriente(P.nodo,sel.id)?'<p class="vi">Ruta de la corriente: vas a favor de la migración y el salto no gasta combustible.</p>':''}${sel.objetivo?'<p class="oro">Objetivo de un contrato.</p>':''}${sel.cond&&!oculto?htmlCond(sel.cond):''}</div>
    <div class="costes"><span class="lbl">Combustible</span><span><b>−${cs.combustible}</b> <span class="tenue">· te quedan ${Math.max(0,P.rec.combustible-cs.combustible)}</span></span>
     <span class="lbl">Raciones</span><span><b>−${c.raciones}</b> <span class="tenue">· te quedan ${Math.max(0,P.rec.raciones-c.raciones)}</span></span>
     ${c.sueldos?`<span class="lbl">Sueldos</span><span><b>−${c.sueldos}</b> cr</span>`:''}
     <span class="lbl">Persecución</span><span class="rojo" style="font-weight:600">+${avancePersecucion()}% tras el salto</span></div>
    <div class="acciones"><button class="tecla on" data-a="saltar"><span class="led on"></span>Saltar al destino</button><button class="tecla" data-a="desel">Cancelar</button></div>`}
  else{lado=`<span class="lbl">Sector ${P.sector} de ${numSectores()}</span><h2 class="jt">${S.n}</h2><p>${S.d}</p>
-   <p class="tenue">${vec.length?'Elige uno de los destinos marcados en la carta para ver qué hay y cuánto cuesta el salto.':''}</p>
+   <p class="tenue">${vec.length?'Elige uno de los destinos marcados en la carta para ver qué hay y cuánto cuesta el salto. De los siguientes solo se intuye si hay combate, tienda o suceso.':''}</p>
    ${(P.contratos||[]).length?`<div class="contratos etq"><span class="lbl oro">Contratos</span>${P.contratos.map(k=>`<span>· ${k.n}${k.tipo==='entrega'?` (${P.rec.mineral}/${k.cant} mineral)`:''}</span>`).join('')}</div>`:''}
    <div class="acciones">${cur.tipo==='estacion'&&(P.nodo!==M.inicio||(P.sector===1&&!P.stats.saltos))?`<button class="tecla" data-a="est"><span class="led on"></span>${P.nodo!==M.inicio?'Volver a la estación':'Visitar la estación'}</button>`:''}</div>`}
  const ult=P.diario[0]||'Sin novedades.';
@@ -153,7 +153,7 @@ function pintarMapa(){const M=P.mapa,cur=M.nodos[P.nodo],vec=vecinos(P.nodo),sel
   <div class="marco"><div class="crt-capa"></div>
    <div id="persec" class="persec"><span class="lbl" style="color:${col}">${pers().barra} · ${ame}%</span><div class="pista"><div class="medidor" style="width:${Math.min(100,ame)}%;background:repeating-linear-gradient(90deg,${col} 0 .47cqw,transparent .47cqw .62cqw)"></div></div></div>
    <span class="lbl leyenda">Carta del sector</span></div>
-  <div class="lado-mapa chapa rem">${lado}</div>
+  <div class="lado-mapa chapa rem${sel&&sel.cond&&!oculto?' con-cond':''}">${lado}</div>
   <div class="consola-mapa chapa rem">
    ${(()=>{const av=avisosNave(),n=av.nave+av.hang+av.trip+av.cap;return`<button class="tecla btn-nave" data-a="nave" id="btn-nave"><span class="led${P.trip.some(c=>c.herida)?' r':' v'}"></span>Tu nave${n?`<span class="k2 nv-pend">${n}</span>`:''}</button>`})()}
    <button class="diario bisel" data-a="diario" aria-label="Diario de a bordo"><span class="crt"><span class="lbl fo">Diario</span><span class="ult">${ult}</span></span></button>
@@ -178,10 +178,10 @@ function llegarNodo(msgs=[]){escena='mapa';const n=P.mapa.nodos[P.nodo],pend=P.p
  if(n.tipo==='jefe'&&!(P.flags&&P.flags['vis_'+escId('jefe'+P.sector)])){charla(escId('jefe'+P.sector),()=>llegarNodo(msgs));return}
  /* algunos jefes no empiezan con un combate (el Archivero examina si la resonancia es alta) */
  if(n.tipo==='jefe'&&ganchoSec('llegaJefe',n,avisos))return;
- const T2=TIPOS[n.tipo],cfg=combateDe(n.tipo,P.sector);ganchoSec('ajustaCombate',cfg,n);const ct=(P.contratos||[]).find(k=>k.tipo==='caza'&&k.nodo===n.id);if(ct)cfg.blanco=ct.blanco;
+ const T2=TIPOS[n.tipo],cfg=combateDe(n.tipo,P.sector);ganchoSec('ajustaCombate',cfg,n);if(n.cond)aplicaCondicion(cfg,n.cond);const ct=(P.contratos||[]).find(k=>k.tipo==='caza'&&k.nodo===n.id);if(ct)cfg.blanco=ct.blanco;
  const img=n.tipo==='jefe'?im(big(spr[secDe(P.sector).jefe][0],120,90),14):im(big(iconosMapa()[n.tipo],60),7);
  modal(`${avisos}<div class="fila" style="align-items:flex-start">${img}<div class="col" style="flex:1"><span class="tag" style="color:${T2.col}">${T2.t}</span><h3>${cfg.titulo}</h3><span class="nota">${T2.d}</span>
-  <span class="nota">${{A:'Combate a pie con tu tripulación.',B:'Duelo de naves: usa tu casco, tus armas de nave y tus cazas.',C:'Combate a pie en la superficie. Cuidado con los géiseres.'}[cfg.modo]} ${cfg.jefe?'':cfg.oleadas+' oleadas.'}</span></div></div>
+  <span class="nota">${{A:'Combate a pie con tu tripulación.',B:'Duelo de naves: usa tu casco, tus armas de nave y tus cazas.',C:'Combate a pie en la superficie. Cuidado con los géiseres.'}[cfg.modo]} ${cfg.jefe?'':cfg.oleadas+' oleadas.'}</span></div></div>${cfg.cond?htmlCond(cfg.cond):''}
   <div class="fila"><button data-a="ir">${n.tipo==='jefe'?'Enfrentarse al jefe':cfg.modo==='B'?'Entrar en combate':'¡Al abordaje!'}</button>${n.tipo!=='jefe'?`<button class="sec" data-a="pasar">Pasar de largo (${costePasar(n,cfg).txt})</button>`:''}</div>`,
   {ir:()=>combatir(cfg,r=>tras(n,r)),pasar:()=>{const c=costePasar(n,cfg);c.pagar();n.hecho=1;P.pendiente=null;nota('Pasas de largo: '+T2.n.toLowerCase()+' ('+c.txt+').');guardar();cerrarModales();irMapa()}})}
 /* pasar de largo cuesta algo, según lo que evitas: un lugarteniente te deja en evidencia (persecución y moral);
@@ -379,7 +379,7 @@ function irNave(tab=tabNave,volver){escena='nave';if(tab==='mej'){tab='nave';if(
  if(tab==='trip'){const g=capGrupo(P);
   const tarjeta=(c,i)=>{const R2=ROLES[c.rol],mc=c.moral<25?'#ff4d6d':c.moral<60?'#ffd34d':'#5cff9a';
    return`<div class="nv-trip${i<g?' grupo':''}" style="--rc:${R2.col}"><div class="fila" style="flex-wrap:nowrap;gap:.8cqw">${im(retratoTrip(c,72))}<div class="col" style="gap:.15cqw"><b class="nv-nom" style="color:${R2.col}">${c.n}</b><span class="tag" style="color:${R2.col}">${R2.n.toUpperCase()} · NIVEL ${c.nv}</span></div></div>
-    <div class="nv-estados">${i<g?'<span class="nv-chip au">EN EL EQUIPO</span>':''}${c.herida?'<span class="nv-chip rd">HERIDO · −25% DAÑO</span>':''}${c.moral<25?'<span class="nv-chip rd">PUEDE DESERTAR</span>':''}${!c.rama&&c.nv>=3?'<span class="nv-chip vd">¡ELIGE RAMA!</span>':''}</div>
+    <div class="nv-estados">${i<g?'<span class="nv-chip au">EN EL EQUIPO</span>':''}${c.herida?'<span class="nv-chip rd">HERIDO · −25% DAÑO</span>':''}${moralDano(c)>1?'<span class="nv-chip vd">MORAL ALTA · +10% DAÑO</span>':moralDano(c)<1?'<span class="nv-chip rd">MORAL BAJA · −10% DAÑO</span>':''}${c.moral<25?'<span class="nv-chip rd">PUEDE DESERTAR</span>':''}${!c.rama&&c.nv>=3?'<span class="nv-chip vd">¡ELIGE RAMA!</span>':''}</div>
     <span class="nota">${R2.d}</span>${R2.nave?`<span class="nota cy">En la nave: ${R2.nave}</span>`:''}
     <div class="nv-medidor"><span class="tag">MORAL</span>${barra(c.moral,100,mc)}<span style="color:${mc}">${c.moral}%</span></div><div class="nv-medidor"><span class="tag">EXPERIENCIA</span>${barra(c.xp,xpNivel(c.nv),'#5ce1ff')}<span>${c.xp}/${xpNivel(c.nv)}</span></div>
     ${c.herida?'<span class="nota rd">Cúralo en una estación o con una médica.</span>':''}
@@ -510,6 +510,8 @@ const AYUDA={
   ['Objetivo','Cruza los sectores de la ruta y vence a sus jefes. La primera ruta, la de Ojo Rojo, tiene tres: el Cinturón de Kessa, la Nebulosa del Velo y la Frontera de la Armada.'],
   ['Prólogo','En tu primera partida puedes jugar la huida de Puerto Garfio: aprendes a luchar a pie y a pilotar el carguero. Dura unos tres minutos y no puedes morir.'],
   ['Mapa','Elige el siguiente destino entre los conectados. Cada salto gasta combustible, raciones y sueldos. Alguien te persigue: si su barra llega al 100%, te embosca.'],
+  ['Condiciones','Uno de cada tres combates trae una condición: a oscuras, bodega llena, guardia de élite… Es más difícil y paga más. Se ve en la carta antes de saltar.'],
+  ['Lo que se intuye','Dos columnas por delante se ve si hay combate, tienda o suceso. Con un motor mejor sabes también qué es exactamente.'],
   ['Destinos','Mercantes, pecios y planetas dan combate y botín. Las estaciones venden, reparan y contratan. También hay tormentas, mercado negro, astilleros, refugios, élites, arenas y más, cada uno con sus decisiones.'],
   ['Contratos y reputación','Acepta encargos en las estaciones. Mercantes, piratas y Armada recuerdan lo que haces: cambian precios, refugios y patrullas.'],
   ['Si caes','La partida termina, pero el renombre que ganaste se queda en tu legado. La partida se guarda sola en cada salto.']]],
@@ -532,7 +534,7 @@ const AYUDA={
   ['Mejoras','Cañón, torretas, motor, escudo, blindaje y garfio. Se compran con créditos y piezas, y se ven en el casco de la nave.'],
   ['Salas','Camarotes, esclusa, armería, bodega, enfermería y puente. El plano de la pestaña Nave muestra el interior, que cambia al mejorarlas.'],
   ['Cazas','Reconstruye los derribados con chatarra y súbelos de nivel en el hangar: ganan vida y cambian de aspecto.'],
-  ['Tripulación','Te acompaña en los abordajes. Cuida su moral con raciones y sueldos o desertará. Algunas parejas activan combinaciones.'],
+  ['Tripulación','Te acompaña en los abordajes. Cuida su moral con raciones y sueldos: con más del 70% hacen un 10% más de daño, con menos del 35% un 10% menos, y si se hunde desertarán. Algunas parejas activan combinaciones.'],
   ['Veteranos y legendarios','Quien llega lejos contigo puede volver a contratarse en otras partidas. Los legendarios salen en los cofres y se embarcan en los preparativos.']]],
  cam:['Campañas','La Carta del Vacío',[
   ['La Carta','La carta que robas a Ojo Rojo marca la ruta. Al ganar su campaña se agrieta y enseña tres caras nuevas: tres campañas más.'],
