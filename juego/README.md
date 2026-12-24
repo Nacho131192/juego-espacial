@@ -24,6 +24,7 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/capitanes-arte.js` | Dibujo de los capitanes en tres cuartos, con piezas nombradas, arma propia y rasgos de cada uno |
 | `js/tripulantes-arte.js` | Dibujo de los tripulantes: cinco plantillas en tres cuartos y los rasgos de cada uno |
 | `js/enemigos-arte.js` | Dibujo de los enemigos a pie comunes: un pirata base en tres cuartos y sus ocho variantes |
+| `js/cazas-enemigos.js` | Cazas enemigos propios de cada campaña, ligeros y pesados |
 | `js/personas-arte.js` | Dibujo de las personas a pie de las campañas (balleneros, colonos, soldados de la Armada, jefes y lugartenientes) y la lista NUEVO2 con el tamaño de cada sprite redibujado |
 | `js/criaturas-arte.js` | Dibujo de las criaturas: el bicho base y sus variantes, y las del Leviatán, el Enjambre y el Velo |
 | `js/fondos.js` | Fondos de combate y mapa |
@@ -47,12 +48,14 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/objetivos.js` | Cuotas de bajas por oleada y los cinco objetivos de combate |
 | `js/nave-combate.js` | La nave en combate: posturas, habilidad de cada estilo, experiencia y cartas de nave |
 | `js/balas-arte.js` | Dibujo del botín (una forma por tipo) y de las balas; el ribete rojo es solo de lo que te hace daño |
+| `js/laminas.js` | Láminas de las estaciones y los eventos: cuál va en cada sitio, los tenderos con sus frases y los retratos |
 | `js/pantallas.js` | Menús e interfaz |
 | `js/campana.js` | Historia y diálogos, contratos, nodos especiales, eventos encadenados, prólogo y consejos |
 | `js/vinetas.js` | Viñetas animadas de las escenas (prólogo e inicio) |
 | `js/principal.js` | Arranque, bucle y controles |
 | `js/revision-cine.js` | PROVISIONAL: menú «Revisar cinemáticas» de la pantalla de inicio, para ver cada película y apuntar notas (se quita al acabar la revisión) |
 | `audio/cine-sonido/` | Ambientes y efectos de las películas, hechos con chirp (`herramientas/sonido-cine/`) |
+| `img/` | Láminas de estaciones y eventos. Las genera `herramientas/laminas/genera.js` con los decorados de las películas |
 
 Para retocar el equilibrio, casi todo está en `js/datos.js`.
 

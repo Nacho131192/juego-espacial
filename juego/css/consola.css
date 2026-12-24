@@ -698,3 +698,51 @@ body.sinscan .mapa .crt-capa::after{background:linear-gradient(165deg,rgba(255,2
  .lado-mapa.con-cond .cond{padding:.4cqw .6cqw}.lado-mapa.con-cond .costes{gap:0 .8cqw}
  #ui .lado-mapa .acciones .tecla{padding:0 .4cqw;text-align:center}
 }
+
+/* ---------- estaciones: el tendero a la izquierda, de arriba abajo, y el género a la derecha ---------- */
+#ui .vista.est{flex-direction:row;gap:0;padding:4.7cqw 0 0;background:#07090d}
+.est-lam{position:relative;flex:none;width:36.5cqw;overflow:hidden;background:linear-gradient(180deg,#12161d,#07090d);box-shadow:inset -1px 0 0 #000}
+.est-lam>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%;user-select:none}
+.est-lam::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,7,10,.78),transparent 21%,transparent 62%,rgba(5,7,10,.94) 92%),linear-gradient(90deg,transparent 86%,rgba(7,9,13,.9))}
+.est-cab,.est-dice{position:absolute;z-index:1;left:1.7cqw;right:1.7cqw}
+.est-cab{top:1.3cqw;display:flex;flex-direction:column;align-items:flex-start;gap:.3cqw}
+#ui .est-cab h2{font-size:3.1cqw;line-height:1;text-shadow:0 .2cqw .8cqw #000,0 0 .3cqw #000}
+.est-dice{bottom:1.5cqw;display:flex;flex-direction:column;gap:.45cqw;animation:est-dice .3s ease-out}
+.est-dice .lbl{color:var(--f)}
+.est-dice p{margin:0;font:500 max(1.5cqw,13px)/1.3 "IBM Plex Sans Condensed",sans-serif;color:#f1ece2;text-shadow:0 1px 3px #000;min-height:2.6em}
+@keyframes est-dice{from{opacity:0;transform:translateY(.5cqw)}}
+.est-lado{flex:1;min-width:0;display:flex;flex-direction:column;gap:.9cqw;padding:1.2cqw 1.56cqw 1.56cqw}
+.est-fila{display:flex;align-items:center;justify-content:space-between;gap:1cqw}
+.est-fila .lbl.vd{color:var(--ok)}.est-fila .lbl.rd{color:#ff7a70}
+#ui .vista.est .cuerpo{display:flex;flex-direction:column;gap:.8cqw}
+#ui .vista.est .g3,#ui .vista.est .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ui .vista.est .tabs{width:auto;gap:.5cqw}
+#ui .vista.est .tabs button{padding:0 .9cqw}
+
+/* ---------- eventos: la escena, con quien habla, y el texto al lado ---------- */
+#ui .modal.panel.evento{width:min(80cqw,100%);display:grid;grid-template-columns:29cqw minmax(0,1fr);gap:0;padding:0;overflow:hidden}
+.ev-lam{position:relative;margin:0;min-height:31.7cqw;background:#07090d;box-shadow:inset -1px 0 0 #000,1px 0 0 rgba(255,255,255,.05)}
+.ev-lam>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none}
+.ev-lam::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 3cqw rgba(0,0,0,.55)}
+.ev-lam figcaption{position:absolute;z-index:1;left:.9cqw;right:.9cqw;bottom:.9cqw;display:flex;align-items:flex-end;gap:.8cqw}
+.ev-lam figcaption canvas{display:block;background:radial-gradient(120% 100% at 50% 30%,#232b36,#0a0d12 80%);border:1px solid #000;border-radius:.35cqw;box-shadow:0 0 0 .18cqw #8a6a2c,0 .4cqw 1cqw rgba(0,0,0,.7);image-rendering:pixelated}
+.ev-lam figcaption .lbl{padding:.35cqw .6cqw;background:rgba(6,8,11,.82);border-radius:.25cqw;color:#e9dcc0;line-height:1.35}
+.ev-txt{display:flex;flex-direction:column;justify-content:center;gap:.9cqw;padding:2cqw 2.2cqw;max-height:86cqh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+@container (max-width:900px){
+ .est-lam{width:31cqw}#ui .est-cab h2{font-size:3.4cqw}.est-dice p{font-size:max(1.5cqw,12px)}
+ .est-lado{padding:.9cqw 1.1cqw 1cqw;gap:.7cqw}
+ #ui .vista.est .tabs button{padding:0 .7cqw;gap:.4cqw}
+ #ui .modal.panel.evento{width:min(90cqw,100%);grid-template-columns:28cqw minmax(0,1fr)}.ev-txt{padding:1.4cqw 1.8cqw;gap:.7cqw}
+ .ev-lam figcaption{flex-direction:column;align-items:flex-start;gap:.5cqw}
+}
+
+/* ---------- ficha del capitán: la habilidad y el arma, abajo y a todo lo ancho ---------- */
+.np .expediente.cap{top:6.6cqw;height:42cqw}.np .expediente.cap .crt{grid-template-rows:auto 1fr;row-gap:1cqw;padding:1.5cqw 1.8cqw}.np .expediente.cap .retrato{height:18.6cqw}.np .expediente.cap .ficha{gap:.8cqw}
+.cap-barra{display:flex;align-items:center;gap:.8cqw}.cap-barra .pista{flex:1}.cap-barra .jt{font-size:2cqw;min-width:2.6cqw;text-align:right}
+.cap-equipo{grid-column:1/-1;align-self:end;display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:1cqw}
+.np .cap-equipo .arma{margin:0;align-items:flex-start}
+.np .cap-equipo .arma .crt{display:flex;width:5.4cqw;height:5.2cqw;padding:0}
+.np .cap-equipo .arma .col{gap:.25cqw;min-width:0}
+.np .cap-equipo .hab{box-shadow:inset .2cqw 0 0 var(--f2)}
+.np .cap-equipo .alt{color:var(--tenue);margin-top:.2cqw}
+@container (max-width:900px){.np .expediente.cap .crt{row-gap:.6cqw;padding:.9cqw 1.1cqw}.np .expediente.cap .retrato{height:15cqw}.np .expediente.cap .retrato canvas{width:13.8cqw}.np .expediente.cap .ficha{gap:.5cqw}.np .expediente.cap .ficha h2{font-size:3cqw}.np .cap-equipo{gap:.7cqw;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}.np .cap-equipo .arma{padding:.7cqw;gap:.7cqw}.np .cap-equipo .hab .tenue{display:block;font-size:9px;line-height:1.15}.np .cap-equipo .arma .crt{width:4.4cqw;height:4.4cqw}.np .cap-equipo .alt{display:none}}

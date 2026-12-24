@@ -1309,6 +1309,25 @@ const PRUEBAS={
   afirmar(r.r&&r.r.v&&!r.C&&r.r.ch>0,'J2 no termina con el salto: '+JSON.stringify(r));afirmar(r.pasos==='0,1,2,3,4,5,6','los pasos de J2 no salen en orden: '+r.pasos);
   await p.evaluate(()=>{window.__auto=false});return p},
 
+ 'láminas: cada estación tiene su tendero, cada evento su escena, y todo cabe en ordenador y en móvil':async b=>{const fs=require('fs');let p;
+  for(const disp of[null,devices['iPhone SE landscape']]){p=await abrir(b,disp||undefined);
+   const r=await p.evaluate(async()=>{const mal=[],imgs=new Set(),fuera=(q,donde)=>{const J=document.getElementById('juego').getBoundingClientRect();for(const e of document.querySelectorAll(q)){const c=e.getBoundingClientRect();if(c.width&&(c.right>J.right+2||c.left<J.left-2||c.bottom>J.bottom+2))mal.push(donde+': se sale '+(e.className||e.tagName))}};
+    for(const camp of Object.keys(ESTACIONES)){cerrarModales();OPC.consejos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:camp});prepararPartida();P.rec.cr=9999;const n=P.mapa.nodos[0],dichos=new Set();n.tipo='estacion';
+     for(const t of['mer','sum','con','ctr','ven']){irEstacion(n,t);const q=document.querySelector('.est-dice p');dichos.add(q&&q.textContent);fuera('.est-lam,.est-dice,.vista.est .tabs button,.vista.est .fila button',camp+' '+t);const c=document.querySelector('.vista.est .cuerpo');if(c.scrollWidth>c.clientWidth+2)mal.push(camp+' '+t+': el género se sale a lo ancho')}
+     if(dichos.size<5||dichos.has('undefined')||dichos.has(null))mal.push(camp+': el tendero repite frase o no habla');imgs.add(ESTACIONES[camp].img);
+     irEstacion(n,'mer');const b0=document.querySelector('[data-a="comprar"]:not([disabled])');b0.click();const alCom=document.querySelector('.est-dice p');if(alCom&&!ESTACIONES[camp].compra.includes(alCom.textContent)&&!document.querySelector('.modal'))mal.push(camp+': al comprar no dice nada')}
+    cerrarModales();irNegro({id:3,tipo:'negro'});imgs.add('est_negro');if(!document.querySelector('.est-dice'))mal.push('el mercado negro no tiene tendero');
+    for(const e of EVENTOS){cerrarModales();P.campana=e.camp||'ojorojo';P.trip=Object.keys(ROLES).map((r,i)=>({...nuevoTrip(P,Object.keys(TRIPS).find(k=>TRIPS[k].rol===r),60)}));irMapa();
+     if(!ESCENA_EV[e.id]){mal.push(e.id+': sin escena');continue}imgs.add('ev_'+ESCENA_EV[e.id]);if(CARA_EV[e.id]&&!(caraEv(e.id)||[])[1])mal.push(e.id+': el retrato no sale');
+     abrirEvento({ev:e.id});const m=document.querySelector('.modal.evento');if(!m){mal.push(e.id+': no sale la maqueta de evento');continue}fuera('.modal.evento,.modal.evento button',e.id);const T=m.querySelector('.ev-txt');if(T.scrollWidth>T.clientWidth+2)mal.push(e.id+': el texto se sale')}
+    cerrarModales();for(const k of['leviatan','enjambre','velo','arca'])for(const q of['caza_','caza2_'])if(!spr[q+k])mal.push('falta el caza '+q+k);
+    irNueva(1);if(!document.querySelector('.cap-equipo .hab b')||document.querySelectorAll('.cap-barra').length!==2)mal.push('la ficha del capitán no enseña su habilidad o sus atributos');
+    for(const c of Object.keys(CAPITANES)){selCap=c;irNueva(1);const E=document.querySelector('.expediente .crt');if(E.scrollHeight>E.clientHeight+2)mal.push(c+': su ficha no cabe ('+E.scrollHeight+' de '+E.clientHeight+')')}selCap='varo';
+    return{mal,imgs:[...imgs]}});
+   afirmar(!r.mal.length,(disp?'móvil: ':'')+r.mal.slice(0,4).join(' | '));const faltan=r.imgs.filter(k=>!fs.existsSync(path.join(__dirname,'..','juego','img',k+'.webp')));afirmar(!faltan.length,'faltan láminas: '+faltan.join(', '));
+   if(!disp)await p.cerrar()}
+  return p},
+
  'prólogo: la huida entera encadena cinemáticas y tramos, y se puede saltar desde la pausa':async b=>{const p=await abrir(b);
   const sim=`window.sim=(cond,s)=>{let n=0;while(C&&!cond()&&n++<s*30)pasoCombate(1/30);return!!(C&&cond())}`;
   /* con diálogos: A1 → J1 → (Saltar el prólogo, en la pausa) → A2 entera → mapa */

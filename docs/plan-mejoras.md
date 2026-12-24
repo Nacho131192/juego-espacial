@@ -11,7 +11,7 @@ Escrito el 24-12-2026 tras revisar la versión 0.54.5 de principio a fin. **Idea
 | 4 | Terreno sólido y objetivos | grande | hecha (0.55.0), falta jugarla |
 | 5 | La nave decide: posturas, habilidad por estilo y experiencia | mediana | hecha (0.56.0), falta jugarla |
 | 6 | Mapa y tripulación | mediana | hecha (0.57.0), falta jugarla |
-| 7 | Estaciones, eventos y caras | grande | pendiente |
+| 7 | Estaciones, eventos y caras | grande | hecha (0.58.0), falta jugarla |
 | 8 | Para todos y en todas partes: mando, dificultad, móvil | mediana | pendiente |
 
 ---
@@ -76,12 +76,13 @@ Todo en `js/condiciones.js`.
 - **Siete condiciones** en uno de cada tres combates: a oscuras, bodega llena, guardia de élite, en alerta, tormenta iónica, campo minado y polvorín. Se ven en la carta y al llegar, con su riesgo y su premio. El simulador gana algo menos con ellas y cobra entre un 30 % y un 70 % más.
 - **Moral:** con más del 70 %, cada tripulante hace un 10 % más de daño; con menos del 35 %, un 10 % menos. Se lee en su tarjeta.
 
-## Fase 7 · Estaciones, eventos y caras (pendiente)
-- Interior ilustrado y tendero propio en las estaciones de cada campaña.
-- Doce escenarios que, combinados con retratos, ilustran los eventos.
-- Cazas enemigos propios de cada campaña y cristal del título en píxel.
-- Elección de capitán con su habilidad y sus atributos.
-- Antes de hacer nada, varias alternativas para elegir.
+## Fase 7 · Estaciones, eventos y caras (hecha)
+- **Láminas** (`juego/img/`, 31 imágenes, 3,5 MB; cada una se descarga solo cuando hace falta): las monta `herramientas/laminas/genera.js` con los decorados, los personajes y la luz de las películas. Pintarlas dentro del juego costaría varios segundos cada vez. `js/laminas.js` dice cuál va en cada sitio.
+- **Una estación por campaña, con su tendero:** el taller de Marga Tuercas (Cinturón), el puesto de la Hermana Salma dentro de una mandíbula (Leviatán), el refugio del Sargento Dovo (Enjambre), el taller de Ilo el Tallador (Velo) y el depósito del Custodio (Arca). Y El Mudo, en el mercado negro. Hablan al cambiar de pestaña y al comprar, y comentan tu fama con los mercantes.
+- **Veinticinco escenas para los 57 eventos** (el plan pedía doce), con el retrato de quien habla. El resultado sale en la misma maqueta.
+- **Cazas enemigos propios** de cada campaña (`js/cazas-enemigos.js`), ligeros y pesados. Las patrullas de la Armada siguen llevando los suyos.
+- **El cristal del título, en píxel:** contorno duro y caras tramadas.
+- **Elección de capitán** con vida, velocidad, habilidad (y la que se gana con maestría 2) y arma.
 
 ## Fase 8 · Para todos y en todas partes (pendiente)
 - Mando, dificultad (Grumete, Marinero, Capitán) y teclas configurables. La dificultad fácil da los mismos trofeos; las marcas, solo para Capitán.

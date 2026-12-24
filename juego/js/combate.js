@@ -61,7 +61,7 @@ function spawnEn(k,x,y,elite){const E=ENEM[k],sc=escala(),m=(elite?3:1)*(E.jefe?
  if(C.cfg.prisa){e.sp*=C.cfg.prisa;e.dano*=C.cfg.prisa}
  /* mulDano0: el daño que recibe desde que aparece, antes de que su IA lo ajuste (p. ej. un jefe que solo se hiere en un momento, mientras entra en escena) */
  if(E.mulDano0!==undefined)e.mulDano=E.mulDano0;
- if(spr[k+'A']&&esArmada(C.cfg))e.sk=k+'A';C.en.push(e);return e}
+ const cc=cazaCamp(k,C.cfg);if(cc&&spr[cc])e.sk=cc;else if(spr[k+'A']&&esArmada(C.cfg))e.sk=k+'A';C.en.push(e);return e}
 const esArmada=c=>c.tipo==='patrulla'||!!c.armada||c.jefe==='acorazado'||c.jefe==='centinela';
 function puntoSpawn(){const m=C.cfg.modo;
  if(m==='A'){const[x,y]=pick(LOCKS);return[x+(Math.random()-.5)*16,y+(Math.random()-.5)*16]}

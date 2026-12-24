@@ -89,7 +89,7 @@ function registrarBase(){
  ea('ojo');regN('reina');
  /* naves: se amplían al registrarlas (ESC_CAZA para las pequeñas, ESC_NAVE para las grandes) */
  const cz=(k,P)=>reg(k,54,51,()=>SCN(P,ESC_CAZA)),gr=(k,w,h,P)=>reg1(k,Math.ceil(w*ESC_NAVE),Math.ceil(h*ESC_NAVE),SCN(P,ESC_NAVE));
- cz('caza',CAZA());cz('caza2',CAZA('#3a7a72',1));cz('cazaA',CAZA_A());cz('caza2A',CAZA_A(1));
+ cz('caza',CAZA());cz('caza2',CAZA('#3a7a72',1));cz('cazaA',CAZA_A());cz('caza2A',CAZA_A(1));registraCazasCamp();
  gr('fragata',54,51,FRAGATA());gr('fragataA',54,51,FRAGATA_A());gr('acorazado',128,84,ACORAZADO());
  ea('escudero');reg('kami',30,26,f=>T(KAMI(f),0,1));ea('cura');reg('torreta',30,31,TORRETA);
  regN('nodriza');regN('larva');reg1('minador',54,51,SCN(MINADOR(),ESC_CAZA));reg1('mina',10,10,MINA);

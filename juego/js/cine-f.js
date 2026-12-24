@@ -50,6 +50,19 @@ const estadoCarta=()=>{const L=typeof LEG!=='undefined'?LEG:{},g=L.ganadas||{},f
  const c={1:'n',6:'n'};let luces=[];if(arca&&fin!=='cruzar')for(const k of[0,2,3,4,5])c[k]='a';
  else{for(const[k,[i,p]]of Object.entries(CARA))if(fr.includes(k)){c[i]=p;luces.push(k==='eco'?'125,220,247':k==='zumbido'?'125,255,154':'110,160,255')}else if(fr.length)c[i]='a';if(fr.length){c[0]='a';c[3]='a'}}
  return{caras:c,roja:!fr.length&&!arca,grietas:arca?.22:fr.length||g.ojorojo||(L.rec&&L.rec.victorias>0)?1:0,vacio:arca&&fin==='cruzar',gris:arca&&fin!=='cruzar',luces:luces.length?luces:['255,77,109']}};
+/* el cristal en píxel, como el resto del título: se dibuja a un punto por unidad, se quitan los bordes suaves y se trama cada cara
+   con la luz de arriba a la izquierda. Se repinta 15 veces por segundo, que es como giraría un dibujo hecho a mano */
+let gemP=null,gemX=null,gemN=-1;const GW=100,GH=140,GX=50,GY=59;
+const gemaPixel=(g,cx,cy,rad,t,o)=>{if(!gemP){gemP=document.createElement('canvas');gemP.width=GW;gemP.height=GH;gemX=gemP.getContext('2d',{willReadFrequently:true})}
+ const n=Math.floor(t*15);if(n!==gemN){gemN=n;gemX.clearRect(0,0,GW,GH);CINE.gema(gemX,GX,GY,rad,n/15*.25,o);const I=gemX.getImageData(0,0,GW,GH),d=I.data;
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const k=(j*GW+i)*4;if(d[k+3]<130){d[k+3]=0;continue}d[k+3]=255;
+   const b=(i-GX)/rad*.5+(j-GY)/rad*.34,tr=(BY[((j&3)<<2)|(i&3)]+.5)/16-.5,v=-b*1.15+tr*.9,m=v>.42?1.13:v<-.42?.8:1;
+   /* once niveles por canal: cada cara se queda en dos o tres tonos, sin degradado */
+   for(let c=0;c<3;c++)d[k+c]=Math.min(255,Math.round(d[k+c]*m/23)*23)}
+  /* canto claro arriba a la izquierda, justo por dentro del contorno */
+  const a=(i,j)=>i<0||j<0||i>=GW||j>=GH?0:d[(j*GW+i)*4+3];for(let j=2;j<GH-2;j++)for(let i=2;i<GW-2;i++){const k=(j*GW+i)*4;if(!d[k+3])continue;if(!a(i-1,j)||!a(i+1,j)||!a(i,j-1)||!a(i,j+1)){d[k]=12;d[k+1]=14;d[k+2]=24}else if(!a(i-2,j)||!a(i,j-2)){d[k]=Math.min(255,d[k]+46);d[k+1]=Math.min(255,d[k+1]+46);d[k+2]=Math.min(255,d[k+2]+40)}}
+  gemX.putImageData(I,0,0)}
+ const s=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.drawImage(gemP,Math.round(cx-GX),Math.round(cy-GY),GW,GH);g.imageSmoothingEnabled=s};
 window.cabeceraTitulo=(g,t)=>{const gema=CINE.gema,motivo=CINE.motivo;if(!gema)return;const W2=640,cx=470,cy=128+Math.sin(t*.7)*4,E=estadoCarta(),halo=(x,y,r,col)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)};
  /* el leviatán, muy lejos: una silueta que tarda minuto y medio en cruzar */
  if(!levT){levT=document.createElement('canvas');levT.width=220;levT.height=60;const x=levT.getContext('2d');x.fillStyle='#0a1020';x.beginPath();x.moveTo(8,30);x.bezierCurveTo(40,6,150,4,196,26);x.lineTo(216,14);x.lineTo(210,30);x.lineTo(216,46);x.lineTo(196,34);x.bezierCurveTo(150,54,40,52,8,30);x.fill();x.beginPath();x.moveTo(90,44);x.lineTo(112,58);x.lineTo(120,42);x.fill();x.fillStyle='#16203a';x.fillRect(26,26,3,2)}
@@ -58,8 +71,8 @@ window.cabeceraTitulo=(g,t)=>{const gema=CINE.gema,motivo=CINE.motivo;if(!gema)r
  /* una luz que sale del cristal, cruza la pantalla y vuelve */
  if(!E.gris&&!E.vacio){const per=11,u=(t%per)/per,i=Math.floor(t/per)%E.luces.length;if(u<.5){const k=Math.sin(u/.5*Math.PI),an=Math.floor(t/per)*2.4,x=cx+Math.cos(an)*k*300,y=cy+Math.sin(an)*k*130;halo(x,y,16,`rgba(${E.luces[i]},.8)`);g.fillStyle=`rgba(${E.luces[i]},.5)`;g.fillRect(Math.round(x),Math.round(y),2,2);g.strokeStyle=`rgba(${E.luces[i]},.18)`;g.lineWidth=1;g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.stroke()}}
  g.restore();
- if(E.vacio){g.save();g.globalAlpha=.22;gema(g,cx,cy,40,t*.25,{grietas:0,rojaOn:0,caras:{0:'a',1:'a',2:'a',3:'a',4:'a',5:'a',6:'a'}});g.restore();g.save();g.globalCompositeOperation='lighter';halo(cx,cy,60,'rgba(255,255,255,.34)');g.restore()}
- else gema(g,cx,cy,40,t*.25,{grietas:E.grietas,rojaOn:E.roja?1:0,caras:E.roja?undefined:E.caras});
+ if(E.vacio){g.save();g.globalAlpha=.22;gemaPixel(g,cx,cy,40,t,{grietas:0,rojaOn:0,caras:{0:'a',1:'a',2:'a',3:'a',4:'a',5:'a',6:'a'}});g.restore();g.save();g.globalCompositeOperation='lighter';halo(cx,cy,60,'rgba(255,255,255,.34)');g.restore()}
+ else gemaPixel(g,cx,cy,40,t,{grietas:E.grietas,rojaOn:E.roja?1:0,caras:E.roja?undefined:E.caras});
  /* el motivo de la carta, cada vez que el cristal completa una vuelta */
  const v=Math.floor(t*.25/6.2832);if(v!==vuelta){if(vuelta>=0&&motivo)motivo(.025);vuelta=v}};
 })();
