@@ -247,10 +247,10 @@ EVENTOS.push(
 );
 
 /* ---------- tutorial: consejos la primera vez que ves cada pantalla ---------- */
-/* cada consejo: [destino, texto]. Destino: selector de la interfaz, función que da {x,y} del lienzo, o null (centro) */
+/* cada consejo: [destino, texto]. El texto puede ser una función, si depende de la partida o de con qué se juega. Destino: selector de la interfaz, función que da {x,y} del lienzo, o null (centro) */
 const CONSEJOS={
  mapa:[[()=>{const v=vecinos(P.nodo).map(i=>P.mapa.nodos[i]);if(!v[0])return null;const[x,y]=mapaPos(v[0]);return{x,y,r:22}},'Este es el mapa del sector. Los destinos que parpadean están conectados contigo: tócalos para ver qué hay y cuánto cuesta el salto.'],
-  ['#persec',pers().n+' te persigue. Cada salto sube esta barra; si llega al 100%, te emboscan.'],
+  ['#persec',()=>pers().n+' te persigue. Cada salto sube esta barra; si llega al 100%, te emboscan.'],
   ['.barra-rec','Tus recursos. Cada salto gasta 1 combustible, raciones según la tripulación y sus sueldos.'],
   ['#btn-nave','Con este botón entras a tu nave: mejoras el exterior y las salas, gestionas el hangar y la tripulación, y ves las armas y sinergias del capitán.'],
   [null,'Iconos: estación (tienda), carguero (abordaje), pecio (duelo de naves), planeta (desembarco), señal (evento), estrella roja (lugarteniente) y el jefe al final. Las líneas moradas son atajos por la tormenta.']],
@@ -262,9 +262,12 @@ const CONSEJOS={
  nave2:[['.tabs','Nave: pulsa una sala del plano o una pieza del exterior para ver qué gana y mejorarla. Hangar: tus cazas. Tripulación: tu gente y quién baja contigo. Capitán: armas, sinergias y habilidad. El número verde avisa de lo pendiente.'],
   ['.nv-lado','Tu nave de un vistazo: el casco y el botón de reparar con chatarra, los camarotes, quién baja contigo, las plazas del hangar, la armería y tu capitán.']],
  combate:[['.hud .tl','Tu vida y tu nivel. El botín da experiencia: al subir de nivel eliges una de tres cartas.'],
-  ['#hhab','Tu habilidad especial. Úsala con Espacio o tocando este botón cuando se ilumine.'],
+  ['#hhab',()=>'Tu habilidad especial. Úsala '+(TACTIL?'':'con '+dichoCtl('hab')+' o ')+'tocando este botón cuando se ilumine.'],
   ['.hud .tc','La oleada, el tiempo que queda y las bajas que pide. Si llegas a esa cuota, la oleada acaba antes y cobras un premio. La última solo se gana así.']],
- duelo:[['#hgrupo','En los duelos de naves luchan tus cazas. Si los derriban, repáralos con chatarra en el hangar.'],['#hpos','Las posturas: Fuego dispara más rápido, Defensa carga el escudo y aguanta más, y Huida corre. Cambia cuando lo necesites, también en mitad del combate.'],['#hhab','La habilidad de tu nave. Cada estilo de carguero tiene la suya.']]};
+ duelo:[['#hgrupo','En los duelos de naves luchan tus cazas. Si los derriban, repáralos con chatarra en el hangar.'],['#hpos','Las posturas: Fuego dispara más rápido, Defensa carga el escudo y aguanta más, y Huida corre. Cambia cuando lo necesites, también en mitad del combate.'],['#hhab','La habilidad de tu nave. Cada estilo de carguero tiene la suya.']],
+ /* la primera vez que un arma llega a rango III (lo llama elegirRama, cartas.js, y deja el arma en CONS_ARMA) */
+ evolucion:[[null,()=>{const a=CONS_ARMA,o=EVOS[a.id].obj,n=ARMAS[a.id].n;return P.cap.objetos.includes(o)?`Tu arma «${n}» ya está a rango III y llevas el objeto que la hace evolucionar: ${OBJETOS[o].n}. La carta te saldrá la próxima vez que subas de nivel.`:`Tu arma «${n}» ya está a rango III y todavía puede evolucionar: le falta un objeto, ${OBJETOS[o].n}. Búscalo en las tiendas. Lo tienes apuntado en Tu nave, pestaña Capitán.`}]]};
+let CONS_ARMA=null;
 let CONSJ=null;
 /* consejos de la carta: el recorrido entero la primera vez; si ya lo viste, solo el del botón «Tu nave» */
 function consejosMapa(){consejos((LEG.consejos||[]).includes('mapa')?'botonNave':'mapa')}
@@ -280,7 +283,7 @@ function consejos(id,intento=0){if(OPC.consejos===false||!P)return;LEG.consejos=
  const pon=()=>{const[d,t]=lista[i],J=JUEGO.getBoundingClientRect(),q=J.width/100;let r=null;
   if(typeof d==='function'){const o=d();if(o){const k=J.width/W;r={l:(o.x-o.r)*k,t:(o.y-o.r)*k,w:o.r*2*k,h:o.r*2*k}}}
   else if(d){const el=UI.querySelector(d);if(el){const b=el.getBoundingClientRect();r={l:b.left-J.left,t:b.top-J.top,w:b.width,h:b.height}}}
-  caja.innerHTML=`<span class="tag au">CONSEJO ${i+1}/${lista.length}</span><p>${t}</p><div class="fila"><button class="sec" data-k="no">No más consejos</button><button data-k="ok">${i<lista.length-1?'Siguiente':'Entendido'}</button></div>`;
+  caja.innerHTML=`<span class="tag au">CONSEJO${lista.length>1?' '+(i+1)+'/'+lista.length:''}</span><p>${typeof t==='function'?t():t}</p><div class="fila"><button class="sec" data-k="no">No más consejos</button><button data-k="ok">${i<lista.length-1?'Siguiente':'Entendido'}</button></div>`;
   if(r){const m=.6*q;Object.assign(res.style,{display:'block',left:r.l-m+'px',top:r.t-m+'px',width:r.w+2*m+'px',height:r.h+2*m+'px'})}else res.style.display='none';
   const cw=caja.offsetWidth,ch=caja.offsetHeight;let x,y;
   if(!r){x=(J.width-cw)/2;y=(J.height-ch)/2}

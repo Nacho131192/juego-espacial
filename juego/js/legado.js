@@ -46,6 +46,10 @@ const nivelMaes=id=>{const xp=(LEG.maes||{})[id]||0;return MAES_UMBRAL.filter(u=
 function textoMaes(id){const n=nivelMaes(id),xp=(LEG.maes||{})[id]||0,sig=MAES_UMBRAL[n];
  return`MAESTRÍA ${n}/5${sig?` · ${xp}/${sig}`:''}`}
 
+/* pantalla de fin de partida: los premios de los niveles de maestría recién ganados. La habilidad alternativa va aparte, con su icono */
+function htmlMaesNueva(id,m){if(!m)return'';const[a,b]=m,k=a<2&&b>=2?habAlt(id):null,L=MAES_BONUS.slice(a,b).map((t,i)=>a+i===1&&k?'+40 créditos al zarpar':t);
+ return`<span class="nota au">${CAPITANES[id].fem?'Tu capitana':'Tu capitán'} sube a maestría ${b}: ${L.join(' · ')}.</span>${k?`<div class="hab-nueva"><span class="hn-ico">${im(big(icono(icoHab(k)),30),3.4)}</span><div class="col"><span class="tag cy">HABILIDAD NUEVA</span><b>${HAB[k].n}</b><span class="nota">${HAB[k].d} Elígela en los preparativos, antes de zarpar.</span></div></div>`:''}`}
+
 /* ---------- bitácora ---------- */
 const ENOM={pir:['Bucanero','Pirata de cubierta. Ataca cuerpo a cuerpo.'],franco:['Francotirador','Apunta un segundo con un láser: sal de la línea antes de que dispare.'],granadero:['Granadero','Lanza granadas en arco. Sal del círculo antes de que caigan.'],
  bombardero:['Bombardero','Nave blindada que deja filas de minas a su paso.'],reparador:['Dron reparador','No ataca: repara a las naves cercanas. Derríbalo primero.'],
@@ -232,7 +236,7 @@ function llegadaCaido(n,av){const k=P.caido;
 /* ---------- al terminar una partida ---------- */
 function legadoFin(victoria,ren){
  anotarEquipo();guardarVeteranos();
- LEG.maes=LEG.maes||{};LEG.maes[P.cap.id]=(LEG.maes[P.cap.id]||0)+ren;
+ LEG.maes=LEG.maes||{};const m0=nivelMaes(P.cap.id);LEG.maes[P.cap.id]=(LEG.maes[P.cap.id]||0)+ren;const m1=nivelMaes(P.cap.id);P.maesNueva=m1>m0?[m0,m1]:null;
  /* llegar al último sector con la marca más alta desbloquea la siguiente */
  let nueva=null;if(P.dif===undefined||P.dif==='capitan')if((victoria||ultimoSector())&&(P.marca||0)>=(LEG.marcaMax||0)&&(LEG.marcaMax||0)<5){LEG.marcaMax=(LEG.marcaMax||0)+1;nueva=MARCAS[LEG.marcaMax].n}
  if(victoria)LEG.caido=null;

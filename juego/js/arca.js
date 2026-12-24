@@ -121,7 +121,7 @@ CAMP_DATOS.arca={n:'El Arca',escala:[1.15,1.8,2.1],escEsp:[.75,.95,1.5],escPie:[
   emboscada:()=>({en:{caza:1.4,caza2:.8,fragluz:.5,heraldom:.4},titulo:'¡La Armada de Hask!',armada:1})},
  combates:{},
  sectores:[{n:'La Antesala',d:'Más allá del cementerio: ruinas precursoras de obsidiana y oro, y la flota de la Armada bloqueando el paso.',planeta:'antesala',pc:['#2a2630','#3a3442','#c9a24a'],jefe:'insigniaH',esp:14,mus:14,
-  aviso:'La Armada de Hask bloquea la Antesala con controles. Con la llave abres las puertas precursoras de la carta, y en combate lanzas el pulso de la llave (tecla Q o el botón dorado).',
+  aviso:'La Armada de Hask bloquea la Antesala con controles. Con la llave abres las puertas precursoras de la carta, y en combate lanzas el pulso de la llave (el botón dorado).',
   destinos:destinosArc,mapaListo:ponPuertas,rutaVisible:rutaVisibleArc,dibujaRuta:dibujaPuerta,dibujaMapaExtra:barraLlave,clickBloqueado:clickPuerta,
   trasSalto:(msgs,n)=>premioPuerta(msgs,n),trasGanar:trasGanarArc}]};
 
@@ -139,7 +139,9 @@ const sinPr=id=>!!(C&&C.sin&&C.sin.some(q=>q.id===id));
 const pulso=()=>C&&(C.pulso||(C.pulso={c:0}));
 /* el daño a los enemigos carga el pulso */
 const _golpeArc=golpe;
-golpe=function(e,d,...r){const h=e.hp;_golpeArc(e,d,...r);if(C&&hayPulso()&&e.hp<h&&!e.E.aliado){const q=pulso();if(q.c<1){q.c=Math.min(1,q.c+(h-Math.max(0,e.hp))/PULSO_DANO*(sinPr('pr2')?1.5:1)*(pulsoDebil()?.5:1));if(q.c>=1){sfx('moneda');grito('pulsoListo','¡La llave está cargada! ¡Suelta el pulso con la Q o el botón dorado!')}}}};
+/* con qué se suelta, según se juegue: el botón de la pantalla, la tecla elegida o el mando */
+const dichoPulso=()=>TACTIL?'el botón dorado':PAD.on?dichoCtl('pulso'):dichoCtl('pulso')+' o el botón dorado';
+golpe=function(e,d,...r){const h=e.hp;_golpeArc(e,d,...r);if(C&&hayPulso()&&e.hp<h&&!e.E.aliado){const q=pulso();if(q.c<1){q.c=Math.min(1,q.c+(h-Math.max(0,e.hp))/PULSO_DANO*(sinPr('pr2')?1.5:1)*(pulsoDebil()?.5:1));if(q.c>=1){sfx('moneda');grito('pulsoListo','¡La llave está cargada! ¡Suelta el pulso con '+dichoPulso()+'!')}}}};
 function lanzarPulso(){if(!C||C.estado!=='jugando'||!hayPulso())return;const q=pulso();if(q.c<1)return;q.c=0;const p=C.pl,k=(sinPr('pr3')?2:1)*(pulsoDebil()?.5:1);
  /* Zumbido */
  for(const e of C.en)if(e.hp>0&&!e.E.jefe&&Math.hypot(e.x-p.x,e.y-p.y)<(C.ship?200:160))e.aturdido=(BICHOS_ENJ.includes(e.k)?5:2.5)*k;
@@ -150,7 +152,7 @@ function lanzarPulso(){if(!C||C.estado!=='jugando'||!hayPulso())return;const q=p
  C.ondasPulso=[{x:p.x,y:p.y,r:6,t:0}];sfx('escudo');banner('PULSO DE LA LLAVE',1);C.pulsosLlave=(C.pulsosLlave||0)+1}
 GANCHOS.push({
  actualiza(dt){if(!hayPulso())return;const p=C.pl;if(!p)return;pulso();
-  if(pulsoDebil())grito('pulsoArcap','¡La nave Arca lleva el pulso de la llave! Se carga al hacer daño, más despacio que en el Arca. ¡Suéltalo con la Q o el botón dorado!');
+  if(pulsoDebil())grito('pulsoArcap','¡La nave Arca lleva el pulso de la llave! Se carga al hacer daño, más despacio que en el Arca. ¡Suéltalo con '+dichoPulso()+'!');
   /* el escudo del Reflejo devuelve las balas que se acercan */
   if(C.reflejo>0){C.reflejo-=dt;const R=C.ship?46:30;for(const b of C.eb)if(b.life>0&&Math.hypot(b.x-p.x,b.y-p.y)<R){b.life=0;C.bl.push({x:b.x,y:b.y,vx:-b.vx*1.3,vy:-b.vy*1.3,col:'#7ddcf7',life:1.2,dmg:Math.max(2,b.dmg*1.5)*C.cs.dano,perf:1,hit:[]});C.devueltas=(C.devueltas||0)+1}}
   for(const o of C.ondasPulso||[]){o.t+=dt;o.r+=420*dt}if(C.ondasPulso)C.ondasPulso=C.ondasPulso.filter(o=>o.t<.9);
@@ -703,7 +705,7 @@ Object.assign(IA_NUEVAS,{
   if(e.abierto>0)e.abierto-=dt;e.mulDano=e.abierto>0?2:.2;
   grito('guardianP','¡Las balas apenas le hacen nada! ¡Carga el pulso de la llave y suéltalo para abrirle la máscara!');
   /* la puerta, detrás, carga la llave poco a poco */
-  const q=pulso();if(q.c<1){q.c=Math.min(1,q.c+dt*.05);if(q.c>=1){sfx('moneda');grito('pulsoListo','¡La llave está cargada! ¡Suelta el pulso con la Q o el botón dorado!')}}
+  const q=pulso();if(q.c<1){q.c=Math.min(1,q.c+dt*.05);if(q.c>=1){sfx('moneda');grito('pulsoListo','¡La llave está cargada! ¡Suelta el pulso con '+dichoPulso()+'!')}}
   if(f==='zumbido'){e.s1=(e.s1??1)-dt;if(e.s1<=0){e.s1=4;for(let i=0;i<4;i++)if(C.en.length<16)spawnEn(i%2?'zangano':'bug',e.x+(Math.random()-.5)*220,e.y+70);grito('guardianZ','¡La gema verde llama al Enjambre! ¡El pulso los deja quietos!')}}
   if(f==='reflejo'){e.s2=(e.s2??1)-dt;if(e.s2<=0){e.s2=7;for(const s of[-1,1])if(C.en.filter(o=>o.k==='copiaG'&&o.hp>0).length<4)spawnEn('copiaG',e.x+s*130,e.y+50);grito('copias','¡Copias de cristal del Guardián! ¡Se rompen con poco!')}}
   if(f==='eco'){e.s3=(e.s3??1)-dt;if(e.s3<=0){e.s3=2.4;ondaK(e.x,e.y+20,420,e.dano*.8,COL_FRAG.eco,120);sfx('escudo',e.x);grito('ecoG','¡Ondas del Eco! ¡Crúzalas con la embestida!')}}

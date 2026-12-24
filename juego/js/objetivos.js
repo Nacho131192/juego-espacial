@@ -66,7 +66,10 @@ function huida(e,dt){const M=C.mis,p=C.pl;if(M.t<=0){const S=C.cfg.modo==='A'?LO
   if(Math.hypot(q[0]-e.x,q[1]-e.y)<20||M.t<-7){e.sucked=1;e.hp=0;pierdeMision('SE ESCAPA CON LA PAGA');return[0,0]}return[Math.atan2(q[1]-e.y,q[0]-e.x),e.sp*1.3]}
  const d=Math.hypot(e.x-p.x,e.y-p.y)||1;let ax=(e.x-p.x)/d*Math.max(.15,1-d/230),ay=(e.y-p.y)/d*Math.max(.15,1-d/230);const m=60;ax+=Math.max(0,1-e.x/m)*1.5-Math.max(0,1-(CW-e.x)/m)*1.5;ay+=Math.max(0,1-(e.y-20)/m)*1.5-Math.max(0,1-(CH-20-e.y)/m)*1.5;
  const g=C.t*.7+e.wob;ax+=Math.cos(g)*.35;ay+=Math.sin(g)*.35;return[Math.atan2(ay,ax),e.sp*(d<170?1.18:.7)]}
-function actualizaMision(dt){actualizaVivos(dt);const M=C.mis,p=C.pl;if(!M)return;
+function actualizaMision(dt){actualizaVivos(dt);const M=C.mis,p=C.pl;
+ /* quien empieza por un duelo de naves aún no ha visto el consejo de los combates a pie, que es el que cuenta lo de las bajas */
+ if(C.cuota>0&&C.t>2&&C.inter<=0&&!(LEG.consejos||[]).includes('combate'))grito('cuota','¡Arriba pone las bajas que nos piden! Si llegamos, la oleada acaba antes y hay premio. ¡La última solo se gana así!');
+ if(!M)return;
  if(M.est==='espera'){if(C.inter<=0&&!C.puerta&&C.trans<=0&&C.t>1.2)montaMision();return}
  if(M.k==='sabotear'&&M.est==='activa'){const v=C.en.filter(e=>e.E.deObj&&e.hp>0).length;M.h=M.n-v;if(!v)ganaMision()}
  else if(M.k==='rescatar'&&M.est==='activa'){const d=Math.hypot(M.x-p.x,M.y-p.y);if(d<38)M.p+=dt/3;else M.p=Math.max(0,M.p-dt*.1);if(M.p>=1){ganaMision();boom(M.x,M.y,14);

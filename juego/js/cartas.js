@@ -101,7 +101,7 @@ const MEJ_HAB={
  metralla:[{id:'met_fuego',n:'Tierra quemada',d:'Cada granada deja el suelo ardiendo dos segundos.'},{id:'met_punteria',n:'Buena puntería',d:'Las granadas caen sobre los enemigos que tengas a la vista, no a tu alrededor.'}],
  abanico:[{id:'aba_contagio',n:'Contagio',d:'Quien muere envenenado por tus dardos pasa el veneno a los de alrededor.'},{id:'aba_vuelta',n:'Vuelta completa',d:'Doce dardos más te cubren los lados y la espalda.'}],
  danza:[{id:'dan_descanso',n:'Sin descanso',d:'Cada enemigo que cae añade un latigazo más, hasta diez en total.'},{id:'dan_paso',n:'Paso de baile',d:'Con cada latigazo saltas junto a un enemigo distinto y cortas también a los que tenga al lado.'}],
- oro:[{id:'oro_fondo',n:'Bolsa sin fondo',d:'Suelta diez bombas en vez de seis.'},{id:'oro_cebo',n:'Cebo',d:'La bolsa espera un segundo en el suelo: los enemigos van a por ella, sin atacar, y entonces estalla.'}]
+ oro:[{id:'oro_fondo',n:'Bolsa sin fondo',d:'Suelta diez bombas en vez de seis.'},{id:'oro_cebo',n:'Cebo',d:'La bolsa espera un segundo en el suelo: los enemigos van a por ella, sin atacar, y entonces estalla. Los jefes no pican.'}]
 };
 const mejorasHab=k=>MEJ_HAB[k]||[];
 /* partidas guardadas antes de la 0.62: las dos mejoras genéricas pasan a ser las propias de la habilidad que se lleve */
@@ -136,7 +136,7 @@ function aplicarCarta(c){const v0=statsCap(P).vidaMax;if(c.ap)c.ap();
 const recargaHab=(k,ship)=>HAB[k].cd*(ship?(nhm('nh_rapida')?.8:1):1-.3*Math.min(1,tieneEsp(P,'reloj')));
 const armaSinRama=()=>P&&P.cap.armas.find(a=>(a.t||1)>=3&&RAMAS_ARMA[a.id]&&!a.r);
 /* elegir la rama de un arma que acaba de llegar a rango III */
-function elegirRama(a,cb){sfx('nivel');mostrarSubida(RAMAS_ARMA[a.id].map(r=>({...r,tipo:'Rama de arma',rar:'epica',ico:ARMAS[a.id].icono})),r=>{a.r=r.id;cb&&cb(r)},{tit:'Elige la rama de tu arma',tag:ARMAS[a.id].n.toUpperCase()+' A RANGO III'})}
+function elegirRama(a,cb){sfx('nivel');mostrarSubida(RAMAS_ARMA[a.id].map(r=>({...r,tipo:'Rama de arma',rar:'epica',ico:ARMAS[a.id].icono})),r=>{a.r=r.id;cb&&cb(r);if(EVOS[a.id]&&!a.ev){/* con la carta cerrada; si hay otra subida esperando, lo intenta después */CONS_ARMA=a;const e0=escena,va=n=>setTimeout(()=>{if(!P||escena!==e0)return;if(escena==='mapa'||C&&C.estado==='jugando')consejos('evolucion');else if(n)va(n-1)},500);va(20)}},{tit:'Elige la rama de tu arma',tag:ARMAS[a.id].n.toUpperCase()+' A RANGO III'})}
 /* ramas pendientes (compras y fusiones): se eligen en cuanto se vuelve al mapa sin nada más abierto */
 function ramasPendientes(){if(!P||escena!=='mapa'||!armaSinRama())return;if(UI.querySelector('.capa')||(typeof CONSJ!=='undefined'&&CONSJ)){setTimeout(ramasPendientes,700);return}
  const a=armaSinRama();elegirRama(a,r=>{guardar();toast(ARMAS[a.id].n+': '+r.n+'.');alEsc=menuPausa;setTimeout(ramasPendientes,200)})}

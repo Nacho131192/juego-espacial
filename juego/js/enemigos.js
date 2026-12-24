@@ -50,7 +50,7 @@ function enterrar(e){e.st=0;e.bajo=1;e.sk='monticulo';e.t=0}
 const GRITO_VECES=3;
 /* avisos gritados. La primera vez que se ve algo nuevo sale una ficha que detiene el combate hasta que se pulsa (fichaAviso);
    las siguientes, solo el bocadillo. Los bocadillos hacen cola, duran según lo largo que sea el texto y se parten en líneas */
-const SOLO_BOCADILLO=['ordenMal','coroMal','criaMuerta','puerta','cerrRmedio','vennLlama','patrulla','archGuard','archEcos'];
+const SOLO_BOCADILLO=['cuota','ordenMal','coroMal','criaMuerta','puerta','cerrRmedio','vennLlama','patrulla','archGuard','archEcos'];
 /* gritos cuyo enemigo tiene otro nombre en la bitácora */
 const GRITO_EN={sello:'selloP',minas:'minador',peces:'pez',colmenaFlot:'colmenaflot',saco:'sacoesp',langostas:'langosta',crias:'cria'};
 const durGrito=tx=>Math.max(3.5,Math.min(7,2+tx.length*.07));

@@ -1189,6 +1189,19 @@ const PRUEBAS={
    for(const k in HAB){if(k==='andanada')continue;for(const m of mejorasHab(k)){P.hab=k;P.cap.hm=[m.id];C=null;P.cap.armas=[{id:'pistola',t:1}];iniciarCombate({...combateDe('planeta',1),cuota:99,sinTerreno:1},()=>{});C.pl.hp=C.pl.max=9999;for(let i=0;i<60;i++)pasoCombate(1/30);C.pl.hab=0;usarHab(1,0);for(let i=0;i<90;i++)pasoCombate(1/30);if(!C||C.estado==='fin')e.push(k+'/'+m.id+' rompe el combate')}}
    P.hab=null;P.cap.hm=['emb_doble'];C=null;iniciarCombate({...combateDe('planeta',1),sinTerreno:1},()=>{});C.pl.hab=0;usarHab(1,0);if(!(C.pl.hab<.5))e.push('doble carga: no deja repetir');usarHab(1,0);if(!(C.pl.hab>2))e.push('doble carga: no se gasta');C=null;return e});
   afirmar(!r.length,r.join(' | '));return p},
+ 'avisos al jugador: la tecla de verdad, la maestría ganada, la cuota en los duelos y las evoluciones':async b=>{const p=await abrir(b);await partida(p);
+  /* la tecla: de serie, cambiada y con mando */
+  const r=await p.evaluate(()=>{const e=[],t=()=>CONSEJOS.combate.find(q=>q[0]==='#hhab')[1](),dice=(x,...L)=>{const v=t();for(const q of L)if(!v.includes(q))e.push(x+': «'+v+'»')};
+   dice('de serie','con Espacio');OPC.teclas={hab:'f',pulso:'g'};dice('cambiada','con la F');if(!dichoPulso().startsWith('la G'))e.push('pulso: '+dichoPulso());PAD.on=1;dice('mando','el botón A');if(dichoPulso()!=='el botón X')e.push('pulso con mando: '+dichoPulso());PAD.on=0;delete OPC.teclas;
+   /* maestría: del nivel 1 al 2 enseña la habilidad alternativa; sin subir, nada */
+   for(const c in CAPITANES){P.cap.id=c;LEG.maes[c]=60;legadoFin(false,40);const h=htmlMaesNueva(c,P.maesNueva);if(!h.includes(HAB[habAlt(c)].n)||!h.includes('maestría 2'))e.push('maestría de '+c+': '+h)}legadoFin(false,5);if(P.maesNueva||htmlMaesNueva('varo',P.maesNueva))e.push('avisa sin haber subido');LEG.maes.varo=85;P.cap.id='varo';legadoFin(false,80);if(!P.maesNueva||htmlMaesNueva('varo',P.maesNueva).includes('hab-nueva'))e.push('el nivel 3 vuelve a enseñar la habilidad');
+   /* la cuota: solo en quien no ha visto el consejo de los combates a pie */
+   LEG.fichas=new Proxy({},{get:()=>1});for(const[cons,n]of[[[],1],[['combate'],0]]){LEG.consejos=cons;LEG.gritos={};C=null;iniciarCombate({...combateDe('pecio',1),mision:null},()=>{});C.pl.hp=C.pl.max=9999;for(let i=0;i<150;i++){C.estado='jugando';pasoCombate(1/30)}if((LEG.gritos.cuota||0)!==n)e.push('cuota: '+LEG.gritos.cuota+' avisos en vez de '+n)}C=null;return e});
+  afirmar(!r.length,r.join(' | '));
+  /* al elegir rama sale el consejo de la evolución, con su objeto, y una sola vez */
+  await p.evaluate(()=>{OPC.consejos=true;LEG.consejos=['combate','mapa','botonNave'];P.cap.objetos=[];P.cap.armas=[{id:'sable',t:3},{id:'escopeta',t:2}];irMapa();elegirRama(P.cap.armas[0],()=>{})});await esperar(200);await p.click('.carta-niv');await p.waitForSelector('#consejo',{timeout:4000});
+  const t=await p.evaluate(()=>document.querySelector('#consejo p').textContent);afirmar(t.includes('Sable')&&t.includes('Colmillo'),'el consejo no nombra el arma y su objeto: '+t);await p.click('#consejo [data-k=ok]');
+  await p.evaluate(()=>{P.cap.armas[1].t=3;elegirRama(P.cap.armas[1],()=>{})});await esperar(200);await p.click('.carta-niv');await esperar(1200);afirmar(await p.evaluate(()=>!document.querySelector('#consejo')),'el consejo de la evolución sale dos veces');return p},
  'habilidades alternativas: dos mejoras propias cada una, y lo que hace cada una':async b=>{const p=await abrir(b);await partida(p);
   const r=await p.evaluate(()=>{const e=[];LEG.fichas=new Proxy({},{get:()=>1});LEG.gritos=new Proxy({},{get:()=>9});
    for(const k in HAB){if(HAB[k].nave||!(HAB[k].cap||Object.values(CAPITANES).some(c=>c.hab===k)))continue;const M=mejorasHab(k);if(M.length!==2||M[0].id===M[1].id)e.push(k+' no tiene dos mejoras propias');if(!ICON[icoHab(k)])e.push(k+' no tiene icono')}

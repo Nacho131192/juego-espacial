@@ -513,6 +513,13 @@ body.sinscan .mapa .crt-capa::after{background:linear-gradient(165deg,rgba(255,2
 #ui .leg-rama{display:flex;flex-direction:column;gap:.45cqw}
 #ui .leg-rama-t{display:flex;align-items:center;gap:.5cqw;font:400 max(.9cqw,8px) Silkscreen,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--r)}
 #ui .leg-rama-t::before{content:"";width:.8cqw;height:.8cqw;background:var(--r);border-radius:.15cqw}
+/* fin de partida: la habilidad alternativa recién ganada */
+#ui .hab-nueva{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1cqw;align-items:center;padding:.6cqw .9cqw;background:linear-gradient(180deg,#13242e,#0d161d);border:1px solid #2f6a80;box-shadow:inset 0 0 0 1px #0008,0 0 1.4cqw #5cc8e822}
+#ui .hab-nueva .hn-ico{display:grid;place-items:center;width:4.4cqw;height:4.4cqw;background:#05070a;border:1px solid #24404c}
+#ui .hab-nueva .col{gap:.15cqw}
+#ui .hab-nueva .tag{color:#5cc8e8}
+/* en el móvil no cabe todo: los botones se quedan a la vista mientras se desliza lo demás */
+@media (max-height:520px){#ui .modal.victoria>.fila:last-child,#ui .modal.derrota>.fila:last-child{position:sticky;bottom:-2cqw;z-index:2;margin:0 -1cqw -2cqw;padding:.8cqw 1cqw 1.2cqw;background:linear-gradient(180deg,#171c2400,#171c24 26%)}}
 #ui .leg-fila{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.8cqw;align-items:center;min-height:3.6cqw;padding:.5cqw .7cqw;background:linear-gradient(180deg,#1b2028,#13171d);border:1px solid #06080b;border-radius:.4cqw;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 #ui .leg-fila.on{border-color:#2f6b47;box-shadow:inset 0 0 0 1px #2f6b47}
 #ui .leg-fila.bloq{opacity:.55}

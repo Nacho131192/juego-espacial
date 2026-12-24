@@ -18,6 +18,8 @@ const nomTecla=k=>NOM_TECLA[k]||k.toUpperCase();
 /* cómo se llama ahora mismo el control de una acción: el botón del mando si se está jugando con él, o su tecla */
 const BOTON_DE={hab:'A',pulso:'X',post:'RB',pausa:'START'};
 const etiquetaCtl=a=>PAD.on&&BOTON_DE[a]?BOTON_DE[a]:nomTecla(teclaDe(a)).toUpperCase();
+/* lo mismo, para decirlo dentro de una frase: «con Espacio», «con la Q», «con el botón A» */
+const dichoCtl=a=>{const n=nomTecla(teclaDe(a));return PAD.on&&BOTON_DE[a]?'el botón '+BOTON_DE[a]:n.length>1?n:'la '+n};
 /* cambia la tecla de una acción; si ya la usaba otra, se intercambian */
 function cambiaTecla(a,k){k=k.toLowerCase();if(k==='escape'||!ACCIONES[a])return false;const antes=teclaDe(a),otra=Object.keys(ACCIONES).find(b=>b!==a&&teclaDe(b)===k);
  OPC.teclas={...(OPC.teclas||{}),[a]:k};if(otra)OPC.teclas[otra]=antes;guardarOpc();for(const t in TECLAS)TECLAS[t]=0;return true}
