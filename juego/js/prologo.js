@@ -5,7 +5,7 @@
 const VOZ_DIR='audio/voces/prologo/';
 
 /* ---------- voces: se cargan antes de empezar; si no se puede usar WebAudio (p. ej. abriendo el archivo en local), con <audio> ---------- */
-function cargarVoz(nombre){const url=VOZ_DIR+nombre+'.mp3',vol=()=>Math.min(1,(OPC.sonido??.6)*1.5);
+function cargarVoz(nombre){const url=VOZ_DIR+nombre+'.mp3',vol=volVoz;
  const porElemento=()=>new Promise(res=>{const a=new Audio(url);a.preload='auto';let hecho=0;const fin=d=>{if(hecho)return;hecho=1;res({dur:d,play:()=>{a.currentTime=0;a.volume=vol();a.play().catch(()=>{});return()=>a.pause()}})};
   a.addEventListener('loadedmetadata',()=>fin(isFinite(a.duration)?a.duration:2.5));a.addEventListener('error',()=>fin(0));setTimeout(()=>fin(isFinite(a.duration)&&a.duration?a.duration:2.5),3500)});
  if(!AC||!BUS||location.protocol==='file:')return porElemento();

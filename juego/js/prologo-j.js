@@ -197,7 +197,7 @@ const archVoz=(k,c,fem)=>'j_'+k+(LIN[k].g?'_'+(fem?'f':'m'):'')+'_'+vozId(c.id);
 function dosTripulantes(){const tr=(P.trip||[]).slice(0,2);for(const id of['brask','ondo','rook','ixa']){if(tr.length>=2)break;if(tr.some(c=>c.id===id))continue;const c={id,n:TRIPS[id].n,rol:TRIPS[id].rol};registrarTrip(c);tr.push(c)}return tr}
 function cargaVocesJ(){if(typeof cargarVoz!=='function')return;const fem=!!CAPITANES[P.cap.id].fem,tr=dosTripulantes(),pide=n=>{if(!VJ[n])cargarVoz(n).then(v=>{VJ[n]=v}).catch(()=>{})};
  for(const k in LIN)pide(archVoz(k,tr[LIN[k].q-1],fem));pide('j_ojo_meg1');pide('j_ojo_meg2')}
-const tocaVoz=n=>{const v=VJ[n];if(!v||!v.dur||!OPC.sonido)return[0,null];try{return[v.dur,v.play()]}catch(e){return[0,null]}};
+const tocaVoz=n=>{const v=VJ[n];if(!v||!v.dur||!volVoz())return[0,null];try{return[v.dur,v.play()]}catch(e){return[0,null]}};
 
 /* decir(k): lo pone en cola; no se pisan unas voces a otras. `fija`: el bocadillo se queda hasta que se supera el paso */
 function decir(k,o={}){const pj=C.pj,it={k,fija:!!o.fija,paso:pj.paso};if(o.urg){pj.colaV.length=0;habla(it)}else pj.colaV.push(it)}
@@ -490,7 +490,7 @@ GANCHOS.push({
  dibujaAire(g){const t=tramo();if(!t||!C.pj)return;if(t==='j1'){g.save();g.globalCompositeOperation='source-over';g.globalAlpha=1;aireJ1(g);g.restore()}else aireJ2(g)}});
 
 /* al subir de nivel en J1, el tripulante 2 lo celebra dentro del propio panel de mejoras */
-{const _ms=mostrarSubida;mostrarSubida=function(op,cb){_ms(op,cb);if(tramo()!=='j1'||!C.pj||C.pj.nivelHecho)return;const pj=C.pj;pj.nivelHecho=1;pj.subio=1;/* en el prólogo se sube un nivel, este: lo que se recoja después llena la barra, pero no abre otro panel en mitad de la defensa */C.topeXp=1;
+{const _ms=mostrarSubida;mostrarSubida=function(op,cb,o){_ms(op,cb,o);if(tramo()!=='j1'||!C.pj||C.pj.nivelHecho)return;const pj=C.pj;pj.nivelHecho=1;pj.subio=1;/* en el prólogo se sube un nivel, este: lo que se recoja después llena la barra, pero no abre otro panel en mitad de la defensa */C.topeXp=1;
   const q=pj.T2,L=LIN.nivel,[d,para]=tocaVoz(archVoz('nivel',q.c,pj.fem));if(pj.vozPara){try{pj.vozPara()}catch(e){}}pj.vozPara=para;pj.colaV.length=0;pj.boc=null;pj.vozFin=pj.T+.4;
   const m=UI.querySelector('.capa:last-child .modal');if(m){const e=document.createElement('p');e.className='grito-pj';e.innerHTML=`<b>${q.c.n.split(' ')[0].toUpperCase()}</b> ${L.t}`;m.insertBefore(e,m.querySelector('.grid'))}}}
 

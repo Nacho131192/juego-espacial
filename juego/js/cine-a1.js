@@ -363,10 +363,9 @@ function cinematicaA1(cb,opc={}){
  if(DEF){Object.assign(TEXTO,DEF.textos||{});Object.assign(QUIEN,DEF.quien||{})}
  const LISTA=PLANOS.filter(Boolean);
  LISTA.forEach(p=>{p.voces=!p.voz?[]:Array.isArray(p.voz[0])?p.voz:[p.voz]});
- /* las voces de las demás películas están en audio/voces/cine (herramientas/voces_cine.py): las del capitán y las del tripulante llevan su nombre.
-    Un tripulante sin voz propia usa la del veterano de su mismo dibujo. */
+ /* Un tripulante sin voz propia usa la del veterano de su mismo dibujo. */
  const vozC=id=>['rook','ondo','ixa','brask'].includes(id)?id:['rook','ondo','ixa','brask'][TRIPS[id]&&TRIPS[id].arte]||'brask';
- /* Segunda tanda (herramientas/voces_cine2.py, en audio/voces/cine2): todas las películas, A1 incluida. El capitán ya no tiene una voz
+ /* Voces (herramientas/voces_cine2.py, en audio/voces/cine2): todas las películas, A1 incluida. El capitán ya no tiene una voz
     por personaje: una masculina y una femenina (las frases propias, como el diario de E5, siguen llevando su nombre). Igual el tripulante:
     tm (Ondo, Brask y los de su dibujo) o tf (Rook, Ixa y los de su dibujo). El jaleo de la cantina sigue en audio/voces/prologo. */
  const gC=fem?'f':'m',tgC=id=>['ondo','brask'].includes(vozC(id))?'tm':'tf';
@@ -374,7 +373,7 @@ function cinematicaA1(cb,opc={}){
   :/^e5_cap[AB]$/.test(n)?n+'_'+cap:/_cap[A-C]?$/.test(n)?n+'_'+gC:/_trip_[mf]$/.test(n)?n+'_'+tgC(tA):n==='a2_narr'||n==='e1_hask2'?n+'_'+gC:n);
  /* como cargarVoz, pero con volumen por frase */
  const cargaClip=n=>(!AC||!BUS||location.protocol==='file:')?cargarVoz(n):fetch(VOZD+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(buf=>({dur:buf.duration,play:(v=1)=>{
-   const sc=AC.createBufferSource(),g=AC.createGain();sc.buffer=buf;g.gain.value=Math.min(1.4,(OPC.sonido??.6)*1.5*v);sc.connect(g);g.connect(BUS.comp);sc.start();return()=>{try{g.gain.setTargetAtTime(0,AC.currentTime,.03);sc.stop(AC.currentTime+.15)}catch(e){}}}})).catch(()=>cargarVoz(n));
+   const sc=AC.createBufferSource(),g=AC.createGain();sc.buffer=buf;g.gain.value=Math.min(1.4,volVoz()*v);sc.connect(g);g.connect(BUS.comp);sc.start();return()=>{try{g.gain.setTargetAtTime(0,AC.currentTime,.03);sc.stop(AC.currentTime+.15)}catch(e){}}}})).catch(()=>cargarVoz(n));
  const necesarias=[...new Set(LISTA.flatMap(p=>p.voces.map(v=>v[0])))],VOCES={};
  /* SONIDO PROPIO de las películas (hecho con chirp en herramientas/sonido-cine, en audio/cine-sonido): el ambiente de cada plano
     (p.amb; si no lo dice, el de la película, DEF.ambC; null = ninguno) suena en bucle y funde al cambiar, y los efectos 'fx_…'

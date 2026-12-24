@@ -43,6 +43,9 @@ const stNave=Q=>{Q=Q||P;return Q.nave.st||(SHIPS.find(s=>s.id===Q.nave.id)||SHIP
 /* el Remiendo reparte 13 puntos al azar (entre 1 y 5 por atributo) */
 function statsAzar(){const k=['Casco','Bodega','Hangar','Velocidad','Armas'],o={};k.forEach(x=>o[x]=1);let r=8;while(r>0){const x=pick(k);if(o[x]<5){o[x]++;r--}}return o}
 let OPC=Object.assign({sonido:.6,musica:.5,ambiente:.5,sacudida:true,numeros:true,escaneo:true,consejos:true,dialogos:true},leer(K_OPC,{}));
+/* las voces tienen su propio volumen; quien tenía el sonido a cero las sigue teniendo calladas */
+if(OPC.voces===undefined)OPC.voces=OPC.sonido?.9:0;
+const volVoz=()=>Math.max(0,Math.min(1,OPC.voces??.9));
 /* cada guardado local avisa a la nube (js/nube.js) para que suba una copia */
 const avisaNube=()=>{if(typeof nubeCambio==='function')nubeCambio()};
 const guardarLegado=()=>{escribir(K_LEGADO,LEG);avisaNube()};

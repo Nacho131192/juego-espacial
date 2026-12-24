@@ -2,7 +2,7 @@
    Usan el motor de cine-base.js, el reproductor de cine-a1.js y el puente del carguero de cine-a2a3.js:
    cinematicaPeli('b1', cb) y cinematicaPeli('b2', cb). Guion: docs/guion/02-leviatan.md.
    Colores de la campaña: azul hueso y blanco frío; el único color cálido es el naranja de los balleneros (y el oro del arpón).
-   Las voces están en audio/voces/cine (herramientas/voces_cine.py). */
+   Las voces están en audio/voces/cine2 (herramientas/voces_cine2.py). */
 (()=>{
 const{FW,FH,cl,lerp,ease,rep,azar,h2,ruido,fbm,rampa,tono,q,Lam,chapa,rejilla,liso,tela,U,figura,tinte,figTinte,sn,pisa}=CINE,{puente,roca,comunes}=CINE.X;
 const FRI=[150,190,255],CIA=[150,235,255],NAR=[255,150,70],HUE='#c9c1aa',HUA='#9aa6b4';

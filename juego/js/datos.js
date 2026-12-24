@@ -46,7 +46,7 @@ const SINERGIAS=[
 const etiquetas=armas=>{const c={};for(const a of armas)for(const t of ARMAS[a.id].et||[])c[t]=(c[t]||0)+1;return c};
 const sinergiasDe=armas=>{const c=etiquetas(armas);return SINERGIAS.filter(q=>(c[q.et]||0)>=q.n)};
 const TIER=['','I','II','III'];
-const armaStat=(a)=>{const A=ARMAS[a.id],t=a.t||1;return{...A,dano:A.dano*(1+.65*(t-1)),cd:A.cd*(1-.13*(t-1))}};
+const armaStat=(a)=>{const A=ARMAS[a.id],t=a.t||1;const S={...A,dano:A.dano*(1+.65*(t-1)),cd:A.cd*(1-.13*(t-1))};return(a.r||a.ev)&&typeof modArma==='function'?modArma(S,a):S};
 
 /* ---------- objetos (estadísticas para el resto de la partida) ---------- */
 const OBJETOS={
@@ -70,16 +70,23 @@ const tieneEsp=(P,k)=>P.cap.objetos.filter(o=>OBJETOS[o].esp===k).length;
 
 /* ---------- mejoras al subir de nivel en combate (elige 1 de 3) ---------- */
 const MEJORAS=[
- {id:'vida',n:'Aguante',d:'+5 vida máxima y te curas 5.',ef:{vidaMax:5}},
- {id:'dano',n:'Puntería',d:'+10% daño.',ef:{dano:.1}},
- {id:'cad',n:'Gatillo fácil',d:'+10% cadencia.',ef:{cadencia:.1}},
- {id:'vel',n:'Pies ligeros',d:'+8% velocidad.',ef:{velP:.08}},
- {id:'crit',n:'Ojo de pirata',d:'+6% crítico.',ef:{crit:.06}},
- {id:'iman',n:'Codicia',d:'+35 alcance de recogida.',ef:{iman:35}},
- {id:'regen',n:'Piel dura',d:'+0,3 vida por segundo.',ef:{regen:.3}},
- {id:'alc',n:'Brazo largo',d:'+12% alcance de las armas.',ef:{alcance:.12}},
- {id:'arm',n:'Cuero curtido',d:'Recibes 1 de daño menos.',ef:{armadura:1}},
- {id:'suerte',n:'Olfato de botín',d:'+10% botín.',ef:{suerte:.1}}
+ {id:'vida',ico:'bli',n:'Aguante',d:'+5 vida máxima y te curas 5.',ef:{vidaMax:5}},
+ {id:'dano',ico:'amul',n:'Puntería',d:'+10% daño.',ef:{dano:.1}},
+ {id:'cad',ico:'carg',n:'Gatillo fácil',d:'+10% cadencia.',ef:{cadencia:.1}},
+ {id:'vel',ico:'bota',n:'Pies ligeros',d:'+8% velocidad.',ef:{velP:.08}},
+ {id:'crit',ico:'mira',n:'Ojo de pirata',d:'+6% crítico.',ef:{crit:.06}},
+ {id:'iman',ico:'iman',n:'Codicia',d:'+35 alcance de recogida.',ef:{iman:35}},
+ {id:'regen',ico:'esti',n:'Piel dura',d:'+0,3 vida por segundo.',ef:{regen:.3}},
+ {id:'alc',ico:'rifl',n:'Brazo largo',d:'+12% alcance de las armas.',ef:{alcance:.12}},
+ {id:'arm',ico:'esc',n:'Cuero curtido',d:'Recibes 1 de daño menos.',ef:{armadura:1}},
+ {id:'suerte',ico:'dobl',n:'Olfato de botín',d:'+10% botín.',ef:{suerte:.1}},
+ /* raras: salen menos y cambian más */
+ {id:'elite',ico:'c_elite',rar:'rara',n:'Cazador de coronas',d:'+30% daño contra élites y jefes.',ef:{elite:.3}},
+ {id:'mando',ico:'c_mando',rar:'rara',n:'Voz de mando',d:'La tripulación que te acompaña hace un 30% más de daño.',ef:{mando:.3},si:P=>P.trip.length&&capGrupo(P)>0},
+ {id:'marea',ico:'c_marea',rar:'rara',n:'Cambio de marea',d:'Cada oleada superada te cura 4.',ef:{marea:4}},
+ {id:'reflejos',ico:'c_reflejos',rar:'rara',n:'Reflejos de gato',d:'Tras recibir un golpe eres invulnerable medio segundo más.',ef:{reflejos:.5},si:P=>!P.cap.st.reflejos},
+ {id:'doble',ico:'c_doble',rar:'rara',n:'Filo temerario',d:'+25% daño, pero −5 vida máxima.',ef:{dano:.25,vidaMax:-5}},
+ {id:'golpe',ico:'c_golpe',rar:'rara',n:'Sin cuartel',d:'Los críticos hacen el triple de daño en vez del doble.',ef:{critD:1},si:P=>!P.cap.st.critD}
 ];
 
 /* ---------- roles de tripulación ---------- */
@@ -159,10 +166,10 @@ const ENEM={
  mina:{k:'mina',vida:3,vel:0,dano:7,xp:0,ia:'mina',r:6,fija:1},
  brasa:{k:'brasa',vida:370,vel:30,dano:8,xp:20,ia:'jefe_brasa',r:22,jefe:1,lug:1,n:'MADRE BRASA, LUGARTENIENTE'},
  escarcha:{k:'escarcha',vida:820,vel:20,dano:6,xp:20,ia:'jefe_escarcha',r:26,jefe:1,lug:1,n:'ESCARCHA, LA MADRE DEL VELO'},
- centinela:{k:'centinela',vida:620,vel:30,dano:7,xp:20,ia:'jefe_centinela',r:33,jefe:1,lug:1,nave:1,n:'CORBETA CENTINELA'},
+ centinela:{k:'centinela',vida:620,vel:30,dano:11,xp:20,ia:'jefe_centinela',r:33,jefe:1,lug:1,nave:1,n:'CORBETA CENTINELA'},
  ojo:{k:'ojo',vida:500,vel:38,dano:6,xp:30,ia:'jefe_ojo',r:26,jefe:1,n:'OJO ROJO, REY PIRATA'},
  reina:{k:'reina',vida:950,vel:24,dano:7,xp:30,ia:'jefe_reina',r:34,jefe:1,n:'LA REINA DEL ENJAMBRE'},
- acorazado:{k:'acorazado',vida:1050,vel:18,dano:8,xp:30,ia:'jefe_acor',r:65,jefe:1,nave:1,n:'ACORAZADO DEL ALMIRANTE'}
+ acorazado:{k:'acorazado',vida:1050,vel:18,dano:13,xp:30,ia:'jefe_acor',r:65,jefe:1,nave:1,n:'ACORAZADO DEL ALMIRANTE'}
 };
 
 /* ---------- sectores ---------- */
@@ -199,7 +206,7 @@ function combateDe(tipo,s,extra={}){
  const sec=secDe(s),em=pers().emboscada;
  const C={
   mercante:{modo:'A',fondo:'cubierta',oleadas:3,dur:20,en:{pir:3,dron:1,tir:s>1?1:.4,escudero:s>1?.8:.3,kami:s>2?.6:0,granadero:s>1?.6:.35,franco:s>1?.5:0},botin:'cr',titulo:'Abordaje al carguero',obj:1,salas:['bodega','maquinas','puente']},
-  base:{modo:'A',fondo:'base',oleadas:4,dur:22,en:{pir:3,tir:2,bruto:s>1?1:.5,dron:1,escudero:1,cura:.5,kami:s>1?.6:0,granadero:.6,franco:s>1?.6:0},botin:'cr',titulo:'Asalto a la base pirata',mult:1.6,prisioneros:1,salas:['hangar','pasillo','maquinas','puente']},
+  base:{modo:'A',fondo:'base',oleadas:4,dur:22,en:{pir:3,tir:2,bruto:s>1?1:.5,dron:1,escudero:1,cura:.5,kami:s>1?.6:0,granadero:.6,franco:s>1?.6:0},botin:'cr',titulo:'Asalto a la base pirata',cuota:.85,mult:1.6,prisioneros:1,salas:['hangar','pasillo','maquinas','puente']},
   pecio:{modo:'B',fondo:'espacio',oleadas:3,dur:20,en:{caza:2,caza2:1,minador:s>1?.6:.2,kami:.4,fragata:s>2?.3:0,bombardero:s>1?.3:0},botin:'chatarra',titulo:'Limpieza del pecio',rocas:5},
   planeta:{modo:'C',fondo:sec.planeta,oleadas:3,dur:20,en:{bug:4,dron:s>1?1:0,nodriza:s>1?.7:.3,larva:s>1?.9:.5,escupidor:s>1?.8:.5,excavador:s>1?.6:0},botin:'mineral',titulo:'Desembarco planetario',geiser:1},
   emboscada:{modo:'B',fondo:'nebulosa',oleadas:2,dur:20,en:{caza:2,caza2:2,minador:.5,kami:s>1?.6:.2,fragata:s>1?.5:0,bombardero:s>1?.35:0},botin:'chatarra',titulo:'¡Emboscada!',rocas:3,...(em?em(s,sec):{})},

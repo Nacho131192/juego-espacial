@@ -182,6 +182,8 @@ body.tactil #ui #inicio button.tecla:not(.gr){grid-column:span 4}
  #inicio .ini-cont{padding:1.6cqw 4.5cqw 1.4cqw;grid-template-columns:15cqw minmax(0,1fr) 15cqw;gap:1.2cqw}
  #inicio .ini-teclas{gap:.7cqw}
  #inicio .cuenta-txt,#inicio .ini-rango,#inicio .ini-cab .led{display:none!important}
+ #inicio .ini-teclas .tecla:not(.gr) .led{display:none}
+ #ui #inicio button.tecla:not(.gr){padding:0 .4cqw;justify-content:center;text-align:center;font-size:max(1.15cqw,9px)}
  #inicio .crt{padding:.7cqw .8cqw;gap:.2cqw}
  #inicio .cuenta-bts{margin:auto 0}
  /* «Entrar o registrarse» no cabe en la columna estrecha: basta con «Entrar» */
@@ -640,10 +642,39 @@ body.sinscan .mapa .crt-capa::after{background:linear-gradient(165deg,rgba(255,2
 .rc-todo{font-family:monospace;font-size:max(.9cqw,11px)}
 /* en el móvil (pantalla baja): el botón, del tamaño del dedo, bajo el subtítulo; y el panel, casi a pantalla entera */
 @media (max-height:520px){
- #ui #inicio button.ini-rev{left:8.4cqw;top:auto;bottom:calc(100% + 54px);height:30px;font-size:8px;padding:0 10px}
+ #ui #inicio button.ini-rev{left:8.4cqw;top:auto;bottom:calc(100% + 8px);height:28px;font-size:8px;padding:0 10px}
  .rc-modal{width:min(94cqw,100%)}
  .rc-lista{max-height:none;flex:1 1 auto;min-height:0}
  .rc{display:flex;flex-direction:column;gap:6px;max-height:calc(92cqh - 3cqw)}
  .rc h3{margin:0}
  .rc-nota{min-height:40px}
 }
+
+/* pantalla estrecha: la columna de «Tu nave» pone sus cifras en renglones, para que no se corten */
+@container (max-width:900px){
+ #ui .nv-dos{grid-template-columns:23cqw minmax(0,1fr)}
+ #ui .nv-lado{padding:.8cqw;gap:.6cqw;overflow:auto}
+ #ui .nv-caps{grid-template-columns:1fr;gap:.25cqw}
+ #ui .nv-caps>div{flex-direction:row;justify-content:space-between;align-items:center;padding:.25cqw .7cqw}
+ #ui .nv-caps b{font-size:12px;white-space:nowrap}
+}
+/* ---------- cartas de subida de nivel ---------- */
+#ui .modal.subida{width:min(66cqw,100%);background:linear-gradient(180deg,#161b22,#0d1116);padding:1.4cqw 1.8cqw 1.5cqw}
+.subida .niv-cab{text-align:center;display:flex;flex-direction:column;gap:.2cqw;margin-bottom:.4cqw}
+#ui .subida .niv-cab h3{margin:0;font-size:max(2.6cqw,18px)}
+.mano-cartas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2cqw}
+.mano-cartas.n2{grid-template-columns:repeat(2,minmax(0,20cqw));justify-content:center}
+#ui .carta-niv{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.55cqw;min-height:20.5cqw;padding:.8cqw .9cqw 1.1cqw;border:1px solid #06080b;border-top:.3cqw solid var(--rc);border-radius:.5cqw;background:radial-gradient(90% 46% at 50% 24%,color-mix(in srgb,var(--rc) 17%,transparent),transparent 72%),linear-gradient(180deg,#222932,#13181e);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 .5cqw 1.1cqw rgba(0,0,0,.5);transition:transform .12s,box-shadow .12s;animation:repartir .28s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i)*60ms)}
+@keyframes repartir{from{opacity:0;transform:translateY(2.4cqw) rotate(-2deg)}}
+#ui .carta-niv:hover,#ui .carta-niv:focus-visible{transform:translateY(-.5cqw);border-color:var(--rc);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 1.8cqw color-mix(in srgb,var(--rc) 45%,transparent)}
+.carta-niv .cn-tipo{align-self:stretch;display:flex;justify-content:space-between;font:400 max(.72cqw,7px)/1.2 Silkscreen,monospace;letter-spacing:.06em;text-transform:uppercase;color:#8d97a3}
+.carta-niv .cn-rar{color:var(--rc)}
+.carta-niv .cn-ico{width:9.2cqw;height:8.4cqw;display:grid;place-items:center;border-radius:.4cqw;background:#0a0d11;border:1px solid #05070a;box-shadow:inset 0 0 1.4cqw rgba(0,0,0,.8),0 0 0 1px color-mix(in srgb,var(--rc) 35%,#1a2028)}
+#ui .carta-niv .cn-ico canvas{width:7cqw!important;height:auto!important}
+#ui .carta-niv b{font-size:max(1.9cqw,14px);line-height:1;color:var(--tinta)}
+.carta-niv .cn-txt{font:400 max(1.12cqw,11px)/1.3 "IBM Plex Sans Condensed",sans-serif;color:#b9b4a8}
+#ui .carta-niv.r-leg{border-color:#ffb54788;animation:repartir .28s cubic-bezier(.2,.9,.3,1.2) both,brilloLeg 2s ease-in-out .4s infinite}
+@keyframes brilloLeg{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 2.2cqw rgba(255,181,71,.55)}}
+.niv-pie{display:flex;justify-content:center;align-items:center;gap:1.2cqw;margin-top:.9cqw}
+@container (max-width:900px){#ui .modal.subida{width:min(92cqw,100%)}#ui .carta-niv{min-height:0;gap:3px}.carta-niv .cn-ico{width:52px;height:44px}#ui .carta-niv .cn-ico canvas{width:38px!important}}
+@media (prefers-reduced-motion:reduce){#ui .carta-niv,#ui .carta-niv.r-leg{animation:none}}

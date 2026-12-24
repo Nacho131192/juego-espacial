@@ -3,6 +3,7 @@
    algo se atasca, no aparece donde debe o salta un error de JavaScript.
    Uso:  node pruebas/ejecutar.js            todas las pruebas
          node pruebas/ejecutar.js combate    solo las que contienen «combate» en el nombre
+         node pruebas/ejecutar.js --parte=1/4   la primera de cuatro partes (para pasarlas a la vez)
    Con --lento se mide además el tiempo de generar los escenarios con la CPU 4 veces más lenta (móvil de gama media). */
 const path=require('path');
 let chromium,devices;
@@ -10,6 +11,8 @@ try{({chromium,devices}=require('playwright'))}catch(e){console.error('Falta Pla
 const URL_JUEGO='file://'+path.resolve(__dirname,'../juego/index.html').replace(/\\/g,'/');
 const filtro=process.argv.slice(2).filter(a=>!a.startsWith('--'))[0]||'';
 const LENTO=process.argv.includes('--lento');
+/* --parte=2/4: solo una de cada cuatro pruebas, para pasarlas a la vez en varias ventanas */
+const PARTE=(process.argv.find(x=>x.startsWith('--parte='))||'').slice(8).split('/').map(Number);
 
 /* ---------- utilidades ---------- */
 let ULTIMA=null;/* última página abierta: si una prueba falla, se guarda su captura en pruebas/fallos/ */
@@ -21,7 +24,8 @@ async function abrir(b,ctxOpc={viewport:{width:1280,height:720}}){const ctx=awai
  await p.goto(URL_JUEGO);await p.waitForFunction(()=>typeof irTitulo==='function'&&document.querySelector('[data-a="nueva"]'));await esperar(300);
  /* si el capitán sube de nivel a mitad de un bucle de pasoCombate, el combate se queda en pausa con el menú de mejoras
     y el bucle no avanza (así fallaban a veces las pruebas): se elige la primera mejora con un clic, como haría el jugador */
- await p.evaluate(()=>{const paso0=pasoCombate;window.pasoCombate=function(dt){if(C&&C.estado==='nivel'){const b=document.querySelector('[data-a="m"]'),pl=C.pl,hp=pl.hp,mx=pl.max;if(b)b.click();
+ /* sin objetivos ni terreno al azar, para que las pruebas de enemigos no dependan de dónde caiga una caja: las pruebas que los miran los piden */
+ await p.evaluate(()=>{window.__objetivo='no';window.__sinTerreno=1;window.__sinMira=1;const paso0=pasoCombate;window.pasoCombate=function(dt){if(C&&C.estado==='nivel'){const b=document.querySelector('[data-a="m"]'),pl=C.pl,hp=pl.hp,mx=pl.max;if(b)b.click();
   /* la mejora «Aguante» recalcula la vida máxima: si la prueba la había subido a 9999, se conserva */
   if(mx>=9000){pl.max=mx;pl.hp=hp}}
   /* la ficha de «Nuevo enemigo» pausa el combate a propósito hasta que el jugador pulsa «¡Entendido!»: la prueba la cierra
@@ -32,7 +36,7 @@ const sinConsejos=p=>p.evaluate(()=>{OPC.consejos=false;document.querySelectorAl
 async function partida(p,cap='varo',nave='mula'){await p.evaluate(([c,n])=>{OPC.consejos=false;LEG.prologo=1;nuevaPartida(c,n,{});prepararPartida();irMapa()},[cap,nave]);await sinConsejos(p)}
 /* gana el combate en curso: acaba con los enemigos y el tiempo de cada oleada hasta que salen los resultados */
 async function ganar(p,maxMs=40000){const t0=Date.now();while(Date.now()-t0<maxMs){const est=await p.evaluate(()=>{if(!C)return escena;if(C.estado==='nivel'){const b=document.querySelector('[data-a="m"]');if(b)b.click()}
-  for(const e of C.en)e.hp=0;if(C.timer>.2)C.timer=.1;if(C.puerta){C.pl.x=W/2;C.pl.y=34}return'combate'});if(est!=='combate')return est;await sinConsejos(p);await esperar(250)}return'atascado'}
+  for(const e of C.en)e.hp=0;if(C.timer>.2)C.timer=.1;if(C.cuota>0&&C.inter<=0)C.bajasOla=C.cuota;if(C.puerta){C.pl.x=W/2;C.pl.y=34}return'combate'});if(est!=='combate')return est;await sinConsejos(p);await esperar(250)}return'atascado'}
 async function combatir(p,expr){await p.evaluate(e=>{cerrarModales();C=null;P.cap.vida=9999;P.nave.casco=9999;combatir(eval(e),()=>{});
   /* la vida en combate se limita al máximo normal: se sube aquí para que nadie muera mientras la prueba espera */
   if(C&&C.pl){C.pl.hp=C.pl.max=9999}},expr);await esperar(400);await sinConsejos(p)}
@@ -102,11 +106,11 @@ const PRUEBAS={
   afirmar(await p.$('.charla'),'el repaso del capítulo no se abre');await p.click('.charla [data-c="saltar"]');await esperar(200);return p},
  'guardado: la partida se recupera al recargar':async b=>{const p=await abrir(b);await partida(p);await p.evaluate(()=>{P.rec.cr=777;guardar()});await p.reload();await p.waitForSelector('[data-a="cont"]');
   await p.click('[data-a="cont"]');await esperar(400);afirmar(await p.evaluate(()=>P&&P.rec.cr===777),'no se recuperó la partida');return p},
- 'combate de abordaje: se gana y salen los resultados':async b=>{const p=await abrir(b);await partida(p);await combatir(p,"combateDe('mercante',1)");afirmar(await ganar(p)==='resultado','el abordaje no terminó');return p},
+ 'combate de abordaje: se gana y salen los resultados':async b=>{const p=await abrir(b);await partida(p);await p.evaluate(()=>{window.__sinTerreno=0});await combatir(p,"combateDe('mercante',1)");afirmar(await ganar(p)==='resultado','el abordaje no terminó');return p},
  'combate espacial: se gana y la nave gira':async b=>{const p=await abrir(b);await partida(p);await combatir(p,"combateDe('pecio',1)");
   await p.keyboard.down('ArrowRight');await esperar(600);await p.keyboard.up('ArrowRight');afirmar(await p.evaluate(()=>Math.abs(C.pl.ang)<.6),'la nave no gira hacia donde se mueve');
   afirmar(await ganar(p)==='resultado','el combate espacial no terminó');return p},
- 'combate en planeta: se gana':async b=>{const p=await abrir(b);await partida(p);await combatir(p,"combateDe('planeta',2)");afirmar(await ganar(p)==='resultado','el combate en planeta no terminó');return p},
+ 'combate en planeta: se gana':async b=>{const p=await abrir(b);await partida(p);await p.evaluate(()=>{window.__sinTerreno=0});await combatir(p,"combateDe('planeta',2)");afirmar(await ganar(p)==='resultado','el combate en planeta no terminó');return p},
  'jefes: los seis terminan al vencer, también con una subida de nivel abierta':async b=>{const p=await abrir(b);await partida(p);
   for(const[t,s]of[['jefe',1],['jefe',2],['jefe',3],['elite',1],['elite',2],['elite',3]]){await combatir(p,`combateDe('${t}',${s})`);await esperar(1500);
    await p.evaluate(()=>{if(C&&C.jefe){C.jefe.hp=0;C.nivPend=1}});await esperar(3500);const est=await ganar(p,20000);afirmar(est==='resultado',`el combate ${t} ${s} se quedó ${est}`)}return p},
@@ -642,7 +646,7 @@ const PRUEBAS={
   await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'velo'});prepararPartida();irMapa()});await sinConsejos(p);
   /* memoria: repetir la secuencia supera; equivocarse falla */
   const mem=async(bien)=>{await p.evaluate(()=>{window.MR=null;pruebaMemoria(4,ok=>{window.MR=ok;cerrarModales()})});await esperar(3300);
-   const seq=await p.evaluate(()=>MEM_ACTUAL.seq);for(let i=0;i<seq.length;i++){const v=bien||i<2?seq[i]:(seq[i]+1)%5;await p.click(`[data-a="mem"][data-v="${v}"]`);await esperar(120)}await esperar(500);return p.evaluate(()=>window.MR)};
+   const seq=await p.evaluate(()=>MEM_ACTUAL.seq);for(let i=0;i<seq.length;i++){const v=bien||i<2?seq[i]:(seq[i]+1)%5;/* al fallar, el panel se cierra a los 0,3 s: no se espera a un botón que ya no está */if(!(await p.$(`[data-a="mem"][data-v="${v}"]`)))break;await p.click(`[data-a="mem"][data-v="${v}"]`,{timeout:1500}).catch(()=>{});await esperar(120)}await esperar(500);return p.evaluate(()=>window.MR)};
   const r={memoriaBien:await mem(true),memoriaMal:await mem(false)};
   /* verdad: hay preguntas aunque no haya legado; la verdad sube la resonancia, la mentira la baja y trae ecos */
   Object.assign(r,await p.evaluate(()=>({preguntasNuevo:preguntasVerdad()})));
@@ -797,7 +801,7 @@ const PRUEBAS={
   /* el final cálido: destreza, memoria de seis caras y verdad superadas */
   await empieza('varo');await p.evaluate(()=>{LEG.finales={};LEG.fragmentos=[];P.resonancia=80;examenFinal(P.mapa.nodos[P.mapa.jefe])});await esperar(800);await sinConsejos(p);
   await p.evaluate(()=>{C.pl.hp=C.pl.max=9999;cierraPrueba(true)});await esperar(1800);await p.click('[data-a="ok"]');await esperar(4800);
-  const seq=await p.evaluate(()=>MEM_ACTUAL.seq);for(const v of seq){await p.click(`[data-a="mem"][data-v="${v}"]`);await esperar(120)}await esperar(700);
+  const seq=await p.evaluate(()=>MEM_ACTUAL.seq);for(const v of seq){/* al fallar, el panel se cierra a los 0,3 s: no se espera a un botón que ya no está */if(!(await p.$(`[data-a="mem"][data-v="${v}"]`)))break;await p.click(`[data-a="mem"][data-v="${v}"]`,{timeout:1500}).catch(()=>{});await esperar(120)}await esperar(700);
   const k=await p.evaluate(()=>MEM_VERDAD.orden.indexOf(0));await p.click(`[data-a="op"][data-v="${k}"]`);await esperar(1500);
   Object.assign(r,await p.evaluate(()=>({finalGuardado:(LEG.finales||{}).velo,fragmentos:LEG.fragmentos||[],trofeos:trofeos('velo')})));
   /* la Prisma: solo tras ganar la campaña; su escudo devuelve las balas */
@@ -910,7 +914,7 @@ const PRUEBAS={
   let r=await p.evaluate(()=>{const v={lug:combateDe('elite',1).jefe,jefe:combateDe('jefe',1).jefe,escenas:['arc_inicio','arc_lug1','arc_jefe1','arc_vence1','arc_final'].every(k=>ESCENAS[k]&&ESCENAS[k].length),
    lineaColonos:ESCENAS.arc_inicio.some(l=>l.t.includes('colonos'))};
    /* la dificultad del Arca no suma el 15 % por fragmento */
-   C={cfg:{sector:1},ola:1};v.escala=escala().v;C=null;v.esperada=CAMP_DATOS.arca.escala[0]*marcaVida();
+   C={cfg:{sector:1},ola:1};v.escala=escala().v/ajusteCamp();C=null;v.esperada=CAMP_DATOS.arca.escala[0]*marcaVida();
    /* los colonos que salvaste te esperan en la Antesala */
    const msgs=[],c0=P.rec.combustible;colonosArca(msgs);v.colonos=msgs.length===1&&P.rec.combustible>c0;colonosArca(msgs);v.colonosUnaVez=msgs.length===1;return v});
   /* el Heraldo: inmune mientras queden portales; expuesto al romperlos */
@@ -1125,7 +1129,7 @@ const PRUEBAS={
   afirmar(r.sin===0&&r.una===1,'el nido no suelta bien el arma: '+JSON.stringify(r));afirmar(r.sube&&r.nada,'sin hueco no se fusiona bien: '+JSON.stringify(r));return p},
  'bitácora: todos los enemigos del juego salen, agrupados por campaña':async b=>{const p=await abrir(b);
   const r=await p.evaluate(()=>{const piezas=['mina','cristal','nidosup','cristalOrden','cantor','portalK','brote'],g=GRUPOS_EN.flatMap(x=>x[2]);
-   return{sin:Object.keys(ENEM).filter(k=>!piezas.includes(k)&&!ENOM[k]),fuera:Object.keys(ENOM).filter(k=>!g.includes(k)),rep:g.filter((k,i)=>g.indexOf(k)!==i)}});
+   return{sin:Object.keys(ENEM).filter(k=>!piezas.includes(k)&&!ENEM[k].deObj/* lo que se destruye en un objetivo */&&!ENOM[k]),fuera:Object.keys(ENOM).filter(k=>!g.includes(k)),rep:g.filter((k,i)=>g.indexOf(k)!==i)}});
   afirmar(!r.sin.length,'enemigos sin ficha en la bitácora: '+r.sin.join(', '));afirmar(!r.fuera.length&&!r.rep.length,'grupos de la bitácora mal hechos: '+[...r.fuera,...r.rep].join(', '));
   await p.evaluate(()=>irBitacora('en'));await esperar(200);afirmar((await p.$$('.grupo-en')).length===5,'no salen los grupos de enemigos');return p},
  'cinemáticas: cada campaña abre y cierra con su película, y no quedan las viñetas antiguas':async b=>{const p=await abrir(b);
@@ -1156,6 +1160,79 @@ const PRUEBAS={
   afirmar(cons,d+': el consejo del tutorial se queda al cambiar de pantalla');if(p.errores.length)break;await p.cerrar()}return p},
 
  /* ---------- prólogo jugable (js/prologo-j.js) ---------- */
+ 'fondos de jefe, botín y contador: cada jefe del espacio tiene el suyo y nada tapa a quien está debajo':async b=>{const p=await abrir(b);await partida(p);
+  const r=await p.evaluate(()=>{const e=[];const espacio=Object.keys(ENEM).filter(k=>ENEM[k].jefe&&ENEM[k].nave&&!['acorazado','centinela','insigniaH'].includes(k));
+   for(const k of espacio)if(!FONDO_JEFE[k])e.push('sin fondo: '+k);
+   for(const k in FONDO_JEFE){const c=escenaEspacio(7,'jefe-'+k,1);if(!c||!c.width)e.push('no pinta: '+k)}
+   P.campana='leviatan';for(const j of['ambar','tobias'])for(let i=0;i<8;i++)if(escNuevo({modo:'A',jefe:j,sector:1})[1]!==1)e.push(j+' puede salir fuera de su ballenera');P.campana=CAMPANA;
+   const f=Object.keys(BOTIN_ARTE).map(k=>JSON.stringify(BOTIN_ARTE[k][2](0)));if(new Set(f).size!==5)e.push('hay botines con la misma forma');
+   for(const k in ARMAS)if(ARMAS[k].col.toLowerCase()===ROJO_BALA)e.push(k+' dispara del color de las balas enemigas');return e});afirmar(!r.length,r.join(' | '));
+  await combatir(p,"combateDe('pecio',1)");
+  const t=await p.evaluate(()=>{C.en=[];C.al=[];C.pl.x=CW/2;C.pl.y=40;hudCombate(false);const a=document.getElementById('hcen').classList.contains('tapa');C.pl.y=CH-60;C.pl.x=60;hudCombate(false);return[a,document.getElementById('hcen').classList.contains('tapa')]});
+  afirmar(t[0]===true&&t[1]===false,'el contador no se aparta de quien está debajo');
+  const y=await p.evaluate(()=>{banner('PRUEBA');hudCombate(false);const q=document.getElementById('hban').getBoundingClientRect(),u=document.getElementById('ui').getBoundingClientRect();return(q.bottom-u.top)/u.height});afirmar(y<.25,'los avisos vuelven a tapar el centro: '+y);
+  await p.evaluate(()=>{C=null;irOpciones(irTitulo)});await p.evaluate(()=>{const v=document.getElementById('volz');v.value=0;v.dispatchEvent(new Event('input'))});afirmar(await p.evaluate(()=>volVoz()===0&&OPC.sonido>0),'las voces no tienen su propio volumen');return p},
+ 'cartas: la mano de tres, la otra mano, las ramas y las evoluciones':async b=>{const p=await abrir(b);await partida(p);
+  await p.evaluate(()=>{P.nave.salas.armeria=3;P.cap.armas=[{id:'sable',t:3,r:'molinete'},{id:'escopeta',t:2}];P.cap.objetos=['colmillo'];combatir(combateDe('mercante',1),()=>{});C.pl.hp=C.pl.max=9999;C.nivPend=1});
+  await p.evaluate(()=>{C.estado='jugando';abrirSubidaNivel()});await esperar(300);afirmar(await p.evaluate(()=>document.querySelectorAll('.carta-niv').length===3&&!!document.querySelector('.r-leg')),'no salen tres cartas con la evolución asegurada');
+  await p.click('[data-a="otra"]');await esperar(200);afirmar(await p.evaluate(()=>document.querySelector('[data-a="otra"]').disabled&&document.querySelectorAll('.carta-niv').length===3),'la otra mano no se gasta');
+  await p.click('.r-leg');await esperar(200);afirmar(await p.evaluate(()=>P.cap.armas[0].ev===1&&C.estado==='jugando'&&nomArma(P.cap.armas[0])==='Sable sangriento'),'la evolución no se aplica');
+  /* un arma que llega a rango III pide su rama al momento */
+  await p.evaluate(()=>{window._m0=Math.random;C.estado='nivel';const c=mazoCartas().find(q=>q.c.id==='arma_escopeta').c;const a=aplicarCarta(c);elegirRama(a,()=>{C.estado='jugando'})});await esperar(200);afirmar(await p.evaluate(()=>document.querySelectorAll('.carta-niv').length===2),'no se ofrecen dos ramas');
+  await p.click('.carta-niv');await esperar(150);afirmar(await p.evaluate(()=>P.cap.armas[1].t===3&&!!P.cap.armas[1].r&&!armaSinRama()),'la rama no se guarda');
+  /* todas las ramas, evoluciones y mejoras de habilidad: hacen daño (o su efecto) y no dan errores */
+  const r=await p.evaluate(()=>{const e=[];LEG.fichas=new Proxy({},{get:()=>1});
+   const pelea=(a,seg)=>{C=null;P.cap.armas=[a];P.trip=[];P.cap.objetos=[];iniciarCombate({...combateDe('planeta',1),cuota:99,geiser:0,sinTerreno:1},()=>{});C.pl.hp=C.pl.max=9999;C.pl.armas[0].cd=0;for(let i=0;i<7;i++){const di=i?34+i*7:10,q=spawnEn('bruto',CW/2+Math.cos(i*.9)*di,CH/2+20+Math.sin(i*.9)*di);q.hp=q.max=1e7;q.sp=0;q.dano=0}let d=0;const g0=golpe;window.golpe=function(x,v,...q){d+=Math.min(v,Math.max(0,x.hp));return g0(x,v,...q)};for(let i=0;i<seg*30;i++){C.timer=20;C.spawn=9;C.pl.hp=9999;pasoCombate(1/30)}window.golpe=g0;return d};
+   for(const id in RAMAS_ARMA){const base=pelea({id,t:3},10);for(const q of RAMAS_ARMA[id]){const d=pelea({id,t:3,r:q.id},10);if(!(d>base*.45))e.push(id+'/'+q.id+' hace muy poco daño: '+d.toFixed(0)+' frente a '+base.toFixed(0))}
+    const d=pelea({id,t:3,r:RAMAS_ARMA[id][0].id,ev:1},10);if(!(d>base*.7))e.push(id+' evolucionada hace menos daño: '+d.toFixed(0)+' frente a '+base.toFixed(0))}
+   for(const k in HAB){if(k==='andanada')continue;for(const m of mejorasHab(k)){P.hab=k;P.cap.hm=[m.id];C=null;P.cap.armas=[{id:'pistola',t:1}];iniciarCombate({...combateDe('planeta',1),cuota:99,sinTerreno:1},()=>{});C.pl.hp=C.pl.max=9999;for(let i=0;i<60;i++)pasoCombate(1/30);C.pl.hab=0;usarHab(1,0);for(let i=0;i<90;i++)pasoCombate(1/30);if(!C||C.estado==='fin')e.push(k+'/'+m.id+' rompe el combate')}}
+   P.hab=null;P.cap.hm=['emb_doble'];C=null;iniciarCombate({...combateDe('planeta',1),sinTerreno:1},()=>{});C.pl.hab=0;usarHab(1,0);if(!(C.pl.hab<.5))e.push('doble carga: no deja repetir');usarHab(1,0);if(!(C.pl.hab>2))e.push('doble carga: no se gasta');C=null;return e});
+  afirmar(!r.length,r.join(' | '));return p},
+ 'terreno: los sólidos cierran el paso y paran las balas, los bidones revientan, los cristales devuelven y los jefes rompen':async b=>{const p=await abrir(b);await partida(p);
+  const r=await p.evaluate(()=>{window.__sinTerreno=0;const e=[];LEG.fichas=new Proxy({},{get:()=>1});LEG.gritos=new Proxy({},{get:()=>9});
+   /* montaje: en todos los escenarios a pie hay sólidos, ninguno tapa el centro ni las puertas */
+   let total=0;for(const[t,s]of[['mercante',1],['base',2],['planeta',1],['planeta',3]])for(let i=0;i<6;i++){C=null;iniciarCombate(combateDe(t,s),()=>{});total+=C.sol.length;if(C.sol.length<2)e.push(t+': casi sin terreno ('+C.sol.length+')');for(const q of C.sol){if(q.tipo!=='mudo'&&Math.abs(q.x-CW/2)<q.w/2+20&&Math.abs(q.y-CH/2)<q.h/2+20)e.push('tapa el centro');if(C.cfg.modo==='A')for(const[a,c]of LOCKS)if(Math.abs(q.x-a)<q.w/2+20&&Math.abs(q.y-c)<q.h/2+20)e.push('tapa una puerta')}}
+   C=null;iniciarCombate(combateDe('pecio',1),()=>{});if(C.sol.length)e.push('hay terreno en el espacio');
+   const monta=()=>{C=null;P.trip=[];iniciarCombate({...combateDe('planeta',1),cuota:99,geiser:0},()=>{});C.en=[];C.spawn=1e9;C.memb=[];C.pl.hp=C.pl.max=9999;C.pl.armas=[];const s={tipo:'solido',forma:'roca',x:300,y:150,w:54,h:30,z:10,hp:1};C.sol=[s];return s};
+   /* nadie que camine se queda dentro y los enemigos lo rodean */
+   let s=monta();C.pl.x=300;C.pl.y=230;const en=spawnEn('bug',300,90);let dentro=0;for(let i=0;i<240;i++){C.pl.x=300;C.pl.y=230;pasoCombate(1/30);if(Math.abs(en.x-s.x)<s.w/2-2&&Math.abs(en.y+PIE-s.y)<s.h/2-2)dentro++}if(dentro>2)e.push('un enemigo atraviesa el sólido');if(Math.hypot(en.x-300,en.y-230)>70)e.push('el enemigo no lo rodea');
+   s=monta();C.pl.x=300;C.pl.y=150;pasoCombate(1/30);if(Math.abs(C.pl.x-s.x)<s.w/2&&Math.abs(C.pl.y+PIE-s.y)<s.h/2)e.push('el capitán se queda dentro');
+   /* balas de los dos bandos */
+   s=monta();C.pl.x=300;C.pl.y=260;C.eb.push({x:300,y:60,vx:0,vy:150,dmg:5,col:'#ff4d6d',life:4});C.bl.push({x:300,y:230,vx:0,vy:-300,dmg:5,col:'#5cd4f0',life:2,perf:1,hit:[]});for(let i=0;i<30;i++)pasoCombate(1/30);if(C.eb.length||C.bl.length)e.push('las balas atraviesan el sólido');if(veo(300,60,300,260))e.push('ve a través del sólido');
+   /* bidones en cadena */
+   s=monta();C.sol=[{tipo:'bidon',x:200,y:150,w:13,h:12,z:8},{tipo:'bidon',x:240,y:150,w:13,h:12,z:8}];C.pl.x=500;C.pl.y=300;const v=spawnEn('nodriza',220,150);v.sp=0;const hp0=v.hp;C.bl.push({x:200,y:200,vx:0,vy:-300,dmg:1,col:'#fff',life:2,perf:1,hit:[]});for(let i=0;i<40;i++)pasoCombate(1/30);if(C.sol.length)e.push('los bidones no revientan en cadena');if(!(v.hp<hp0-10))e.push('los bidones no hacen daño');
+   /* cristal: la bala enemiga vuelve como tuya */
+   s=monta();s.tipo='cristal';C.pl.x=300;C.pl.y=300;C.eb.push({x:300,y:60,vx:0,vy:150,dmg:5,col:'#ff4d6d',life:4});let dev=0;for(let i=0;i<30;i++){pasoCombate(1/30);if(C.bl.some(q=>q.vy<0))dev=1}if(!dev)e.push('el cristal no devuelve la bala');
+   /* un jefe lo rompe, y quien vuela pasa por encima */
+   s=monta();const j=spawnEn('brasa',300,140);for(let i=0;i<5;i++)pasoCombate(1/30);if(C.sol.length)e.push('el jefe no rompe el sólido');
+   s=monta();const d=spawnEn('dron',300,140);if(ENEM.dron.vuela){chocaEnemigo(d,C.pl,.03);if(d.y!==140)e.push('el que vuela choca')}
+   /* membrana */
+   s=monta();C.sol=[];C.memb=[{x:300,y:170,rx:50,ry:30,s:0}];C.pl.x=300;C.pl.y=160;if(!enMembrana(C.pl))e.push('no detecta la membrana');C=null;return e});
+  afirmar(!r.length,[...new Set(r)].join(' | '));return p},
+ 'cuotas: la oleada se gana por bajas, los vivos pasan a la siguiente y la última no se gana esperando':async b=>{const p=await abrir(b);await partida(p);
+  const r=await p.evaluate(()=>{const e=[];LEG.fichas=new Proxy({},{get:()=>1});LEG.gritos=new Proxy({},{get:()=>9});const paso=n=>{for(let i=0;i<n;i++)pasoCombate(1/30)};
+   const empieza=t=>{C=null;P.trip=[];iniciarCombate(combateDe(t,1),()=>{});C.pl.hp=C.pl.max=9999;C.pl.armas=[];C.sol=[]};
+   empieza('planeta');if(!(C.cuota>4))e.push('no hay cuota');paso(60);C.bajasOla=C.cuota;const b0=C.dr.length;paso(1);if(!(C.inter>0))e.push('la cuota no acaba la oleada');if(C.en.length)e.push('al cumplirla siguen los enemigos');if(!(C.dr.length>b0)||C.cuotas!==1)e.push('no hay premio');
+   paso(90);if(C.ola!==2)e.push('no empieza la segunda oleada');paso(90);const vivos=C.en.length;C.timer=.01;paso(1);if(!vivos||C.en.length<vivos)e.push('sin tiempo, los vivos no pasan a la siguiente');if(C.cuotas!==1)e.push('premia sin cumplir la cuota');
+   paso(60);if(C.ola!==3)e.push('no llega a la tercera');C.timer=.01;paso(30);if(C.estado!=='jugando')e.push('la última oleada se gana esperando');C.bajasOla=C.cuota;paso(1);if(C.estado!=='saliendo')e.push('la última no acaba al cumplir la cuota');
+   /* salas: los vivos entran detrás de ti */
+   empieza('mercante');paso(120);const n=C.en.length;C.timer=.01;paso(1);if(!C.puerta)e.push('no se abre la puerta');C.pl.x=CW/2;C.pl.y=34;paso(20);if(n&&!C.arrastre)e.push('los vivos no te siguen a la sala siguiente');paso(130);if(n&&C.arrastre)e.push('los que siguen no llegan a entrar');
+   /* jefes y prólogo, sin cuota */
+   C=null;iniciarCombate(combateDe('jefe',1),()=>{});if(C.cuota)e.push('los jefes tienen cuota');
+   /* un jefe castiga a quien no se mueve */
+   window.__sinMira=0;C.pl.hp=C.pl.max=1000;C.pl.armas=[];C.al=[];C.jefe.entra=0;C.jefe.x=80;C.jefe.y=80;let hubo=0;for(let i=0;i<200;i++){C.jefe.hp=C.jefe.max;pasoCombate(1/30);if(C.miras.length)hubo=1}if(!hubo)e.push('el jefe no castiga a quien se queda quieto');C=null;return e});
+  afirmar(!r.length,r.join(' | '));return p},
+ 'objetivos: los cinco se montan, se cumplen y se cobran':async b=>{const p=await abrir(b);await partida(p);
+  const r=await p.evaluate(()=>{window.__sinTerreno=0;const e=[];LEG.fichas=new Proxy({},{get:()=>1});LEG.gritos=new Proxy({},{get:()=>9});
+   for(const k in OBJETIVOS)for(const m of OBJETIVOS[k].modos){window.__objetivo=k;C=null;const cfg=combateDe({A:'base',B:'pecio',C:'planeta'}[m],1);iniciarCombate(cfg,()=>{});if(!C.mis||C.mis.k!==k){e.push(k+'/'+m+': no se elige');continue}
+    C.pl.hp=C.pl.max=99999;C.mis.sala=0;C.mis.ola=1;if(k==='bodega'){C.ola=cfg.oleadas;C.cuota=1;C.bajasOla=1}else C.cuota=9999;let vio=0;
+    for(let i=0;i<30*80&&C.mis.est!=='hecha';i++){if(k!=='bodega')C.timer=20;C.pl.hp=99999;const M=C.mis;if(M.est==='activa'){if(!vio&&k!=='bodega'){vio=1;if(!textoMision())e.push(k+': no se lee en el contador')}
+      if(k==='sabotear')C.en.filter(q=>q.E.deObj).slice(0,1).forEach(q=>q.hp=0);if(k==='cazar'&&M.e)M.e.hp=0;if(k==='rescatar'){C.pl.x=M.x;C.pl.y=M.y+12}if(C.prot)C.prot.hp=C.prot.max;if(C.extra){C.pl.x=C.extra.x;C.pl.y=C.extra.y}}
+     if(C.estado!=='jugando'&&C.estado!=='saliendo'){C.estado='jugando'}pasoCombate(1/30)}
+    if(C.mis.est!=='hecha')e.push(k+'/'+m+': no se cumple ('+C.mis.est+')');else if(!C.mis.premio)e.push(k+'/'+m+': no da premio')}
+   /* en cuatro de cada diez combates o más no hay objetivo, y en los de jefe nunca */
+   window.__objetivo=undefined;let n=0;for(let i=0;i<60;i++){C=null;iniciarCombate(combateDe('planeta',1),()=>{});if(C.mis)n++}if(n<15||n>45)e.push('no sale en la mitad de los combates: '+n+'/60');C=null;iniciarCombate(combateDe('jefe',1),()=>{});if(C.mis)e.push('un jefe trae objetivo');C=null;window.__objetivo='no';return e});
+  afirmar(!r.length,r.join(' | '));return p},
  'prólogo J1: la huida a pie avanza paso a paso, espera al jugador y no deja morir':async b=>{const p=await abrir(b);
   await p.evaluate(()=>{OPC.consejos=false;LEG.prologo=1;nuevaPartida('varo','mula',{});prepararPartida();cerrarModales();window.__r=null;window.__pasos=[];
    window.sim=(cond,s)=>{let n=0;while(C&&!cond()&&n++<s*30){pasoCombate(1/30);const q=C&&C.pj&&C.pj.paso;if(q!=null&&__pasos[__pasos.length-1]!==q)__pasos.push(q)}return!!(C&&cond())};
@@ -1247,7 +1324,7 @@ const PRUEBAS={
 
 /* ---------- ejecución ---------- */
 (async()=>{const b=await chromium.launch();let ok=0,mal=0;const t0=Date.now();
- for(const[nombre,f]of Object.entries(PRUEBAS)){if(filtro&&!nombre.includes(filtro))continue;let p;
+ for(const[k,[nombre,f]]of Object.entries(PRUEBAS).entries()){if(filtro&&!nombre.includes(filtro))continue;if(PARTE[1]&&k%PARTE[1]!==PARTE[0]-1)continue;let p;
   try{p=await f(b);afirmar(!p.errores.length,'errores de JavaScript: '+p.errores.slice(0,3).join(' | '));console.log('  OK     '+nombre+(p.nota?'  — '+p.nota:''));ok++}
   catch(e){console.log('  FALLO  '+nombre+'\n      '+e.message.split('\n').slice(0,process.env.DETALLE?6:1).join('\n      '));mal++;
    if(ULTIMA){try{const fs=require('fs'),dir=path.join(__dirname,'fallos');fs.mkdirSync(dir,{recursive:true});const arch=path.join(dir,nombre.split(':')[0].replace(/[^a-záéíóúñ0-9]+/gi,'-')+'.png');

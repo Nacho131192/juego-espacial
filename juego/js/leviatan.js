@@ -81,7 +81,7 @@ Object.assign(ENEM,{
  arponero:{k:'arponero',vida:11,vel:32,dano:4,xp:2,ia:'arponero',r:12,cd:3.2,dist:150,d:'Su arpón te engancha y te arrastra hacia él. Apártate de la línea; una embestida rompe el cable.'},
  despiezador:{k:'despiezador',vida:20,vel:36,dano:6,xp:2,ia:'despiezador',r:13,d:'Avisa y embiste con la sierra. Apártate y golpéale mientras se recupera.'},
  gasero:{k:'gasero',vida:12,vel:30,dano:2,xp:2,ia:'gasero',r:12,cd:3.4,dist:140,d:'Lanza nubes de gas que te frenan. No te quedes dentro.'},
- ballenera:{k:'ballenera',vida:60,vel:30,dano:5,xp:5,ia:'ballenera',r:30,nave:1,cd:3,dist:180,d:'Sus arpones tiran de tu nave hacia ella.'},
+ ballenera:{k:'ballenera',vida:40,vel:30,dano:5,xp:5,ia:'ballenera',r:30,nave:1,cd:3,dist:180,d:'Sus arpones tiran de tu nave hacia ella.'},
  tobias:{k:'tobias',vida:400,vel:28,dano:7,xp:20,ia:'jefe_tobias',r:22,jefe:1,lug:1,n:'EL VIEJO TOBÍAS ESPINA, ARPONERO MAYOR'},
  ambar:{k:'ambar',vida:560,vel:34,dano:7,xp:30,ia:'jefe_ambar',r:26,jefe:1,n:'LA CAPITANA ÁMBAR'}});
 BOCAS.ballenera=[[0,32]];
@@ -166,15 +166,15 @@ function dibujaAireLev(g){const T=C.t,p=C.pl;
  dibujaAireLev2(g)}
 
 /* ---------- la campaña ---------- */
-CAMP_DATOS.leviatan={n:'La ruta del Leviatán',escala:[1.1],esc:'lev_',
+CAMP_DATOS.leviatan={n:'La ruta del Leviatán',escala:[1.1],escEsp:[.72,1.04,1.8,1.45],escPie:[.62,.82,1.05,1.1],esc:'lev_',
  fin:{t:'Ámbar ha huido',d:'La flota ballenera se retira de la Corriente de los Ecos. La migración sigue hacia el Santuario, y tú con ella.'},
  perseguidor:{n:'La flota de la capitana Ámbar',corto:'Ámbar',de:'de la capitana Ámbar',barra:'La capitana Ámbar te persigue',alcanza:'¡Las balleneras de Ámbar te han alcanzado!',
-  emboscada:()=>({en:{ballenera:2,caza:1.5,caza2:1},titulo:'¡Balleneras de Ámbar!'})},
+  emboscada:()=>({en:{ballenera:.5,caza:1.8,caza2:1},titulo:'¡Balleneras de Ámbar!'})},
  /* los combates de siempre, con balleneros en lugar de piratas */
  combates:{
   mercante:()=>({en:{arponero:2.4,despiezador:2,gasero:1.2,dron:.4},titulo:'Abordaje a la ballenera'}),
   base:()=>({en:{arponero:2.4,despiezador:2,gasero:1.4,bruto:.6,escudero:.6,cura:.4},titulo:'Asalto a la factoría ballenera'}),
-  pecio:()=>({en:{ballenera:1.2,caza:2,minador:.3},titulo:'Balleneros entre los huesos'}),
+  pecio:()=>({en:{ballenera:.3,caza:2,minador:.3},titulo:'Balleneros entre los huesos'}),
   defensa:()=>({en:{arponero:2,despiezador:2},titulo:'Los balleneros te abordan'})},
  sectores:[
   {n:'La Corriente de los Ecos',d:'Costillas de leviatán a la deriva, luz fría y la flota ballenera tras la migración.',planeta:'hielo',pc:['#5a8aa8','#3a6a88','#8ac0d8'],jefe:'ambar',esp:4,corriente:1,mus:4,
@@ -388,8 +388,8 @@ CAMP_DATOS.leviatan.sectores.push(
   combJefe:(s,sec)=>({modo:'C',fondo:sec.planeta,oleadas:1,dur:999,en:{arponero:2,despiezador:2,gasero:1},jefe:'contramaestre',botin:'cr',titulo:'El asalto al santuario'})},
  {n:'La Migración',d:'Leviatanes vivos nadan por todas partes. Donde va la manada, van los balleneros… y su factoría.',planeta:'hielo',pc:['#5a7a98','#3a5a78','#8aaac8'],jefe:'fauces',esp:6,mus:6,
   aviso:'Los leviatanes de la manada se mueven a cada salto: sus rutas cambian.',
-  elite:()=>({modo:'A',fondo:'cubierta',oleadas:1,dur:999,en:{arponero:2,despiezador:2},jefe:'ambar',botin:'cr',titulo:'La capitana Ámbar, otra vez'}),
-  combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{ballenera:1,caza:1},jefe:'fauces',botin:'chatarra',titulo:'La factoría ballenera',rocas:1})});
+  elite:()=>({modo:'A',fondo:'cubierta',oleadas:1,dur:999,en:{arponero:2,despiezador:2},jefe:'ambar',vidaJefe:2.4,botin:'cr',titulo:'La capitana Ámbar, otra vez'}),
+  combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{ballenera:1,caza:1},jefe:'fauces',vidaJefe:1.3,botin:'chatarra',titulo:'La factoría ballenera',rocas:1})});
 /* en la Migración los desembarcos son sobre leviatanes: fauna en lugar de bichos */
 CAMP_DATOS.leviatan.combates.planeta=s=>s===3?{en:{remora:1.6,cria:.5,polipo:1.2,pez:1.4},titulo:'Desembarco en un leviatán'}:{};
 CAMP_DATOS.leviatan.sectores.forEach((sec,i)=>{sec.destinos=n=>destinosLev(i+1,n)});
@@ -552,8 +552,8 @@ CAMP_DATOS.leviatan.sectores.push(
  {n:'El Cementerio',d:'Huesos del tamaño de lunas y un silencio que pesa. Aquí vienen a morir los leviatanes; aquí manda el Anciano.',planeta:'hueso',pc:['#a89e86','#8e8670','#c9c1aa'],jefe:'anciano',esp:7,mus:7,
   aviso:'Los restos de leviatán se pueden explorar por dentro. Ojo Rojo ha vuelto y se suma a la persecución.',
   perseguidor:{n:'Ojo Rojo y la flota de Ámbar',corto:'Ojo Rojo',de:'de Ojo Rojo',barra:'Ojo Rojo y Ámbar te persiguen',alcanza:'¡Ojo Rojo y las balleneras de Ámbar te han alcanzado!',
-   emboscada:()=>({en:{caza:2,caza2:1,ballenera:1.4,minador:.4},titulo:'¡Ojo Rojo y Ámbar!'})},
-  elite:()=>({modo:'A',fondo:'base',oleadas:1,dur:999,en:{pir:2,arponero:1},jefe:'ojorec',botin:'cr',titulo:'Ojo Rojo, reconstruido'}),
+   emboscada:()=>({en:{caza:2,caza2:1,ballenera:.4,minador:.4},titulo:'¡Ojo Rojo y Ámbar!'})},
+  elite:()=>({modo:'A',fondo:'base',oleadas:1,dur:999,en:{pir:2,arponero:1},jefe:'ojorec',vidaJefe:2.2,botin:'cr',titulo:'Ojo Rojo, reconstruido'}),
   combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{pez:1},jefe:'anciano',botin:'mineral',titulo:'El Leviatán Anciano'}),
   /* al derrumbarse, el Anciano te traga: segundo combate en su corazón */
   jefe2:()=>({modo:'C',fondo:'hueso',oleadas:1,dur:999,en:{remora:1,polipo:.8,pez:1},jefe:'arponcomp',botin:'mineral',titulo:'El corazón del Anciano'})});

@@ -35,7 +35,7 @@ function enganchesVel(sec,i){Object.assign(sec,{destinos:n=>destinosVel(i+1,n),
  trasSalto:(msgs,n)=>{saqueo(msgs);if(sec.trasSalto2)sec.trasSalto2(msgs,n)},
  marcaNodo:n=>{const m=marcaVel(n);if(m)return m;if(sec.niebla&&nieblaOculta(n))return{oculto:true};return sec.marca2?sec.marca2(n):null}})}
 
-CAMP_DATOS.velo={n:'El corazón del Velo',escala:[1.1],esc:'vel_',
+CAMP_DATOS.velo={n:'El corazón del Velo',escala:[1.1],escEsp:[.5,.78,1.38],escPie:[.72,.95,1.2],esc:'vel_',
  fin:{t:'El Faro se apaga',d:'Los Bancos de niebla quedan atrás. Los cristales te dejan pasar a las Salas de Cristal.'},
  perseguidor:{n:'La expedición de Venn',corto:'Venn',de:'de la expedición',barra:'La expedición de Venn te sigue',alcanza:'¡La expedición de Venn te ha alcanzado!',
   emboscada:()=>({en:{caza:1.6,caza2:1,kami:.4},titulo:'¡La expedición de Venn!',armada:1})},

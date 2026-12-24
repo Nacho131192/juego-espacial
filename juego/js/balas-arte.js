@@ -1,0 +1,35 @@
+/* La Sombra del Leviatán: dibujo del botín y de las balas.
+   Regla de lectura: el ribete rojo (ROJO_BALA) es solo de lo que te hace daño. Ningún disparo tuyo ni ningún botín lo lleva. */
+const ROJO_BALA='#ff2f55';
+
+/* ---------- botín: una forma por tipo ---------- */
+/* cr moneda · chatarra plancha rota · piezas engranaje · mineral cristal · artefactos sello con gema. [ancho, alto, dibujo(fotograma)] */
+const DIENTES=n=>Array.from({length:n},(_,i)=>{const a=i/n*6.283;return['r',5+Math.cos(a)*3.9-.8,5+Math.sin(a)*3.9-.8,1.6,1.6,'#5f8ea0']});
+const BOTIN_ARTE={
+ cr:[10,10,f=>f?[['e',5,5,2.1,4,'#a8741c'],['e',4.7,5,1.5,3.4,'#f2c14e'],['r',4.2,2.6,.8,4.6,'#fff0a8']]:[['e',5,5,4,4,'#a8741c'],['e',5,5,3.2,3.2,'#f2c14e'],['r',4.4,3,1.2,4,'#8a5c14'],['r',3.4,4.4,3.2,1.2,'#8a5c14'],['l',2.7,3.8,4.2,2.3,.7,'#fff0a8']]],
+ chatarra:[11,9,()=>[['p',[1,3,5,1,6,3,10,2,9.6,6,7,5.6,6,8,2,7],'#6d7480'],['p',[2,3.4,5,2,5.6,3.6,8.8,3,8.6,4.6,5.4,4.8,2.4,5],'#a4acb8'],['r',3,5.6,1,1,'#2a2e36'],['r',7.6,3.6,1,1,'#2a2e36'],['l',4.6,6.8,6.2,5.2,.6,'#a0562c']]],
+ piezas:[10,10,f=>[...DIENTES(f?8:8),['e',5,5,3.7,3.7,'#5f8ea0'],['e',5,5,2.9,2.9,'#9fd0dc'],['e',5,5,1.4,1.4,'#16222a'],['l',3.2,3.9,4.6,2.7,.6,'#e4f8fc']]],
+ mineral:[9,12,()=>[['p',[4.5,.6,7.6,4,6.6,10.6,3,11,1.4,5],'#5a3a9a'],['p',[4.5,.6,4.6,6,3,11,1.4,5],'#a884ec'],['p',[4.5,.6,7.6,4,4.6,6],'#d4b8ff'],['p',[6.6,7,8.4,9,7.4,11.4,5.6,11],'#7d5cc8']]],
+ artefactos:[11,11,f=>[['e',5.5,5.5,4.8,4.8,'#1c4a34'],['e',5.5,5.5,4,4,'#2f7a54'],['p',[5.5,1.8,8.4,5.5,5.5,9.2,2.6,5.5],'#7dffb4'],['p',[5.5,1.8,5.5,9.2,2.6,5.5],'#d8ffe8'],...(f?[['r',5,5,1,1,'#ffffff',{glow:1}]]:[])]]
+};
+const BOTIN_SPR={};
+function sprBotin(t){if(BOTIN_SPR[t])return BOTIN_SPR[t];const[w,h,fn]=BOTIN_ARTE[t];return BOTIN_SPR[t]=[raster(w,h,fn(0)),raster(w,h,fn(1))]}
+function dibujaBotin(g){for(const d of C.dr){const S=sprBotin(d.tipo)||sprBotin('chatarra'),q=C.t*(d.tipo==='cr'?4:2.4)+d.x*.13,s=S[Math.sin(q)>.55?1:0],sube=Math.round(Math.sin(C.t*4+d.x)*1.2),X=Math.round(d.x-s.width/2),Y=Math.round(d.y-s.height/2);
+ if(!C.ship){g.fillStyle='#0006';g.fillRect(X+2,Math.round(d.y+s.height/2)+1,s.width-4,1.5)}g.drawImage(s,X,Y-1+sube)}}
+
+/* ---------- balas enemigas: disco con ribete rojo; el centro, del color de quien dispara ---------- */
+const BALA_SPR={};
+function sprBala(col){if(BALA_SPR[col])return BALA_SPR[col];const[c,x]=cv2(11,11);
+ const d=(r,k)=>{x.fillStyle=k;for(let j=0;j<33;j++)for(let i=0;i<33;i++){const a=(i-16)/3,b=(j-16)/3;if(a*a+b*b<=r*r)x.fillRect(i/3,j/3,1/3,1/3)}};
+ d(5.2,'#ff2f5530');d(4.3,'#1c0208');d(3.7,ROJO_BALA);d(2.3,col);d(1.1,'#ffffff');return BALA_SPR[col]=c}
+function dibujaBalasEn(g){for(const b of C.eb){const s=sprBala(b.col),q=b.sz||1;
+ if(b.frio){g.fillStyle='#dff6ff';g.fillRect(b.x-.5,b.y-6*q,1,12*q);g.fillRect(b.x-6*q,b.y-.5,12*q,1)}
+ if(q===1)g.drawImage(s,b.x-5.5,b.y-5.5);else g.drawImage(s,b.x-5.5*q,b.y-5.5*q,11*q,11*q)}}
+
+/* ---------- balas propias: trazo alargado en la dirección del disparo, sin rojo ---------- */
+function dibujaBalasProp(g){g.lineCap='butt';for(const b of C.bl){if(b.boom)continue;
+ if(b.llama){g.globalAlpha=.7;g.fillStyle=b.col;g.fillRect(b.x-2,b.y-2,4,4);g.globalAlpha=1;continue}
+ const v=Math.hypot(b.vx,b.vy)||1,L=b.gr||b.mis?3:Math.min(11,4+v*.018),cx=b.vx/v,cy=b.vy/v,w=b.gordo||1;
+ g.strokeStyle=b.col;g.globalAlpha=.28;g.lineWidth=5*w;g.beginPath();g.moveTo(b.x-cx*L*1.2,b.y-cy*L*1.2);g.lineTo(b.x+cx*3,b.y+cy*3);g.stroke();
+ g.globalAlpha=1;g.lineWidth=2.4*w;g.beginPath();g.moveTo(b.x-cx*L,b.y-cy*L);g.lineTo(b.x+cx*2.5,b.y+cy*2.5);g.stroke();
+ g.strokeStyle=nucB(b.col);g.lineWidth=1.1*w;g.beginPath();g.moveTo(b.x-cx*L*.35,b.y-cy*L*.35);g.lineTo(b.x+cx*2,b.y+cy*2);g.stroke()}g.globalAlpha=1}

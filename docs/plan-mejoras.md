@@ -1,0 +1,86 @@
+# Plan de mejora de «La Sombra del Leviatán»
+
+Escrito el 24-12-2026 tras revisar la versión 0.54.5 de principio a fin. **Idea de fondo:** no añadir contenido, sino hacer que lo que ya hay obligue a decidir.
+
+
+| Fase | Contenido | Tamaño | Estado |
+|---|---|---|---|
+| 1 | Fallos y claridad en combate | pequeña | hecha (0.55.0), falta jugarla |
+| 2 | Equilibrio por presión | pequeña | hecha (0.55.0), falta jugarla |
+| 3 | Subir de nivel de verdad: ramas, evoluciones y cartas | grande | hecha (0.55.0), falta jugarla |
+| 4 | Terreno sólido y objetivos | grande | hecha (0.55.0), falta jugarla |
+| 5 | La nave decide: posturas, habilidad por estilo y experiencia | mediana | pendiente |
+| 6 | Mapa y tripulación | mediana | pendiente |
+| 7 | Estaciones, eventos y caras | grande | pendiente |
+| 8 | Para todos y en todas partes: mando, dificultad, móvil | mediana | pendiente |
+
+---
+
+## Fase 1 · Fallos y claridad (hecha)
+- **Fondo propio de cada jefe del espacio** (`js/escenarios-jefes.js`): la flota de Ámbar, el astillero de Las Fauces, el costillar del Anciano, la pared de la Colmena Madre, la colonia en llamas, las agujas de Venn, los Anillos y la puerta del Arca. El buque de la Armada queda solo para la Armada. Ámbar y Tobías pelean siempre en su ballenera.
+- **Botín con una forma por tipo** y balas enemigas con ribete rojo, que no lleva nada más (`js/balas-arte.js`).
+- **Avisos en una franja bajo el contador.** El contador, los avisos y la barra del jefe se vuelven casi transparentes si hay alguien debajo.
+- Destello de golpe suave en los enemigos grandes, volumen propio para las voces y textos cortados del móvil arreglados.
+- Fuera las voces antiguas (`audio/voces/cine`, 206 archivos, 19 MB). Siguen en el historial de git.
+
+## Fase 2 · Equilibrio (hecha)
+- **Presión** = vida enemiga que entra por segundo ÷ daño por segundo de tu nave. 1 es justo; más de 1,4, un muro. Se mide con `node pruebas/equilibrio.js --presion`.
+- El ajuste está en `escEsp` (espacio) y `escPie` (a pie), por campaña y sector. A pie no estaba previsto, pero el primer sector del Leviatán, del Velo y del Arca también era un muro.
+
+| Campaña | Antes | Buscada | Ahora |
+|---|---|---|---|
+| Ojo Rojo | 0,8 · 1,0 · 0,7 | 0,8 · 1,0 · 1,1 | 0,8 · 1,0 · 1,1 |
+| Enjambre | 0,9 · 0,7 · 0,4 | 0,9 · 1,0 · 1,2 | 0,8 · 0,8 · 0,8 |
+| Velo | 1,8 · 1,4 · 0,9 | 0,9 · 1,1 · 1,2 | 0,9 · 1,1 · 1,2 |
+| Leviatán | 2,3 · 1,7 · 1,1 · 1,4 | 0,9 · 1,0 · 1,1 · 1,3 | 0,9 · 1,0 · 1,1 · 1,1 |
+| Arca | 1,3 · 1,2 · 0,6 | 1,0 · 1,2 · 1,3 | 0,9 · 0,9 · 0,7 |
+
+- **El Arca, el Enjambre y el cuarto sector del Leviatán se quedan por debajo de lo buscado a propósito:** con la presión prevista, el simulador perdía 10 de 10 pecios en el tercer sector del Arca. La presión solo cuenta vida, y sus enemigos pegan más.
+- Balleneras: la cuarta parte y 40 de vida. Acorazado y Centinela: +60 % de daño.
+- **Ningún jefe se gana quieto:** si llevas un rato parado, te fija y cae un golpe donde estás (`miraJefe`, `js/enemigos.js`).
+- **Límite del simulador:** no sabe jugar contra jefes con truco (los dos del primer sector del Leviatán, el del primero del Velo o el Archivero). Pierde casi siempre, igual que antes de estos cambios. Eso hay que probarlo a mano.
+- Simulador nuevo: cierra las fichas, esquiva arpones, reparte los casos entre los núcleos y prueba también `MODO=quieto` y `MODO=pacifista`.
+
+## Fase 3 · Subir de nivel de verdad (hecha)
+- **Cartas** con icono y rareza, tres por nivel y una segunda mano gratis (`js/cartas.js`). Son 78: 16 de atributo, 11 de rango de arma, 22 ramas, 11 evoluciones y 18 mejoras de habilidad. En cada partida salen las de tu capitán y tus armas.
+- **Ramas:** las 11 armas base eligen una de dos al llegar a rango III. **Evoluciones:** rango III más un objeto concreto; la tienda y la pestaña Capitán dicen cuál.
+- **Mejoras de habilidad:** dos por cada una de las ocho habilidades principales; las alternativas comparten dos genéricas.
+- **Queda:** ramas y evoluciones para las armas de campaña, y mejoras propias para las habilidades alternativas.
+
+## Fase 4 · Terreno y objetivos (hecha)
+- **Terreno** (`js/terreno.js`): ocho disposiciones hechas a mano, que se giran y se visten según el escenario con 21 temas. Cierran el paso y paran las balas de los dos bandos; los que vuelan pasan por encima y los jefes los rompen. Bidones que se encadenan, cristales que devuelven balas (Velo) y membranas que frenan (Enjambre).
+- **Cuotas** (`js/objetivos.js`): la oleada acaba al llegar a las bajas pedidas, con premio. Sin tiempo, los vivos pasan a la siguiente. La última no se gana esperando.
+- **Objetivos** en la mitad de los combates normales: sabotaje, rescate, caza, escolta y bodega llena.
+
+## Cómo sabemos que funciona
+| Medida | Antes | Buscado | Ahora |
+|---|---|---|---|
+| Jefes ganados quieto | Acorazado 11 de 12, Centinela 12 de 12 | ninguno | ninguno en las cinco campañas (186 combates y 20 más de Hask, que era el último que caía; al Anciano no sabe vencerlo el simulador de ninguna forma) |
+| Combates a pie ganados sin disparar | 80 % | menos del 20 % | 2 % (3 de 162) |
+| Presión | hasta 2,3 | dentro de la tabla | hasta 1,2 (1,3 en las emboscadas del Velo) |
+| Que lo juegue Nacho | — | al acabar cada fase | pendiente |
+
+---
+
+## Fase 5 · La nave decide (pendiente)
+- **Tres posturas** con una tecla o un toque: *Fuego* (más cadencia, menos escudo), *Defensa* (el escudo carga el doble, vas más lento) y *Huida* (más velocidad, menos daño). Se eligieron posturas y no puntos de energía porque en el móvil son mucho más cómodas.
+- **Habilidad propia por estilo de nave** (los estilos de los cazas), no la misma andanada para todas.
+- **Experiencia en el espacio**, con cartas de nave, usando el sistema de cartas de la fase 3 (`js/cartas.js`).
+
+## Fase 6 · Mapa y tripulación (pendiente)
+- Siempre dos rutas, salvo antes del jefe. Medido: los saltos con un solo destino pasan del 56 % al 15 % añadiendo una segunda ruta a cada destino que solo tiene una.
+- Dos columnas por delante con el tipo de destino (combate, tienda o suceso). El motor sigue sirviendo para ver el detalle.
+- **Condiciones visibles** en los combates: «a oscuras», «bodega llena», «guardia de élite». Más riesgo, más premio.
+- **Moral con efecto:** alta, un 10 % más de daño de la tripulación; baja, un 10 % menos.
+
+## Fase 7 · Estaciones, eventos y caras (pendiente)
+- Interior ilustrado y tendero propio en las estaciones de cada campaña.
+- Doce escenarios que, combinados con retratos, ilustran los eventos.
+- Cazas enemigos propios de cada campaña y cristal del título en píxel.
+- Elección de capitán con su habilidad y sus atributos.
+- Antes de hacer nada, varias alternativas para elegir.
+
+## Fase 8 · Para todos y en todas partes (pendiente)
+- Mando, dificultad (Grumete, Marinero, Capitán) y teclas configurables. La dificultad fácil da los mismos trofeos; las marcas, solo para Capitán.
+- En el móvil, controles en las bandas negras de los lados.
+- Opciones de texto grande y menos destellos. Instalable como aplicación.

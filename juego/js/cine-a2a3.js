@@ -1,7 +1,7 @@
 /* La Sombra del Leviatán: cinemáticas A2 «Soltar amarras» y A3 «La carta se agrieta» (campaña de Ojo Rojo)
    Usan el motor de cine-base.js y el reproductor de cine-a1.js: cinematicaPeli('a2a'|'a2b'|'a2'|'a3', cb).
    A2 tiene dos partes (a2a antes del combate con los cazas, a2b después); 'a2' las reproduce seguidas.
-   Guion: docs/guion/01-ojo-rojo.md. Las voces están en audio/voces/cine (herramientas/voces_cine.py). */
+   Guion: docs/guion/01-ojo-rojo.md. Las voces están en audio/voces/cine2 (herramientas/voces_cine2.py). */
 (()=>{
 const{FW,FH,cl,lerp,ease,rep,azar,h2,ruido,fbm,rampa,tono,q,Lam,chapa,rejilla,liso,U,figura,tinte,figTinte,sn,pisa,D}=CINE;
 const FRI=[150,190,255],ROJ=[255,70,60],CIA=[92,225,255];

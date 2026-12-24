@@ -115,7 +115,7 @@ Object.assign(LLEGADAS,{control:(n,av)=>{const s=P.sector,peaje=50+20*s,img=ICON
 /* tras ganar a un lugarteniente, la llave gana una carga */
 const trasGanarArc=(n,r)=>{if(n&&n.tipo==='elite')cambiaLlave(1)};
 
-CAMP_DATOS.arca={n:'El Arca',escala:[1.15,1.8,2.1],danoBase:1.05,sinFrag:1,esc:'arc_',
+CAMP_DATOS.arca={n:'El Arca',escala:[1.15,1.8,2.1],escEsp:[.7,.76,1.15],escPie:[.6,.9,1.15],danoBase:1.05,sinFrag:1,esc:'arc_',
  fin:{t:'La Antesala queda atrás',d:'La flota de Hask se retira. Más allá, los Anillos giran alrededor del Arca.'},
  perseguidor:{n:'La Armada de Hask',corto:'Hask',de:'de la Armada',barra:'La Armada de Hask te persigue',alcanza:'¡La Armada de Hask te ha alcanzado!',
   emboscada:()=>({en:{caza:1.4,caza2:.8,fragluz:.5,heraldom:.4},titulo:'¡La Armada de Hask!',armada:1})},
@@ -716,7 +716,7 @@ GANCHOS.push({
   g.restore()}});
 /* ---------- los combates del Corazón ---------- */
 Object.assign(CAMP_DATOS.arca.sectores[2],{jefe:'guardianF',
- elite:()=>({modo:'C',fondo:'corazon',oleadas:1,dur:999,en:{granaderoP:.3,tir:.3},jefe:'haskarm',botin:'cr',titulo:'Hask, con armadura precursora',geiser:0}),
+ elite:()=>({modo:'C',fondo:'corazon',oleadas:1,dur:999,en:{granaderoP:.3,tir:.3},jefe:'haskarm',vidaJefe:1.25,botin:'cr',titulo:'Hask, con armadura precursora',geiser:0}),
  combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{heraldom:.4},jefe:'guardianF',botin:'chatarra',titulo:'El Guardián del Arca'}),
  jefe2:()=>({modo:'C',fondo:'corazon',oleadas:1,dur:999,en:{bug:.2},jefe:'guardianP',botin:'mineral',titulo:'El Guardián, ante la puerta',geiser:0})});
 /* al vencer a Hask, se retira (y la llave gana su carga) */

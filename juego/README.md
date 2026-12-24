@@ -30,6 +30,7 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/datos.js` | Todos los números de equilibrio: capitanes, armas, objetos, tripulación, nave, enemigos, sectores, eventos |
 | `js/estado.js` | Partida, guardado automático y legado |
 | `js/escenarios.js` | Escenarios de combate por facción (normal y de jefe), salas de abordaje, espacio según el encuentro y planetas |
+| `js/escenarios-jefes.js` | Fondo propio de cada jefe del espacio |
 | `js/mejoras.js` | Piezas que se montan en las naves según sus mejoras (motor, escudo, blindaje, salas, pintura) y niveles de los cazas |
 | `js/cazas.js` | Cazas con el estilo de su nave: dibujo, nombre y piezas de mejora de los nueve estilos (cinco humanos y cuatro alienígenas) |
 | `js/legado.js` | Mecánicas de legado: marcas de Ojo Rojo, pecio del caído, reliquias, astillero, maestría, bitácora, veteranos, condiciones y habilidades alternativas |
@@ -40,6 +41,10 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/sonido.js` | Efectos sintetizados con WebAudio |
 | `js/mapa.js` | Generación y dibujo del mapa de sector, saltos |
 | `js/combate.js` | Motor de combate (a pie, naves y planetas) |
+| `js/cartas.js` | Subir de nivel: cartas con rareza, ramas y evoluciones de las armas y mejoras de habilidad |
+| `js/terreno.js` | Terreno de los combates a pie: sólidos, bidones, cristales y membranas, con sus dibujos por escenario |
+| `js/objetivos.js` | Cuotas de bajas por oleada y los cinco objetivos de combate |
+| `js/balas-arte.js` | Dibujo del botín (una forma por tipo) y de las balas; el ribete rojo es solo de lo que te hace daño |
 | `js/pantallas.js` | Menús e interfaz |
 | `js/campana.js` | Historia y diálogos, contratos, nodos especiales, eventos encadenados, prólogo y consejos |
 | `js/vinetas.js` | Viñetas animadas de las escenas (prólogo e inicio) |

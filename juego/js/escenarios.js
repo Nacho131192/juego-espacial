@@ -42,18 +42,20 @@ function puertasE(x,p){for(const[X,Y]of LOCKS){const hz=X===W/2,w=hz?58:22,h=hz?
 function cajaE(x,X,Y,w,h,col,p){x.fillStyle='#07080a';x.fillRect(X-.5,Y-.5,w+1,h+1);x.fillStyle=col;x.fillRect(X,Y,w,h);x.fillStyle=p.brillo;alfa(x,.7,()=>x.fillRect(X,Y,w,.5));
  x.fillStyle=p.junta;for(let k=3;k<w-1;k+=3)x.fillRect(X+k,Y+1,.5,h-2);x.fillStyle='#ffffff22';x.fillRect(X,Y,.5,h);x.fillStyle='#00000040';x.fillRect(X,Y+h-1.5,w,1.5);x.fillStyle=p.alerta;x.fillRect(X+w-3,Y+1.5,1.5,1.5)}
 /* pila de contenedores en bloque: celdas de 22x17, algunos dobles */
-function pilaE(x,X,Y,rnd,p,n){const usado={};for(let i=0;i<n;i++){const cx=i%3,cy=(i/3)|0;if(usado[cx+','+cy])continue;const doble=rnd()<.3&&cx<2&&!usado[(cx+1)+','+cy];if(doble)usado[(cx+1)+','+cy]=1;
+/* con terreno sólido (js/terreno.js), las cajas, bidones, consolas y rocas no se pintan en el fondo: las pone el terreno y chocan de verdad */
+const sinBultos=()=>typeof C!=='undefined'&&!!C&&!!C.terreno;
+function pilaE(x,X,Y,rnd,p,n){if(sinBultos())return;const usado={};for(let i=0;i<n;i++){const cx=i%3,cy=(i/3)|0;if(usado[cx+','+cy])continue;const doble=rnd()<.3&&cx<2&&!usado[(cx+1)+','+cy];if(doble)usado[(cx+1)+','+cy]=1;
  cajaE(x,X+cx*23,Y+cy*18,doble?45:22,17,p.caja[rnd()*3|0],p)}}
-function bidonE(x,X,Y,col,p){x.fillStyle='#07080a';x.beginPath();x.arc(X,Y,6.5,0,6.283);x.fill();x.fillStyle=col;x.beginPath();x.arc(X,Y,6,0,6.283);x.fill();
+function bidonE(x,X,Y,col,p,fijo){if(!fijo&&sinBultos())return;x.fillStyle='#07080a';x.beginPath();x.arc(X,Y,6.5,0,6.283);x.fill();x.fillStyle=col;x.beginPath();x.arc(X,Y,6,0,6.283);x.fill();
  x.strokeStyle=p.junta;x.lineWidth=.5;x.beginPath();x.arc(X,Y,4,0,6.283);x.stroke();x.fillStyle='#ffffff30';x.beginPath();x.arc(X-1.6,Y-1.6,2,0,6.283);x.fill();x.fillStyle=p.alerta;x.fillRect(X-1,Y-.5,2,1)}
-function consolaE(x,X,Y,p,col,pools){x.fillStyle='#07080a';x.fillRect(X-.5,Y-.5,23,13);x.fillStyle=p.pared2;x.fillRect(X,Y,22,12);x.fillStyle='#0a1218';x.fillRect(X+2,Y+2,18,5);
+function consolaE(x,X,Y,p,col,pools){if(Y>40&&sinBultos())return;x.fillStyle='#07080a';x.fillRect(X-.5,Y-.5,23,13);x.fillStyle=p.pared2;x.fillRect(X,Y,22,12);x.fillStyle='#0a1218';x.fillRect(X+2,Y+2,18,5);
  x.fillStyle=col;for(let k=0;k<5;k++)x.fillRect(X+3+k*3.4,Y+3+((k*7)%3),2,.8);x.fillStyle=p.brillo;x.fillRect(X,Y,22,.5);for(let k=0;k<4;k++){x.fillStyle=['#ff5a4a','#5cd48a',p.alerta,col][k];x.fillRect(X+3+k*4,Y+9,1.2,1.2)}pools.push([X+11,Y+5,26,col,.35])}
 function marcasE(x,X,Y,w,h,p){for(let k=-h;k<w;k+=6){x.fillStyle=p.alerta;alfa(x,.55,()=>{x.beginPath();x.moveTo(X+Math.max(0,k),Y+Math.max(0,-k));x.lineTo(X+Math.min(w,k+h),Y+Math.min(h,h-(k+h-w>0?k+h-w:0)));x.lineWidth=1.6;x.strokeStyle=p.alerta;x.stroke()})}
  x.strokeStyle=p.alerta;x.lineWidth=.6;x.strokeRect(X,Y,w,h)}
 function franjasE(x,X,Y,w,h,p){for(let k=0;k<w;k+=4){x.fillStyle=((k/4)%2)?p.alerta:'#121212';x.fillRect(X+k,Y,2,h)}}
 function grafitiE(x,X,Y,rnd,col){alfa(x,.55,()=>{x.strokeStyle=col;x.lineWidth=1.2;x.beginPath();x.arc(X,Y,7,0,6.283);x.stroke();x.beginPath();x.moveTo(X-4,Y-4);x.lineTo(X+4,Y+4);x.moveTo(X+4,Y-4);x.lineTo(X-4,Y+4);x.stroke();
  x.beginPath();x.moveTo(X+10,Y-6);for(let k=0;k<5;k++)x.lineTo(X+12+k*4,Y-6+(k%2?5:0)+rnd()*2);x.stroke()})}
-function braseroE(x,X,Y,pools){bidonE(x,X,Y,'#3a2a24',{junta:'#140f0e',alerta:'#8a2e2e'});x.fillStyle='#ff8a3a';x.beginPath();x.arc(X,Y,3.4,0,6.283);x.fill();x.fillStyle='#ffd08a';x.beginPath();x.arc(X,Y,1.6,0,6.283);x.fill();pools.push([X,Y,46,'#ff8a3a',.6])}
+function braseroE(x,X,Y,pools){bidonE(x,X,Y,'#3a2a24',{junta:'#140f0e',alerta:'#8a2e2e'},1);x.fillStyle='#ff8a3a';x.beginPath();x.arc(X,Y,3.4,0,6.283);x.fill();x.fillStyle='#ffd08a';x.beginPath();x.arc(X,Y,1.6,0,6.283);x.fill();pools.push([X,Y,46,'#ff8a3a',.6])}
 function estandarteE(x,X,p){x.fillStyle='#07080a';x.fillRect(X-.5,WTE-1,15,26);x.fillStyle='#5a1a1e';x.fillRect(X,WTE-1,14,24);x.beginPath();x.moveTo(X,WTE+23);x.lineTo(X+7,WTE+19);x.lineTo(X+14,WTE+23);x.fill();
  x.fillStyle='#c8b890';x.beginPath();x.arc(X+7,WTE+8,3,0,6.283);x.fill();x.fillStyle='#5a1a1e';x.fillRect(X+5.5,WTE+7.5,1.2,1.2);x.fillRect(X+7.5,WTE+7.5,1.2,1.2);x.fillStyle='#c8b890';x.fillRect(X+4,WTE+12,6,.8);x.fillStyle='#8a2e2e';x.fillRect(X,WTE-1,14,.8)}
 function calaveraE(x,X,Y){x.fillStyle='#07080a';x.beginPath();x.arc(X,Y,3.2,0,6.283);x.fill();x.fillStyle='#b8ac90';x.beginPath();x.arc(X,Y,2.7,0,6.283);x.fill();x.fillRect(X-1.6,Y+1.4,3.2,1.6);x.fillStyle='#1a1410';x.fillRect(X-1.5,Y-.6,1.1,1.1);x.fillRect(X+.4,Y-.6,1.1,1.1)}
@@ -93,7 +95,7 @@ function escenaCubierta(fac,sala,seed){const p=PAL[fac]||PAL.mercante,rnd=rngE(s
    for(const Y of[110,H-110]){for(let X=60;X<W-60;X+=16){x.fillStyle=p.alerta;alfa(x,.5,()=>x.fillRect(X,Y,8,1.4))}}
    for(const[X,Y]of sit.slice(0,4))pilaE(x,X,Y,rnd,p,fin?3:5);consolaE(x,150,26,p,p.acento,pools);consolaE(x,W-172,26,p,p.acento,pools);
    if(fin){/* convoy blindado: barricadas y luces de alarma */
-    for(const[X,Y]of sit.slice(4,7)){x.fillStyle='#07080a';x.fillRect(X-1,Y-1,42,10);x.fillStyle=p.pared2;x.fillRect(X,Y,40,8);franjasE(x,X,Y,40,1.6,p);x.fillStyle=p.brillo;x.fillRect(X,Y+1.6,40,.5)}
+    if(!sinBultos())for(const[X,Y]of sit.slice(4,7)){x.fillStyle='#07080a';x.fillRect(X-1,Y-1,42,10);x.fillStyle=p.pared2;x.fillRect(X,Y,40,8);franjasE(x,X,Y,40,1.6,p);x.fillStyle=p.brillo;x.fillRect(X,Y+1.6,40,.5)}
     for(const[X,Y]of[[60,60],[W-60,60],[60,H-60],[W-60,H-60]])pools.push([X,Y,50,'#ff4a3a',.35])}}}
  else if(sala==='bodega'){for(const[X,Y]of sitiosE(rnd,8))pilaE(x,X,Y,rnd,p,pir?4:6);for(const Y of[H/2-60,H/2+60])for(let X=80;X<W-80;X+=14){x.fillStyle=p.alerta;alfa(x,.45,()=>x.fillRect(X,Y,7,1.4))}
   if(pir)for(const[X,Y]of sitiosE(rnd,3))bidonE(x,X,Y,p.caja[0],p)}
@@ -104,7 +106,7 @@ function escenaCubierta(fac,sala,seed){const p=PAL[fac]||PAL.mercante,rnd=rngE(s
   if(pir){x.fillStyle='#3a2a24';x.fillRect(W/2-8,130,16,16);x.fillStyle='#5a1a1e';x.fillRect(W/2-6,132,12,12)}pools.push([W/2,40,100,pir?'#ff9a5a':p.acento,.35])}
  else if(sala==='hangar'){x.strokeStyle=p.alerta;x.lineWidth=1.4;x.beginPath();x.ellipse(W/2,H/2,74,48,0,0,6.283);x.stroke();x.lineWidth=.6;x.beginPath();x.ellipse(W/2,H/2,64,40,0,0,6.283);x.stroke();
   x.fillStyle=p.alerta;x.fillRect(W/2-22,H/2-2,44,4);x.fillRect(W/2-2,H/2-18,4,36);
-  for(const[X,Y]of[[90,80],[480,80],[90,250],[480,250]]){x.fillStyle='#07080a';x.fillRect(X-1,Y-1,52,26);x.fillStyle=p.pared2;x.fillRect(X,Y,50,24);for(let k=4;k<50;k+=6){x.fillStyle=p.junta;x.fillRect(X+k,Y+2,1.5,20)}x.fillStyle=p.brillo;x.fillRect(X,Y,50,.5)}
+  if(!sinBultos())for(const[X,Y]of[[90,80],[480,80],[90,250],[480,250]]){x.fillStyle='#07080a';x.fillRect(X-1,Y-1,52,26);x.fillStyle=p.pared2;x.fillRect(X,Y,50,24);for(let k=4;k<50;k+=6){x.fillStyle=p.junta;x.fillRect(X+k,Y+2,1.5,20)}x.fillStyle=p.brillo;x.fillRect(X,Y,50,.5)}
   pools.push([W/2,H/2,90,p.luz,.3])}
  else if(sala==='pasillo'){for(const X of[150,W-156]){x.fillStyle='#07080a';x.fillRect(X-1,WTE,8,H-2*WTE);franjasE(x,X,WTE,6,H-2*WTE,p);for(let j=WTE;j<H-WTE;j+=8){x.fillStyle=((j/8)|0)%2?p.alerta:'#121212';x.fillRect(X,j,6,6)}}
   tuboSuelo(x,40,60,150,60,p);tuboSuelo(x,W-150,60,W-40,60,p);tuboSuelo(x,40,300,150,300,p);tuboSuelo(x,W-150,300,W-40,300,p);for(const[X,Y]of[[60,200],[530,160]])pilaE(x,X,Y,rnd,p,3)}
@@ -120,7 +122,8 @@ function escenaCubierta(fac,sala,seed){const p=PAL[fac]||PAL.mercante,rnd=rngE(s
 function nebulaE(x,NX,NY,NR,ramp,rnd){const s=rnd()*10;pixR(x,NX-NR,NY-NR,NR*2,NR*2,(X,Y,I,J)=>{const i=X-NX,j=Y-NY,n=Math.sin(i*.06+j*.035+s)*.15+Math.sin(i*.022-j*.08+s)*.15+Math.sin(i*.18+j*.15)*.04+Math.sin(i*.5-j*.37)*Math.sin(j*.55+i*.2)*.03,d=Math.hypot(i,j*1.3)/NR+n;
  if(d>=1)return null;const v=(1-d)*ramp.length;let k=v|0;if(dith(I>>1,J>>1,v-k))k++;return k>0?ramp[Math.min(ramp.length-1,k-1)]:null})}
 function siluetaE(x,pts,col,borde){x.fillStyle=col;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill();if(borde){x.strokeStyle=borde;x.lineWidth=.5;x.stroke()}}
-function escenaEspacio(sec,enc,seed){const rnd=rngE(seed*131+sec*17+enc.length*7),[c,x]=cv2(W,H),pools=[];
+/* enc0: tipo de encuentro; en los jefes, 'jefe-<clave>' (FONDO_JEFE, js/escenarios-jefes.js) */
+function escenaEspacio(sec,enc0,seed){const[enc,jf]=enc0.split('-'),propio=jf&&typeof FONDO_JEFE!=='undefined'&&FONDO_JEFE[jf];const rnd=rngE(seed*131+sec*17+enc.length*7),[c,x]=cv2(W,H),pools=[];
  pixR(x,0,0,W,H,(X,Y,i,j)=>dith(i>>1,j>>1,Y/H*.8)?'#0a0d13':'#06080b');
  const NEB=[[['#14121c','#1c1826','#262032','#30283e'],['#10181c','#152228','#1c2e34','#243a40']],[['#1a1226','#241834','#302044','#3c2854'],['#0e1c24','#132832','#1a3640','#22444e']],[['#0e141e','#121c2a','#182636','#1e3042'],['#141a22','#1a222c','#222c38','#2a3644']],[['#0a141c','#0e1c26','#132632','#18303e'],['#0c1a22','#10222c','#152c38','#1a3644']],[['#1a1224','#221830','#2c1f3e','#36264c'],['#1c1a12','#262214','#302a18','#3a321c']],[['#08121e','#0c1a2a','#102236','#142a42'],['#0a1620','#0e1e2c','#122838','#163244']],[['#0e0e12','#141418','#1a1a20','#202028'],['#121210','#181816','#1e1e1a','#24241e']]];
  const EX=ESP_EXTRA[sec],NB=EX&&EX.neb||NEB[sec-1]||NEB[0];
@@ -145,7 +148,8 @@ function escenaEspacio(sec,enc,seed){const rnd=rngE(seed*131+sec*17+enc.length*7
   for(let i=0;i<60;i++){x.fillStyle=rnd()<.5?'#3a2e22':'#4a4a4a';x.fillRect(rnd()*W,rnd()*H,.8,.6)}}
  if(enc==='armada'){/* crucero de la Armada al fondo */const X=W*.68+rnd()*40,Y=H*.22+rnd()*20;siluetaE(x,[[X-90,Y],[X-50,Y-14],[X+60,Y-12],[X+96,Y],[X+60,Y+12],[X-50,Y+14]],'#121820','#2a3644');
   siluetaE(x,[[X-20,Y-14],[X+10,Y-24],[X+30,Y-12]],'#141c26','#2a3644');for(let k=0;k<9;k++){x.fillStyle='#7fd8ff';x.fillRect(X-70+k*16,Y-.25,.6,.5)}pools.push([X-92,Y,22,'#7fd8ff',.35])}
- if(enc==='jefe'){/* buque insignia o estación enorme, con focos rojos */const X=W*.5,Y=-40;siluetaE(x,[[X-260,Y],[X+260,Y],[X+200,Y+90],[X+80,Y+110],[X-80,Y+110],[X-200,Y+90]],'#0e1218','#24303c');
+ if(propio)propio(x,rnd,pools);
+ else if(enc==='jefe'){/* buque insignia de la Armada, con focos rojos (el Acorazado y la Centinela) */const X=W*.5,Y=-40;siluetaE(x,[[X-260,Y],[X+260,Y],[X+200,Y+90],[X+80,Y+110],[X-80,Y+110],[X-200,Y+90]],'#0e1218','#24303c');
   for(let k=0;k<14;k++){x.fillStyle=k%3?'#ffb878':'#ff4a3a';x.fillRect(X-180+k*26,Y+92+(k%2)*6,1,1)}for(const k of[-120,0,120])pools.push([X+k,Y+104,70,'#ff4a3a',.3]);
   x.strokeStyle='#ff4a3a';alfa(x,.12,()=>{x.lineWidth=14;x.beginPath();x.moveTo(X-60,Y+110);x.lineTo(X-160,H);x.moveTo(X+60,Y+110);x.lineTo(X+190,H);x.stroke()})}
  if(enc!=='jefe'&&rnd()<.7){/* planeta lejano del sector */const PR=60+rnd()*50,PX=rnd()<.5?-PR*.3:W+PR*.3,PY=H*.75;const PCs=[['#5a3428','#6a3e30','#7a4a38'],['#2a3a4a','#34485a','#3e566a'],['#24382a','#2c4432','#34503a'],['#22343e','#2a404c','#344e5c'],['#3a2a48','#463456','#523e64'],['#1e3044','#263a50','#2e465e'],['#2a2a2e','#34343a','#3e3e46']];const pc=EX&&EX.pc||PCs[sec-1]||PCs[0];
@@ -158,7 +162,7 @@ function escenaPlaneta(tipo,jefe,seed){const rnd=rngE(seed*313+tipo.length*41+(j
  const s0=rnd()*10;pixR(x,0,0,W,H,(X,Y,I,J)=>{const n=Math.sin(X*.035+s0)*Math.cos(Y*.05)+Math.sin((X+Y)*.014+s0)*.8+Math.sin(X*.2+Y*.12)*.22+Math.sin(X*.8+Y*.33)*Math.sin(Y*.7-X*.3)*.1;const v=(n+2)/4*4;let k=v|0;if(dith(I,J,v-k))k++;return RP[Math.max(0,Math.min(4,k))]});
  if(tipo==='rojo'){/* dunas, cráteres y rocas */for(let k=0;k<7;k++){const Y0=30+rnd()*(H-60);x.strokeStyle='#3a1e18';alfa(x,.5,()=>{x.lineWidth=.8;x.beginPath();for(let X=0;X<=W;X+=8)x[X?'lineTo':'moveTo'](X,Y0+Math.sin(X*.02+k)*10);x.stroke()});x.strokeStyle='#8a5440';alfa(x,.35,()=>{x.lineWidth=.5;x.beginPath();for(let X=0;X<=W;X+=8)x[X?'lineTo':'moveTo'](X,Y0-1.2+Math.sin(X*.02+k)*10);x.stroke()})}
   for(const[X,Y]of sitiosE(rnd,6)){const r=8+rnd()*20;x.fillStyle='#3e2018';x.beginPath();x.ellipse(X,Y,r,r*.6,0,0,6.283);x.fill();x.strokeStyle='#8a5440';x.lineWidth=1;x.beginPath();x.ellipse(X,Y,r,r*.6,0,3.4,6.1);x.stroke()}
-  for(const[X,Y]of sitiosE(rnd,5))x.drawImage(ROCKS[rnd()*4|0],X,Y)}
+  if(!sinBultos())for(const[X,Y]of sitiosE(rnd,5))x.drawImage(ROCKS[rnd()*4|0],X,Y)}
  if(tipo==='hielo'){/* grietas de hielo, lagos helados y agujas */for(const[X,Y]of sitiosE(rnd,5)){const r=14+rnd()*22;x.fillStyle='#1a2c3c';x.beginPath();x.ellipse(X,Y,r,r*.55,rnd(),0,6.283);x.fill();x.strokeStyle='#8ab4c8';x.lineWidth=.6;x.beginPath();x.ellipse(X,Y,r,r*.55,0,3.5,5.9);x.stroke()}
   x.strokeStyle='#9fc4d4';for(let k=0;k<14;k++){let X=rnd()*W,Y=rnd()*H;alfa(x,.55,()=>{x.lineWidth=.5;x.beginPath();x.moveTo(X,Y);for(let s=0;s<6;s++){X+=(rnd()-.5)*40;Y+=(rnd()-.5)*30;x.lineTo(X,Y)}x.stroke()})}
   for(const[X,Y]of sitiosE(rnd,6)){for(let k=0;k<3;k++){const a=X+k*6-6,h=6+rnd()*8;siluetaE(x,[[a-2.4,Y],[a,Y-h],[a+2.4,Y]],'#a8d0e0','#e8f4fa')}}}
@@ -197,7 +201,8 @@ function escNuevo(cfg){const camp=(typeof P!=='undefined'&&P&&P.campana)||CAMPAN
   return f==='rojo'?['ojorojo.mina',0]:camp==='leviatan'&&f==='hielo'&&s===3?['leviatan.lomo',0]:camp==='leviatan'&&f==='hueso'?['leviatan.playa',0]:
    f==='colonia'?['enjambre.cultivo',0]:f==='cristal'?['velo.monasterio',0]:f==='corazon'?['arca.jardin',0]:null}
  if(cfg.modo==='A'){const fac=facCombate(cfg);if(fac==='cazadora')return['arca.cazadora',1];if(fac==='propia')return null;
-  if(camp==='leviatan'&&J!=='ojorec')return['leviatan.ballenera',0];if(fac==='laboratorio')return['velo.venn',0];if(fac==='colonial'&&s===3)return['enjambre.colmenaviva',0];
+  /* Ámbar y Tobías pelean siempre en su ballenera, nunca en la guarida pirata */
+  if(camp==='leviatan'&&J!=='ojorec')return['leviatan.ballenera',J==='ambar'||J==='tobias'?1:0];if(fac==='laboratorio')return['velo.venn',0];if(fac==='colonial'&&s===3)return['enjambre.colmenaviva',0];
   if(camp==='arca'&&cfg.tipo==='mercante')return s===1?['arca.insignia',0]:s===2?['arca.estacion',0]:null;
   if(camp==='ojorojo'&&fac==='mercante_f')return['ojorojo.corbeta',0]}
  return null}
@@ -206,7 +211,7 @@ function claveEscenario(cfg,sala){const s=C.semilla||0;
  const nv=typeof ESC_CAMP!=='undefined'&&escNuevo(cfg);
  if(nv&&nv[0]&&ESC_CAMP[nv[0]]){if(cfg._nuevo===undefined)cfg._nuevo=!!nv[1]||Math.random()<.5;if(cfg._nuevo)return'nue|'+nv[0]+'|'+(sala?(C.sala||0)+1:0)+'|'+s}
  if(cfg.modo==='A')return'esc|'+facCombate(cfg)+'|'+(sala||'')+'|'+s;
- if(cfg.modo==='B'){const enc=cfg.jefe?'jefe':esArmada(cfg)?'armada':cfg.tipo==='pecio'?'pecio':'emboscada';return'esp|'+estiloSector(cfg.sector)+'|'+enc+'|'+s}
+ if(cfg.modo==='B'){const enc=cfg.jefe?'jefe-'+cfg.jefe:esArmada(cfg)?'armada':cfg.tipo==='pecio'?'pecio':'emboscada';return'esp|'+estiloSector(cfg.sector)+'|'+enc+'|'+s}
  return'pla|'+cfg.fondo+'|'+(cfg.jefe?1:0)+'|'+s}
 function construirEscenario(k){const[t,a,b,s]=k.split('|');if(t==='nue'){const e=ESC_CAMP[a];return e.alts[ESC_ELEGIDO[a]||'a'].f(+s*5+ +b+1)}if(t==='esc')return a==='propia'?fondoPropia():escenaCubierta(a,b||null,+s);if(t==='esp')return escenaEspacio(+a,b,+s);return escenaPlaneta(a,b==='1',+s)}
 /* los escenarios ocupan mucha memoria: solo se guardan los del combate en curso */

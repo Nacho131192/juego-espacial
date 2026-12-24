@@ -43,15 +43,19 @@ button:focus-visible{outline:.25cqw solid var(--cy);outline-offset:.2cqw}
 .lado{position:absolute;right:1cqw;top:4.6cqw;bottom:1cqw;width:24cqw;display:flex;flex-direction:column;gap:.8cqw}
 /* combate */
 .hud{position:absolute;inset:0;pointer-events:none;font-family:Silkscreen,monospace;font-size:1.15cqw}
+.hud .tc #hobj{white-space:nowrap}
 .hud .tl{position:absolute;left:1.2cqw;top:1.2cqw;width:26cqw}
 .hud .tc{position:absolute;left:50%;top:1cqw;transform:translateX(-50%);text-align:center}
 .hud .tr{position:absolute;right:1.2cqw;top:1.2cqw;text-align:right}
 .hud .bl{position:absolute;left:1.2cqw;bottom:1.2cqw;display:flex;gap:.5cqw;flex-wrap:wrap;max-width:60cqw}
 .hud .br{position:absolute;right:1.2cqw;bottom:1.2cqw;color:var(--dim)}
 .chip{background:#000a;border:.15cqw solid var(--ln);padding:.2cqw .5cqw}
+.hud .tapa{opacity:.22!important}.hud .tc,.hud .banner,.hud .jefe,.hud .bl{transition:opacity .15s}
 .hud .jefe{position:absolute;left:25cqw;right:25cqw;bottom:2.2cqw;text-align:center;color:var(--rd)}
 .hud .jefe .bar{height:1.2cqw;margin-top:.3cqw}
-.banner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font:2.4cqw Silkscreen,monospace;color:var(--au);background:#000c;border:.25cqw solid var(--au);padding:.6cqw 1.4cqw;white-space:nowrap}
+/* avisos del combate: una franja arriba, bajo el contador, para no tapar nunca el centro */
+.banner{position:absolute;left:50%;top:7.6cqw;transform:translateX(-50%);font:1.75cqw/1.2 Silkscreen,monospace;color:var(--au);background:linear-gradient(90deg,transparent,#05070ae6 16%,#05070ae6 84%,transparent);border:0;box-shadow:none;padding:.5cqw 6cqw;white-space:nowrap;text-shadow:0 .15cqw 0 #000}
+.banner::before,.banner::after{content:"";position:absolute;left:0;right:0;height:.12cqw;background:linear-gradient(90deg,transparent,var(--au) 30%,var(--au) 70%,transparent)}.banner::before{top:0}.banner::after{bottom:0}
 .pausa{position:absolute;right:1.2cqw;top:4.2cqw;pointer-events:auto;font-size:1.1cqw;min-height:2cqw;padding:.2cqw .8cqw}
 .mej{cursor:pointer;text-align:left;background:var(--pan2);color:var(--ink);border-color:var(--ln);box-shadow:0 .3cqw 0 var(--sh);display:flex;flex-direction:column;gap:.3cqw;padding:1cqw;min-height:9cqw}
 .mej b{color:var(--au);font-size:1.6cqw}
@@ -326,3 +330,7 @@ button.brilla{animation:brilla 1.6s ease-in-out infinite}
 #ficha-aviso .fila{justify-content:flex-end}
 @keyframes fa-entra{from{opacity:0;transform:scale(.96)}}
 @container (max-width:900px){#ficha-aviso .panel{width:min(70cqw,94%);font-size:max(2.2cqw,13px)}}
+/* cuota de bajas de la oleada, dentro del contador */
+.hud .cuota{position:relative;width:15cqw;height:max(1.5cqw,12px);margin:.25cqw auto .1cqw;background:#05070a;border:.12cqw solid #3a4450;overflow:hidden}
+.hud .cuota i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#c98a3c,#8a5a1c);transition:width .15s}
+.hud .cuota span{position:absolute;inset:0;font-size:max(.9cqw,8px);line-height:max(1.5cqw,12px);white-space:nowrap;color:#f4ead6;text-shadow:0 .1cqw 0 #000}

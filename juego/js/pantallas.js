@@ -121,11 +121,11 @@ function prepararPartida(){registrarCap(P.cap.id);registrarNave();P.trip.forEach
 function continuarPartida(){if(P.pendiente)llegarNodo();else irMapa()}
 
 /* ================= MAPA ================= */
-function irMapa(){escena='mapa';mapaSel=null;pintarMapa();setTimeout(()=>escena==='mapa'&&consejosMapa(),400);setTimeout(subidaInicial,300)}
+function irMapa(){escena='mapa';mapaSel=null;pintarMapa();setTimeout(()=>escena==='mapa'&&consejosMapa(),400);setTimeout(subidaInicial,300);setTimeout(ramasPendientes,900)}
 /* Instructor de abordaje: el capitán zarpa en nivel 2 y elige su mejora en cuanto llega al mapa (sin nada más abierto) */
 function subidaInicial(){if(!P||!P.subidaIni||escena!=='mapa')return;if(UI.querySelector('.capa')||(typeof CONSJ!=='undefined'&&CONSJ)){setTimeout(subidaInicial,700);return}
- P.subidaIni=0;sfx('nivel');const op=[...MEJORAS].sort(()=>Math.random()-.5).slice(0,3);
- mostrarSubida(op,m=>{for(const k in m.ef){if(k==='vidaMax'){P.cap.vidaMax+=m.ef[k];P.cap.vida+=m.ef[k]}else P.cap.st[k]=(P.cap.st[k]||0)+m.ef[k]}alEsc=null;guardar();toast('Instructor de abordaje: '+m.n+'.')})}
+ P.subidaIni=0;sfx('nivel');
+ mostrarSubida(cartasNivel(),m=>{const a=aplicarCarta(m),fin=()=>{alEsc=menuPausa;guardar();toast('Instructor de abordaje: '+m.n+'.')};if(a)elegirRama(a,fin);else fin()},{otra:cartasNivel})}
 /* barra de recursos de la consola (mapa) */
 function barraRec(){const r=P.rec,cm=cascoMax(P),vm=statsCap(P).vidaMax;const e=(v,n,c)=>`<span class="etq lbl" title="${RNOM[n]}"><b style="color:${c}">${v}</b> ${{cr:'cr',chatarra:'chatarra',piezas:'piezas',mineral:'mineral',artefactos:'artefactos',combustible:'combustible',raciones:'raciones'}[n]}</span>`;
  return`<div class="barra-rec chapa k"><span class="lbl fo sector">Sector ${ROMANOS[P.sector]} · ${secDe(P.sector).n}</span>
@@ -205,7 +205,7 @@ function combatir(cfg,despues){cerrarModales();escena='combate';iniciarCombate(c
 let hudT=0;
 function hudCombate(init){if(!C)return;const p=C.pl;
  if(init){render(`<div class="hud"><div class="tl"><span id="hvl">${C.ship?'CASCO':'VIDA'}</span>${barra(1,1,C.ship?'#5ce1ff':'#ff4d6d').replace('class="bar"','class="bar" id="hhp"')}<div style="height:.4cqw"></div>${C.ship?'<span>ESCUDO</span>'+barra(0,1,'#2a6a88').replace('class="bar"','class="bar" id="hsh"'):'<span id="hniv">NIVEL</span>'+barra(0,1,'#5ce1ff').replace('class="bar"','class="bar" id="hxp"')}</div>
-  <div class="tc"><div id="hola"></div><div id="htim" class="au" style="font-size:2.2cqw"></div><div id="hobj" class="cy"></div></div>
+  <div class="tc" id="hcen"><div id="hola"></div><div id="htim" class="au" style="font-size:2.2cqw"></div><div id="hcuo" class="cuota" style="display:none"><i></i><span></span></div><div id="hobj" class="cy"></div></div>
   <div class="tr" id="hbot"></div><div class="jefe" id="hjefe" style="display:none"><span id="hjn"></span>${barra(1,1,'#ff4d6d').replace('class="bar"','class="bar" id="hjb"')}</div>
   <div class="bl" id="hgrupo"></div><div class="sin">${C.sin.map(q=>`<span style="border-color:${ETIQ[q.et].col}">${ETIQ[q.et].n.toUpperCase()} ${q.n}: ${q.d}</span>`).join('')}</div>
   <button class="hab" data-a="hab" id="hhab"><span class="rel"></span><b>ESPACIO</b><span>${HAB[C.pl.habK].n}</span></button>${typeof hayPulso==='function'&&hayPulso()?'<button class="hab pulso" data-a="pulso" id="hpul"><span class="rel"></span><b>Q</b><span>Pulso</span></button>':''}<div class="br"><span class="solo-pc">WASD / FLECHAS · ESC PAUSA</span><span class="solo-tactil">ARRASTRA EL DEDO PARA MOVERTE</span></div><div class="banner" id="hban" style="display:none"></div>
@@ -216,13 +216,20 @@ function hudCombate(init){if(!C)return;const p=C.pl;
  const ay=C.cfg.guion?'':C.puerta?(TACTIL?'CAMINA HASTA LA PUERTA DE ARRIBA':'CRUZA LA PUERTA DE ARRIBA PARA SEGUIR'):'',he=document.getElementById('hayu');if(he){he.style.display=ay?'block':'none';if(he.textContent!==ay)he.textContent=ay}
  w('hhp',p.hp/p.max);set('hvl',(C.ship?'CASCO ':'VIDA ')+Math.ceil(p.hp)+'/'+Math.round(p.max));
  if(C.ship)w('hsh',p.shield||0);else{w('hxp',P.cap.xp/xpCap(P.cap.nivel));set('hniv','NIVEL '+P.cap.nivel)}
- set('hola',C.cfg.guion?(C.rotulo||''):C.cfg.jefe?'JEFE':'OLEADA '+C.ola+' / '+C.cfg.oleadas);set('htim',C.cfg.guion?(C.cuenta||''):C.cfg.jefe||C.cfg.dur>=999?'':C.inter>0?'':String(Math.max(0,Math.ceil(C.timer))));
- set('hobj',C.obj?(C.obj.done?'CONSOLA HACKEADA':'OBJETIVO OPCIONAL: HACKEA LA CONSOLA '+Math.round(C.obj.p*100)+'%'):'');
+ set('hola',C.cfg.guion?(C.rotulo||''):C.cfg.jefe?'JEFE':C.extra?'BODEGA':'OLEADA '+C.ola+' / '+C.cfg.oleadas);set('htim',C.cfg.guion?(C.cuenta||''):C.cfg.jefe||C.cfg.dur>=999?'':C.inter>0||C.extra?'':String(Math.max(0,Math.ceil(C.timer))));
+ const cu=document.getElementById('hcuo'),hc=C.cuota>0&&C.inter<=0&&!C.puerta;cu.style.display=hc?'':'none';if(hc){cu.firstChild.style.width=Math.min(100,C.bajasOla/C.cuota*100)+'%';const t='BAJAS '+Math.min(C.cuota,C.bajasOla)+' / '+C.cuota;if(cu.lastChild.textContent!==t)cu.lastChild.textContent=t}
+ set('hobj',C.obj?(C.obj.done?'CONSOLA HACKEADA':'OBJETIVO OPCIONAL: HACKEA LA CONSOLA '+Math.round(C.obj.p*100)+'%'):textoMision());
  const b=C.botin;document.getElementById('hbot').innerHTML=Object.keys(b).filter(k=>b[k]).map(k=>`<div>${RNOM[k]} <span style="color:${RCOL[k]}">${b[k]}</span></div>`).join('')||'<div class="dim">SIN BOTÍN</div>';
  const hj=document.getElementById('hjefe');if(C.jefe){hj.style.display='block';set('hjn',C.jefe.E.n);w('hjb',C.jefe.hp/C.jefe.max)}else hj.style.display='none';
  const gr=C.ship?C.ft.map(a=>`<span class="chip" style="color:${FT[a.f.t].col}">${nomCaza(a.f.t).toUpperCase()} ${Math.ceil(a.f.hp)}/${fmax(a.f)}</span>`).join('')||(C.cfg.sinCazas?'':'<span class="chip rd">SIN CAZAS</span>'):C.al.map(a=>`<span class="chip" style="color:${a.ko?'#ff4d6d':ROLES[a.rol].col}">${a.c.n.split(' ')[0].toUpperCase()}${a.guion?'':' '+(a.ko?'K.O.':Math.ceil(a.hp)+'/'+a.max)}</span>`).join('');
  const g2=document.getElementById('hgrupo');const comb=C.combos.map(k=>`<span class="chip vi">${k.n.toUpperCase()}</span>`).join('');if(g2.dataset.h!==gr+comb){g2.dataset.h=gr+comb;g2.innerHTML=gr+comb}
- const bn=document.getElementById('hban');if(C.ban>0){bn.style.display='block';set('hban',C.banTxt)}else bn.style.display='none'}
+ const bn=document.getElementById('hban');if(C.ban>0){bn.style.display='block';set('hban',C.banTxt)}else bn.style.display='none';
+ /* lo que haya debajo del contador, del aviso o de la barra del jefe se tiene que ver: se vuelven casi transparentes */
+ const tapa=(id,x0,y0,x1,y1)=>{const e=document.getElementById(id);if(e)e.classList.toggle('tapa',hayDebajo(x0,y0,x1,y1))},wb=C.ban>0?Math.min(230,30+C.banTxt.length*5.6):0;
+ tapa('hcen',W/2-70,0,W/2+70,46);if(wb)tapa('hban',W/2-wb,46,W/2+wb,72);tapa('hjefe',W*.25,H-34,W*.75,H);tapa('hgrupo',0,H-24,190,H)}
+/* ¿hay alguien del combate en este rectángulo de la pantalla? (coordenadas de 640 × 360) */
+function hayDebajo(x0,y0,x1,y1){const hay=(o,r)=>{const x=o.x*ZM,y=o.y*ZM;r*=ZM;return x+r>x0&&x-r<x1&&y+r>y0&&y-r<y1};
+ return hay(C.pl,C.ship?26:16)||C.al.some(a=>hay(a,14))||C.en.some(e=>e.hp>0&&!e.bajo&&hay(e,e.E.r))}
 function pausaCombate(){if(!C||C.estado!=='jugando')return;C.estado='pausa';
  const p=C.pl,b=C.botin,bot=Object.keys(b).filter(k=>b[k]).map(k=>`<span class="lbl">${RNOM[k].toLowerCase()} <b style="color:${RCOL[k]}">+${b[k]}</b></span>`).join('')||'<span class="lbl">Botín · nada aún</span>';
  const grupo=C.ship?C.ft.map(a=>`<span class="miembro">${im(big(spr[spCaza(a.f.t,a.f.nv)][0],32),2.2)}${nomCaza(a.f.t)} <span class="tenue">${Math.ceil(a.f.hp)}/${fmax(a.f)}</span></span>`).join('')||'<span class="tenue">Sin cazas</span>'
@@ -241,11 +248,16 @@ function pausaCombate(){if(!C||C.estado!=='jugando')return;C.estado='pausa';
 {seguir:()=>{cerrarModales();C.estado='jugando';alEsc=pausaCombate},opc2:(v,b)=>{OPC.sonido=OPC.sonido?0:.6;guardarOpc();b.innerHTML=`<span class="led${OPC.sonido?' on':''}"></span>Sonido: ${OPC.sonido?'sí':'no'}`},
    huir:()=>{P.rec.combustible--;P.nave.casco=Math.round(C.pl.hp);const f=C.fin;C=null;cerrarModales();nota('Huyes del combate.');f({victoria:true,huida:true,botin:{},heridos:[],subidas:[]})},
    rendir:()=>{cerrarModales();C.estado='jugando';if(C.cfg.guion){C.cfg.saltado=1;terminar(true)}else terminar(false)}},'modal panel k pausa-c');alEsc=ACC.seguir}
-function mostrarSubida(op,cb){modal(`<span class="tag au">¡SUBES A NIVEL ${P.cap.nivel}!</span><h3>Elige una mejora</h3><div class="grid g3">${op.map((m,i)=>`<button class="mej" data-a="m" data-v="${i}"><b>${m.n}</b><span>${m.d}</span></button>`).join('')}</div>`,{m:v=>{cerrarModales();cb(op[+v]);alEsc=pausaCombate}});alEsc=null}
+/* mano de cartas (subidas de nivel, ramas de arma…). o.otra: función que da otra mano (una sola vez) · o.tit, o.tag: rótulos */
+function cartaHtml(m,i){const R=RAREZA[m.rar||'comun'];return`<button class="mej carta-niv r-${m.rar||'comun'}" data-a="m" data-v="${i}" style="--rc:${R.col};--i:${i}"><span class="cn-tipo"><span>${m.tipo||'Atributo'}</span><span class="cn-rar">${m.rar==='leg'?'★':R.n}</span></span><span class="cn-ico">${im(big(icono(m.ico||'h_otra'),60))}</span><b>${m.n}</b><span class="cn-txt">${m.d}</span></button>`}
+function mostrarSubida(op,cb,o={}){const mano=()=>`<div class="mano-cartas n${op.length}">${op.map(cartaHtml).join('')}</div>`;
+ const d=modal(`<div class="niv-cab"><span class="tag au">${o.tag||'¡SUBES A NIVEL '+P.cap.nivel+'!'}</span><h3>${o.tit||'Elige una carta'}</h3></div><div id="mano">${mano()}</div>${o.otra?'<div class="niv-pie"><button class="sec" data-a="otra">Otra mano · 1 gratis</button><span class="nota">Las cartas duran toda la partida.</span></div>':''}`,
+  {m:v=>{const c=op[+v];if(!c)return;cerrarModales();alEsc=C&&escena==='combate'?pausaCombate:null;cb(c)},
+   otra:(v,b)=>{op=o.otra();sfx('moneda');d.querySelector('#mano').innerHTML=mano();ponerImgs(d);IMGS=[];b.disabled=true;b.textContent='Otra mano · gastada'}},'modal panel k subida');alEsc=null}
 function resultados(r,despues){escena='resultado';const b=r.botin||{},lst=Object.keys(b).filter(k=>b[k]);
  let pris='';if(r.cfg&&r.cfg.prisioneros&&!r.huida)pris=P.trip.length<capTrip(P)?'<button class="sec" data-a="pris">Reclutar a un prisionero</button>':'<span class="nota">Hay prisioneros, pero no te quedan camarotes libres.</span>';
  const ship=r.cfg&&r.cfg.modo==='B',caz=ship?P.flota.slice(0,capHangar(P)):[];
- const filas=[...caz.map(f=>`<span class="miembro">${im(big(spr[spCaza(f.t,f.nv)][0],32),2.6)}${nomCaza(f.t)}<span class="lbl ${f.hp<=0?'rojo':f.hp<fmax(f)?'oro':'ok'}">${f.hp<=0?'Derribado':f.hp<fmax(f)?f.hp+' / '+fmax(f):'Ileso'}</span></span>`),
+ const filas=[...caz.map(f=>`<span class="miembro">${im(big(spr[spCaza(f.t,f.nv)][0],32),2.6)}${nomCaza(f.t)}<span class="lbl ${f.hp<=0?'rojo':f.hp<fmax(f)?'oro':'ok'}">${f.hp<=0?'Fuera de combate':f.hp<fmax(f)?f.hp+' / '+fmax(f):'Ileso'}</span></span>`),
   ...r.subidas.map(t=>`<span class="miembro"><span class="led on"></span><span class="fo">${t}</span></span>`),
   ...r.heridos.map(t=>`<span class="miembro"><span class="led r"></span><span>${t} queda herido (−25% daño hasta que lo curen).</span></span>`)];
  render(`<div class="capa resultados k"><div class="res-cab"><span class="lbl">Informe de combate${r.cfg&&r.cfg.titulo?' · '+r.cfg.titulo:''}</span><h1 class="jt fo">${r.huida?'Huida':'Victoria'}</h1></div>
@@ -253,11 +265,13 @@ function resultados(r,despues){escena='resultado';const b=r.botin||{},lst=Object
    <div class="bisel"><div class="crt"><span class="lbl">Cifras</span>
     <div class="cifra"><span class="lbl">Bajas</span><span class="jt fo">${r.kills||0}</span></div>
     ${r.cfg&&!r.cfg.jefe&&r.cfg.oleadas?`<div class="cifra"><span class="lbl">Oleadas</span><span class="jt fo">${r.huida?'—':r.cfg.oleadas+' / '+r.cfg.oleadas}</span></div>`:''}
+    ${r.cuotas?`<div class="cifra"><span class="lbl">Cuotas cumplidas</span><span class="jt fo">${r.cuotas} / ${r.cfg.oleadas}</span></div>`:''}
     <div class="cifra"><span class="lbl">${ship?'Casco':'Vida'}</span><span class="jt fo">${ship?P.nave.casco+' / '+cascoMax(P):P.cap.vida+' / '+statsCap(P).vidaMax}</span></div></div></div>
    <div class="botin chapa rem"><span class="lbl">${lst.length?'Botín cargado en bodega':'Sin botín'}</span>
     <div class="botin-rej">${lst.map(k=>`<div class="etq"><i style="background:${RCOL[k]};box-shadow:0 0 .6cqw ${RCOL[k]}"></i><span class="jt" style="color:${RCOL[k]}">+${b[k]}</span><span class="lbl">${RNOM[k].toLowerCase()}</span></div>`).join('')}</div>
     ${r.trofeos?`<div class="etq"><i style="background:var(--oro);box-shadow:0 0 .6cqw var(--oro)"></i><span class="jt" style="color:var(--oro)">+${r.trofeos}</span><span class="lbl">${r.trofeos===1?'trofeo':'trofeos'} · ${trofeos()} en total</span></div>`:''}
     ${naveEs('fortuna')&&!r.huida&&b.cr>0?`<div class="pris"><button class="sec" data-a="apuesta">Doble o nada: apostar los ${b.cr} CR del botín</button></div>`:''}
+    ${r.mision?`<div class="etq"><i style="background:#5cff9a;box-shadow:0 0 .6cqw #5cff9a"></i><span class="lbl" style="color:#5cff9a">Objetivo cumplido · ${r.mision.n}</span></div>`:''}
     ${pris?`<div class="pris">${pris}</div>`:''}</div>
    <div class="bisel"><div class="crt"><span class="lbl">${ship?'Escuadrilla y tripulación':'Tripulación'}</span>${filas.join('')||'<span class="tenue">Sin novedades.</span>'}</div></div>
   </div>
@@ -291,7 +305,7 @@ let tabEst='mer';
 function irEstacion(n,tab=tabEst){escena='estacion';tabEst=tab;const st=stockEstacion(n),r=P.rec,pm=precioMod(P);
  const T=(id,t)=>`<button data-a="tab" data-v="${id}" class="${tab===id?'on':''}">${t}</button>`;let body='';
  if(tab==='mer')body=`${st.length?'':'<span class="nota">Condición «Sin mercado»: aquí no se venden armas ni objetos.</span>'}<div class="grid g3">${st.map((it,i)=>{if(it.vendido)return`<div class="carta bloq"><span class="nota">Vendido</span></div>`;const A=it.k==='arma'?ARMAS[it.id]:OBJETOS[it.id],pr=precioItem(it),ok=r.cr>=pr&&(it.k!=='arma'||puedeArma(it.id,it.t));
-  return`<div class="item">${im(big(icono(A.icono),44),4.4)}<div class="col" style="gap:.1cqw"><b>${A.n}${it.k==='arma'?' '+TIER[it.t]+' '+etiq(it.id):''}</b><span class="nota">${A.d}</span>${it.k==='arma'&&!puedeArma(it.id,it.t)?'<span class="nota rd">Sin hueco en la armería</span>':''}</div><button data-a="comprar" data-v="${i}" ${ok?'':'disabled'}>${pr} CR</button></div>`}).join('')}</div>
+  return`<div class="item">${im(big(icono(A.icono),44),4.4)}<div class="col" style="gap:.1cqw"><b>${A.n}${it.k==='arma'?' '+TIER[it.t]+' '+etiq(it.id):''}</b><span class="nota">${A.d}</span>${it.k==='obj'?evoNota(it.id):''}${it.k==='arma'&&!puedeArma(it.id,it.t)?'<span class="nota rd">Sin hueco en la armería</span>':''}</div><button data-a="comprar" data-v="${i}" ${ok?'':'disabled'}>${pr} CR</button></div>`}).join('')}</div>
   <span class="nota">Armas: ${P.cap.armas.length}/${capArmas(P)} huecos (mejora la armería para llevar más). Si compras un arma que ya tienes con el hueco lleno, se fusionan y suben de rango.</span>`;
  if(tab==='sum'){const m=cascoMax(P),falta=m-P.nave.casco,cRep=Math.ceil(falta*2*pm),vm=statsCap(P).vidaMax,fv=vm-P.cap.vida,cV=Math.ceil(fv*1.5*pm);
   body=`<div class="grid g2">
@@ -304,12 +318,12 @@ function irEstacion(n,tab=tabEst){escena='estacion';tabEst=tab;const st=stockEst
   return`<div class="item">${im(retratoTripId(id,64),6)}<div class="col" style="gap:.1cqw"><b style="color:${R2.col}">${T2.n}</b><span class="tag">${R2.n.toUpperCase()} · SUELDO ${T2.sueldo} CR/SALTO</span><span class="nota">${R2.d}</span></div><button data-a="contratar" data-v="${id}" ${hecho||lib<=0||r.cr<pr?'disabled':''}>${hecho?'Contratado':pr+' CR'}</button></div>`}).join('')}</div>`}
  if(tab==='ctr')body=htmlContratos(n);
  if(tab==='ven'){const PV={mineral:3,chatarra:1,piezas:3,artefactos:60};body=`<div class="grid g2">${Object.entries(PV).map(([k,v])=>`<div class="item"><span class="res"><i style="background:${RCOL[k]}"></i></span><div class="col"><b>${RNOM[k][0]+RNOM[k].slice(1).toLowerCase()}</b><span class="nota">Tienes ${r[k]} · ${v} CR cada uno</span></div><div class="fila"><button data-a="vender" data-v="${k}:1" ${r[k]<1?'disabled':''}>Vender 1</button><button data-a="vender" data-v="${k}:all" ${r[k]<1?'disabled':''}>Todo · ${r[k]*v} CR</button></div></div>`).join('')}</div>
-  <h3 style="margin-top:.6cqw">Vender armas y objetos</h3>${P.cap.armas.map((a,i)=>`<div class="item">${im(big(icono(ARMAS[a.id].icono),36),3.6)}<b>${ARMAS[a.id].n} ${TIER[a.t]}</b><button class="sec" data-a="venArma" data-v="${i}" ${P.cap.armas.length<=1?'disabled':''}>Vender · ${Math.round(ARMAS[a.id].precio*a.t*.4)} CR</button></div>`).join('')}
+  <h3 style="margin-top:.6cqw">Vender armas y objetos</h3>${P.cap.armas.map((a,i)=>`<div class="item">${im(big(icono(ARMAS[a.id].icono),36),3.6)}<b>${nomArma(a)}</b><button class="sec" data-a="venArma" data-v="${i}" ${P.cap.armas.length<=1?'disabled':''}>Vender · ${Math.round(ARMAS[a.id].precio*a.t*.4)} CR</button></div>`).join('')}
   ${P.cap.objetos.map((o,i)=>`<div class="item">${im(big(icono(OBJETOS[o].icono),36),3.6)}<b>${OBJETOS[o].n}</b><button class="sec" data-a="venObj" data-v="${i}">Vender · ${Math.round(OBJETOS[o].precio*.4)} CR</button></div>`).join('')}`}
  render(`${barraSup()}<div class="vista"><div class="cab"><div><span class="tag cy">ESTACIÓN LIBRE · PRECIOS ${pm<1?'REBAJADOS':pm>1?'INFLADOS':'NORMALES'} (REPUTACIÓN CON MERCANTES ${P.rep.mercantes})</span><h2>Estación libre</h2></div><div class="fila"><button class="sec" data-a="nave">Nave</button><button data-a="zarpar">Zarpar</button></div></div>
   <div class="tabs">${T('mer','Mercado')}${T('sum','Suministros')}${T('con','Contratar')}${T('ctr','Contratos'+((P.contratos||[]).some(k=>k.tipo==='entrega'&&P.rec.mineral>=k.cant)?' (!)':''))}${T('ven','Vender')}</div><div class="cuerpo">${body}</div></div>`,
   {tab:v=>irEstacion(n,v),zarpar:()=>{guardar();irMapa()},nave:()=>irNave('mej',()=>irEstacion(n)),
-   comprar:v=>{const it=st[+v],pr=precioItem(it);if(r.cr<pr)return;r.cr-=pr;it.vendido=1;sfx('compra');if(it.k==='arma')toast(anadirArma(it.id,it.t));else{P.cap.objetos.push(it.id);toast(OBJETOS[it.id].n+' equipado')}guardar();irEstacion(n)},
+   comprar:v=>{const it=st[+v],pr=precioItem(it);if(r.cr<pr)return;r.cr-=pr;it.vendido=1;sfx('compra');if(it.k==='arma'){toast(anadirArma(it.id,it.t));const a=armaSinRama();if(a){guardar();elegirRama(a,()=>{guardar();irEstacion(n)});return}}else{P.cap.objetos.push(it.id);toast(OBJETOS[it.id].n+' equipado')}guardar();irEstacion(n)},
    comb:v=>{if(pagarPrecio(P,v==='3'?33:12)){r.combustible+=+v;sfx('compra');guardar();irEstacion(n)}},rac:v=>{if(pagarPrecio(P,v==='10'?27:12)){r.raciones+=+v;sfx('compra');guardar();irEstacion(n)}},
    rep:()=>{const m=cascoMax(P);if(pagarPrecio(P,(m-P.nave.casco)*2)){P.nave.casco=m;sfx('compra');guardar();irEstacion(n)}},curar:()=>{const vm=statsCap(P).vidaMax;if(pagarPrecio(P,(vm-P.cap.vida)*1.5)){P.cap.vida=vm;sfx('compra');guardar();irEstacion(n)}},
    sanar:v=>{const c=P.trip.find(x=>x.uid==v);if(c&&pagarPrecio(P,40)){c.herida=0;sfx('compra');guardar();irEstacion(n)}},
@@ -376,12 +390,12 @@ function irNave(tab=tabNave,volver){escena='nave';if(tab==='mej'){tab='nave';if(
    ${P.trip.length?`<div class="nv-g3">${P.trip.map(tarjeta).join('')}</div>`:'<span class="nota">No tienes tripulación. Contrata en las estaciones.</span>'}`}
  /* ---------- CAPITÁN: una página ---------- */
  if(tab==='cap'){const s=statsCap(P),hk=P.hab||C2.hab||'embestida',H2=HAB[hk];
-  const armas=P.cap.armas.map((a,i)=>{const A=armaStat(a),dup=P.cap.armas.findIndex((b,j)=>j!==i&&b.id===a.id&&b.t===a.t);return`<div class="nv-arma">${im(big(icono(ARMAS[a.id].icono),44))}<div class="col" style="gap:.15cqw"><div class="fila" style="gap:.6cqw"><b>${ARMAS[a.id].n} ${TIER[a.t]}</b>${etiq(a.id)}</div><span class="nota">${ARMAS[a.id].d}</span><div class="nv-datos"><span>Daño <b>${A.dano.toFixed(1)}</b></span><span>Cada <b>${A.cd.toFixed(2)} s</b></span><span>Alcance <b>${A.alc}</b></span>${i>=capArmas(P)?'<span class="rd">No cabe en la armería</span>':''}</div></div>${dup>i&&a.t<3?`<button data-a="fusion" data-v="${i}:${dup}">Fusionar</button>`:'<span></span>'}</div>`}).join('');
+  const armas=P.cap.armas.map((a,i)=>{const A=armaStat(a),dup=P.cap.armas.findIndex((b,j)=>j!==i&&b.id===a.id&&b.t===a.t);return`<div class="nv-arma">${im(big(icono(ARMAS[a.id].icono),44))}<div class="col" style="gap:.15cqw"><div class="fila" style="gap:.6cqw"><b${a.ev?' style="color:var(--f)"':''}>${nomArma(a)}</b>${etiq(a.id)}</div><span class="nota">${evoArma(a)?EVOS[a.id].d:ARMAS[a.id].d}</span>${ramaArma(a)?`<span class="nota vi">Rama · ${ramaArma(a).n}: ${ramaArma(a).d}</span>`:''}${!a.ev&&EVOS[a.id]?`<span class="nota dim">Evoluciona a rango III con: ${OBJETOS[EVOS[a.id].obj].n}</span>`:''}<div class="nv-datos"><span>Daño <b>${A.dano.toFixed(1)}</b></span><span>Cada <b>${A.cd.toFixed(2)} s</b></span><span>Alcance <b>${Math.round(A.alc)}</b></span>${i>=capArmas(P)?'<span class="rd">No cabe en la armería</span>':''}</div></div>${dup>i&&a.t<3?`<button data-a="fusion" data-v="${i}:${dup}">Fusionar</button>`:'<span></span>'}</div>`}).join('');
   const cuenta=etiquetas(P.cap.armas.slice(0,capArmas(P)));
   const sin=Object.keys(ETIQ).map(k=>{const n=cuenta[k]||0,qs=SINERGIAS.filter(q=>q.et===k),tope=Math.max(3,...qs.map(q=>q.n));return`<div class="nv-sin" style="--ec:${ETIQ[k].col}"><b style="color:${ETIQ[k].col}">${ETIQ[k].n}</b><span class="nv-cnt">${Array.from({length:tope},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span><span>${qs.map(q=>`<span class="${n>=q.n?'':'dim'}"><span style="color:${ETIQ[k].col}">${q.n}:</span> ${q.d}</span>`).join(' · ')}</span></div>`}).join('');
   const rep=Object.entries(P.rep).map(([k,v])=>{const col=v>20?'#7ee0a0':v<-20?'#ff6464':'#a29d92',w=Math.min(50,Math.abs(v)/2);return`<div class="nv-rep"><span>${k[0].toUpperCase()+k.slice(1)}</span><div class="nv-diver"><i style="background:${col};${v>=0?`left:50%;width:${w}%`:`right:50%;width:${w}%`}"></i></div><span style="color:${col}">${v>0?'+':''}${v}${v>30?' · amistosos':v<-30?' · hostiles':''}</span></div>`}).join('');
   body=`<div class="nv-capdos"><div class="col" style="gap:.7cqw">${sec('Armas',`${P.cap.armas.length}/${capArmas(P)}`)}${armas}
-   ${sec('Habilidad')}<div class="nv-hab"><span class="nv-bola">${TACTIL?'●':'ESP'}</span><div class="col" style="gap:.15cqw"><span class="tag au">RECARGA ${H2.cd} S · ${TACTIL?'BOTÓN REDONDO':'ESPACIO'}</span><b class="nv-nom">${H2.n}</b><span class="nota">${H2.d}</span></div></div>
+   ${sec('Habilidad')}<div class="nv-hab"><span class="nv-bola">${TACTIL?'●':'ESP'}</span><div class="col" style="gap:.15cqw"><span class="tag au">RECARGA ${+recargaHab(hk).toFixed(1)} S · ${TACTIL?'BOTÓN REDONDO':'ESPACIO'}</span><b class="nv-nom">${H2.n}</b><span class="nota">${H2.d}</span>${mejorasHab(hk).filter(q=>hm(q.id)).map(q=>`<span class="nota cy">${q.n}: ${q.d}</span>`).join('')}</div></div>
    ${sec('Objetos')}${P.cap.objetos.map(o=>`<div class="nv-arma">${im(big(icono(OBJETOS[o].icono),36))}<div class="col" style="gap:.1cqw"><b>${OBJETOS[o].n}</b><span class="nota">${OBJETOS[o].d}</span></div><span></span></div>`).join('')||'<span class="nota">Ninguno. Cómpralos en las estaciones.</span>'}</div>
    <div class="col" style="gap:.7cqw">${sec('Atributos',null,'#7cc4ff')}<div class="stats nv-stats"><span class="dim">Vida</span><span>${P.cap.vida}/${s.vidaMax}</span><span class="dim">Daño</span><span>${Math.round(s.dano*100)}%</span><span class="dim">Cadencia</span><span>${Math.round(s.cadencia*100)}%</span><span class="dim">Velocidad</span><span>${Math.round(s.vel)}</span><span class="dim">Alcance</span><span>${Math.round(s.alcance*100)}%</span><span class="dim">Crítico</span><span>${Math.round(s.crit*100)}%</span><span class="dim">Regeneración</span><span>${s.regen.toFixed(1)}/s</span><span class="dim">Armadura</span><span>${s.armadura}</span><span class="dim">Botín extra</span><span>${Math.round(s.suerte*100)}%</span></div>
    ${sec('Sinergias',null,'#c79bff')}<div>${sin}</div><span class="nota">Se activan al llevar varias armas con la misma etiqueta.</span>
@@ -409,7 +423,7 @@ function irNave(tab=tabNave,volver){escena='nave';if(tab==='mej'){tab='nave';if(
    rama:v=>{const[u,id]=v.split(':'),c=P.trip.find(x=>x.uid==u);c.rama=id;sfx('nivel');guardar();irNave()},
    subir:v=>{const i=+v,t=P.trip;[t[i-1],t[i]]=[t[i],t[i-1]];guardar();irNave()},
    despedir:v=>{const c=P.trip.find(x=>x.uid==v);modal(`<h3>¿Despedir a ${c.n}?</h3><p class="dim">Se baja en la próxima estación. El resto de la tripulación pierde algo de moral.</p><div class="fila"><button class="mal" data-a="si">Despedir</button><button class="sec" data-a="no">Cancelar</button></div>`,{si:()=>{P.trip=P.trip.filter(x=>x!==c);moral(P,-5);nota(c.n+' deja la tripulación.');guardar();irNave()},no:cerrarModales})},
-   fusion:v=>{const[i,j]=v.split(':').map(Number),a=P.cap.armas;a[i].t++;a.splice(j,1);sfx('nivel');toast(ARMAS[a[i].id].n+' sube a '+TIER[a[i].t]);guardar();irNave()}},()=>{volverNave=null;guardar();back()})}
+   fusion:v=>{const[i,j]=v.split(':').map(Number),a=P.cap.armas;a[i].t++;a.splice(j,1);sfx('nivel');toast(ARMAS[a[i].id].n+' sube a '+TIER[a[i].t]);guardar();const q=armaSinRama();if(q){elegirRama(q,()=>{guardar();irNave()});return}irNave()}},()=>{volverNave=null;guardar();back()})}
 
 /* ================= SECTOR SUPERADO, FIN ================= */
 function irSectorSuperado(){escena='titulo';const v=P.sector,s=secDe(v+1),J=secDe(v).jefe,o=P.statsSec||{combates:0,kills:0,saltos:0},
@@ -474,7 +488,7 @@ function irOpciones(volver){const esc0=escena;
  const canal=(id,n,v)=>`<div class="canal"><label class="lbl" for="${id}">${n}</label><span class="bisel lect"><span class="crt"><span class="jt fo" id="${id}n">${Math.round(v*100)}</span></span></span><input type="range" min="0" max="1" step=".1" value="${v}" id="${id}"></div>`;
  const sw=(k,n,d,on)=>`<div class="interruptor"><div class="col" style="gap:.1cqw"><b>${n}</b><span class="nota">${d}</span></div><button class="btnf sw${on?' on':''}" role="switch" aria-checked="${on}" aria-label="${n}" data-a="t" data-v="${k}"><span class="led${on?' on':''}"></span>${on?'Sí':'No'}</button></div>`;
  const html=`<div class="cab-opc"><span class="lbl">Configuración de la consola</span><h3>Opciones</h3></div>
-  <div class="opc-cuerpo"><div class="mezcla chapa"><span class="lbl">Audio · mesa de mezclas</span>${canal('vol','Efectos',OPC.sonido)}${canal('volm','Música',OPC.musica??.5)}${canal('vola','Ambiente',OPC.ambiente??.5)}</div>
+  <div class="opc-cuerpo"><div class="mezcla chapa"><span class="lbl">Audio · mesa de mezclas</span>${canal('vol','Efectos',OPC.sonido)}${canal('volm','Música',OPC.musica??.5)}${canal('vola','Ambiente',OPC.ambiente??.5)}${canal('volz','Voces',volVoz())}</div>
    <div class="switches chapa"><span class="lbl">Pantalla y ayudas</span>
     ${sw('sacudida','Sacudida de pantalla','Golpes, explosiones y caídas de jefes.',!!OPC.sacudida)}${sw('numeros','Números de daño','Cifras flotantes al golpear.',!!OPC.numeros)}
     ${sw('escaneo','Efecto de monitor','Líneas de barrido sobre las pantallas.',!!OPC.escaneo)}${sw('consejos','Consejos del tutorial','Avisos la primera vez que ves algo.',OPC.consejos!==false)}
@@ -484,7 +498,10 @@ function irOpciones(volver){const esc0=escena;
   rep:(v,b)=>{LEG.consejos=[];LEG.prologo=0;OPC.consejos=true;guardarOpc();guardarLegado();b.textContent='Hecho: verás de nuevo los consejos y el prólogo';b.disabled=true},
   borrar:()=>{modal(`<h3>¿Borrar todo?</h3><p class="dim">Se pierden en este dispositivo la partida en curso, el renombre y los desbloqueos, y se cierra la sesión. La copia de la nube no se borra.</p><div class="fila"><button class="mal" data-a="si">Borrar</button><button class="sec" data-a="no2">Cancelar</button></div>`,{si:()=>{[K_PARTIDA,K_LEGADO,K_MARCA,K_SES].forEach(k=>localStorage.removeItem(k));location.reload()},no2:()=>{UI.querySelector('.capa:last-child').remove()}})},
   ok:()=>{cerrarModales();if(volver===irTitulo)irTitulo();else if(esc0==='mapa')irMapa();else volver&&volver()}};
- const d=modal(html,acc,'modal panel k opciones');for(const id of['vol','volm','vola']){const r=d.querySelector('#'+id);r.addEventListener('input',()=>{d.querySelector('#'+id+'n').textContent=Math.round(r.value*100)})}d.querySelector('#vol').addEventListener('input',e=>{OPC.sonido=+e.target.value;guardarOpc();audio();volumenes();sfx('moneda')});d.querySelector('#volm').addEventListener('input',e=>{OPC.musica=+e.target.value;guardarOpc();audio();volumenes()});d.querySelector('#vola').addEventListener('input',e=>{OPC.ambiente=+e.target.value;guardarOpc();audio();volAmbiente()});alEsc=acc.ok}
+ const d=modal(html,acc,'modal panel k opciones');for(const id of['vol','volm','vola','volz']){const r=d.querySelector('#'+id);r.addEventListener('input',()=>{d.querySelector('#'+id+'n').textContent=Math.round(r.value*100)})}d.querySelector('#vol').addEventListener('input',e=>{OPC.sonido=+e.target.value;guardarOpc();audio();volumenes();sfx('moneda')});d.querySelector('#volm').addEventListener('input',e=>{OPC.musica=+e.target.value;guardarOpc();audio();volumenes()});d.querySelector('#vola').addEventListener('input',e=>{OPC.ambiente=+e.target.value;guardarOpc();audio();volAmbiente()});d.querySelector('#volz').addEventListener('input',e=>{OPC.voces=+e.target.value;guardarOpc();audio();clearTimeout(tVoz);tVoz=setTimeout(pruebaVoz,250)});alEsc=acc.ok}
+/* al mover el volumen de las voces suena una frase corta para oír cómo queda */
+let tVoz=0,vozPrueba=null;
+function pruebaVoz(){if(!volVoz()||typeof cargarVoz!=='function')return;(vozPrueba?Promise.resolve(vozPrueba):cargarVoz('j_ojo_meg1')).then(v=>{vozPrueba=v;if(pruebaVoz.para)pruebaVoz.para();pruebaVoz.para=v.play()}).catch(()=>{})}
 /* ayuda por pestañas: se cambia de pestaña dentro del mismo cuadro, sin volver a pintarlo */
 /* «Cómo se juega»: el manual de a bordo. Cada sección: [nombre, subtítulo, [[título, texto], ...]] */
 const AYUDA={
@@ -498,11 +515,15 @@ const AYUDA={
  com:['Combate','Armas, nave y habilidades',[
   ['Controles','WASD o flechas, o mantén pulsado el ratón. En el móvil, pon el dedo en cualquier parte y arrástralo: sale un mando. Tus armas disparan solas al enemigo más cercano.'],
   ['Tres tipos','Abordaje a pie (créditos), duelo de naves con tus cazas (chatarra) y desembarco en planetas (mineral). Cada facción y cada sector tiene su propio escenario.'],
-  ['Abordajes por salas','En cargueros y bases luchas sala a sala: al limpiar una, cruza la puerta de arriba para pasar a la siguiente.'],
+  ['Abordajes por salas','En cargueros y bases luchas sala a sala: al limpiar una, cruza la puerta de arriba para pasar a la siguiente. Los enemigos que dejes vivos entrarán detrás de ti.'],
   ['Habilidad','Espacio o el botón redondo. Cada capitán tiene la suya y, con maestría, una alternativa. En el espacio, la nave lanza una andanada de misiles.'],
   ['Sinergias','Cada arma tiene etiquetas: energía, filo, explosivo, balística o fuego. Con dos o tres de la misma se activan bonificaciones. Míralas en Capitán.'],
-  ['Subir de nivel','El botín da experiencia. Al subir de nivel eliges una mejora para el resto de la partida.'],
-  ['Jefes y lugartenientes','Cada sector acaba en un jefe, y por el camino hay lugartenientes. Lee el aviso de cada uno: casi todos tienen un truco para vencerlos.']]],
+  ['Cuotas','Cada oleada pide un número de bajas. Si llegas antes de que acabe el tiempo, la oleada termina y cobras un premio. Si no, los enemigos vivos pasan a la siguiente. La última solo se gana cumpliendo la cuota.'],
+  ['Objetivos','En la mitad de los combates hay un encargo aparte: sabotear, rescatar, cazar, proteger o quedarte a cargar la bodega. Es opcional y se paga bien.'],
+  ['Terreno','Cajas, rocas y consolas cierran el paso y paran las balas, también las tuyas: úsalas para cubrirte. Los bidones revientan de un disparo, los cristales devuelven las balas y los jefes lo rompen todo.'],
+  ['Subir de nivel','El botín da experiencia. Al subir de nivel eliges una de tres cartas y puedes pedir otra mano una vez. Las hay de atributo, de arma y de habilidad.'],
+  ['Ramas y evoluciones','Un arma a rango III elige una de sus dos ramas. Si además llevas su objeto, evoluciona: en Capitán ves con cuál.'],
+  ['Jefes y lugartenientes','Cada sector acaba en un jefe, y por el camino hay lugartenientes. Lee el aviso de cada uno: casi todos tienen un truco para vencerlos. Ninguno se gana quieto: si te paras, te fijan y cae un golpe donde estás.']]],
  nav:['Nave y tripulación','Tu carguero y su gente',[
   ['Cargueros','Cada carguero reparte distinto casco, bodega, hangar, velocidad y armas, y los especiales tienen una ventaja y un coste. Los bloqueados se desbloquean con renombre y trofeos.'],
   ['Mejoras','Cañón, torretas, motor, escudo, blindaje y garfio. Se compran con créditos y piezas, y se ven en el casco de la nave.'],

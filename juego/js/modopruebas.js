@@ -11,7 +11,7 @@ function accionesPruebas(){const hay=()=>!!P&&!P.fin,enMapa=()=>hay()&&escena===
   ['Revelar el mapa','Ves todos los destinos del sector.',enMapa,()=>{P.mapa.nodos.forEach(n=>n.visto=1)}],
   ['Saltar de sector','Pasas al siguiente sector sin el jefe.',()=>hay()&&!ultimoSector(),()=>{fallanContratos();P.sector++;P.mapa=generarSector(P.sector);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;cartasSector();P.amenaza=amenazaIni();P.pendiente=null;ICONOS_MAPA=null}],
   ['Persecución a cero','El perseguidor vuelve al 10%.',hay,()=>{P.amenaza=10}],
-  ['Ganar el combate','Acaba con todos los enemigos del combate en curso.',()=>!!C,()=>{for(const e of C.en)e.hp=0;if(C.jefe)C.jefe.hp=0;if(C.timer>.2)C.timer=.1}],
+  ['Ganar el combate','Acaba con todos los enemigos del combate en curso.',()=>!!C,()=>{for(const e of C.en)e.hp=0;if(C.jefe)C.jefe.hp=0;if(C.timer>.2)C.timer=.1;if(C.cuota){C.ola=C.cfg.oleadas;C.mis=null;C.puerta=null;C.inter=0;C.bajasOla=C.cuota}}],
   ['Dar los legendarios','Los cuatro tripulantes legendarios pasan a tu legado.',()=>true,()=>{LEG.legend=[...LEGENDARIOS];guardarLegado()}],
   ['Abrir un cofre','Muestra un cofre de botín al azar (madera, hierro u oro). El premio que elijas se queda.',()=>!C,()=>{const enP=hay();abrirCofre(Math.random()*3|0,()=>{if(enP&&escena==='mapa')irMapa();else irTitulo()})}],
   ['Renombre +500','Para probar ventajas y capitanes.',()=>true,()=>{LEG.renombre+=500;LEG.total+=500;guardarLegado()}],

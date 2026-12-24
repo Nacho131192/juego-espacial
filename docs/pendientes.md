@@ -2,6 +2,11 @@
 
 Lista de cosas que se dejan para más adelante. Se apuntó el 16-12-2026, al terminar la campaña del Leviatán (versión 0.14.0), y se repasó el 21-12-2026 con el juego en la versión 0.54.0: lo hecho está tachado. El detalle de lo hecho está en [campana-leviatan.md](campana-leviatan.md) y la historia general, en [historia.md](historia.md). Lo del redibujado de personajes se lleva aparte, en [redibujado-pendiente.md](redibujado-pendiente.md).
 
+## Lo primero: el plan de mejora
+Plan completo en [plan-mejoras.md](plan-mejoras.md). Las fases 1 a 4 están hechas en la 0.55.0 (claridad, equilibrio, cartas y terreno con objetivos). **Queda:**
+- que Nacho las juegue y diga qué ajustar: cuánto piden las cuotas, si el terreno estorba y si las cartas de arma salen lo justo;
+- las fases 5 a 8, sin empezar.
+
 ## Para cuando estén todas las campañas (ya están las cuatro)
 1. ~~**Cinemáticas** acordes con la historia y con cada campaña.~~ Hechas las 20 piezas del guion (A1 a F5) y los dos tramos jugables del prólogo (J1 y J2), versiones 0.28.0 a 0.37.0, con voces, y repasadas con los dibujos nuevos en la 0.53.1. Detalle en [seguir-cinematicas.md](seguir-cinematicas.md). **Queda:**
    - que Nacho las vea, las juegue y las oiga enteras y diga qué cambia (nadie ha oído las voces dentro de las películas); para eso está el menú provisional **«Revisar cinemáticas»** de la pantalla de inicio (abajo a la izquierda, versión 0.54.1): cada película con su botón para verla y un cuadro de notas, y «Ver todas las notas» las junta para copiarlas. Quitarlo al acabar la revisión (`juego/js/revision-cine.js`, su `<script>` en `index.html`, el botón en `irTitulo` y sus estilos en `consola.css`);

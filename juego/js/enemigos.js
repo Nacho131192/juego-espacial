@@ -123,6 +123,13 @@ function avisosCombate(dt){if(C.grito){C.grito.t-=dt;if(C.grito.t<=0)sigGrito()}
  if(C.cfg.blanco&&C.t>1.5)grito('blanco','¡Ese grande es el objetivo del contrato! ¡A por él!');
  if(C.rocks.length&&C.t>4)grito('rocas','¡Rocas a la deriva! Si las rompes a tiros, sueltan chatarra.')}
 
+/* regla: ningún jefe se gana quieto. Si llevas un rato en el mismo sitio, te fija y cae un golpe donde estás (se avisa con un círculo) */
+function miraJefe(dt){const p=C.pl,J=C.jefe,R=C.ship?46:30;C.miras=C.miras||[];
+ if(J&&J.hp>0&&!J.entra&&!C.cfg.sinMira&&!window.__sinMira/* solo para las pruebas, que dejan quieto al capitán */){const q=C.quieto||(C.quieto={x:p.x,y:p.y,t:0});if(Math.hypot(p.x-q.x,p.y-q.y)>R*.8){q.x=p.x;q.y=p.y;q.t=0;q.n=0}else if((q.t+=dt)>2.6){q.t=.9;/* cada golpe seguido pega más */C.miras.push({x:p.x,y:p.y,t:1.05,r:R,k:.24+.14*(q.n||0)});q.n=(q.n||0)+1;sfx('carga',p.x);grito('mira','¡Te ha fijado! ¡No te quedes quieto: sal del círculo!')}}
+ for(const m of C.miras){m.t-=dt;if(m.t<=0){boom(m.x,m.y,26);sfx('explosion',m.x);if(OPC.sacudida)C.shake=Math.max(C.shake,.2);if(Math.hypot(p.x-m.x,p.y-m.y)<m.r)herirJugador(Math.max(5,p.max*m.k)+(C.ship?0:C.cs.armadura),m.x,m.y)}}C.miras=C.miras.filter(m=>m.t>0)}
+function dibujaMiras(g){for(const m of C.miras||[]){const k=1-m.t/1.05,b=(C.t*14|0)%2;g.globalAlpha=.16+.2*k;g.fillStyle='#ff2f55';g.beginPath();g.ellipse(m.x,m.y,m.r*k,m.r*.8*k,0,0,6.283);g.fill();g.globalAlpha=1;g.strokeStyle=b?'#ff2f55':'#ff9aac';g.lineWidth=1.4;g.beginPath();g.ellipse(m.x,m.y,m.r,m.r*.8,0,0,6.283);g.stroke();
+  g.fillStyle=g.strokeStyle;const d=m.r*(1.35-.35*k);for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]])g.fillRect(m.x+a*d-(a?4:.75),m.y+c*d*.8-(c?4:.75),a?8:1.5,c?8:1.5)}}
+
 /* proyectiles en arco (granadas y ácido) y charcos de ácido */
 function lanzarArco(x,y,tx,ty,tipo,dmg){tx=Math.max(14,Math.min(CW-14,tx));ty=Math.max(30,Math.min(CH-14,ty));C.arcos.push({x0:x,y0:y,tx,ty,t:0,dur:tipo==='granada'?1.15:.9,tipo,dmg,r:tipo==='granada'?30:20})}
 function actualizaNuevos(dt){const p=C.pl;
@@ -132,10 +139,10 @@ function actualizaNuevos(dt){const p=C.pl;
   else{C.charcos.push({x:a.tx,y:a.ty,r:a.r,t:3.4,dmg:Math.max(1,a.dmg*.6)});for(let i=0;i<8;i++){const g=Math.random()*6.28;C.fx.push({x:a.tx,y:a.ty,vx:Math.cos(g)*40,vy:Math.sin(g)*24-10,life:.3,col:'#9fff6a'})}}}
  C.arcos=C.arcos.filter(a=>!a.fin);
  for(const c of C.charcos){c.t-=dt;if(Math.hypot((p.x-c.x)/c.r,(p.y-c.y)/(c.r*.6))<1)herirJugador(c.dmg,p.x,p.y)}
- C.charcos=C.charcos.filter(c=>c.t>0);actualizaLev(dt);ganchosCombate('actualiza',dt);avisosCombate(dt)}
+ C.charcos=C.charcos.filter(c=>c.t>0);actualizaLev(dt);ganchosCombate('actualiza',dt);miraJefe(dt);avisosCombate(dt)}
 
 /* dibujo: lo que va en el suelo (charcos y avisos) y lo que va en el aire (proyectiles y líneas de mira) */
-function dibujaSueloNuevos(g){const T=C.t;dibujaSueloLev(g);ganchosCombate('dibujaSuelo',g);
+function dibujaSueloNuevos(g){const T=C.t;dibujaMiras(g);dibujaSueloLev(g);ganchosCombate('dibujaSuelo',g);
  for(const c of C.charcos){const a=Math.min(1,c.t/.6);g.globalAlpha=.45*a;g.fillStyle='#3a8a2a';g.beginPath();g.ellipse(c.x,c.y,c.r,c.r*.6,0,0,6.283);g.fill();
   g.globalAlpha=.7*a;g.fillStyle='#9fff6a';for(let i=0;i<5;i++){const k=i*1.7+T*2;g.fillRect(c.x+Math.cos(k)*c.r*.55,c.y+Math.sin(k*1.3)*c.r*.3,1.5,1.5)}g.globalAlpha=1}
  for(const a of C.arcos){const k=a.t/a.dur,b=(T*8|0)%2;g.strokeStyle=a.tipo==='granada'?(b?'#ff4d6d':'#ff9a3c'):'#9fff6a';g.lineWidth=1;g.globalAlpha=.35+.45*k;
