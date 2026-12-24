@@ -24,10 +24,10 @@ const URL_JUEGO='file://'+path.resolve(__dirname,'../juego/index.html').replace(
 
 /* equipos típicos al llegar a cada sector (el 4, solo en la campaña del Leviatán) */
 const EQUIPOS={
- 1:{armas:[[0,1]],up:{},salas:{},cazas:[['avispa',1]],trip:[2,1],mejoras:0},
- 2:{armas:[[0,2],['escopeta',2]],up:{canon:2,motor:2,escudo:1,blindaje:1,torretas:1},salas:{armeria:2,esclusa:2,camarotes:2},cazas:[['avispa',2],['escarabajo',1]],trip:[3,2],mejoras:5},
- 3:{armas:[[0,3],['escopeta',2],['arco',2]],up:{canon:3,motor:3,escudo:2,blindaje:2,torretas:2,garfio:1},salas:{armeria:3,esclusa:3,camarotes:3,enfermeria:1},cazas:[['avispa',3],['escarabajo',2],['escarabajo',2]],trip:[4,3],mejoras:10},
- 4:{armas:[[0,3],['escopeta',3],['arco',2]],up:{canon:3,motor:3,escudo:3,blindaje:2,torretas:2,garfio:1},salas:{armeria:3,esclusa:3,camarotes:3,enfermeria:2},cazas:[['avispa',3],['escarabajo',3],['escarabajo',3]],trip:[5,4],mejoras:15}};
+ 1:{armas:[[0,1]],up:{},salas:{},cazas:[['avispa',1]],trip:[2,1],mejoras:0,cartas:0},
+ 2:{armas:[[0,2],['escopeta',2]],up:{canon:2,motor:2,escudo:1,blindaje:1,torretas:1},salas:{armeria:2,esclusa:2,camarotes:2},cazas:[['avispa',2],['escarabajo',1]],trip:[3,2],mejoras:5,cartas:4},
+ 3:{armas:[[0,3],['escopeta',2],['arco',2]],up:{canon:3,motor:3,escudo:2,blindaje:2,torretas:2,garfio:1},salas:{armeria:3,esclusa:3,camarotes:3,enfermeria:1},cazas:[['avispa',3],['escarabajo',2],['escarabajo',2]],trip:[4,3],mejoras:10,cartas:6},
+ 4:{armas:[[0,3],['escopeta',3],['arco',2]],up:{canon:3,motor:3,escudo:3,blindaje:2,torretas:2,garfio:1},salas:{armeria:3,esclusa:3,camarotes:3,enfermeria:2},cazas:[['avispa',3],['escarabajo',3],['escarabajo',3]],trip:[5,4],mejoras:15,cartas:8}};
 const TIPOS=['mercante','base','pecio','planeta','emboscada','patrulla','elite','jefe'];
 const OPCS={modo:process.env.MODO||'auto',obj:process.env.OBJ||'',camp:process.env.CAMPANA||'',cap:process.env.CAP||'varo',nave:process.env.NAVE||'mula',arma:process.env.ARMA||'',leg:+process.env.LEG||0,legId:process.env.LEGID||'',trip:(process.env.TRIP||'').split(',').filter(Boolean)};
 /* presión buscada en el espacio (docs/plan-mejoras.md): 1 = justo, más de 1,4 = muro */
@@ -39,12 +39,13 @@ const monta=([E,O])=>{nuevaPartida(O.cap,O.nave,O.camp?{campana:O.camp}:{});prep
  Object.assign(P.nave.up,E.up);Object.assign(P.nave.salas,E.salas);P.flota=E.cazas.map(([t,nv])=>{const f={t,nv,hp:0};f.hp=fmax(f);return f});
  P.trip=[];for(let i=0;i<E.trip[0];i++){const LL=O.legId?[O.legId]:LEGENDARIOS,c=i<O.leg&&LL[i]?(LEG.legend=[...LEGENDARIOS],embarcarLegendario(P,LL[i])):nuevoTrip(P,O.trip[i]||null);c.nv=Math.max(c.nv,E.trip[1])}
  for(let i=0;i<E.mejoras;i++){P.cap.nivel++;const L=MEJORAS.filter(m=>!m.si||m.si(P)),q=Math.random()<.7?pick(L):null;/* siete de cada diez, un atributo; el resto, su habilidad */if(q)aplicarCarta(q);else{const h=mejorasHab(habActual()).find(x=>!hm(x.id));if(h)(P.cap.hm=P.cap.hm||[]).push(h.id)}}
+ for(let i=0;i<E.cartas;i++){P.nave.nivel=(P.nave.nivel||1)+1;aplicarCartaNave(pick(cartasNave()))}
  P.cap.vida=statsCap(P).vidaMax;P.nave.casco=cascoMax(P);registrarNave()};
 const simula=async([tipo,s,E,N,O])=>{const res=[];
  for(let n=0;n<N;n++){
   /* reloj simulado para los setTimeout del juego */
   let simT=0;const Q=[],stOrig=window.setTimeout;window.setTimeout=(fn,ms)=>{Q.push({t:simT+(ms||0)/1000,fn});return 0};
-  let R=null;const tOrig=window.terminar;window.terminar=v=>{if(C&&C.estado!=='fin')R={v,t:simT,hp:Math.max(0,C.pl.hp)/C.pl.max,botin:{...C.botin},kills:C.kills,cuotas:C.cuotas||0,olas:C.cfg.oleadas,ola:C.ola,mis:C.mis?C.mis.k+':'+C.mis.est:'',niv:P.cap.nivel,jefe:C.cfg.jefe?(C.jefe?Math.max(0,C.jefe.hp)/C.jefe.max:0):null};tOrig(v)};
+  let R=null;const tOrig=window.terminar;window.terminar=v=>{if(C&&C.estado!=='fin')R={v,t:simT,hp:Math.max(0,C.pl.hp)/C.pl.max,botin:{...C.botin},kills:C.kills,cuotas:C.cuotas||0,olas:C.cfg.oleadas,ola:C.ola,mis:C.mis?C.mis.k+':'+C.mis.est:'',niv:C.ship?P.nave.nivel||1:P.cap.nivel,jefe:C.cfg.jefe?(C.jefe?Math.max(0,C.jefe.hp)/C.jefe.max:0):null};tOrig(v)};
   try{OPC.consejos=false;LEG.prologo=1;window.__monta([E,O]);P.sector=Math.min(s,numSectores());
    window.__auto=O.modo!=='quieto';window.__objetivo=O.obj||undefined;C=null;const cfg=combateDe(tipo,s);if(O.modo==='pacifista')cfg.sinDisparar=1;combatir(cfg,()=>{});
    const dt=1/30;while(C&&C.estado!=='fin'&&simT<300){for(let i=Q.length-1;i>=0;i--)if(Q[i].t<=simT){const q=Q.splice(i,1)[0];try{q.fn()}catch(e){}}
@@ -58,7 +59,7 @@ const simula=async([tipo,s,E,N,O])=>{const res=[];
 /* vida enemiga por segundo (primera oleada) y daño por segundo de la nave con su equipo, sin contar la andanada */
 const presion=([EQ,O,camps])=>camps.map(camp=>{const f=[];for(let s=1;s<=4;s++){window.__monta([EQ[s],{...O,camp}]);if(s>numSectores())break;P.sector=s;
  const vida=t=>{const c=combateDe(t,s),en=Object.entries(c.en),W=en.reduce((a,x)=>a+x[1],0),hp=en.reduce((a,[k,w])=>a+w*(ENEM[k]?ENEM[k].vida:0),0)/W;C={cfg:c,ola:1};const v=escala().v;C=null;return hp*v/(Math.max(.28,1.05-.13-s*.08)*.9/DENS_ESPACIO/(c.mas||1))};
- const u=P.nave.up,st=stNave(P),d=4+u.canon*2+st.Armas,cd=.5-u.canon*.05-st.Armas*.02,dps=d/cd*(u.canon>=3?2.2:1)+(u.torretas||0)*4/.55+P.flota.slice(0,capHangar(P)).reduce((a,q)=>{const T=FT[q.t];return a+(T.heal?0:(T.dmg+q.nv-1)/T.cd*(T.area?1.3:1))},0);
+ const u=P.nave.up,st=stNave(P),d=4+u.canon*2+st.Armas,cd=.5-u.canon*.05-st.Armas*.02,mc=1+EQ[s].cartas*.035,/* las cartas de nave que se suelen llevar suman un 3,5% de daño cada una, medido */dps=(d/cd*(u.canon>=3?2.2:1)+(u.torretas||0)*4/.55)*mc+P.flota.slice(0,capHangar(P)).reduce((a,q)=>{const T=FT[q.t];return a+(T.heal?0:(T.dmg+q.nv-1)/T.cd*(T.area?1.3:1))},0);
  f.push({s,pecio:vida('pecio'),emboscada:vida('emboscada'),dps})}return{camp,f}});
 
 (async()=>{const b=await chromium.launch();

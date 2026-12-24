@@ -261,10 +261,10 @@ const CONSEJOS={
  botonNave:[['#btn-nave','Con este botón entras a tu nave: mejoras el exterior y las salas, gestionas el hangar y la tripulación, y ves las armas y sinergias del capitán.']],
  nave2:[['.tabs','Nave: pulsa una sala del plano o una pieza del exterior para ver qué gana y mejorarla. Hangar: tus cazas. Tripulación: tu gente y quién baja contigo. Capitán: armas, sinergias y habilidad. El número verde avisa de lo pendiente.'],
   ['.nv-lado','Tu nave de un vistazo: el casco y el botón de reparar con chatarra, los camarotes, quién baja contigo, las plazas del hangar, la armería y tu capitán.']],
- combate:[['.hud .tl','Tu vida y tu nivel. El botín da experiencia: al subir de nivel eliges una mejora.'],
+ combate:[['.hud .tl','Tu vida y tu nivel. El botín da experiencia: al subir de nivel eliges una de tres cartas.'],
   ['#hhab','Tu habilidad especial. Úsala con Espacio o tocando este botón cuando se ilumine.'],
-  ['.hud .tc','La oleada y el tiempo que queda. Aguanta hasta que llegue a cero.']],
- duelo:[['#hgrupo','En los duelos de naves luchan tus cazas. Si los derriban, repáralos con chatarra en el hangar.'],['#hhab','La habilidad de la nave es una andanada de misiles que buscan a los enemigos.']]};
+  ['.hud .tc','La oleada, el tiempo que queda y las bajas que pide. Si llegas a esa cuota, la oleada acaba antes y cobras un premio. La última solo se gana así.']],
+ duelo:[['#hgrupo','En los duelos de naves luchan tus cazas. Si los derriban, repáralos con chatarra en el hangar.'],['#hpos','Las posturas: Fuego dispara más rápido, Defensa carga el escudo y aguanta más, y Huida corre. Cambia cuando lo necesites, también en mitad del combate.'],['#hhab','La habilidad de tu nave. Cada estilo de carguero tiene la suya.']]};
 let CONSJ=null;
 /* consejos de la carta: el recorrido entero la primera vez; si ya lo viste, solo el del botón «Tu nave» */
 function consejosMapa(){consejos((LEG.consejos||[]).includes('mapa')?'botonNave':'mapa')}

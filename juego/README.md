@@ -44,6 +44,7 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/cartas.js` | Subir de nivel: cartas con rareza, ramas y evoluciones de las armas y mejoras de habilidad |
 | `js/terreno.js` | Terreno de los combates a pie: sólidos, bidones, cristales y membranas, con sus dibujos por escenario |
 | `js/objetivos.js` | Cuotas de bajas por oleada y los cinco objetivos de combate |
+| `js/nave-combate.js` | La nave en combate: posturas, habilidad de cada estilo, experiencia y cartas de nave |
 | `js/balas-arte.js` | Dibujo del botín (una forma por tipo) y de las balas; el ribete rojo es solo de lo que te hace daño |
 | `js/pantallas.js` | Menús e interfaz |
 | `js/campana.js` | Historia y diálogos, contratos, nodos especiales, eventos encadenados, prólogo y consejos |

@@ -5,7 +5,8 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.ke
  if(k==='escape'){e.preventDefault();const capas=UI.querySelectorAll('.capa');if(escena==='combate'&&C&&C.estado==='pausa'&&ACC.seguir){ACC.seguir();return}if(alEsc)alEsc();else if(capas.length&&escena!=='resultado')capas[capas.length-1].remove()}
  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)&&escena==='combate')e.preventDefault();
  if((k===' '||k==='shift')&&escena==='combate'&&!e.repeat)pedirHabilidad();
- if(k==='q'&&escena==='combate'&&!e.repeat&&typeof lanzarPulso==='function')lanzarPulso()});
+ if(k==='q'&&escena==='combate'&&!e.repeat&&typeof lanzarPulso==='function')lanzarPulso();
+ if(escena==='combate'&&!e.repeat){if(k==='e')sigPostura();else if('123'.includes(k)&&k)ponPostura(POST_K[+k-1])}});
 addEventListener('keyup',e=>{TECLAS[e.key.toLowerCase()]=0});
 addEventListener('blur',()=>{for(const k in TECLAS)TECLAS[k]=0;PUNT=null;joyQuita&&joyQuita();if(escena==='combate'&&C&&C.estado==='jugando')pausaCombate()});
 const aLienzo=e=>{const r=LZ.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};

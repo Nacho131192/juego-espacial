@@ -112,7 +112,7 @@ function aplicarCarta(c){const v0=statsCap(P).vidaMax;if(c.ap)c.ap();
  if(C&&C.pl&&!C.ship){C.cs=statsCap(P);C.pl.max=v1;C.pl.hp=Math.min(v1,C.pl.hp+sube);if(hm('hab_rapida')&&C.pl.habK)C.pl.habMax=recargaHab(C.pl.habK,false)}
  else P.cap.vida=Math.min(v1,P.cap.vida+sube);
  return armaSinRama()}
-const recargaHab=(k,ship)=>HAB[k].cd*(ship?1:(1-.3*Math.min(1,tieneEsp(P,'reloj')))*(hm('hab_rapida')?.8:1));
+const recargaHab=(k,ship)=>HAB[k].cd*(ship?(nhm('nh_rapida')?.8:1):(1-.3*Math.min(1,tieneEsp(P,'reloj')))*(hm('hab_rapida')?.8:1));
 const armaSinRama=()=>P&&P.cap.armas.find(a=>(a.t||1)>=3&&RAMAS_ARMA[a.id]&&!a.r);
 /* elegir la rama de un arma que acaba de llegar a rango III */
 function elegirRama(a,cb){sfx('nivel');mostrarSubida(RAMAS_ARMA[a.id].map(r=>({...r,tipo:'Rama de arma',rar:'epica',ico:ARMAS[a.id].icono})),r=>{a.r=r.id;cb&&cb(r)},{tit:'Elige la rama de tu arma',tag:ARMAS[a.id].n.toUpperCase()+' A RANGO III'})}

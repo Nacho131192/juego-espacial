@@ -334,3 +334,14 @@ button.brilla{animation:brilla 1.6s ease-in-out infinite}
 .hud .cuota{position:relative;width:15cqw;height:max(1.5cqw,12px);margin:.25cqw auto .1cqw;background:#05070a;border:.12cqw solid #3a4450;overflow:hidden}
 .hud .cuota i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#c98a3c,#8a5a1c);transition:width .15s}
 .hud .cuota span{position:absolute;inset:0;font-size:max(.9cqw,8px);line-height:max(1.5cqw,12px);white-space:nowrap;color:#f4ead6;text-shadow:0 .1cqw 0 #000}
+/* posturas de la nave */
+.hud .posturas{position:absolute;right:1.2cqw;bottom:10.6cqw;display:flex;gap:.35cqw;pointer-events:auto}
+#ui .hud .posturas button{all:unset;box-sizing:border-box;position:relative;width:6.6cqw;padding:.45cqw .2cqw .35cqw;display:flex;flex-direction:column;align-items:center;gap:.2cqw;cursor:pointer;background:#05070ad0;border:.15cqw solid #2c333e;box-shadow:none;filter:none;min-height:0;letter-spacing:0;color:#8d97a3;font:400 .8cqw/1 Silkscreen,monospace;text-transform:uppercase;transition:border-color .12s,color .12s,box-shadow .12s}
+.hud .posturas svg{width:2cqw;height:2cqw;fill:currentColor}.hud .posturas svg .b{opacity:.55}
+.hud .posturas i{position:absolute;left:.3cqw;top:.25cqw;font-style:normal;font-size:.7cqw;color:#5d6570}
+#ui .hud .posturas button:hover{border-color:var(--pc);color:#dfe4ea}
+#ui .hud .posturas button.on{border-color:var(--pc);color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,#05070a);box-shadow:0 0 .9cqw color-mix(in srgb,var(--pc) 45%,transparent)}
+body.tactil .hud .posturas{right:1.4cqw;bottom:auto;top:9cqw;flex-direction:column;gap:.7cqw}
+body.tactil #ui .hud .posturas button{width:9.4cqw;height:7.4cqw;justify-content:center;font-size:max(1cqw,7px);touch-action:manipulation}
+body.tactil .hud .posturas svg{width:3cqw;height:3cqw}body.tactil .hud .posturas i{display:none}
+.hud .hab.pulso~.posturas{bottom:13.8cqw}

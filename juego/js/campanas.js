@@ -9,7 +9,7 @@
      sectores · escala: vida de los enemigos por sector · perseguidor: n, corto, de, barra, alcanza, emboscada (opcional)
      esc: prefijo de sus escenas en ESCENAS (vacío = las de siempre) · victoria: cinemática final (opcional) */
 const CAMP_DATOS={
- ojorojo:{n:'La Carta del Vacío',sectores:SECTORES,escala:[1,1.5,1.85],escEsp:[.95,1,1.5],escPie:[1,1.1,1.35],esc:'',victoria:'acorazado',
+ ojorojo:{n:'La Carta del Vacío',sectores:SECTORES,escala:[1,1.5,1.85],escEsp:[.95,1.15,1.75],escPie:[1,1.1,1.35],esc:'',victoria:'acorazado',
   fin:{t:'El Almirante ha caído',d:'Eres la leyenda más temida de los tres sectores. Las cantinas cantarán tu nombre.'},
   perseguidor:{n:'La banda de Ojo Rojo',corto:'Ojo Rojo',de:'de Ojo Rojo',barra:'Ojo Rojo te persigue',alcanza:'¡La banda de Ojo Rojo te ha alcanzado!'}}};
 /* texto de la pantalla de victoria si la campaña no trae el suyo */

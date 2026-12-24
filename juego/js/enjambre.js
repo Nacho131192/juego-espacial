@@ -35,7 +35,7 @@ MARCAS_MAPA.infestado=(g,x,y,r,t)=>{g.save();const k=.5+.5*Math.sin(t*3+x);g.glo
  g.globalAlpha=.9;for(let i=0;i<5;i++){const a=i*1.26+t*.4;g.fillStyle=i%2?'#7dff9a':'#8e5be0';g.fillRect(x+Math.cos(a)*(r+2)-1,y+Math.sin(a)*(r+2)-1,2,2)}
  g.fillStyle='#2a1650';g.fillRect(x+r-6,y-r-2,9,7);g.fillStyle='#8e5be0';g.fillRect(x+r-5,y-r-1,7,5);g.fillStyle='#ffe94a';g.fillRect(x+r-4,y-r,1.5,1.5);g.fillRect(x+r-1,y-r,1.5,1.5);g.restore()};
 
-CAMP_DATOS.enjambre={n:'El canto del Enjambre',escala:[1.1],escEsp:[.85,1.1,1.75],escPie:[.85,1,1.2],esc:'enj_',
+CAMP_DATOS.enjambre={n:'El canto del Enjambre',escala:[1.1],escEsp:[.87,1.3,2.1],escPie:[.85,1,1.2],esc:'enj_',
  fin:{t:'La Hiladora ha caído',d:'Las Colonias Caídas respiran. Pero la marea no se detiene: el canto sigue hacia las Galerías.'},
  perseguidor:{n:'La marea del Enjambre',corto:'La marea',de:'de la marea',barra:'La marea crece',alcanza:'¡La marea te ha alcanzado!',
   emboscada:()=>({en:{caza:1.5,kami:1,minador:.4},titulo:'¡La marea del Enjambre!'})},

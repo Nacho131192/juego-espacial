@@ -166,7 +166,7 @@ function dibujaAireLev(g){const T=C.t,p=C.pl;
  dibujaAireLev2(g)}
 
 /* ---------- la campaña ---------- */
-CAMP_DATOS.leviatan={n:'La ruta del Leviatán',escala:[1.1],escEsp:[.72,1.04,1.8,1.45],escPie:[.62,.82,1.05,1.1],esc:'lev_',
+CAMP_DATOS.leviatan={n:'La ruta del Leviatán',escala:[1.1],escEsp:[.8,1.2,2.2,1.8],escPie:[.62,.82,1.05,1.1],esc:'lev_',
  fin:{t:'Ámbar ha huido',d:'La flota ballenera se retira de la Corriente de los Ecos. La migración sigue hacia el Santuario, y tú con ella.'},
  perseguidor:{n:'La flota de la capitana Ámbar',corto:'Ámbar',de:'de la capitana Ámbar',barra:'La capitana Ámbar te persigue',alcanza:'¡Las balleneras de Ámbar te han alcanzado!',
   emboscada:()=>({en:{ballenera:.5,caza:1.8,caza2:1},titulo:'¡Balleneras de Ámbar!'})},
@@ -389,7 +389,7 @@ CAMP_DATOS.leviatan.sectores.push(
  {n:'La Migración',d:'Leviatanes vivos nadan por todas partes. Donde va la manada, van los balleneros… y su factoría.',planeta:'hielo',pc:['#5a7a98','#3a5a78','#8aaac8'],jefe:'fauces',esp:6,mus:6,
   aviso:'Los leviatanes de la manada se mueven a cada salto: sus rutas cambian.',
   elite:()=>({modo:'A',fondo:'cubierta',oleadas:1,dur:999,en:{arponero:2,despiezador:2},jefe:'ambar',vidaJefe:2.4,botin:'cr',titulo:'La capitana Ámbar, otra vez'}),
-  combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{ballenera:1,caza:1},jefe:'fauces',vidaJefe:1.3,botin:'chatarra',titulo:'La factoría ballenera',rocas:1})});
+  combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{ballenera:1,caza:1},jefe:'fauces',vidaJefe:1.8,botin:'chatarra',titulo:'La factoría ballenera',rocas:1})});
 /* en la Migración los desembarcos son sobre leviatanes: fauna en lugar de bichos */
 CAMP_DATOS.leviatan.combates.planeta=s=>s===3?{en:{remora:1.6,cria:.5,polipo:1.2,pez:1.4},titulo:'Desembarco en un leviatán'}:{};
 CAMP_DATOS.leviatan.sectores.forEach((sec,i)=>{sec.destinos=n=>destinosLev(i+1,n)});

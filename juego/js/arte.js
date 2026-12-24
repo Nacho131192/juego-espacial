@@ -200,7 +200,7 @@ const SHIPS=[
   ...[0,1,2,3,4].map(i=>['r',29+i*2.6,35,1.4,1.4,'#ffd99a',1]),['l',8,34,8,72,.6,'#8fa0b0',.95],['l',15,11,10,27,.6,'#ffffff',.9],
   ...[0,1,2,3].map(i=>['e',16+i*12.5,30,.9,.9,GM3,.3]),['l',20,46,24,50,.5,RUST,.4],['l',50,40,52,44,.5,RUST,.4],['r',9,70,1.2,1.2,'#ff5a4a',1],['r',60,70,1.2,1.2,'#6aff9a',1]])]},
 {id:'bandera',n:'Bandera Negra',cls:'Fragata pirata',d:'Baterías en las dos bandas y una tripulación que vive para el abordaje.',w:64,h:90,hull:'#2a2228',st:{Casco:3,Bodega:2,Hangar:1,Velocidad:2,Armas:5},eng:[[31,88]],tur:[[12,46],[52,46]],nose:[32,2],hook:[32,80],
- rasgo:{v:'La andanada dispara por las dos bandas y aborda con un tripulante más.',c:'Los sueldos cuestan un 25% más.'},precio:{ren:80,tro:3},P:()=>[
+ rasgo:{v:'Su bordada lleva más cañones y aborda con un tripulante más.',c:'Los sueldos cuestan un 25% más.'},precio:{ren:80,tro:3},P:()=>[
  ['p',[21,26,4,32,4,60,21,55],'#1d1519'],['p',[43,26,60,32,60,60,43,55],'#161012'],
  ...[0,1,2].flatMap(i=>[['r',13,26+i*12,9,3,GM2],['r',42,26+i*12,9,3,GM3]]),
  ['p',[32,2,42,18,45,72,37,84,27,84,19,72,22,18],'#2a2228',{g:'h'}],['p',[32,2,42,18,45,72,37,84,32,84],'#221b20',{g:'h'}],

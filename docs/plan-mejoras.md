@@ -9,7 +9,7 @@ Escrito el 24-12-2026 tras revisar la versión 0.54.5 de principio a fin. **Idea
 | 2 | Equilibrio por presión | pequeña | hecha (0.55.0), falta jugarla |
 | 3 | Subir de nivel de verdad: ramas, evoluciones y cartas | grande | hecha (0.55.0), falta jugarla |
 | 4 | Terreno sólido y objetivos | grande | hecha (0.55.0), falta jugarla |
-| 5 | La nave decide: posturas, habilidad por estilo y experiencia | mediana | pendiente |
+| 5 | La nave decide: posturas, habilidad por estilo y experiencia | mediana | hecha (0.56.0), falta jugarla |
 | 6 | Mapa y tripulación | mediana | pendiente |
 | 7 | Estaciones, eventos y caras | grande | pendiente |
 | 8 | Para todos y en todas partes: mando, dificultad, móvil | mediana | pendiente |
@@ -24,16 +24,16 @@ Escrito el 24-12-2026 tras revisar la versión 0.54.5 de principio a fin. **Idea
 - Fuera las voces antiguas (`audio/voces/cine`, 206 archivos, 19 MB). Siguen en el historial de git.
 
 ## Fase 2 · Equilibrio (hecha)
-- **Presión** = vida enemiga que entra por segundo ÷ daño por segundo de tu nave. 1 es justo; más de 1,4, un muro. Se mide con `node pruebas/equilibrio.js --presion`.
+- **Presión** = vida enemiga que entra por segundo ÷ daño por segundo de tu nave. 1 es justo; más de 1,4, un muro. Se mide con `node pruebas/equilibrio.js --presion`. Las cifras de la tabla son las de la 0.56.0, ya con las cartas de nave.
 - El ajuste está en `escEsp` (espacio) y `escPie` (a pie), por campaña y sector. A pie no estaba previsto, pero el primer sector del Leviatán, del Velo y del Arca también era un muro.
 
 | Campaña | Antes | Buscada | Ahora |
 |---|---|---|---|
-| Ojo Rojo | 0,8 · 1,0 · 0,7 | 0,8 · 1,0 · 1,1 | 0,8 · 1,0 · 1,1 |
-| Enjambre | 0,9 · 0,7 · 0,4 | 0,9 · 1,0 · 1,2 | 0,8 · 0,8 · 0,8 |
-| Velo | 1,8 · 1,4 · 0,9 | 0,9 · 1,1 · 1,2 | 0,9 · 1,1 · 1,2 |
-| Leviatán | 2,3 · 1,7 · 1,1 · 1,4 | 0,9 · 1,0 · 1,1 · 1,3 | 0,9 · 1,0 · 1,1 · 1,1 |
-| Arca | 1,3 · 1,2 · 0,6 | 1,0 · 1,2 · 1,3 | 0,9 · 0,9 · 0,7 |
+| Ojo Rojo | 0,8 · 1,0 · 0,7 | 0,8 · 1,0 · 1,1 | 0,8 · 1,1 · 1,1 |
+| Enjambre | 0,9 · 0,7 · 0,4 | 0,9 · 1,0 · 1,2 | 0,8 · 0,9 · 0,8 |
+| Velo | 1,8 · 1,4 · 0,9 | 0,9 · 1,1 · 1,2 | 1,0 · 1,2 · 1,2 |
+| Leviatán | 2,3 · 1,7 · 1,1 · 1,4 | 0,9 · 1,0 · 1,1 · 1,3 | 1,0 · 1,1 · 1,1 · 1,2 |
+| Arca | 1,3 · 1,2 · 0,6 | 1,0 · 1,2 · 1,3 | 1,0 · 1,0 · 0,7 |
 
 - **El Arca, el Enjambre y el cuarto sector del Leviatán se quedan por debajo de lo buscado a propósito:** con la presión prevista, el simulador perdía 10 de 10 pecios en el tercer sector del Arca. La presión solo cuenta vida, y sus enemigos pegan más.
 - Balleneras: la cuarta parte y 40 de vida. Acorazado y Centinela: +60 % de daño.
@@ -62,10 +62,12 @@ Escrito el 24-12-2026 tras revisar la versión 0.54.5 de principio a fin. **Idea
 
 ---
 
-## Fase 5 · La nave decide (pendiente)
-- **Tres posturas** con una tecla o un toque: *Fuego* (más cadencia, menos escudo), *Defensa* (el escudo carga el doble, vas más lento) y *Huida* (más velocidad, menos daño). Se eligieron posturas y no puntos de energía porque en el móvil son mucho más cómodas.
-- **Habilidad propia por estilo de nave** (los estilos de los cazas), no la misma andanada para todas.
-- **Experiencia en el espacio**, con cartas de nave, usando el sistema de cartas de la fase 3 (`js/cartas.js`).
+## Fase 5 · La nave decide (hecha)
+Todo en `js/nave-combate.js`.
+- **Tres posturas**, con la E, con 1, 2 y 3 o tocándolas: *Fuego* (+20 % de cadencia, el escudo carga a la mitad), *Defensa* (el escudo carga el doble, −25 % de daño recibido, más lenta) y *Huida* (+30 % de velocidad, −30 % de cadencia). La postura se guarda entre combates.
+- **Una habilidad por estilo de nave** (los nueve estilos de los cazas): Andanada, Fuego de barrera, Bordada, Salto de contrabando, Campana de luz, Suelta de crías, Corona de prismas, Canto del leviatán y Glifos del Arca. Se lee al elegir carguero.
+- **Experiencia en el espacio:** el botín sube de nivel la nave y da cartas de nave: 15 de atributo, dos genéricas de habilidad y una propia de cada habilidad.
+- **Equilibrio:** las cartas de nave hacen a la nave más fuerte, así que `escEsp` sube en los sectores 2 y 3. La regla de «ningún jefe quieto» ahora cuenta lo que te mueves tú, no lo que te arrastra un arpón.
 
 ## Fase 6 · Mapa y tripulación (pendiente)
 - Siempre dos rutas, salvo antes del jefe. Medido: los saltos con un solo destino pasan del 56 % al 15 % añadiendo una segunda ruta a cada destino que solo tiene una.

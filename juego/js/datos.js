@@ -14,7 +14,8 @@ const HAB={
  torbellino:{n:'Torbellino',d:'Giro con el sable que golpea y empuja a todo lo que te rodea.',cd:5},
  humo:{n:'Bomba de humo',d:'Saltas hacia atrás y dejas una nube que ralentiza y despista a los enemigos.',cd:6},
  inyeccion:{n:'Inyección',d:'Te curas un 15% de la vida, eres invulnerable 1 s y corres más durante 3 s.',cd:11},
- andanada:{n:'Andanada',d:'La nave lanza 8 misiles que buscan a los enemigos más cercanos.',cd:8},
+ /* las de la nave, una por estilo, están en js/nave-combate.js */
+ andanada:{n:'Andanada',d:'La nave lanza 8 misiles que buscan a los enemigos más cercanos.',cd:8,nave:1},
  /* habilidades alternativas: se desbloquean con la maestría 2 de cada capitán */
  descarga:{n:'Descarga de plasma',d:'Disparas 12 proyectiles de plasma en círculo a tu alrededor.',cd:6,cap:'varo'},
  abordaje:{n:'Salto de abordaje',d:'Saltas hacia el enemigo más cercano y golpeas fuerte a todo lo que atraviesas.',cd:5,cap:'nera'},
@@ -137,7 +138,7 @@ const SALAS=[
  {k:'enfermeria',n:'Enfermería',ef:['Sin enfermería','Curas 30% de vida tras cada combate','Curas toda la vida y las heridas'],cost:[[80,8],[120,14]]},
  {k:'puente',n:'Puente',ef:['','Persecución normal','Persecución −25%','Persecución −50%'],cost:[0,0,[110,10],[165,17]]}
 ];
-const cascoMax=P=>40+stNave(P).Casco*15+P.nave.up.blindaje*15;
+const cascoMax=P=>40+stNave(P).Casco*15+P.nave.up.blindaje*15+((P.nave.cst||{}).casco||0);
 const capTrip=P=>P.reto==='solitario'?0:[0,3,5,7][P.nave.salas.camarotes];
 const capArmas=P=>1+P.nave.salas.armeria;
 const capGrupo=P=>(P.nave.id==='bandera'?1:0)+P.nave.salas.esclusa;
