@@ -1328,6 +1328,78 @@ const PRUEBAS={
    if(!disp)await p.cerrar()}
   return p},
 
+ 'controles: teclas que se cambian, mando en menús, carta y combate, y foco con las flechas':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{cerrarModales();OPC.consejos=false;LEG.prologo=1;irOpciones(irTitulo)});await p.click('[data-a="ctl"]');
+  /* cambiar la habilidad a la F; la E, que era de la postura, pasa a la derecha y se intercambian */
+  await p.click('[data-a="cambia"][data-v="hab"]');await p.keyboard.press('f');await p.click('[data-a="cambia"][data-v="der"]');await p.keyboard.press('e');
+  afirmar(await p.evaluate(()=>teclaDe('hab')==='f'&&teclaDe('der')==='e'&&teclaDe('post')==='d'&&JSON.parse(localStorage.getItem('cv_opciones_v1')).teclas.hab==='f'),'las teclas no se cambian, no se intercambian o no se guardan');
+  await p.click('[data-a="cambia"][data-v="pulso"]');await p.keyboard.press('Escape');afirmar(await p.evaluate(()=>!ESPERA_T&&!!document.querySelector('.controles')),'Esc no cancela la espera de una tecla');
+  const luchar=()=>p.evaluate(()=>{cerrarModales();C=null;nuevaPartida('varo','mula',{});prepararPartida();LEG.fichas=new Proxy({},{get:()=>1});combatir({modo:'A',sector:1,dur:999,oleadas:1,titulo:'P'},()=>{});C.en=[];C.sol=[];C.spawn=9999;C.rocks=[]});
+  await luchar();await p.evaluate(()=>{HABPED=0;window.__x=C.pl.x});await p.keyboard.down('e');await esperar(350);await p.keyboard.up('e');
+  afirmar(await p.evaluate(()=>C.pl.x>window.__x+8),'la tecla nueva de la derecha no mueve');await p.keyboard.down('ArrowLeft');await esperar(500);await p.keyboard.up('ArrowLeft');afirmar(await p.evaluate(()=>C.pl.x<window.__x+4),'las flechas dejan de mover');
+  afirmar(await p.evaluate(()=>/F/.test(document.querySelector('#hhab b').textContent)),'el botón de la habilidad no enseña su tecla nueva');
+  await p.evaluate(()=>{HABPED=0;C.pl.hab=0;window.__h=0;const o=pedirHabilidad;pedirHabilidad=()=>{window.__h++;o()}});await p.keyboard.press('f');await p.keyboard.press(' ');
+  afirmar(await p.evaluate(()=>window.__h===1),'la F no usa la habilidad (o el espacio la sigue usando): '+await p.evaluate(()=>window.__h));
+  /* el mando, simulado: 17 botones y 4 ejes, como el estándar */
+  await p.evaluate(()=>{delete OPC.teclas;guardarOpc();window.__g={id:'prueba',connected:true,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};navigator.getGamepads=()=>[window.__g];
+   window.pulsa=async(i,ms=90)=>{__g.buttons[i].pressed=true;await new Promise(r=>setTimeout(r,ms));__g.buttons[i].pressed=false;await new Promise(r=>setTimeout(r,70))}});
+  await esperar(700);/* que acabe la embestida */await p.evaluate(()=>{window.__x=C.pl.x;__g.axes[0]=1});await esperar(400);await p.evaluate(()=>{__g.axes[0]=0});
+  afirmar(await p.evaluate(()=>C.pl.x>window.__x+8&&PAD.on),'la palanca no mueve al capitán');const h0=await p.evaluate(()=>window.__h);await p.evaluate(()=>pulsa(0));afirmar(await p.evaluate(()=>window.__h)===h0+1,'la A no usa la habilidad');
+  afirmar(await p.evaluate(()=>document.querySelector('#hhab b').textContent==='A'),'con el mando, el botón no dice A');
+  await p.evaluate(()=>pulsa(9));afirmar(await p.evaluate(()=>C.estado==='pausa'),'Start no pausa');await p.evaluate(()=>pulsa(1));afirmar(await p.evaluate(()=>C.estado==='jugando'),'B no cierra la pausa');
+  /* postura con RB en un combate de naves */
+  await p.evaluate(()=>{C=null;combatir({modo:'B',sector:1,dur:999,oleadas:1,titulo:'P'},()=>{});C.en=[];C.spawn=9999});await p.evaluate(()=>pulsa(5));afirmar(await p.evaluate(()=>posturaK()==='defensa'),'RB no cambia de postura');
+  /* menús: del título a la carta solo con la cruceta, y elegir destino */
+  await p.evaluate(()=>{C=null;borrarPartida();irTitulo()});await esperar(120);await p.evaluate(()=>pulsa(0));await esperar(120);
+  afirmar(await p.evaluate(()=>!!document.querySelector('.expediente')),'con la A no se empieza una partida nueva');
+  const f0=await p.evaluate(()=>document.activeElement.dataset.v||document.activeElement.dataset.a);await p.evaluate(()=>pulsa(12));const f1=await p.evaluate(()=>document.activeElement.dataset.v||document.activeElement.dataset.a);afirmar(f0!==f1&&f1,'la cruceta no mueve el foco: '+f0+' → '+f1);
+  await p.evaluate(()=>{nuevaPartida('varo','mula',{});prepararPartida();irMapa()});await esperar(100);await p.evaluate(()=>pulsa(13));afirmar(await p.evaluate(()=>mapaSel!=null&&vecinos(P.nodo).includes(mapaSel)),'la cruceta no elige destino en la carta');
+  const s0=await p.evaluate(()=>mapaSel);await p.evaluate(()=>pulsa(13));if(await p.evaluate(()=>vecinos(P.nodo).length>1))afirmar(await p.evaluate(()=>mapaSel)!==s0,'la cruceta no pasa al destino siguiente');
+  await p.evaluate(()=>{const n=P.mapa.nodos[0];n.tipo='estacion';irEstacion(n,'mer')});await p.evaluate(()=>pulsa(5));afirmar(await p.evaluate(()=>tabEst==='sum'),'RB no cambia de pestaña');
+  /* las flechas del teclado mueven el foco igual */
+  await p.evaluate(()=>{window.__g.connected=false;navigator.getGamepads=()=>[];irTitulo()});await esperar(80);await p.keyboard.press('ArrowDown');const a=await p.evaluate(()=>document.activeElement.dataset.a);await p.keyboard.press('ArrowDown');const c=await p.evaluate(()=>document.activeElement.dataset.a);afirmar(a&&c&&a!==c,'las flechas no mueven el foco: '+a+' → '+c);
+  return p},
+
+ 'móvil alargado: los controles van en las bandas, y al revés para zurdos':async b=>{let p=await abrir(b,{...devices['Pixel 7 landscape'],viewport:{width:915,height:412}});
+  await p.evaluate(()=>{OPC.consejos=false;LEG.prologo=1;LEG.fichas=new Proxy({},{get:()=>1});nuevaPartida('varo','mula',{});prepararPartida();combatir({modo:'B',sector:1,dur:999,oleadas:1,titulo:'P'},()=>{});C.en=[];C.spawn=9999});await esperar(400);
+  const m=await p.evaluate(()=>{const J=JUEGO.getBoundingClientRect(),r=q=>{const c=document.querySelector(q).getBoundingClientRect();return[c.left,c.top,c.right,c.bottom,c.width,c.height]};return{J:[J.left,J.right],hab:r('.bn-hab'),pausa:r('.bn-pausa'),post:[...document.querySelectorAll('.bn-p')].map(e=>{const c=e.getBoundingClientRect();return[c.left,c.height]}),dentro:getComputedStyle(document.querySelector('#hhab')).display,W:innerWidth,H:innerHeight}});
+  afirmar(m.hab[0]>=m.J[1]-1&&m.hab[2]<=m.W&&m.hab[4]>=52&&m.pausa[2]<=m.J[0]+1&&m.post.length===3&&m.post.every(q=>q[0]>=m.J[1]-1&&q[1]>=40)&&m.dentro==='none','los controles no están en las bandas o son pequeños: '+JSON.stringify(m));
+  await p.evaluate(()=>{window.__h=0;pedirHabilidad=()=>{window.__h++}});await p.touchscreen.tap((m.hab[0]+m.hab[2])/2,(m.hab[1]+m.hab[3])/2);afirmar(await p.evaluate(()=>window.__h===1),'el botón de la banda no usa la habilidad');
+  /* la palanca: se apoya el dedo en la banda izquierda y se arrastra */
+  const mv=await p.evaluate(async()=>{const B=document.getElementById('banda-i'),x0=C.pl.x;B.setPointerCapture=()=>{};const ev=(t,x,y)=>B.dispatchEvent(new PointerEvent(t,{pointerId:7,pointerType:'touch',clientX:x,clientY:y,bubbles:true}));ev('pointerdown',40,300);ev('pointermove',90,300);await new Promise(r=>setTimeout(r,450));const x1=C.pl.x;ev('pointerup',90,300);return[x0,x1,!!JOY]});
+  afirmar(mv[1]>mv[0]+8&&!mv[2],'la palanca de la banda no mueve la nave: '+mv);
+  await p.touchscreen.tap(m.pausa[0]+m.pausa[4]/2,m.pausa[1]+m.pausa[5]/2);afirmar(await p.evaluate(()=>C.estado==='pausa'),'la pausa de la banda no pausa');
+  await p.evaluate(()=>{OPC.zurdo=true;aplicaOpc()});afirmar(await p.evaluate(()=>document.querySelector('.bn-hab').getBoundingClientRect().right<=JUEGO.getBoundingClientRect().left+1),'la opción para zurdos no cambia los lados');
+  await p.evaluate(()=>{OPC.zurdo=false;OPC.bandas=false;aplicaOpc()});afirmar(await p.evaluate(()=>getComputedStyle(document.getElementById('banda-d')).display==='none'&&getComputedStyle(document.querySelector('#hhab')).display!=='none'),'al quitar las bandas no vuelven los controles a la imagen');
+  await p.evaluate(()=>{cerrarModales();C=null;irTitulo()});await p.cerrar();
+  p=await abrir(b,devices['iPhone SE landscape']);afirmar(await p.evaluate(()=>{mideBandas();return!document.body.classList.contains('bandas')}),'en una pantalla sin franjas salen las bandas');return p},
+
+ 'dificultad: tres niveles, mismos trofeos, y las marcas solo en Capitán':async b=>{const p=await abrir(b);
+  const r=await p.evaluate(()=>{const mal=[],mide=d=>{cerrarModales();C=null;nuevaPartida('varo','mula',{dif:d,marca:2});prepararPartida();LEG.fichas=new Proxy({},{get:()=>1});P.sector=1;combatir({modo:'A',sector:1,dur:60,oleadas:2,titulo:'P'},()=>{});C.en=[];C.spawn=9999;const e=escala(),c=C.cuota,m=P.marca;P.marca=0;const a=(()=>{const k=Math.random;Math.random=()=>.5;const v=avancePersecucion();Math.random=k;return v})();P.marca=m;return{v:e.v,d:e.d,c,m,a}};
+   OPC.consejos=false;LEG.prologo=1;LEG.marcaMax=3;const g=mide('grumete'),m=mide('marinero'),c=mide('capitan');
+   if(!(g.v<m.v&&m.v<c.v&&g.d<m.d&&m.d<c.d&&g.c<m.c&&m.c<c.c&&g.a<=m.a&&m.a<=c.a&&g.a<c.a))mal.push('los niveles no van de menos a más: '+JSON.stringify([g,m,c]));if(g.m||m.m||c.m!==2)mal.push('las marcas no son solo de Capitán: '+[g.m,m.m,c.m]);
+   /* en Grumete te levantas una vez por sector, y a la siguiente caes */
+   mide('grumete');C.pl.inv=0;herirJugador(9999,C.pl.x,C.pl.y);if(C.muerte||C.pl.hp<=1)mal.push('en Grumete no te levantas');C.pl.inv=0;herirJugador(9999,C.pl.x,C.pl.y);if(!C.muerte)mal.push('en Grumete te levantas siempre');
+   mide('marinero');C.pl.inv=0;herirJugador(9999,C.pl.x,C.pl.y);if(!C.muerte)mal.push('en Marinero te levantas');
+   /* la marca nueva solo se gana en Capitán */
+   LEG.marcaMax=0;mide('grumete');P.sector=3;legadoFin(true,10);if(LEG.marcaMax)mal.push('Grumete desbloquea marcas');mide('capitan');P.sector=3;legadoFin(true,10);if(LEG.marcaMax!==1)mal.push('Capitán no desbloquea la marca');
+   const t0=trofeos();ganaTrofeos(3);if(trofeos()!==t0+3)mal.push('trofeos');
+   C=null;LEG.dif=null;LEG.rec.partidas=0;if(difElegida()!=='marinero')mal.push('quien empieza no empieza en Marinero');LEG.rec.partidas=4;if(difElegida()!=='capitan')mal.push('quien ya jugaba no sigue en Capitán');
+   irNueva(1);const bt=[...document.querySelectorAll('.btn-dif')];if(bt.length!==3)mal.push('no se elige la dificultad');else{bt[0].click();if(LEG.dif!=='grumete'||!document.querySelector('.btn-dif.on[data-v=grumete]'))mal.push('elegir Grumete no hace nada')}
+   nuevaPartida('varo','mula',{dif:'marinero'});prepararPartida();irMapa();menuPausa();const q=document.querySelector('[data-a=difi]');if(!q)mal.push('el menú no deja bajar la dificultad');else{q.click();if(!document.querySelector('.btn-dif[data-v=capitan]').disabled)mal.push('deja subir la dificultad');document.querySelector('.btn-dif[data-v=grumete]').click();if(P.dif!=='grumete')mal.push('no baja la dificultad')}
+   return mal});afirmar(!r.length,r.join(' | '));return p},
+
+ 'aplicación: se instala y arranca sin conexión':async b=>{const fs=require('fs'),http=require('http'),RAIZJ=path.join(__dirname,'..','juego'),TIPO={html:'text/html',js:'text/javascript',css:'text/css',png:'image/png',webp:'image/webp',woff2:'font/woff2',mp3:'audio/mpeg',webmanifest:'application/manifest+json'};
+  const sv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]);if(f==='/juego/')f='/juego/index.html';const a=path.join(RAIZJ,f.replace(/^\/juego\//,''));fs.readFile(a,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':TIPO[a.split('.').pop()]||'application/octet-stream'});r.end(d)})});await new Promise(k=>sv.listen(0,'127.0.0.1',k));
+  const ctx=await b.newContext({viewport:{width:1280,height:720}}),p=await ctx.newPage(),errores=[];p.on('pageerror',e=>errores.push(e.message));p.errores=errores;p.cerrar=async()=>{await ctx.close();sv.close()};ULTIMA=p;const url=`http://127.0.0.1:${sv.address().port}/juego/`;
+  await p.goto(url);await p.waitForFunction(()=>typeof escena!=='undefined'&&!!document.querySelector('[data-a="nueva"]'),null,{timeout:30000});
+  await p.evaluate(()=>navigator.serviceWorker.ready);const g=await p.evaluate(async()=>{const k=(await caches.keys()).find(q=>q==='leviatan-'+VERSION),c=k&&await caches.open(k),u=c?(await c.keys()).map(q=>q.url):[];const m=await(await fetch('manifest.webmanifest')).json(),ic=await Promise.all(m.icons.map(i=>fetch(i.src).then(r=>r.ok)));return{k,n:u.length,js:document.querySelectorAll('script[src]').length,fu:u.filter(q=>/woff2/.test(q)).length,ic:ic.every(Boolean),ori:m.orientation}});
+  afirmar(g.k&&g.n>g.js&&g.fu>=3&&g.ic&&g.ori==='landscape','lo guardado no está completo: '+JSON.stringify(g));
+  await ctx.setOffline(true);await p.reload();await p.waitForFunction(()=>typeof escena!=='undefined'&&!!document.querySelector('[data-a="nueva"]'),null,{timeout:30000});
+  await p.evaluate(()=>{OPC.consejos=false;LEG.prologo=1;nuevaPartida('varo','mula',{});prepararPartida();irMapa()});afirmar(await p.evaluate(()=>escena==='mapa'),'sin conexión no se llega a la carta');await ctx.setOffline(false);
+  /* el texto grande que se publica es el que sale de los estilos de ahora */
+  afirmar(fs.readFileSync(path.join(RAIZJ,'css','texto-grande.css'),'utf8')===require('../herramientas/texto-grande.js')(),'css/texto-grande.css no está al día: node herramientas/texto-grande.js');return p},
+
  'prólogo: la huida entera encadena cinemáticas y tramos, y se puede saltar desde la pausa':async b=>{const p=await abrir(b);
   const sim=`window.sim=(cond,s)=>{let n=0;while(C&&!cond()&&n++<s*30)pasoCombate(1/30);return!!(C&&cond())}`;
   /* con diálogos: A1 → J1 → (Saltar el prólogo, en la pausa) → A2 entera → mapa */

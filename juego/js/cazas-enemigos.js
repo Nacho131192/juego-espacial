@@ -1,5 +1,5 @@
 /* La Sombra del Leviatán: cazas enemigos propios de cada campaña.
-   Mismas estadísticas que el caza y el caza artillero de siempre; cambian el dibujo y el nombre. Proa hacia abajo, 36 × 33.
+   Mismas estadísticas que el caza y el caza artillero de siempre; cambia el dibujo. Proa hacia abajo, 36 × 33.
    Ojo Rojo se queda con los suyos (CAZA, arte.js) y las patrullas, con los de la Armada (CAZA_A).
    La clave del sprite es caza_<campaña> y caza2_<campaña> (la elige spawnEn, js/combate.js). */
 const CAZA_CAMP={

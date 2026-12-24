@@ -17,4 +17,8 @@ const v=`${ma}.${me}.${pa}`;
 fs.writeFileSync(RV,txt.replace(/VERSION='[^']*'/,`VERSION='${v}'`));
 let html=fs.readFileSync(RI,'utf8');
 html=html.replace(/(<(?:script|link)[^>]+(?:src|href)="(?:js|css)\/[^"?]+)(?:\?v=[^"]*)?"/g,`$1?v=${v}"`);
-fs.writeFileSync(RI,html);console.log(`Versión ${act.slice(1).join('.')} → ${v}`);
+fs.writeFileSync(RI,html);
+/* el texto grande se rehace por si han cambiado los tamaños, y el service worker cambia de nombre de caché */
+fs.writeFileSync(path.join(__dirname,'../juego/css/texto-grande.css'),require('./texto-grande.js')());
+const RW=path.join(__dirname,'../juego/sw.js');fs.writeFileSync(RW,fs.readFileSync(RW,'utf8').replace(/VERSION='[^']*'/,`VERSION='${v}'`));
+console.log(`Versión ${act.slice(1).join('.')} → ${v}`);

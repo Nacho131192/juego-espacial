@@ -49,6 +49,9 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/nave-combate.js` | La nave en combate: posturas, habilidad de cada estilo, experiencia y cartas de nave |
 | `js/balas-arte.js` | Dibujo del botín (una forma por tipo) y de las balas; el ribete rojo es solo de lo que te hace daño |
 | `js/laminas.js` | Láminas de las estaciones y los eventos: cuál va en cada sitio, los tenderos con sus frases y los retratos |
+| `js/controles.js` | Teclas configurables, mando, foco en los menús y controles táctiles en las bandas |
+| `js/instalar.js`, `sw.js`, `manifest.webmanifest`, `iconos/` | El juego como aplicación: instalarlo y jugar sin conexión |
+| `css/texto-grande.css` | Opción «Texto grande». Generado: `node herramientas/texto-grande.js` |
 | `js/pantallas.js` | Menús e interfaz |
 | `js/campana.js` | Historia y diálogos, contratos, nodos especiales, eventos encadenados, prólogo y consejos |
 | `js/vinetas.js` | Viñetas animadas de las escenas (prólogo e inicio) |

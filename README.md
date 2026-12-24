@@ -48,6 +48,16 @@ En GitHub se ejecutan solas en cada subida a `main` (pestaña Actions).
 
 `node pruebas/equilibrio.js [partidas]` juega combates enteros con el piloto automático (sin dibujar y a toda velocidad) con equipos típicos de cada sector, y muestra victorias, duración, vida restante y botín de cada tipo de combate. También mide las cuotas y los objetivos cumplidos. Con `--presion` saca la tabla de presión del espacio; con `MODO=quieto` y `MODO=pacifista` comprueba que no se gana sin moverse ni sin disparar. Sirve para comprobar el efecto de cambiar números en `juego/js/datos.js`. Es un bot: juega peor que una persona en unas cosas y mejor en otras, así que vale más para comparar que como cifra absoluta.
 
+## Láminas e iconos
+
+Las imágenes de `juego/img/` (estaciones y eventos) y de `juego/iconos/` no se dibujan a mano: salen del código del juego. Solo hay que rehacerlas si cambian los decorados o las figuras (usan Playwright):
+
+```
+node herramientas/laminas/genera.js              las 31 láminas (unos 40 s)
+node herramientas/laminas/genera.js est_velo     solo una
+node herramientas/laminas/iconos.js              los iconos de la aplicación
+```
+
 ## Voces del prólogo
 
 Las voces de la cinemática del prólogo están en `juego/audio/voces/prologo/` (41 archivos MP3). Se generaron una sola vez con ElevenLabs v3 a través de Pollinations con `herramientas/voces_prologo.py`, que tiene el guion y el reparto de voces. Para regenerar una frase: `python herramientas/voces_prologo.py nombre_del_archivo` (necesita la variable `POLLINATIONS_API_KEY`; el servicio cobra por uso). El script explica cómo escribir los prompts.

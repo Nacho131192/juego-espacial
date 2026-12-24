@@ -393,8 +393,8 @@ function tecla(g,x,y,t){g.font='5px Silkscreen';const w=Math.max(9,Math.ceil(g.m
  g.fillStyle='#f0ead8';g.textAlign='center';g.fillText(t,x+w/2,y+6.6);g.textAlign='left';return w}
 /* la línea pequeña de debajo: el control. Devuelve su ancho; con `pinta` a false solo mide */
 function control(g,x,y,ctrl,pinta){let w=0;const txt=(t)=>{g.font='5px Silkscreen';const a=g.measureText(t).width;if(pinta){g.fillStyle='#6a5444';g.fillText(t,x+w,y+6.6)}w+=a},tk=t=>{if(pinta)w+=tecla(g,x+w,y,t)+1.6;else{g.font='5px Silkscreen';w+=Math.max(9,Math.ceil(g.measureText(t).width)+6)+1.6}};
- if(ctrl==='mov'){if(TACTIL)txt('ARRASTRA EL DEDO');else{for(const t of['W','A','S','D'])tk(t);w+=2;txt('O FLECHAS')}}
- else if(ctrl==='hab'){if(TACTIL)txt('TOCA EL BOTÓN REDONDO');else tk('ESPACIO')}
+ if(ctrl==='mov'){if(TACTIL)txt('ARRASTRA EL DEDO');else if(PAD.on)txt('MUEVE LA PALANCA');else{for(const a of['arr','izq','aba','der'])tk(nomTecla(teclaDe(a)).toUpperCase());w+=2;txt('O FLECHAS')}}
+ else if(ctrl==='hab'){if(TACTIL)txt('TOCA EL BOTÓN REDONDO');else tk(etiquetaCtl('hab'))}
  else txt(ctrl);return w}
 function bocadillo(g){const pj=C.pj,B=pj.boc;if(!B)return;const ship=C.ship,S=TACTIL?1.35:1;
  g.font='8px "Jersey 10"';if(!B.lin||B.linS!==S){B.linS=S;B.lin=partir(g,B.txt,(ship?210:168)/(S>1?1.15:1))}

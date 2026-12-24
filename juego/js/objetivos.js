@@ -9,7 +9,7 @@ const conCuota=cfg=>!cfg.jefe&&!cfg.guion&&!cfg.sinArmas&&!cfg.sinCuota&&!cfg.la
 /* la cuota es una parte de los enemigos que da tiempo a que aparezcan en la oleada (misma cuenta que pasoCombate) */
 const CUOTA={A:.38,B:.36,C:.5};
 const ritmoOla=()=>Math.max(.28,1.05-C.ola*.13-C.cfg.sector*.08)*.9/(C.ship?DENS_ESPACIO:1)/(C.cfg.mas||1);
-const cuotaOla=()=>Math.round(CUOTA[C.cfg.modo]*C.cfg.dur/ritmoOla()*(C.cfg.cuota||1));
+const cuotaOla=()=>Math.round(CUOTA[C.cfg.modo]*C.cfg.dur/ritmoOla()*(C.cfg.cuota||1)*dif().cuota);
 function empiezaOla(){if(C.cfg.minado)siembraMinas();C.bajasOla=0;C.prorroga=0;C.cuota=conCuota(C.cfg)?cuotaOla():0}
 /* premio por cumplir la cuota: botín que vuela hacia ti */
 function premioCuota(){const p=C.pl,n=2+C.ola+C.cfg.sector;for(let i=0;i<n;i++){const a=i/n*6.283;C.dr.push({x:Math.max(20,Math.min(CW-20,p.x+Math.cos(a)*54)),y:Math.max(24,Math.min(CH-20,p.y+Math.sin(a)*42)),tipo:C.cfg.botin,v:C.cfg.botin==='cr'?2:1,atr:1})}

@@ -42,7 +42,8 @@ const topeRanura=k=>(naveEs('ballenavacio')||naveEs('prisma'))&&k==='blindaje'?0
 const stNave=Q=>{Q=Q||P;return Q.nave.st||(SHIPS.find(s=>s.id===Q.nave.id)||SHIPS[0]).st};
 /* el Remiendo reparte 13 puntos al azar (entre 1 y 5 por atributo) */
 function statsAzar(){const k=['Casco','Bodega','Hangar','Velocidad','Armas'],o={};k.forEach(x=>o[x]=1);let r=8;while(r>0){const x=pick(k);if(o[x]<5){o[x]++;r--}}return o}
-let OPC=Object.assign({sonido:.6,musica:.5,ambiente:.5,sacudida:true,numeros:true,escaneo:true,consejos:true,dialogos:true},leer(K_OPC,{}));
+let OPC=Object.assign({sonido:.6,musica:.5,ambiente:.5,sacudida:true,numeros:true,escaneo:true,consejos:true,dialogos:true,
+ /* quien pide menos movimiento en su sistema empieza con menos destellos */calma:typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches},leer(K_OPC,{}));
 /* las voces tienen su propio volumen; quien tenía el sonido a cero las sigue teniendo calladas */
 if(OPC.voces===undefined)OPC.voces=OPC.sonido?.9:0;
 const volVoz=()=>Math.max(0,Math.min(1,OPC.voces??.9));

@@ -125,3 +125,6 @@ const SC=(P,k)=>conEsc(P.map(p=>{const q=[...p];if(q[0]==='p')q[1]=q[1].map(v=>v
 const SOBC={};const sobC=(c,k)=>SOBC[c+k]||(SOBC[c+k]=(([h,s,l])=>hsl2hex(h,s*k,l))(rgb2hsl(hex(c))));
 const SOB=(P,k=.78)=>P.map(p=>p.some(v=>v&&typeof v==='object'&&!Array.isArray(v)&&v.glow)?p:p.map(v=>typeof v==='string'&&v[0]==='#'?sobC(v,k):v));
 const rS=(w,h,P,k=.7)=>raster(w,h,SOB(P,k));const rICN=I=>rS(I[0],I[1],I[2]);
+
+/* opacidad de un fogonazo a pantalla completa: con «Menos destellos» se queda en un velo */
+const fogonazo=a=>OPC.calma?a*.22:a;

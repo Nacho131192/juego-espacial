@@ -12,7 +12,7 @@ Escrito el 24-12-2026 tras revisar la versión 0.54.5 de principio a fin. **Idea
 | 5 | La nave decide: posturas, habilidad por estilo y experiencia | mediana | hecha (0.56.0), falta jugarla |
 | 6 | Mapa y tripulación | mediana | hecha (0.57.0), falta jugarla |
 | 7 | Estaciones, eventos y caras | grande | hecha (0.58.0), falta jugarla |
-| 8 | Para todos y en todas partes: mando, dificultad, móvil | mediana | pendiente |
+| 8 | Para todos y en todas partes: mando, dificultad, móvil | mediana | hecha (0.59.0), falta jugarla |
 
 ---
 
@@ -84,7 +84,18 @@ Todo en `js/condiciones.js`.
 - **El cristal del título, en píxel:** contorno duro y caras tramadas.
 - **Elección de capitán** con vida, velocidad, habilidad (y la que se gana con maestría 2) y arma.
 
-## Fase 8 · Para todos y en todas partes (pendiente)
-- Mando, dificultad (Grumete, Marinero, Capitán) y teclas configurables. La dificultad fácil da los mismos trofeos; las marcas, solo para Capitán.
-- En el móvil, controles en las bandas negras de los lados.
-- Opciones de texto grande y menos destellos. Instalable como aplicación.
+## Fase 8 · Para todos y en todas partes (hecha)
+- **Dificultad** (`js/legado.js`), al elegir capitán. *Grumete*: enemigos con −30 % de vida y −50 % de daño, cuotas −30 %, persecución −35 %, y una vez por sector te levantas al caer. *Marinero*: −15 %, −25 %, −15 % y −15 %. *Capitán*: el juego como estaba. Mismo renombre y mismos trofeos; las marcas, solo en Capitán. Quien empieza de cero sale en Marinero; quien ya jugaba, en Capitán. Con la partida empezada se puede bajar, no subir.
+- **Mando** (`js/controles.js`): en combate, menús, carta y películas. Se activa al pulsar un botón y los avisos pasan a decir A, X o RB.
+- **Teclas configurables** en Opciones → Controles. Las flechas del teclado también mueven el foco por los menús.
+- **Bandas en el móvil:** en las pantallas alargadas, la palanca, la habilidad, las posturas y la pausa salen de la imagen a las franjas de los lados. Se puede quitar e invertir para zurdos. Si las franjas miden menos de 62 px, los controles se quedan dentro.
+- **Texto grande** (`css/texto-grande.css`, que genera `herramientas/texto-grande.js`; lo llama `version.js`) y **menos destellos** (sin fogonazos ni parpadeos; se activa solo si el sistema pide menos movimiento).
+- **Instalable y sin conexión** (`sw.js`, `manifest.webmanifest`, `iconos/`): la página se pide siempre a la red primero, así que no se queda en una versión vieja.
+
+Medido con el simulador en Ojo Rojo (`DIF=grumete node pruebas/equilibrio.js 6 1-1,2-2,3-3`):
+
+| Dificultad | Combates ganados | Vida que queda ante los jefes (sectores 1, 2 y 3) |
+|---|---|---|
+| Grumete | 144 de 144 | 84 %, 89 % y 86 % |
+| Marinero | 141 de 144 | 77 %, 90 % y 84 % |
+| Capitán | 130 de 144 | 44 %, 59 % y 61 % |

@@ -1,27 +1,31 @@
 /* La Sombra del Leviatán: arranque, bucle principal y entrada */
 const LZ=document.getElementById('lienzo');LZ.width=W;LZ.height=H;const G=hiCanvas(LZ);
 const TECLAS={};let PUNT=null;
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();TECLAS[k]=1;
- if(k==='escape'){e.preventDefault();const capas=UI.querySelectorAll('.capa');if(escena==='combate'&&C&&C.estado==='pausa'&&ACC.seguir){ACC.seguir();return}if(alEsc)alEsc();else if(capas.length&&escena!=='resultado')capas[capas.length-1].remove()}
- if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)&&escena==='combate')e.preventDefault();
- if((k===' '||k==='shift')&&escena==='combate'&&!e.repeat)pedirHabilidad();
- if(k==='q'&&escena==='combate'&&!e.repeat&&typeof lanzarPulso==='function')lanzarPulso();
- if(escena==='combate'&&!e.repeat){if(k==='e')sigPostura();else if('123'.includes(k)&&k)ponPostura(POST_K[+k-1])}});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&!(e.target.type==='range'&&!/^arrow(left|right)$/i.test(e.key)))return;const k=e.key.toLowerCase();
+ /* la pantalla de controles está esperando una tecla nueva (controles.js) */
+ if(ESPERA_T){e.preventDefault();if(!e.repeat)ESPERA_T(k);return}
+ if(e.isTrusted)usaPad(0);TECLAS[k]=1;const ac=accionDe(k),luchando=escena==='combate'&&C&&(C.estado==='jugando'||C.estado==='fin');
+ if(k==='escape'){e.preventDefault();const capas=UI.querySelectorAll('.capa');if(escena==='combate'&&C&&C.estado==='pausa'&&ACC.seguir&&capas.length<2){ACC.seguir();return}if(alEsc)alEsc();else if(capas.length&&escena!=='resultado')capas[capas.length-1].remove();return}
+ if((e.ctrlKey||e.metaKey)&&k!=='control')return;/* los atajos del navegador no se tocan */
+ if(!luchando||UI.querySelector('.capa')){/* las flechas mueven el foco, como la cruceta del mando */
+  const f={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]}[k];if(f&&!e.defaultPrevented&&!document.querySelector('.cine-trans')&&escena!=='intro'&&navega(...f))e.preventDefault();return}
+ if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k)||ac)e.preventDefault();if(e.repeat)return;
+ if(ac==='hab')pedirHabilidad();else if(ac==='pulso')typeof lanzarPulso==='function'&&lanzarPulso();else if(ac==='post')sigPostura();else if(ac==='pausa')pausaCombate();else if(ac==='p1'||ac==='p2'||ac==='p3')ponPostura(POST_K[+ac[1]-1])});
 addEventListener('keyup',e=>{TECLAS[e.key.toLowerCase()]=0});
 addEventListener('blur',()=>{for(const k in TECLAS)TECLAS[k]=0;PUNT=null;joyQuita&&joyQuita();if(escena==='combate'&&C&&C.estado==='jugando')pausaCombate()});
 const aLienzo=e=>{const r=LZ.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
 /* modo táctil: se activa con el primer toque (o si el dispositivo es táctil) */
 const JUEGO=document.getElementById('juego');
 let TACTIL=matchMedia('(pointer:coarse)').matches;
-const ponTactil=v=>{TACTIL=v;document.body.classList.toggle('tactil',v)};ponTactil(TACTIL);
+const ponTactil=v=>{TACTIL=v;document.body.classList.toggle('tactil',v);if(typeof mideBandas==='function'&&typeof BANDAS!=='undefined')mideBandas()};document.body.classList.toggle('tactil',TACTIL);
 /* mando virtual flotante: aparece donde pones el dedo */
-const MANDO=document.createElement('div');MANDO.id='mando';MANDO.innerHTML='<i></i>';JUEGO.appendChild(MANDO);
+const MANDO=document.createElement('div');MANDO.id='mando';MANDO.innerHTML='<i></i>';document.body.appendChild(MANDO);
 const POMO=MANDO.firstChild;let JOY=null;
 const radioJoy=()=>JUEGO.clientWidth*.065;
-function joyPon(e){const r=JUEGO.getBoundingClientRect();JOY={id:e.pointerId,x0:e.clientX,y0:e.clientY,dx:0,dy:0};
- MANDO.style.left=(e.clientX-r.left)+'px';MANDO.style.top=(e.clientY-r.top)+'px';MANDO.classList.add('on');POMO.style.transform=''}
+function joyPon(e){JOY={id:e.pointerId,x0:e.clientX,y0:e.clientY,dx:0,dy:0};
+ MANDO.style.left=e.clientX+'px';MANDO.style.top=e.clientY+'px';MANDO.classList.add('on');POMO.style.transform=''}
 function joyMueve(e){if(!JOY||e.pointerId!==JOY.id)return;const R=radioJoy();let dx=e.clientX-JOY.x0,dy=e.clientY-JOY.y0,d=Math.hypot(dx,dy);
- if(d>R*1.6){/* el mando sigue al dedo si se aleja mucho */const k=(d-R*1.6)/d;JOY.x0+=dx*k;JOY.y0+=dy*k;const r=JUEGO.getBoundingClientRect();MANDO.style.left=(JOY.x0-r.left)+'px';MANDO.style.top=(JOY.y0-r.top)+'px';dx=e.clientX-JOY.x0;dy=e.clientY-JOY.y0;d=Math.hypot(dx,dy)}
+ if(d>R*1.6){/* el mando sigue al dedo si se aleja mucho */const k=(d-R*1.6)/d;JOY.x0+=dx*k;JOY.y0+=dy*k;MANDO.style.left=JOY.x0+'px';MANDO.style.top=JOY.y0+'px';dx=e.clientX-JOY.x0;dy=e.clientY-JOY.y0;d=Math.hypot(dx,dy)}
  JOY.dx=dx;JOY.dy=dy;const c=Math.min(d,R)/(d||1);POMO.style.transform=`translate(${dx*c}px,${dy*c}px)`}
 function joyQuita(e){if(JOY&&(!e||e.pointerId===JOY.id)){JOY=null;MANDO.classList.remove('on')}}
 LZ.addEventListener('pointerdown',e=>{audio();if(e.pointerType==='touch'&&!TACTIL)ponTactil(true);const[x,y]=aLienzo(e);
@@ -42,7 +46,7 @@ function revisaOrientacion(){const v=TACTIL&&innerHeight>innerWidth&&!girarVisto
 GIRAR.querySelector('button').addEventListener('click',()=>{girarVisto=true;revisaOrientacion()});
 addEventListener('resize',revisaOrientacion);addEventListener('orientationchange',()=>setTimeout(revisaOrientacion,200));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){joyQuita();PUNT=null;if(escena==='combate'&&C&&C.estado==='jugando')pausaCombate()}});
-function entradaMov(){let x=(TECLAS.d||TECLAS.arrowright?1:0)-(TECLAS.a||TECLAS.arrowleft?1:0),y=(TECLAS.s||TECLAS.arrowdown?1:0)-(TECLAS.w||TECLAS.arrowup?1:0);
+function entradaMov(){let x=(pulsada('der')?1:0)-(pulsada('izq')?1:0),y=(pulsada('aba')?1:0)-(pulsada('arr')?1:0);if(!x&&!y&&(PAD.x||PAD.y))return[PAD.x,PAD.y];
  if(!x&&!y&&JOY){const d=Math.hypot(JOY.dx,JOY.dy);if(d>radioJoy()*.18){x=JOY.dx/d;y=JOY.dy/d}}
  else if(!x&&!y&&PUNT&&C){const dx=PUNT[0]/ZM-C.pl.x,dy=PUNT[1]/ZM-C.pl.y,d=Math.hypot(dx,dy);if(d>6){x=dx/d;y=dy/d}}return[x,y]}
 
@@ -71,7 +75,7 @@ function dibujaTitulo(g,t){/* el cielo nuevo (titulo.js); mientras se pinta, la 
 
 let tPrev=performance.now(),tGlob=0,hudAcc=0;
 function bucle(ahora){const dt=Math.min(.05,(ahora-tPrev)/1000);tPrev=ahora;tGlob+=dt;
- try{
+ try{leeMando(dt);if(document.body.dataset.esc!==escena){document.body.dataset.esc=escena;mideBandas()}
   if(escena!=='combate'&&JOY)joyQuita();
   if(escena==='combate'&&C){if(C.estado==='jugando'||C.estado==='fin')pasoCombate(dt);if(C){dibujaCombate(G);hudAcc+=dt;if(hudAcc>.08){hudAcc=0;hudCombate(false)}}}
   else if((escena==='mapa'||escena==='estacion'||escena==='nave'||escena==='resultado')&&P&&P.mapa)dibujaMapa(G,tGlob);
@@ -80,7 +84,7 @@ function bucle(ahora){const dt=Math.min(.05,(ahora-tPrev)/1000);tPrev=ahora;tGlo
  }catch(e){console.error(e)}
  requestAnimationFrame(bucle)}
 
-function arrancar(){crearProps();registrarBase();
+function arrancar(){aplicaOpc();crearProps();registrarBase();
  /* la intro (intro.js) sale siempre al abrir el juego; no en las páginas de herramientas (SIN_INTRO) ni en las pruebas automáticas */
  const conIntro=window.introJuego&&!window.SIN_INTRO&&!navigator.webdriver&&!/[?&]sinIntro/.test(location.search);
  const ok=()=>{document.getElementById('carga')?.remove();if(conIntro)introJuego(irTitulo);else irTitulo();revisaOrientacion();

@@ -3,9 +3,11 @@
 Lista de cosas que se dejan para más adelante. Se apuntó el 16-12-2026, al terminar la campaña del Leviatán (versión 0.14.0), y se repasó el 21-12-2026 con el juego en la versión 0.54.0: lo hecho está tachado. El detalle de lo hecho está en [campana-leviatan.md](campana-leviatan.md) y la historia general, en [historia.md](historia.md). Lo del redibujado de personajes se lleva aparte, en [redibujado-pendiente.md](redibujado-pendiente.md).
 
 ## Lo primero: el plan de mejora
-Plan completo en [plan-mejoras.md](plan-mejoras.md). Las fases 1 a 4 están hechas en la 0.55.0 (claridad, equilibrio, cartas y terreno con objetivos). **Queda:**
-- que Nacho las juegue y diga qué ajustar: cuánto piden las cuotas, si el terreno estorba y si las cartas de arma salen lo justo;
-- las fases 5 a 8, sin empezar.
+Plan completo en [plan-mejoras.md](plan-mejoras.md). Las ocho fases están hechas (0.55.0 a 0.59.0). **Queda** que Nacho las juegue y diga qué ajustar. Lo que ninguna prueba automática puede decir:
+- si las cuotas aprietan lo justo, si el terreno estorba y si las cartas de arma salen lo suficiente;
+- los jefes con truco (los dos de Leviatán en el sector 1, Velo 1, el Anciano), que el simulador no sabe vencer;
+- el mando de verdad (se ha probado con uno simulado) y las bandas en un móvil de verdad;
+- las armas de las campañas, que aún no tienen ramas ni evoluciones propias.
 
 ## Para cuando estén todas las campañas (ya están las cuatro)
 1. ~~**Cinemáticas** acordes con la historia y con cada campaña.~~ Hechas las 20 piezas del guion (A1 a F5) y los dos tramos jugables del prólogo (J1 y J2), versiones 0.28.0 a 0.37.0, con voces, y repasadas con los dibujos nuevos en la 0.53.1. Detalle en [seguir-cinematicas.md](seguir-cinematicas.md). **Queda:**

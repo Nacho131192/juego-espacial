@@ -746,3 +746,63 @@ body.sinscan .mapa .crt-capa::after{background:linear-gradient(165deg,rgba(255,2
 .np .cap-equipo .hab{box-shadow:inset .2cqw 0 0 var(--f2)}
 .np .cap-equipo .alt{color:var(--tenue);margin-top:.2cqw}
 @container (max-width:900px){.np .expediente.cap .crt{row-gap:.6cqw;padding:.9cqw 1.1cqw}.np .expediente.cap .retrato{height:15cqw}.np .expediente.cap .retrato canvas{width:13.8cqw}.np .expediente.cap .ficha{gap:.5cqw}.np .expediente.cap .ficha h2{font-size:3cqw}.np .cap-equipo{gap:.7cqw;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}.np .cap-equipo .arma{padding:.7cqw;gap:.7cqw}.np .cap-equipo .hab .tenue{display:block;font-size:9px;line-height:1.15}.np .cap-equipo .arma .crt{width:4.4cqw;height:4.4cqw}.np .cap-equipo .alt{display:none}}
+
+/* ---------- opciones: los interruptores, en dos columnas ---------- */
+#ui .modal.opciones:not(.controles){width:min(94cqw,100%);gap:.9cqw;padding:1.6cqw 1.8cqw}
+#ui .opciones .opc-cuerpo{grid-template-columns:minmax(0,.72fr) minmax(0,1.5fr)}
+#ui .opciones .switches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3cqw 1.8cqw;align-content:start}#ui .opciones .switches>.lbl{grid-column:1/-1}
+
+/* ---------- controles: teclas, mando y foco ---------- */
+#ui .modal.panel.controles{width:min(84cqw,100%)}
+.ctl-cuerpo{display:flex;flex-direction:column;gap:1cqw;flex:none}
+.ctl-lista,.ctl-mando{border-radius:.47cqw;padding:1.1cqw 1.25cqw;display:flex;flex-direction:column;gap:.7cqw}
+.ctl-dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5cqw .9cqw;grid-auto-flow:column;grid-template-rows:repeat(6,auto)}
+.ctl-tres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7cqw .9cqw}
+#ui .controles button.fila-tecla{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,.7fr);align-items:center;gap:.8cqw;min-height:max(2.5cqw,26px);padding:0 .8cqw;text-align:left;background:#0c1014;border:1px solid #06080b;border-radius:.35cqw;box-shadow:inset 0 1px 0 rgba(255,255,255,.05);color:#dcd6ca;font:600 max(1.15cqw,11px)/1.1 "IBM Plex Sans Condensed",sans-serif;letter-spacing:0;text-transform:none}
+#ui .controles button.fila-tecla.on{border-color:var(--f2);box-shadow:0 0 1.2cqw var(--fg)}
+.tk{justify-self:start;padding:.28cqw .7cqw .38cqw;border-radius:.3cqw;background:linear-gradient(180deg,#3a424e,#262c35);border:1px solid #06080b;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 .18cqw 0 #06080b;color:#f1ece2;font:600 max(1cqw,10px)/1.2 "IBM Plex Sans Condensed",sans-serif;white-space:nowrap}
+.fila-tecla.on .tk:not(.fija){background:var(--f2);color:#160d02}
+.tk.fija{background:none;border-color:transparent;box-shadow:none;color:var(--tenue);font-weight:500}
+.ctl-m{display:flex;align-items:center;gap:.8cqw;font:500 max(1.1cqw,11px)/1.25 "IBM Plex Sans Condensed",sans-serif;color:#cfc9bd}
+body.con-mando #ui :is(button,input):focus{outline:.28cqw solid var(--f);outline-offset:.22cqw;box-shadow:0 0 1.6cqw var(--fg)}
+body.con-mando #lienzo{cursor:none}
+#mando{position:fixed;width:calc(var(--jw,640px)*.13);height:calc(var(--jw,640px)*.13);margin:calc(var(--jw,640px)*-.065) 0 0 calc(var(--jw,640px)*-.065);border-width:2px}
+#mando i{width:calc(var(--jw,640px)*.056);height:calc(var(--jw,640px)*.056);margin:calc(var(--jw,640px)*-.028) 0 0 calc(var(--jw,640px)*-.028);border-width:2px}
+
+/* ---------- bandas: los controles táctiles, fuera de la imagen ---------- */
+.banda{display:none;position:fixed;top:0;bottom:0;width:var(--bw,0);z-index:4;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+ background:linear-gradient(90deg,#07090c,#12161c 30%,#12161c 70%,#07090c),#0b0e12;flex-direction:column;align-items:center;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 6px max(12px,env(safe-area-inset-bottom));box-sizing:border-box}
+#banda-i{left:0;box-shadow:inset -2px 0 0 #000,inset -3px 0 0 #232a33}#banda-d{right:0;box-shadow:inset 2px 0 0 #000,inset 3px 0 0 #232a33}
+body.bandas[data-esc=combate] .banda{display:flex}
+body.bandas.zurdo #banda-i{left:auto;right:0}body.bandas.zurdo #banda-d{right:auto;left:0}
+body.bandas .hud .hab,body.bandas .hud .posturas,body.bandas .hud .pausa,body.bandas .hud .br{display:none!important}
+.banda [data-b]{box-sizing:border-box;touch-action:none;cursor:pointer;text-align:center;color:#ece6da;font:600 11px/1.1 "IBM Plex Sans Condensed",sans-serif}
+.bn-pausa{width:48px;height:44px;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:8px;background:linear-gradient(180deg,#343c48,#1d222a);border:1px solid #06080b;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.bn-pausa i{width:5px;height:16px;background:#dcd6ca;border-radius:1px}
+.bn-palanca{width:min(calc(var(--bw)*.8),112px);aspect-ratio:1;border-radius:50%;border:2px solid #3a4452;background:radial-gradient(#1a2028,#0a0d11 72%);display:grid;place-items:center;margin-bottom:10vh;pointer-events:none}
+.bn-palanca i{width:42%;aspect-ratio:1;border-radius:50%;background:linear-gradient(180deg,#5a6472,#2b323c);border:2px solid #06080b}
+.bn-hab,.bn-pulso{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;width:min(calc(var(--bw)*.86),96px);aspect-ratio:1;background:#0a0d11;border:2px solid #3a4452}
+.bn-pulso{width:min(calc(var(--bw)*.62),66px)}
+.bn-hab .rel,.bn-pulso .rel{position:absolute;inset:4px;border-radius:50%;background:conic-gradient(var(--f,#ffb547) calc(var(--c,0)*360deg),#1b2129 0);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%)}
+.bn-pulso .rel{background:conic-gradient(#ffd86a calc(var(--c,0)*360deg),#1b2129 0)}
+.bn-hab b,.bn-pulso b{max-width:74%;font-weight:600}
+.bn-hab.lista{border-color:#ffb547;box-shadow:0 0 18px rgba(255,176,70,.4);background:radial-gradient(#3a2a12,#120d06 75%)}
+.bn-hab:active,.bn-pulso:active,.bn-pausa:active{transform:scale(.94)}
+.bn-post{display:flex;flex-direction:column;gap:6px}
+.bn-p{width:min(calc(var(--bw) - 12px),78px);height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:8px;background:linear-gradient(180deg,#262d36,#161a20);border:1px solid #06080b;color:#8f97a3}
+.bn-post svg{width:20px;height:20px;fill:currentColor}
+.bn-p.on{color:var(--pc);border-color:var(--pc);background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 26%,#1b2028),#14181d)}
+@container (max-width:900px){.ctl-cuerpo{gap:.7cqw}.ctl-lista,.ctl-mando{padding:.7cqw 1cqw;gap:.4cqw}.ctl-tres{gap:.35cqw .9cqw}#ui .modal.panel.controles{width:100%;gap:.7cqw;padding:1cqw 1.4cqw}#ui .controles button.fila-tecla{min-height:23px}}
+
+/* ---------- dificultad ---------- */
+.dificultad{display:flex;flex-direction:column;gap:.7cqw;margin-top:.3cqw}.dificultad .tit{display:flex;justify-content:space-between;align-items:baseline}
+.dif-tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.94cqw}
+#ui button.btn-dif{display:flex;flex-direction:column;align-items:flex-start;gap:.25cqw;min-height:max(6.2cqw,52px);padding:.8cqw 1cqw;text-align:left;text-transform:none;letter-spacing:0;white-space:normal;border-radius:.47cqw;background:linear-gradient(180deg,#1d232b,#14181e);border:1px solid #06080b;box-shadow:inset 0 1px 0 rgba(255,255,255,.07);color:#cfc9bd;font:500 max(1.02cqw,10px)/1.25 "IBM Plex Sans Condensed",sans-serif}
+#ui button.btn-dif b{font:400 max(1.75cqw,13px)/1 "Jersey 10",sans-serif;color:var(--tinta)}
+#ui button.btn-dif.on{border-color:var(--f2);box-shadow:0 0 0 1px var(--f2),0 0 1.6cqw var(--fg)}#ui button.btn-dif.on b{color:var(--f)}
+#ui button.btn-dif[disabled]{opacity:.4}
+
+/* ---------- menos destellos ---------- */
+body.calma .hud .hab.lista .rel,body.calma #resalte,body.calma button.brilla,body.calma #inicio .carta-dorada svg,body.calma .panel::before{animation:none!important}
+body.calma #ui .carta-niv.r-leg{animation:repartir .28s both!important}
+@container (max-width:900px){.dificultad{gap:.4cqw;margin-top:0}#ui button.btn-dif{min-height:0;padding:.6cqw .8cqw;font-size:9.5px;line-height:1.16;gap:.15cqw}.dif-tres{gap:.7cqw}}

@@ -1,0 +1,20 @@
+{
+ "name": "La Sombra del Leviatán",
+ "short_name": "Leviatán",
+ "description": "Piratas espaciales, un cristal robado y algo enorme que despierta bajo las estrellas.",
+ "lang": "es",
+ "start_url": "./",
+ "scope": "./",
+ "id": "./",
+ "display": "fullscreen",
+ "display_override": ["fullscreen", "standalone"],
+ "orientation": "landscape",
+ "background_color": "#05070a",
+ "theme_color": "#05070a",
+ "categories": ["games"],
+ "icons": [
+  { "src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+  { "src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "iconos/icono-adaptable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+ ]
+}

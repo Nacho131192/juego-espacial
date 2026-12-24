@@ -19,15 +19,15 @@ function tiempoCaida(dt){const K=C.caida;if(!K)return dt;const d=K.t<K.lento?dt*
  else{K.onda+=d*320;if(K.destello>0)K.destello-=d;if(K.huye)K.fuga+=d}
  return d}
 function dibujaCaida(g){const K=C.caida;if(!K)return;
- if(!K.final){const s=spr[K.k],fl=flash[K.k];if(s){const im=(C.t*14|0)%7===0&&fl?fl[0]:s[0],jx=(Math.random()-.5)*4,jy=(Math.random()-.5)*4;g.drawImage(im,(K.x-im.width/2+jx)|0,(K.y-im.height/2+jy)|0)}}
+ if(!K.final){const s=spr[K.k],fl=flash[K.k];if(s){const im=(C.t*14|0)%7===0&&fl&&!OPC.calma?fl[0]:s[0],jx=(Math.random()-.5)*4,jy=(Math.random()-.5)*4;g.drawImage(im,(K.x-im.width/2+jx)|0,(K.y-im.height/2+jy)|0)}}
  else if(K.huye){/* retrocede herido y escapa: humo, chispas y una estela que se pierde por el borde */
   const s=spr[K.k],u=K.fuga,v=u*u*520,X=K.x+K.dir*v*.5,Y=K.y-v;
   if(s&&Y>-s[0].height){const im=s[0];for(let i=1;i<=4;i++){g.globalAlpha=.16*(5-i)/4;g.drawImage(im,(X-K.dir*i*v*.035-im.width/2)|0,(Y+i*v*.07-im.height/2)|0)}g.globalAlpha=1;g.drawImage(im,(X-im.width/2+(Math.random()-.5)*2)|0,(Y-im.height/2)|0);
    for(let i=0;i<5;i++){g.fillStyle=i%2?'#ff9a3c':'#4a4e56';g.globalAlpha=.7;g.fillRect((X+(Math.random()-.5)*im.width*.6)|0,(Y+im.height*.2+Math.random()*im.height*.5)|0,2,2)}g.globalAlpha=1}
-  if(K.destello>0){g.globalAlpha=Math.min(1,K.destello*1.4);g.fillStyle='#fff8e8';g.fillRect(0,0,CW,CH);g.globalAlpha=1}}
+  if(K.destello>0){g.globalAlpha=fogonazo(Math.min(1,K.destello*1.4));g.fillStyle='#fff8e8';g.fillRect(0,0,CW,CH);g.globalAlpha=1}}
  else{if(K.onda<CW){const a=Math.max(0,1-K.onda/CW);g.strokeStyle='#ffe0a0';g.globalAlpha=a;g.lineWidth=3;g.beginPath();g.ellipse(K.x,K.y,K.onda,K.onda*.7,0,0,6.283);g.stroke();
    g.strokeStyle='#ff7a3a';g.lineWidth=1;g.beginPath();g.ellipse(K.x,K.y,K.onda*.8,K.onda*.56,0,0,6.283);g.stroke();g.globalAlpha=1}
-  if(K.destello>0){g.globalAlpha=Math.min(1,K.destello*1.4);g.fillStyle='#fff8e8';g.fillRect(0,0,CW,CH);g.globalAlpha=1}}}
+  if(K.destello>0){g.globalAlpha=fogonazo(Math.min(1,K.destello*1.4));g.fillStyle='#fff8e8';g.fillRect(0,0,CW,CH);g.globalAlpha=1}}}
 /* sello que cae de golpe sobre la pantalla */
 function mostrarSello(K){const hud=UI.querySelector('.hud');if(!hud)return;const d=document.createElement('div');d.className='sello'+(K.lug?' peq':'');
  d.innerHTML=`<b>¡${K.nombre} ${K.huye?'huye':K.fem?'derrotada':'derrotado'}!</b><span>${K.lug?'Élite abatida':'Sector '+C.cfg.sector+' superado'}</span>`;hud.appendChild(d)}
@@ -100,14 +100,14 @@ function transicionSector(de,a,cb){const[c,x]=cv2(W,H);c.className='cine-trans';
   if(nave){const sx=170+Math.sin(u*40)*vel*1.4,sy=vy+Math.cos(u*33)*vel*1.4,k=1;x.save();x.translate(sx,sy);x.rotate(Math.PI/2);
    const fl=10+vel*34+Math.random()*6;x.fillStyle='#7fd8ff';x.globalAlpha=.85;x.fillRect(-6,nave.height*k/2-2,4,fl);x.fillRect(2,nave.height*k/2-2,4,fl);x.fillStyle='#ffffff';x.fillRect(-5,nave.height*k/2-2,2,fl*.6);x.fillRect(3,nave.height*k/2-2,2,fl*.6);x.globalAlpha=1;
    x.drawImage(nave,-nave.width*k/2,-nave.height*k/2,nave.width*k,nave.height*k);x.restore()}
-  if(u>2.55){x.globalAlpha=ease((u-2.55)/.45);x.fillStyle='#fffaf0';x.fillRect(0,0,W,H);x.globalAlpha=1}}
+  if(u>2.55){x.globalAlpha=fogonazo(ease((u-2.55)/.45));x.fillStyle='#fffaf0';x.fillRect(0,0,W,H);x.globalAlpha=1}}
  function llegada(v){/* v: 0..T_LLEGA */x.drawImage(fondoN,0,0,W,H);
   if(nave){const k=.62,X=60+ease(v/1.2)*150,Y=H*.6;x.save();x.translate(X,Y);x.rotate(Math.PI/2);x.drawImage(nave,-nave.width*k/2,-nave.height*k/2,nave.width*k,nave.height*k);x.restore()}
   const nom=S[a-1].n,n=Math.min(nom.length,Math.floor(Math.max(0,v-.35)*22));
   x.fillStyle='#05070acc';x.fillRect(W*.36,H*.3,W*.58,H*.36);x.strokeStyle='#2c3a46';x.lineWidth=1;x.strokeRect(W*.36+.5,H*.3+.5,W*.58-1,H*.36-1);x.fillStyle=col[0];x.fillRect(W*.36,H*.3,3,H*.36);
   texto('SECTOR '+ROMANOS[a],8,W*.39,H*.3+24,col[2],'Silkscreen','left');texto(nom.slice(0,n)+(n<nom.length&&(v*8|0)%2?'_':''),30,W*.39,H*.3+56,'#e8eef2','"Jersey 10"','left');
   if(v>1.1){x.globalAlpha=ease((v-1.1)/.5);texto(S[a-1].d,11,W*.39,H*.3+80,'#9aa6b2','"Jersey 10"','left');x.globalAlpha=1}
-  if(v<.5){x.globalAlpha=1-v/.5;x.fillStyle='#fffaf0';x.fillRect(0,0,W,H);x.globalAlpha=1}
+  if(v<.5){x.globalAlpha=fogonazo(1-v/.5);x.fillStyle='#fffaf0';x.fillRect(0,0,W,H);x.globalAlpha=1}
   if(v>T_LLEGA-.35){x.globalAlpha=ease((v-(T_LLEGA-.35))/.35);x.fillStyle='#000';x.fillRect(0,0,W,H);x.globalAlpha=1}}
  function paso(){if(!vivo)return;const t=(performance.now()-t0)/1000+salto;
   try{if(t<T_PROY){if(!sonoP){sonoP=1;if(window.CINE&&CINE.motivo)CINE.motivo(.06)}proyecta(t)}else if(t<T_PROY+T_CARTA)carta(t-T_PROY);else if(t<T_PROY+T_CARTA+T_HIPER){if(!sonoS){sonoS=1;sfx('salto')}hiper(t-T_PROY-T_CARTA)}else{if(!sonoL){sonoL=1;sfx('nivel')}llegada(t-T_PROY-T_CARTA-T_HIPER)}}catch(e){console.error(e);cerrar();return}
@@ -134,7 +134,7 @@ function cinematicaVictoria(cb){const[c,x]=cv2(W,H);c.className='cine-trans';JUE
      x.drawImage(ac,l*hw,0,hw,ac.height,-hw/2,-ac.height/2,hw,ac.height);x.globalAlpha=1;
      if(t<5){for(let i=0;i<4;i++){const fx=-sg*hw/2+(Math.random()-.5)*6,fy=(Math.random()-.5)*ac.height*.8;x.fillStyle=['#ffd34d','#ff9a3c','#ff4d6d'][i%3];x.globalAlpha=.6+Math.random()*.4;x.fillRect(fx,fy,2+Math.random()*3,2+Math.random()*3)}x.globalAlpha=1}
      x.restore()}
-    if(t<.25)una('boom',()=>sfx('explosionG'));if(t<.5){x.globalAlpha=1-t/.5;x.fillStyle='#fff8e8';x.fillRect(0,0,W,H);x.globalAlpha=1}}
+    if(t<.25)una('boom',()=>sfx('explosionG'));if(t<.5){x.globalAlpha=fogonazo(1-t/.5);x.fillStyle='#fff8e8';x.fillRect(0,0,W,H);x.globalAlpha=1}}
    for(const r of restos){r.x+=r.vx*dt;r.y+=r.vy*dt;r.r+=r.vr*dt;x.save();x.translate(r.x,r.y);x.rotate(r.r);x.fillStyle=r.c;x.globalAlpha=1-ease((t-6)/2);x.fillRect(-r.s/2,-r.s/2,r.s,r.s*.6);x.restore()}x.globalAlpha=1;
    /* tu nave se aleja en primer plano */
    if(nave){const k=.9,X=-60+t*62,Y=H*.7+Math.sin(t*1.6)*4;x.save();x.translate(X,Y);x.rotate(Math.PI/2);x.fillStyle='#7fd8ff';x.globalAlpha=.8;const fl=12+Math.random()*5;x.fillRect(-6,nave.height*k/2-2,4,fl);x.fillRect(2,nave.height*k/2-2,4,fl);x.globalAlpha=1;

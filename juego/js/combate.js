@@ -84,10 +84,12 @@ function girarNave(p,vx,vy,dt){if(!vx&&!vy)return;if(p.ang==null)p.ang=-Math.PI/
 function herirJugador(d,x,y){const p=C.pl;if(p.inv>0)return;
  if(C.ship&&p.shield>=1){if(nhm('n_burbuja')&&!p.burb2)p.burb2=1;/* doble burbuja: el primer golpe no la rompe */else{p.shield=0;p.burb2=0}p.inv=.5;C.burbuja=.45;boom(x,y,8);sfx('escudo');return}
  if(p.sobre>0&&!C.ship)d*=.5;if(C.ship)d*=postura().dan*(nhm('n_reactivo')?.88:1);if(C.humo&&C.humo.refugio&&Math.hypot(p.x-C.humo.x,p.y-C.humo.y)<C.humo.r)d*=.5;d=Math.max(1,Math.round(d-(C.ship?0:C.cs.armadura)));p.hp-=d;if(C.cfg.seguro)p.hp=Math.max(1,p.hp);p.inv=.6+(!C.ship&&C.cs.reflejos||0);if(OPC.sacudida)C.shake=.2;C.nums.push({x:p.x,y:p.y-24,v:d,life:.6,col:'#ff4d6d'});sfx('dolor');
- if(p.hp<=0&&!C.ship&&!C.cfg.guion&&ventaja('voluntad')&&!P.voluntadUsada){ultimaVoluntad();return}
+ /* en Grumete, una vez por sector, no caes (tampoco la nave) */
+ if(p.hp<=0&&!C.cfg.guion&&dif().levanta&&P.levantaSec!==P.sector){P.levantaSec=P.sector;ultimaVoluntad('¡TODAVÍA NO!',.5);return}
+ if(p.hp<=0&&!C.ship&&!C.cfg.guion&&ventaja('voluntad')&&!P.voluntadUsada){P.voluntadUsada=1;ultimaVoluntad();return}
  if(p.hp<=0){p.hp=0;empezarMuerte()}}
 /* Última voluntad: una vez por partida, el capitán se levanta con el 40% de la vida */
-function ultimaVoluntad(){const p=C.pl;P.voluntadUsada=1;p.hp=Math.max(1,Math.round(p.max*.4));p.inv=2.5;C.eb=[];banner('¡ÚLTIMA VOLUNTAD!',1.8);sfx('nivel');if(OPC.sacudida)C.shake=.4;
+function ultimaVoluntad(txt='¡ÚLTIMA VOLUNTAD!',k=.4){const p=C.pl;p.hp=Math.max(1,Math.round(p.max*k));p.inv=2.5;C.eb=[];banner(txt,1.8);sfx('nivel');if(OPC.sacudida)C.shake=.4;
  for(let i=0;i<36;i++){const a=Math.random()*Math.PI*2,s=50+Math.random()*120;C.fx.push({x:p.x,y:p.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.5+Math.random()*.4,col:Math.random()<.5?'#ffd34d':'#ffffff'})}}
 
 function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);dt=tiempoMuerte(dt);dt=tiempoGrito(dt);fichaAviso();if(C.estado!=='jugando')return;
@@ -418,13 +420,13 @@ function dibujaCombate(g){const p=C.pl,ship=C.ship,cfg=C.cfg;g.save();if(C.shake
  for(const r of C.rocks)g.drawImage(r.r,r.x-r.r.width/2|0,r.y-r.r.height/2|0);
  dibujaBotin(g);
  const ents=[...C.sol.map(s=>({sol:s,o:{y:s.y-2}})),...C.en.map(e=>({o:e,k:e.sk||e.k,fl:e.fl>0,an:!e.E.nave,fx:!e.E.nave&&(!e.E.jefe||e.E.lug)&&!e.E.fija,rot:e.E.nave&&!e.E.jefe,fly:e.E.vuela||e.E.nave})),...C.al.map(a=>({o:a,k:a.k,an:!a.ko,fx:1,ko:a.ko,fl:a.inv>0&&(C.t*12|0)%3===0})),...C.ft.map(a=>({o:a,k:a.k,fl:a.inv>0&&(C.t*12|0)%3===0,rot:1,ft:1})),...(C.muerte?[]:[{o:p,k:ship?'ship':'cap',fl:p.inv>0&&(C.t*12|0)%3===0,pl:1,fx:!ship,an:!ship}])].sort((a,b)=>a.o.y-b.o.y);
- for(const it of ents){if(it.sol){dibujaSolido(g,it.sol);continue}const o=it.o,moving=it.pl?p.mv:(o.guion?o.mv:1),fr=it.an&&moving?((C.t*7+o.x*.05|0)&1):0,suave=it.fl&&o.E&&(o.E.jefe||o.E.r>=15||o.elite),s=(it.fl&&!suave?flash:spr)[it.k][fr],sf=suave?flash[it.k][fr]:null,X=o.x-s.width/2|0,Y=(o.y-s.height/2|0)-(fr&&it.fx?1:0),fly=it.rot||it.fly||(it.pl&&ship);
+ for(const it of ents){if(it.sol){dibujaSolido(g,it.sol);continue}const o=it.o,moving=it.pl?p.mv:(o.guion?o.mv:1),fr=it.an&&moving?((C.t*7+o.x*.05|0)&1):0,suave=it.fl&&(OPC.calma||o.E&&(o.E.jefe||o.E.r>=15||o.elite)),s=(it.fl&&!suave?flash:spr)[it.k][fr],sf=suave?flash[it.k][fr]:null,X=o.x-s.width/2|0,Y=(o.y-s.height/2|0)-(fr&&it.fx?1:0),fly=it.rot||it.fly||(it.pl&&ship);
   g.globalAlpha=o.alfa??(o.E&&o.E.trans||1);
   if(!fly){g.fillStyle='#0008';g.fillRect(X+5,(o.y+s.height/2|0)-2,s.width-10,3);g.fillRect(X+8,(o.y+s.height/2|0)+1,s.width-16,1)}
   else if(!ship){g.fillStyle='#0006';g.fillRect(X+8,(o.y+s.height/2|0)+5,s.width-16,2)}
   if(it.pl&&ship){g.save();if(C.oculta>0)g.globalAlpha=.4;g.translate(o.x|0,o.y|0);g.rotate((p.ang??-Math.PI/2)+Math.PI/2);const X0=-s.width/2|0,Y0=-s.height/2|0;
    const E=ESC_NAVE,mo=P.nave.up.motor,fl=(7+mo*3+((C.t*30|0)%3)*2)*E*postura().llama*(p.dash?2.2:1),LL=mo>=3||(conPosturas()&&posturaK()==='huida')?['#2a6ad8','#7fd8ff','#e8fbff']:['#d8641e','#ffb35a','#ffe6b8'];for(const[ex,ey]of C.engs){const fx=X0+(ex+1)*E-2*E,fy=Y0+(ey+9)*E-2*E;g.fillStyle=LL[0];g.fillRect(fx,fy,4*E,fl);g.fillStyle=LL[1];g.fillRect(fx,fy,4*E,fl*.6);g.fillStyle=LL[2];g.fillRect(fx+E,fy,2*E,fl*.3)}
-   g.drawImage(s,X0,Y0);g.restore()}
+   g.drawImage(s,X0,Y0);if(sf){g.globalAlpha=.3;g.drawImage(sf,X0,Y0)}g.restore()}
   if(it.ko){g.save();g.globalAlpha=.55;g.translate(o.x|0,o.y|0);g.rotate(Math.PI/2);g.drawImage(s,-s.width/2|0,-s.height/2|0);g.restore();continue}
   else if(it.rot){g.save();g.translate(o.x|0,o.y|0);g.rotate((o.mira??Math.atan2(o.vy||0,o.vx||0))+(it.ft?Math.PI/2:-Math.PI/2));g.drawImage(s,-s.width/2|0,-s.height/2|0);if(sf){g.globalAlpha=.3;g.drawImage(sf,-s.width/2|0,-s.height/2|0)}g.restore()}
   else if(it.fx&&o.face<0){g.save();g.translate(X+s.width,Y);g.scale(-1,1);g.drawImage(s,0,0);if(sf){g.globalAlpha=.3;g.drawImage(sf,0,0)}g.restore()}else if(!(it.pl&&ship)){g.drawImage(s,X,Y);if(sf){const a0=g.globalAlpha;g.globalAlpha=.3;g.drawImage(sf,X,Y);g.globalAlpha=a0}}
@@ -453,6 +455,6 @@ function dibujaCombate(g){const p=C.pl,ship=C.ship,cfg=C.cfg;g.save();if(C.shake
   const col=f.ramp?FXR[Math.min(5,Math.max(0,f.life*8|0))]:f.col,sz=f.big?4:(f.life>.4?3:2);g.fillStyle=col;g.fillRect(f.x-sz/2,f.y-sz/2,sz,sz)}
  g.globalCompositeOperation='source-over';
  dibujaBalasEn(g);
- for(const n of C.nums)num(g,n.v,n.x|0,n.y|0,n.col);
+ for(const n of C.nums)if(OPC.grande){g.save();g.translate(n.x|0,n.y|0);g.scale(1.45,1.45);num(g,n.v,-3,-3,n.col);g.restore()}else num(g,n.v,n.x|0,n.y|0,n.col);
  if(C.trans>0){g.fillStyle='#05061a';g.globalAlpha=Math.max(0,1-Math.abs(C.trans-.3)/.3);g.fillRect(0,0,CW,CH);g.globalAlpha=1}
  g.restore()}
