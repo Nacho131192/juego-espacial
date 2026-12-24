@@ -1147,6 +1147,13 @@ const PRUEBAS={
   /* en una partida que no es la primera, Ojo Rojo abre con A2 y no con la escena de diálogo */
   await p.evaluate(()=>{OPC.consejos=false;LEG.prologo=1;selCap='varo';selNave='mula';selCamp=0;zarparCon({})});await esperar(500);
   afirmar(await p.evaluate(()=>!!document.querySelector('.cine-trans')&&!document.querySelector('.charla')),'Ojo Rojo no abre con la película A2');return p},
+ 'todas las pantallas caben: móvil pequeño, tableta, ordenador y texto grande':async b=>{const{revisa,leve}=require('./pantallas.js'),mal=[],L=['se','tab','pc','pcG'];
+  const R=await Promise.all(L.map(t=>revisa(b,URL_JUEGO,t)));R.forEach((r,i)=>{for(const k in r)for(const f of r[k])if(!leve(f,k))mal.push(L[i]+' '+k+': '+f.join(' '))});
+  afirmar(!mal.length,mal.length+' fallos: '+mal.slice(0,6).join(' | '));
+  /* en vertical: el teléfono pide girarlo sin salida; la tableta deja seguir */
+  for(const[w,h,sale]of[[390,844,0],[810,1080,1]]){const m=await abrir(b,{viewport:{width:w,height:h},hasTouch:true,isMobile:true}),v=()=>m.evaluate(()=>[document.getElementById('girar').classList.contains('on'),!!document.querySelector('#girar .sec').offsetParent]);let e=await v();afirmar(e[0]&&e[1]===!!sale,w+' px en vertical: aviso '+e);if(sale){await m.click('#girar .sec');e=await v();afirmar(!e[0],'el aviso de girar no se quita')}else{await m.setViewportSize({width:h,height:w});await esperar(150);e=await v();afirmar(!e[0],'el aviso de girar sigue en horizontal')}await m.cerrar()}
+  /* móvil alargado: en un combate a pie, la habilidad queda abajo */
+  const p=await abrir(b,{viewport:{width:844,height:390},hasTouch:true,isMobile:true});await partida(p);await combatir(p,"combateDe('planeta',1)");const y=await p.evaluate(()=>{const r=document.querySelector('.bn-hab').getBoundingClientRect();return r.top/innerHeight});afirmar(y>.5,'el botón de la habilidad está arriba: '+y.toFixed(2));return p},
  'móvil: en horizontal se llega a todos los botones':async b=>{let p;for(const d of['iPhone SE landscape','iPhone 12 landscape','Pixel 5 landscape']){p=await abrir(b,devices[d]);
   const pantallas=[['capitanes',()=>irNueva(1)],['cargueros',()=>{selCap='varo';irNueva(2)}],['mapa',()=>{OPC.consejos=false;LEG.prologo=1;nuevaPartida('varo','mula',{});prepararPartida();irMapa()}],['tienda',()=>irEstacion(P.mapa.nodos[P.nodo],'mer')],
    ['nave',()=>irNave('mej')],['salas',()=>irNave('salas')],['legado',()=>irLegado()],['bitácora',()=>irBitacora('armas')],['ayuda',()=>irAyuda(irTitulo)]];
@@ -1506,12 +1513,12 @@ const PRUEBAS={
   const sim=`window.sim=(cond,s)=>{let n=0;while(C&&!cond()&&n++<s*30)pasoCombate(1/30);return!!(C&&cond())}`;
   /* con diálogos: A1 → J1 → (Saltar el prólogo, en la pausa) → A2 entera → mapa */
   await p.evaluate(()=>{cerrarModales();OPC.consejos=false;OPC.dialogos=true;LEG.prologo=0;LEG.consejos=[];nuevaPartida('varo','mula',{});prepararPartida();ofrecerPrologo(()=>irMapa())});await esperar(300);
-  await p.click('[data-a="pro"]');await p.waitForSelector('.saltar-cine',{timeout:5000});await p.click('.saltar-cine');await esperar(500);
+  await p.click('[data-a="pro"]');await p.waitForSelector('.saltar-cine',{timeout:20000/* con la máquina cargada, preparar la película pasa de los 5 s */});await p.click('.saltar-cine');await esperar(500);
   afirmar(await p.evaluate(()=>escena==='combate'&&C&&C.cfg.guion==='j1'&&!document.querySelector('.cine-trans')),'tras la cinemática A1 no empieza J1');
   afirmar(await p.evaluate(()=>!document.getElementById('consejo')&&document.querySelector('.hud .tc').style.display==='none'||!document.getElementById('consejo')),'en el prólogo salen pantallas de instrucciones');
   await p.evaluate(()=>pausaCombate());await esperar(200);
   afirmar(await p.evaluate(()=>{const b=document.querySelector('[data-a="rendir"]');return b&&/Saltar el prólogo/.test(b.textContent)}),'la pausa del prólogo no ofrece saltarlo');
-  await p.click('[data-a="rendir"]');await p.waitForSelector('.saltar-cine',{timeout:8000});
+  await p.click('[data-a="rendir"]');await p.waitForSelector('.saltar-cine',{timeout:20000});
   afirmar(await p.evaluate(()=>!document.querySelector('.resultados')&&!!document.querySelector('.cine-trans')),'al saltar el prólogo no sale la cinemática A2');
   await p.click('.saltar-cine');await esperar(600);
   afirmar(await p.evaluate(()=>escena==='mapa'&&!C&&LEG.prologo===1&&P.cap.vida===statsCap(P).vidaMax&&P.nave.casco===cascoMax(P)&&!MUS.forzado),'saltar el prólogo no lleva al mapa con la nave entera');

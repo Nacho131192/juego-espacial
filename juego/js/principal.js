@@ -41,9 +41,11 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('#juego'))e.prev
 document.addEventListener('gesturestart',e=>e.preventDefault());
 /* aviso de girar el móvil */
 const GIRAR=document.getElementById('girar');let girarVisto=false;
-function revisaOrientacion(){const v=TACTIL&&innerHeight>innerWidth&&!girarVisto;GIRAR.classList.toggle('on',v);
+function revisaOrientacion(){const v=TACTIL&&innerHeight>innerWidth&&(!girarVisto||innerWidth<560);GIRAR.classList.toggle('on',v);/* en un teléfono, en vertical no caben los botones: ahí el aviso no se puede saltar (en una tableta, sí) */GIRAR.classList.toggle('fijo',innerWidth<560);
  if(v&&escena==='combate'&&C&&C.estado==='jugando')pausaCombate()}
-GIRAR.querySelector('button').addEventListener('click',()=>{girarVisto=true;revisaOrientacion()});
+GIRAR.querySelector('.sec').addEventListener('click',()=>{girarVisto=true;revisaOrientacion()});
+/* donde el navegador deja fijar la orientación (Android), un botón gira la pantalla aunque el móvil la tenga bloqueada */
+{const b=GIRAR.querySelector('.poner'),d=document.documentElement;if(screen.orientation&&screen.orientation.lock&&(d.requestFullscreen||d.webkitRequestFullscreen))b.addEventListener('click',()=>{if(!document.fullscreenElement)pantallaCompleta();else screen.orientation.lock('landscape').catch(()=>{})});else b.remove()}
 addEventListener('resize',revisaOrientacion);addEventListener('orientationchange',()=>setTimeout(revisaOrientacion,200));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){joyQuita();PUNT=null;if(escena==='combate'&&C&&C.estado==='jugando')pausaCombate()}});
 function entradaMov(){let x=(pulsada('der')?1:0)-(pulsada('izq')?1:0),y=(pulsada('aba')?1:0)-(pulsada('arr')?1:0);if(!x&&!y&&(PAD.x||PAD.y))return[PAD.x,PAD.y];

@@ -8,7 +8,8 @@ function bloques(t){const out=[];let i=0;while(i<t.length){const a=t.indexOf('{'
 const TAM=String.raw`(?:max|min|clamp|calc)\((?:[^()]|\([^()]*\))*\)|[\d.]+(?:cqw|px)`;
 const factor=v=>{const c=v.match(/([\d.]+)cqw/),n=c?+c[1]:(+v.match(/([\d.]+)px/)[1])/8.5;return n<=1.65?'--g1,1.22':n<=2.4?'--g2,1.12':0};
 const CABECERA=`body.txt-grande #ui{--g1:1.22;--g2:1.12}
-body.txt-grande #ui :is(.barra-rec,.persec,.cap-equipo,.casilla.nav){--g1:1.05;--g2:1.03}
+body.txt-grande #ui .expediente.cap{--g1:1.12;--g2:1.05}
+body.txt-grande #ui :is(.barra-rec,.persec,.cap-equipo,.casilla.nav,.posturas,#inicio .crt){--g1:1.05;--g2:1.03}
 @container (max-width:900px){
 body.txt-grande #ui{--g1:1.1;--g2:1.05}
 body.txt-grande #ui :is(.barra-rec,.persec,.cap-equipo,.dificultad,.ficha,.tabs,.nv-dos,.lado-mapa .acciones,.casilla){--g1:1;--g2:1}

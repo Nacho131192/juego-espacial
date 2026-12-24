@@ -59,14 +59,16 @@ function grito(k,txt){if(!C||!C.pl||C.cfg.guion)return;C.gritosVistos=C.gritosVi
  if(!LEG.fichas[k]&&!SOLO_BOCADILLO.includes(k)){C.fichas=C.fichas||[];C.fichas.push({k,txt,quien});LEG.gritos[k]=(LEG.gritos[k]||0)+1;guardarLegado();return}
  if((LEG.gritos[k]||0)>=GRITO_VECES)return;LEG.gritos[k]=(LEG.gritos[k]||0)+1;guardarLegado();
  C.colaGritos=C.colaGritos||[];C.colaGritos.push({k,txt,q,quien});if(!C.grito)sigGrito()}
-function sigGrito(){const G=(C.colaGritos||[]).shift();if(!G){C.grito=null;return}const d=durGrito(G.txt);C.grito={...G,t:d,d,lento:1};sfx('alarma')}
+/* el bocadillo se pinta en el lienzo: en un móvil su letra bajaría de 7 px. Se agranda hasta los 11 px, sin pasar de 1,6 veces */
+const escalaGrito=()=>Math.max(OPC.grande?1.3:1,Math.min(1.6,11/(8*ZM*JUEGO.clientWidth/W)));
+function sigGrito(){const G=(C.colaGritos||[]).shift();if(!G){C.grito=null;return}const d=durGrito(G.txt);C.grito={...G,t:d,d,lento:1,s:escalaGrito()};sfx('alarma')}
 /* cámara lenta suave durante el primer segundo de cada bocadillo */
 function tiempoGrito(dt){const G=C.grito;if(!G||!(G.lento>0))return dt;G.lento-=dt;return dt*.6}
 function partirTexto(g,tx,ancho){const pal=tx.split(' '),lin=[];let l='';for(const w of pal){const t=l?l+' '+w:w;if(l&&g.measureText(t).width>ancho){lin.push(l);l=w}else l=t}if(l)lin.push(l);return lin}
 function dibujaGrito(g){const G=C.grito;if(!G)return;const o=G.q&&!G.q.ko?G.q:C.pl;
  g.save();g.globalCompositeOperation='source-over';g.font='8px "Jersey 10"';const lin=partirTexto(g,G.txt,190),tw=Math.max(...lin.map(l=>g.measureText(l).width));
  /* con «Texto grande» el bocadillo entero crece desde quien habla */
- const S=OPC.grande?1.3:1,oy=o.y-20,w=Math.max(60,tw+12),h=12+lin.length*9,x=Math.max(o.x+(6-o.x)/S,Math.min(o.x+(CW-6-o.x)/S-w,o.x-w/2)),y=Math.max(oy+(6-oy)/S,o.y-52-h),a=Math.min(1,G.t/.3,(G.d-G.t)/.15);
+ const S=G.s||1,oy=o.y-20,w=Math.max(60,tw+12),h=12+lin.length*9,x=Math.max(o.x+(6-o.x)/S,Math.min(o.x+(CW-6-o.x)/S-w,o.x-w/2)),y=Math.max(oy+(6-oy)/S,o.y-52-h),a=Math.min(1,G.t/.3,(G.d-G.t)/.15);
  if(S!==1){g.translate(o.x,oy);g.scale(S,S);g.translate(-o.x,-oy)}
  g.globalAlpha=a;g.fillStyle=OUT;g.fillRect(x-1,y-1,w+2,h+2);g.fillStyle='#f0ead8';g.fillRect(x,y,w,h);
  const cx=Math.max(x+6,Math.min(x+w-6,o.x));g.beginPath();g.moveTo(cx-4,y+h);g.lineTo(cx+4,y+h);g.lineTo(o.x,Math.min(o.y-20,y+h+8));g.fill();

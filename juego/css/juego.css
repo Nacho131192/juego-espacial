@@ -51,6 +51,7 @@ button:focus-visible{outline:.25cqw solid var(--cy);outline-offset:.2cqw}
 .hud .br{position:absolute;right:1.2cqw;bottom:1.2cqw;color:var(--dim)}
 .chip{background:#000a;border:.15cqw solid var(--ln);padding:.2cqw .5cqw}
 .hud .tapa{opacity:.22!important}.hud .tc,.hud .banner,.hud .jefe,.hud .bl{transition:opacity .15s}
+.hud.con-jefe .bl{max-width:22cqw}/* la barra del jefe va en el centro: la gente se apila a la izquierda */
 .hud .jefe{position:absolute;left:25cqw;right:25cqw;bottom:2.2cqw;text-align:center;color:var(--rd)}
 .hud .jefe .bar{height:1.2cqw;margin-top:.3cqw}
 /* avisos del combate: una franja arriba, bajo el contador, para no tapar nunca el centro */
@@ -96,6 +97,7 @@ body.tactil .solo-pc{display:none!important}
 #girar svg{width:96px;height:96px;animation:girar 2.4s ease-in-out infinite}
 #girar b{font-size:32px;font-weight:400;color:var(--au)}
 #girar span{font-size:20px;color:var(--dim);max-width:280px}
+#girar.fijo .sec{display:none}
 #girar button{font-size:20px;margin-top:12px;min-height:44px;padding:6px 18px}
 @keyframes girar{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 /* en modo táctil: pausa grande y botones con más área */
@@ -130,10 +132,13 @@ body.tactil button{min-height:4.6cqw}
 .hud .hab.lista{border-color:var(--au);box-shadow:0 0 .8cqw #e0a04066}.hud .hab.lista .rel{background:var(--au);animation:latido 1s infinite}
 .hud .hab b{color:var(--au);font-weight:normal}
 @keyframes latido{50%{filter:brightness(1.5)}}
-.hud .sin{position:absolute;left:1.2cqw;top:9cqw;display:flex;flex-direction:column;gap:.3cqw;font-size:.95cqw}
+.hud .sin{position:absolute;left:1.2cqw;top:9cqw;display:flex;flex-direction:column;gap:.3cqw;font-size:max(.95cqw,8px)}
 .hud .sin span{background:#000a;border-left:.3cqw solid;padding:.1cqw .5cqw}
 body.tactil .hud .hab{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;right:2cqw;bottom:13cqw;width:11cqw;height:11cqw;border-radius:50%;flex-direction:column;justify-content:center;padding:0;gap:.2cqw;font-size:1.5cqw}
-body.tactil .hud .hab .rel{width:5cqw;height:5cqw}body.tactil .hud .hab b{display:none}
+body.tactil .hud .hab .rel{width:5cqw;height:5cqw;flex:none}body.tactil .hud .hab b{display:none}
+/* el nombre, dentro del círculo y en dos líneas si hace falta */
+body.tactil .hud .hab>span:last-child{max-width:9.4cqw;white-space:normal;text-align:center;line-height:1;font-size:max(1.3cqw,8px)}
+body.tactil .hud .hab.pulso>span:last-child{max-width:7.6cqw}
 /* el pulso de la llave (campaña del Arca): encima del botón de la habilidad, en oro */
 .hud .hab.pulso{bottom:9.6cqw;border-color:#a8842e}.hud .hab.pulso .rel{background:conic-gradient(#ffd86a calc(var(--c,0)*360deg),#1a1620 0)}.hud .hab.pulso b{color:#ffd86a}
 .hud .hab.pulso.lista{border-color:#ffd86a;box-shadow:0 0 .9cqw #ffd86a88}.hud .hab.pulso.lista .rel{background:#ffd86a}
@@ -333,15 +338,17 @@ button.brilla{animation:brilla 1.6s ease-in-out infinite}
 /* cuota de bajas de la oleada, dentro del contador */
 .hud .cuota{position:relative;width:15cqw;height:max(1.5cqw,12px);margin:.25cqw auto .1cqw;background:#05070a;border:.12cqw solid #3a4450;overflow:hidden}
 .hud .cuota i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#c98a3c,#8a5a1c);transition:width .15s}
-.hud .cuota span{position:absolute;inset:0;font-size:max(.9cqw,8px);line-height:max(1.5cqw,12px);white-space:nowrap;color:#f4ead6;text-shadow:0 .1cqw 0 #000}
+.hud .cuota span{position:absolute;inset:0;font-size:max(.9cqw,8px);line-height:calc(max(1.5cqw,12px) - .24cqw);white-space:nowrap;color:#f4ead6;text-shadow:0 .1cqw 0 #000}
 /* posturas de la nave */
 .hud .posturas{position:absolute;right:1.2cqw;bottom:10.6cqw;display:flex;gap:.35cqw;pointer-events:auto}
-#ui .hud .posturas button{all:unset;box-sizing:border-box;position:relative;width:6.6cqw;padding:.45cqw .2cqw .35cqw;display:flex;flex-direction:column;align-items:center;gap:.2cqw;cursor:pointer;background:#05070ad0;border:.15cqw solid #2c333e;box-shadow:none;filter:none;min-height:0;letter-spacing:0;color:#8d97a3;font:400 .8cqw/1 Silkscreen,monospace;text-transform:uppercase;transition:border-color .12s,color .12s,box-shadow .12s}
+#ui .hud .posturas button{all:unset;box-sizing:border-box;position:relative;width:6.6cqw;padding:.45cqw .2cqw .35cqw;display:flex;flex-direction:column;align-items:center;gap:.2cqw;cursor:pointer;background:#05070ad0;border:.15cqw solid #2c333e;box-shadow:none;filter:none;min-height:0;letter-spacing:0;color:#8d97a3;font:400 max(.8cqw,8px)/1 Silkscreen,monospace;text-transform:uppercase;transition:border-color .12s,color .12s,box-shadow .12s}
 .hud .posturas svg{width:2cqw;height:2cqw;fill:currentColor}.hud .posturas svg .b{opacity:.55}
-.hud .posturas i{position:absolute;left:.3cqw;top:.25cqw;font-style:normal;font-size:.7cqw;color:#5d6570}
+.hud .posturas i{position:absolute;left:.3cqw;top:.25cqw;font-style:normal;font-size:max(.7cqw,8px);color:#5d6570}
 #ui .hud .posturas button:hover{border-color:var(--pc);color:#dfe4ea}
 #ui .hud .posturas button.on{border-color:var(--pc);color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,#05070a);box-shadow:0 0 .9cqw color-mix(in srgb,var(--pc) 45%,transparent)}
-body.tactil .hud .posturas{right:1.4cqw;bottom:auto;top:9cqw;flex-direction:column;gap:.7cqw}
-body.tactil #ui .hud .posturas button{width:9.4cqw;height:7.4cqw;justify-content:center;font-size:max(1cqw,7px);touch-action:manipulation}
+/* el botín se aparta de las posturas */
+body.tactil:not(.bandas) .hud.con-post .tr{right:12.4cqw}
+body.tactil .hud .posturas{right:1.4cqw;bottom:auto;top:8.4cqw;flex-direction:column;gap:.6cqw}
+body.tactil #ui .hud .posturas button{width:9.4cqw;height:7.4cqw;justify-content:center;font-size:max(1cqw,8px);touch-action:manipulation}
 body.tactil .hud .posturas svg{width:3cqw;height:3cqw}body.tactil .hud .posturas i{display:none}
 .hud .hab.pulso~.posturas{bottom:13.8cqw}

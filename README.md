@@ -44,6 +44,10 @@ npm run pruebas:lento                   además, tiempo de los escenarios con la
 
 En GitHub se ejecutan solas en cada subida a `main` (pestaña Actions).
 
+### Adaptación a pantallas
+
+`node pruebas/pantallas.js [tamaños] [pantallas]` recorre todas las pantallas del juego en 19 tamaños (móviles, tabletas, ordenadores y texto grande) y dice qué botón queda fuera, tapado o pequeño para el dedo, qué texto se sale de su caja y qué controles se pisan. Con `FOTOS=carpeta` guarda además una captura de cada una.
+
 ## Simulador de equilibrio
 
 `node pruebas/equilibrio.js [partidas]` juega combates enteros con el piloto automático (sin dibujar y a toda velocidad) con equipos típicos de cada sector, y muestra victorias, duración, vida restante y botín de cada tipo de combate. También mide las cuotas y los objetivos cumplidos. Con `--presion` saca la tabla de presión del espacio; con `MODO=quieto` y `MODO=pacifista` comprueba que no se gana sin moverse ni sin disparar. Sirve para comprobar el efecto de cambiar números en `juego/js/datos.js`. Es un bot: juega peor que una persona en unas cosas y mejor en otras, así que vale más para comparar que como cifra absoluta.
