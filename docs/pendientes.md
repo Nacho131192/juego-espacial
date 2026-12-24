@@ -10,6 +10,16 @@ Plan completo en [plan-mejoras.md](plan-mejoras.md). Las ocho fases están hecha
 
 Las ramas y evoluciones están en las 28 armas desde la 0.61.0, y las 16 habilidades de capitán tienen sus dos mejoras propias desde la 0.62.0.
 
+## Tutorial y avisos (apuntado el 24-12-2026, con la 0.62.0; sin empezar)
+Repaso de todo lo añadido desde la 0.55.0. Casi todo se explica solo al salir (cartas, posturas, terreno, objetivos, condiciones, pistas del mapa, moral, dificultad) y el manual está al día. Falta:
+1. **La tecla de verdad en los avisos.** Dicen «Espacio» o «la Q» aunque se haya cambiado la tecla o se juegue con mando: consejo `combate` (`campana.js`), avisos y texto del pulso (`arca.js`), pestaña Capitán y manual (`pantallas.js`). Usar `etiquetaCtl()`, como ya hacen el prólogo y las posturas.
+2. **Avisar al ganar maestría.** La pantalla de fin de partida no dice que el capitán ha subido de maestría, así que nadie se entera de que ha ganado su habilidad alternativa (maestría 2) ni los demás premios. Una línea, junto a la de la marca nueva (`pantallaFin`).
+3. **La cuota en el primer combate, sea cual sea.** Solo la explica el consejo de los combates a pie. Si el primero es un duelo de naves (unas 3 de cada 10 partidas, eligiendo ruta al azar), se ve «BAJAS 3 / 20» sin más. Que salga la primera vez que haya cuota.
+4. **Evoluciones de arma.** Están en el manual, en la tienda y en la pestaña Capitán, pero ningún consejo las cuenta. Un solo consejo, la primera vez que un arma llegue a rango III: con qué objeto evoluciona y que se busca en las tiendas.
+5. **Los jefes no se aturden ni se arrastran.** Solo lo dice la carta «Sueño profundo». Añadirlo a «Cebo» y al manual, en «Jefes y lugartenientes».
+
+No alargar los consejos que ya hay: el primer combate abre con tres seguidos.
+
 ## Para cuando estén todas las campañas (ya están las cuatro)
 1. ~~**Cinemáticas** acordes con la historia y con cada campaña.~~ Hechas las 20 piezas del guion (A1 a F5) y los dos tramos jugables del prólogo (J1 y J2), versiones 0.28.0 a 0.37.0, con voces, y repasadas con los dibujos nuevos en la 0.53.1. Detalle en [seguir-cinematicas.md](seguir-cinematicas.md). **Queda:**
    - que Nacho las vea, las juegue y las oiga enteras y diga qué cambia (nadie ha oído las voces dentro de las películas); para eso está el menú provisional **«Revisar cinemáticas»** de la pantalla de inicio (abajo a la izquierda, versión 0.54.1): cada película con su botón para verla y un cuadro de notas, y «Ver todas las notas» las junta para copiarlas. Quitarlo al acabar la revisión (`juego/js/revision-cine.js`, su `<script>` en `index.html`, el botón en `irTitulo` y sus estilos en `consola.css`);
