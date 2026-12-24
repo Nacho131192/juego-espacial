@@ -187,7 +187,9 @@ const PRUEBAS={
    await p.evaluate(k=>{cerrarModales();OPC.consejos=false;nuevaPartida('varo','mula',{});P.cap.armas=[{id:k,t:2}];prepararPartida();combatir(combateDe('planeta',1),()=>{});
     window.__d=0;const g0=window.__g0||(window.__g0=golpe);window.golpe=function(e,d,...r){window.__d+=d;return g0(e,d,...r)}},k);
    let d=0;for(let i=0;i<20&&!d;i++){await esperar(500);d=await p.evaluate(()=>window.__d)}await p.evaluate(()=>{if(C)C.fin=()=>{}});afirmar(d>0,`el arma ${k} no hace daño`)}
-  /* las dos habilidades de cada capitán nuevo se usan sin errores */
+  /* las dos habilidades de cada capitán nuevo se usan sin errores. Con las fichas de enemigo nuevo ya vistas: si sale una, pausa el
+     combate y la habilidad no llega a lanzarse (fallaba una de cada seis veces) */
+  await p.evaluate(()=>{LEG.fichas=new Proxy({},{get:()=>1})});
   for(const[c,h]of[['hessel','sobrecarga'],['hessel','metralla'],['okoro','nube'],['okoro','abanico'],['zhe','sombra'],['zhe','danza'],['vantor','torretas'],['vantor','oro']]){
    await p.evaluate(([c,h])=>{cerrarModales();nuevaPartida(c,'mula',{});P.hab=h;prepararPartida();combatir(combateDe('planeta',1),()=>{})},[c,h]);await esperar(2200);
    const ok=await p.evaluate(()=>{C.pl.hab=0;pedirHabilidad();return C.pl.habK});await esperar(1200);afirmar(ok===h,`${c} no usa ${h}`);
@@ -1186,6 +1188,43 @@ const PRUEBAS={
     const d=pelea({id,t:3,r:RAMAS_ARMA[id][0].id,ev:1},10);if(!(d>base*.7))e.push(id+' evolucionada hace menos daño: '+d.toFixed(0)+' frente a '+base.toFixed(0))}
    for(const k in HAB){if(k==='andanada')continue;for(const m of mejorasHab(k)){P.hab=k;P.cap.hm=[m.id];C=null;P.cap.armas=[{id:'pistola',t:1}];iniciarCombate({...combateDe('planeta',1),cuota:99,sinTerreno:1},()=>{});C.pl.hp=C.pl.max=9999;for(let i=0;i<60;i++)pasoCombate(1/30);C.pl.hab=0;usarHab(1,0);for(let i=0;i<90;i++)pasoCombate(1/30);if(!C||C.estado==='fin')e.push(k+'/'+m.id+' rompe el combate')}}
    P.hab=null;P.cap.hm=['emb_doble'];C=null;iniciarCombate({...combateDe('planeta',1),sinTerreno:1},()=>{});C.pl.hab=0;usarHab(1,0);if(!(C.pl.hab<.5))e.push('doble carga: no deja repetir');usarHab(1,0);if(!(C.pl.hab>2))e.push('doble carga: no se gasta');C=null;return e});
+  afirmar(!r.length,r.join(' | '));return p},
+ 'armas de campaña: ramas, evoluciones y lo que hace cada una':async b=>{const p=await abrir(b);await partida(p);
+  const r=await p.evaluate(()=>{const e=[];LEG.fichas=new Proxy({},{get:()=>1});LEG.gritos=new Proxy({},{get:()=>9});
+   for(const k in ARMAS)if(ARMAS[k].camp){const R=RAMAS_ARMA[k],E=EVOS[k];if(!R||R.length!==2||R[0].id===R[1].id)e.push(k+' no tiene dos ramas');if(!E||!OBJETOS[E.obj])e.push(k+' no evoluciona')}
+   /* montaje: el arma sola, enemigos quietos donde se diga y tantos segundos */
+   const monta=(id,rama,ev,en,seg,antes)=>{C=null;P.trip=[];P.cap.objetos=[];P.cap.armas=[{id,t:3,r:rama,ev}];iniciarCombate({...combateDe('planeta',1),cuota:999,geiser:0,sinTerreno:1,dur:999},()=>{});C.en=[];C.sol=[];C.memb=[];C.spawn=1e9;C.pl.x=CW/2;C.pl.y=CH/2;C.pl.hp=C.pl.max=9999;C.pl.armas[0].cd=0;
+    for(const[dx,dy,hp]of en){const q=spawnEn('bruto',CW/2+dx,CH/2+dy);q.hp=q.max=hp;q.dano=0}antes&&antes();for(let i=0;i<seg*30;i++){C.pl.x=CW/2;C.pl.y=CH/2;C.estado='jugando';C.nivPend=0;for(const q of C.en)q.aturdido=1;pasoCombate(1/30)}return C};
+   const F=1e6,grupo=[[46,0,F],[60,30,F],[60,-30,F],[-60,20,F],[-60,-24,F],[10,56,F],[-10,-58,F]],bala=(dx,dy)=>C.eb.push({x:C.pl.x+dx,y:C.pl.y+dy,vx:0,vy:0,dmg:3,col:'#ff4d6d',life:9});
+   let c;
+   /* Enjambre */
+   c=monta('lanzalarvas','camada',0,[[90,0,F],[90,60,F]],.1);if((c.larvasAl||[]).length!==2)e.push('camada: no suelta dos larvas');
+   c=monta('lanzalarvas','voraz',0,[[40,0,F]],3.2);const mv=c.mordiscos;c=monta('lanzalarvas',null,0,[[40,0,F]],3.2);if(!(mv>c.mordiscos))e.push('voraz: no muerden más');
+   c=monta('lanzalarvas','voraz',1,[[40,0,5],[70,20,F],[-60,0,F]],4);const cj=Math.max(...c.larvasAl.map(l=>l.i||0));if(!(cj>0))e.push('la jauría no cría');for(let i=0;i<60;i++)larvaAliada(0,0,1);if(c.larvasAl.length>LARVAS_MAX)e.push('larvas sin tope');
+   c=monta('aguijon','picaduras',0,grupo,.1);if(c.saltoAgui!==4)e.push('picaduras: salta '+c.saltoAgui+' veces');
+   c=monta('aguijon','reina',0,[[50,0,F]],6);const vr=c.en[0].venS;c=monta('aguijon',null,0,[[50,0,F]],6);if(!(vr>c.en[0].venS*2))e.push('veneno de reina: no se acumula más ('+vr+' y '+c.en[0].venS+')');
+   c=monta('aguijon','reina',1,[[40,0,3],[70,0,F],[60,40,F]],1);if(!(c.contagios>0))e.push('el aguijón maldito no contagia');
+   c=monta('morteroesp','gemelas',0,grupo,1.1);if((c.nubesAl||[]).length<2)e.push('esporas gemelas: una sola nube');
+   c=monta('morteroesp','densa',0,grupo,1);const rd=c.nubesAl[0].r;c=monta('morteroesp',null,0,grupo,1);if(!(rd>c.nubesAl[0].r*1.3))e.push('la nube densa no es mayor');
+   c=monta('morteroesp','densa',1,[[60,0,30],[70,10,30],[56,-8,30],[84,0,F]],7);if(!(c.brotes>0))e.push('la floración no brota');if(c.nubesAl.length>14)e.push('nubes sin tope');
+   /* Velo */
+   c=monta('lanzaprisma','espectro',0,grupo,.1);if(c.prismaSplit!==6)e.push('espectro: se divide en '+c.prismaSplit);c=monta('lanzaprisma','foco',0,grupo,.1);if(c.prismaSplit)e.push('foco: se divide');
+   c=monta('lanzaprisma','foco',1,grupo,.1);if(!c.dobleRayo)e.push('arcoíris: no hay segundo rayo');
+   c=monta('lanzaesq','honda',0,[[60,0,F]],.8);if((c.esqs||[]).length<3)e.push('honda: no se clavan tres');c=monta('lanzaesq','lluvia',1,[[60,0,F]],1.35);if(!c.esqBoom||!c.bl.some(q=>q.col==='#e8fbff'))e.push('vidriera: no lanza trozos');
+   c=monta('espejorb','corro',1,[],.1);if(c.espejosOrb.length!==5)e.push('sala de espejos: hay '+c.espejosOrb.length);const[ex,ey]=c.espejosOrb[0];c.bl=[];c.eb=[{x:ex,y:ey,vx:-20,vy:0,dmg:3,col:'#f00',life:3}];pasoCombate(1/60);if(c.bl.length!==3)e.push('sala de espejos: devuelve '+c.bl.length+' balas');
+   c=monta('espejorb','lente',0,[[100,0,F]],3);if(!(c.lentes>1)||!(c.en[0].hp<F))e.push('la lente no quema');
+   /* Arca */
+   c=monta('lanzaluz','abanico',1,[[60,0,F]],.05);if(c.rayosLuz.length!==6)e.push('mediodía en abanico: '+c.rayosLuz.length+' rayos');
+   c=monta('lanzaluz','fija',0,[[60,0,F]],.7);const df=F-c.en[0].hp;c=monta('lanzaluz',null,0,[[60,0,F]],.7);if(!(df>(F-c.en[0].hp)*1.5))e.push('la lanza sostenida no sigue quemando');
+   c=monta('anilloglif','constelacion',1,[],.1);if(c.anillosG.length!==4)e.push('constelación: hay '+c.anillosG.length+' anillos');c.eb=[];bala(c.anillosG[0][0]-c.pl.x,c.anillosG[0][1]-c.pl.y);pasoCombate(1/60);if(!c.glifBalas)e.push('la corona no borra balas');
+   c=monta('anilloglif','mayor',0,[],.1);if(!(Math.max(...c.anillosG.map(q=>Math.abs(q[0]-c.pl.x)))>=0&&armaStat(c.pl.armas[0].a).alc>45))e.push('anillo mayor: no gira más lejos');
+   c=monta('cetro','dos',0,[[90,0,F]],.1);if(c.portalesC.length!==2)e.push('dos puertas: '+c.portalesC.length);
+   c=monta('cetro','voraz',1,[[80,0,F]],1);const q=c.en[0].x-c.pl.x;if(!(q<76))e.push('la puerta hambrienta no arrastra');for(let i=0;i<60;i++){c.pl.x=CW/2;c.pl.y=CH/2;pasoCombate(1/30)}if(!c.cierres)e.push('la puerta hambrienta no estalla al cerrarse');
+   /* los dos que no ganaban daño al subir de rango */
+   for(const id of['espejorb','anilloglif']){const dd=t=>{C=null;P.cap.armas=[{id,t}];iniciarCombate({...combateDe('planeta',1),cuota:999,geiser:0,sinTerreno:1,dur:999},()=>{});C.en=[];C.spawn=1e9;const m=spawnEn('nodriza',CW/2+30,CH/2);m.hp=m.max=F;m.sp=0;m.dano=0;let mx=0;for(let i=0;i<90;i++){C.pl.x=CW/2;C.pl.y=CH/2;C.pl.hp=C.pl.max=9999;m.x=CW/2+30;m.y=CH/2;m.aturdido=1;const h=m.hp;C.cs.crit=0;pasoCombate(1/30);mx=Math.max(mx,h-m.hp)}return mx};if(!(dd(3)>dd(1)*1.8))e.push(id+' no gana daño con el rango')}
+   /* la tienda nombra todas las armas que evolucionan con un objeto, y si llevas una, solo esa */
+   C=null;P.campana='velo';P.cap.armas=[{id:'sable',t:1}];const n1=evoNota('polvora');if(!/Escopeta de clavos y Lanzaesquirlas/.test(n1))e.push('la tienda no nombra las dos armas: '+n1);P.cap.armas=[{id:'lanzaesq',t:1}];const n2=evoNota('polvora');if(!/Tu arma/.test(n2)||/Escopeta/.test(n2))e.push('la tienda no nombra la tuya: '+n2);
+   P.campana='ojorojo';P.cap.armas=[{id:'sable',t:1}];if(!campanaGanada('velo')&&/Lanzaesquirlas/.test(evoNota('polvora')))e.push('nombra un arma que no puede salir');return e});
   afirmar(!r.length,r.join(' | '));return p},
  'terreno: los sólidos cierran el paso y paran las balas, los bidones revientan, los cristales devuelven y los jefes rompen':async b=>{const p=await abrir(b);await partida(p);
   const r=await p.evaluate(()=>{window.__sinTerreno=0;const e=[];LEG.fichas=new Proxy({},{get:()=>1});LEG.gritos=new Proxy({},{get:()=>9});

@@ -50,7 +50,8 @@ function armaNueva(A,w,p,cs,cad,dmg,alc,pb){const t=A.tipo,S2=A2();
  else if(t==='singu'){S2.sin.push({x:ox,y:oy,tx:tg.x,ty:tg.y,f:0,t:0,dmg,area:A.area*areaMul(),col:A.col});sfx('singu',ox)}
  return true}
 /* el veneno se acumula: cada dardo suma daño por segundo y renueva la duración */
-function envenenar(e,v){e.venS=Math.min(7*C.cs.dano,(e.venS||0)+v);e.venT=3;e.venK=e.venK||.5}
+/* tope: hasta dónde se acumula (7 de serie; el veneno de reina llega al doble). Nunca baja el que ya tuviera */
+function envenenar(e,v,tope=7){e.venS=Math.max(e.venS||0,Math.min(tope*C.cs.dano,(e.venS||0)+v));e.venT=3;e.venK=e.venK||.5}
 function actualizaArmas2(dt){if(!C.a2&&!C.en.some(e=>e.venT>0))return;const S2=A2();
  for(const e of C.en)if(e.venT>0&&e.hp>0){e.venT-=dt;e.venK-=dt;if(e.venK<=0){e.venK=.5;golpe(e,e.venS*.5,'#9fe870');C.fx.push({x:e.x+(Math.random()-.5)*10,y:e.y-6,vx:0,vy:-22,life:.35,col:'#9fe870'})}if(e.venT<=0)e.venS=0}
  for(const l of S2.lat)l.life-=dt;S2.lat=S2.lat.filter(l=>l.life>0);

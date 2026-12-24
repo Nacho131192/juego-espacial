@@ -471,29 +471,50 @@ Object.assign(ARMAS,{
  lanzaprisma:{n:'Lanza de prisma',d:'Un rayo que, al tocar al primer enemigo, se divide en tres.',dano:6,cd:.95,alc:220,col:'#7ddcf7',tipo:'prisma',precio:85,icono:'pris',et:['cristal','energia'],camp:'velo'},
  lanzaesq:{n:'Lanzaesquirlas',d:'Un abanico de esquirlas que se clavan y estallan en fragmentos un segundo después.',dano:2.4,cd:.85,alc:190,vel:330,col:'#a8e0f4',tipo:'esquirlas',n2:5,precio:80,icono:'esqu',et:['cristal','balistica'],camp:'velo'},
  espejorb:{n:'Espejo orbital',d:'Un espejo gira a tu alrededor y devuelve las balas enemigas que toca.',dano:3,cd:.5,alc:34,col:'#e8fbff',tipo:'espejo',precio:75,icono:'espj',et:['cristal'],camp:'velo'}});
+Object.assign(RAMAS_ARMA,{
+ lanzaprisma:[{id:'espectro',n:'Espectro completo',d:'El rayo se divide en siete en vez de en tres.',mod:A=>{A.parte=7}},
+  {id:'foco',n:'Haz concentrado',d:'No se divide: todo el rayo va a un solo enemigo y le hace más del doble de daño.',mod:A=>{A.parte=0;A.dano*=2.1}}],
+ lanzaesq:[{id:'lluvia',n:'Lluvia de esquirlas',d:'Tres esquirlas más en cada disparo.',mod:A=>{A.n2+=3}},
+  {id:'honda',n:'Esquirla honda',d:'Solo tres, pero se clavan más: estallan el doble de fuerte y más ancho.',mod:A=>{A.n2=3;A.dano*=1.45;A.estalla=2.5;A.radio=1.5}}],
+ espejorb:[{id:'corro',n:'Corro de espejos',d:'Dos espejos más giran contigo.',mod:A=>{A.orbes=2}},
+  {id:'lente',n:'Lente ustoria',d:'Cada espejo concentra la luz y quema al enemigo más cercano.',mod:A=>{A.lente=1}}]});
+Object.assign(EVOS,{
+ lanzaprisma:{obj:'mira',n:'Arcoíris del Velo',d:'Dispara a la vez un segundo rayo a otro enemigo.',mod:A=>{A.dano*=1.1;A.doble=1}},
+ lanzaesq:{obj:'polvora',n:'Vidriera rota',d:'Cada esquirla que estalla lanza cuatro más pequeñas.',mod:A=>{A.dano*=1.15;A.vidriera=1}},
+ espejorb:{obj:'espejo',n:'Sala de espejos',d:'Un espejo más, y cada bala que devuelven vuelve multiplicada por tres.',mod:A=>{A.dano*=1.8;A.orbes=(A.orbes||0)+1;A.triple=1}}});
 /* golpe de cristal: cuenta para la sinergia (cada quinto golpe congela) */
 function cuentaCr3(e){if(C.sin.some(q=>q.id==='cr3')){C.cr3n=(C.cr3n||0)+1;if(C.cr3n%5===0&&!e.E.jefe&&e.hp>0){e.congelado=.6;C.congelados=(C.congelados||0)+1}}}
 function golpeCristal(e,d,col){golpe(e,d,col);cuentaCr3(e)}
 ARMA_TIPOS.prisma=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;
- golpeCristal(tg,dmg,A.col);const R=[[[p.x+p.face*8,p.y-4],[tg.x,tg.y]]];const otros=C.en.filter(o=>o!==tg&&o.hp>0&&!o.bajo).sort((a,b)=>Math.hypot(a.x-tg.x,a.y-tg.y)-Math.hypot(b.x-tg.x,b.y-tg.y)).slice(0,3);
- for(const o of otros)if(Math.hypot(o.x-tg.x,o.y-tg.y)<130){golpeCristal(o,dmg*.5,A.col);R.push([[tg.x,tg.y],[o.x,o.y]]);C.prismaSplit=(C.prismaSplit||0)+1}
- (C.rayosV||(C.rayosV=[])).push({R,t:.15});sfx('laser',p.x)};
+ const lanza=t0=>{golpeCristal(t0,dmg,A.col);const R=[[[p.x+p.face*8,p.y-4],[t0.x,t0.y]]],n=A.parte??3,otros=C.en.filter(o=>o!==t0&&o.hp>0&&!o.bajo).sort((a,b)=>Math.hypot(a.x-t0.x,a.y-t0.y)-Math.hypot(b.x-t0.x,b.y-t0.y)).slice(0,n);
+  for(const o of otros)if(Math.hypot(o.x-t0.x,o.y-t0.y)<130){golpeCristal(o,dmg*.5,A.col);R.push([[t0.x,t0.y],[o.x,o.y]]);C.prismaSplit=(C.prismaSplit||0)+1}
+  (C.rayosV||(C.rayosV=[])).push({R,t:.15,ancho:n?1:1.9,color:n>3||A.doble})};
+ lanza(tg);if(A.doble){const o=near(p.x,p.y,C.en,alc+10,q=>q!==tg&&q.hp>0)||(tg.hp>0?tg:null);if(o){lanza(o);C.dobleRayo=(C.dobleRayo||0)+1}}sfx('laser',p.x)};
 ARMA_TIPOS.esquirlas=(A,w,p,cs,cad,dmg,alc,pb)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;const ox=p.x+p.face*8,oy=p.y-4;
- for(let i=0;i<A.n2;i++){disparo(ox,oy,tg.x,tg.y,{vel:A.vel,col:A.col,dmg,sp:(i-(A.n2-1)/2)*.13,life:alc/A.vel,perf:1+pb});const b=C.bl[C.bl.length-1];b.cristal=1;b.alGolpe=(e,b)=>{(C.esqs||(C.esqs=[])).push({e,t:1,dmg:b.dmg*.8});cuentaCr3(e)}}sfx('escopeta',ox)};
+ for(let i=0;i<A.n2;i++){disparo(ox,oy,tg.x,tg.y,{vel:A.vel,col:A.col,dmg,sp:(i-(A.n2-1)/2)*.13,life:alc/A.vel,perf:1+pb});const b=C.bl[C.bl.length-1];b.cristal=1;b.alGolpe=(e,b)=>{(C.esqs||(C.esqs=[])).push({e,t:1,dmg:b.dmg*.8*(A.estalla||1),r:20*(A.radio||1),vid:A.vidriera});cuentaCr3(e)}}sfx('escopeta',ox)};
 ARMA_TIPOS.espejo=()=>{};
 GANCHOS.push({
  actualiza(dt){const p=C.pl;if(!p)return;
   for(const r of C.rayosV||[])r.t-=dt;if(C.rayosV)C.rayosV=C.rayosV.filter(r=>r.t>0);
-  for(const s of C.esqs||[]){s.t-=dt;if(s.t<=0){const x=s.e.x,y=s.e.y;explosion(x,y,20*areaMul(),s.dmg);C.esqBoom=(C.esqBoom||0)+1;for(let i=0;i<6;i++){const a=i*1.05;C.fx.push({x,y,vx:Math.cos(a)*80,vy:Math.sin(a)*80,life:.25,col:'#a8e0f4'})}}}if(C.esqs)C.esqs=C.esqs.filter(s=>s.t>0);
+  for(const s of C.esqs||[]){s.t-=dt;if(s.t<=0){const x=s.e.x,y=s.e.y;explosion(x,y,s.r*areaMul(),s.dmg);C.esqBoom=(C.esqBoom||0)+1;
+    /* Vidriera rota: los trozos ya no se clavan ni vuelven a estallar */
+    if(s.vid)for(let i=0;i<4;i++){const a=i*1.571+s.e.x*.1;C.bl.push({x:x+Math.cos(a)*(s.e.E.r+4),y:y+Math.sin(a)*(s.e.E.r+4),vx:Math.cos(a)*300,vy:Math.sin(a)*300,col:'#e8fbff',life:.45,dmg:s.dmg*.6,area:0,perf:2,hit:[s.e],cristal:1})}for(let i=0;i<6;i++){const a=i*1.05;C.fx.push({x,y,vx:Math.cos(a)*80,vy:Math.sin(a)*80,life:.25,col:'#a8e0f4'})}}}if(C.esqs)C.esqs=C.esqs.filter(s=>s.t>0);
   /* el espejo orbital: devuelve las balas enemigas que toca y golpea a lo que roza */
-  if(!C.ship&&p.armas&&!C.cfg.sinArmas){const n=p.armas.filter(w=>ARMAS[w.a.id].tipo==='espejo').reduce((a,w)=>a+(w.a.t>=3?2:1),0);C.espejosOrb=[];
-   for(let i=0;i<n;i++){const a=C.t*3+i*Math.PI,x=p.x+Math.cos(a)*34,y=p.y-4+Math.sin(a)*27;C.espejosOrb.push([x,y]);
-    for(const b of C.eb)if(b.life>0&&Math.hypot(b.x-x,b.y-y)<9){b.life=0;C.bl.push({x:b.x,y:b.y,vx:-b.vx*1.4,vy:-b.vy*1.4,col:'#e8fbff',life:1.2,dmg:Math.max(2,b.dmg*1.5)*C.cs.dano,perf:1,hit:[],cristal:1});C.espejoRefl=(C.espejoRefl||0)+1}
-    for(const e of C.en)if(e.hp>0&&!e.bajo&&(e.oce||0)<=C.t&&Math.hypot(e.x-x,e.y-y)<e.E.r+6){e.oce=C.t+.5;golpeCristal(e,3*C.cs.dano,'#e8fbff')}}}
+  if(!C.ship&&p.armas&&!C.cfg.sinArmas){const w=p.armas.find(q=>ARMAS[q.a.id].tipo==='espejo'),A=w&&armaStat(w.a),n=w?(w.a.t>=3?2:1)+(A.orbes||0):0;C.espejosOrb=[];
+   for(let i=0;i<n;i++){const a=C.t*3+i*6.283/n,x=p.x+Math.cos(a)*A.alc,y=p.y-4+Math.sin(a)*A.alc*.8;C.espejosOrb.push([x,y,A.lente]);
+    for(const b of C.eb)if(b.life>0&&Math.hypot(b.x-x,b.y-y)<9){b.life=0;C.espejoRefl=(C.espejoRefl||0)+1;
+     for(const g of A.triple?[-.3,0,.3]:[0]){const c=Math.cos(g),s=Math.sin(g);C.bl.push({x:b.x,y:b.y,vx:-(b.vx*c-b.vy*s)*1.4,vy:-(b.vx*s+b.vy*c)*1.4,col:'#e8fbff',life:1.2,dmg:Math.max(2,b.dmg*1.5)*C.cs.dano,perf:1,hit:[],cristal:1})}}
+    for(const e of C.en)if(e.hp>0&&!e.bajo&&(e.oce||0)<=C.t&&Math.hypot(e.x-x,e.y-y)<e.E.r+6){e.oce=C.t+A.cd;golpeCristal(e,A.dano*C.cs.dano,'#e8fbff')}
+    /* Lente ustoria: cada espejo, a su tiempo, lanza un hilo de luz */
+    if(A.lente){const T=w.lente||(w.lente=[]);T[i]=(T[i]??.3+i*.35)-dt;if(T[i]<=0){const e=near(x,y,C.en,150);if(e){T[i]=.75;golpeCristal(e,A.dano*1.1*C.cs.dano,'#ffe9a8');(C.rayosV||(C.rayosV=[])).push({R:[[[x,y],[e.x,e.y]]],t:.15,ancho:.7,sol:1});C.lentes=(C.lentes||0)+1;sfx('haz',x)}else T[i]=.15}}}}
   /* sinergia Cristal 2: los proyectiles de cristal rebotan una vez en las paredes */
   if(C.sin&&C.sin.some(q=>q.id==='cr2'))for(const b of C.bl)if(b.cristal&&!b.rebotado){if(b.x<12||b.x>CW-12){b.vx=-b.vx;b.rebotado=1;b.life=Math.max(b.life,.5);C.rebotes=(C.rebotes||0)+1}else if(b.y<12||b.y>CH-12){b.vy=-b.vy;b.rebotado=1;b.life=Math.max(b.life,.5);C.rebotes=(C.rebotes||0)+1}}},
- dibujaAire(g){for(const r of C.rayosV||[]){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=r.t/.15;for(const[w,c]of[[3,'#2a6a88'],[1.6,'#7ddcf7'],[.6,'#ffffff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(const[[a,b2],[c2,d]]of r.R){g.moveTo(a,b2);g.lineTo(c2,d)}g.stroke()}g.restore()}
-  for(const[x,y]of C.espejosOrb||[]){g.fillStyle=OUT;g.beginPath();g.arc(x,y,5,0,6.283);g.fill();g.fillStyle='#a8e0f4';g.beginPath();g.arc(x,y,4,0,6.283);g.fill();g.fillStyle='#ffffff';g.fillRect(x-2,y-2,2,1.4)}
+ dibujaAire(g){for(const r of C.rayosV||[]){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=r.t/.15;const an=r.ancho||1;for(const[w,c]of r.sol?[[3,'#8a6a20'],[1.6,'#ffd86a'],[.6,'#ffffff']]:[[3,'#2a6a88'],[1.6,'#7ddcf7'],[.6,'#ffffff']]){g.strokeStyle=c;g.lineWidth=w*an;g.beginPath();for(const[[a,b2],[c2,d]]of r.color?r.R.slice(0,1):r.R){g.moveTo(a,b2);g.lineTo(c2,d)}g.stroke()}
+   /* con el espectro completo o el arcoíris, cada rayo partido sale de un color */
+   if(r.color)for(const[i,[[a,b2],[c2,d]]]of r.R.slice(1).entries()){g.strokeStyle=['#ff3a50','#ff8a1a','#ffd21a','#2aff6a','#1aa0ff','#5a4aff','#c04aff'][i%7];for(const[w,al]of[[3.4,.4],[1.6,1]]){g.globalAlpha=al*r.t/.15;g.lineWidth=w;g.beginPath();g.moveTo(a,b2);g.lineTo(c2,d);g.stroke()}}g.restore()}
+  /* espejos: óvalo con marco de metal y un reflejo que lo cruza. El de la lente, de latón y con la luz dentro */
+  g.save();g.globalCompositeOperation='source-over';for(const[x,y,le]of C.espejosOrb||[]){const F=(cx,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x+cx,y,rx,ry,0,0,6.283);g.fill()};F(0,5,6.4,OUT);F(0,4.2,5.6,le?'#b8862e':'#7a8ca8');F(0,3.1,4.5,le?'#ffe9a8':'#bfe8fa');
+   const k=((C.t*.9+x*.01)%1)*8-4;g.strokeStyle='#ffffff';g.lineWidth=1;g.beginPath();g.moveTo(x+Math.max(-2,Math.min(2,k)),y-3);g.lineTo(x+Math.max(-2,Math.min(2,k-1.6)),y+3);g.stroke();if(le){g.fillStyle='#ffffff';g.fillRect(x-1,y-1,2,2)}}g.restore();
   for(const s of C.esqs||[])if(s.e.hp>0){g.fillStyle='#e8fbff';g.fillRect(s.e.x-1+Math.sin(s.t*30)*2,s.e.y-6,2,2)}
   for(const e of C.en)if(e.congelado>0){g.strokeStyle='#e8fbff';g.globalAlpha=.7;g.lineWidth=1;g.beginPath();g.ellipse(e.x,e.y,e.E.r+3,e.E.r*.8+3,0,0,6.283);g.stroke();g.globalAlpha=1}}});
 /* las balas de las armas de cristal pueden traer su propio efecto al golpear (combate.js: b.alGolpe) */

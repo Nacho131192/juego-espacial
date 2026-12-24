@@ -42,10 +42,24 @@ Escrito el 24-12-2026 tras revisar la versión 0.54.5 de principio a fin. **Idea
 - Simulador nuevo: cierra las fichas, esquiva arpones, reparte los casos entre los núcleos y prueba también `MODO=quieto` y `MODO=pacifista`.
 
 ## Fase 3 · Subir de nivel de verdad (hecha)
-- **Cartas** con icono y rareza, tres por nivel y una segunda mano gratis (`js/cartas.js`). Son 78: 16 de atributo, 11 de rango de arma, 22 ramas, 11 evoluciones y 18 mejoras de habilidad. En cada partida salen las de tu capitán y tus armas.
+- **Cartas** con icono y rareza, tres por nivel y una segunda mano gratis (`js/cartas.js`). Son 16 de atributo, una de rango por arma, 40 ramas, 20 evoluciones y 18 mejoras de habilidad. En cada partida salen las de tu capitán y tus armas.
 - **Ramas:** las 11 armas base eligen una de dos al llegar a rango III. **Evoluciones:** rango III más un objeto concreto; la tienda y la pestaña Capitán dicen cuál.
 - **Mejoras de habilidad:** dos por cada una de las ocho habilidades principales; las alternativas comparten dos genéricas.
-- **Queda:** ramas y evoluciones para las armas de campaña, y mejoras propias para las habilidades alternativas.
+- **Armas de campaña** (0.60.0): las nueve tienen dos ramas y una evolución. Están junto a cada arma, en `enjambre.js`, `velo.js` y `arca.js`.
+
+| Arma | Ramas | Evolución (objeto) |
+|---|---|---|
+| Lanzalarvas | Camada · Larvas voraces | La jauría (loro mecánico) |
+| Aguijón de reina | Racha de picaduras · Veneno de reina | Aguijón maldito (brújula maldita) |
+| Mortero de esporas | Nube densa · Esporas gemelas | Floración (estimulantes) |
+| Lanza de prisma | Espectro completo · Haz concentrado | Arcoíris del Velo (mira cibernética) |
+| Lanzaesquirlas | Lluvia de esquirlas · Esquirla honda | Vidriera rota (barril de pólvora) |
+| Espejo orbital | Corro de espejos · Lente ustoria | Sala de espejos (espejo de bolsillo) |
+| Lanza de luz | Tres amaneceres · Lanza sostenida | Mediodía (reloj de bolsillo) |
+| Anillo de glifos | Constelación · Anillo mayor | Corona de glifos (placa reactiva) |
+| Cetro de la puerta | Dos puertas · Puerta voraz | Puerta hambrienta (imán de botín) |
+
+- **Queda:** ramas y evoluciones para ocho armas más: látigo de plasma, lanzadardos tóxico, mortero de racimo, rayo de partículas, singularidad, torreta desplegable, arpón con cadena y cañón de vapor. Tres son el arma inicial de un capitán (Zhe, Okoro y Hessel). Y mejoras propias para las habilidades alternativas.
 
 ## Fase 4 · Terreno y objetivos (hecha)
 - **Terreno** (`js/terreno.js`): ocho disposiciones hechas a mano, que se giran y se visten según el escenario con 21 temas. Cierran el paso y paran las balas de los dos bandos; los que vuelan pasan por encima y los jefes los rompen. Bidones que se encadenan, cristales que devuelven balas (Velo) y membranas que frenan (Enjambre).

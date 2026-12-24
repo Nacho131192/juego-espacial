@@ -338,22 +338,37 @@ ETIQ.colmena={n:'Colmena',col:'#7dff9a'};
 Object.assign(ARMAS,{
  lanzalarvas:{n:'Lanzalarvas',d:'Dispara larvas domesticadas que persiguen al enemigo más cercano y lo muerden unos segundos.',dano:2.4,cd:1.1,alc:210,col:'#7dff9a',tipo:'larva',precio:75,icono:'larv',et:['colmena'],camp:'enjambre'},
  aguijon:{n:'Aguijón de reina',d:'Una estocada larga que envenena y salta a un segundo enemigo cercano.',dano:7,cd:.7,alc:74,col:'#c0a0ff',tipo:'estoque',ven:1.6,precio:80,icono:'agui',et:['colmena','filo'],camp:'enjambre'}});
+/* ramas y evoluciones (js/cartas.js): cada una deja una marca en el arma (A) y el arma la lee al disparar */
+Object.assign(RAMAS_ARMA,{
+ lanzalarvas:[{id:'camada',n:'Camada',d:'Suelta dos larvas a la vez, un 10% más flojas.',mod:A=>{A.larvas=2;A.dano*=.9}},
+  {id:'voraz',n:'Larvas voraces',d:'Muerden un 50% más rápido y se agarran un segundo más.',mod:A=>{A.voraz=1}}],
+ aguijon:[{id:'picaduras',n:'Racha de picaduras',d:'La estocada salta a cuatro enemigos en vez de a uno.',mod:A=>{A.saltos=4}},
+  {id:'reina',n:'Veneno de reina',d:'Un 25% más de daño, y su veneno se acumula hasta el triple.',mod:A=>{A.dano*=1.25;A.ven*=1.8;A.topeVen=21}}],
+ morteroesp:[{id:'densa',n:'Nube densa',d:'La nube es un 40% más grande, dura dos segundos más y envenena el doble.',mod:A=>{A.nube=1.4;A.nubeT=2;A.densa=2}},
+  {id:'gemelas',n:'Esporas gemelas',d:'Lanza dos bolas, cada una a un enemigo distinto.',mod:A=>{A.bolas=2}}]});
+Object.assign(EVOS,{
+ lanzalarvas:{obj:'loro',n:'La jauría',d:'Cuando una larva mata a su presa, cría otra y las dos saltan al siguiente.',mod:A=>{A.dano*=1.3;A.jauria=1}},
+ aguijon:{obj:'brujula',n:'Aguijón maldito',d:'Quien muere envenenado por él contagia su veneno a los de alrededor.',mod:A=>{A.dano*=1.3;A.ven*=1.2;A.maldito=1}},
+ morteroesp:{obj:'estim',n:'Floración',d:'Quien muere dentro de la nube estalla y hace brotar otra.',mod:A=>{A.dano*=2.2;A.flor=1}}});
 /* las larvas aliadas: persiguen al más cercano, se le pegan y muerden durante tres segundos */
-function larvaAliada(x,y,dmg){(C.larvasAl||(C.larvasAl=[])).push({x,y,dmg,t:4,pegada:null,mt:0,mord:0})}
-ARMA_TIPOS.larva=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;larvaAliada(p.x+p.face*8,p.y-2,dmg);sfx('lanzar',p.x)};
+const LARVAS_MAX=18;
+function larvaAliada(x,y,dmg,o={}){const L=C.larvasAl||(C.larvasAl=[]);if(L.length<LARVAS_MAX)L.push({x,y,dmg,t:4,pegada:null,mt:0,mord:0,...o})}
+ARMA_TIPOS.larva=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;const n=A.larvas||1;for(let i=0;i<n;i++)larvaAliada(p.x+p.face*8,p.y-2+(i-(n-1)/2)*12,dmg,{voraz:A.voraz,jauria:A.jauria,i});sfx('lanzar',p.x)};
 /* el estoque: golpea en línea y salta a un segundo enemigo a menos de 60 */
 ARMA_TIPOS.estoque=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;
- let d=dmg,cr=Math.random()<cs.crit;if(cr)d*=2;golpe(tg,d,A.col,cr);envenenar(tg,A.ven*cs.dano*(1+.4*((w.a.t||1)-1)));const pts=[[p.x+p.face*6,p.y-4],[tg.x,tg.y]];
- const o=near(tg.x,tg.y,C.en,60,q=>q!==tg&&q.hp>0);if(o){golpe(o,d*.7,A.col);envenenar(o,A.ven*cs.dano*.7);pts.push([o.x,o.y]);C.saltoAgui=(C.saltoAgui||0)+1}
- (C.estocadas||(C.estocadas=[])).push({pts,t:.16,col:A.col});sfx('filo',p.x)};
+ let d=dmg,cr=Math.random()<cs.crit;if(cr)d*=2;const v=A.ven*cs.dano*(1+.4*((w.a.t||1)-1)),pica=(e,q,u)=>{/* se marca antes del golpe: si muere de la estocada, también contagia */if(A.maldito)e.maldito=1;envenenar(e,u,A.topeVen);golpe(e,q,A.col,e===tg&&cr)},pts=[[p.x+p.face*6,p.y-4],[tg.x,tg.y]],hit=[tg];pica(tg,d,v);
+ for(let i=0,de=tg;i<(A.saltos||1);i++){const o=near(de.x,de.y,C.en,A.saltos?84:60,q=>!hit.includes(q)&&q.hp>0);if(!o)break;hit.push(o);pica(o,d*.7,v*.7);pts.push([o.x,o.y]);C.saltoAgui=(C.saltoAgui||0)+1;de=o}
+ (C.estocadas||(C.estocadas=[])).push({pts,t:.16,col:A.maldito?'#b8ff5a':A.col});sfx('filo',p.x)};
 GANCHOS.push({
  actualiza(dt){for(const l of C.larvasAl||[]){l.t-=dt;
-   if(l.pegada){const e=l.pegada;if(e.hp<=0){l.pegada=null;continue}l.x=e.x+l.ox;l.y=e.y+l.oy;l.mt-=dt;if(l.mt<=0){l.mt=.5;golpe(e,l.dmg,'#7dff9a');l.mord++;C.mordiscos=(C.mordiscos||0)+1}continue}
-   const o=near(l.x,l.y,C.en,400);if(!o){l.y-=10*dt;continue}const d=Math.hypot(o.x-l.x,o.y-l.y)||1;l.x+=(o.x-l.x)/d*170*dt;l.y+=(o.y-l.y)/d*170*dt;
-   if(d<o.E.r){l.pegada=o;l.ox=l.x-o.x;l.oy=l.y-o.y;l.t=Math.min(l.t,3)}}
+   if(l.pegada){const e=l.pegada;if(e.hp<=0){l.pegada=null;/* La jauría: la presa cae, la larva se repone y cría otra */if(l.jauria){l.t=4;larvaAliada(e.x+6,e.y-4,l.dmg,{voraz:l.voraz,jauria:1,i:(l.i||0)+1});C.fx.push({x:e.x,y:e.y,vx:0,vy:0,life:.14,col:'#7dff9a',ring:1})}continue}
+    l.x=e.x+l.ox;l.y=e.y+l.oy;l.mt-=dt;if(l.mt<=0){l.mt=l.voraz?.333:.5;golpe(e,l.dmg,l.voraz?'#ffcf5a':'#7dff9a');l.mord++;C.mordiscos=(C.mordiscos||0)+1}continue}
+   /* las de una misma camada se reparten: la segunda va a por el segundo más cercano */
+   let o=near(l.x,l.y,C.en,400);if(o&&l.i%2){const q=near(l.x,l.y,C.en,170,e=>e!==o&&e.hp>0);if(q)o=q}if(!o){l.y-=10*dt;continue}const d=Math.hypot(o.x-l.x,o.y-l.y)||1;l.x+=(o.x-l.x)/d*170*dt;l.y+=(o.y-l.y)/d*170*dt;
+   if(d<o.E.r){l.pegada=o;l.ox=l.x-o.x;l.oy=l.y-o.y;l.t=Math.min(l.t,l.voraz?4:3)}}
   if(C.larvasAl)C.larvasAl=C.larvasAl.filter(l=>l.t>0);
   for(const s of C.estocadas||[])s.t-=dt;if(C.estocadas)C.estocadas=C.estocadas.filter(s=>s.t>0)},
- dibujaAire(g){for(const l of C.larvasAl||[]){const X=l.x|0,Y=l.y|0,b=(C.t*10|0)%2;g.fillStyle=OUT;g.fillRect(X-3,Y-2,7,5);g.fillStyle='#3a8a5a';g.fillRect(X-2,Y-1,5,3);g.fillStyle='#7dff9a';g.fillRect(X+(b?1:0),Y-1,2,2)}
+ dibujaAire(g){g.save();g.globalCompositeOperation='source-over';/* lo sólido, sin la capa de luz, que lo dejaba blanco */for(const l of C.larvasAl||[]){const X=l.x|0,Y=l.y|0,b=(C.t*10|0)%2,v=l.voraz;g.fillStyle=OUT;g.fillRect(X-3-(v?1:0),Y-2-(v?1:0),7+(v?2:0),5+(v?1:0));g.fillStyle=l.jauria?'#8a3a5a':v?'#8a7a2a':'#3a8a5a';g.fillRect(X-2-(v?1:0),Y-1-(v?1:0),5+(v?2:0),3+(v?1:0));g.fillStyle=l.jauria?'#ff9ac0':v?'#ffcf5a':'#7dff9a';g.fillRect(X+(b?1:0),Y-1,2,2);if(v){g.fillStyle='#fff6d0';g.fillRect(X+(b?3:2),Y+1,1,1);g.fillRect(X+(b?-1:-2),Y+1,1,1)}}g.restore();
   for(const s of C.estocadas||[]){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=s.t/.16;for(const[w,c]of[[3,s.col],[1,'#ffffff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();s.pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}g.restore()}}});
 /* en la campaña, las tiendas ofrecen siempre un arma de la colmena */
 CAMP_DATOS.enjambre.stock=s=>{const ks=Object.keys(ARMAS).filter(k=>(ARMAS[k].et||[]).includes('colmena')&&!s.some(it=>it.id===k));if(ks.length)s.push({k:'arma',id:pick(ks),t:1})};
@@ -523,20 +538,28 @@ GANCHOS.push({
 /* el mortero de esporas: una bola que revienta en una nube que frena y envenena */
 Object.assign(ARMAS,{morteroesp:{n:'Mortero de esporas',d:'Lanza una bola que revienta en una nube: frena y envenena a lo que queda dentro.',dano:3,cd:1.6,alc:220,col:'#b8e080',tipo:'esporas',precio:85,icono:'mesp',et:['colmena','explosivo'],camp:'enjambre'}});
 ARMA_TIPOS.esporas=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;
- (C.bolasEsp||(C.bolasEsp=[])).push({x0:p.x,y0:p.y-6,tx:tg.x,ty:tg.y,t:0,dur:.55,dmg,ven:dmg*.5*(1+.4*((w.a.t||1)-1))});sfx('lanzar',p.x)};
+ /* la segunda bola busca otro enemigo; si solo hay uno, cae a su lado */
+ const L=[tg];if(A.bolas>1)L.push(near(tg.x,tg.y,C.en,170,q=>q!==tg&&q.hp>0)||{x:tg.x+(Math.random()<.5?-26:26),y:tg.y+10});
+ for(const[i,q]of L.entries())(C.bolasEsp||(C.bolasEsp=[])).push({x0:p.x,y0:p.y-6,tx:q.x,ty:q.y,t:-i*.09,dur:.55,dmg,ven:dmg*.5*(1+.4*((w.a.t||1)-1))*(A.densa||1),tope:A.densa?14:7,r:34*(A.nube||1),nt:3.5+(A.nubeT||0),flor:A.flor});sfx('lanzar',p.x)};
+/* una nube de esporas aliada. flor: si alguien muere dentro, brota otra (más pequeña y sin pasar de diez) */
+function nubeAliada(x,y,o){const L=C.nubesAl||(C.nubesAl=[]);if(L.length>=10&&o.brote)return;L.push({x,y,tk:0,...o});if(L.length>14)L.shift()}
 GANCHOS.push({
- actualiza(dt){if(C.bolasEsp){for(const b of C.bolasEsp){b.t+=dt;if(b.t>=b.dur){b.fin=1;explosion(b.tx,b.ty,22*areaMul(),b.dmg);(C.nubesAl||(C.nubesAl=[])).push({x:b.tx,y:b.ty,r:34*areaMul(),t:3.5,tk:0,ven:b.ven})}}C.bolasEsp=C.bolasEsp.filter(b=>!b.fin)}
+ actualiza(dt){if(C.bolasEsp){for(const b of C.bolasEsp){b.t+=dt;if(b.t>=b.dur){b.fin=1;explosion(b.tx,b.ty,22*areaMul(),b.dmg);nubeAliada(b.tx,b.ty,{r:b.r*areaMul(),t:b.nt,ven:b.ven,tope:b.tope,flor:b.flor&&b.dmg})}}C.bolasEsp=C.bolasEsp.filter(b=>!b.fin)}
   if(C.nubesAl){for(const n of C.nubesAl){n.t-=dt;n.tk-=dt;const tick=n.tk<=0;if(tick)n.tk=.5;
-    for(const e of C.en){if(e.hp<=0||e.bajo||Math.hypot(e.x-n.x,(e.y-n.y)*1.3)>n.r)continue;if(!e.E.jefe&&!e.E.fija){e.x-=e.vx*dt*.5;e.y-=e.vy*dt*.5}if(tick)envenenar(e,n.ven)}}C.nubesAl=C.nubesAl.filter(n=>n.t>0)}},
- dibujaSuelo(g){for(const n of C.nubesAl||[]){const a=Math.min(1,n.t/.8);g.globalAlpha=.28*a;g.fillStyle='#6a8a3a';g.beginPath();g.ellipse(n.x,n.y,n.r,n.r*.75,0,0,6.283);g.fill();
-  g.globalAlpha=.5*a;g.fillStyle='#c8f090';for(let i=0;i<6;i++){const k=i*1.1+C.t;g.fillRect(n.x+Math.cos(k)*n.r*.6,n.y+Math.sin(k*1.4)*n.r*.4,2,2)}g.globalAlpha=1}},
- dibujaAire(g){for(const b of C.bolasEsp||[]){const k=b.t/b.dur,x=b.x0+(b.tx-b.x0)*k,y=b.y0+(b.ty-b.y0)*k-Math.sin(Math.PI*k)*40;g.fillStyle=OUT;g.beginPath();g.arc(x,y,3.6,0,6.283);g.fill();g.fillStyle='#8aaa5a';g.beginPath();g.arc(x,y,3,0,6.283);g.fill();g.fillStyle='#e8ffb0';g.fillRect(x-1,y-1.4,1.4,1.4)}},
+    for(const e of C.en){if(e.hp<=0||e.bajo||Math.hypot(e.x-n.x,(e.y-n.y)*1.3)>n.r)continue;if(!e.E.jefe&&!e.E.fija){e.x-=e.vx*dt*.5;e.y-=e.vy*dt*.5}if(tick)envenenar(e,n.ven,n.tope)}}C.nubesAl=C.nubesAl.filter(n=>n.t>0)}},
+ dibujaSuelo(g){for(const n of C.nubesAl||[]){const a=Math.min(1,n.t/.8);g.globalAlpha=.28*a;g.fillStyle=n.flor?'#8a5a7a':'#6a8a3a';g.beginPath();g.ellipse(n.x,n.y,n.r,n.r*.75,0,0,6.283);g.fill();
+  g.globalAlpha=.5*a;g.fillStyle=n.flor?'#ffb0d8':'#c8f090';for(let i=0;i<(n.r>42?10:6);i++){const k=i*1.1+C.t;g.fillRect(n.x+Math.cos(k)*n.r*.6,n.y+Math.sin(k*1.4)*n.r*.4,2,2)}g.globalAlpha=1}},
+ dibujaAire(g){g.save();g.globalCompositeOperation='source-over';for(const b of C.bolasEsp||[]){if(b.t<0)continue;const k=b.t/b.dur,x=b.x0+(b.tx-b.x0)*k,y=b.y0+(b.ty-b.y0)*k-Math.sin(Math.PI*k)*40;g.fillStyle=OUT;g.beginPath();g.arc(x,y,3.6,0,6.283);g.fill();g.fillStyle='#8aaa5a';g.beginPath();g.arc(x,y,3,0,6.283);g.fill();g.fillStyle='#e8ffb0';g.fillRect(x-1,y-1.4,1.4,1.4)}g.restore()},
  /* sinergia Colmena 3: los enemigos envenenados sueltan una larva aliada al morir */
- baja(e){if(e.venT>0&&!e.sucked&&C.sin&&C.sin.some(q=>q.id==='co3'))larvaAliada(e.x,e.y,2.4*C.cs.dano)}});
+ baja(e){if(e.venT>0&&!e.sucked&&C.sin&&C.sin.some(q=>q.id==='co3'))larvaAliada(e.x,e.y,2.4*C.cs.dano);
+  /* Aguijón maldito: contagia lo que llevaba encima a quien tenga cerca */
+  if(e.maldito&&e.venS>0){let n=0;for(const o of C.en)if(o!==e&&o.hp>0&&!o.bajo&&Math.hypot(o.x-e.x,o.y-e.y)<72){o.maldito=1;envenenar(o,e.venS*.7,14);n++}if(n){C.contagios=(C.contagios||0)+n;C.fx.push({x:e.x,y:e.y,vx:0,vy:0,life:.14,col:'#b8ff5a',ring:1});for(let i=0;i<8;i++){const a=i*.785;C.fx.push({x:e.x,y:e.y,vx:Math.cos(a)*120,vy:Math.sin(a)*90,life:.4,col:i%2?'#b8ff5a':'#7a9a3a'})}}}
+  /* Floración */
+  const f=(C.nubesAl||[]).find(n=>n.flor&&Math.hypot(e.x-n.x,(e.y-n.y)*1.3)<=n.r);if(f){C.brotes=(C.brotes||0)+1;explosion(e.x,e.y,34*areaMul(),f.flor*.8,e);nubeAliada(e.x,e.y,{r:Math.max(22,f.r*.72),t:2.8,ven:f.ven,tope:f.tope,flor:f.flor,brote:1})}}});
 SINERGIAS.push({et:'colmena',n:2,id:'co2',d:'El veneno dura el doble'},{et:'colmena',n:3,id:'co3',d:'Los enemigos envenenados sueltan una larva aliada al morir'});
 /* sinergia Colmena 2: el veneno dura el doble */
 /* (armas2.js se carga después que este archivo: el envoltorio se pone al registrar los sprites, una sola vez) */
-REG_ENJ.push(()=>{if(envenenar.co2)return;const envenenar0=envenenar;envenenar=function(e,v){envenenar0(e,v);if(C&&C.sin&&C.sin.some(q=>q.id==='co2'))e.venT=6};envenenar.co2=1});
+REG_ENJ.push(()=>{if(envenenar.co2)return;const envenenar0=envenenar;envenenar=function(e,v,tope){envenenar0(e,v,tope);if(C&&C.sin&&C.sin.some(q=>q.id==='co2'))e.venT=6};envenenar.co2=1});
 
 /* ---------- el sector 2, con su lugarteniente y su jefe ---------- */
 CAMP_DATOS.enjambre.fin={t:'El Gusano ha caído',d:'Las Galerías quedan en silencio. Pero el zumbido de la carta apunta más adentro: a la Colmena Madre.'};

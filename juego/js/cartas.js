@@ -3,7 +3,8 @@
    - Evoluciones: arma a rango III + un objeto concreto en el equipo. Su carta sale segura en la siguiente subida de nivel: a.ev
    - Mejoras de habilidad: dos por habilidad. Se guardan en P.cap.hm
    - Cada subida enseña tres cartas y se puede pedir otra mano una vez.
-   Las cartas de atributos siguen siendo MEJORAS (datos.js). Las armas de las demás campañas aún no tienen ramas. */
+   Las cartas de atributos siguen siendo MEJORAS (datos.js). Las ramas y evoluciones de las armas de campaña están junto a cada
+   arma (enjambre.js, velo.js y arca.js). Siguen sin ellas las de armas2.js, el arpón y el cañón de vapor. */
 
 /* ---------- iconos propios de las cartas (los de armas y objetos ya existen en registro.js) ---------- */
 Object.assign(ICON,{
@@ -70,7 +71,9 @@ function modArma(A,a){const r=ramaArma(a),e=evoArma(a);if(r)r.mod(A);if(e){e.mod
 const nomArma=a=>evoArma(a)?EVOS[a.id].n:ARMAS[a.id].n+' '+TIER[a.t||1];
 
 /* en la tienda, el objeto dice con qué arma tuya evoluciona */
-function evoNota(o){const id=Object.keys(EVOS).find(k=>EVOS[k].obj===o);if(!id)return'';const mia=P.cap.armas.some(a=>a.id===id);return`<span class="nota ${mia?'au':'dim'}">${mia?'Tu arma evoluciona con él a rango III: ':'Evolución a rango III: '}${ARMAS[id].n}</span>`}
+/* un objeto puede servir a varias armas: se nombra la que llevas y, si no llevas ninguna, las que puedes encontrar en esta partida */
+function evoNota(o){const ks=Object.keys(EVOS).filter(k=>EVOS[k].obj===o),mias=ks.filter(k=>P.cap.armas.some(a=>a.id===k)),L=mias.length?mias:ks.filter(armaDeCampOk);if(!L.length)return'';
+ return`<span class="nota ${mias.length?'au':'dim'}">${mias.length?'Tu arma evoluciona con él a rango III: ':'Evolución a rango III: '}${L.map(k=>ARMAS[k].n).join(' y ')}</span>`}
 
 /* ---------- mejoras de habilidad ---------- */
 const HAB_GEN=[{id:'hab_rapida',n:'Manos rápidas',d:'La habilidad recarga un 20% antes.'},{id:'hab_fuerte',n:'Golpe maestro',d:'Tu habilidad hace un 40% más de daño.'}];

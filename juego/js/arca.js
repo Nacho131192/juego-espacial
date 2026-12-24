@@ -412,30 +412,52 @@ Object.assign(ARMAS,{
  lanzaluz:{n:'Lanza de luz',d:'Un rayo que atraviesa a todos los enemigos que hay en la línea.',dano:5,cd:1.1,alc:240,col:'#ffd86a',tipo:'lanzaluz',precio:85,icono:'luz',et:['precursor','energia'],camp:'arca'},
  anilloglif:{n:'Anillo de glifos',d:'Un anillo de oro gira a tu alrededor y golpea a lo que toca.',dano:4,cd:.45,alc:30,col:'#e0b84a',tipo:'anilloG',precio:80,icono:'glif',et:['precursor'],camp:'arca'},
  cetro:{n:'Cetro de la puerta',d:'Abre un portal pequeño delante de ti que se traga las balas enemigas un momento.',dano:3,cd:2.6,alc:180,col:'#ffd86a',tipo:'cetro',precio:75,icono:'cetro',et:['precursor'],camp:'arca'}});
+Object.assign(RAMAS_ARMA,{
+ lanzaluz:[{id:'abanico',n:'Tres amaneceres',d:'Lanza tres rayos en abanico, cada uno un 35% más flojo.',mod:A=>{A.haces=3;A.dano*=.65}},
+  {id:'fija',n:'Lanza sostenida',d:'El rayo se queda encendido medio segundo y quema a quien lo cruza.',mod:A=>{A.queda=.6}}],
+ anilloglif:[{id:'constelacion',n:'Constelación',d:'Dos anillos más giran contigo.',mod:A=>{A.orbes=2;A.cd*=.8}},
+  {id:'mayor',n:'Anillo mayor',d:'Anillos más grandes que giran más lejos y golpean un 70% más fuerte.',mod:A=>{A.alc*=1.55;A.dano*=1.7;A.radio=2}}],
+ cetro:[{id:'dos',n:'Dos puertas',d:'Abre un portal delante y otro detrás de ti, y queman un 50% más.',mod:A=>{A.puertas=2;A.dano*=1.5}},
+  {id:'voraz',n:'Puerta voraz',d:'Un portal un 50% más grande, que dura un segundo más y quema sin parar.',mod:A=>{A.boca=1.5;A.mas=1;A.quema=1}}]});
+Object.assign(EVOS,{
+ lanzaluz:{obj:'reloj',n:'Mediodía',d:'La luz sale en cruz: adelante, atrás y a los lados.',mod:A=>{A.dano*=1.7;A.cruz=1}},
+ anilloglif:{obj:'placa',n:'Corona de glifos',d:'Los anillos giran un 20% más lejos, golpean más a menudo y borran las balas enemigas que tocan.',mod:A=>{A.dano*=1.8;A.alc*=1.2;A.cd*=.7;A.borra=1}},
+ cetro:{obj:'iman',n:'Puerta hambrienta',d:'El portal arrastra a los enemigos y, al cerrarse, estalla: más fuerte cuantas más balas se haya tragado.',mod:A=>{A.dano*=1.6;A.hambre=1}}});
 SINERGIAS.push({et:'precursor',n:2,id:'pr2',d:'En el Arca, el daño carga el pulso de la llave un 50 % más rápido'},{et:'precursor',n:3,id:'pr3',d:'En el Arca, el pulso de la llave dura el doble'});
 CAMP_DATOS.arca.stock=s=>{const ks=Object.keys(ARMAS).filter(k=>(ARMAS[k].et||[]).includes('precursor')&&!s.some(it=>it.id===k));if(ks.length)s.push({k:'arma',id:pick(ks),t:1})};
 ARMA_TIPOS.lanzaluz=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;
- const ox=p.x+p.face*8,oy=p.y-4,a=Math.atan2(tg.y-oy,tg.x-ox),ex=ox+Math.cos(a)*alc,ey=oy+Math.sin(a)*alc;let n=0;
- for(const e of C.en)if(e.hp>0&&!e.bajo&&segd(e.x,e.y,ox,oy,ex,ey)<e.E.r*.7+3){golpe(e,dmg,A.col);n++}C.atravesados=Math.max(C.atravesados||0,n);
- (C.rayosLuz||(C.rayosLuz=[])).push({ox,oy,ex,ey,t:.16});sfx('laser',p.x)};
+ const ox=p.x+p.face*8,oy=p.y-4,a=Math.atan2(tg.y-oy,tg.x-ox),h=A.haces||1;
+ /* los ángulos de cada rayo: el abanico, y con Mediodía también atrás y a los lados (más cortos) */
+ const L=Array.from({length:h},(_,i)=>[a+(i-(h-1)/2)*.24,alc]);if(A.cruz)for(const g of[Math.PI/2,Math.PI,-Math.PI/2])L.push([a+g,alc*.7]);
+ for(const[an,lg]of L){const x0=A.cruz?p.x:ox,ex=x0+Math.cos(an)*lg,ey=oy+Math.sin(an)*lg,n=quemaLuz(x0,oy,ex,ey,dmg,A.col);C.atravesados=Math.max(C.atravesados||0,n);
+  (C.rayosLuz||(C.rayosLuz=[])).push({ox:x0,oy,ex,ey,t:A.queda||.16,t0:A.queda||.16,dmg:A.queda?dmg*.4:0,tk:.2,ancho:A.queda?1.5:1})}sfx('laser',p.x)};
+/* golpea a todo lo que toca un rayo y dice a cuántos */
+function quemaLuz(ox,oy,ex,ey,dmg,col){let n=0;for(const e of C.en)if(e.hp>0&&!e.bajo&&segd(e.x,e.y,ox,oy,ex,ey)<e.E.r*.7+3){golpe(e,dmg,col);n++}return n}
 ARMA_TIPOS.anilloG=()=>{};
 ARMA_TIPOS.cetro=(A,w,p,cs,cad,dmg,alc)=>{if(w.cd>0)return;const tg=near(p.x,p.y,C.en,alc+60);if(!tg)return;w.cd=A.cd/cad;const a=Math.atan2(tg.y-p.y,tg.x-p.x);
- (C.portalesC||(C.portalesC=[])).push({x:p.x+Math.cos(a)*26,y:p.y-4+Math.sin(a)*26,t:1.4,dmg,hit:[]});sfx('escudo',p.x)};
+ for(const g of A.puertas===2?[0,Math.PI]:[0]){const s=A.boca||1,d=26*(s>1?1.25:1);(C.portalesC||(C.portalesC=[])).push({x:p.x+Math.cos(a+g)*d,y:p.y-4+Math.sin(a+g)*d,t:1.4+(A.mas||0),dmg,hit:[],s,quema:A.quema,hambre:A.hambre,n:0,tk:.4})}sfx('escudo',p.x)};
 GANCHOS.push({
  actualiza(dt){const p=C.pl;if(!p)return;
-  for(const r of C.rayosLuz||[])r.t-=dt;if(C.rayosLuz)C.rayosLuz=C.rayosLuz.filter(r=>r.t>0);
+  for(const r of C.rayosLuz||[]){r.t-=dt;if(r.dmg&&(r.tk-=dt)<=0){r.tk=.2;quemaLuz(r.ox,r.oy,r.ex,r.ey,r.dmg,'#ffd86a')}}if(C.rayosLuz)C.rayosLuz=C.rayosLuz.filter(r=>r.t>0);
   /* el anillo de glifos gira y golpea */
-  if(!C.ship&&p.armas){const W=p.armas.filter(w=>ARMAS[w.a.id].tipo==='anilloG');const n=W.reduce((a,w)=>a+(w.a.t>=3?2:1),0);C.anillosG=[];
-   for(let i=0;i<n;i++){const a=C.t*4+i*Math.PI,x=p.x+Math.cos(a)*30,y=p.y-4+Math.sin(a)*22;C.anillosG.push([x,y]);
-    for(const e of C.en)if(e.hp>0&&!e.bajo&&(e.oag||0)<=C.t&&Math.hypot(e.x-x,e.y-y)<e.E.r+5){e.oag=C.t+.45;golpe(e,ARMAS.anilloglif.dano*C.cs.dano,'#e0b84a');C.golpesG=(C.golpesG||0)+1}}}
+  if(!C.ship&&p.armas){const w=p.armas.find(q=>ARMAS[q.a.id].tipo==='anilloG'),A=w&&armaStat(w.a),n=w?(w.a.t>=3?2:1)+(A.orbes||0):0,rr=A&&A.radio||1;C.anillosG=[];
+   for(let i=0;i<n;i++){const a=C.t*4+i*6.283/n,x=p.x+Math.cos(a)*A.alc,y=p.y-4+Math.sin(a)*A.alc*.73;C.anillosG.push([x,y,rr,A.borra]);
+    if(A.borra)for(const b of C.eb)if(b.life>0&&Math.hypot(b.x-x,b.y-y)<6+4*rr){b.life=0;C.glifBalas=(C.glifBalas||0)+1;C.fx.push({x:b.x,y:b.y,vx:0,vy:0,life:.15,col:'#ffd86a',big:1})}
+    for(const e of C.en)if(e.hp>0&&!e.bajo&&(e.oag||0)<=C.t&&Math.hypot(e.x-x,e.y-y)<e.E.r+2+3*rr){e.oag=C.t+A.cd;golpe(e,A.dano*C.cs.dano,'#e0b84a');C.golpesG=(C.golpesG||0)+1}}}
   /* los portales del cetro se tragan las balas y queman a lo que los toca */
-  if(C.portalesC){for(const q of C.portalesC){q.t-=dt;for(const b of C.eb)if(b.life>0&&Math.hypot(b.x-q.x,b.y-q.y)<22){b.life=0;C.tragadas=(C.tragadas||0)+1}
-   for(const e of C.en)if(e.hp>0&&!q.hit.includes(e)&&Math.hypot(e.x-q.x,e.y-q.y)<e.E.r+10){q.hit.push(e);golpe(e,q.dmg,'#ffd86a')}}C.portalesC=C.portalesC.filter(q=>q.t>0)}},
+  if(C.portalesC){for(const q of C.portalesC){q.t-=dt;for(const b of C.eb)if(b.life>0&&Math.hypot(b.x-q.x,b.y-q.y)<22*q.s){b.life=0;q.n++;C.tragadas=(C.tragadas||0)+1}
+   /* Puerta voraz: cada cuatro décimas vuelve a quemar a los que siguen dentro */
+   if(q.quema&&(q.tk-=dt)<=0){q.tk=.4;q.hit=[]}
+   /* Puerta hambrienta: tira de los enemigos (menos de los jefes) y estalla al cerrarse */
+   if(q.hambre){for(const e of C.en){if(e.hp<=0||e.bajo||e.E.jefe||e.E.fija)continue;const dx=q.x-e.x,dy=q.y-e.y,d=Math.hypot(dx,dy);if(d<82&&d>6){const k=Math.min(d,80*dt);e.x+=dx/d*k;e.y+=dy/d*k}}if(q.t<=0){explosion(q.x,q.y,(28+14*q.s)*areaMul(),q.dmg*(1.3+Math.min(8,q.n)*.35)*(q.quema?.75:1));C.cierres=(C.cierres||0)+1}}
+   for(const e of C.en)if(e.hp>0&&!q.hit.includes(e)&&Math.hypot(e.x-q.x,e.y-q.y)<e.E.r+10*q.s){q.hit.push(e);golpe(e,q.dmg,'#ffd86a')}}C.portalesC=C.portalesC.filter(q=>q.t>0)}},
  dibujaAire(g){g.save();g.globalCompositeOperation='lighter';
-  for(const r of C.rayosLuz||[]){g.globalAlpha=r.t/.16;for(const[w,c]of[[4,'#6a5020'],[2,'#ffd86a'],[.8,'#ffffff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(r.ox,r.oy);g.lineTo(r.ex,r.ey);g.stroke()}}
+  for(const r of C.rayosLuz||[]){g.globalAlpha=Math.min(1,r.t/.16);const an=(r.ancho||1)*(r.dmg?.85+.15*Math.sin(C.t*40):1);for(const[w,c]of[[4,'#6a5020'],[2,'#ffd86a'],[.8,'#ffffff']]){g.strokeStyle=c;g.lineWidth=w*an;g.beginPath();g.moveTo(r.ox,r.oy);g.lineTo(r.ex,r.ey);g.stroke()}}
   g.globalCompositeOperation='source-over';g.globalAlpha=1;
-  for(const[x,y]of C.anillosG||[]){g.strokeStyle=KO;g.lineWidth=1.6;g.beginPath();g.arc(x,y,4,0,6.283);g.stroke();g.fillStyle=KL;g.fillRect(x-.7,y-.7,1.4,1.4)}
-  for(const q of C.portalesC||[]){g.globalAlpha=Math.min(1,q.t*2);g.strokeStyle=KO;g.lineWidth=2;g.beginPath();g.ellipse(q.x,q.y,12,16,0,0,6.283);g.stroke();g.fillStyle='#120e16';g.beginPath();g.ellipse(q.x,q.y,9,13,0,0,6.283);g.fill();g.fillStyle=KL;g.globalAlpha*=.5;g.beginPath();g.ellipse(q.x,q.y,5,8,0,0,6.283);g.fill()}
+  for(const[x,y,rr,bo]of C.anillosG||[]){const r=2+2*rr;g.strokeStyle=OUT;g.lineWidth=3;g.beginPath();g.arc(x,y,r,0,6.283);g.stroke();g.strokeStyle=bo?KL:KO;g.lineWidth=1.6;g.beginPath();g.arc(x,y,r,0,6.283);g.stroke();g.fillStyle=KL;g.fillRect(x-.7,y-.7,1.4,1.4);if(rr>1||bo)for(let i=0;i<4;i++){const a=C.t*5+i*1.571;g.fillStyle=KO;g.fillRect(x+Math.cos(a)*(r+2.4)-.7,y+Math.sin(a)*(r+2.4)-.7,1.4,1.4)}}
+  for(const q of C.portalesC||[]){g.globalAlpha=Math.min(1,q.t*2);g.strokeStyle=KO;g.lineWidth=2;const s=q.s;g.beginPath();g.ellipse(q.x,q.y,12*s,16*s,0,0,6.283);g.stroke();g.fillStyle='#120e16';g.beginPath();g.ellipse(q.x,q.y,9*s,13*s,0,0,6.283);g.fill();const al=g.globalAlpha;g.fillStyle=q.quema?'#ff9a3c':KL;g.globalAlpha=al*.5;g.beginPath();g.ellipse(q.x,q.y,5*s,8*s,0,0,6.283);g.fill();
+   /* la que tira de los enemigos: motas de oro que caen hacia dentro */
+   if(q.hambre){g.globalAlpha=al;for(let i=0;i<10;i++){const k=(C.t*1.6+i*.1)%1,a=i*2.4+k*2,R=(1-k)*60*s+8;g.fillStyle=i%2?KO:KL;g.fillRect(q.x+Math.cos(a)*R-.8,q.y+Math.sin(a)*R*.8-.8,1.6,1.6)}}}
   g.restore()}});
 
 /* ---------- el sector 2 ---------- */
