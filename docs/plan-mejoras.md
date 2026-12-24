@@ -42,7 +42,7 @@ Escrito el 24-12-2026 tras revisar la versión 0.54.5 de principio a fin. **Idea
 - Simulador nuevo: cierra las fichas, esquiva arpones, reparte los casos entre los núcleos y prueba también `MODO=quieto` y `MODO=pacifista`.
 
 ## Fase 3 · Subir de nivel de verdad (hecha)
-- **Cartas** con icono y rareza, tres por nivel y una segunda mano gratis (`js/cartas.js`). Son 16 de atributo, una de rango por arma, 40 ramas, 20 evoluciones y 18 mejoras de habilidad. En cada partida salen las de tu capitán y tus armas.
+- **Cartas** con icono y rareza, tres por nivel y una segunda mano gratis (`js/cartas.js`). Son 16 de atributo, una de rango por arma, 56 ramas, 28 evoluciones y 18 mejoras de habilidad. En cada partida salen las de tu capitán y tus armas.
 - **Ramas:** las 11 armas base eligen una de dos al llegar a rango III. **Evoluciones:** rango III más un objeto concreto; la tienda y la pestaña Capitán dicen cuál.
 - **Mejoras de habilidad:** dos por cada una de las ocho habilidades principales; las alternativas comparten dos genéricas.
 - **Armas de campaña** (0.60.0): las nueve tienen dos ramas y una evolución. Están junto a cada arma, en `enjambre.js`, `velo.js` y `arca.js`.
@@ -59,7 +59,20 @@ Escrito el 24-12-2026 tras revisar la versión 0.54.5 de principio a fin. **Idea
 | Anillo de glifos | Constelación · Anillo mayor | Corona de glifos (placa reactiva) |
 | Cetro de la puerta | Dos puertas · Puerta voraz | Puerta hambrienta (imán de botín) |
 
-- **Queda:** ramas y evoluciones para ocho armas más: látigo de plasma, lanzadardos tóxico, mortero de racimo, rayo de partículas, singularidad, torreta desplegable, arpón con cadena y cañón de vapor. Tres son el arma inicial de un capitán (Zhe, Okoro y Hessel). Y mejoras propias para las habilidades alternativas.
+- **Armas de la tienda y de la reserva** (0.61.0): las ocho que faltaban, en `armas2.js` y `destinos.js`. Ya tienen dos ramas y una evolución las 28 armas del juego.
+
+| Arma | Ramas | Evolución (objeto) |
+|---|---|---|
+| Látigo de plasma | Doble latigazo · Látigo de presa | Danza del látigo (botas magnéticas) |
+| Lanzadardos tóxico | Ráfaga de dardos · Neurotoxina | Sangre negra (colmillo de vampiro) |
+| Mortero de racimo | Racimo incendiario · Fuego de saturación | Artillería pesada (peto de placas) |
+| Rayo de partículas | Haz partido · Haz de fusión | Rayo perpetuo (cargador rápido) |
+| Singularidad | Estrella doble · Horizonte de sucesos | Agujero negro (brújula maldita) |
+| Torreta desplegable | Batería · Cañón pesado | Escolta mecánica (loro mecánico) |
+| Arpón con cadena | Tres arpones · Arpón de ancla | Arpón de leviatanes (diente de leviatán) |
+| Cañón de vapor | Alta presión · Caldera rota | Válvula abierta (placa reactiva) |
+
+- **Queda:** mejoras propias para las habilidades alternativas.
 
 ## Fase 4 · Terreno y objetivos (hecha)
 - **Terreno** (`js/terreno.js`): ocho disposiciones hechas a mano, que se giran y se visten según el escenario con 21 temas. Cierran el paso y paran las balas de los dos bandos; los que vuelan pasan por encima y los jefes los rompen. Bidones que se encadenan, cristales que devuelven balas (Velo) y membranas que frenan (Enjambre).

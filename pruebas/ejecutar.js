@@ -246,8 +246,8 @@ const PRUEBAS={
   afirmar(r.m.en.arponero&&r.m.titulo==='Abordaje a la ballenera'&&r.e.en.ballenera&&r.pe.en.ballenera,'los combates no llevan balleneros: '+JSON.stringify(r));
   await combatir(p,'combateDe("mercante",1)');
   r=await p.evaluate(()=>{C.pl.hp=C.pl.max=9999;C.inter=0;C.en=[];C.pl.x=CW/2;C.pl.y=CH/2;
-   const a=spawnEn('arponero',CW/2+150,CH/2),d=spawnEn('despiezador',CW/2-60,CH/2),g=spawnEn('gasero',CW/2,CH/2-130);a.cd=0;d.cd=0;g.cd=0;
-   const v={arpon:0,tiron:0,embiste:0,gas:0,lento:0};for(let i=0;i<900;i++){C.timer=99;pasoCombate(1/60);if((C.arpones||[]).length)v.arpon=1;if(C.tiron)v.tiron=1;if(d.em===2)v.embiste=1;if((C.gases||[]).length)v.gas=1;if(C.pl.lento>0)v.lento=1;
+   const a=spawnEn('arponero',CW/2+150,CH/2),d=spawnEn('despiezador',CW/2-60,CH/2),g=spawnEn('gasero',CW/2,CH/2-130);a.cd=0;d.cd=0;g.cd=0;/* que la tripulación no los mate antes de que hagan lo suyo (pasaba una de cada cincuenta veces) */for(const e of[a,d,g])e.hp=e.max=1e6;
+   const v={arpon:0,tiron:0,embiste:0,gas:0,lento:0};for(let i=0;i<900;i++){C.timer=99;C.pl.inv=0;C.pl.hp=9999;/* sin los instantes invulnerable de otro golpe, que dejan pasar el arpón */pasoCombate(1/60);if((C.arpones||[]).length)v.arpon=1;if(C.tiron)v.tiron=1;if(d.em===2)v.embiste=1;if((C.gases||[]).length)v.gas=1;if(C.pl.lento>0)v.lento=1;
     if(C.pl.x<60||C.pl.x>CW-60||C.pl.y<60||C.pl.y>CH-60){C.pl.x=CW/2;C.pl.y=CH/2}}return v});
   afirmar(r.arpon&&r.tiron&&r.embiste&&r.gas&&r.lento,'algún ballenero no hace lo suyo: '+JSON.stringify(r));
   await p.evaluate(()=>{cerrarModales();C=null});
@@ -1189,9 +1189,9 @@ const PRUEBAS={
    for(const k in HAB){if(k==='andanada')continue;for(const m of mejorasHab(k)){P.hab=k;P.cap.hm=[m.id];C=null;P.cap.armas=[{id:'pistola',t:1}];iniciarCombate({...combateDe('planeta',1),cuota:99,sinTerreno:1},()=>{});C.pl.hp=C.pl.max=9999;for(let i=0;i<60;i++)pasoCombate(1/30);C.pl.hab=0;usarHab(1,0);for(let i=0;i<90;i++)pasoCombate(1/30);if(!C||C.estado==='fin')e.push(k+'/'+m.id+' rompe el combate')}}
    P.hab=null;P.cap.hm=['emb_doble'];C=null;iniciarCombate({...combateDe('planeta',1),sinTerreno:1},()=>{});C.pl.hab=0;usarHab(1,0);if(!(C.pl.hab<.5))e.push('doble carga: no deja repetir');usarHab(1,0);if(!(C.pl.hab>2))e.push('doble carga: no se gasta');C=null;return e});
   afirmar(!r.length,r.join(' | '));return p},
- 'armas de campaña: ramas, evoluciones y lo que hace cada una':async b=>{const p=await abrir(b);await partida(p);
+ 'armas de campaña, de la tienda y de la reserva: ramas, evoluciones y lo que hace cada una':async b=>{const p=await abrir(b);await partida(p);
   const r=await p.evaluate(()=>{const e=[];LEG.fichas=new Proxy({},{get:()=>1});LEG.gritos=new Proxy({},{get:()=>9});
-   for(const k in ARMAS)if(ARMAS[k].camp){const R=RAMAS_ARMA[k],E=EVOS[k];if(!R||R.length!==2||R[0].id===R[1].id)e.push(k+' no tiene dos ramas');if(!E||!OBJETOS[E.obj])e.push(k+' no evoluciona')}
+   for(const k in ARMAS){const R=RAMAS_ARMA[k],E=EVOS[k];if(!R||R.length!==2||R[0].id===R[1].id)e.push(k+' no tiene dos ramas');if(!E||!OBJETOS[E.obj])e.push(k+' no evoluciona')}
    /* montaje: el arma sola, enemigos quietos donde se diga y tantos segundos */
    const monta=(id,rama,ev,en,seg,antes)=>{C=null;P.trip=[];P.cap.objetos=[];P.cap.armas=[{id,t:3,r:rama,ev}];iniciarCombate({...combateDe('planeta',1),cuota:999,geiser:0,sinTerreno:1,dur:999},()=>{});C.en=[];C.sol=[];C.memb=[];C.spawn=1e9;C.pl.x=CW/2;C.pl.y=CH/2;C.pl.hp=C.pl.max=9999;C.pl.armas[0].cd=0;
     for(const[dx,dy,hp]of en){const q=spawnEn('bruto',CW/2+dx,CH/2+dy);q.hp=q.max=hp;q.dano=0}antes&&antes();for(let i=0;i<seg*30;i++){C.pl.x=CW/2;C.pl.y=CH/2;C.estado='jugando';C.nivPend=0;for(const q of C.en)q.aturdido=1;pasoCombate(1/30)}return C};
@@ -1220,6 +1220,26 @@ const PRUEBAS={
    c=monta('anilloglif','mayor',0,[],.1);if(!(Math.max(...c.anillosG.map(q=>Math.abs(q[0]-c.pl.x)))>=0&&armaStat(c.pl.armas[0].a).alc>45))e.push('anillo mayor: no gira más lejos');
    c=monta('cetro','dos',0,[[90,0,F]],.1);if(c.portalesC.length!==2)e.push('dos puertas: '+c.portalesC.length);
    c=monta('cetro','voraz',1,[[80,0,F]],1);const q=c.en[0].x-c.pl.x;if(!(q<76))e.push('la puerta hambrienta no arrastra');for(let i=0;i<60;i++){c.pl.x=CW/2;c.pl.y=CH/2;pasoCombate(1/30)}if(!c.cierres)e.push('la puerta hambrienta no estalla al cerrarse');
+   /* tienda y reserva del mercado */
+   c=monta('latigo','doble',0,[[60,0,F],[-60,0,F]],.1);if(!(c.en[0].hp<F&&c.en[1].hp<F))e.push('doble latigazo: no golpea la espalda');
+   c=monta('latigo','presa',1,[[80,0,F],[-50,30,F]],.1);if(!(c.en[0].x-c.pl.x<72))e.push('látigo de presa: no atrae');if(!c.danzas||!(c.en[1].hp<F))e.push('danza del látigo: no da la vuelta');
+   c=monta('dardos','rafaga',0,[[150,0,F]],.05);if(c.bl.filter(b=>b.dardo).length!==3)e.push('ráfaga: no salen tres dardos');
+   c=monta('dardos','neuro',0,[[60,0,F]],7);const vn=c.en[0].venS;c=monta('dardos',null,0,[[60,0,F]],7);if(!(vn>c.en[0].venS*1.6))e.push('neurotoxina: no se acumula más');
+   c=monta('dardos','rafaga',1,[[60,0,F],[80,20,F]],6,()=>{C.pl.hp=50});if(!(c.reventones>0)||!(c.pl.hp>50))e.push('sangre negra: no revienta o no cura');
+   c=monta('mortero','incendio',0,[[70,0,F]],1.5);if(!(c.brasas||[]).length)e.push('racimo incendiario: no deja fuego');
+   c=monta('mortero','saturacion',0,[[70,0,F]],.55);const ms=c.a2.mor.length;c=monta('mortero',null,0,[[70,0,F]],.55);if(!(ms>=c.a2.mor.length+4))e.push('fuego de saturación: '+ms+' bombas frente a '+c.a2.mor.length);
+   c=monta('mortero','incendio',1,grupo,.03);if(c.a2.mor.filter(m=>m.grande).length!==3)e.push('artillería pesada: no hay salva de tres');
+   c=monta('haz','partido',0,[[80,0,F],[0,80,F]],.6);if(!(c.en[0].hp<F&&c.en[1].hp<F))e.push('haz partido: no alcanza a dos');
+   c=monta('haz','fusion',0,[[80,0,F]],3);if(!(c.pl.armas[0].rampa>3.9))e.push('haz de fusión: carga '+c.pl.armas[0].rampa);
+   c=monta('haz','fusion',1,[[60,0,60],[84,8,F]],4);if(!c.hazBoom)e.push('rayo perpetuo: no estalla al matar');if(!Number.isFinite(c.en[c.en.length-1].hp))e.push('el haz da un daño que no es un número');
+   c=monta('singu','gemela',0,[[100,0,F],[-100,0,F]],.05);if(c.a2.sin.length!==2)e.push('estrella doble: '+c.a2.sin.length);
+   c=monta('singu','horizonte',1,[[60,0,1000]],1.1,()=>{C.en[0].hp=150});const tr0=c.engullidos||0;const sg=c.a2.sin[0];if(sg){bala(sg.x-c.pl.x,sg.y-c.pl.y);pasoCombate(1/60)}if(!tr0||!c.tragaN)e.push('agujero negro: engullidos '+tr0+', balas '+(c.tragaN||0));
+   c=monta('torreta','bateria',0,[[120,0,F]],12);if(c.a2.tor.length<3)e.push('batería: solo '+c.a2.tor.length+' torretas');
+   c=monta('torreta','pesada',1,[[120,0,F]],2);if(!c.a2.tor.length||!c.a2.tor.every(q=>q.vuela&&q.pesada&&Math.hypot(q.x-c.pl.x,q.y-c.pl.y)<50))e.push('escolta mecánica: no te sigue');
+   c=monta('arpon','triple',0,[[150,0,F]],.05);if(c.bl.filter(b=>b.tira).length!==3)e.push('tres arpones: no salen tres');
+   c=monta('arpon','ancla',0,[[60,0,F],[64,32,F]],.4);if(!c.anclas||!(c.en[1].hp<F)||!(c.en[0].x-c.pl.x<45))e.push('arpón de ancla: no golpea al llegar');
+   c=monta('arpon','ancla',1,[[90,0,F],[112,3,F],[134,-2,F]],.6);if(!c.en.every((q,i)=>q.hp<F&&q.x-c.pl.x<[90,112,134][i]-20))e.push('arpón de leviatanes: no trae a los tres');
+   c=monta('vapor','caldera',1,[[60,0,F]],.1);if(!(c.brasas||[]).some(b=>b.vapor))e.push('caldera: no deja vapor');const lb=c.bl.find(b=>b.limpia);if(!lb||!c.bl.some(b=>b.limpia&&b.vx*lb.vx+b.vy*lb.vy<0))e.push('válvula: no sale hacia atrás');else{c.eb=[{x:lb.x,y:lb.y,vx:0,vy:0,dmg:3,col:'#f00',life:3}];pasoCombate(1/60);if(!c.vapBalas)e.push('válvula: no borra balas')}
    /* los dos que no ganaban daño al subir de rango */
    for(const id of['espejorb','anilloglif']){const dd=t=>{C=null;P.cap.armas=[{id,t}];iniciarCombate({...combateDe('planeta',1),cuota:999,geiser:0,sinTerreno:1,dur:999},()=>{});C.en=[];C.spawn=1e9;const m=spawnEn('nodriza',CW/2+30,CH/2);m.hp=m.max=F;m.sp=0;m.dano=0;let mx=0;for(let i=0;i<90;i++){C.pl.x=CW/2;C.pl.y=CH/2;C.pl.hp=C.pl.max=9999;m.x=CW/2+30;m.y=CH/2;m.aturdido=1;const h=m.hp;C.cs.crit=0;pasoCombate(1/30);mx=Math.max(mx,h-m.hp)}return mx};if(!(dd(3)>dd(1)*1.8))e.push(id+' no gana daño con el rango')}
    /* la tienda nombra todas las armas que evolucionan con un objeto, y si llevas una, solo esa */

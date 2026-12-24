@@ -124,7 +124,7 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);d
  if(window.__auto&&!mx&&!my){let ax=(CW/2-p.x)*.004,ay=(CH/2-p.y)*.004;if(C.puerta){ax=(CW/2-p.x)*.05;ay=(30-p.y)*.05}if(C.meta){ax=(C.meta[0]-p.x)*.05;ay=(C.meta[1]-p.y)*.05}if(C.obj&&!C.obj.done){ax+=(C.obj.x-p.x)*.006;ay+=(C.obj.y+20-p.y)*.006}const mm=metaMision();if(mm){const d=Math.hypot(mm[0]-p.x,mm[1]-p.y)||1,k=Math.min(1.1,d*.03);ax+=(mm[0]-p.x)/d*k;ay+=(mm[1]-p.y)/d*k}
   for(const e of[...C.en,...C.eb,...C.arcos.map(a=>({x:a.tx,y:a.ty})),...C.charcos,...C.sol.filter(s=>s.mecha>0),...(C.miras||[]),...(C.arpones||[])]){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<110&&d>0){ax-=(e.x-p.x)/d*(110-d)/110*1.4;ay-=(e.y-p.y)/d*(110-d)/110*1.4}}const dd=near(p.x,p.y,C.dr,cfg.guion?1e9:180,d=>!d.espera);if(dd&&!C.meta){const k=cfg.guion?Math.max(.006,1.2/(Math.hypot(dd.x-p.x,dd.y-p.y)||1)):.006;ax+=(dd.x-p.x)*k;ay+=(dd.y-p.y)*k}
   /* con arma de corto alcance, el piloto automático se acerca a pegar como haría un jugador */
-  const A0=!ship&&p.armas[0]&&ARMAS[p.armas[0].a.id];if(A0&&A0.alc<120){const o=near(p.x,p.y,C.en,420);if(o){const d=Math.hypot(o.x-p.x,o.y-p.y)||1;if(d>A0.alc*.8){ax+=(o.x-p.x)/d*1.6;ay+=(o.y-p.y)/d*1.6}}}
+  const A0=!ship&&p.armas[0]&&ARMAS[p.armas[0].a.id];if(A0&&A0.alc<120&&!C.extra/* con la bodega abierta, lo primero es la carga */){const o=near(p.x,p.y,C.en,420);if(o){const d=Math.hypot(o.x-p.x,o.y-p.y)||1;if(d>A0.alc*.8){ax+=(o.x-p.x)/d*1.6;ay+=(o.y-p.y)/d*1.6}}}
   const l=Math.hypot(ax,ay)||1;mx=ax/l;my=ay/l}
  const s0=spr.ship[0],hw=ship?Math.min(s0.width,s0.height)*.42-12:16,hh=ship?Math.min(s0.width,s0.height)*.42-14:22;
  const sp=(ship?(50+C.d.st.Velocidad*16+P.nave.up.motor*16)*(1+nst('vel'))*postura().vel:cs.vel)*(p.lento>0?.6:1)*(p.red>0?.67:1)*(p.rapido>0?1.35:1)*(C.memb.length&&enMembrana(p)?.62:1),l=Math.hypot(mx,my)||1;
@@ -165,8 +165,8 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);d
     if(e.E.refleja&&(C.reflejadas=(C.reflejadas||0)+1)%2){C.eb.push({x:b.x,y:b.y,vx:-b.vx*.7,vy:-b.vy*.7,dmg:Math.max(1,b.dmg*.35),col:'#a8e0f4',life:2})}}
    golpe(e,d,b.col,cr,b.llama||b.fuego);b.hit.push(e);
    /* la coraza para la bala entera: ni veneno, ni esquirlas, ni explosión, ni empujón */
-   if(bloq){b.life=0;break}if(b.ven)envenenar(e,b.ven);if(b.alGolpe)b.alGolpe(e,b);
-   if((b.tira||b.empuja)&&!e.E.jefe&&!e.E.fija){const p2=C.pl,dx=p2.x-e.x,dy=p2.y-e.y,dd=Math.hypot(dx,dy)||1;if(b.tira){const k=Math.min(70,Math.max(0,dd-26))/dd;e.x+=dx*k;e.y+=dy*k}else{e.x-=dx/dd*14;e.y-=dy/dd*14}}if(b.area)explosion(b.x,b.y,b.area,b.dmg*.5,e,b.fuego);
+   if(bloq){b.life=0;break}if(b.ven)envenenar(e,b.ven,b.topeVen);if(b.alGolpe)b.alGolpe(e,b);
+   if((b.tira||b.empuja)&&!e.E.jefe&&!e.E.fija){const p2=C.pl,dx=p2.x-e.x,dy=p2.y-e.y,dd=Math.hypot(dx,dy)||1;if(b.tira){const k=Math.min(70,Math.max(0,dd-26))/dd;e.x+=dx*k;e.y+=dy*k}else{const f=14*b.empuja;e.x-=dx/dd*f;e.y-=dy/dd*f}}if(b.ancla)anclazo(e,b);if(b.area)explosion(b.x,b.y,b.area,b.dmg*.5,e,b.fuego);
    if(b.reb&&b.hit.length>=b.perf){const o=near(b.x,b.y,C.en,120,q=>q!==e&&q.hp>0);if(o){b.reb--;b.perf++;const v=Math.hypot(b.vx,b.vy),a=Math.atan2(o.y-b.y,o.x-b.x);b.vx=Math.cos(a)*v;b.vy=Math.sin(a)*v;b.life=Math.max(b.life,.6)}}
    if(!b.llama)C.fx.push({x:b.x,y:b.y,vx:0,vy:0,life:.08,col:'#fff',big:1});if(b.hit.length>=b.perf){b.life=0;break}}}
   for(const r of C.rocks)if(b.life>0&&Math.hypot(r.x-b.x,r.y-b.y)<r.r.width/2){r.hp-=3;b.life=0;C.fx.push({x:b.x,y:b.y,vx:0,vy:0,life:.1,col:'#ad9a86',big:1});if(r.hp<=0){boom(r.x,r.y,24);sfx('explosion');for(let q=0;q<3;q++)soltar(r.x+(Math.random()-.5)*20,r.y+(Math.random()-.5)*20,'chatarra');r.x=-25;r.y=Math.random()*CH;r.hp=14}}}
@@ -229,8 +229,11 @@ function armasCap(dt){if(C.cfg.sinArmas||C.cfg.sinDisparar)return;const p=C.pl,c
   if(w.cd>0)return;const tg=(A.fuerte&&masFuerte(p,alc+10))||cercaVisto(p.x,p.y,alc+10);if(!tg)return;const n0=C.bl.length;
   w.cd=A.cd/cad;const ox=p.x+p.face*8,oy=p.y-4;p.face=tg.x>p.x?1:-1;
   if(A.tipo==='bala')disparo(ox,oy,tg.x,tg.y,{vel:A.vel,col:A.col,dmg,perf:(A.perf||1)+pb}),C.bl[C.bl.length-1].reb=en?1:0,sfx(w.a.id==='rifle'?'rifle':'pistola',ox);
-  else if(A.tipo==='arpon'){disparo(ox,oy,tg.x,tg.y,{vel:A.vel,col:A.col,dmg,perf:1+pb});const b=C.bl[C.bl.length-1];b.tira=1;b.ox=p.x;b.oy=p.y;sfx('arpon',ox)}
-  else if(A.tipo==='vapor'){for(let i=0;i<A.n2;i++)disparo(ox,oy,tg.x,tg.y,{vel:A.vel*(.8+Math.random()*.3),col:A.col,dmg,sp:(i-(A.n2-1)/2)*.16,life:alc/A.vel,perf:2+pb});for(let i=C.bl.length-A.n2;i<C.bl.length;i++){C.bl[i].empuja=1;C.bl[i].fuego=1}sfx('escopeta')}
+  else if(A.tipo==='arpon'){const n=A.n2||1;for(let i=0;i<n;i++){disparo(ox,oy,tg.x,tg.y,{vel:A.vel,col:A.col,dmg,perf:(A.perf||1)+pb,sp:(i-(n-1)/2)*.3});const b=C.bl[C.bl.length-1];b.tira=1;b.ox=p.x;b.oy=p.y;b.ancla=A.ancla;if(A.perf)b.gordo=1.7}sfx('arpon',ox)}
+  else if(A.tipo==='vapor'){for(let i=0;i<A.n2;i++)disparo(ox,oy,tg.x,tg.y,{vel:A.vel*(.8+Math.random()*.3),col:A.col,dmg,sp:(i-(A.n2-1)/2)*(A.junto||.16),life:alc/A.vel,perf:2+pb});const mias=C.bl.slice(-A.n2);
+   /* Válvula abierta: el mismo chorro, también a los lados y a la espalda */
+   if(A.valvula)for(const b of[...mias])for(const g of[1.571,3.142,-1.571]){const c=Math.cos(g),s=Math.sin(g);const q={...b,vx:b.vx*c-b.vy*s,vy:b.vx*s+b.vy*c,hit:[],life:b.life*.8};C.bl.push(q);mias.push(q)}
+   for(const[i,b]of mias.entries()){b.empuja=A.empuja||1;b.fuego=1;b.limpia=A.valvula;if(A.caldera&&i%3===0)brasa(b.x+b.vx*b.life*.7,b.y+b.vy*b.life*.7,18,2.6,dmg*.3,1)}sfx('escopeta')}
   else if(A.tipo==='abanico'){for(let i=0;i<A.n2;i++)disparo(ox,oy,tg.x,tg.y,{vel:A.vel*(.9+Math.random()*.2),col:A.col,dmg,sp:(i-(A.n2-1)/2)*.12,life:.5,perf:1+pb});sfx('escopeta',ox)}
   else if(A.tipo==='rayo'){const pts=[[ox,oy]],hit=[];let cur=tg;const n=A.n2+(en?2:0);
    while(cur&&hit.length<n){hit.push(cur);pts.push([cur.x,cur.y]);let d=dmg,cr=Math.random()<cs.crit;if(cr)d*=2;if(cur.E.escudo&&(p.x-cur.x)*cur.vx+(p.y-cur.y)*cur.vy>0)d*=.3;golpe(cur,d,A.col,cr);const l=cur;if(A.aturde)aturdir(l,A.aturde);cur=near(l.x,l.y,C.en,A.salto||80,q=>!hit.includes(q)&&q.hp>0)}

@@ -89,6 +89,16 @@ const textoLev=()=>{const k=LEG.lev||0;return k>=4?'Completada: despertaste al L
 Object.assign(ARMAS,{
  arpon:{n:'Arpón con cadena',d:'Atraviesa a un enemigo y lo arrastra hacia ti.',dano:9,cd:1,alc:200,vel:360,col:'#b8c2cc',tipo:'arpon',precio:75,icono:'arpo',et:['filo','balistica'],res:150},
  vapor:{n:'Cañón de vapor',d:'Chorro de vapor a presión: quema y aparta a los enemigos.',dano:4,cd:.8,alc:110,vel:260,col:'#d8dce0',tipo:'vapor',n2:6,precio:80,icono:'vapo',et:['fuego','explosivo'],res:300}});
+Object.assign(RAMAS_ARMA,{
+ arpon:[{id:'triple',n:'Tres arpones',d:'Lanza tres en abanico, un 25% más flojos, y trae a quien enganchen.',mod:A=>{A.n2=3;A.dano*=.75}},
+  {id:'ancla',n:'Arpón de ancla',d:'Lo que traes llega con tanta fuerza que golpea y aturde a los que tengas cerca.',mod:A=>{A.ancla=1;A.dano*=1.25}}],
+ vapor:[{id:'presion',n:'Alta presión',d:'Chorro más estrecho, un 60% más largo y que empuja el doble.',mod:A=>{A.alc*=1.6;A.junto=.08;A.empuja=2;A.dano*=1.25}},
+  {id:'caldera',n:'Caldera rota',d:'El vapor se queda en el suelo y escalda a quien lo pisa.',mod:A=>{A.caldera=1}}]});
+Object.assign(EVOS,{
+ arpon:{obj:'amuleto',n:'Arpón de leviatanes',d:'Atraviesa hasta tres enemigos y los trae a todos.',mod:A=>{A.dano*=1.45;A.perf=3;A.cd*=.85}},
+ vapor:{obj:'placa',n:'Válvula abierta',d:'Suelta vapor en las cuatro direcciones y borra las balas enemigas que alcanza.',mod:A=>{A.dano*=1.1;A.valvula=1}}});
+/* Arpón de ancla: al llegar, el enemigo arrastrado golpea a los que haya alrededor. Con los jefes, que no se mueven, revienta donde están */
+function anclazo(e,b){if(b.hit.length>1&&b.hit[0]!==e)return;C.anclas=(C.anclas||0)+1;sfx('porrazo',e.x);C.pulsos.push({x:e.x,y:e.y,r:6,max:52,dmg:0,hit:C.en.slice(),col:'#d8c8a0'});for(const o of C.en)if(o!==e&&o.hp>0&&!o.bajo&&Math.hypot(o.x-e.x,o.y-e.y)<52+o.E.r*.5){golpe(o,b.dmg*.7,'#d8c8a0');aturdir(o,.6)}aturdir(e,.6);if(e.E.jefe)golpe(e,b.dmg*.35,'#d8c8a0')}
 /* las armas de una campaña (camp) solo salen jugándola o después de ganarla */
 const armaDeCampOk=k=>{const c=ARMAS[k].camp;return!c||(P&&P.campana===c)||campanaGanada(c)};
 const armasLibres=()=>Object.keys(ARMAS).filter(k=>armaDeCampOk(k)&&(!ARMAS[k].res||(LEG.total||0)>=ARMAS[k].res||(LEG.planos||[]).includes(k)));

@@ -3,8 +3,8 @@
    - Evoluciones: arma a rango III + un objeto concreto en el equipo. Su carta sale segura en la siguiente subida de nivel: a.ev
    - Mejoras de habilidad: dos por habilidad. Se guardan en P.cap.hm
    - Cada subida enseña tres cartas y se puede pedir otra mano una vez.
-   Las cartas de atributos siguen siendo MEJORAS (datos.js). Las ramas y evoluciones de las armas de campaña están junto a cada
-   arma (enjambre.js, velo.js y arca.js). Siguen sin ellas las de armas2.js, el arpón y el cañón de vapor. */
+   Las cartas de atributos siguen siendo MEJORAS (datos.js). Aquí están las ramas y evoluciones de las once armas base; las demás
+   llevan las suyas junto al arma (armas2.js, destinos.js, enjambre.js, velo.js y arca.js). */
 
 /* ---------- iconos propios de las cartas (los de armas y objetos ya existen en registro.js) ---------- */
 Object.assign(ICON,{
@@ -72,8 +72,8 @@ const nomArma=a=>evoArma(a)?EVOS[a.id].n:ARMAS[a.id].n+' '+TIER[a.t||1];
 
 /* en la tienda, el objeto dice con qué arma tuya evoluciona */
 /* un objeto puede servir a varias armas: se nombra la que llevas y, si no llevas ninguna, las que puedes encontrar en esta partida */
-function evoNota(o){const ks=Object.keys(EVOS).filter(k=>EVOS[k].obj===o),mias=ks.filter(k=>P.cap.armas.some(a=>a.id===k)),L=mias.length?mias:ks.filter(armaDeCampOk);if(!L.length)return'';
- return`<span class="nota ${mias.length?'au':'dim'}">${mias.length?'Tu arma evoluciona con él a rango III: ':'Evolución a rango III: '}${L.map(k=>ARMAS[k].n).join(' y ')}</span>`}
+function evoNota(o){const ks=Object.keys(EVOS).filter(k=>EVOS[k].obj===o),mias=ks.filter(k=>P.cap.armas.some(a=>a.id===k)),libres=armasLibres(),L=mias.length?mias:ks.filter(k=>libres.includes(k)),nom=L.map(k=>ARMAS[k].n),lista=nom.length>1?nom.slice(0,-1).join(', ')+' y '+nom[nom.length-1]:nom[0];if(!L.length)return'';
+ return`<span class="nota ${mias.length?'au':'dim'}">${mias.length?'Tu arma evoluciona con él a rango III: ':'Evolución a rango III: '}${lista}</span>`}
 
 /* ---------- mejoras de habilidad ---------- */
 const HAB_GEN=[{id:'hab_rapida',n:'Manos rápidas',d:'La habilidad recarga un 20% antes.'},{id:'hab_fuerte',n:'Golpe maestro',d:'Tu habilidad hace un 40% más de daño.'}];
@@ -143,11 +143,14 @@ function retoqueArma(A,w,p,nb,tg,dmg,alc){const a=w.a,r=a.r,ev=a.ev;if(!r&&!ev)r
 /* esquirlas de la mina de metralla */
 function esquirlas(m){for(let i=0;i<8;i++){const a=i/8*6.283;C.bl.push({x:m.x,y:m.y,vx:Math.cos(a)*230,vy:Math.sin(a)*230,col:'#ffb070',life:.42,dmg:m.dmg*.35,area:0,perf:2,hit:[]})}}
 /* fuego propio en el suelo: quema a los enemigos que lo pisan */
-function brasa(x,y,r,t,dmg){C.brasas=C.brasas||[];if(C.brasas.length>40)C.brasas.shift();C.brasas.push({x,y,r,t,t0:t,dmg,tk:0})}
-function actualizaCartas(dt){const L=C.brasas;if(!L||!L.length)return;
- for(const b of L){b.t-=dt;b.tk-=dt;if(b.tk<=0){b.tk=.4;for(const e of C.en)if(e.hp>0&&!e.bajo&&!e.E.nave&&Math.hypot(e.x-b.x,(e.y-b.y)*1.3)<b.r+e.E.r*.6)golpe(e,b.dmg,'#ff9a3c',0,1)}}
+/* vapor: 1 si es una nube de vapor (cañón de vapor) y no llamas: solo cambia el dibujo */
+function brasa(x,y,r,t,dmg,vapor){C.brasas=C.brasas||[];if(C.brasas.length>40)C.brasas.shift();C.brasas.push({x,y,r,t,t0:t,dmg,tk:0,vapor})}
+function actualizaCartas(dt){limpiaBalas();const L=C.brasas;if(!L||!L.length)return;
+ for(const b of L){b.t-=dt;b.tk-=dt;if(b.tk<=0){b.tk=.4;for(const e of C.en)if(e.hp>0&&!e.bajo&&!e.E.nave&&Math.hypot(e.x-b.x,(e.y-b.y)*1.3)<b.r+e.E.r*.6)golpe(e,b.dmg,b.vapor?'#e8f0f4':'#ff9a3c',0,!b.vapor)}}
  C.brasas=L.filter(b=>b.t>0)}
-function dibujaBrasas(g){for(const b of C.brasas||[]){const a=Math.min(1,b.t/.5);g.globalAlpha=.4*a;g.fillStyle='#7a2a10';g.beginPath();g.ellipse(b.x,b.y,b.r,b.r*.62,0,0,6.283);g.fill();
+function dibujaBrasas(g){for(const b of C.brasas||[]){const a=Math.min(1,b.t/.5);
+  if(b.vapor){for(let i=0;i<7;i++){const k=i*.9+b.x,q=(C.t*.7+i*.31)%1,X=b.x+Math.cos(k)*b.r*.6,Y=b.y+Math.sin(k)*b.r*.36-q*12,s=3+q*6;g.globalAlpha=a*(1-q)*.42;g.fillStyle=i%2?'#d8e0e4':'#aab4bc';g.beginPath();g.ellipse(X,Y,s,s*.7,0,0,6.283);g.fill()}continue}
+  g.globalAlpha=.4*a;g.fillStyle='#7a2a10';g.beginPath();g.ellipse(b.x,b.y,b.r,b.r*.62,0,0,6.283);g.fill();
   for(let i=0;i<6;i++){const k=i*1.05+b.x,q=(C.t*2.2+i*.37)%1,X=b.x+Math.cos(k)*b.r*.62,Y=b.y+Math.sin(k)*b.r*.36-q*9,s=(1-q)*3.4+.6;g.globalAlpha=a*(1-q*.7);g.fillStyle=q<.35?'#ffe08a':q<.7?'#ff9a3c':'#c8441c';g.fillRect(X-s/2,Y-s/2,s,s)}}g.globalAlpha=1}
 
 /* ---------- mejoras de habilidad en combate: antes de usarla (devuelve las cifras) y después ---------- */
@@ -164,4 +167,6 @@ function trasHab(k,p,cs){const S2=A2();
 /* golpe de Paso de sombra: lo llama usarHab2 con el enemigo golpeado */
 function trasSombra(e,p,cs){if(hm('som_corro'))for(const o of C.en)if(o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<54)golpe(o,20*cs.dano,'#5ce1ff');
  if(hm('som_cadena')&&e.hp<=0)p.hab=.15}
+/* el chorro de la válvula borra las balas que toca */
+function limpiaBalas(){for(const b of C.bl)if(b.limpia)for(const q of C.eb)if(q.life>0&&Math.hypot(q.x-b.x,q.y-b.y)<11){q.life=0;C.vapBalas=(C.vapBalas||0)+1;C.fx.push({x:q.x,y:q.y,vx:0,vy:0,life:.15,col:'#e8f0f4',big:1})}}
 function borraBalas(x,y,r){for(const b of C.eb)if(Math.hypot(b.x-x,b.y-y)<r){b.life=0;C.fx.push({x:b.x,y:b.y,vx:0,vy:0,life:.2,col:'#dfe4f3',big:1})}}
