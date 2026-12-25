@@ -110,9 +110,13 @@ function raster(w,h,P,flash=false){const W2=(w+2)*R,H2=(h+2)*R,N=W2*H2,id=new In
  x.putImageData(im,0,0);return c}
 /* el acabado a tinta de raster(): id dice qué pieza hay en cada punto y tv su luz */
 function entinta(W2,H2,id,tv,d,P,G,E,flash){const TN=hex(TINTA_N),N=W2*H2,gr=Math.max(1,Math.round(Math.sqrt(E)*1.15)),dentro=Math.round((E-1)*1.1),pon=(n,c)=>{const a=n*4;d[a]=c[0];d[a+1]=c[1];d[a+2]=c[2];d[a+3]=255};
- const tapa=(q,k)=>q>k&&G(q)!==G(k)&&!P[q].o.glow&&!P[q].o.n&&!P[q].sm,DISCO=[];for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++)if(x*x+y*y<=10&&(x||y))DISCO.push([x,y]);
- for(let j=0;j<H2;j++)for(let i=0;i<W2;i++){const n=j*W2+i,k=id[n];
-  if(k<0){let q=0;for(const[x,y]of DISCO){const X=i+x,Y=j+y;if(X<0||Y<0||X>=W2||Y>=H2)continue;const m=id[Y*W2+X];if(m>=0&&!P[m].o.glow){q=2;break}if(m>=0&&x*x+y*y<3)q=1}if(q)pon(n,TN);continue}
+ /* por pieza: a qué grupo pertenece, si tapa a otras y hasta dónde arroja sombra (se mira millones de veces en un dibujo grande) */
+ const NP=P.length,GR=new Int32Array(NP),TP=new Uint8Array(NP),SL=new Float32Array(NP),GI=new Map();let smx=0;for(let q=0;q<NP;q++){const g=G(q);if(!GI.has(g))GI.set(g,GI.size);GR[q]=GI.get(g);TP[q]=!P[q].o.glow&&!P[q].o.n&&!P[q].sm?1:0;SL[q]=P[q].sl||0;if(TP[q]&&SL[q]>smx)smx=SL[q]}
+ const tapa=(q,k)=>q>k&&TP[q]&&GR[q]!==GR[k],DISCO=[];for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++)if(x*x+y*y<=10&&(x||y))DISCO.push([x,y]);
+ /* solo se recorre el rectángulo con dibujo; el contorno de fuera se estampa desde el borde, no se busca punto por punto */
+ let x0=W2,x1=-1,y0=H2,y1=-1;for(let j=0;j<H2;j++){const f=j*W2;let a=0;while(a<W2&&id[f+a]<0)a++;if(a===W2)continue;let b=W2-1;while(id[f+b]<0)b--;if(a<x0)x0=a;if(b>x1)x1=b;if(j<y0)y0=j;y1=j}
+ for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const n=j*W2+i,k=id[n];if(k<0)continue;
+  if(i>0&&id[n-1]<0||i<W2-1&&id[n+1]<0||j>0&&id[n-W2]<0||j<H2-1&&id[n+W2]<0){const lz=P[k].o.glow;for(let u=0;u<DISCO.length;u++){const x=DISCO[u][0],y=DISCO[u][1],X=i+x,Y=j+y;if(X<0||Y<0||X>=W2||Y>=H2||lz&&x*x+y*y>=3)continue;const m=Y*W2+X;if(id[m]<0)pon(m,TN)}}
   if(flash){pon(n,[255,255,255]);continue}
   const p=P[k],o=p.o;
   if(o.glow){pon(n,id[n-1]===k&&id[n+1]===k&&id[n-W2]===k&&id[n+W2]===k?nucleo(vivoC(p.c)):hex(vivoC(p.c)));continue}
@@ -123,7 +127,7 @@ function entinta(W2,H2,id,tv,d,P,G,E,flash){const TN=hex(TINTA_N),N=W2*H2,gr=Mat
   const l=tv[n],RP=rampaT(p.c);
   if(o.t!=null)ti=o.t<.2?0:o.t<.45?1:o.t<.68?2:o.t<.88?3:4;
   else{ti=l>.98?4:l>.7?3:l>.36?2:1;
-   /* sombra arrojada, de un solo escalón */if(MOTOR.somb&&!o.n&&!p.sm&&ti>0){const L=Math.min(12*E,60);for(let s=2;s<=L;s++){const dx=Math.round(s*.7);if(i<dx||j<s)break;const q=id[n-s*W2-dx];if(q>=0&&tapa(q,k)&&s<=P[q].sl){ti=Math.max(0,ti-1);break}}}}
+   /* sombra arrojada, de un solo escalón */if(MOTOR.somb&&!o.n&&!p.sm&&ti>0){const L=Math.min(12*E,60,smx),kg=GR[k];for(let s=2;s<=L;s+=s<12?1:2){const dx=(s*.7+.5)|0;if(i<dx||j<s)break;const q=id[n-s*W2-dx];if(q>k&&TP[q]&&s<=SL[q]&&GR[q]!==kg){ti=Math.max(0,ti-1);break}}}}
   pon(n,RP[ti])}}
 const T=(P,dx,dy)=>P.map(p=>{const q=[...p];if(q[0]==='p')q[1]=q[1].map((v,i)=>v+(i%2?dy:dx));else{q[1]+=dx;q[2]+=dy;if(q[0]==='l'){q[3]+=dx;q[4]+=dy}}return q});
 const RE=(P,map)=>P.map(p=>p.map(v=>typeof v==='string'&&map[v]?map[v]:v));
