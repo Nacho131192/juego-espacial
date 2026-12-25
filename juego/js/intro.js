@@ -15,16 +15,18 @@ const TIRAS=[['ojorojo','ojo'],['leviatan','anciano'],['enjambre','colmenamadre'
 async function prepara(){const cede=()=>new Promise(r=>setTimeout(r,0));A.jefes=[];for(const[c,k]of TIRAS){const im=granT(k,190,250);A.jefes.push(im&&filoT(im,'#ffffff',3));await cede()}TITULO.empezar();while(!TITULO.listo)await new Promise(r=>setTimeout(r,20))}
 
 /* ================= planos ================= */
-/* el sello de Single Seater Games: un anillo y un monoplaza, a dos tintas */
-const MONO=[0,-17,4,-6,5,2,12,8,12,12,5,10,3,14,-3,14,-5,10,-12,12,-12,8,-5,2,-4,-6],CABINA=[0,-7,2,-2,0,2,-2,-2];
-function planoSello(t){f.fillStyle='#050409';f.fillRect(0,0,W,H);const cx=W/2,cy=142,k=entraT((t-T.sello)/(T.posa-T.sello)),u=t-T.posa;
+/* el sello de Meteor Wake Studio: un meteoro atraviesa un anillo y deja tres surcos, a dos tintas */
+const ROCA=[[[-9,-4,-3,-10,6,-9,11,-1,8,8,-1,11,-9,6],'#ffffff'],[[-1,11,8,8,11,-1,4,1,1,6],'#2fd6ff'],[[-5,-3,-2,-6,1,-5,0,-1,-4,0],'#050409']];
+/* los surcos, de la roca hacia atrás; los dos primeros solo recortan el anillo. l: cuánto se alargan */
+const SURCOS=l=>[[[4,-15,-96*l,-20,-60*l,-8,4,-3],0],[[4,18,-96*l,24,-60*l,9,4,4],0],[[4,-13,-84*l,-13,-50*l,-7,4,-6],'#ffffff'],[[4,-4,-112*l,0,4,4],'#2fd6ff'],[[4,13,-84*l,13,-50*l,7,4,6],'#ffffff']];
+function planoSello(t){f.fillStyle='#050409';f.fillRect(0,0,W,H);const cx=W/2,cy=138,GI=.62,k=entraT((t-T.sello)/(T.posa-T.sello)),u=t-T.posa;
  if(u>0)rayasT(f,cx,cy,40,64+entraT(u/.3)*26,420,'#17131f',5,0,1.6);
- const q=entraT(u/.22);if(u>0){f.fillStyle='#ffffff';f.beginPath();f.arc(cx,cy,44*q,0,6.284);f.fill();f.fillStyle='#050409';f.beginPath();f.arc(cx,cy,37*q,0,6.284);f.fill()}
- /* el monoplaza entra en curva y se clava en el centro */
- const a=(1-k)*3.2,r=(1-k)*330,x=cx-Math.cos(a)*r,y=cy+Math.sin(a)*r*.5;f.save();f.translate(x,y);f.rotate(.62+(1-k)*1.4);f.scale(1.9,1.9);if(k<1)estelaT2(-0,13,40*(1-k)+6,t);figT(f,MONO);f.fillStyle='#ffffff';f.fill();figT(f,CABINA);f.fillStyle='#2fd6ff';f.fill();f.restore();
- if(t>T.letras){const e=1.35-.35*entraT((t-T.letras)/.14);f.save();f.translate(cx,244);f.scale(e,e);f.font='38px "Jersey 10"';f.textAlign='center';f.fillStyle='#ffffff';f.fillText('Single Seater Games',0,0);f.restore()}
+ const q=entraT(u/.22);if(u>0){f.fillStyle='#ffffff';f.beginPath();f.arc(cx,cy,46*q,0,6.284);f.fill();f.fillStyle='#050409';f.beginPath();f.arc(cx,cy,39*q,0,6.284);f.fill()}
+ /* entra de abajo a la izquierda, con la estela larga, y se clava en el centro */
+ const r=(1-k)*430,x=cx-Math.cos(GI)*r,y=cy+Math.sin(GI)*r;f.save();f.translate(x,y);f.save();f.rotate(-GI);for(const[p,c]of SURCOS(1+(1-k)*2.4)){if(!c&&u<=0)continue;figT(f,p);f.fillStyle=c||'#050409';f.fill()}f.restore();
+ f.translate(8,-6);f.rotate((1-k)*2.6);f.scale(2.1,2.1);for(const[p,c]of ROCA){figT(f,p);f.fillStyle=c;f.fill()}f.restore();
+ if(t>T.letras){const e=1.35-.35*entraT((t-T.letras)/.14);f.save();f.translate(cx,248);f.scale(e,e);f.font='38px "Jersey 10"';f.textAlign='center';f.fillStyle='#ffffff';f.fillText('Meteor Wake Studio',0,0);f.restore()}
  tapaT(f,(t-T.finS+.22)/.22)}
-const estelaT2=(x,y,l,t)=>{for(const[c,w,q]of[['#ff8a2a',4,1],['#ffd91a',2.6,.7],['#ffffff',1.2,.4]]){f.fillStyle=c;f.beginPath();f.moveTo(x-w,y);f.lineTo(x+w,y);f.lineTo(x,y+l*q*(1+.15*Math.sin(t*40)));f.fill()}};
 /* la nave cruza un brochazo de nebulosa, y detrás pasa algo mucho más grande */
 function planoNave(t){const u=t-T.nave;f.fillStyle='#050409';f.fillRect(0,0,W,H);brochazoT(f,340-u*16,210,380,92,-.16,'#0c2c50',4);brochazoT(f,300-u*24,196,280,38,-.16,'#1c5f9e',7);{const r=rngE(12);for(let i=0;i<150;i++){const z=r(),X=((r()*W-u*(10+z*46))%W+W)%W,Y=r()*H;f.fillStyle=z>.7?'#ffffff':'#6a6284';const q=z>.9?2:1;f.fillRect(X,Y,q+(z>.8?u*3:0),q)}}
  ballenaT(f,W+240-u*330,60+Math.sin(u)*6,1.5,'#050409','#2b2438',.05);
@@ -114,7 +116,7 @@ const PUERTA={dur:.55};
 function pintaPuerta(t,{listo,pide,kc}){f.setTransform(R,0,0,R,0,0);f.globalAlpha=1;f.globalCompositeOperation='source-over';f.imageSmoothingEnabled=false;TITULO.parpado(1);TITULO.dibuja(f,t,true);
  const tactil=typeof TACTIL!=='undefined'&&TACTIL,espera=pide&&!listo,conf=kc>=0,on=conf?OPC.calma||Math.floor(kc/.07)%2:!espera,msg=espera?'Un momento…':tactil?'Toca para empezar':'Pulsa para empezar';
  f.save();f.translate(W/2,286);f.rotate(-.045);const e=1+(conf||OPC.calma?0:Math.sin(t*3)*.018);f.scale(e,e);f.font='34px "Jersey 10"';f.textAlign='center';const w=f.measureText(msg).width+58;figT(f,[-w/2+12,-27,w/2+4,-27,w/2-12,13,-w/2-4,13]);f.fillStyle=on?'#ffd91a':conf?'#ffffff':'#2b2438';f.fill();f.fillStyle=on||conf?'#000000':'#b3acc6';f.fillText(msg,0,2);f.restore();
- const pq=(s,x,al,c='#857d9c')=>{f.font='11px "Jersey 10"';f.textAlign=al;f.fillStyle=c;f.fillText(s,x,H-14)};pq('Mejor con sonido',W/2,'center','#b3acc6');pq('© 2026 Single Seater Games',W-18,'right');if(typeof VERSION!=='undefined')pq('Versión '+VERSION,18,'left');
+ const pq=(s,x,al,c='#857d9c')=>{f.font='11px "Jersey 10"';f.textAlign=al;f.fillStyle=c;f.fillText(s,x,H-14)};pq('Mejor con sonido',W/2,'center','#b3acc6');pq('© 2026 Meteor Wake Studio',W-18,'right');if(typeof VERSION!=='undefined')pq('Versión '+VERSION,18,'left');
  if(!listo){const n=Math.floor(t*4)%5;for(let i=0;i<4;i++){const x=W/2-29+i*16;figT(f,[x+3,318,x+12,318,x+9,324,x,324]);f.fillStyle=i<n?'#ffffff':'#2b2438';f.fill()}}
  if(conf)tapaT(f,(kc-.25)/.3)}
 

@@ -19,16 +19,16 @@ bash herramientas/trailer/todo.sh carpeta
 
 | Archivo | Formato | Duración | Uso | Prioridad |
 |---|---|---|---|---|
-| `master.mp4` | 16:9 · 1920 × 1080 · 60 | 1:30 | YouTube, web, presentación, ficha de tienda | 1 |
+| `master.mp4` | 16:9 · 1920 × 1080 · 60 | 1:25 | YouTube, web, presentación, ficha de tienda | 1 |
 | `vertical.mp4` | 9:16 · 1080 × 1920 · 60 | 0:30 | TikTok, Reels, Shorts | 1 |
 | `teaser.mp4` | 16:9 · 60 | 0:30 | Avance, X, Discord, anuncio previo en YouTube | 2 |
 | `bucle.mp4` | 4:5 · 1080 × 1350 · 60 | 0:12, sin costura | X, Discord, Instagram. Se entiende sin sonido | 2 |
 | `A_9x16`, `A_4x5`, `A_1x1` | tres formatos | 0:15 | Anuncio A: gancho de historia (la voz de Ojo Rojo) | 2 |
 | `B_9x16`, `B_4x5`, `B_1x1` | tres formatos | 0:15 | Anuncio B: gancho de cifras («28 armas… Una vida.») | 2 |
-| `sin_textos.mp4` | 16:9 | 1:30 | Doblaje, traducción y prensa. Conserva el logotipo y lo que ya va dentro del juego: las cartas (0:24) y sus onomatopeyas | 3 |
+| `sin_textos.mp4` | 16:9 | 1:25 | Doblaje, traducción y prensa. Conserva el logotipo y lo que ya va dentro del juego: las cartas (0:24) y sus onomatopeyas | 3 |
 | `limpia.mp4` | 16:9 | 0:20 | Pantalla final de YouTube, con sitio para los recuadros | 3 |
 | `*.es.srt`, `*.en.srt` | texto | — | Subtítulos en español e inglés de las piezas con voz | 2 |
-| `pistas/master/*.wav` | 48 kHz · 24 bits | 1:30 | Voz, efectos, transiciones, música y ambiente por separado | 3 |
+| `pistas/master/*.wav` | 48 kHz · 24 bits | 1:25 | Voz, efectos, transiciones, música y ambiente por separado | 3 |
 
 ### Qué es cada imagen
 
@@ -48,6 +48,7 @@ bash herramientas/trailer/todo.sh carpeta
 | Campo | Valor |
 |---|---|
 | Juego | La Sombra del Leviatán, versión 0.66.0, en desarrollo |
+| Estudio | Meteor Wake Studio |
 | Género | Roguelite de acción: combate en tierra y abordajes por oleadas, combate de naves y mapa de rutas |
 | Plataforma | Navegador, en ordenador y móvil. Gratis |
 | Idioma | Español. `[PENDIENTE DE CONFIRMAR]` versión en inglés del juego |
@@ -60,7 +61,7 @@ bash herramientas/trailer/todo.sh carpeta
 
 | Referencia | Qué se toma | Qué se evita |
 |---|---|---|
-| *Hades II*, tráiler de lanzamiento (The Line, 1:30, animación 2D) | Que cada corte herede el movimiento del anterior; acercarse más de lo que deja la cámara del juego. Misma duración que el máster | Que casi no se vea juego: aquí hay partida en el primer segundo, y desde el 0:16 el hueco más largo sin ella, antes del cierre, es de ocho segundos |
+| *Hades II*, tráiler de lanzamiento (The Line, 1:30, animación 2D) | Que cada corte herede el movimiento del anterior; acercarse más de lo que deja la cámara del juego. Casi la misma duración | Que casi no se vea juego: aquí hay partida en el primer segundo, y desde el 0:16 el hueco más largo sin ella, antes del cierre, es de ocho segundos |
 | *Dead Cells*, «Kill. Die. Learn. Repeat.» | Contar la muerte repetida como un chiste y no como un castigo. De ahí sale «Morirás. Volverás más fuerte.» | El chiste largo: aquí son tres segundos |
 | *Hi-Fi Rush*, anuncio | Todo cae en el pulso: corte, rótulo y golpe son el mismo suceso | Presumir de ritmo: esto no es un juego musical |
 | *Borderlands*, presentaciones de personaje | Congelar la acción, color plano y nombre enorme. Es la tarjeta de los 34 jefes, que el juego ya usa | El texto humorístico bajo el nombre: no da tiempo a leerlo |
@@ -87,8 +88,7 @@ Un pulso es medio segundo; un compás, dos. Los cortes caen en el pulso.
 | 0:52–1:00 | 34 jefes | Cuatro presentaciones, mosaico de doce y cuatro peleas; se congela | «34 jefes» y sus nombres | Escalada |
 | 1:00–1:06 | Giro | Silencio. El Guardián te mira | «…Otra vez.» «Morirás.» «Volverás más fuerte.» | Qué es un roguelite, sin decirlo |
 | 1:06–1:18 | Clímax | Todo a la vez con el tema del Leviatán; se abre la puerta; la nave ante el ojo; se cierra el iris | — | Asombro |
-| 1:18–1:24 | Título | El ojo se abre en la portada del juego | La sombra del Leviatán · Juega gratis | Llamada |
-| 1:24–1:30 | Puntada | El Comprador, a oscuras | «La carta ha cruzado la Frontera.» «Se ha abierto.» | Pregunta para el siguiente |
+| 1:18–1:25 | Título | El ojo se abre en la portada del juego y ahí se acaba | La sombra del Leviatán · Juega gratis · Meteor Wake Studio | Llamada |
 
 ---
 
@@ -131,9 +131,7 @@ El guion exacto es `herramientas/trailer/partitura.js`: de ahí leen la imagen, 
 | 1:12.0 | 2,5 | MOTOR | La puerta se abre | Avanza hacia la luz | Puerta |
 | 1:14.5 | 3,0 | MOTOR | La nave cruza ante el ojo; iris | Avance lento | Canto de ballena; se va la batería |
 | 1:17.5 | 0,5 | — | Negro | — | Silencio |
-| 1:18.0 | 6,0 | GRAFISMO | Portada, título y llamada | Se abre el párpado | **Golpe 3.** Se cierra el motivo |
-| 1:24.6 | 4,6 | MOTOR | El Comprador enciende los ojos | Avance lento | Voz lejana; tres notas de cristal |
-| 1:29.2 | 0,8 | — | Negro | — | Un golpe |
+| 1:18.0 | 7,0 | GRAFISMO | Portada, título y llamada | Se abre el párpado | **Golpe 3.** Se cierra el motivo |
 
 ### Notas de captura
 
@@ -166,9 +164,9 @@ Todo se sintetiza con el motor del juego (`banda.js`). 120 pulsos por minuto; la
 | Ambiente | Un fondo grave de casco de nave | — |
 
 - **Golpes:** 0:16, 1:06 y 1:18. Los tres llegan tras un silencio.
-- **Silencios:** 0:02, 0:15,5, 1:00, 1:17,5 y 1:24. Son lo que hace grande lo que viene después.
+- **Silencios:** 0:02, 0:15,5, 1:00 y 1:17,5. Son lo que hace grande lo que viene después.
 - **Motivo:** la melodía de la portada solo se oye entera al final. Empieza en 1:06 y se resuelve con el título.
-- **Voz nueva:** ninguna. Se reutilizan nueve grabaciones.
+- **Voz nueva:** ninguna. Se reutilizan ocho grabaciones.
 
 | Destino | Sonoridad | Pico real |
 |---|---|---|
@@ -245,7 +243,8 @@ El máster sin textos, las pistas separadas y los `.srt` permiten hacer otro idi
 - **Música y efectos.** Sintetizados por el juego: sin licencias de terceros.
 - **Letras.** Jersey 10 e IBM Plex Sans Condensed, las dos con licencia abierta OFL.
 - **Edad.** `[PENDIENTE DE CONFIRMAR]`. Hipótesis: PEGI 12 (violencia de fantasía sin sangre). En la web no es obligatorio; en una tienda, sí.
-- **Rótulo de desarrollo.** «Juego en desarrollo» sale en el título del máster.
+- **Estudio y desarrollo.** «Meteor Wake Studio · Juego en desarrollo» sale en el título del máster.
+- **Nombre del estudio.** Mirado el 25-12-2026: nadie lo usa en Steam, YouTube, GitHub ni buscadores, y `meteorwakestudio.com` está libre. `meteorwake.com`, a secas, es de otra persona desde 2004. `[PENDIENTE DE CONFIRMAR]` a mano en el buscador de marcas (tmdn.org/tmview) y en itch.io, que no admiten consultas automáticas.
 
 ## Preguntas por cerrar
 
@@ -254,4 +253,3 @@ El máster sin textos, las pistas separadas y los `.srt` permiten hacer otro idi
 3. ¿Habrá versión en inglés del juego? De eso depende que merezca la pena el tráiler en inglés.
 4. ¿Se lanza como «ya se puede jugar» o se espera a la 1.0?
 5. ¿Se quiere entrar en Steam o itch.io? Valve recomienda que el primer vídeo sea casi todo partida y que se vea el marcador; en el máster la partida ocupa algo más de un tercio y el marcador está oculto. Haría falta una variante.
-6. ¿Vale la pena la puntada del Comprador, o prefieres acabar en el título?

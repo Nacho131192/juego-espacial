@@ -9,8 +9,9 @@ Plan completo en [plan-mejoras.md](plan-mejoras.md). Las ocho fases están hecha
 - el mando de verdad (se ha probado con uno simulado) y las bandas en un móvil de verdad;
 
 ## Hecho: el tráiler
-Doce vídeos (máster de 1:30, teaser, vertical, bucle, seis anuncios, sin textos y fondo limpio) y su documento, [trailer.md](trailer.md). **Queda**:
-- que alguien lo escuche, y las seis preguntas del final del documento (dirección que se enseña, licencia de las voces, inglés, fecha, tienda y la puntada);
+Doce vídeos (máster de 1:25, teaser, vertical, bucle, seis anuncios, sin textos y fondo limpio) y su documento, [trailer.md](trailer.md). **Queda**:
+- que alguien lo escuche, y las cinco preguntas del final del documento (dirección que se enseña, licencia de las voces, inglés, fecha y tienda);
+- registrar `meteorwakestudio.com` y los perfiles del estudio, y buscar «Meteor Wake» en el registro de marcas;
 - si se entra en Steam, una variante con más partida y el marcador a la vista.
 
 ## Hecho: el sonido entero, rehecho (0.65.0)

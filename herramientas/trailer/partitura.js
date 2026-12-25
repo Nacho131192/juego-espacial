@@ -41,9 +41,9 @@ const PIEZAS=(()=>{
   B.tit(a,b,'La sombra del',x,y-t*.74,t*.46,{ali:al,giro:0,col:'#7fe6ff',mudo:1,fijo:1});B.tit(a+.12,b,'Leviatán',x,y,t,{ali:al,giro:0,fuerte:1,fijo:1})};
 
  /* =====================================================================================
-    MÁSTER · 16:9 · 90 s
+    MÁSTER · 16:9 · 85 s
     ===================================================================================== */
- function master(){const B=nueva(1920,1080,90),b=n=>n*.5,F=B.TODO,NA=A('ojorojo');
+ function master(){const B=nueva(1920,1080,85),b=n=>n*.5,F=B.TODO,NA=A('ojorojo');
   /* 0:00 gancho: cuatro golpes, uno por pulso. Sin sonido ya se entiende: piratas, espacio, monstruos, tinta */
   B.mus(0,'gancho');B.lleno(0,2,[[0,j('ca_colmenamadre',.42,{f:[.64,.2],z0:2.3,z1:1.8})]]);
   const G=pag(B,[[1,[1]],[1.1,[1,1.15]]],1);
@@ -92,11 +92,9 @@ const PIEZAS=(()=>{
   B.lleno(72,74.5,[[72,ci('puerta',1.4,{z0:1,z1:1.35,f:[.5,.5],vel:1.7})]]);B.son(72,'puertaG',1);B.lleno(74.5,77.5,[[74.5,ci('ojo',1.6,{z0:1,z1:1.12,lin:1,f:[.56,.5]})]]);B.trama(74.5,.3,'#ffffff');B.golpe(74.5,7);B.son(74.5,'impactoG',1);B.son(74.6,'canto',.8);
   B.f(77,77.55,(g,u)=>irisT(g,358,180,Math.max(0,400*(1-Math.pow(u/.5,2))),640,360),{quieto:1});B.negro(77.5,78);
   /* 1:18 título y llamada */
-  B.mus(78,'titulo',{hasta:84});B.lleno(78,84,[[78,portada(B,{abre:1})]]);B.golpe(78,5);B.son(78,'impactoG',1.1);logo(B,78.5,84);
-  B.tit(80.5,84,'Juega gratis',34,262,40,{losa:NA,giro:-.03,mudo:1});B.son(80.5,'impacto',.8);B.lin(81,84,'En tu navegador · Ordenador y móvil',36,292,18,{giro:-.03,mudo:1});B.son(81,'trazo',.5);B.lin(81.5,84,'Juego en desarrollo',628,346,11,{ali:'right',mudo:1,fondo:'#05040900',col:'#b8b0c8'});
-  /* 1:24 y una puntada: el Comprador */
-  B.negro(84,84.6);B.mus(84,'coda',{hasta:90});B.lleno(84.6,89.2,[[84.6,ci('comprador',2.4,{z0:1.02,z1:1.25,f:[.5,.42],lin:1})]]);B.voz(84.95,'cine2/a3_com',0,2.1,'La carta ha cruzado la Frontera.','El Comprador',{radio:.4});B.voz(87.2,'cine2/a3_com',3.1,1.05,'Se ha abierto.','El Comprador',{radio:.4});
-  B.boc(85.05,87.1,'La carta ha cruzado la Frontera.',318,286,300,{narra:0,ali:'center',tam:16});B.boc(87.25,89.2,'Se ha abierto.',318,286,300,{ali:'center',tam:18});B.negro(89.2,90);B.son(89.2,'impactoG',.9);return B}
+  B.mus(78,'titulo',{hasta:84.5});B.lleno(78,85,[[78,portada(B,{abre:1})]]);B.golpe(78,5);B.son(78,'impactoG',1.1);logo(B,78.5,85);
+  B.tit(80.5,85,'Juega gratis',34,262,40,{losa:NA,giro:-.03,mudo:1});B.son(80.5,'impacto',.8);B.lin(81,85,'En tu navegador · Ordenador y móvil',36,292,18,{giro:-.03,mudo:1});B.son(81,'trazo',.5);B.lin(81.5,85,'Meteor Wake Studio · Juego en desarrollo',628,346,11.5,{ali:'right',mudo:1,fondo:'#05040900',col:'#b8b0c8'});
+  B.negro(84.5,85,{fun:.35});return B}
 
  /* =====================================================================================
     PIEZAS CORTAS: no son recortes del máster, son otra página. De pie, las viñetas se apilan y el rótulo va en la calle del medio,
