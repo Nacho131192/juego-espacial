@@ -29,7 +29,7 @@ function toma(A,X,Y){X=lim(X-.5,0,W-1.001);Y=lim(Y-.5,0,H-1.001);const i=X|0,j=Y
 /* barro cuarteado: distancia a la junta más cercana entre placas */
 function junta(X,Y){const T=9.5,ix=Math.floor(X/T),iy=Math.floor(Y/T);let a=1e9,b=1e9;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const cx=ix+i,cy=iy+j,d=Math.hypot((cx+.5+(h2r(cx,cy)-.5)*.86)*T-X,(cy+.5+(h2r(cx+71,cy+13)-.5)*.86)*T-Y);if(d<a){b=a;a=d}else if(d<b)b=d}return b-a}
 /* trama de puntos de imprenta para el cómic: umbral de 0 a 1 */
-const punto=(i,j)=>.5+.25*(Math.cos((i+j)*.5712)+Math.cos((i-j)*.5712));
+const tramaP=(i,j)=>.5+.25*(Math.cos((i+j)*.5712)+Math.cos((i-j)*.5712));
 
 /* ---------- restos: se dibujan con el motor del juego ---------- */
 const HUESO_='#c8b48e';
@@ -47,7 +47,7 @@ function pintaSuelo(est,sem=11){const T=relieve(sem),pal=PAL_S[est],np=pal.lengt
  /* fisuras con brillo: solo en el estilo de luz */
  const fis=[];if(est==='B'){const rnd=rngE(sem+5);for(let k=0;k<6;k++){let X=70+k*96+rnd()*40,Y=k%2?278+rnd()*30:92+rnd()*46;const L=[[X,Y]];let a=rnd()*6.28;for(let s=0;s<6;s++){a+=(rnd()-.5)*1.5;X+=Math.cos(a)*9;Y+=Math.sin(a)*6;L.push([X,Y])}fis.push(L);luces.push([L[3][0],L[3][1],58,'#ff6a2a'],[L[1][0],L[1][1],30,'#ffb347'])}}
  for(let j=0;j<AH;j++){const Y=(j+.5)/R;for(let i=0;i<AW;i++){const X=(i+.5)/R,e=toma(T.borde,X,Y),a=(j*AW+i)*4;let t,col=null;
-   const med=comic?1-punto(i,j):(BY[((j>>1&3)<<2)|(i>>1&3)]+.5)/16;
+   const med=comic?1-tramaP(i,j):(BY[((j>>1&3)<<2)|(i>>1&3)]+.5)/16;
    if(e>0){/* la meseta de los bordes */
     if(j-cima[i]!==1&&cima[i]!==j-1&&j>0){/* nada */}
     cima[i]=j;t=(comic?.16:est==='B'?.1:.2)+toma(T.luz,X,Y)*.11+(ruidoR(X*.35,Y*.35)-.5)*(comic?.05:.16);

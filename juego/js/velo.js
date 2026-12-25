@@ -597,7 +597,8 @@ Object.assign(LLEGADAS,{memoria:(n,av)=>{const M=MEMORIAS[n.mem??(n.mem=n.id%MEM
   {t:'Mirar hasta el final (+8 de resonancia)',ef:()=>{cambiaRes(8);P.memorias=(P.memorias||0)+1;return M.fin}},
   {t:'Guardar la memoria en la carta (+5 de resonancia y un artefacto)',ef:()=>{cambiaRes(5);dar(P,{artefactos:1});P.memorias=(P.memorias||0)+1;return'La carta se queda con un brillo nuevo. '+M.fin}},
   {t:'Arrancar el cristal para venderlo (+60 CR, −20 de resonancia)',ef:()=>{cambiaRes(-20);dar(P,{cr:60});return'El cristal se apaga en tus manos. El Archivo entero se queda en silencio un momento.'}}],img)}});
-function memoriasArchivo(nodos){const L=nodos.filter(q=>q.col>=1&&q.col<=6&&['mercante','pecio','planeta','evento','tormenta','base'].includes(q.tipo)).sort(()=>Math.random()-.5);
+/* siempre tres: si el sector sale con pocos nodos corrientes, se convierten otros de paso */
+function memoriasArchivo(nodos){const de=t=>nodos.filter(q=>q.col>=1&&q.col<=6&&t.includes(q.tipo)).sort(()=>Math.random()-.5),L=[...de(['mercante','pecio','planeta','evento','tormenta','base']),...de(['patrulla','nebciega','faro','arena','contrab','refugio','negro'])];
  for(let i=0;i<3&&i<L.length;i++){L[i].tipo='memoria';L[i].mem=i}}
 
 /* el Archivo: estanterías de cristal, glifos que se encienden y memorias proyectadas en el aire */

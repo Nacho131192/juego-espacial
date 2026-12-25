@@ -21,10 +21,10 @@ function elige(e){PIEZAS.forEach((k,i)=>MIX[k]=e==='M'?MEZCLA[i]:e);refresca();p
 function prepara(){const s=MIX.suelo;if(s!=='0'&&!SUELOS[s])SUELOS[s]=pintaSuelo(s)}
 /* explosiones y figuras por adelantado, a ratos, para que no haya tirones */
 let cola=[];function precarga(){cola=[];for(const e of['A','B','C']){for(const r of[14,24,34])for(const v of[0,1])cola.push(()=>explosionF(e,r,v));for(const k of['cap','c_gorm','c_vex','c_sira','pir','tir','bug','granadero','bruto'])if(spr[k])cola.push(()=>figuraL(k,e))}}
-const[L0,X0]=(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return[c,hiCanvas(c)]})();
+const[LCMP,X0]=(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return[c,hiCanvas(c)]})();
 let tLab=0,aHud=0;const TIEMPOS=[];
 function cuadro(ahora){requestAnimationFrame(cuadro);const dt=Math.min(.05,(ahora-tLab)/1000);tLab=ahora;if(!listoLab)return;try{
- if(!PARADO)paso(dt*LENTO);const a=performance.now();pinta(G,MIX);if(COMPARA){pinta(X0,TODO0);G.save();G.setTransform(1,0,0,1,0,0);G.beginPath();G.rect(0,0,corte*LZ_W,LZ_H);G.clip();G.drawImage(L0,0,0,LZ_W,LZ_H);G.restore()}
+ if(!PARADO)paso(dt*LENTO);const a=performance.now();pinta(G,MIX);if(COMPARA){pinta(X0,TODO0);G.save();G.setTransform(1,0,0,1,0,0);G.beginPath();G.rect(0,0,corte*LZ_W,LZ_H);G.clip();G.drawImage(LCMP,0,0,LZ_W,LZ_H);G.restore()}
  TIEMPOS.push(performance.now()-a);if(TIEMPOS.length>120)TIEMPOS.shift();
  if((aHud+=dt)>.08){aHud=0;actMarcador()}if(cola.length)cola.shift()()}catch(e){console.error(e)}}
 const TODO0={suelo:'0',pers:'0',fx:'0',luz:'0',hud:'0'};let LZ_W,LZ_H;
@@ -32,7 +32,7 @@ const TODO0={suelo:'0',pers:'0',fx:'0',luz:'0',hud:'0'};let LZ_W,LZ_H;
 irTitulo=()=>{};
 (document.fonts?Promise.race([Promise.all([document.fonts.load('27px "Jersey 10"'),document.fonts.load('10px Silkscreen'),document.fonts.load('600 15px "IBM Plex Sans Condensed"')]),new Promise(r=>setTimeout(r,2500))]):Promise.resolve()).then(()=>{
  aplicaOpc=()=>{};UI.innerHTML='';
- LZ_W=L0.getAttribute?+L0.getAttribute('width')||W*R:W*R;LZ_H=LZ_W*H/W;const h=location.hash.slice(1);if(/^[0ABC]{5}$/.test(h))PIEZAS.forEach((k,i)=>MIX[k]=h[i]);else if(/^[0ABCM]$/.test(h))PIEZAS.forEach((k,i)=>MIX[k]=h==='M'?MEZCLA[i]:h);
+ LZ_W=LCMP.getAttribute?+LCMP.getAttribute('width')||W*R:W*R;LZ_H=LZ_W*H/W;const h=location.hash.slice(1);if(/^[0ABC]{5}$/.test(h))PIEZAS.forEach((k,i)=>MIX[k]=h[i]);else if(/^[0ABCM]$/.test(h))PIEZAS.forEach((k,i)=>MIX[k]=h==='M'?MEZCLA[i]:h);
  montaEscena();for(let i=0;i<420;i++)paso(1/60);for(const e of['A','B','C'])SUELOS[e]=pintaSuelo(e);precarga();refresca();$('#espera').remove();listoLab=true;requestAnimationFrame(cuadro);window.LISTO=1});
 /* mandos */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.est)elige(b.dataset.est);else if(b.dataset.pz){MIX[b.dataset.pz]=b.dataset.v;refresca();prepara()}

@@ -259,6 +259,7 @@ body.txt-grande .hud #hobj{font-size:calc(max(1.4cqw,11px)*var(--g1,1.22))}
 body.txt-grande .hud .cuota span{font-size:calc(max(1.35cqw,10.5px)*var(--g1,1.22))}
 body.txt-grande .hud .tr b{font-size:calc(max(2.4cqw,15px)*var(--g2,1.12))}
 body.txt-grande .hud .mio span{font-size:calc(max(1.3cqw,9px)*var(--g1,1.22))}
+body.txt-grande .hud .mio span.lg{font-size:calc(max(1.12cqw,8px)*var(--g1,1.22))}
 body.txt-grande .hud .combo{font-size:calc(max(1.35cqw,10px)*var(--g1,1.22))}
 body.txt-grande .hud .sin{font-size:calc(max(1.2cqw,9.5px)*var(--g1,1.22))}
 body.txt-grande .hud .br{font-size:calc(max(1.25cqw,10px)*var(--g1,1.22))}
@@ -341,3 +342,6 @@ body.txt-grande #ui #ficha-aviso .fa-cab .tag{font-size:calc(max(1.9cqw,13px)*va
 body.txt-grande #ui #ficha-aviso .fa-en .nota{font-size:calc(max(1.3cqw,11.5px)*var(--g1,1.22))}
 body.txt-grande #ui #ficha-aviso .fa-grito{font-size:calc(max(1.8cqw,13.5px)*var(--g2,1.12))}
 body.txt-grande #ui #ficha-aviso .fa-quien{font-size:calc(max(1cqw,9.5px)*var(--g1,1.22))}
+body.txt-grande.tactil #ui .hud .pausa{font-size:calc(10px*var(--g1,1.22))}
+body.txt-grande.tactil #ui .hud .hab{font-size:calc(max(1.5cqw,10px)*var(--g1,1.22))}
+body.txt-grande.tactil #ui .hud .hab>span:last-child{font-size:calc(max(1.5cqw,10px)*var(--g1,1.22))}
