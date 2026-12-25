@@ -354,7 +354,7 @@ const LARVAS_MAX=18;
 function larvaAliada(x,y,dmg,o={}){const L=C.larvasAl||(C.larvasAl=[]);if(L.length<LARVAS_MAX)L.push({x,y,dmg,t:4,pegada:null,mt:0,mord:0,...o})}
 ARMA_TIPOS.larva=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;const n=A.larvas||1;for(let i=0;i<n;i++)larvaAliada(p.x+p.face*8,p.y-2+(i-(n-1)/2)*12,dmg,{voraz:A.voraz,jauria:A.jauria,i});sfx('larva',p.x,evo(w))};
 /* el estoque: golpea en línea y salta a un segundo enemigo a menos de 60 */
-ARMA_TIPOS.estoque=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;
+ARMA_TIPOS.estoque=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;atacaT(p,'empuje',1);
  let d=dmg,cr=Math.random()<cs.crit;if(cr)d*=2;const v=A.ven*cs.dano*(1+.4*((w.a.t||1)-1)),pica=(e,q,u)=>{/* se marca antes del golpe: si muere de la estocada, también contagia */if(A.maldito)e.maldito=1;envenenar(e,u,A.topeVen);golpe(e,q,A.col,e===tg&&cr)},pts=[[p.x+p.face*6,p.y-4],[tg.x,tg.y]],hit=[tg];pica(tg,d,v);
  for(let i=0,de=tg;i<(A.saltos||1);i++){const o=near(de.x,de.y,C.en,A.saltos?84:60,q=>!hit.includes(q)&&q.hp>0);if(!o)break;hit.push(o);pica(o,d*.7,v*.7);pts.push([o.x,o.y]);C.saltoAgui=(C.saltoAgui||0)+1;de=o}
  (C.estocadas||(C.estocadas=[])).push({pts,t:.16,col:A.maldito?'#b8ff5a':A.col});sfx('aguijon',p.x,evo(w))};

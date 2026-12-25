@@ -2,7 +2,6 @@
    Usan el motor de cine-base.js, el reproductor de cine-a1.js y el puente del carguero de cine-a2a3.js:
    cinematicaPeli('c1', cb) y cinematicaPeli('c2', cb). Guion: docs/guion/03-enjambre.md.
    Colores de la campaña: ámbar enfermo, violeta de quitina y verde de colmena. La luz de la carta es verde (el Zumbido).
-   Las voces están en audio/voces/cine2 (herramientas/voces_cine2.py).
    C2 cambia con la partida: el plano de las dos luces solo sale si ya llevas el fragmento del Eco, y el de los colonos
    tiene tres versiones según cuántos hayas salvado. En la página de pruebas se fuerzan con ?eco=1&reflejo=1&colonos=N. */
 (()=>{

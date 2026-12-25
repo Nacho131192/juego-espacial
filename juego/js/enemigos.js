@@ -135,7 +135,7 @@ function dibujaMiras(g){for(const m of C.miras||[]){const k=1-m.t/1.05,b=(C.t*14
   g.fillStyle=g.strokeStyle;const d=m.r*(1.35-.35*k);for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]])g.fillRect(m.x+a*d-(a?4:.75),m.y+c*d*.8-(c?4:.75),a?8:1.5,c?8:1.5)}}
 
 /* proyectiles en arco (granadas y ácido) y charcos de ácido */
-function lanzarArco(x,y,tx,ty,tipo,dmg){tx=Math.max(14,Math.min(CW-14,tx));ty=Math.max(30,Math.min(CH-14,ty));C.arcos.push({x0:x,y0:y,tx,ty,t:0,dur:tipo==='granada'?1.15:.9,tipo,dmg,r:tipo==='granada'?30:20})}
+function lanzarArco(x,y,tx,ty,tipo,dmg){tiroEnT(x,y);tx=Math.max(14,Math.min(CW-14,tx));ty=Math.max(30,Math.min(CH-14,ty));C.arcos.push({x0:x,y0:y,tx,ty,t:0,dur:tipo==='granada'?1.15:.9,tipo,dmg,r:tipo==='granada'?30:20})}
 function actualizaNuevos(dt){const p=C.pl;
  for(const a of C.arcos){a.t+=dt;if(a.t<a.dur)continue;a.fin=1;
   if(a.tipo==='granada'){boom(a.tx,a.ty,22);sfx('explosion',a.tx);if(OPC.sacudida)C.shake=Math.max(C.shake,.12);

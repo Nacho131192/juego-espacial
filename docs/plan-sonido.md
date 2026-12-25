@@ -242,5 +242,5 @@ La mesa del capitán: papel, sellos y monedas. Lo que se gana sube; lo que se pi
 - Grabar una pelea para oírla: `node herramientas/sonido/grabar.js pelea.wav leviatan jefe 3 40`.
 
 ## Preguntas abiertas
-1. ¿Las películas siguen sin voz? Las 13 MB de `audio/voces/cine2` ya no se usan en el juego; se conservan hasta que lo digas.
+1. Las películas se quedan sin voz: Nacho mandó borrar las 13 MB de `audio/voces/cine2` (0.68.0). Están en el historial de git.
 2. ¿Alguna campaña te suena fuera de su mundo? Se puede cambiar su orquesta sin tocar las melodías.

@@ -1677,6 +1677,37 @@ const PRUEBAS={
   /* en el ordenador, nunca */
   const o=await abrir(b);await partida(o);const q=await o.evaluate(()=>{OPC.consejos=true;LEG.dedo=0;LEG.consejos=['combate','duelo'];combatir({...combateDe('mercante',1),mision:null},()=>{});C.t=9;for(let i=0;i<60;i++)GESTO.paso(1/30);return GESTO.activo});await o.cerrar();afirmar(q===null,'el guante sale en el ordenador');return p},
 
+ 'arranque ligero: cada dibujo se pinta la primera vez que hace falta, no al abrir el juego':async b=>{const p=await abrir(b);
+  const r=await p.evaluate(()=>{const K=Object.keys(REG_ARTE),hecho=(o,k)=>'value'in Object.getOwnPropertyDescriptor(o[k],0),n=K.filter(k=>hecho(spr,k)).length,m=Object.keys(spr).filter(k=>hecho(flash,k)).length,mal=[];
+   for(const k of Object.keys(spr)){const a=spr[k][0],c=flash[k][1];if(!(a&&a.width>0&&c&&c.width===a.width))mal.push(k);if(spr[k][0]!==a)mal.push(k+' se repinta')}return{total:K.length,n,m,mal}});
+  afirmar(r.total>60&&r.n<r.total*.25&&r.m<r.total*.25,'al arrancar se pintan demasiados: '+JSON.stringify(r));afirmar(!r.mal.length,'dibujos que no salen: '+r.mal.join(', '));p.nota=r.n+' de '+r.total+' al arrancar';return p},
+
+ 'poses: todo el que va a pie ataca, encaja y muere con su cuerpo':async b=>{const p=await abrir(b);await partida(p);
+  const r=await p.evaluate(()=>{const mal=[],tinta=c=>{const r=c._r||1,d=c.getContext('2d').getImageData(0,0,c.width*r,c.height*r).data;let n=0;for(let i=3;i<d.length;i+=16)n+=d[i]>40;return n};let hum=0,bichos=0;
+   for(const k of Object.keys(REG_ARTE)){if(/^(ship|ala|caza)/.test(k))continue;const F=figuraT(k);if(!F.hum){bichos++;if(manerasT(F)[0]!=='mordisco')mal.push(k+': un bicho con manera de humano');continue}hum++;const M=manerasT(F);if(!M.every(a=>POSES_DE[a]&&ATAQUES[a]))mal.push(k+': no sabe atacar ('+M+')');
+    const B=huesosT(F.fn(0));if(!B||!B.cadera||!B.cuello){mal.push(k+': sin esqueleto');continue}const n0=tinta(dibujaPoseT(F.w,F.h,F.fn(0),{}));
+    for(const n of['tajo1','golpe','muere0','muere2',...POSES_DE[M[0]].slice(0,1),...POSES_DE[M[1]].slice(-1)]){const n1=tinta(dibujaPoseT(F.w,F.h,F.fn(0),POSES[n]));if(n1<n0*(POSES[n].sinArma?.45:.72)||n1>n0*1.6)mal.push(k+' '+n+': '+n1+' de '+n0)}
+    const w=armaT(F)();if(!w.nada&&!(w.width>2&&tinta(w)>0))mal.push(k+': el arma suelta sale vacía')}
+   return{hum,bichos,mal}});
+  afirmar(r.hum>=30&&!r.mal.length,'poses que fallan ('+r.hum+' personajes): '+r.mal.slice(0,8).join(' · '));
+  /* en un combate: el enemigo levanta el arma antes de tocar, el capitán acusa el golpe y el caído suelta el arma */
+  await combatir(p,"({modo:'A',sector:1,dur:999,oleadas:1,en:{pir:1},titulo:'P',botin:'cr'})");
+  const q=await p.evaluate(()=>{const v={};C.en=[];C.spawn=9999;C.pl.armas=[];C.al=[];const e=spawnEn('pir',C.pl.x+90,C.pl.y);e.hp=e.max=50;C.en.includes(e)||C.en.push(e);
+   for(let i=0;i<400&&C.pl._gp==null;i++){C.spawn=9999;pasoCombate(1/60);if(v.amago==null&&e._at!=null)v.amago=C.t}v.golpe=C.pl._gp;v.manera=e._ak;while(COLA_T.length)COLA_T.shift()();const it={pl:1};v.pose=!!gestoDeT(figuraT('cap'),C.pl,it,false,0);dibujaCombate(G);
+   golpe(e,99);for(let i=0;i<8;i++){pasoCombate(1/60);dibujaCombate(G)}v.caidos=C.caidos.length;v.arma=!!figuraT('pir').M.arma;return v});
+  afirmar(q.amago!=null&&q.golpe!=null&&q.amago<q.golpe&&q.golpe-q.amago<.6&&q.manera==='tajo','el pirata no levanta el arma antes de dar: '+JSON.stringify(q));afirmar(q.pose&&q.caidos===1&&q.arma,'el golpe o la caída no salen: '+JSON.stringify(q));return p},
+
+ 'los golpes pesan: la parada solo salta en lo importante, y la parada y la vibración se pueden quitar':async b=>{const p=await abrir(b,devices['Pixel 7 landscape']);
+  await p.evaluate(()=>{window.VIB=[];Object.defineProperty(navigator,'vibrate',{configurable:true,value:m=>{VIB.push(m);return true}})});await partida(p);await combatir(p,"({modo:'A',sector:1,dur:999,oleadas:1,en:{pir:4,bruto:1},titulo:'P',botin:'cr'})");
+  const r=await p.evaluate(()=>{const v={};C.estado='pausa';IMPACTO.limpia();VIB.length=0;OPC.sacudida=true;OPC.vibra=true;IMPACTO.da('herido',0);v.para=IMPACTO.para;v.x=IMPACTO.x;v.vib=VIB.length;let n=0;while(IMPACTO.parado(1/60)&&n<60)n++;v.dura=n/60;for(let i=0;i<60;i++)IMPACTO.parado(1/60);v.vuelve=IMPACTO.x===0&&IMPACTO.y===0;
+   OPC.sacudida=false;OPC.vibra=false;VIB.length=0;IMPACTO.da('caido',0);v.sin=[IMPACTO.para,IMPACTO.x,VIB.length];OPC.sacudida=OPC.vibra=true;IMPACTO.limpia();
+   /* medio minuto de pelea con las armas disparando solas: casi todo el tiempo, la acción corre */
+   C.estado='jugando';let par=0,tot=0;for(let i=0;i<1800&&C;i++){tot++;if(IMPACTO.parado(1/60)){par++;continue}C.pl.hp=C.pl.max=9999;pasoCombate(1/60)}v.parte=par/tot;return v});
+  afirmar(r.para>.05&&r.x>0&&r.vib===1&&r.dura<.12&&r.vuelve,'el golpe al jugador no para, no empuja o no vibra: '+JSON.stringify(r));afirmar(r.sin.every(x=>x===0),'con las opciones quitadas sigue: '+r.sin);afirmar(r.parte<.12,'la acción se para demasiado: '+(r.parte*100).toFixed(1)+' %');p.nota='parada el '+(r.parte*100).toFixed(1)+' % de una pelea';
+  /* en Opciones, el interruptor sale donde se puede vibrar y cambia a la primera */
+  const o=await p.evaluate(()=>{C=null;cerrarModales();delete OPC.vibra;irTitulo();document.querySelector('[data-a="opc"]').click();const B=()=>[...document.querySelectorAll('[role=switch],[aria-checked]')].find(e=>/vibra/i.test((e.closest('.op-fila,.fila,label,div')||e).textContent+' '+JSON.stringify(e.dataset)));const e=B();if(!e)return'no sale';const a=e.getAttribute('aria-checked');e.click();const d=B();return[a,OPC.vibra,d&&d.getAttribute('aria-checked')].join()});
+  afirmar(o==='true,false,false','el interruptor de la vibración: '+o);return p},
+
  'prólogo: se juega con cualquier capitán y carguero, y en el móvil':async b=>{let p=await abrir(b);
   /* cada capitán tiene su habilidad: el paso del bruto se supera use la que use */
   for(const[cap,nave]of[['marrow','ballena'],['ilse','sombra'],['okoro','arcap'],['zhe','colmena']]){

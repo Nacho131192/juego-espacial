@@ -8,7 +8,7 @@
 /* los que la historia dice que no mueren (Ojo Rojo, Hask, Ámbar, Venn y el Cazador del Comprador) no estallan: escapan heridos.
    Las naves insignia de Hask no están: esas arden y él sale en su lanzadera, que el combate ya cuenta por su lado */
 const HUYEN=['ojo','ojorec','ojorec2','haskarm','ambar','corbetavenn','vennarmadura','cazadorJ'];
-function empezarCaida(e){const lug=!!e.E.lug;C.caida={x:e.x,y:e.y,k:e.sk||e.k,t:0,dur:lug?1.6:2.6,lento:lug?.5:.9,sig:0,final:0,onda:0,lug,huye:HUYEN.includes(e.k)&&!lug,fuga:0,
+function empezarCaida(e){const lug=!!e.E.lug;IMPACTO.da(lug?'baja':'jefe',Math.atan2(e.y-C.pl.y,e.x-C.pl.x),lug?1.4:1);C.caida={x:e.x,y:e.y,k:e.sk||e.k,t:0,dur:lug?1.6:2.6,lento:lug?.5:.9,sig:0,final:0,onda:0,lug,huye:HUYEN.includes(e.k)&&!lug,fuga:0,
   dir:e.x<CW/2?-1:1,
   nombre:e.E.n.split(',')[0],fem:['brasa','escarcha','centinela','reina'].includes(e.k)};C.finJefe=C.t+C.caida.dur+1.7}
 /* devuelve el dt que usa el combate: más lento al principio de la caída */
@@ -87,15 +87,18 @@ function cinematicaVictoria(cb){const A=acentoDe(),ac=granT('acorazado',360,230)
 /* ---------- derrota ----------
    En el combate: cámara lenta, el color se apaga, el capitán se desploma (o la nave estalla) y aparece el aviso.
    Después: la nave a la deriva, con las luces apagándose una a una y la baliza de emergencia cada vez más lenta. */
-function empezarMuerte(){if(C.muerte)return;const p=C.pl;C.muerte={r:0,x:p.x,y:p.y,ship:!!C.ship,ang:p.ang??-Math.PI/2,face:p.face||1,sig:0,aviso:0,fin:0};p.inv=99;C.eb=[];sfx('derrota')}
+function empezarMuerte(){if(C.muerte)return;const p=C.pl;C.muerte={r:0,x:p.x,y:p.y,ship:!!C.ship,ang:p.ang??-Math.PI/2,face:p.face||1,sig:0,aviso:0,fin:0};p.inv=99;C.eb=[];sfx('derrota');IMPACTO.da('caido',C.muerte.ang)}
 function tiempoMuerte(dt){const M=C.muerte;if(!M)return dt;M.r+=dt;const d=dt*(M.r<1.8?.3:.55);
  if(M.ship&&M.r<1.7){M.sig-=dt;if(M.sig<=0){M.sig=.14;const s=spr.ship[0];boom(M.x+(Math.random()-.5)*s.width*.7,M.y+(Math.random()-.5)*s.height*.7,16);sfx('explosion',M.x)}}
  if(M.ship&&M.r>=1.7&&!M.estallo){M.estallo=1;boom(M.x,M.y,90);C.shake=.6;sfx('explosionG',M.x)}
  if(M.r>1.3&&!M.aviso){M.aviso=1;const hud=UI.querySelector('.hud');if(hud){const e=document.createElement('div');e.className='sello gris';e.innerHTML=`<b>${M.ship?'Nave destruida':'Has caído'}</b><span>Fin de la travesía</span>`;hud.appendChild(e)}}
  if(M.r>=3.2&&!M.fin){M.fin=1;terminar(false)}return d}
-function dibujaMuerte(g){const M=C.muerte;if(!M)return;const k=Math.min(1,M.r/1.6);
+/* el capitán cae de espaldas, soltando el arma (poses.js), y tarda lo que dura la cámara lenta. La sombra va bajo los demás; el cuerpo, por encima */
+const capCaido=(g,capa)=>{const M=C.muerte,F=spr.cap&&figuraT('cap');return!!(F&&F.hum&&dibujaCaidoT(g,{x:M.x,y:M.y,vx:-M.face*9},Math.min(.94,M.r*.62),F,capa))};
+function dibujaMuerte(g){const M=C.muerte;if(!M)return;
+ /* llega aquí con la mezcla de luces puesta: un cuerpo se dibuja con la normal */g.globalCompositeOperation='source-over';
  /* el capitán se desploma; la nave tiembla hasta estallar */
- if(!M.ship){const s=spr.cap&&spr.cap[0];if(s){const caida=Math.min(1,M.r/.7),a=caida*Math.PI/2*M.face,rebote=caida>=1?0:Math.sin(caida*Math.PI)*3;
+ if(!M.ship){const s=spr.cap&&spr.cap[0];if(!capCaido(g,2)&&s){const caida=Math.min(1,M.r/.7),a=caida*Math.PI/2*M.face,rebote=caida>=1?0:Math.sin(caida*Math.PI)*3;
    g.save();g.translate(M.x,M.y+s.height/2-rebote);g.rotate(a);g.drawImage(s,-s.width/2,-s.height,s.width,s.height);g.restore()}}
  else if(M.r<1.7){const s=spr.ship[0];g.save();g.translate(M.x+(Math.random()-.5)*3,M.y+(Math.random()-.5)*3);g.rotate(M.ang+Math.PI/2);g.drawImage(s,-s.width/2,-s.height/2);g.restore()}
  /* la tinta se cierra sobre el caído */

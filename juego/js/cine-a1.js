@@ -4,7 +4,7 @@
    Toque o espacio: plano siguiente. «Saltar ▸» o Esc: se acaba. */
 (()=>{
 const{FW,FH,cl,lerp,ease,rep,azar,h2,ruido,figura,vContraluz,tinte,figTinte,girar,sn,pisa,U,D}=CINE;
-const Y0=34,VM=.13,VOZD='audio/voces/prologo/',$=q=>document.querySelector(q);
+const Y0=34,VM=.13,$=q=>document.querySelector(q);
 
 /* ---------- sonido propio ---------- */
 function nota(fr,t0,dur,vol=.07,tipo='sine'){if(!AC||!BUS||!OPC.sonido)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type=tipo;o.frequency.value=fr;
@@ -363,18 +363,9 @@ function cinematicaA1(cb,opc={}){
  if(DEF){Object.assign(TEXTO,DEF.textos||{});Object.assign(QUIEN,DEF.quien||{})}
  const LISTA=PLANOS.filter(Boolean);
  LISTA.forEach(p=>{p.voces=!p.voz?[]:Array.isArray(p.voz[0])?p.voz:[p.voz]});
- /* Un tripulante sin voz propia usa la del veterano de su mismo dibujo. */
- const vozC=id=>['rook','ondo','ixa','brask'].includes(id)?id:['rook','ondo','ixa','brask'][TRIPS[id]&&TRIPS[id].arte]||'brask';
- /* Voces (herramientas/voces_cine2.py, en audio/voces/cine2): todas las películas, A1 incluida. El capitán ya no tiene una voz
-    por personaje: una masculina y una femenina (las frases propias, como el diario de E5, siguen llevando su nombre). Igual el tripulante:
-    tm (Ondo, Brask y los de su dibujo) o tf (Rook, Ixa y los de su dibujo). El jaleo de la cantina sigue en audio/voces/prologo. */
- const gC=fem?'f':'m',tgC=id=>['ondo','brask'].includes(vozC(id))?'tm':'tf';
- const archivo=n=>n==='jaleo'?n:'../cine2/'+(/^cap[12]_/.test(n)?n.slice(0,4)+'_'+gC:/^trip1_/.test(n)?'trip1_'+tgC(tA)+'_'+gC:/^trip2_/.test(n)?'trip2_'+tgC(tB)
-  :/^e5_cap[AB]$/.test(n)?n+'_'+cap:/_cap[A-C]?$/.test(n)?n+'_'+gC:/_trip_[mf]$/.test(n)?n+'_'+tgC(tA):n==='a2_narr'||n==='e1_hask2'?n+'_'+gC:n);
- /* como cargarVoz, pero con volumen por frase */
- const cargaClip=n=>(!AC||!BUS||location.protocol==='file:')?cargarVoz(n):fetch(VOZD+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(buf=>({dur:buf.duration,play:(v=1)=>{
-   const sc=AC.createBufferSource(),g=AC.createGain();sc.buffer=buf;g.gain.value=Math.min(1.4,volVoz()*v);sc.connect(g);g.connect(BUS.comp);sc.start();hablaVoz(buf.duration);return()=>{try{g.gain.setTargetAtTime(0,AC.currentTime,.03);sc.stop(AC.currentTime+.15)}catch(e){}}}})).catch(()=>cargarVoz(n));
- const necesarias=[...new Set(LISTA.flatMap(p=>p.voces.map(v=>v[0])))],VOCES={};
+ /* Las películas no tienen voces: en el juego se leen como un cómic y, en movimiento (páginas de herramientas), van con subtítulos.
+    Las que hubo (149 archivos, 0.54.5 a 0.67.0) están en el historial de git. Solo suena el jaleo de la cantina, que es del prólogo. */
+ const necesarias=LISTA.some(p=>p.voces.some(v=>v[0]==='jaleo'))?['jaleo']:[],VOCES={};
  /* SONIDO PROPIO de las películas (hecho con chirp en herramientas/sonido-cine, en audio/cine-sonido): el ambiente de cada plano
     (p.amb; si no lo dice, el de la película, DEF.ambC; null = ninguno) suena en bucle y funde al cambiar, y los efectos 'fx_…'
     van en p.son como los demás: [segundo, 'fx_nombre', volumen]. */
@@ -399,7 +390,8 @@ function cinematicaA1(cb,opc={}){
  const parar=()=>{for(const s of activas)try{s.parar()}catch(e){}activas=[];volM(1)};
  /* cb recibe true si el jugador la ha saltado (botón o Esc), para no encadenarle otra detrás */
  const cerrar=salt=>{if(!vivo)return;vivo=0;parar();ponAmb(null);callaFx();MUS.forzado=null;AMB.forzado=null;if(BUS)volumenes();c.remove();btn.remove();removeEventListener('keydown',tecla);escena=escPrev;cb&&cb(salt===true)};
- const dv=(n,o)=>(VOCES[n]&&VOCES[n].dur)||(o&&o.d)||2.5;
+ /* cuánto se queda una frase: lo que se tarda en leerla */
+ const dv=(n,o)=>(VOCES[n]&&VOCES[n].dur)||(o&&o.d)||Math.max(1.6,textoDe(n).length*.062);
  /* con las voces ya cargadas: si una frase dura más que su hueco, el plano va más despacio (p.k) desde que empieza la primera frase (p.a0),
     y así la imagen, los efectos y las voces siguen casando. Solo en las películas nuevas; como mucho, al doble de su duración */
  const encadena=()=>{if(DEF)for(const p of LISTA){let k=1,ant=null;for(const v of p.voces){if(v[3]&&(v[3].cola||v[3].sub===0))continue;const d=dv(v[0],v[3]);
@@ -450,7 +442,7 @@ function cinematicaA1(cb,opc={}){
   for(let i=0;i<lista.length;i++){const a=performance.now();try{lista[i].pre&&await lista[i].pre()}catch(e){window.A1err='recursos '+lista[i].n+': '+e.message;console.error('recursos',lista[i].n,e)}window.A1tiempos[lista[i].n]=Math.round(performance.now()-a);
    cartel('PREPARANDO LA PELÍCULA… '+Math.round((i+1)/lista.length*100)+' %');await new Promise(r=>setTimeout(r,0));if(!vivo)return}
   window.A1carga=Math.round(performance.now()-T0);
-  if(pausaT==null)await Promise.race([Promise.all([...necesarias.map(n=>cargaClip(archivo(n)).then(v=>{VOCES[n]=v})),...sndNec.map(cargaSnd)]),new Promise(r=>setTimeout(r,6000))]);encadena();
+  if(pausaT==null)await Promise.race([Promise.all([...necesarias.map(n=>cargarVoz(n).then(v=>{VOCES[n]=v})),...sndNec.map(cargaSnd)]),new Promise(r=>setTimeout(r,6000))]);encadena();
   window.A1voces=LISTA.map(p=>[p.n,+(p.k||1).toFixed(2),+durDe(p).toFixed(1),...p.voces.map(v=>v[0]+(VOCES[v[0]]&&VOCES[v[0]].dur?' '+VOCES[v[0]].dur.toFixed(1):' SIN'))]);
   if(!vivo)return;MUS.forzado=TEMA0;MUS.intForzado=0;AMB.forzado=DEF?DEF.amb||'nada':'pirata';if(BUS)volM(1);entra();window.A1lista=1;pide()})();
  return LISTA.map(p=>p.n)}

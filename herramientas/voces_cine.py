@@ -1,5 +1,5 @@
 """Genera las voces de las cinemáticas A2, A3, B1, B2, C1, C2, D1, D2, D3, E1, E2 y E5 con Pollinations (ElevenLabs v3)
-y las guarda en juego/audio/voces/cine/. Primera tanda, ya retirada del juego en la 0.55 (el juego usa cine2/: herramientas/voces_cine2.py); se conserva por sus textos.
+y las guarda en juego/audio/voces/cine/. Primera tanda, ya retirada del juego en la 0.55 (la segunda es herramientas/voces_cine2.py); se conserva por sus textos.
 Uso:  python herramientas/voces_cine.py            genera las que falten
       python herramientas/voces_cine.py nombre...   regenera solo esas
       python herramientas/voces_cine.py --lista     enseña archivo, voz y texto, sin generar

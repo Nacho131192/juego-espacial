@@ -6,14 +6,14 @@
 /* ================= AVISOS DEL COMBATE ================= */
 function evT(k,o){if(!C)return;const L=C.ev||(C.ev=[]);o.k=k;o.t=C.t;L.push(o);if(L.length>140)L.splice(0,40)}
 /* quién ha disparado desde ahí: da el retroceso y la boca del arma */
-function tiroT(x,y,tx,ty,o){if(o.llama)return;let q=null,m=24;for(const e of[C.pl,...C.al]){const d=Math.hypot(e.x-x,e.y-y);if(d<m){m=d;q=e}}if(q){if(C.t-(q._at??-9)<.05)return;/* los perdigones son un solo fogonazo */q._at=C.t}evT('tiro',{x,y,a:Math.atan2(ty-y,tx-x),q:C.ship?null:q})}
-function golpeT(e,col,crit){if(C.t-(e._g??-9)<.07)return;e._g=C.t;evT('golpe',{x:e.x,y:e.y-4,crit,v:(e.x*7+e.y|0)&7})}
+function tiroT(x,y,tx,ty,o){if(o.llama)return;let q=null,m=24;for(const e of[C.pl,...C.al]){const d=Math.hypot(e.x-x,e.y-y);if(d<m){m=d;q=e}}if(q){if(C.t-(q._tr??-9)<.05)return;/* los perdigones son un solo fogonazo */q._tr=C.t;if(!C.ship)atacaT(q,manerasT(figT_(q))[1]==='tiro'?'tiro':'tajo',1,1)}evT('tiro',{x,y,a:Math.atan2(ty-y,tx-x),q:C.ship?null:q})}
+function golpeT(e,col,crit){if(C.t-(e._g??-9)<.07)return;e._g=C.t;/* la pose de encajar, solo de vez en cuando: con un arma rápida no pararía */if(!e.E.jefe&&(crit||C.t-(e._gp??-9)>.5))e._gp=C.t;evT('golpe',{x:e.x,y:e.y-4,crit,v:(e.x*7+e.y|0)&7})}
 /* marca de quemado, para que el suelo recuerde la pelea */
 function calcoT(x,y,r){if(C.ship)return;const L=C.calcos||(C.calcos=[]);L.push({x,y,r:Math.min(40,r*.62),v:L.length*7%5,t:C.t});while(L.length>(LIGERO?4:14))L.shift()}
 /* si el aparato no llega (por debajo de 37 cuadros por segundo durante cuatro segundos), se quitan los adornos que más pintan */
 let LIGERO=0,LIG_M=16,LIG_T=0;function mideLigero(ms){if(LIGERO||ms>250)return;LIG_M+=(ms-LIG_M)*.03;LIG_T=LIG_M>27?LIG_T+ms:0;if(LIG_T>4000)LIGERO=1}
 /* quien cae sale despedido, rueda y se deshace */
-function caidoT(e){if(e.E.nave||e.E.jefe||e.k==='mina')return;const L=C.caidos||(C.caidos=[]);L.push({k:e.sk||e.k,x:e.x,y:e.y,t:C.t,vx:limT((e.x-C.pl.x)/3,-26,26)});if(L.length>16)L.shift()}
+function caidoT(e){if(e.E.nave||e.E.jefe||e.k==='mina')return;const L=C.caidos||(C.caidos=[]);L.push({k:e.sk||e.k,x:e.x,y:e.y,t:C.t,vx:limT((e.x-C.pl.x)/2.6,-34,34)||8});if(L.length>16)L.shift()}
 
 /* ================= LIENZOS ================= */
 function lienzoT(w,h,r=R){const c=document.createElement('canvas');c.width=Math.ceil(w*r);c.height=Math.ceil(h*r);Object.defineProperty(c,'width',{value:w});Object.defineProperty(c,'height',{value:h});c._r=r;const x=c.getContext('2d',{willReadFrequently:true});x.setTransform(r,0,0,r,0,0);x.imageSmoothingEnabled=false;return[c,x]}
@@ -45,12 +45,13 @@ function posaT(P,o){const e=o.e||1,z=3.7*e,al=3.1*e,fi=o.fi,an=fi!=null,bote=an?
 /* {hum, paso:[6], quieto, ataque}: cada fotograma se dibuja la primera vez que se pide */
 function figuraT(k){const S=spr[k];if(S._fig)return S._fig;const A=REG_ARTE[k];let hum=false;if(A){try{hum=A[2](0).some(p=>{const o=p[p.length-1];return o&&o.k==='piernas'})}catch(e){}}
  if(!hum)return S._fig={hum,paso:i=>S[i<3?0:1],quieto:()=>S[0],ataque:()=>S[1]};
- const[w,h,fn]=A,e=h/CH2,M={},dib=(id,o,f)=>M[id]||(M[id]=raster(w,h,posaT(fn(f),{...o,e})));
- return S._fig={hum,paso:i=>dib('p'+i,{fi:i/6*6.2832},.5),quieto:()=>dib('q',{},0),ataque:()=>dib('a',{ret:3},0)}}
+ const[w,h,fn]=A,e=h/CH2,M={},esc=fn(0).esc,dib=(id,o,f)=>M[id]||(M[id]=raster(w,h,posaT(fn(f),{...o,e})));
+ return S._fig={hum,M,w,h,fn,e,esc,paso:i=>dib('p'+i,{fi:i/6*6.2832},.5),quieto:()=>dib('q',{},0),ataque:()=>dib('a',{ret:3},0)}}
 
 /* ================= DIBUJAR POCO A POCO ================= */
 const COLA_T=[];
 function precargaT(){COLA_T.length=0;if(!C)return;const K=C.ship?[]:['cap',...C.al.map(a=>a.k),...Object.keys(C.cfg.en||{})];for(const k of new Set(K))if(spr[k]){const F=figuraT(k);if(F.hum){COLA_T.push(F.quieto,F.ataque);for(let i=0;i<6;i++)COLA_T.push(()=>F.paso(i))}}
+ if(!C.ship){COLA_T.push(...preparaPosesT('cap','pl'));for(const a of C.al)COLA_T.push(...preparaPosesT(a.k,'al'));for(const k of Object.keys(C.cfg.en||{}))if(spr[k])COLA_T.push(...preparaPosesT(k,'en'))}
  for(const r of[14,24,34])for(const v of[0,1])for(let f=0;f<EX_N;f++)COLA_T.push(()=>explosionT(r,v,f))}
 const pasoColaT=()=>{const t=performance.now();while(COLA_T.length&&performance.now()-t<3)COLA_T.shift()()};
 
@@ -111,15 +112,17 @@ let VIN_T=null;function vinetaT(){if(VIN_T)return VIN_T;const T=[],n=9,al=TF_A/n
 function pintaVinetaT(g){if(!LIGERO)for(const[c,x,y]of vinetaT())g.drawImage(c,x,y)}
 
 /* una figura a pie: seis fotogramas, retroceso, golpe que la aplasta y zancada que la inclina */
-function figuraEnT(g,it){const o=it.o,F=figuraT(it.k),mov=it.pl?it.o.mv:(o.guion?o.mv:it.an),T=C.t,at=T-(o._at??-9),gp=T-(o._g??-9),i=((T*10.5+o.x*.082)%6+6)%6|0,s=at<.12&&F.hum?F.ataque():mov?F.paso(i):F.quieto(),h=s.height,dir=o.face<0&&(F.hum||it.fx)?-1:1,pies=o.y+h/2-2,vu=o.E&&o.E.vuela;
+function figuraEnT(g,it){const o=it.o,F=figuraT(it.k),mov=it.pl?it.o.mv:(o.guion?o.mv:it.an),T=C.t,at=T-(o._at??-9),gp=T-(o._g??-9),i=((T*10.5+o.x*.082)%6+6)%6|0,G=gestoDeT(F,o,it,mov,i),s=mov?F.paso(i):F.quieto(),h=s.height,dir=miraT(o)<0&&(F.hum||it.fx)?-1:1,pies=o.y+h/2-2,vu=o.E&&o.E.vuela;
  if(!it.sinSombra)sombraT(g,o.x,pies+(vu?5:0),(s.width-10)*(vu?.7:.92));
- const q=gp<.16?1-gp/.16:0,suave=OPC.calma||o.E&&(o.E.jefe||o.E.r>=15||o.elite),gr=o.E&&o.E.jefe?.35:1,inc=(mov&&F.hum?.07*dir:0)-q*.22*dir*gr,sy=1+(mov&&F.hum?Math.cos(i/6*12.566)*.04:0)-q*.13*gr,sx=1/sy,salta=!F.hum&&mov&&!vu&&!o.E?.fija?-Math.abs(Math.sin(T*13+o.x*.1))*1.6*gr:0;
- g.save();g.translate(o.x,pies+salta);if(dir<0)g.scale(-1,1);g.rotate(inc*dir);g.scale(sx,sy);const X=-s.width/2,Y=-h+2,c=it.pl?filoT(s,'#ffffff'):s,m=it.pl?M_FILO:0;g.drawImage(c,X-m,Y-m);
- if(it.fl||q>.7){const a0=g.globalAlpha;g.globalAlpha=a0*(suave?.3:.92);g.drawImage(siluetaT(s,'#ffffff'),X,Y);g.globalAlpha=a0}
+ const q=gp<.16?1-gp/.16:0,/* los que no son personas atacan con todo el cuerpo: se encogen y se lanzan */mo=!F.hum&&o._ak==='mordisco'&&at<.3?(at<.1?-at/.1:at<.17?-1+(at-.1)/.07*2.2:1.2*(1-(at-.17)/.13)):0,suave=OPC.calma||o.E&&(o.E.jefe||o.E.r>=15||o.elite),gr=o.E&&o.E.jefe?.35:1,inc=(mov&&F.hum&&!(G&&G.length<2)?.07*dir:0)-q*(G?.08:.22)*dir*gr,sy=1+(mov&&F.hum&&!G?Math.cos(i/6*12.566)*.04:0)-q*.13*gr-mo*.12,sx=1/sy,salta=!F.hum&&mov&&!vu&&!o.E?.fija?-Math.abs(Math.sin(T*13+o.x*.1))*1.6*gr:0;
+ /* el impacto lo aparta un poco de quien le pega */const emp=it.pl?0:q*3.6*gr*(o.x<C.pl.x?-1:1),lan=mo*6*(C.pl.x<o.x?-1:1);
+ g.save();g.translate(o.x+emp+lan,pies+salta);if(dir<0)g.scale(-1,1);g.rotate(inc*dir);g.scale(sx,sy);const L=G||[[s,0]],en=(c,m,[s,b])=>g.drawImage(c,-s.width/2-m,-(s.height-(s._m?s._m[2]:0))+2+b-m);
+ if(it.pl)for(const l of L)en(filoT(l[0],'#ffffff'),M_FILO,l);if(!it.pl||L.length>1)for(const l of L)en(l[0],0,l);
+ if(it.fl||q>.7){const a0=g.globalAlpha;g.globalAlpha=a0*(suave?.3:.92);for(const l of L)en(siluetaT(l[0],'#ffffff'),0,l);g.globalAlpha=a0}
  g.restore();return pies-h+2}
 /* los que caen: vuelan, ruedan y se van en una nube de humo */
-function dibujaCaidos(g){for(const q of C.caidos||[]){const t=C.t-q.t;if(t>.95||!spr[q.k])continue;const F=figuraT(q.k),s=F.quieto(),h=s.height,dir=q.vx<0?-1:1,k=limT(t/.42),sal=Math.sin(Math.min(1,k)*3.1416)*20,x=q.x+q.vx*suavT(k),y=q.y+h/2-2,a=F.hum?dir*1.5708*suavT(k):dir*3.1416*suavT(k);
-  if(t<.72){sombraT(g,x,y,h*.6);g.save();g.translate(x,y-sal-(F.hum?suavT(k)*h*.12:h*.3));g.rotate(a);g.drawImage(t<.07?siluetaT(s,'#ffffff'):s,-s.width/2,F.hum?-h+4+suavT(k)*h*.45:-h*.7+2);g.restore()}
+function dibujaCaidos(g){for(const q of C.caidos||[]){let t=C.t-q.t;if(t>1.35||!spr[q.k])continue;const F=figuraT(q.k),rig=F.hum&&dibujaCaidoT(g,q,t,F);/* los que se tumban tardan un poco más en irse */if(rig)t-=.36;if(t>.95)continue;const s=F.quieto(),h=s.height,dir=q.vx<0?-1:1,k=limT(t/.42),sal=Math.sin(Math.min(1,k)*3.1416)*20,x=q.x+q.vx*suavT(k),y=q.y+h/2-2,a=F.hum?dir*1.5708*suavT(k):dir*3.1416*suavT(k);
+  if(!rig&&t<.72){sombraT(g,x,y,h*.6);g.save();g.translate(x,y-sal-(F.hum?suavT(k)*h*.12:h*.3));g.rotate(a);g.drawImage(t<.07?siluetaT(s,'#ffffff'):s,-s.width/2,F.hum?-h+4+suavT(k)*h*.45:-h*.7+2);g.restore()}
   if(t>.5){const u=(t-.5)/.45;for(let i=0;i<6;i++){const an=i*1.05+q.x,r=(1-u)*(5+i%3*2),d=u*h*.42;if(r<.5)continue;g.fillStyle=TINTA_N;g.beginPath();g.arc(x+Math.cos(an)*d,y-4+Math.sin(an)*d*.5-u*8,r+1.2,0,6.283);g.fill()}for(let i=0;i<6;i++){const an=i*1.05+q.x,r=(1-u)*(5+i%3*2),d=u*h*.42;if(r<.5)continue;g.fillStyle=i%2?'#948aa8':'#c4bcd4';g.beginPath();g.arc(x+Math.cos(an)*d,y-4+Math.sin(an)*d*.5-u*8,r,0,6.283);g.fill()}}}}
 
 /* ================= LO QUE VUELA ================= */
@@ -129,6 +132,7 @@ function dibujaEfectosT(g){const T=C.t,ch=C.ev||[];if(ch.length&&T-ch[0].t>1.4)c
   if(e.k==='expl'){const du=e.r>=28?.78:.55;if(d>du)continue;const r0=radioT(e.r);if(d<.07&&!OPC.calma){const s=estrellaT(r0*1.35,9,'#ffd91a',e.v);g.drawImage(s,e.x-s.width/2,e.y-s.height/2);continue}
    const s=explosionT(r0,e.v&1,Math.min(EX_N-1,d/du*EX_N|0));g.drawImage(s,e.x-s.width/2,e.y-s.height/2-2);
    if(e.rot&&d>.05&&d<.66){const s=rotuloT(e.rot,e.r>50?40:27),z=d<.16?.6+suavT((d-.05)/.11)*.62:1.22-limT((d-.16)/.1)*.22;g.globalAlpha=limT((.66-d)/.12);g.save();g.translate(e.x+4,Math.max(20,e.y-r0-10));g.rotate(-.12);g.drawImage(s,-s.width*z/2,-s.height*z/2,s.width*z,s.height*z);g.restore();g.globalAlpha=1}}
+  else if(e.k==='arco')dibujaArcoT(g,e,d);
   else if(e.k==='chispa'){if(d>.26)continue;const s=explosionT(14,e.v&1,Math.min(EX_N-1,4+d/.26*8|0)),z=.62;g.drawImage(s,e.x-s.width*z/2,e.y-s.height*z/2,s.width*z,s.height*z)}
   else if(e.k==='golpe'){if(d>.15)continue;const u=d/.15,s=estrellaT(e.crit?13:8,7,e.crit?'#ffd91a':'#ffffff',e.v),z=.7+u*.6;g.globalAlpha=limT((1-u)*2);g.drawImage(s,e.x-s.width*z/2,e.y-s.height*z/2,s.width*z,s.height*z);g.globalAlpha=1}
   else if(e.k==='baja'){if(d>.2)continue;const u=d/.2,s=estrellaT(e.r,8,e.col||'#ffffff',e.v),z=.6+u*.75;g.globalAlpha=limT((1-u)*2);g.drawImage(s,e.x-s.width*z/2,e.y-s.height*z/2,s.width*z,s.height*z);g.globalAlpha=1}

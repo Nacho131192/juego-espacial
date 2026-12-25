@@ -19,7 +19,7 @@ Todas las frases dichas en voz alta en las cinemáticas del juego, agrupadas **p
 - **Personalidad vocal:** cómo suena el personaje por dentro.
 - **Cómo lo dice:** la emoción y la intención (enfadado, amenazante, borracho, susurrando…).
 - **Acción / motivo:** qué hace mientras habla o por qué lo dice.
-- **Voz actual:** la voz del catálogo de ElevenLabs que se usa hoy. Los audios están en `juego/audio/voces/cine2` y los genera `herramientas/voces_cine2.py`.
+- **Voz actual:** la voz del catálogo de ElevenLabs con la que se grabó. Los audios se borraron en la 0.68.0, porque las películas se leen como un cómic; `herramientas/voces_cine2.py` los volvería a generar.
 
 ## Índice
 

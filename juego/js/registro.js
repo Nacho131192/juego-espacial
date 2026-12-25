@@ -2,10 +2,14 @@
 const spr={},flash={};
 /* REG_ARTE guarda la receta de cada dibujo: de ella salen el paso de seis fotogramas y el retroceso (js/tinta-combate.js) */
 const REG_ARTE={};
-const reg=(k,w,h,fn)=>{REG_ARTE[k]=[w,h,fn];spr[k]=[raster(w,h,fn(0)),raster(w,h,fn(1))];flash[k]=[raster(w,h,fn(0),true),raster(w,h,fn(1),true)]};
+/* cada dibujo se pinta la primera vez que alguien lo mira, no al arrancar: pintar aquí los enemigos de todas las campañas eran
+   tres cuartas partes de lo que tardaba en abrirse el juego */
+const perezoso=(o,k,f)=>{const fijo=v=>{Object.defineProperty(o,k,{value:v,writable:true,configurable:true,enumerable:true});return v};Object.defineProperty(o,k,{configurable:true,enumerable:true,get:()=>fijo(f()),set:fijo})};
+const dosDibujos=f=>{const L=[];perezoso(L,0,()=>f(0));perezoso(L,1,()=>f(1));return L};
+const reg=(k,w,h,fn)=>{REG_ARTE[k]=[w,h,fn];spr[k]=dosDibujos(f=>raster(w,h,fn(f)));flash[k]=dosDibujos(f=>raster(w,h,fn(f),true))};
 const regS=(k,w,h,fn)=>reg(k,w,h,f=>SOB(fn(f)));
 const regB=(k,w,h,fn)=>reg(k,w,h,f=>SOB(fn(f),.72));
-const reg1=(k,w,h,P)=>{const a=raster(w,h,P),b=raster(w,h,P,true);spr[k]=[a,a];flash[k]=[b,b]};
+const reg1=(k,w,h,P)=>{const S=spr[k]=dosDibujos(f=>f?S[0]:raster(w,h,P)),F=flash[k]=dosDibujos(f=>f?F[0]:raster(w,h,P,true))};
 /* iconos de armas y objetos: metal apagado, latón viejo y cuero; el color vivo, solo en luces y energía */
 const CUE='#3e2c22',CUE2='#5a4030',LAT='#8c6c44',LAT2='#a8844c',HUE='#b4a888',LIN='#17181d',VID='#15171d',CIA='#5ce1ff';
 const ICON={

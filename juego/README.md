@@ -47,6 +47,8 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/condiciones.js` | Lo que se decide en la carta: dos rutas, pistas y condiciones de los combates; y la moral |
 | `js/combate.js` | Motor de combate (a pie, naves y planetas) |
 | `js/tinta-combate.js` | Lo que da aire de cómic al combate: ribetes, explosiones, rótulos y salpicaduras |
+| `js/poses.js` | Atacar, recibir un golpe y morir: busca el esqueleto en las piezas de cada personaje y las gira |
+| `js/impacto.js` | Que los golpes pesen: parada de unas centésimas, empujón de la imagen y vibración (móvil y mando) |
 | `js/tinta-momentos.js` | Losas, rayos y títulos a lo grande; la presentación de los jefes y el barrido entre pantallas |
 | `js/cartas.js` | Subir de nivel: cartas con rareza, ramas y evoluciones de las armas y mejoras de habilidad |
 | `js/terreno.js` | Terreno de los combates a pie: sólidos, bidones, cristales y membranas, con sus dibujos por escenario |

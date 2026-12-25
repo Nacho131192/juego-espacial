@@ -8,6 +8,12 @@ Plan completo en [plan-mejoras.md](plan-mejoras.md). Las ocho fases están hecha
 - los jefes con truco (los dos de Leviatán en el sector 1, Velo 1, el Anciano), que el simulador no sabe vencer;
 - el mando de verdad (se ha probado con uno simulado) y las bandas en un móvil de verdad;
 
+## Hecho: golpes con cuerpo y arranque rápido (0.68.0)
+- **Poses** (`js/poses.js`): atacar, encajar y morir para los 34 personajes de a pie, girando sus piezas; los bichos embisten. Un personaje nuevo las tiene solo con poner nombre a sus piezas (`piernas`, `cuerpo`, `cabeza`, `brazoAtras`, `manoAtras`, `brazoDelante`, `arma`…).
+- **Peso** (`js/impacto.js`): parada, empujón y vibración, con sus cifras en `CLASES`. No salta en cada disparo a propósito.
+- **Arranque**: cada dibujo se pinta la primera vez que se mira (`js/registro.js`). Era el 74 % de la espera.
+- **Queda**: que Nacho lo juegue en su móvil y diga si la parada y la vibración se notan lo justo. Para arañar otro segundo de carga: juntar y comprimir los 81 archivos de código, y pedir las películas y las campañas solo cuando hagan falta.
+
 ## Hecho: el tráiler
 Doce vídeos (máster de 1:25, teaser, vertical, bucle, seis anuncios, sin textos y fondo limpio) y su documento, [trailer.md](trailer.md). **Queda**:
 - que alguien lo escuche, sobre todo las trece voces nuevas ([voces/trailer-voces.md](voces/trailer-voces.md); hay una toma de reserva de cada una), y las cinco preguntas del final del documento (dirección que se enseña, licencia de las voces, inglés, fecha y tienda);
@@ -17,7 +23,7 @@ Doce vídeos (máster de 1:25, teaser, vertical, bucle, seis anuncios, sin texto
 ## Hecho: el sonido entero, rehecho (0.65.0)
 Las cinco fases de [plan-sonido.md](plan-sonido.md): mezcla, avisos y armas, música de combate y jefes, ambientes y cómic, y menús. **Queda** lo que solo puede decir un oído, y el que lo ha hecho no oye:
 - escucharlo con altavoces, auriculares y móvil (`herramientas/sonido/escucha.html` lo tiene todo suelto) y decir qué arma, tema o ambiente no convence;
-- decidir si las películas siguen sin voz: `audio/voces/cine2` (13 MB) ya no se usa en el juego.
+- las 149 voces de las películas (`audio/voces/cine2`, 13 MB) se borraron en la 0.68.0: el juego no las usaba. Siguen en el historial de git (última versión con ellas: 0.67.0).
 
 ## Hecho: el juego entero en cómic (0.63.0)
 Todas las fases de [plan-comic.md](plan-comic.md), con el estilo «tinta negra» que eligió Nacho. **Queda** que lo juegue, sobre todo en su móvil, y diga si las cinemáticas se quedan en viñetas sin voces o vuelven a ser películas.

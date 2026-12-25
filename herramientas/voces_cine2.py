@@ -1,5 +1,6 @@
 """Segunda tanda de voces de TODAS las cinemáticas (A1 a E5), dirigida con docs/voces/fichas-voz-cinematicas.md.
 Las guarda en juego/audio/voces/cine2/ y no toca las anteriores (audio/voces/prologo y audio/voces/cine).
+La carpeta se borró del juego en la 0.68.0 (las películas se leen como un cómic, sin voces); esto se conserva por sus textos y por si volvieran.
 Diferencia con la primera tanda: el capitán ya no tiene una voz por personaje, sino una masculina y una femenina;
 y lo mismo el tripulante. Cada personaje lleva siempre la misma voz y la misma etiqueta de base, más la de la frase.
 Uso:  python herramientas/voces_cine2.py                genera las que falten (4 a la vez)
