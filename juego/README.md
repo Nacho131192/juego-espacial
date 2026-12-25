@@ -7,7 +7,7 @@ Juego de piratas espaciales en pixel art. Combate por oleadas con disparo autom�
 Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 
 - Mover: WASD o flechas, o mantener pulsado el ratón.
-- En móvil: juega en horizontal; pon el dedo en cualquier parte y arrástralo (mando virtual). Botón de pausa abajo a la derecha. En el título hay «Pantalla completa».
+- En móvil: juega en horizontal; pon el dedo en cualquier parte y arrástralo (mando virtual). La pausa está arriba a la derecha y el botón de la habilidad, abajo a la derecha (en los móviles alargados, en las bandas de los lados). En el título hay «Pantalla completa».
 - Habilidad especial: Espacio (o el botón redondo en móvil).
 - Pausa: Esc.
 - La primera partida ofrece un prólogo guiado; cada pantalla muestra consejos la primera vez (se pueden repetir o desactivar en Opciones).
@@ -19,7 +19,7 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | Archivo | Qué contiene |
 |---|---|
 | `js/version.js` | Versión del juego (0.x en desarrollo); la sube `herramientas/version.js` |
-| `js/gfx.js` | Motor de pixel art: rasterizado, sombreado, densidad x2 |
+| `js/gfx.js` | Motor de pixel art: rasterizado, tinta (`entinta`) y letra en el lienzo, densidad x3 |
 | `js/arte.js` | Sprites hechos con primitivas (personajes, naves, cazas, jefes) |
 | `js/capitanes-arte.js` | Dibujo de los capitanes en tres cuartos, con piezas nombradas, arma propia y rasgos de cada uno |
 | `js/tripulantes-arte.js` | Dibujo de los tripulantes: cinco plantillas en tres cuartos y los rasgos de cada uno |
@@ -28,6 +28,7 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/personas-arte.js` | Dibujo de las personas a pie de las campañas (balleneros, colonos, soldados de la Armada, jefes y lugartenientes) y la lista NUEVO2 con el tamaño de cada sprite redibujado |
 | `js/criaturas-arte.js` | Dibujo de las criaturas: el bicho base y sus variantes, y las del Leviatán, el Enjambre y el Velo |
 | `js/fondos.js` | Fondos de combate y mapa |
+| `js/tinta-fondos.js` | Pasa a tinta los fondos de combate y del mapa |
 | `js/datos.js` | Todos los números de equilibrio: capitanes, armas, objetos, tripulación, nave, enemigos, sectores, eventos |
 | `js/estado.js` | Partida, guardado automático y legado |
 | `js/escenarios.js` | Escenarios de combate por facción (normal y de jefe), salas de abordaje, espacio según el encuentro y planetas |
@@ -43,18 +44,26 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/mapa.js` | Generación y dibujo del mapa de sector, saltos |
 | `js/condiciones.js` | Lo que se decide en la carta: dos rutas, pistas y condiciones de los combates; y la moral |
 | `js/combate.js` | Motor de combate (a pie, naves y planetas) |
+| `js/tinta-combate.js` | Lo que da aire de cómic al combate: ribetes, explosiones, rótulos y salpicaduras |
+| `js/tinta-momentos.js` | Losas, rayos y títulos a lo grande; la presentación de los jefes y el barrido entre pantallas |
 | `js/cartas.js` | Subir de nivel: cartas con rareza, ramas y evoluciones de las armas y mejoras de habilidad |
 | `js/terreno.js` | Terreno de los combates a pie: sólidos, bidones, cristales y membranas, con sus dibujos por escenario |
 | `js/objetivos.js` | Cuotas de bajas por oleada y los cinco objetivos de combate |
 | `js/nave-combate.js` | La nave en combate: posturas, habilidad de cada estilo, experiencia y cartas de nave |
 | `js/balas-arte.js` | Dibujo del botín (una forma por tipo) y de las balas; el ribete rojo es solo de lo que te hace daño |
 | `js/laminas.js` | Láminas de las estaciones y los eventos: cuál va en cada sitio, los tenderos con sus frases y los retratos |
+| `js/tinta.js` | Los colores de cada campaña (`ACENTOS`) y cuál toca en cada pantalla |
+| `js/tenderos.js` | Los tenderos de cuerpo entero |
 | `js/controles.js` | Teclas configurables, mando, foco en los menús y controles táctiles en las bandas |
 | `js/instalar.js`, `sw.js`, `manifest.webmanifest`, `iconos/` | El juego como aplicación: instalarlo y jugar sin conexión |
 | `css/texto-grande.css` | Opción «Texto grande». Generado: `node herramientas/texto-grande.js` |
+| `css/tinta.css` | La piel del juego: «tinta negra». Va encima de `juego.css` y `consola.css` |
 | `js/pantallas.js` | Menús e interfaz |
 | `js/campana.js` | Historia y diálogos, contratos, nodos especiales, eventos encadenados, prólogo y consejos |
-| `js/vinetas.js` | Viñetas animadas de las escenas (prólogo e inicio) |
+| `js/titulo.js` | La portada: el ojo del Leviatán |
+| `js/intro.js` | La intro de doce segundos |
+| `js/transicion.js` | Cambio de sector, victoria y derrota |
+| `js/comic.js` | Las cinemáticas en viñetas: reparte cada película en páginas, las encuadra y las pasa |
 | `js/principal.js` | Arranque, bucle y controles |
 | `js/revision-cine.js` | PROVISIONAL: menú «Revisar cinemáticas» de la pantalla de inicio, para ver cada película y apuntar notas (se quita al acabar la revisión) |
 | `audio/cine-sonido/` | Ambientes y efectos de las películas, hechos con chirp (`herramientas/sonido-cine/`) |

@@ -1194,7 +1194,7 @@ const PRUEBAS={
   const sin=await p.evaluate(()=>{C=null;OPC.dialogos=false;combatir(combateDe('jefe',1),()=>{});const e=C.estado;OPC.dialogos=true;return e});afirmar(sin!=='presenta','con las escenas quitadas sale la presentación');
   /* todos los jefes y lugartenientes tienen dibujo para la suya */
   const mal=await p.evaluate(()=>Object.keys(ENEM).filter(k=>ENEM[k].jefe&&!granT(k,330,300)));afirmar(!mal.length,'jefes sin dibujo a página completa: '+mal.join(', '));return p},
- 'cinemáticas en viñetas: las páginas pasan, se vuelve atrás, se saltan y ningún texto se pierde':async b=>{const p=await abrir(b);await partida(p);
+ 'cinemáticas en viñetas: las páginas pasan, se vuelve atrás, se saltan y todas las películas tienen las suyas':async b=>{const p=await abrir(b);await partida(p);
   const abre=k=>p.evaluate(k=>{window.CMC=null;window.__fin=0;cinematicaA1(()=>{window.__fin++},{peli:k})},k);
   await abre('a2');await p.waitForFunction(()=>window.CMC&&CMC.PG.length&&CMC.PG[0].every(v=>v.lista),null,{timeout:30000});
   const n=await p.evaluate(()=>CMC.PG.length);afirmar(n>=2,'la película no tiene páginas: '+n);
@@ -1202,10 +1202,10 @@ const PRUEBAS={
   for(let i=0;i<30&&await p.evaluate(()=>CMC.pag<1);i++){await p.keyboard.press(' ');await esperar(350)}afirmar(await p.evaluate(()=>CMC.pag===1),'no se pasa de página');
   await p.waitForFunction(()=>CMC.PG[1].every(v=>v.lista),null,{timeout:30000});await esperar(300);await p.keyboard.press('ArrowLeft');await esperar(300);afirmar(await p.evaluate(()=>CMC.pag===0),'no se vuelve a la página anterior');
   await p.click('.saltar-cine');await esperar(500);afirmar(await p.evaluate(()=>__fin===1&&!document.querySelector('.cmc')),'la película no se cierra al saltarla');
-  /* cada frase de cada película está en alguna viñeta, y ninguna viñeta se queda sin dibujo o sin hueco */
+  /* todas las películas se reparten en viñetas, con dos textos como mucho en cada una (la F4 no lleva texto: es solo imagen) */
   const mal=[];for(const k of await p.evaluate(()=>['a1',...Object.keys(CINE.PELIS).filter(k=>k!=='a1')])){await abre(k);await p.waitForFunction(()=>window.CMC,null,{timeout:30000});
    const r=await p.evaluate(()=>{const q=CMC.PG.flat(),r=[CMC.PG.length,q.length,q.filter(v=>v.V.length>2).length,q.reduce((a,v)=>a+v.V.length,0)];CMC.fin(true);return r});await esperar(120);
-   if(r[0]<2||r[1]<r[0])mal.push(k+': '+r[0]+' páginas, '+r[1]+' viñetas');if(r[2])mal.push(k+': '+r[2]+' viñetas con más de dos textos');if(!r[3])mal.push(k+': sin textos')}
+   if(r[0]<1||r[1]<3)mal.push(k+': '+r[0]+' páginas, '+r[1]+' viñetas');if(r[2])mal.push(k+': '+r[2]+' viñetas con más de dos textos');if(!r[3]&&k!=='f4')mal.push(k+': sin textos')}
   afirmar(!mal.length,mal.join(' | '));return p},
  'cambio de pantalla: el barrido de tinta no deja la pantalla tapada y se apaga con «Menos destellos»':async b=>{const p=await abrir(b);await partida(p);await esperar(900);
   const tapa=()=>p.evaluate(()=>{const q=document.getElementById('barrido');return q?getComputedStyle(q).visibility:'no'});

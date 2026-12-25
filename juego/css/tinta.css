@@ -440,3 +440,16 @@ body.tactil #ui .hud .hab.pulso{right:15.5cqw;bottom:1.3cqw;width:9cqw}body.tact
 body.tactil #ui #inicio button.ini-op{min-height:max(4.1cqw,32px)}
 #ui #inicio button.ini-rev{padding:0 .4cqw;line-height:1.3;font-size:inherit!important}@media (pointer:coarse){.ini-ver{align-items:flex-end}#ui #inicio button.ini-rev{min-height:30px;margin:0;display:flex;align-items:flex-end}}
 #ui .item>button{padding-left:1.1cqw;padding-right:1.1cqw}@container (max-width:900px){#ui .vista.est .item{gap:.6cqw}#ui .vista.est .cuerpo{padding-right:1.2cqw}}
+/* las bandas de los lados, a tinta (van fuera de #juego: los colores, escritos) */
+.banda{background:#050409}.banda [data-b]{font:400 clamp(11px,calc(var(--bw)*.16),15px)/1 "Jersey 10",sans-serif;color:#fff}
+.bn-pausa{background:#1b1626;clip-path:polygon(14% 0,100% 0,86% 100%,0 100%);width:54px}.bn-pausa i{background:#fff;height:17px}
+.bn-palanca{border:3px solid #2b2438;background:#0000}.bn-palanca i{background:#2b2438}
+.bn-hab,.bn-pulso{width:100%;aspect-ratio:auto;background:none!important;border:0;border-radius:0;gap:9px}
+.bn-hab .rel,.bn-pulso .rel{position:relative;inset:auto;-webkit-mask:none;mask:none;width:min(calc(var(--bw)*.74),82px);aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(circle,#100d17 0 57%,#0000 59%),conic-gradient(#ffd91a calc(var(--c,1)*360deg),#2b2438 0)}
+.bn-pulso .rel{width:min(calc(var(--bw)*.52),56px);background:radial-gradient(circle,#100d17 0 57%,#0000 59%),conic-gradient(#ffb52e calc(var(--c,1)*360deg),#2b2438 0)}
+.bn-hab .rel canvas{width:58%;height:auto;image-rendering:pixelated;filter:grayscale(.7) brightness(.7)}.bn-hab.lista .rel{background:#ffd91a;box-shadow:0 0 0 2px #000,0 0 0 5px #fff}.bn-hab.lista .rel canvas{filter:none}
+.bn-hab b,.bn-pulso b{max-width:94%;font-weight:400;font-size:clamp(11px,calc(var(--bw)*.16),15px)}
+.bn-p{background:#100d17;color:#a49cba;clip-path:polygon(12% 0,100% 0,88% 100%,0 100%)}.banda .bn-p.on{background:#ffd91a;color:#000}
+#ui .item>button{justify-self:end}
+@container (max-width:900px){#ui .vista.est .g2>.item:not(.dos),#ui .vista.est .g3>.item{grid-template-columns:auto minmax(0,1fr);align-content:space-between}#ui .vista.est .g2>.item:not(.dos)>button,#ui .vista.est .g3>.item>button{grid-column:1/3;justify-self:stretch}.ev-lam figcaption .lbl{font-size:max(1.3cqw,10px);max-width:15cqw;white-space:normal;line-height:1.05!important;padding:.4cqw 1.2cqw .5cqw 1cqw}}
+@container (max-width:900px){#ui .opciones .cab-opc h3{margin-bottom:2.6cqw}#ui .controles .opc-pie{position:sticky;bottom:-1cqw;z-index:2;background:var(--n);padding:.7cqw 0 1cqw}.ayuda .ay-cab{padding-bottom:1.9cqw}#ui .lado-mapa .acciones .tecla{text-align:center;padding:0 1.1cqw}#ui .lado-mapa .acciones .tecla.on{flex:1.5;font-size:14px;padding:0 1.1cqw}}

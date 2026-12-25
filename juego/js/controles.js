@@ -99,7 +99,7 @@ function pintaBandas(){if(!document.body.classList.contains('bandas')||!C)return
  if(con&&!po.children.length)po.innerHTML=POST_K.map(k=>`<div class="bn-p" role="button" data-b="post" data-v="${k}" style="--pc:${POSTURAS[k].col}" aria-label="Postura ${POSTURAS[k].n}"><svg viewBox="0 0 22 22" aria-hidden="true">${ICO_POST[k]}</svg><span>${POSTURAS[k].n}</span></div>`).join('');
  po.style.display=con?'':'none';if(con)for(const b of po.children)b.classList.toggle('on',b.dataset.v===posturaK());
  const u=typeof hayPulso==='function'&&hayPulso();pl.style.display=u?'':'none';if(u){const q=document.getElementById('hpul');pl.style.setProperty('--c',q?q.style.getPropertyValue('--c')||1:1)}
- const c=Math.max(0,Math.min(1,1-p.hab/p.habMax));h.style.setProperty('--c',c);h.classList.toggle('lista',c>=1);const t=HAB[p.habK].n;if(h.lastChild.textContent!==t)h.lastChild.textContent=t}
+ const c=Math.max(0,Math.min(1,1-p.hab/p.habMax));h.style.setProperty('--c',c);h.classList.toggle('lista',c>=1);const t=HAB[p.habK].n;if(h.lastChild.textContent!==t){h.lastChild.textContent=t;h.firstChild.textContent='';h.firstChild.append(copiaT(icono(icoHab(p.habK))))}}
 for(const B of BANDAS)B.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(!TACTIL)ponTactil(true);const b=e.target.closest('[data-b]');
  if(!b){if(B.id==='banda-i'&&enCombate()&&!JOY){B.setPointerCapture(e.pointerId);joyPon(e)}return}
  const a=b.dataset.b;if(!enCombate())return;sfx('click');a==='pausa'?pausaCombate():a==='hab'?pedirHabilidad():a==='pulso'?typeof lanzarPulso==='function'&&lanzarPulso():ponPostura(b.dataset.v)});

@@ -1,29 +1,36 @@
-# El juego entero, en cómic
+# El juego entero, en cómic: «tinta negra»
 
-Nacho eligió el estilo C (cómic) para los combates el 25-12-2026, tras ver `herramientas/combate/estilos.html`, y quiere llevarlo a todo el juego.
+Nacho eligió el estilo cómic para los combates el 25-12-2026 (`herramientas/combate/estilos.html`, opción C) y, para todo lo demás, la **opción B, «tinta negra»** (`herramientas/comic/menus.html`). Pidió hacer todas las fases seguidas, sin paradas. **Está hecho entero en la versión 0.63.0.**
+
 La rama **`salvavidas-antes-del-comic`** guarda el juego como estaba antes (0.62.2): no se toca.
 
-Cada fase se sube a `main` y tiene que dejar el juego entero y jugable. Mientras dure, habrá partes en cómic y partes sin él.
-
-1. **Guía de estilo y menús** (sin tocar el juego). Tres propuestas con título, mapa, estación y nave en `herramientas/comic/menus.html`: A página de tebeo, B tinta negra, C cartel de piratas. **A la espera de que Nacho elija.**
-2. **Personajes, naves, bichos, retratos e iconos.** Contorno y colores planos para los 139 dibujos a la vez y retoque a mano de los que salgan mal. De paso, la prueba inestable de la garra del Arca.
-3. **Combate en tierra y abordajes.** Disparos, explosiones, rótulos, golpes, paso de seis fotogramas, muertes y marcador, con los suelos de Ojo Rojo.
-4. **Menús.** Las 63 pantallas de `pruebas/pantallas.js`, en sus 19 tamaños.
-5. **Título, mapa, láminas y transiciones.** Las 31 láminas, la victoria y la derrota.
-6. **Espacio, jefes y el resto de escenarios,** campaña por campaña.
-7. **Repaso final.** Rendimiento en el móvil, legibilidad y «Menos destellos».
-
-Aparte, para después: las **cinemáticas**. Propuesta: viñetas con bocadillos en vez de películas, sin voces.
-
-## Lo que ya se sabe
-- Un paso automático (quitar texturas, escalonar el color y poner contorno: `vivo` y `contorno` en `herramientas/combate/figuras.js`) deja bien naves, bichos, iconos y personas.
-- Los fondos del espacio salen aceptables; los suelos de interior, mal: hay que redibujarlos.
-- Las láminas salen a medias: conviene volver a generarlas sin texturas.
-- Se dibuja con trazos y luego se ajusta cada punto a una paleta corta (`lamina` en `herramientas/comic/arte.js`): tinta plana, sin suavizados, y rápido.
-
-## Reglas comunes
-- **Paletas:** cinco colores por campaña, además de la tinta (`CAMPS` en `herramientas/comic/pagina.js`).
-- **Tinta:** contorno grueso en quien juega y en los jefes, medio en el resto, fino en el fondo.
-- **Rojo vivo:** solo en las balas enemigas.
+## Las reglas del estilo
+- **Base negra y un color por campaña:** naranja (Ojo Rojo), azul (Leviatán), verde bilis (Enjambre), violeta (Velo) y turquesa (Arca). Están en `ACENTOS` (`js/tinta.js`) y en las variables `--a`, `--a2` y `--a3` de `css/tinta.css`.
+- **Amarillo:** solo lo elegido y el botón principal.
+- **Rojo vivo:** solo las balas enemigas.
+- **Diagonales** en losas, botones y títulos; el texto que se lee, siempre recto.
+- **Tinta:** contorno grueso en quien juega y en los jefes, medio en el resto, fino en el fondo. Sombras con trama de puntos, no con degradados.
 - **Rótulos** («¡BUM!»): solo en explosiones grandes, muertes de jefe y golpes que cambian el combate.
-- **Letra:** Jersey 10 para títulos, botones y bocadillos; IBM Plex Sans Condensed para lo que se lee despacio.
+- **Letra:** Jersey 10 en títulos, botones y bocadillos; IBM Plex Sans Condensed en lo que se lee despacio. Mayúsculas solo al empezar la frase.
+
+## Qué se hizo en cada fase
+1. **Guía de estilo y propuestas.** Las dos páginas de `herramientas/` de arriba.
+2. **Dibujos y piezas.** Un motor de tinta (`entinta` en `js/gfx.js`) repasa todos los dibujos al crearlos: contorno, colores planos y trama. Iconos, retratos y botones, rehechos.
+3. **Combate en tierra y abordajes.** Disparos, golpes, explosiones, rótulos, muertes, bocadillos y marcador (`js/tinta-combate.js`).
+4. **Menús.** Todas las pantallas (`css/tinta.css`), la portada con el ojo (`js/titulo.js`), la carta del sector, los tenderos (`js/tenderos.js`) y las 31 láminas (`img/`).
+5. **Momentos grandes.** La presentación de cada jefe a página completa, el cambio de sector, la victoria, la derrota, los cofres y el barrido entre pantallas (`js/tinta-momentos.js`, `js/transicion.js`).
+6. **Escenarios.** Los fondos pasan por `js/tinta-fondos.js`: suelos, espacio y fondos de jefe.
+7. **Repaso.** Rendimiento, «Texto grande», «Menos destellos», 19 tamaños de pantalla y controles táctiles en tabletas y móviles 16:9.
+8. **Cinemáticas en viñetas.** Las 18 películas se leen como páginas de cómic con bocadillos (`js/comic.js`), y el prólogo jugable y la intro van a tinta.
+
+## Decisiones tomadas sin preguntar (se pueden cambiar)
+- **Las cinemáticas ya no llevan voces,** solo música, ambiente y efectos. El prólogo jugable sí las conserva. Las voces siguen guardadas en `audio/voces/` y las películas animadas siguen funcionando: `cinematicaA1(fin,{peli:'a2',video:1})`. Si se prefieren las películas, basta con quitar una condición en `js/cine-a1.js`.
+- Cada viñeta sale de un momento de la película, elegido y encuadrado solo. Los que quedaban mal se corrigen a mano en `CMC_AJ` (`js/comic.js`).
+- La presentación del jefe dura 2,6 s, se acorta con un toque y no sale si están apagadas las «Escenas de historia».
+- La pausa táctil está ahora arriba a la derecha, lejos del botón de habilidad.
+- El Archivo del Velo tiene siempre sus tres memorias (antes, uno de cada veinte mapas salía con menos).
+- Se quitó la opción «Efecto de monitor»: no pinta nada con este estilo.
+
+## Lo que falta
+- **Que Nacho lo juegue.** Sobre todo en su móvil: el rendimiento solo se ha medido en este ordenador, también con la CPU frenada.
+- El menú provisional «Revisar cinemáticas» enseña ahora las páginas, no las películas.

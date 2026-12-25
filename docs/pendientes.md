@@ -8,8 +8,8 @@ Plan completo en [plan-mejoras.md](plan-mejoras.md). Las ocho fases están hecha
 - los jefes con truco (los dos de Leviatán en el sector 1, Velo 1, el Anciano), que el simulador no sabe vencer;
 - el mando de verdad (se ha probado con uno simulado) y las bandas en un móvil de verdad;
 
-## En marcha: el juego entero en cómic
-Plan por fases en [plan-comic.md](plan-comic.md). Hecho: la comparación de combates (`herramientas/combate/estilos.html`; Nacho eligió el C, cómic) y tres propuestas de menús (`herramientas/comic/menus.html`), **a la espera de que elija**. El juego no ha cambiado todavía.
+## Hecho: el juego entero en cómic (0.63.0)
+Todas las fases de [plan-comic.md](plan-comic.md), con el estilo «tinta negra» que eligió Nacho. **Queda** que lo juegue, sobre todo en su móvil, y diga si las cinemáticas se quedan en viñetas sin voces o vuelven a ser películas.
 
 Las ramas y evoluciones están en las 28 armas desde la 0.61.0, y las 16 habilidades de capitán tienen sus dos mejoras propias desde la 0.62.0.
 
