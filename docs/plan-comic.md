@@ -25,11 +25,20 @@ La rama **`salvavidas-antes-del-comic`** guarda el juego como estaba antes (0.62
 
 ## Decisiones tomadas sin preguntar (se pueden cambiar)
 - **Las cinemáticas ya no llevan voces,** solo música, ambiente y efectos. El prólogo jugable sí las conserva. Las voces siguen guardadas en `audio/voces/` y las películas animadas siguen funcionando: `cinematicaA1(fin,{peli:'a2',video:1})`. Si se prefieren las películas, basta con quitar una condición en `js/cine-a1.js`.
-- Cada viñeta sale de un momento de la película, elegido y encuadrado solo. Los que quedaban mal se corrigen a mano en `CMC_AJ` (`js/comic.js`).
 - La presentación del jefe dura 2,6 s, se acorta con un toque y no sale si están apagadas las «Escenas de historia».
 - La pausa táctil está ahora arriba a la derecha, lejos del botón de habilidad.
 - El Archivo del Velo tiene siempre sus tres memorias (antes, uno de cada veinte mapas salía con menos).
 - Se quitó la opción «Efecto de monitor»: no pinta nada con este estilo.
+
+## Las viñetas, contadas de nuevo (0.64.0)
+Nacho pidió revisar que todo quedara bien contado, sin perder historia y sin agobiar. La primera versión repartía cada película sola: no se perdía ninguna frase, pero sí los gestos (la mano que coge la carta, Hask huyendo, el reflejo que cambia), el encuadre lo elegía el ordenador y la tinta dejaba caras y colores irreconocibles. Ahora:
+- **El guion gráfico está escrito a mano** en `js/comic-guion.js`: página a página, qué momento se pinta, desde dónde se mira, qué frase lleva y quién la dice. Las reglas están arriba del archivo.
+- **Medida:** cuatro viñetas por página como mucho (cinco o seis si casi todas son mudas), dos textos por viñeta y nunca más de 60 palabras por página. Las frases largas se parten entre viñetas.
+- **Los bocadillos salen de quien habla** y se colocan solos (`coloca`, en `js/comic.js`): no tapan su cara, no se pisan y respetan el orden de lectura en cualquier tamaño.
+- **Quien aparece por primera vez lleva su nombre** (Ámbar, Tobías, Salmodia, Venn, Hask, el Comprador), y el narrador dice en una línea lo que antes contaba el movimiento. Son 19 frases cortas nuevas, marcadas con `tx`.
+- **Zhe escribe en su pizarra** hasta que recupera la voz, como pedía la biblia, y el diario del final se lee en su página.
+- **Otra tinta para las viñetas** (`entintaVineta`, en `js/tinta-fondos.js`): respeta el color y las caras.
+- Si una partida trae un plano o una frase que el guion no nombra, entra igualmente detrás de lo suyo.
 
 ## Lo que falta
 - **Que Nacho lo juegue.** Sobre todo en su móvil: el rendimiento solo se ha medido en un ordenador sin tarjeta gráfica y con la CPU frenada. Ahí, los combates a pie van un tercio más lentos que en la 0.62.2 (32 cuadros por segundo frente a 47); con la gráfica de un móvil debería notarse mucho menos, pero no está comprobado.

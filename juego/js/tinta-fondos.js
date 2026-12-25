@@ -15,6 +15,7 @@ const TINTA_ESC={esp:{g:1.25,b:.13,s:1.35,neg:.34,medio:.09,bor:4},pla:{g:1.25,b
 /* escenarios con mucho detalle pequeño: se funde más para que se lean las figuras */
 const TINTA_PROPIA={'enjambre.cultivo':{g:1.25,b:.2,s:1.2,neg:.1,medio:.24,bor:4.6},'leviatan.ballenera':{g:1.25,b:.14,s:1.3,neg:.1,medio:.34,bor:2.8},
  'pj.bodegaG':{g:1.3,b:.11,s:1.5,neg:.1,medio:.34},'pj.muelle':{g:1.3,b:.11,s:1.5,neg:.1,medio:.34},'pj.espacio':{g:1.3,b:.12,s:1.5,neg:.3,medio:.13,bor:3}};
+const BLANCO_T=[255,255,255];
 const NIV_L=[.028,.105,.2,.315,.47,.68],NIV_S=[.55,.8,.86,.84,.86,.75];
 /* o.fino: a densidad completa (láminas y viñetas), devolviendo el lienzo tal cual */
 function entintaFondo(src,o={}){const RW=Math.round(src.width*(src._r||1)),RH=Math.round(src.height*(src._r||1)),TF_L=o.fino?RW:960,TF_A=o.fino?RH:540,FI=o.fino?2:1,e1=o.fino?2:1;const g0=o.g||1.25,bo=o.b||.11,sa=o.s||1.3,neg=o.neg??.1;
@@ -29,12 +30,22 @@ function entintaFondo(src,o={}){const RW=Math.round(src.width*(src._r||1)),RH=Ma
  const out=x.createImageData(TF_L,TF_A),d=out.data,mem=new Map(),TN=hex(TINTA_N);
  for(let j=0;j<TF_A;j++)for(let i=0;i<TF_L;i++){const n=j*TF_L+i,k=n*4;const chispa=fin[n]-lum[n]>.055/ga;/* lamparita, estrella o brillo: se queda en luz, sin línea */let v=Math.pow(limT(((chispa?fin[n]*1.5-lum[n]*.5:lum[n])-lo)*ga),chispa?Math.min(1,ex*.7):ex*g0/1.25);if(v<neg*.5)v=0;
   const f=v*5,q=f|0,nv=Math.min(5,q+(f-q>punto(i/FI,j/FI)*.62+.19?1:0));
-  if(chispa)tonoSat(b[k],b[k+1],b[k+2]);else tonoSat(a[k],a[k+1],a[k+2]);let dh=Math.abs(((_h-base+540)%360)-180),h=_s>.3&&dh>34?Math.round(_h/20)*20:base,s=limT(Math.max(_s,o.gris?0:.42)*sa,0,.95);if(_s<.12&&dh<=34&&o.gris)s=_s;
-  const id=nv*100000+(h|0)*100+(s*20|0);let col=mem.get(id);if(!col){col=hex(hsl2hex(h,(s*20|0)/20*NIV_S[nv],NIV_L[nv]));mem.set(id,col)}
+  if(chispa)tonoSat(b[k],b[k+1],b[k+2]);else tonoSat(a[k],a[k+1],a[k+2]);let dh=Math.abs(((_h-base+540)%360)-180),h=_s>.3&&dh>34?Math.round(_h/20)*20:base,s=limT(Math.max(_s,o.gris?0:.42)*sa,0,.95);if(o.gris&&_s<.2)s=Math.min(s,_s*1.5);
+  const id=nv*100000+(h|0)*100+(s*20|0);let col=o.blanco&&fin[n]>o.blanco&&_s<.3?BLANCO_T:mem.get(id);if(!col){col=hex(hsl2hex(h,(s*20|0)/20*NIV_S[nv],NIV_L[nv]));mem.set(id,col)}
   /* línea de tinta donde la luz salta de golpe */
   if(!chispa&&i>=e1&&j>=e1&&i<TF_L-e1&&j<TF_A-e1){const gx=fin[n+e1]-fin[n-e1],gy=fin[n+e1*TF_L]-fin[n-e1*TF_L];if((gx<0?-gx:gx)+(gy<0?-gy:gy)>bo/ga*(1.25-.5*v))col=TN}
   d[k]=col[0];d[k+1]=col[1];d[k+2]=col[2];d[k+3]=255}
  x.putImageData(out,0,0);if(o.fino)return c;const r=aLogico(c);if(src._gr)r._gr=1;return r}
+/* la tinta de las viñetas: aquí mandan las caras y los gestos. Respeta el color del dibujo, junta la luz en escalones con trama entre uno y otro,
+   hunde las sombras en negro y refuerza el contorno sin embarrar lo pequeño. o.luz: aclara (1 = como es) · o.neg: hasta dónde llega el negro · o.sat: viveza */
+function entintaVineta(src,o={}){const L=src.width,A=src.height,c=document.createElement('canvas');c.width=L;c.height=A;const x=c.getContext('2d',{willReadFrequently:true}),pinta=r=>{x.filter='blur('+r+'px)';_di.call(x,src,0,0);x.filter='none';return x.getImageData(0,0,L,A).data};
+ const a=pinta(o.bor||1.5),b=pinta(4.5),N=L*A,Y=new Float32Array(N),Z=new Float32Array(N),H=new Uint32Array(256);for(let n=0,k=0;n<N;n++,k+=4){Y[n]=a[k]*.32+a[k+1]*.54+a[k+2]*.2;Z[n]=b[k]*.32+b[k+1]*.54+b[k+2]*.2;H[Math.min(255,Y[n])|0]++}
+ let ac=0,lo=-1,hi=255;for(let i=0;i<256;i++){ac+=H[i];if(lo<0&&ac>N*.03)lo=i;if(ac>N*.985){hi=i;break}}lo=Math.min(lo,40);hi=Math.max(hi,lo+70);const ga=1/(hi-lo),luz=1/(o.luz||1.08),neg=o.neg??.17,sat=o.sat||1.25,NV=o.niv||6,out=x.createImageData(L,A),d=out.data,bo=o.b||26;
+ for(let j=0;j<A;j++)for(let i=0;i<L;i++){const n=j*L+i,k=n*4;/* la luz de la mancha grande decide el escalón; el detalle lo afina */let v=Math.pow(limT((Y[n]*.72+Z[n]*.28-lo)*ga),luz);const f=v*NV,q=f|0;let e=Math.min(NV,q+(f-q>punto(i>>1,j>>1)*.66+.17?1:0))/NV;
+  let R1=5,G1=4,B1=9;if(e>neg){let r=a[k],g=a[k+1],bl=a[k+2];const y=r*.32+g*.54+bl*.2||1,me=(r+g+bl)/3;r=me+(r-me)*sat;g=me+(g-me)*sat;bl=me+(bl-me)*sat;const q2=(8+e*247)/y,q3=Math.min(q2,255/Math.max(r,g,bl,1)*1.06);R1=r*q3;G1=g*q3;B1=bl*q3;if(q2>q3){const m=limT((q2-q3)/q2*.9);R1+=(255-R1)*m*.5;G1+=(255-G1)*m*.5;B1+=(255-B1)*m*.5}}
+  if(i>1&&j>1&&i<L-2&&j<A-2){const gx=Y[n+1]-Y[n-1],gy=Y[n+L]-Y[n-L],h=(gx<0?-gx:gx)+(gy<0?-gy:gy);if(h>bo&&Y[n]<Z[n]+4){R1=5;G1=4;B1=9}}
+  d[k]=R1<0?0:R1;d[k+1]=G1<0?0:G1;d[k+2]=B1<0?0:B1;d[k+3]=255}
+ x.putImageData(out,0,0);return c}
 /* lo mismo para un dibujo suelto con transparencia (una capa que se mueve sobre el fondo): conserva su recorte y le pone contorno */
 function entintaCapa(c,o){const q=entintaFondo(c,{...o,fino:1}),[r,x]=cv2(c.width,c.height);x.save();x.setTransform(1,0,0,1,0,0);_di.call(x,q,0,0);x.restore();x.globalCompositeOperation='destination-in';x.drawImage(c,0,0);return filoT(r,'#050409',4)}
 /* pega un lienzo de 960 × 540 en uno del juego */

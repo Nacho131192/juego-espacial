@@ -63,7 +63,8 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/titulo.js` | La portada: el ojo del Leviatán |
 | `js/intro.js` | La intro de doce segundos |
 | `js/transicion.js` | Cambio de sector, victoria y derrota |
-| `js/comic.js` | Las cinemáticas en viñetas: reparte cada película en páginas, las encuadra y las pasa |
+| `js/comic-guion.js` | El guion gráfico de las cinemáticas, a mano: páginas, encuadres, frases y quién habla |
+| `js/comic.js` | El lector de cómic: pinta las viñetas, coloca los bocadillos y pasa las páginas |
 | `js/principal.js` | Arranque, bucle y controles |
 | `js/revision-cine.js` | PROVISIONAL: menú «Revisar cinemáticas» de la pantalla de inicio, para ver cada película y apuntar notas (se quita al acabar la revisión) |
 | `audio/cine-sonido/` | Ambientes y efectos de las películas, hechos con chirp (`herramientas/sonido-cine/`) |

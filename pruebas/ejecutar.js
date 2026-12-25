@@ -1080,12 +1080,12 @@ const PRUEBAS={
   /* las escenas: Varo y la puerta, el Archivero con el Velo frío, los 17 epílogos y Zhe sin voz en la pizarra */
   const r=await p.evaluate(()=>{const v={};const lin=()=>ESCENAS.arc_final.map(l=>l.t).join(' ');v.varo=/Otra vez/.test(lin());v.archivero=ESCENAS.arc_final.some(l=>l.q==='archivero');
    const caps=['varo','nera','ilse','marrow','hessel','okoro','zhe','vantor'],txt=new Set();LEG.arcos={};
-   for(const c of caps)for(const f of[1,2]){LEG.arcos[c]={vis:3,fin:f};txt.add(epilogoArca(c)[1])}LEG.arcos={};for(const c of caps)txt.add(epilogoArca(c)[1]);v.textos=txt.size;
+   for(const c of caps)for(const f of[1,2]){LEG.arcos[c]={vis:3,fin:f};txt.add(epilogoArca(c)[1])}LEG.arcos={};for(const c of caps)txt.add(epilogoArca(c)[1]);v.textos=txt.size;/* el genérico respeta a cada quien: «El capitán» o «La capitana» */v.trato=caps.every(c=>epilogoArca(c)[1].startsWith(CAPITANES[c].fem?'La capitana':'El capitán'));
    LEG.arcos={zhe:{vis:3,fin:1}};v.pizarra=epilogoArca('zhe')[0]==='voz'&&/pizarra/.test(epilogoArca('zhe')[1]);LEG.arcos.zhe.voz=1;v.habla=epilogoArca('zhe')[0]==='cap';
    P.finalArca='cruzar';const ec=ESCENAS.arc_epilogo;P.finalArca='sellar';const es=ESCENAS.arc_epilogo;v.comprador=[ec,es].every(L=>L.some(l=>l.q==='comprador'))&&ec.at(-2).t===es.at(-2).t;v.distintos=ec[0].t!==es[0].t;
    delete P.finalArca;LEG.arcos={};return v});
   afirmar(r.varo&&r.archivero,'la puerta no reconoce a Varo o el Archivero no habla con el Velo frío: '+JSON.stringify(r));
-  afirmar(r.textos===17&&r.pizarra&&r.habla,'faltan epílogos o Zhe no escribe/habla según su voz: '+JSON.stringify(r));
+  afirmar(r.textos===18&&r.trato&&r.pizarra&&r.habla,'faltan epílogos o Zhe no escribe/habla según su voz: '+JSON.stringify(r));
   afirmar(r.comprador&&r.distintos,'la última frase del Comprador no está en los dos finales: '+JSON.stringify(r));
   /* el final de verdad: tras el Guardián ante la puerta, la decisión, la animación y la victoria */
   for(const[k,fin]of[[1,'sellar'],[0,'cruzar']]){
@@ -1201,7 +1201,7 @@ const PRUEBAS={
      for(let i=0;i<220&&C&&C.pl;i++){C.nivPend=0;C.topeXp=1;if(C.estado!=='fin')C.estado='jugando';C.pl.hp=C.pl.max;try{pasoCombate(1/20);if(C&&i%3===0)dibujaCombate(G)}catch(e){const k=c+' '+t+' '+s+': '+e.message;E[k]=(E[k]||0)+1;G.setTransform(R,0,0,R,0,0)}}}}
    C=null;return Object.keys(E)});
   afirmar(!mal.length,mal.length+' combates con errores: '+mal.slice(0,4).join(' | '));return p},
- 'cinemáticas en viñetas: las páginas pasan, se vuelve atrás, se saltan y todas las películas tienen las suyas':async b=>{const p=await abrir(b);await partida(p);
+ 'cinemáticas en viñetas: las páginas pasan, se vuelve atrás, se saltan, no pierden ninguna frase y los textos no se amontonan':async b=>{const p=await abrir(b);await partida(p);
   const abre=k=>p.evaluate(k=>{window.CMC=null;window.__fin=0;cinematicaA1(()=>{window.__fin++},{peli:k})},k);
   await abre('a2');await p.waitForFunction(()=>window.CMC&&CMC.PG.length&&CMC.PG[0].every(v=>v.lista),null,{timeout:30000});
   const n=await p.evaluate(()=>CMC.PG.length);afirmar(n>=2,'la película no tiene páginas: '+n);
@@ -1209,11 +1209,17 @@ const PRUEBAS={
   for(let i=0;i<30&&await p.evaluate(()=>CMC.pag<1);i++){await p.keyboard.press(' ');await esperar(350)}afirmar(await p.evaluate(()=>CMC.pag===1),'no se pasa de página');
   await p.waitForFunction(()=>CMC.PG[1].every(v=>v.lista),null,{timeout:30000});await esperar(300);await p.keyboard.press('ArrowLeft');await esperar(300);afirmar(await p.evaluate(()=>CMC.pag===0),'no se vuelve a la página anterior');
   await p.click('.saltar-cine');await esperar(500);afirmar(await p.evaluate(()=>__fin===1&&!document.querySelector('.cmc')),'la película no se cierra al saltarla');
-  /* todas las películas se reparten en viñetas, con dos textos como mucho en cada una (la F4 no lleva texto: es solo imagen) */
-  const mal=[];for(const k of await p.evaluate(()=>['a1',...Object.keys(CINE.PELIS).filter(k=>k!=='a1')])){await abre(k);await p.waitForFunction(()=>window.CMC,null,{timeout:30000});
-   const r=await p.evaluate(()=>{const q=CMC.PG.flat(),r=[CMC.PG.length,q.length,q.filter(v=>v.V.length>2).length,q.reduce((a,v)=>a+v.V.length,0)];CMC.fin(true);return r});await esperar(120);
-   if(r[0]<1||r[1]<3&&k!=='f4')mal.push(k+': '+r[0]+' páginas, '+r[1]+' viñetas');if(r[2])mal.push(k+': '+r[2]+' viñetas con más de dos textos');if(!r[3]&&k!=='f4')mal.push(k+': sin textos')}
-  afirmar(!mal.length,mal.join(' | '));return p},
+  /* todas las películas, con sus variantes: ninguna frase se pierde, dos textos como mucho en cada viñeta y páginas que se leen de una mirada */
+  const VAR=[['a1','ojorojo','nera',{}],['a2','ojorojo','varo',{}],['a2a','ojorojo','varo',{}],['a2b','ojorojo','varo',{}],['a3','ojorojo','nera',{}],['b1','leviatan','okoro',{}],['b2','leviatan','nera',{}],['c1','enjambre','nera',{}],['c2','enjambre','nera',{eco:true,colonos:30}],['c2','enjambre','varo',{colonos:0}],['d1','velo','nera',{}],['d1','velo','zhe',{eco:true,zumbido:true}],['d2','velo','varo',{vis:3}],['d2','velo','zhe',{vis:3}],['d2','velo','ilse',{}],['d3','velo','nera',{}],['e1','arca','nera',{}],['e1','arca','marrow',{salvados:true,velo:'calido',entregados:true}],['e2','arca','varo',{velo:'frio'}],['e2','arca','zhe',{voz:true}],['e3','arca','nera',{}],['e3','arca','ilse',{fin:1}],['e4','arca','okoro',{fin:2}],['e4','arca','zhe',{fin:1}],['e5','arca','vantor',{fin:1}],['f4','velo','nera',{camp:'velo'}]];
+  const mira=async(q,VV)=>{/* solo se miran los textos: sin pintar las viñetas va mucho más rápido */await q.evaluate(()=>{cmcVineta=async(K,v)=>{const[a,b,c,d]=cmcCaja(v.pol);v.caja=[a,b,c,d];v.E=cmcEncuadre(K.FW,K.FH,c,d,v.A);v.son=[];v.ton=[];v.lista=1};const st=document.createElement('style');st.textContent='.cmc *{animation:none!important}';document.head.append(st)});
+   const mal=[];for(const v of VV)mal.push(...await q.evaluate(async([k,camp,cap,o])=>{const m=[],di=t=>m.push(k+' ('+cap+'): '+t);nuevaPartida(cap,'mula',{campana:camp});prepararPartida();k==='a1'?cinematicaA1(()=>{},o):cinematicaPeli(k,()=>{},o);const en=CMC.PG.flat().flatMap(v=>v.V.map(l=>l.x));
+     for(const p of CMC.K.LISTA)p.voces.forEach(v=>{if(v[3]&&v[3].sub===0)return;for(const f of cmcFrases(CMC.K.textoDe(v[0])||''))if(f&&!en.some(x=>x.includes(f))&&!/^(En la pantalla, una silueta|El comunicador se apaga)/.test(f))di('se pierde «'+f.slice(0,40)+'»')});
+     for(let i=0;i<CMC.PG.length;i++){const pg=CMC.PG[i],pal=pg.flatMap(v=>v.V).reduce((a,l)=>a+l.x.split(/\s+/).length,0);if(pal>60)di('la página '+(i+1)+' tiene '+pal+' palabras');if(pg.length>6)di('la página '+(i+1)+' tiene '+pg.length+' viñetas');if(pg.some(v=>v.V.length>2))di('más de dos textos en una viñeta de la página '+(i+1));
+      await CMC.pon(i);const kz=640/JUEGO.clientWidth,J=JUEGO.getBoundingClientRect(),C=CMC.puestos.map(q=>{const r=q.d.getBoundingClientRect();return[(r.left-J.left)*kz,(r.top-J.top)*kz,(r.right-J.left)*kz,(r.bottom-J.top)*kz]});
+      C.forEach((a,x)=>{const P=CMC.puestos[x].v.pol,n=(CMC.puestos[x].x||'').slice(0,24);if(a[0]<Math.min(P[0],P[6])-2||a[2]>Math.max(P[2],P[4])+2||a[1]<Math.min(P[1],P[3])-2||a[3]>Math.max(P[5],P[7])+2)di('se sale «'+n+'»');C.slice(x+1).forEach(b=>{const w=Math.min(a[2],b[2])-Math.max(a[0],b[0]),h=Math.min(a[3],b[3])-Math.max(a[1],b[1]);if(w>3&&h>3)di('se pisa «'+n+'»')})})}
+     CMC.fin(true);return m},v));return mal};
+  await p.evaluate(()=>{LEG.fragmentos=['zumbido','reflejo','eco']});const mv=await abrir(b,{viewport:{width:667,height:375},hasTouch:true,isMobile:true});await mv.evaluate(()=>{LEG.fragmentos=['zumbido','reflejo','eco'];OPC.consejos=false;OPC.grande=true;aplicaOpc()});
+  const[m1,m2]=await Promise.all([mira(p,VAR),mira(mv,VAR)]),mal=[...m1,...m2.map(x=>'móvil con texto grande, '+x),...mv.errores];await mv.cerrar();ULTIMA=p;afirmar(!mal.length,mal.length+': '+mal.slice(0,6).join(' | '));return p},
  'cambio de pantalla: el barrido de tinta no deja la pantalla tapada y se apaga con «Menos destellos»':async b=>{const p=await abrir(b);await partida(p);await esperar(900);
   const tapa=()=>p.evaluate(()=>{const q=document.getElementById('barrido');return q?getComputedStyle(q).visibility:'no'});
   await p.evaluate(()=>irTitulo());await esperar(80);afirmar(await p.$('#barrido'),'no hay barrido entre pantallas');await esperar(1200);afirmar(await tapa()==='hidden','el barrido se queda puesto');

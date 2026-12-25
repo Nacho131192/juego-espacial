@@ -331,8 +331,10 @@ body.txt-grande #ui .fin-pie .tecla:not(.on){font-size:calc(max(2cqw,14px)*var(-
 body.txt-grande #ui .cofre-premio b{font-size:calc(max(2.2cqw,14px)*var(--g2,1.12))}
 body.txt-grande #ui .cofre-premio .nota{font-size:calc(max(1.12cqw,10px)*var(--g1,1.22))}
 body.txt-grande #ui .cofre-pista{font-size:calc(max(2cqw,14px)*var(--g2,1.12))}
-body.txt-grande .cmc-b p{font-size:calc(max(1.62cqw,12px)*var(--g1,1.22))}
+body.txt-grande .cmc-b p{font-size:calc(max(1.62cqw,13px)*var(--g1,1.22))}
 body.txt-grande .cmc-b .nom{font-size:calc(max(1.35cqw,11px)*var(--g1,1.22))}
+body.txt-grande .cmc-b.globo.tiza p{font-size:calc(max(1.95cqw,13px)*var(--g2,1.12))}
+body.txt-grande .cmc-et{font-size:calc(max(1.45cqw,11px)*var(--g1,1.22))}
 body.txt-grande .cmc-pie{font-size:calc(max(1.6cqw,12px)*var(--g1,1.22))}
 body.txt-grande button.saltar-cine{font-size:calc(max(1.6cqw,12.5px)*var(--g1,1.22))}
 body.txt-grande.txt-grande .cmc-b p{font-size:calc(max(1.95cqw,14px)*var(--g2,1.12))}

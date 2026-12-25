@@ -196,8 +196,8 @@ function planosE5(K,final){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,g
 
 /* ================= registro ================= */
 const TEX5=K=>{const E=(typeof EPILOGOS!=='undefined'&&EPILOGOS[K.cap])||['',''],tr=K.fem?'capitana':'capitán';return{...CINE.E.TEX(K.fem),
- e5_narrC:'La última entrada del diario de a bordo, escrita ante la puerta, antes de entrar en la luz:',e5_narrS:'La puerta se cierra con un sonido de campana. La carta se enfría en la mano del capitán y ya no canta. Diario de a bordo, días después:',
- e5_narrG:'El capitán guarda silencio ante la puerta. Lo que vivió antes de la carta se queda, por ahora, sin contar.',e5_capA:E[0],e5_capB:E[1],
+ e5_narrC:'La última entrada del diario de a bordo, escrita ante la puerta, antes de entrar en la luz:',e5_narrS:'La puerta se cierra con un sonido de campana. La carta se enfría en la mano '+(K.fem?'de la capitana':'del capitán')+' y ya no canta. Diario de a bordo, días después:',
+ e5_narrG:(K.fem?'La capitana':'El capitán')+' guarda silencio ante la puerta. Lo que vivió antes de la carta se queda, por ahora, sin contar.',e5_capA:E[0],e5_capB:E[1],
  e5_narr3:'El comunicador se enciende solo. En la pantalla, una silueta a contraluz y dos puntos de luz dorada.',e5_narr4:'El comunicador se apaga. Los dos puntos dorados tardan un momento en irse.',
  e5_com_m:'Buen trabajo, capitán. Yo también estuve delante de esa puerta, hace mucho. Algún día te contaré qué elegí.',e5_com_f:'Buen trabajo, capitana. Yo también estuve delante de esa puerta, hace mucho. Algún día te contaré qué elegí.'}};
 const peli=(fn,ambC)=>K=>({planos:fn(K),textos:TEX5(K),quien:CINE.E.QU,amb:null,ambC,mus:'arca'});

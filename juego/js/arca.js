@@ -786,14 +786,14 @@ const EPILOGOS={
   'Llevo la esquirla junto al pecho. Suena bajito, como si ella también quisiera ver la puerta.'],
  vantor:['La Orden me paga un diezmo por mis tierras y la profecía dice que mi sangre cantará. Que espere. Primero, esta puerta.',
   'Interrumpí el rito en mis propias tierras. Si la sangre de Vantor tiene que cantar algo, que cante esto: no.']};
-const EPILOGO_GEN='El capitán guarda silencio ante la puerta. Lo que vivió antes de la carta se queda, por ahora, sin contar.';
+const esCapitana=c=>!!(CAPITANES[c]||{}).fem,EPILOGO_GEN=c=>(esCapitana(c)?'La capitana':'El capitán')+' guarda silencio ante la puerta. Lo que vivió antes de la carta se queda, por ahora, sin contar.';
 /* el texto del epílogo para un capitán: [quién habla, texto] */
-function epilogoArca(cap){const f=arcoFin(cap),E=EPILOGOS[cap];if(!E||!f)return['voz',EPILOGO_GEN];
+function epilogoArca(cap){const f=arcoFin(cap),E=EPILOGOS[cap];if(!E||!f)return['voz',EPILOGO_GEN(cap)];
  /* Zhe escribe en su pizarra, salvo que haya recuperado la voz */
  if(cap==='zhe'&&!((LEG.arcos||{}).zhe||{}).voz)return['voz','Zhe escribe en su pizarra: «'+E[f-1]+'»'];return['cap',E[f-1]]}
 Object.defineProperty(ESCENAS,'arc_epilogo',{enumerable:true,configurable:true,get:()=>{const f=P&&P.finalArca||'sellar',cap=P?P.cap.id:'varo',[q,t]=epilogoArca(cap),L=[];
  L.push(f==='cruzar'?{q:'voz',t:'La última entrada del diario de a bordo, escrita ante la puerta, antes de entrar en la luz:'}
-  :{q:'voz',t:'La puerta se cierra con un sonido de campana. La carta se enfría en la mano del capitán y ya no canta. Diario de a bordo, días después:'});
+  :{q:'voz',t:'La puerta se cierra con un sonido de campana. La carta se enfría en la mano '+(esCapitana(cap)?'de la capitana':'del capitán')+' y ya no canta. Diario de a bordo, días después:'});
  L.push({q,t});
  /* la última frase, igual en los dos finales: el Comprador insinúa que ya estuvo ante esa puerta */
  L.push({q:'voz',t:'El comunicador se enciende solo. En la pantalla, una silueta a contraluz y dos puntos de luz dorada.'},
