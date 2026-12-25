@@ -68,10 +68,10 @@ function partirTexto(g,tx,ancho){const pal=tx.split(' '),lin=[];let l='';for(con
 function dibujaGrito(g){const G=C.grito;if(!G)return;const o=G.q&&!G.q.ko?G.q:C.pl;
  g.save();g.globalCompositeOperation='source-over';g.font='9.6px "Jersey 10"';const lin=partirTexto(g,G.txt,190),tw=Math.max(...lin.map(l=>g.measureText(l).width));
  /* bocadillo de cómic: óvalo ancho con tinta y pico hacia quien habla; el nombre, en una losa de su color. Con «Texto grande» crece entero */
- const S=(G.s||1)/Math.min(1,ZM),oy=o.y-20,w=Math.max(70,tw+20),h=9+lin.length*9.6,x=Math.max(o.x+(6-o.x)/S,Math.min(o.x+(CW-6-o.x)/S-w,o.x-w/2)),y=Math.max(oy+(12-oy)/S,o.y-56-h),k=Math.min(1,G.t/.12),a=Math.min(1,(G.d-G.t)/.15);
+ const S=(G.s||1)/Math.min(1,ZM),oy=o.y-20,w=Math.max(70,tw+20),h=9+lin.length*9.6,/* el reloj y la oleada mandan arriba, en el centro: el bocadillo baja o se aparta a un lado */mz=84/ZM,x0=Math.max(o.x+(6-o.x)/S,Math.min(o.x+(CW-6-o.x)/S-w,o.x-w/2)),choca=o.x+(x0-o.x)*S<CW/2+mz&&o.x+(x0+w-o.x)*S>CW/2-mz&&oy+(o.y-56-h-oy)*S<80/ZM,cabe=o.y-24-h*S>80/ZM,x=choca&&!cabe?o.x<CW/2?o.x+(CW/2-mz-o.x)/S-w:o.x+(CW/2+mz-o.x)/S:x0,y=Math.max(oy+((choca&&cabe?80/ZM:12)-oy)/S,o.y-56-h),k=Math.min(1,G.t/.12),a=Math.min(1,(G.d-G.t)/.15);
  if(S!==1){g.translate(o.x,oy);g.scale(S,S);g.translate(-o.x,-oy)}
  const cx=Math.max(x+14,Math.min(x+w-14,o.x)),z=.7+.3*suavT(k)+Math.sin(Math.min(1,k)*3.14)*.08;g.globalAlpha=a;g.translate(cx,y+h);g.scale(z,z);g.translate(-cx,-y-h);
- const glo=m=>{g.beginPath();g.roundRect(x-m,y-m,w+m*2,h+m*2,8+m);g.fill();g.beginPath();g.moveTo(cx-5-m,y+h-1);g.lineTo(cx+5+m,y+h-1);g.lineTo(o.x+m*.3,Math.min(o.y-24,y+h+13)+m*1.6);g.fill()};
+ const tx=Math.max(cx-26,Math.min(cx+26,o.x)),glo=m=>{g.beginPath();g.roundRect(x-m,y-m,w+m*2,h+m*2,8+m);g.fill();g.beginPath();g.moveTo(cx-5-m,y+h-1);g.lineTo(cx+5+m,y+h-1);g.lineTo(tx+m*.3,Math.max(y+h+4,Math.min(o.y-24,y+h+13))+m*1.6);g.fill()};
  g.fillStyle=TINTA_N;glo(1.7);g.fillStyle='#ffffff';glo(0);
  g.textAlign='left';g.textBaseline='alphabetic';g.font='9px "Jersey 10"';const n=G.quien,nw=g.measureText(n).width+10,nx=x+7,ny=y-7;g.fillStyle=TINTA_N;g.beginPath();g.moveTo(nx+1,ny-1.6);g.lineTo(nx+nw+3.4,ny-1.6);g.lineTo(nx+nw,ny+10.6);g.lineTo(nx-2.4,ny+10.6);g.fill();g.fillStyle='#ffd91a';g.beginPath();g.moveTo(nx+1.8,ny);g.lineTo(nx+nw+1,ny);g.lineTo(nx+nw-1.4,ny+9);g.lineTo(nx-.6,ny+9);g.fill();g.fillStyle='#000';g.fillText(n,nx+5,ny+7.2);
  g.font='9.6px "Jersey 10"';lin.forEach((l,i)=>g.fillText(l,x+(w-g.measureText(l).width)/2,y+11.4+i*9.6));g.restore()}
@@ -88,7 +88,7 @@ function fichaAviso(){if(FICHA||!C||C.estado!=='jugando'||C.muerte||C.ban>0||!(C
  const pon=()=>{const F=lista[i],ke=GRITO_EN[F.k]||F.k,en=typeof ENOM!=='undefined'&&ENOM[ke],s=en&&spr[ke]&&spr[ke][0],E=typeof ENEM!=='undefined'&&ENEM[ke];
   const tipo=en?(E&&E.jefe?(E.lug?'LUGARTENIENTE':'JEFE'):'NUEVO ENEMIGO'):'¡ATENCIÓN!';LEG.fichas[F.k]=1;guardarLegado();
   caja.innerHTML=`<div class="fa-cab"><span class="tag au">${tipo}</span>${lista.length>1?`<span class="tag">${i+1} / ${lista.length}</span>`:''}</div>
-   ${en?`<div class="fa-en">${s?im(big(s,40),6):''}<div class="col"><b>${en[0]}</b><span class="nota">${en[1]}</span></div></div>`:''}
+   <div class="fa-lam">${s?im(filoT(s,'#ffffff',3),17):'<em>¡!</em>'}</div>${en?`<div class="fa-en"><b>${en[0]}</b><span class="nota">${en[1]}</span></div>`:''}
    <p class="fa-grito"><span class="fa-quien">${F.quien}</span>${F.txt}</p>
    <div class="fila"><button data-k="ok" disabled>${i<lista.length-1?'Siguiente':'¡Entendido!'}</button></div>`;
   ponerImgs(caja);IMGS=[];sfx('alarma');listo=0;const b=caja.querySelector('[data-k=ok]');
@@ -162,4 +162,4 @@ function dibujaAireNuevos(g){const T=C.t;dibujaAireLev(g);
   g.globalAlpha=fij?.85:.3+.15*Math.sin(T*20);g.strokeStyle='#ff4d6d';g.lineWidth=fij?1.2:.6;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0+Math.cos(e.mira)*520,y0+Math.sin(e.mira)*520);g.stroke();g.globalAlpha=1}
  ganchosCombate('dibujaAire',g);
  /* el aviso gritado va encima de todo */
- dibujaGrito(g)}
+}

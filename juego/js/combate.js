@@ -462,6 +462,6 @@ function dibujaCombate(g){const p=C.pl,ship=C.ship,cfg=C.cfg;if(COLA_T.length)pa
  dibujaBalasProp(g);
  dibujaBalasEn(g);
  dibujaNumerosT(g);if(!ship&&!C.muerte&&!cfg.guion&&!C.grito)flechaT(g,p);
- if(ZM!==1)g.scale(1/ZM,1/ZM);g.drawImage(vinetaT(),0,0);if(ZM!==1)g.scale(ZM,ZM);
+ if(ZM!==1)g.scale(1/ZM,1/ZM);g.drawImage(vinetaT(),0,0);if(ZM!==1)g.scale(ZM,ZM);dibujaGrito(g);
  if(C.trans>0){g.fillStyle='#05061a';g.globalAlpha=Math.max(0,1-Math.abs(C.trans-.3)/.3);g.fillRect(0,0,CW,CH);g.globalAlpha=1}
  g.restore()}

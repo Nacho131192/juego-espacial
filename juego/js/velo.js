@@ -152,14 +152,14 @@ enganchesVel=function(sec,i){enganchesVel0(sec,i);const ts=sec.trasSalto,mk=sec.
 CAMP_DATOS.velo.sectores.forEach(enganchesVel);
 
 /* ---------- la prueba de memoria: la carta enseña una secuencia de sus caras y hay que repetirla ---------- */
-const CARAS_MEM=[{n:'Roja',col:'#ff4d6d'},{n:'Zumbido',col:'#7dff9a'},{n:'Reflejo',col:'#7ddcf7'},{n:'Eco',col:'#c8a860'},{n:'Dorada',col:'#ffd34d'}];
+const CARAS_MEM=[{n:'Roja',cara:'roja'},{n:'Zumbido',cara:'zumbido'},{n:'Reflejo',cara:'reflejo'},{n:'Eco',cara:'eco'},{n:'Dorada',cara:'dorada'}];
 let MEM_ACTUAL=null;
 function pruebaMemoria(largo,fin){const seq=Array.from({length:largo},()=>Math.random()*CARAS_MEM.length|0),M={seq,i:0,fase:'mirar',fin};MEM_ACTUAL=M;
  const d=modal(`<span class="tag" style="color:#7ddcf7">PRUEBA · MEMORIA</span><h3>Las caras de la carta</h3><p class="dim">La carta se enciende cara a cara. Mira el orden y repítelo: ${largo} caras.</p>
-  <div class="fila mem" style="justify-content:center;gap:1.4cqw">${CARAS_MEM.map((c,i)=>`<button class="sec" data-a="mem" data-v="${i}" style="min-width:8cqw;min-height:8cqw;border-color:${c.col};color:${c.col}">${c.n}</button>`).join('')}</div>
+  <div class="mem caras-carta">${CARAS_MEM.map((c,i)=>`<button class="cara-c sec" data-a="mem" data-v="${i}">${cristalCara(c,1)}<b>${c.n}</b></button>`).join('')}</div>
   <p class="nota" id="memEstado">Mira…</p>`,{mem:v=>{if(M.fase!=='repetir')return;const ok=+v===M.seq[M.i];luz(+v,ok?.25:.5);
    if(!ok){M.fase='fin';setTimeout(()=>M.fin(false),300);return}if(++M.i>=M.seq.length){M.fase='fin';setTimeout(()=>M.fin(true),300)}}});
- const bs=[...d.querySelectorAll('[data-a="mem"]')],luz=(i,s)=>{const b=bs[i];if(!b)return;b.style.background=CARAS_MEM[i].col;b.style.color='#05060a';setTimeout(()=>{b.style.background='';b.style.color=CARAS_MEM[i].col},s*1000)};
+ const bs=[...d.querySelectorAll('[data-a="mem"]')],luz=(i,s)=>{const b=bs[i];if(!b)return;b.classList.add('luz');setTimeout(()=>b.classList.remove('luz'),s*1000)};
  seq.forEach((c,k)=>setTimeout(()=>{if(MEM_ACTUAL===M&&M.fase==='mirar'){luz(c,.45);sfx('click')}},400+k*650));
  setTimeout(()=>{if(MEM_ACTUAL===M&&M.fase==='mirar'){M.fase='repetir';const e=d.querySelector('#memEstado');if(e)e.textContent='Ahora tú: repite el orden.'}},400+seq.length*650);return M}
 PRUEBAS_VEL.memoria=(n,av)=>{const img=ICONOS_MAPA&&ICONOS_MAPA.prueba;

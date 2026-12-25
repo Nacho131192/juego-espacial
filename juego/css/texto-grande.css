@@ -1,7 +1,7 @@
-/* Generado por herramientas/texto-grande.js a partir de juego.css y consola.css. No se edita a mano. */
+/* Generado por herramientas/texto-grande.js a partir de juego.css, consola.css y tinta.css. No se edita a mano. */
 body.txt-grande #ui{--g1:1.22;--g2:1.12}
 body.txt-grande #ui .expediente.cap{--g1:1.12;--g2:1.05}
-body.txt-grande #ui :is(.barra-rec,.persec,.cap-equipo,.casilla.nav,.posturas,#inicio .crt){--g1:1.05;--g2:1.03}
+body.txt-grande #ui :is(.barra-rec,.persec,.cap-equipo,.casilla.nav,.posturas,.ini-pie,.est-lado .tabs){--g1:1.05;--g2:1.03}
 @container (max-width:900px){
 body.txt-grande #ui{--g1:1.1;--g2:1.05}
 body.txt-grande #ui :is(.barra-rec,.persec,.cap-equipo,.dificultad,.ficha,.tabs,.nv-dos,.lado-mapa .acciones,.casilla){--g1:1;--g2:1}
@@ -9,18 +9,18 @@ body.txt-grande #ui :is(.barra-rec,.persec,.cap-equipo,.dificultad,.ficha,.tabs,
 body.txt-grande #ui{font-size:calc(1.85cqw*var(--g2,1.12))}
 body.txt-grande h3{font-size:calc(2.3cqw*var(--g2,1.12))}
 body.txt-grande button{font-size:calc(1.75cqw*var(--g2,1.12))}
-body.txt-grande .tag{font-size:calc(1cqw*var(--g1,1.22))}
+body.txt-grande .tag{font-size:calc(1.15cqw*var(--g1,1.22))}
 body.txt-grande .stats{font-size:calc(1.5cqw*var(--g1,1.22))}
-body.txt-grande .top{font-size:calc(1.15cqw*var(--g1,1.22))}
+body.txt-grande .top{font-size:calc(1.32cqw*var(--g1,1.22))}
 body.txt-grande .top b{font-size:calc(1.8cqw*var(--g2,1.12))}
 body.txt-grande .hud{font-size:calc(1.15cqw*var(--g1,1.22))}
-body.txt-grande .banner{font-size:calc(1.75cqw*var(--g2,1.12))}
+body.txt-grande .banner{font-size:calc(2.01cqw*var(--g2,1.12))}
 body.txt-grande .pausa{font-size:calc(1.1cqw*var(--g1,1.22))}
 body.txt-grande .mej b{font-size:calc(1.6cqw*var(--g1,1.22))}
 body.txt-grande .nota{font-size:calc(1.45cqw*var(--g1,1.22))}
 body.txt-grande .toast{font-size:calc(1.6cqw*var(--g1,1.22))}
 body.txt-grande .hud .pausa{font-size:calc(1cqw*var(--g1,1.22))}
-body.txt-grande #carga{font-size:calc(1.4cqw*var(--g1,1.22))}
+body.txt-grande #carga{font-size:calc(1.61cqw*var(--g1,1.22))}
 body.txt-grande #girar span{font-size:calc(20px*var(--g2,1.12))}
 body.txt-grande #girar button{font-size:calc(20px*var(--g2,1.12))}
 body.txt-grande.tactil .hud .pausa{font-size:calc(2.2cqw*var(--g2,1.12))}
@@ -70,9 +70,7 @@ body.txt-grande .dialogo .txt{font-size:calc(max(2.4cqw,13px)*var(--g2,1.12))}
 body.txt-grande .toast{font-size:calc(max(2cqw,12px)*var(--g2,1.12))}
 }
 body.txt-grande.tactil button{font-size:calc(max(2cqw,13px)*var(--g2,1.12))}
-body.txt-grande .hud .sello span{font-size:calc(max(1.4cqw,10px)*var(--g1,1.22))}
-body.txt-grande .medalla i::before{font-size:calc(2cqw*var(--g2,1.12))}
-body.txt-grande .victoria .cuenta{font-size:calc(max(2.4cqw,16px)*var(--g2,1.12))}
+body.txt-grande .hud .sello span{font-size:calc(max(1.75cqw,11.5px)*var(--g2,1.12))}
 body.txt-grande .logro-aviso b{font-size:calc(1.7cqw*var(--g2,1.12))}
 body.txt-grande .logro-fin .tag{font-size:calc(.9cqw*var(--g1,1.22))}
 body.txt-grande .logro-fin b{font-size:calc(1.25cqw*var(--g1,1.22))}
@@ -87,29 +85,21 @@ body.txt-grande .cofre-premio .nota{font-size:calc(1.7cqw*var(--g2,1.12))}
 body.txt-grande .cofre-titulo{font-size:calc(2cqw*var(--g2,1.12))}
 }
 body.txt-grande .grito-pj{font-size:calc(1.7cqw*var(--g2,1.12))}
-body.txt-grande .grito-pj b{font-size:calc(1cqw*var(--g1,1.22))}
+body.txt-grande .grito-pj b{font-size:calc(1.15cqw*var(--g1,1.22))}
 body.txt-grande #ficha-aviso .panel{font-size:calc(max(1.5cqw,13px)*var(--g1,1.22))}
 body.txt-grande #ficha-aviso .tag{font-size:calc(max(1.05cqw,9px)*var(--g1,1.22))}
 @container (max-width:900px){
 body.txt-grande #ficha-aviso .panel{font-size:calc(max(2.2cqw,13px)*var(--g2,1.12))}
 }
 body.txt-grande .hud .cuota span{font-size:calc(max(.9cqw,8px)*var(--g1,1.22))}
-body.txt-grande #ui .hud .posturas button{font-size:calc(max(.8cqw,8px)*var(--g1,1.22))}
+body.txt-grande #ui .hud .posturas button{font-size:calc(max(1.00cqw,9.5px)*var(--g1,1.22))}
 body.txt-grande .hud .posturas i{font-size:calc(max(.7cqw,8px)*var(--g1,1.22))}
 body.txt-grande.tactil #ui .hud .posturas button{font-size:calc(max(1cqw,8px)*var(--g1,1.22))}
 body.txt-grande .k{font-size:calc(max(1.17cqw,11px)*var(--g1,1.22))}
 body.txt-grande .k .lbl{font-size:calc(max(.78cqw,8px)*var(--g1,1.22))}
 body.txt-grande #ui button.tecla{font-size:calc(max(1.1cqw,11px)*var(--g1,1.22))}
-body.txt-grande .tecla .k2{font-size:calc(max(.78cqw,8px)*var(--g1,1.22))}
-body.txt-grande #ui button.btnf{font-size:calc(max(.72cqw,8px)*var(--g1,1.22))}
-body.txt-grande #inicio .ini-placa .lbl{font-size:calc(max(.66cqw,8px)*var(--g1,1.22))}
-body.txt-grande #inicio .ini-cinta em{font-size:calc(max(.58cqw,8px)*var(--g1,1.22))}
-body.txt-grande #inicio .ini-ver{font-size:calc(max(.58cqw,8px)*var(--g1,1.22))}
-body.txt-grande #inicio .ini-cifra .jt{font-size:calc(max(1.85cqw,13px)*var(--g2,1.12))}
-body.txt-grande #inicio .cuenta-txt{font-size:calc(max(.95cqw,10px)*var(--g1,1.22))}
-body.txt-grande #ui #inicio button.tecla{font-size:calc(max(1cqw,10px)*var(--g1,1.22))}
-body.txt-grande #ui #inicio button.tecla.gr{font-size:calc(max(1.32cqw,11.5px)*var(--g1,1.22))}
-body.txt-grande #inicio [data-a="cont"] .k2{font-size:calc(max(.8cqw,9px)*var(--g1,1.22))}
+body.txt-grande .tecla .k2{font-size:calc(max(.98cqw,9.5px)*var(--g1,1.22))}
+body.txt-grande #ui button.btnf{font-size:calc(max(.90cqw,9.5px)*var(--g1,1.22))}
 body.txt-grande .np .ficha p{font-size:calc(max(1.25cqw,11px)*var(--g1,1.22))}
 body.txt-grande #ui .np button.casilla{font-size:calc(max(1.1cqw,10px)*var(--g1,1.22))}
 body.txt-grande .np .aviso span:nth-child(2){font-size:calc(max(1.1cqw,10px)*var(--g1,1.22))}
@@ -125,7 +115,6 @@ body.txt-grande .np .arma .tenue{font-size:calc(max(1cqw,10px)*var(--g1,1.22))}
 @container (max-width:900px){
 body.txt-grande .k .lbl{font-size:calc(max(.78cqw,8px)*var(--g1,1.22))}
 body.txt-grande #ui button.tecla{font-size:calc(max(1.25cqw,9.5px)*var(--g1,1.22))}
-body.txt-grande #ui #inicio button.tecla:not(.gr){font-size:calc(max(1.15cqw,9px)*var(--g1,1.22))}
 body.txt-grande .np .arma b{font-size:calc(max(1cqw,9px)*var(--g1,1.22))}
 body.txt-grande #ui .np button.casilla:not(.nav)>span:not(.lbl){font-size:calc(max(1.1cqw,9px)*var(--g1,1.22))}
 body.txt-grande .np .casilla b{font-size:calc(max(1.25cqw,10px)*var(--g1,1.22))}
@@ -136,9 +125,6 @@ body.txt-grande #ui .np button.casilla.nav b{font-size:calc(max(1cqw,8px)*var(--
 body.txt-grande .barra-rec .sector{font-size:calc(max(.86cqw,8px)*var(--g1,1.22))}
 body.txt-grande .barra-rec .etq b{font-size:calc(max(1.5cqw,12px)*var(--g1,1.22))}
 body.txt-grande .barra-rec .vitales b{font-size:calc(max(1.5cqw,12px)*var(--g1,1.22))}
-body.txt-grande .lado-mapa p{font-size:calc(max(1.1cqw,10px)*var(--g1,1.22))}
-body.txt-grande .lado-mapa .costes{font-size:calc(max(1.1cqw,10px)*var(--g1,1.22))}
-body.txt-grande .lado-mapa .contratos{font-size:calc(max(1cqw,10px)*var(--g1,1.22))}
 body.txt-grande .diario .ult{font-size:calc(max(1.02cqw,10px)*var(--g1,1.22))}
 body.txt-grande #ui{font-size:calc(max(1.3cqw,12px)*var(--g1,1.22))}
 body.txt-grande #ui h3{font-size:calc(2.3cqw*var(--g2,1.12))}
@@ -178,22 +164,22 @@ body.txt-grande .carta-v .frag .tenue{font-size:calc(max(.9cqw,8px)*var(--g1,1.2
 @container (max-width:900px){
 body.txt-grande .carta-v .ficha-ruta p{font-size:calc(max(1.1cqw,9px)*var(--g1,1.22))}
 }
-body.txt-grande .ayuda .ay-n{font-size:calc(max(.78cqw,8px)*var(--g1,1.22))}
-body.txt-grande .ayuda .ay-num{font-size:calc(max(.78cqw,8px)*var(--g1,1.22))}
+body.txt-grande .ayuda .ay-n{font-size:calc(max(.98cqw,9.5px)*var(--g1,1.22))}
+body.txt-grande .ayuda .ay-num{font-size:calc(max(.98cqw,9.5px)*var(--g1,1.22))}
 body.txt-grande .ayuda .ay-ficha b{font-size:calc(max(1.22cqw,11px)*var(--g1,1.22))}
 body.txt-grande .ayuda .ay-ficha p{font-size:calc(max(1.08cqw,10.5px)*var(--g1,1.22))}
 body.txt-grande #ui .leg-nom{font-size:calc(max(1.35cqw,12px)*var(--g1,1.22))}
-body.txt-grande #ui .leg-rama-t{font-size:calc(max(.9cqw,8px)*var(--g1,1.22))}
+body.txt-grande #ui .leg-rama-t{font-size:calc(max(1.12cqw,9.5px)*var(--g1,1.22))}
 body.txt-grande #ui .leg-ico{font-size:calc(1.4cqw*var(--g1,1.22))}
 body.txt-grande #ui .leg-escala{font-size:calc(max(.95cqw,10px)*var(--g1,1.22))}
 body.txt-grande #ui .nv-titnave{font-size:calc(max(2cqw,15px)*var(--g2,1.12))}
 body.txt-grande #ui button.nv-peq{font-size:calc(max(.95cqw,10px)*var(--g1,1.22))}
 body.txt-grande #ui .nv-caps b{font-size:calc(max(1.5cqw,13px)*var(--g1,1.22))}
-body.txt-grande #ui .tabs .nv-aviso{font-size:calc(max(.65cqw,8px)*var(--g1,1.22))}
-body.txt-grande #ui .nv-sect{font-size:calc(max(.8cqw,8px)*var(--g1,1.22))}
-body.txt-grande #ui .nv-chip{font-size:calc(max(.65cqw,8px)*var(--g1,1.22))}
+body.txt-grande #ui .tabs .nv-aviso{font-size:calc(max(.81cqw,9.5px)*var(--g1,1.22))}
+body.txt-grande #ui .nv-sect{font-size:calc(max(1.00cqw,9.5px)*var(--g1,1.22))}
+body.txt-grande #ui .nv-chip{font-size:calc(max(.81cqw,9.5px)*var(--g1,1.22))}
 body.txt-grande #ui .nv-medidor{font-size:calc(max(.9cqw,9.5px)*var(--g1,1.22))}
-body.txt-grande #ui button.nv-hot span{font-size:calc(max(.62cqw,8px)*var(--g1,1.22))}
+body.txt-grande #ui button.nv-hot span{font-size:calc(max(.78cqw,9.5px)*var(--g1,1.22))}
 body.txt-grande #ui button.nv-ext{font-size:calc(max(.95cqw,10px)*var(--g1,1.22))}
 body.txt-grande #ui .nv-ico{font-size:calc(1.1cqw*var(--g1,1.22))}
 body.txt-grande #ui .nv-det h3{font-size:calc(max(2.3cqw,17px)*var(--g2,1.12))}
@@ -206,25 +192,20 @@ body.txt-grande #ui button.nv-rama{font-size:calc(max(.92cqw,10px)*var(--g1,1.22
 body.txt-grande #ui .nv-tpie button{font-size:calc(max(.9cqw,10px)*var(--g1,1.22))}
 body.txt-grande #ui .nv-combo{font-size:calc(max(.92cqw,10px)*var(--g1,1.22))}
 body.txt-grande #ui .nv-datos{font-size:calc(max(.85cqw,9.5px)*var(--g1,1.22))}
-body.txt-grande #ui .nv-bola{font-size:calc(max(1cqw,9px)*var(--g1,1.22))}
+body.txt-grande #ui .nv-bola{font-size:calc(max(1.25cqw,10.5px)*var(--g1,1.22))}
 body.txt-grande #ui .nv-sin{font-size:calc(max(.85cqw,9.5px)*var(--g1,1.22))}
 body.txt-grande #ui .nv-rep{font-size:calc(max(.9cqw,10px)*var(--g1,1.22))}
-body.txt-grande #ui #inicio button.ini-rev{font-size:calc(max(.55cqw,8px)*var(--g1,1.22))}
 body.txt-grande .rc-nota,body.txt-grande .rc-todo{font-size:calc(max(1cqw,12px)*var(--g1,1.22))}
 body.txt-grande .rc-todo{font-size:calc(max(.9cqw,11px)*var(--g1,1.22))}
-@media (max-height:520px){
-body.txt-grande #ui #inicio button.ini-rev{font-size:calc(8px*var(--g1,1.22))}
-}
 @container (max-width:900px){
 body.txt-grande #ui .nv-caps b{font-size:calc(12px*var(--g1,1.22))}
 }
-body.txt-grande .carta-niv .cn-tipo{font-size:calc(max(.72cqw,8px)*var(--g1,1.22))}
+body.txt-grande .carta-niv .cn-tipo{font-size:calc(max(.90cqw,9.5px)*var(--g1,1.22))}
 body.txt-grande #ui .carta-niv b{font-size:calc(max(1.9cqw,14px)*var(--g2,1.12))}
 body.txt-grande .carta-niv .cn-txt{font-size:calc(max(1.12cqw,11px)*var(--g1,1.22))}
 body.txt-grande #ui .nv-combate{font-size:calc(max(1cqw,10.5px)*var(--g1,1.22))}
 body.txt-grande .cond{font-size:calc(max(1.02cqw,10.5px)*var(--g1,1.22))}
 body.txt-grande .cond b{font-size:calc(max(1.35cqw,12px)*var(--g1,1.22))}
-body.txt-grande .lado-mapa.con-cond h2{font-size:calc(max(2.3cqw,15px)*var(--g2,1.12))}
 body.txt-grande .est-dice p{font-size:calc(max(1.5cqw,13px)*var(--g1,1.22))}
 @container (max-width:900px){
 body.txt-grande .est-dice p{font-size:calc(max(1.5cqw,12px)*var(--g1,1.22))}
@@ -242,3 +223,121 @@ body.txt-grande #ui button.btn-dif b{font-size:calc(max(1.75cqw,13px)*var(--g2,1
 @container (max-width:900px){
 body.txt-grande #ui button.btn-dif{font-size:calc(9.5px*var(--g1,1.22))}
 }
+body.txt-grande .k .lbl,body.txt-grande #ui .tag,body.txt-grande #ui .lbl,body.txt-grande .lbl{font-size:calc(max(1.02cqw,9.5px)*var(--g1,1.22))}
+body.txt-grande #ui .tag{font-size:calc(max(1.02cqw,9.5px)*var(--g1,1.22))}
+body.txt-grande #ui button.tecla{font-size:calc(max(1.85cqw,14px)*var(--g2,1.12))}
+body.txt-grande #ui button.btnf{font-size:calc(max(1.5cqw,12px)*var(--g1,1.22))}
+body.txt-grande #ui :where(.vista,.capa,.lado-mapa,#consejo,#ficha-aviso) button:where(:not(.tecla,.btnf,.casilla,.diario,.mej,.cofre-premio,.opcion,.placa,.nv-hot,.nv-ext,.tabs button)){font-size:calc(max(1.55cqw,12.5px)*var(--g1,1.22))}
+body.txt-grande #ui button.tecla .k2{font-size:calc(max(1cqw,9.5px)*var(--g1,1.22))}
+body.txt-grande #ui .tabs button,body.txt-grande #ui .tabs button.on{font-size:calc(max(2.05cqw,14px)*var(--g2,1.12))}
+body.txt-grande .barra-rec .etq b,body.txt-grande .barra-rec .vitales b{font-size:calc(max(1.85cqw,13px)*var(--g2,1.12))}
+body.txt-grande .barra-rec .lbl{font-size:calc(max(.95cqw,8.5px)*var(--g1,1.22))}
+body.txt-grande .barra-rec .sector{font-size:calc(max(1.6cqw,12px)*var(--g1,1.22))}
+body.txt-grande #ui .nv-titnave,body.txt-grande #ui .nv-capi b.au{font-size:calc(max(2.3cqw,16px)*var(--g2,1.12))}
+body.txt-grande #ui .nv-caps b{font-size:calc(max(1.75cqw,13px)*var(--g2,1.12))}
+body.txt-grande #ui .nv-combate b{font-size:calc(max(1.75cqw,13px)*var(--g2,1.12))}
+body.txt-grande #ui .nv-sect{font-size:calc(max(1.75cqw,13px)*var(--g2,1.12))}
+body.txt-grande #ui .nv-sect em{font-size:calc(max(1cqw,9.5px)*var(--g1,1.22))}
+body.txt-grande #ui button.nv-ext{font-size:calc(max(1.5cqw,12px)*var(--g1,1.22))}
+body.txt-grande #ui .nv-chip{font-size:calc(max(.95cqw,9px)*var(--g1,1.22))}
+body.txt-grande #ui button.nv-rama b{font-size:calc(max(1.55cqw,12px)*var(--g1,1.22))}
+body.txt-grande .np .pasos .lbl{font-size:calc(max(1.55cqw,12px)*var(--g1,1.22))}
+body.txt-grande #ui .np button.casilla:not(.nav){font-size:calc(max(1.6cqw,12.5px)*var(--g1,1.22))}
+body.txt-grande #ui .np button.casilla.nav b{font-size:calc(max(1.35cqw,10.5px)*var(--g1,1.22))}
+body.txt-grande #ui button.btn-dif b{font-size:calc(max(1.8cqw,13px)*var(--g2,1.12))}
+body.txt-grande #ui .prep .lista .tecla .val{font-size:calc(max(.98cqw,9.5px)*var(--g1,1.22))}
+body.txt-grande #ui .carta-v button.placa b{font-size:calc(max(1.75cqw,12.5px)*var(--g2,1.12))}
+body.txt-grande #ui .leg-ico{font-size:calc(max(1.8cqw,13px)*var(--g2,1.12))}
+body.txt-grande #ui .leg-rama-t{font-size:calc(max(1.9cqw,14px)*var(--g2,1.12))}
+body.txt-grande #ui .item b{font-size:calc(max(1.65cqw,12.5px)*var(--g1,1.22))}
+body.txt-grande .tk{font-size:calc(max(1.4cqw,11.5px)*var(--g1,1.22))}
+body.txt-grande .hud{font-size:calc(max(1.7cqw,11px)*var(--g2,1.12))}
+body.txt-grande .hud .vida span{font-size:calc(max(1.8cqw,12px)*var(--g2,1.12))}
+body.txt-grande .hud .nivel span{font-size:calc(max(1.4cqw,10.5px)*var(--g1,1.22))}
+body.txt-grande .hud #hola{font-size:calc(max(1.7cqw,12px)*var(--g2,1.12))}
+body.txt-grande .hud #hobj{font-size:calc(max(1.4cqw,11px)*var(--g1,1.22))}
+body.txt-grande .hud .cuota span{font-size:calc(max(1.35cqw,10.5px)*var(--g1,1.22))}
+body.txt-grande .hud .tr b{font-size:calc(max(2.4cqw,15px)*var(--g2,1.12))}
+body.txt-grande .hud .mio span{font-size:calc(max(1.3cqw,9px)*var(--g1,1.22))}
+body.txt-grande .hud .combo{font-size:calc(max(1.35cqw,10px)*var(--g1,1.22))}
+body.txt-grande .hud .sin{font-size:calc(max(1.2cqw,9.5px)*var(--g1,1.22))}
+body.txt-grande .hud .br{font-size:calc(max(1.25cqw,10px)*var(--g1,1.22))}
+body.txt-grande #ui .hud .hab{font-size:calc(max(1.75cqw,12px)*var(--g2,1.12))}
+body.txt-grande.tactil #ui .hud .pausa{font-size:calc(max(1.7cqw,12px)*var(--g2,1.12))}
+body.txt-grande #ui .hud .ayuda.fosforo{font-size:calc(max(1.8cqw,12px)*var(--g2,1.12))}
+body.txt-grande #ui .hud .posturas button{font-size:calc(max(1.35cqw,10px)*var(--g1,1.22))}
+body.txt-grande .est-cab .tag{font-size:calc(max(1.2cqw,10px)*var(--g1,1.22))!important}
+body.txt-grande #ui .globo p{font-size:calc(max(1.85cqw,13px)*var(--g2,1.12))}
+body.txt-grande #ui .globo .lbl{font-size:calc(max(1cqw,9px)*var(--g1,1.22))}
+body.txt-grande #ui .est-lado .est-fila .lbl{font-size:calc(max(1.1cqw,10px)*var(--g1,1.22))}
+body.txt-grande #inicio .ini-op em{font-size:calc(max(1.35cqw,10px)*var(--g1,1.22))}
+body.txt-grande .ini-pie{font-size:calc(max(1.2cqw,10px)*var(--g1,1.22))}
+body.txt-grande .ini-pie b{font-size:calc(max(2.3cqw,15px)*var(--g2,1.12))}
+body.txt-grande .ini-nube .cuenta-txt{font-size:calc(max(1cqw,9px)*var(--g1,1.22))}
+body.txt-grande #ui #inicio button.ini-cuenta{font-size:calc(max(1.9cqw,13.5px)*var(--g2,1.12))}
+body.txt-grande .ini-ver{font-size:calc(max(.85cqw,8.5px)*var(--g1,1.22))}
+body.txt-grande .persec span{font-size:calc(max(1.75cqw,12px)*var(--g2,1.12))}
+body.txt-grande .lado-mapa .losa .lbl{font-size:calc(max(1.15cqw,10px)*var(--g1,1.22))}
+body.txt-grande .lado-mapa p{font-size:calc(max(1.2cqw,10.5px)*var(--g1,1.22))}
+body.txt-grande .lado-mapa .costes{font-size:calc(max(1.15cqw,10px)*var(--g1,1.22))}
+body.txt-grande .lado-mapa .costes b{font-size:calc(max(1.9cqw,13.5px)*var(--g2,1.12))}
+body.txt-grande .lado-mapa .contratos{font-size:calc(max(1.1cqw,10px)*var(--g1,1.22))}
+body.txt-grande #ui .consola-mapa button.tecla{font-size:calc(max(2.3cqw,15px)*var(--g2,1.12))}
+body.txt-grande #ui .consola-mapa .btn-nave .nv-pend{font-size:calc(max(1.5cqw,11px)*var(--g1,1.22))}
+body.txt-grande #ui .consola-mapa .diario .ult{font-size:calc(max(1.2cqw,10.5px)*var(--g1,1.22))}
+body.txt-grande #ui .consola-mapa .diario .lbl{font-size:calc(max(1.75cqw,12.5px)*var(--g2,1.12))}
+@container (max-width:900px){
+body.txt-grande #ui .lado-mapa .acciones .tecla{font-size:calc(13px*var(--g1,1.22))}
+body.txt-grande #ui .lado-mapa .acciones .tecla.on{font-size:calc(14.5px*var(--g2,1.12))}
+}
+body.txt-grande .ev-lam figcaption .lbl{font-size:calc(max(1.6cqw,12px)*var(--g1,1.22))}
+body.txt-grande #ui .evento .ev-txt p{font-size:calc(max(1.45cqw,12px)*var(--g1,1.22))}
+body.txt-grande #ui .evento .ev-txt button{font-size:calc(max(1.9cqw,14px)*var(--g2,1.12))!important}
+body.txt-grande #ui .subida .niv-cab .lbl{font-size:calc(max(2cqw,14px)*var(--g2,1.12))}
+body.txt-grande .carta-niv .cn-tipo{font-size:calc(max(1.05cqw,9.5px)*var(--g1,1.22))}
+body.txt-grande .carta-niv .cn-txt{font-size:calc(max(1.25cqw,11px)*var(--g1,1.22))}
+body.txt-grande #ui .resultados .res-cab .lbl{font-size:calc(max(1.4cqw,11px)*var(--g1,1.22))}
+body.txt-grande #ui .resultados .res-cuerpo>*>.lbl:first-child,body.txt-grande #ui .resultados .crt>.lbl:first-child{font-size:calc(max(2cqw,14px)*var(--g2,1.12))}
+body.txt-grande .dialogo .nom{font-size:calc(max(1.9cqw,13.5px)*var(--g2,1.12))}
+body.txt-grande #ui .dialogo .txt{font-size:calc(max(1.75cqw,13px)*var(--g2,1.12))}
+body.txt-grande #consejo.globo{font-size:calc(max(1.4cqw,12.5px)*var(--g1,1.22))}
+body.txt-grande #consejo .cj-tit{font-size:calc(max(1.8cqw,13px)*var(--g2,1.12))}
+body.txt-grande #consejo button{font-size:calc(max(1.7cqw,13px)*var(--g2,1.12))}
+body.txt-grande #ui .carta-v button.placa b{font-size:calc(max(2.1cqw,13px)*var(--g2,1.12))}
+body.txt-grande #ui .carta-v button.placa .lbl{font-size:calc(max(1cqw,9px)*var(--g1,1.22))}
+body.txt-grande .carta-v .ficha-ruta p{font-size:calc(max(1.4cqw,11px)*var(--g1,1.22))}
+body.txt-grande .np .expediente.cap .ficha p{font-size:calc(max(1.35cqw,11px)*var(--g1,1.22))}
+body.txt-grande .np .cap-equipo .arma b{font-size:calc(max(1.8cqw,13px)*var(--g2,1.12))}
+body.txt-grande .np .cap-equipo .arma .tenue{font-size:calc(max(1.08cqw,9.5px)*var(--g1,1.22))}
+body.txt-grande #ui .np button.casilla .lbl{font-size:calc(max(.95cqw,8.5px)*var(--g1,1.22))}
+body.txt-grande .np .dique .lbl{font-size:calc(max(1.2cqw,10px)*var(--g1,1.22))}
+body.txt-grande .np .tecnica p{font-size:calc(max(1.35cqw,11px)*var(--g1,1.22))}
+body.txt-grande .np .barras .jt{font-size:calc(max(2.2cqw,14px)*var(--g2,1.12))}
+body.txt-grande #ui .modal.panel.menu button{font-size:calc(max(2cqw,14.5px)*var(--g2,1.12))}
+body.txt-grande #ui button.nv-ext b{font-size:calc(max(1.45cqw,11.5px)*var(--g1,1.22))}
+body.txt-grande .ayuda .ay-ficha b{font-size:calc(max(1.75cqw,13px)*var(--g2,1.12))}
+body.txt-grande #ui .ayuda .ay-indice button{font-size:calc(max(2cqw,14px)*var(--g2,1.12))}
+body.txt-grande #ui .opciones .chapa>.lbl:first-child{font-size:calc(max(2cqw,14px)*var(--g2,1.12))}
+body.txt-grande .opciones .canal label{font-size:calc(max(1.25cqw,11px)*var(--g1,1.22))}
+body.txt-grande #ui .opciones .interruptor b{font-size:calc(max(1.65cqw,13px)*var(--g1,1.22))}
+body.txt-grande .hud .sello span{font-size:calc(max(2.2cqw,14px)*var(--g2,1.12))}
+body.txt-grande #ui .fin .res-cab>.lbl{font-size:calc(max(1.4cqw,11px)*var(--g1,1.22))}
+body.txt-grande .fin-cifras .lbl{font-size:calc(max(1.2cqw,10px)*var(--g1,1.22))!important}
+body.txt-grande .fin-ren{font-size:calc(max(2cqw,14px)*var(--g2,1.12))}
+body.txt-grande .fin-notas p{font-size:calc(max(1.5cqw,12px)*var(--g1,1.22))}
+body.txt-grande #ui .fin-notas .nota{font-size:calc(max(1.18cqw,10.5px)*var(--g1,1.22))}
+body.txt-grande #ui .fin-pie .tecla:not(.on){font-size:calc(max(2cqw,14px)*var(--g2,1.12))}
+body.txt-grande #ui .cofre-premio b{font-size:calc(max(2.2cqw,14px)*var(--g2,1.12))}
+body.txt-grande #ui .cofre-premio .nota{font-size:calc(max(1.12cqw,10px)*var(--g1,1.22))}
+body.txt-grande #ui .cofre-pista{font-size:calc(max(2cqw,14px)*var(--g2,1.12))}
+body.txt-grande .cmc-b p{font-size:calc(max(1.62cqw,12px)*var(--g1,1.22))}
+body.txt-grande .cmc-b .nom{font-size:calc(max(1.35cqw,11px)*var(--g1,1.22))}
+body.txt-grande .cmc-pie{font-size:calc(max(1.6cqw,12px)*var(--g1,1.22))}
+body.txt-grande button.saltar-cine{font-size:calc(max(1.6cqw,12.5px)*var(--g1,1.22))}
+body.txt-grande.txt-grande .cmc-b p{font-size:calc(max(1.95cqw,14px)*var(--g2,1.12))}
+body.txt-grande .toast{font-size:calc(max(1.9cqw,14px)*var(--g2,1.12))}
+body.txt-grande .logro-aviso b{font-size:calc(max(2.4cqw,16px)*var(--g2,1.12))}
+body.txt-grande #ui #ficha-aviso .fa-cab .tag{font-size:calc(max(1.9cqw,13px)*var(--g2,1.12))}
+body.txt-grande #ui #ficha-aviso .fa-en .nota{font-size:calc(max(1.3cqw,11.5px)*var(--g1,1.22))}
+body.txt-grande #ui #ficha-aviso .fa-grito{font-size:calc(max(1.8cqw,13.5px)*var(--g2,1.12))}
+body.txt-grande #ui #ficha-aviso .fa-quien{font-size:calc(max(1cqw,9.5px)*var(--g1,1.22))}
