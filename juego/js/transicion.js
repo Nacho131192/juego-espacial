@@ -55,7 +55,7 @@ function transicionSector(de,a,cb){const S=sectoresDe(),pos=posCarta(S.length),T
   S.forEach((s,i)=>{const[X,Y]=pos[i],e=esferas[i],des=i+1===a,q=filoT(e,'#050409',3);if(des)pinchosT(x,X,Y,27,16,8,'#ffd91a',t*.4);x.fillStyle='#050409';x.beginPath();x.arc(X,Y,26,0,6.284);x.fill();x.strokeStyle=des?'#ffd91a':i+1<=de?A[0]:'#6a6284';x.lineWidth=des?4:2.4;x.beginPath();x.arc(X,Y,23,0,6.284);x.stroke();x.drawImage(q,X-q.width/2,Y-q.height/2);
    letraT(x,'Sector '+ROMANOS[i+1],X,Y+40,10,'#b3acc6');letraT(x,s.n,X,Y+53,14,i+1<=a?'#ffffff':'#857d9c');
    const ks=i+1<de?1:i+1===de?entraT((t-.35)/.16):0;if(ks>0){const sc=1+(1-ks)*2.4;x.save();x.translate(X,Y+2);x.rotate(-.22);x.scale(sc,sc);x.globalAlpha=ks;x.fillStyle='#050409';figT(x,[-34,-11,38,-11,33,11,-39,11]);x.fill();x.fillStyle=A[0];figT(x,[-31,-8.6,34,-8.6,30,8.6,-35,8.6]);x.fill();x.font='17px "Jersey 10"';x.textAlign='center';x.fillStyle='#ffffff';x.fillText('Vencido',0,5.6);x.restore()}});
-  if(t>.35)una('sello',()=>sfx('golpeMetal'));
+  if(t>.35)una('sello',()=>sfx('sello'));
   /* la nave recorre la ruta nueva */const kn=suavT((t-1.15)/1.1);if(t>1)naveT(x,x0+(x1-x0)*kn,y0+(y1-y0)*kn,.3,t,{giro:Math.atan2(y1-y0,x1-x0),llama:kn>0&&kn<1?16:5});
   x.restore();if(t<2.7){const o=1-suavT((t-2.4)/.3);x.save();x.globalAlpha=o;x.translate(-(1-entraT(t/.25))*320,0);losaT(x,[-10,-10,330,-10,270,72,-10,92],A);tituloT(x,'Rumbo al sector '+ROMANOS[a],20,56,40);x.restore()}
   tapaT(x,(t-T_C+.3)/.3)}
@@ -68,7 +68,7 @@ function transicionSector(de,a,cb){const S=sectoresDe(),pos=posCarta(S.length),T
   const k=entraT((v-.12)/.28);x.save();x.translate(-(1-k)*480,0);const al=L.length*tm*.74;losaT(x,[-10,64,450,64,392-al*.1,98+al+16,-10,98+al+42],A);x.fillStyle='#050409';x.font='17px "Jersey 10"';x.textAlign='left';x.fillText('Sector '+ROMANOS[a],24,86);L.forEach((l,i)=>tituloT(x,l,22,92+tm*.66+i*tm*.74,tm,{giro:-.045}));x.restore();
   if(v>.6){const k2=entraT((v-.6)/.3),D=lineasT(x,S[a-1].d,14,330),y=98+al+50;x.save();x.globalAlpha=k2;D.forEach((l,i)=>letraT(x,l,24,y+14+i*16,14,'#ffffff','left'));x.restore()}
   if(v<.2){x.globalAlpha=fogonazo(1-v/.2);x.fillStyle='#ffffff';x.fillRect(0,0,W,H);x.globalAlpha=1}tapaT(x,(v-T_L+.25)/.25)}
- paginaT(T_C+T_H+T_L,T_C+T_H,(x,t)=>{if(t<T_C)carta(x,t);else if(t<T_C+T_H){una('salto',()=>sfx('salto'));hiper(x,t-T_C)}else{una('nivel',()=>sfx('nivel'));llegada(x,t-T_C-T_H)}},cb)}
+ paginaT(T_C+T_H+T_L,T_C+T_H,(x,t)=>{if(t<T_C)carta(x,t);else if(t<T_C+T_H){una('salto',()=>sfx('salto'));hiper(x,t-T_C)}else{una('nivel',()=>sfx('llegada'));llegada(x,t-T_C-T_H)}},cb)}
 
 /* ---------- victoria final: el Acorazado partido en dos, estallidos y el rótulo ---------- */
 function cinematicaVictoria(cb){const A=acentoDe(),ac=granT('acorazado',360,230),fl=ac&&filoT(ac,'#ffffff',3),COL=Object.values(ACENTOS).map(q=>q[0]),sonido={},una=(k,f)=>{if(!sonido[k]){sonido[k]=1;f()}},EXP=Array.from({length:16},(_,i)=>({t:.05+i*.24,x:(h2r(i,3)-.5)*220,y:(h2r(i,7)-.5)*150,r:16+h2r(i,9)*30}));
@@ -78,8 +78,8 @@ function cinematicaVictoria(cb){const A=acentoDe(),ac=granT('acorazado',360,230)
    if(fl){const hw=fl.width/2;for(const[l,s]of[[0,-1],[1,1]]){x.save();x.translate(cx+s*(hw/2+k*64)+Math.sin(t*80)*mv,cy+s*k*22);x.rotate(s*k*.32);x.drawImage(fl,l*hw,0,hw,fl.height,-hw/2,-fl.height/2,hw,fl.height);x.restore()}}
    for(const e of EXP){const d=t-e.t;if(d<0||d>1)continue;const v=(e.x|0)&1,f=Math.min(EX_N-1,d*EX_N|0),q=explosionT(Math.round(e.r),v,f);x.drawImage(q,cx+e.x-q.width/2,cy+e.y-q.height/2);if(d<.06)una('e'+e.t,()=>sfx('explosion'))}
    naveT(x,-60+t*88,292+Math.sin(t*1.6)*4,1.05,t,{llama:40});tapaT(x,(t-T_R+.25)/.25)}
-  else{const u=t-T_R,p=OPC.calma?0:u*9|0;una('fan',()=>sfx('victoria'));losaT(x,[-10,-10,W+10,-10,W+10,H+10,-10,H+10],A);rayasT(x,W/2,170,64,150,560,'#050409',12+p,0,1.6);rayasT(x,W/2,170,40,190,560,'#ffffff',60+p);
-   for(const f of F){const d=u+T_R-f.t;if(d<0||d>.7)continue;const q=entraT(d/.2)*(1-saleT((d-.4)/.3)),s=estrellaT(f.r,11,f.c,f.x&3);if(d<.05)una('f'+f.t,()=>sfx('escudo'));if(q>.03)x.drawImage(s,f.x-s.width*q/2,f.y-s.height*q/2,s.width*q,s.height*q)}
+  else{const u=t-T_R,p=OPC.calma?0:u*9|0;una('fan',()=>sfx('victoriaJ'));losaT(x,[-10,-10,W+10,-10,W+10,H+10,-10,H+10],A);rayasT(x,W/2,170,64,150,560,'#050409',12+p,0,1.6);rayasT(x,W/2,170,40,190,560,'#ffffff',60+p);
+   for(const f of F){const d=u+T_R-f.t;if(d<0||d>.7)continue;const q=entraT(d/.2)*(1-saleT((d-.4)/.3)),s=estrellaT(f.r,11,f.c,f.x&3);if(d<.05)una('f'+f.t,()=>sfx('estrella'));if(q>.03)x.drawImage(s,f.x-s.width*q/2,f.y-s.height*q/2,s.width*q,s.height*q)}
    const z=1.9-.9*entraT(u/.18);tituloT(x,'¡Victoria!',W/2,212,132,{ali:'center',e:z,giro:-.07,borde:13});
    if(u>.6){const k=entraT((u-.6)/.25);figT(x,[-10,262,W*k+10,246,W*k-4,286,-10,300]);x.fillStyle='#050409';x.fill();if(k>.9){x.save();x.translate(W/2,281);x.rotate(-.025);x.font='21px "Jersey 10"';x.textAlign='center';x.fillStyle='#ffffff';x.fillText('El Almirante ha caído. Los tres sectores son tuyos.',0,0);x.restore()}}
    tapaT(x,1-u/.25);tapaT(x,(t-7.35)/.25)}},cb)}

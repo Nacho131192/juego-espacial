@@ -98,7 +98,7 @@ function barraLlave(g,t){const n=llave();marcasT(g,300,48,'Llave · '+n+' de '+L
 /* pulsar una puerta cerrada desde la carta: abrirla gasta una carga */
 function clickPuerta(n){const l=rutaPuerta(P.nodo,n.id);if(!l||!l[4]||!l[4].puerta||l[4].abierta)return false;const f=l[4].puerta,c=llave();
  modal(`<span class="tag" style="color:${KO}">PUERTA PRECURSORA</span><h3>Una puerta con la marca del ${NOM_FRAG_A[f]}</h3><p class="dim">Un anillo de oro cierra la ruta. Al acercar la carta, la marca del ${NOM_FRAG_A[f]} se enciende. Abrirla gasta una carga de la llave (tienes ${c}). Detrás suele haber algo que los precursores quisieron guardar.</p>
-  ${opciones([{t:'Abrir la puerta (1 carga)',ok:c>0},{t:'Dejarla cerrada'}])}`,{op:v=>{cerrarModales();if(+v===0&&llave()>0){cambiaLlave(-1);l[4].abierta=1;sfx('moneda');nota('La puerta del '+NOM_FRAG_A[f]+' se abre con la llave.');mapaSel=n.id}pintarMapa()}});return true}
+  ${opciones([{t:'Abrir la puerta (1 carga)',ok:c>0},{t:'Dejarla cerrada'}])}`,{op:v=>{cerrarModales();if(+v===0&&llave()>0){cambiaLlave(-1);l[4].abierta=1;sfx('llave');nota('La puerta del '+NOM_FRAG_A[f]+' se abre con la llave.');mapaSel=n.id}pintarMapa()}});return true}
 /* llegar detrás de una puerta: lo que guardaron los precursores */
 function premioPuerta(msgs,n){if(n&&n.trasPuerta&&!n.premio){n.premio=1;dar(P,{cr:40+rnd(30),artefactos:1});msgs.push('Detrás de la puerta, un cofre precursor: créditos y un artefacto.')}}
 /* los controles de la Armada: dos o tres en columnas distintas */
@@ -138,7 +138,7 @@ const pulso=()=>C&&(C.pulso||(C.pulso={c:0}));
 const _golpeArc=golpe;
 /* con qué se suelta, según se juegue: el botón de la pantalla, la tecla elegida o el mando */
 const dichoPulso=()=>TACTIL?'el botón dorado':PAD.on?dichoCtl('pulso'):dichoCtl('pulso')+' o el botón dorado';
-golpe=function(e,d,...r){const h=e.hp;_golpeArc(e,d,...r);if(C&&hayPulso()&&e.hp<h&&!e.E.aliado){const q=pulso();if(q.c<1){q.c=Math.min(1,q.c+(h-Math.max(0,e.hp))/PULSO_DANO*(sinPr('pr2')?1.5:1)*(pulsoDebil()?.5:1));if(q.c>=1){sfx('moneda');grito('pulsoListo','¡La llave está cargada! ¡Suelta el pulso con '+dichoPulso()+'!')}}}};
+golpe=function(e,d,...r){const h=e.hp;_golpeArc(e,d,...r);if(C&&hayPulso()&&e.hp<h&&!e.E.aliado){const q=pulso();if(q.c<1){q.c=Math.min(1,q.c+(h-Math.max(0,e.hp))/PULSO_DANO*(sinPr('pr2')?1.5:1)*(pulsoDebil()?.5:1));if(q.c>=1){sfx('habLista');grito('pulsoListo','¡La llave está cargada! ¡Suelta el pulso con '+dichoPulso()+'!')}}}};
 function lanzarPulso(){if(!C||C.estado!=='jugando'||!hayPulso())return;const q=pulso();if(q.c<1)return;q.c=0;const p=C.pl,k=(sinPr('pr3')?2:1)*(pulsoDebil()?.5:1);
  /* Zumbido */
  for(const e of C.en)if(e.hp>0&&!e.E.jefe&&Math.hypot(e.x-p.x,e.y-p.y)<(C.ship?200:160))e.aturdido=(BICHOS_ENJ.includes(e.k)?5:2.5)*k;
@@ -146,7 +146,7 @@ function lanzarPulso(){if(!C||C.estado!=='jugando'||!hayPulso())return;const q=p
  C.reflejo=3*k;
  /* Eco */
  for(const e of C.en)if(e.hp>0)e.frenado=(e.E.jefe?2.5:4)*k;
- C.ondasPulso=[{x:p.x,y:p.y,r:6,t:0}];sfx('escudo');banner('PULSO DE LA LLAVE',1);C.pulsosLlave=(C.pulsosLlave||0)+1}
+ C.ondasPulso=[{x:p.x,y:p.y,r:6,t:0}];sfx('pulsoLlave',p.x);banner('PULSO DE LA LLAVE',1);C.pulsosLlave=(C.pulsosLlave||0)+1}
 GANCHOS.push({
  actualiza(dt){if(!hayPulso())return;const p=C.pl;if(!p)return;pulso();
   if(pulsoDebil())grito('pulsoArcap','¡La nave Arca lleva el pulso de la llave! Se carga al hacer daño, más despacio que en el Arca. ¡Suéltalo con '+dichoPulso()+'!');
@@ -184,7 +184,7 @@ Object.assign(IA_NUEVAS,{
  vigia(e,dt,tg,dT,ang,vel){const p=C.pl,E=e.E;
   if(e.st===1){e.tt-=dt;if(e.tt>.25)e.mira=Math.atan2(p.y-e.y,p.x-e.x);if(e.tt<=0){e.st=0;e.cd=E.cd;for(let i=0;i<3;i++)setTimeout(()=>{if(!C||e.hp<=0)return;disparoEn(e.x,e.y-6,e.x+Math.cos(e.mira)*100,e.y-6+Math.sin(e.mira)*100,e.dano,KL,230)},i*110)}return[ang,0]}
   if(dT<E.dist-30)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;
-  if(e.cd<=0&&dT<E.dist+140){e.st=1;e.tt=.9;sfx('apunta',e.x);grito('vigia','¡Un vigía apunta! ¡Sal de la línea dorada antes de que dispare!')}return[ang+Math.sin(C.t+e.wob)*.3,vel]},
+  if(e.cd<=0&&dT<E.dist+140){e.st=1;e.tt=.9;sfx('avMira',e.x);grito('vigia','¡Un vigía apunta! ¡Sal de la línea dorada antes de que dispare!')}return[ang+Math.sin(C.t+e.wob)*.3,vel]},
  /* la garra: se acerca, te agarra un momento y te lanza */
  garra(e,dt,tg,dT,ang,vel){const p=C.pl;
   if(C.agarre&&C.agarre.e===e){const A=C.agarre;A.t-=dt;p.x=e.x;p.y=e.y+8;if(A.t<=0){const a=Math.random()*6.283;C.lanzado={vx:Math.cos(a)*380,vy:Math.sin(a)*380,t:.3};C.agarre=null;C.agarreCd=2.5;herirJugador(e.dano*.8,p.x,p.y);e.cd=4}return[ang,0]}
@@ -192,15 +192,15 @@ Object.assign(IA_NUEVAS,{
   return[ang+Math.sin(C.t*2+e.wob)*.4,vel]},
  selloP(e,dt){grito('sello','¡Un sello protege a los demás! ¡Rómpelo primero!');return[0,0]},
  granaderoP(e,dt,tg,dT,ang,vel){const E=e.E;if(dT<E.dist-20)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;
-  if(e.cd<=0&&dT<E.dist+90){e.cd=E.cd;ondaK(e.x,e.y,150,e.dano,KO);sfx('escudo',e.x);grito('granaderoP','¡Ondas de anillos! ¡Pasa entre ellas o te empujarán!')}return[ang,vel]},
+  if(e.cd<=0&&dT<E.dist+90){e.cd=E.cd;ondaK(e.x,e.y,150,e.dano,KO);sfx('onda',e.x);grito('granaderoP','¡Ondas de anillos! ¡Pasa entre ellas o te empujarán!')}return[ang,vel]},
  heraldom(e,dt,tg,dT,ang,vel){const p=C.pl;e.orb=(e.orb??Math.random()*6.283)+dt*.9;const tx=p.x+Math.cos(e.orb)*160,ty=p.y+Math.sin(e.orb)*110;ang=Math.atan2(ty-e.y,tx-e.x);e.mira=Math.atan2(p.y-e.y,p.x-e.x);
   if(e.cd<=0&&dT<300){disparoEn(e.x,e.y,p.x,p.y,e.dano,KL,190);e.cd=e.E.cd}return[ang,Math.min(vel,Math.hypot(tx-e.x,ty-e.y)*2)]},
- orbe(e,dt,tg,dT,ang,vel){e.on=(e.on??2+Math.random()*2)-dt;if(e.on<=0){e.on=4;ondaK(e.x,e.y,170,e.dano,KL,90);sfx('escudo',e.x);grito('orbe','¡Un orbe abre anillos de luz! ¡Cruza el anillo por donde no brille!')}return[ang,vel]},
+ orbe(e,dt,tg,dT,ang,vel){e.on=(e.on??2+Math.random()*2)-dt;if(e.on<=0){e.on=4;ondaK(e.x,e.y,170,e.dano,KL,90);sfx('onda',e.x);grito('orbe','¡Un orbe abre anillos de luz! ¡Cruza el anillo por donde no brille!')}return[ang,vel]},
  /* la fragata de luz: arriba, carga el rayo largo con la línea a la vista y dispara */
  fragluz(e,dt,tg,dT,ang,vel){const p=C.pl,L=e.lzF||(e.lzF={t:2+Math.random()*2,f:0});e.mira=Math.PI/2;
   if(e.y>110)ang=-Math.PI/2;else ang=p.x>e.x?0:Math.PI;vel*=.6;L.t-=dt;
-  if(L.f===0&&L.t<=0){L.f=1;L.t=1.1;sfx('alarma',e.x);grito('fragluz','¡La fragata carga el cañón de luz! ¡Apártate de la línea!')}
-  if(L.f===1){vel=0;if(L.t>.3)L.a=Math.atan2(p.y-e.y,p.x-e.x);if(L.t<=0){L.f=2;L.t=.5;sfx('laser',e.x)}}
+  if(L.f===0&&L.t<=0){L.f=1;L.t=1.1;sfx('avLaser',e.x);grito('fragluz','¡La fragata carga el cañón de luz! ¡Apártate de la línea!')}
+  if(L.f===1){vel=0;if(L.t>.3)L.a=Math.atan2(p.y-e.y,p.x-e.x);if(L.t<=0){L.f=2;L.t=.5;sfx('enRayo',e.x)}}
   else if(L.f===2){vel=0;const cx=Math.cos(L.a),cy=Math.sin(L.a),px=p.x-e.x,py=p.y-e.y;if(px*cx+py*cy>0&&Math.abs(px*cy-py*cx)<14&&!(L.dio)){L.dio=1;herirJugador(e.dano*1.6,p.x,p.y)}if(L.t<=0){L.f=0;L.t=e.E.cd;L.dio=0}}
   return[ang,vel]},
  portalK(e,dt){e.sp2=(e.sp2??2+Math.random()*2)-dt;if(e.sp2<=0&&C.en.filter(o=>o.k==='vigia').length<6){e.sp2=6;spawnEn('vigia',e.x,e.y+10)}return[0,0]}});
@@ -241,19 +241,19 @@ Object.assign(IA_NUEVAS,{
  jefe_heraldo(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;e.x=CW/2+Math.sin(e.t*.5)*140;e.y=110+Math.sin(e.t*.9)*8;e.face=p.x>e.x?1:-1;
   if(!e.portales){e.portales=PORTALES_POS().map(([x,y])=>spawnEn('portalK',x,y));e.expuesto=0;grito('heraldo','¡Sus portales lo protegen! ¡Rómpelos para poder herirlo!')}
   const vivos=e.portales.filter(o=>o.hp>0);
-  if(!vivos.length&&!(e.expuesto>0)){e.expuesto=9;e.veces=(e.veces||0)+1;banner('EL HERALDO ESTÁ EXPUESTO',1.4);sfx('escudo')}
+  if(!vivos.length&&!(e.expuesto>0)){e.expuesto=9;e.veces=(e.veces||0)+1;banner('EL HERALDO ESTÁ EXPUESTO',1.4);sfx('expuesto',e.x)}
   if(e.expuesto>0){e.expuesto-=dt;if(e.expuesto<=0){e.portales=PORTALES_POS().slice(0,fu?3:2).map(([x,y])=>spawnEn('portalK',x,y))}}
   e.mulDano=vivos.length?0:1.3;
   if(e.cd<=0){for(const[sx,sy]of[[-30,-8],[30,-8],[-30,12],[30,12]])disparoEn(e.x+sx,e.y+sy,p.x,p.y,e.dano*.45,KL,150,(Math.random()-.5)*.2);e.cd=fu?1.8:2.6}
   return[0,0]},
  /* la nave insignia: andanadas laterales, la lanza de proa y cazas. Herida, el escudo precursor solo se rompe por detrás */
  jefe_insigniaH(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;e.x=CW/2+Math.sin(e.t*.35)*170;e.y=160+Math.sin(e.t*.6)*8;e.mira=Math.PI/2;
-  if(fu&&!e.escudo){e.escudo=1;banner('¡ESCUDO PRECURSOR!',1.6);sfx('escudo')}
+  if(fu&&!e.escudo){e.escudo=1;banner('¡ESCUDO PRECURSOR!',1.6);sfx('escudoEn',e.x)}
   if(e.escudo){e.detras=p.y<e.y-20;e.mulDano=e.detras?1.4:0;grito('escudoH','¡Escudo precursor! ¡Solo se rompe por detrás: pásale por encima!')}
   if(e.cd<=0){for(const s of[-1,1])for(let i=0;i<5;i++)disparoEn(e.x+s*34,e.y-20+i*10,e.x+s*100,e.y-20+i*10+(i-2)*18,e.dano*.5,'#ff9a3c',150);e.cd=fu?1.8:2.6}
   const L=e.lz||(e.lz={t:3,f:0});L.t-=dt;
-  if(L.f===0&&L.t<=0){L.f=1;L.t=1.1;sfx('alarma');grito('lanzaH','¡Carga la lanza de proa! ¡Sal de la línea!')}
-  if(L.f===1){if(L.t>.3)L.a=Math.atan2(p.y-e.y-56,p.x-e.x);if(L.t<=0){L.f=2;L.t=.5;L.dio=0;sfx('laser')}}
+  if(L.f===0&&L.t<=0){L.f=1;L.t=1.1;sfx('avLaser',e.x);grito('lanzaH','¡Carga la lanza de proa! ¡Sal de la línea!')}
+  if(L.f===1){if(L.t>.3)L.a=Math.atan2(p.y-e.y-56,p.x-e.x);if(L.t<=0){L.f=2;L.t=.5;L.dio=0;sfx('enRayo',e.x)}}
   else if(L.f===2){const cx=Math.cos(L.a),cy=Math.sin(L.a),px=p.x-e.x,py=p.y-e.y-56;if(px*cx+py*cy>0&&Math.abs(px*cy-py*cx)<16&&!L.dio){L.dio=1;herirJugador(e.dano*1.6,p.x,p.y)}if(L.t<=0){L.f=0;L.t=fu?3.4:4.6}}
   e.ca=(e.ca??4)-dt;if(e.ca<=0){e.ca=fu?6:8;for(const s of[-1,1])spawnEn(Math.random()<.5?'caza':'caza2',e.x+s*60,e.y+30)}
   return[0,0]}});
@@ -369,7 +369,7 @@ Object.assign(JEFE_ICONO,{ojorec2:()=>iconoN('ojorec2',30,38),cazadorJ:()=>raste
 Object.assign(IA_NUEVAS,{
  /* el cazador: guarda la distancia y lanza la red (un proyectil lento); si te da, te frena */
  cazadorC(e,dt,tg,dT,ang,vel){const E=e.E,p=C.pl;if(dT<E.dist-20)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;
-  if(e.cd<=0&&dT<E.dist+100){e.cd=E.cd;const a=Math.atan2(p.y-e.y,p.x-e.x);(C.redesK||(C.redesK=[])).push({x:e.x,y:e.y-6,vx:Math.cos(a)*120,vy:Math.sin(a)*120,t:2.2,r:0});sfx('arpon',e.x);grito('cazadorC','¡Un cazador del Comprador! ¡Esquiva la red dorada o te dejará clavado!')}
+  if(e.cd<=0&&dT<E.dist+100){e.cd=E.cd;const a=Math.atan2(p.y-e.y,p.x-e.x);(C.redesK||(C.redesK=[])).push({x:e.x,y:e.y-6,vx:Math.cos(a)*120,vy:Math.sin(a)*120,t:2.2,r:0});sfx('enArpon',e.x);grito('cazadorC','¡Un cazador del Comprador! ¡Esquiva la red dorada o te dejará clavado!')}
   return[ang,vel]},
  /* la nave cazadora: pasadas rápidas por los lados */
  navecaz(e,dt,tg,dT,ang,vel){const p=C.pl;e.lado=e.lado??(Math.random()<.5?-1:1);e.fase=(e.fase??Math.random()*6)+dt;
@@ -383,8 +383,8 @@ Object.assign(IA_NUEVAS,{
   if(fu&&!e.habla){e.habla=1;banner('EL COMPRADOR: «NO LO MATES. LO QUIERO ENTERO»',2.4)}
   if(e.st==='vis'){e.alfa=1;e.mulDano=undefined;e.x+=(CW/2+Math.sin(e.t*.5)*170-e.x)*Math.min(1,dt*2);e.y+=(110-e.y)*Math.min(1,dt*2);
    if(e.cd<=0){for(let i=-2;i<=2;i++)disparoEn(e.x,e.y+30,p.x,p.y,e.dano*.5,'#ffd86a',170,i*.15);e.cd=fu?1.3:1.8}
-   if(e.tt<=0){e.st='oculto';e.tt=1.6;sfx('escudo')}}
-  else if(e.st==='oculto'){e.alfa=.1;e.mulDano=0;if(e.tt<=0){e.st='marca';e.tt=1;e.mx=p.x;e.my=p.y;sfx('apunta');grito('marca','¡Nos ha marcado! ¡Sal del círculo antes de que caiga!')}}
+   if(e.tt<=0){e.st='oculto';e.tt=1.6;sfx('invisible',e.x)}}
+  else if(e.st==='oculto'){e.alfa=.1;e.mulDano=0;if(e.tt<=0){e.st='marca';e.tt=1;e.mx=p.x;e.my=p.y;sfx('avZona',e.mx);grito('marca','¡Nos ha marcado! ¡Sal del círculo antes de que caiga!')}}
   else if(e.st==='marca'){e.alfa=.25;if(e.tt<=0){e.st='picado';e.tt=.35;e.ox=e.x;e.oy=e.y}}
   else if(e.st==='picado'){const k=1-Math.max(0,e.tt)/.35;e.alfa=1;e.mulDano=undefined;e.x=e.ox+(e.mx-e.ox)*k;e.y=e.oy+(e.my-e.oy)*k;
    if(e.tt<=0){boom(e.mx,e.my,24);sfx('explosion');if(Math.hypot(p.x-e.mx,p.y-e.my)<40)herirJugador(e.dano*1.6,p.x,p.y);e.picados=(e.picados||0)+1;e.st='vis';e.tt=fu?2.8:3.6}}
@@ -428,12 +428,12 @@ ARMA_TIPOS.lanzaluz=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);
  /* los ángulos de cada rayo: el abanico, y con Mediodía también atrás y a los lados (más cortos) */
  const L=Array.from({length:h},(_,i)=>[a+(i-(h-1)/2)*.24,alc]);if(A.cruz)for(const g of[Math.PI/2,Math.PI,-Math.PI/2])L.push([a+g,alc*.7]);
  for(const[an,lg]of L){const x0=A.cruz?p.x:ox,ex=x0+Math.cos(an)*lg,ey=oy+Math.sin(an)*lg,n=quemaLuz(x0,oy,ex,ey,dmg,A.col);C.atravesados=Math.max(C.atravesados||0,n);
-  (C.rayosLuz||(C.rayosLuz=[])).push({ox:x0,oy,ex,ey,t:A.queda||.16,t0:A.queda||.16,dmg:A.queda?dmg*.4:0,tk:.2,ancho:A.queda?1.5:1})}sfx('laser',p.x)};
+  (C.rayosLuz||(C.rayosLuz=[])).push({ox:x0,oy,ex,ey,t:A.queda||.16,t0:A.queda||.16,dmg:A.queda?dmg*.4:0,tk:.2,ancho:A.queda?1.5:1})}sfx('lanzaluz',p.x,evo(w))};
 /* golpea a todo lo que toca un rayo y dice a cuántos */
 function quemaLuz(ox,oy,ex,ey,dmg,col){let n=0;for(const e of C.en)if(e.hp>0&&!e.bajo&&segd(e.x,e.y,ox,oy,ex,ey)<e.E.r*.7+3){golpe(e,dmg,col);n++}return n}
 ARMA_TIPOS.anilloG=()=>{};
 ARMA_TIPOS.cetro=(A,w,p,cs,cad,dmg,alc)=>{if(w.cd>0)return;const tg=near(p.x,p.y,C.en,alc+60);if(!tg)return;w.cd=A.cd/cad;const a=Math.atan2(tg.y-p.y,tg.x-p.x);
- for(const g of A.puertas===2?[0,Math.PI]:[0]){const s=A.boca||1,d=26*(s>1?1.25:1);(C.portalesC||(C.portalesC=[])).push({x:p.x+Math.cos(a+g)*d,y:p.y-4+Math.sin(a+g)*d,t:1.4+(A.mas||0),dmg,hit:[],s,quema:A.quema,hambre:A.hambre,n:0,tk:.4})}sfx('escudo',p.x)};
+ for(const g of A.puertas===2?[0,Math.PI]:[0]){const s=A.boca||1,d=26*(s>1?1.25:1);(C.portalesC||(C.portalesC=[])).push({x:p.x+Math.cos(a+g)*d,y:p.y-4+Math.sin(a+g)*d,t:1.4+(A.mas||0),dmg,hit:[],s,quema:A.quema,hambre:A.hambre,n:0,tk:.4})}sfx('cetro',p.x,evo(w))};
 GANCHOS.push({
  actualiza(dt){const p=C.pl;if(!p)return;
   for(const r of C.rayosLuz||[]){r.t-=dt;if(r.dmg&&(r.tk-=dt)<=0){r.tk=.2;quemaLuz(r.ox,r.oy,r.ex,r.ey,r.dmg,'#ffd86a')}}if(C.rayosLuz)C.rayosLuz=C.rayosLuz.filter(r=>r.t>0);
@@ -441,7 +441,7 @@ GANCHOS.push({
   if(!C.ship&&p.armas){const w=p.armas.find(q=>ARMAS[q.a.id].tipo==='anilloG'),A=w&&armaStat(w.a),n=w?(w.a.t>=3?2:1)+(A.orbes||0):0,rr=A&&A.radio||1;C.anillosG=[];
    for(let i=0;i<n;i++){const a=C.t*4+i*6.283/n,x=p.x+Math.cos(a)*A.alc,y=p.y-4+Math.sin(a)*A.alc*.73;C.anillosG.push([x,y,rr,A.borra]);
     if(A.borra)for(const b of C.eb)if(b.life>0&&Math.hypot(b.x-x,b.y-y)<6+4*rr){b.life=0;C.glifBalas=(C.glifBalas||0)+1;C.fx.push({x:b.x,y:b.y,vx:0,vy:0,life:.15,col:'#ffd86a',big:1})}
-    for(const e of C.en)if(e.hp>0&&!e.bajo&&(e.oag||0)<=C.t&&Math.hypot(e.x-x,e.y-y)<e.E.r+2+3*rr){e.oag=C.t+A.cd;golpe(e,A.dano*C.cs.dano,'#e0b84a');C.golpesG=(C.golpesG||0)+1}}}
+    for(const e of C.en)if(e.hp>0&&!e.bajo&&(e.oag||0)<=C.t&&Math.hypot(e.x-x,e.y-y)<e.E.r+2+3*rr){e.oag=C.t+A.cd;golpe(e,A.dano*C.cs.dano,'#e0b84a');C.golpesG=(C.golpesG||0)+1;sfx('glifos',x,evo(w))}}}
   /* los portales del cetro se tragan las balas y queman a lo que los toca */
   if(C.portalesC){for(const q of C.portalesC){q.t-=dt;for(const b of C.eb)if(b.life>0&&Math.hypot(b.x-q.x,b.y-q.y)<22*q.s){b.life=0;q.n++;C.tragadas=(C.tragadas||0)+1}
    /* Puerta voraz: cada cuatro décimas vuelve a quemar a los que siguen dentro */
@@ -548,7 +548,7 @@ const DESC_CERR={
  zumbido:'Una ranura verde en una pared de oro. Al acercar la carta, el suelo zumba: algo del Enjambre duerme dentro de la cerradura, y despierta.',
  reflejo:'Una ranura azul rodeada de cristales del Velo. Una voz sin boca dice: «Muéstranos cómo te mueves». Si no superas su regla, la cerradura no se abre.',
  eco:'Una ranura cian que canta como un leviatán. El canto llama a los peces del vacío, y las ondas empujan.'};
-function abreCerr(f){P.cerr=P.cerr||{};P.cerr[f]=1;cambiaLlave(1);sfx('moneda');const n=cerrAbiertas();
+function abreCerr(f){P.cerr=P.cerr||{};P.cerr[f]=1;cambiaLlave(1);sfx('llave');const n=cerrAbiertas();
  return'La gema del '+NOM_FRAG_A[f]+' se enciende y la cerradura gira. La llave gana una carga. '+(n>=3?'Las tres cerraduras están abiertas: el camino al Guardián queda libre.':'Cerraduras abiertas: '+n+' de 3.')}
 function llegaCerr(n,av){const f=n.frag||FRAG_CERR[n.tipo],tit='Cerradura del '+NOM_FRAG_A[f],img=ICONOS_MAPA&&ICONOS_MAPA[n.tipo];
  if(P.cerr&&P.cerr[f]){cerrarNodo(n,'Esta cerradura ya está abierta: su gema brilla en '+(f==='zumbido'?'verde':f==='reflejo'?'azul':'cian')+'.',tit);return}
@@ -561,7 +561,7 @@ function llegaCerr(n,av){const f=n.frag||FRAG_CERR[n.tipo],tit='Cerradura del '+
 for(const t of Object.values(CERR))LLEGADAS[t]=llegaCerr;
 /* la cerradura del Eco canta: ondas cian que salen de los bordes y empujan */
 GANCHOS.push({actualiza(dt){if(!C.cfg||C.cfg.cerradura!=='eco'||!C.pl)return;C.cantoE=(C.cantoE??2)-dt;
- if(C.cantoE<=0){C.cantoE=4;const a=Math.random()*6.283,x=CW/2+Math.cos(a)*CW*.55,y=CH/2+Math.sin(a)*CH*.55;ondaK(x,y,Math.max(CW,CH),C.cfg.sector*2,COL_FRAG.eco,120);sfx('escudo');
+ if(C.cantoE<=0){C.cantoE=4;const a=Math.random()*6.283,x=CW/2+Math.cos(a)*CW*.55,y=CH/2+Math.sin(a)*CH*.55;ondaK(x,y,Math.max(CW,CH),C.cfg.sector*2,COL_FRAG.eco,120);sfx('onda',x);
   grito('cantoEco','¡La cerradura canta! ¡Las ondas cian empujan: crúzalas con la embestida!')}}});
 GANCHOS.push({actualiza(){if(!C.cfg||!C.cfg.cerradura||!C.pl)return;const f=C.cfg.cerradura;
  if(f==='zumbido')grito('cerrZ','¡La cerradura del Zumbido! ¡Bichos del Enjambre! ¡El pulso de la llave los deja quietos más tiempo!');
@@ -673,37 +673,37 @@ Object.assign(IA_NUEVAS,{
    if(e.esc<=0){const k=Math.min(2,1+(e.acum||0)/90);ondaK(e.x,e.y,260,e.dano*k,KO,150);if((e.acum||0)>40)setTimeout(()=>{if(C&&e.hp>0)ondaK(e.x,e.y,260,e.dano*k*.7,KL,150)},250);
     banner((e.acum||0)>40?'¡HASK DEVUELVE EL DAÑO!':'EL ESCUDO SE APAGA',1.2);sfx('explosion',e.x);C.devHask=(C.devHask||0)+1;e.acum=0;e.mulDano=undefined;e.ec=fu?5.5:7.5}
    return[ang,0]}
-  if(e.ec<=0&&!e.carga){e.esc=2.6;e.acum=0;sfx('escudo',e.x);grito('haskEscudo','¡Hask levanta el escudo! ¡No le dispares: devolverá todo el daño en una onda!');return[ang,0]}
+  if(e.ec<=0&&!e.carga){e.esc=2.6;e.acum=0;sfx('escudoEn',e.x);grito('haskEscudo','¡Hask levanta el escudo! ¡No le dispares: devolverá todo el daño en una onda!');return[ang,0]}
   e.cc=(e.cc??4)-dt;
   if(e.carga){const K=e.carga;K.t-=dt;
-   if(K.f===0){if(K.t>.25)K.a=Math.atan2(p.y-e.y,p.x-e.x);if(K.t<=0){K.f=1;K.t=.55;sfx('carga',e.x);C.cargasHask=(C.cargasHask||0)+1}return[K.a,0]}
+   if(K.f===0){if(K.t>.25)K.a=Math.atan2(p.y-e.y,p.x-e.x);if(K.t<=0){K.f=1;K.t=.55;sfx('embiste',e.x);C.cargasHask=(C.cargasHask||0)+1}return[K.a,0]}
    if(K.t<=0){e.carga=null;e.cc=fu?3.5:5}return[K.a,330]}
-  if(e.cc<=0){e.carga={f:0,t:.8,a:ang};grito('haskCarga','¡Hask va a cargar! ¡Apártate de la línea!');return[ang,0]}
-  e.or=(e.or??6)-dt;if(e.or<=0){e.or=fu?8:11;for(const s of[-1,1])spawnEn(Math.random()<.5?'granaderoP':'tir',e.x+s*40,e.y+10);banner('¡A MÍ LA GUARDIA!',1.2);C.ordenesHask=(C.ordenesHask||0)+1;grito('haskOrden','¡Hask llama a sus soldados! ¡Que no te rodeen!')}
+  if(e.cc<=0){e.carga={f:0,t:.8,a:ang};sfx('avCarga',e.x);grito('haskCarga','¡Hask va a cargar! ¡Apártate de la línea!');return[ang,0]}
+  e.or=(e.or??6)-dt;if(e.or<=0){e.or=fu?8:11;for(const s of[-1,1])spawnEn(Math.random()<.5?'granaderoP':'tir',e.x+s*40,e.y+10);banner('¡A MÍ LA GUARDIA!',1.2);C.ordenesHask=(C.ordenesHask||0)+1;avInvoca(e);grito('haskOrden','¡Hask llama a sus soldados! ¡Que no te rodeen!')}
   if(e.cd<=0&&dT<260){for(let i=-1;i<=1;i++)disparoEn(e.x,e.y-8,p.x,p.y,e.dano*.5,HASKV,160,i*.16);e.cd=fu?1.6:2.2}
   if(dT<90)vel*=.3;return[ang,vel]},
  /* el Guardián, fuera: anillos con huecos que barren la sala, su propio pulso (te frena y te roba carga), ráfagas y drones */
  jefe_guardianF(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;e.x=CW/2+Math.sin(e.t*.22)*120;e.y=120+Math.sin(e.t*.4)*10;e.mira=Math.PI/2;
   e.ba=(e.ba??2)-dt;if(e.ba<=0){e.ba=fu?2.6:3.4;const n=fu?1:2,g0=Math.random()*6.283;
    (C.barridos||(C.barridos=[])).push({x:e.x,y:e.y,r:e.E.r,v:fu?95:80,huecos:[...Array(n)].map((_,i)=>g0+i*Math.PI),gira:(Math.random()<.5?-1:1)*.35,ancho:fu?.75:.95,dmg:e.dano,hit:0});
-   sfx('escudo');grito('barrido','¡Los anillos del Guardián barren la sala! ¡Pasa por el hueco!')}
-  e.pu=(e.pu??9)-dt;if(e.pu<=0&&!(e.cargaP>0)){e.cargaP=1.4;sfx('alarma');grito('pulsoG','¡El Guardián carga su propio pulso! ¡Embiste a través de la onda o te frenará!')}
-  if(e.cargaP>0){e.cargaP-=dt;if(e.cargaP<=0){e.pu=fu?9:12;(C.pulsosG||(C.pulsosG=[])).push({x:e.x,y:e.y,r:e.E.r,hit:0,dmg:e.dano*.5});sfx('escudo');banner('EL GUARDIÁN USA LA LLAVE',1.2)}}
+   sfx('avZona',e.x);grito('barrido','¡Los anillos del Guardián barren la sala! ¡Pasa por el hueco!')}
+  e.pu=(e.pu??9)-dt;if(e.pu<=0&&!(e.cargaP>0)){e.cargaP=1.4;sfx('avZona',e.x);grito('pulsoG','¡El Guardián carga su propio pulso! ¡Embiste a través de la onda o te frenará!')}
+  if(e.cargaP>0){e.cargaP-=dt;if(e.cargaP<=0){e.pu=fu?9:12;(C.pulsosG||(C.pulsosG=[])).push({x:e.x,y:e.y,r:e.E.r,hit:0,dmg:e.dano*.5});sfx('onda',e.x);banner('EL GUARDIÁN USA LA LLAVE',1.2)}}
   if(e.cd<=0){const k=fu?12:8;for(let i=0;i<k;i++)disparoEn(e.x,e.y,e.x+Math.cos(i/k*6.283+e.t),e.y+Math.sin(i/k*6.283+e.t),e.dano*.5,KL,110);e.cd=fu?2:2.8}
   e.hm=(e.hm??6)-dt;if(e.hm<=0){e.hm=fu?8:11;for(const s of[-1,1])spawnEn('heraldom',e.x+s*80,e.y+40)}
   return[0,0]},
  /* el Guardián, ante la puerta: tres fases (Zumbido, Reflejo, Eco). Las balas apenas le hacen nada: el pulso le abre la máscara 6 s */
  jefe_guardianP(e,dt,tg,dT,ang,vel){const p=C.pl;e.x=CW/2;e.y=100;e.face=1;
   const fa=e.hp>e.max*2/3?0:e.hp>e.max/3?1:2,f=FRAGS[fa];e.frag=f;
-  if(fa!==e.fase){if(e.fase!==undefined){banner(['','LA FASE DEL REFLEJO','LA FASE DEL ECO'][fa],1.6);sfx('alarma')}e.fase=fa;(e.fases||(e.fases=[])).push(fa);e.abierto=0}
-  if((C.pulsosLlave||0)>(e.pv||0)){e.pv=C.pulsosLlave;e.abierto=6;e.aperturas=(e.aperturas||0)+1;banner('¡LA MÁSCARA SE ABRE!',1.2);sfx('nivel')}
+  if(fa!==e.fase){if(e.fase!==undefined){banner(['','LA FASE DEL REFLEJO','LA FASE DEL ECO'][fa],1.6);sfx('fase',e.x)}e.fase=fa;(e.fases||(e.fases=[])).push(fa);e.abierto=0}
+  if((C.pulsosLlave||0)>(e.pv||0)){e.pv=C.pulsosLlave;e.abierto=6;e.aperturas=(e.aperturas||0)+1;banner('¡LA MÁSCARA SE ABRE!',1.2);sfx('expuesto',e.x)}
   if(e.abierto>0)e.abierto-=dt;e.mulDano=e.abierto>0?2:.2;
   grito('guardianP','¡Las balas apenas le hacen nada! ¡Carga el pulso de la llave y suéltalo para abrirle la máscara!');
   /* la puerta, detrás, carga la llave poco a poco */
-  const q=pulso();if(q.c<1){q.c=Math.min(1,q.c+dt*.05);if(q.c>=1){sfx('moneda');grito('pulsoListo','¡La llave está cargada! ¡Suelta el pulso con '+dichoPulso()+'!')}}
-  if(f==='zumbido'){e.s1=(e.s1??1)-dt;if(e.s1<=0){e.s1=4;for(let i=0;i<4;i++)if(C.en.length<16)spawnEn(i%2?'zangano':'bug',e.x+(Math.random()-.5)*220,e.y+70);grito('guardianZ','¡La gema verde llama al Enjambre! ¡El pulso los deja quietos!')}}
-  if(f==='reflejo'){e.s2=(e.s2??1)-dt;if(e.s2<=0){e.s2=7;for(const s of[-1,1])if(C.en.filter(o=>o.k==='copiaG'&&o.hp>0).length<4)spawnEn('copiaG',e.x+s*130,e.y+50);grito('copias','¡Copias de cristal del Guardián! ¡Se rompen con poco!')}}
-  if(f==='eco'){e.s3=(e.s3??1)-dt;if(e.s3<=0){e.s3=2.4;ondaK(e.x,e.y+20,420,e.dano*.8,COL_FRAG.eco,120);sfx('escudo',e.x);grito('ecoG','¡Ondas del Eco! ¡Crúzalas con la embestida!')}}
+  const q=pulso();if(q.c<1){q.c=Math.min(1,q.c+dt*.05);if(q.c>=1){sfx('habLista');grito('pulsoListo','¡La llave está cargada! ¡Suelta el pulso con '+dichoPulso()+'!')}}
+  if(f==='zumbido'){e.s1=(e.s1??1)-dt;if(e.s1<=0){e.s1=4;for(let i=0;i<4;i++)if(C.en.length<16)spawnEn(i%2?'zangano':'bug',e.x+(Math.random()-.5)*220,e.y+70);avInvoca(e);grito('guardianZ','¡La gema verde llama al Enjambre! ¡El pulso los deja quietos!')}}
+  if(f==='reflejo'){e.s2=(e.s2??1)-dt;if(e.s2<=0){e.s2=7;avInvoca(e);for(const s of[-1,1])if(C.en.filter(o=>o.k==='copiaG'&&o.hp>0).length<4)spawnEn('copiaG',e.x+s*130,e.y+50);grito('copias','¡Copias de cristal del Guardián! ¡Se rompen con poco!')}}
+  if(f==='eco'){e.s3=(e.s3??1)-dt;if(e.s3<=0){e.s3=2.4;ondaK(e.x,e.y+20,420,e.dano*.8,COL_FRAG.eco,120);sfx('onda',e.x);grito('ecoG','¡Ondas del Eco! ¡Crúzalas con la embestida!')}}
   if(e.cd<=0){for(let i=-2;i<=2;i++)disparoEn(e.x,e.y+30,p.x,p.y,e.dano*.45,COL_FRAG[f],140,i*.17);e.cd=fa===2?2.4:2}
   return[0,0]},
  /* la copia de cristal: guarda la distancia y dispara en abanico */
@@ -856,12 +856,12 @@ function cinematicaPuerta(tipo,cb){const[c,x]=cv2(W,H);c.className='cine-trans';
    /* el suelo de losas doradas */
    x.fillStyle='#120f16';x.fillRect(0,py,W,H-py);x.globalAlpha=.25+.4*ab;x.fillStyle=KO;for(let i=-8;i<=8;i++){x.fillRect(cx+i*34-1,py+4,2,H-py)}x.globalAlpha=1;
    if(cruza){/* la nave avanza hacia la luz y se hace pequeña */
-    una('zumbido',()=>sfx('nivel'));if(nave){const k=ease((t-.6)/3),s=.9-.75*k,X=cx,Y=H+30-(H+30-(py-ph*.5))*k;x.save();x.translate(X,Y);x.globalAlpha=1-ease((t-3.2)/.8);
+    una('zumbido',()=>sfx('luz'));if(nave){const k=ease((t-.6)/3),s=.9-.75*k,X=cx,Y=H+30-(H+30-(py-ph*.5))*k;x.save();x.translate(X,Y);x.globalAlpha=1-ease((t-3.2)/.8);
      x.fillStyle='#7fd8ff';const fl=10+Math.random()*4;x.fillRect(-5*s,nave.height*s/2-2,3*s,fl*s);x.fillRect(2*s,nave.height*s/2-2,3*s,fl*s);x.drawImage(nave,-nave.width*s/2,-nave.height*s/2,nave.width*s,nave.height*s);x.restore();x.globalAlpha=1}
-    if(t>3.4)una('luz',()=>sfx('escudo'));x.globalAlpha=ease((t-3.4)/1.6);x.fillStyle='#ffffff';x.fillRect(0,0,W,H);x.globalAlpha=1}
+    if(t>3.4)una('luz',()=>sfx('luz'));x.globalAlpha=ease((t-3.4)/1.6);x.fillStyle='#ffffff';x.fillRect(0,0,W,H);x.globalAlpha=1}
    else{/* las tres gemas de la carta se apagan una a una y todo se funde en negro */
-    if(t>1)una('cierra',()=>sfx('alarma'));if(t>3.2)una('golpe',()=>{sfx('explosionG');});
-    const gy=H*.08;[['zumbido',3.6],['reflejo',4.1],['eco',4.6]].forEach(([f,t1],i)=>{const on=1-ease((t-t1)/.4),X=cx+(i-1)*32;if(t>t1)una('g'+i,()=>sfx('click'));
+    if(t>1)una('cierra',()=>sfx('compuerta'));if(t>3.2)una('golpe',()=>{sfx('explosionG');});
+    const gy=H*.08;[['zumbido',3.6],['reflejo',4.1],['eco',4.6]].forEach(([f,t1],i)=>{const on=1-ease((t-t1)/.4),X=cx+(i-1)*32;if(t>t1)una('g'+i,()=>sfx('golpeV'));
      x.globalAlpha=.25+.75*on;x.fillStyle=on>.05?COL_FRAG[f]:'#3a3640';x.beginPath();x.moveTo(X,gy-8);x.lineTo(X+7,gy);x.lineTo(X,gy+8);x.lineTo(X-7,gy);x.closePath();x.fill();
      if(on>.05){x.globalAlpha=.3*on;x.beginPath();x.arc(X,gy,14,0,6.283);x.fill()}x.globalAlpha=1});
     x.globalAlpha=ease((t-5)/1.3);x.fillStyle='#000';x.fillRect(0,0,W,H);x.globalAlpha=1}

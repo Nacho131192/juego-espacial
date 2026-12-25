@@ -245,6 +245,7 @@ body.txt-grande .np .pie .tecla .k2{display:none}
 .opciones .mezcla,.opciones .switches{padding:1.4cqw 1.6cqw;display:flex;flex-direction:column;gap:1cqw}
 .opciones .canal{display:grid;grid-template-columns:8cqw 6cqw minmax(0,1fr);gap:1.1cqw;align-items:center}
 .opciones .canal label{color:#d8d2c6}
+.opciones .canal.sale{grid-template-columns:8cqw minmax(0,1fr)}.opciones .canal.sale button{justify-self:start}
 .opciones .lect{padding:.3cqw}.opciones .lect .crt{height:3.4cqw;display:flex;align-items:center;justify-content:center}
 .opciones .lect .jt{font-size:2.6cqw}
 .opciones input[type=range]{width:100%;height:max(2.4cqw,28px)}
@@ -258,7 +259,7 @@ body.txt-grande .np .pie .tecla .k2{display:none}
 @container (max-width:900px){
  .opciones .opc-cuerpo{gap:.8cqw}
  .opciones .mezcla,.opciones .switches{padding:1cqw}
- .opciones .canal{grid-template-columns:10cqw 7cqw minmax(0,1fr);gap:.6cqw}
+ .opciones .canal{grid-template-columns:10cqw 7cqw minmax(0,1fr);gap:.6cqw}.opciones .canal.sale{grid-template-columns:10cqw minmax(0,1fr)}
  .opciones .interruptor{padding:.2cqw 0}
  .opciones .mezcla,.opciones .switches{gap:.5cqw}
  .opciones .interruptor .nota{display:none}

@@ -200,6 +200,7 @@ const TEX5=K=>{const E=(typeof EPILOGOS!=='undefined'&&EPILOGOS[K.cap])||['','']
  e5_narrG:(K.fem?'La capitana':'El capitán')+' guarda silencio ante la puerta. Lo que vivió antes de la carta se queda, por ahora, sin contar.',e5_capA:E[0],e5_capB:E[1],
  e5_narr3:'El comunicador se enciende solo. En la pantalla, una silueta a contraluz y dos puntos de luz dorada.',e5_narr4:'El comunicador se apaga. Los dos puntos dorados tardan un momento en irse.',
  e5_com_m:'Buen trabajo, capitán. Yo también estuve delante de esa puerta, hace mucho. Algún día te contaré qué elegí.',e5_com_f:'Buen trabajo, capitana. Yo también estuve delante de esa puerta, hace mucho. Algún día te contaré qué elegí.'}};
-const peli=(fn,ambC)=>K=>({planos:fn(K),textos:TEX5(K),quien:CINE.E.QU,amb:null,ambC,mus:'arca'});
+/* el epílogo tiene su propio tema aunque vaya pegado a E3 o E4 */
+const peli=(fn,ambC)=>K=>({planos:fn(K).map(p=>{if(/^E5/.test(p.n)&&p.tema===undefined)p.tema='cine_e5';return p}),textos:TEX5(K),quien:CINE.E.QU,amb:null,ambC});
 Object.assign(CINE.PELIS,{e3:peli(K=>[...planosE3(K),...planosE5(K,'cruzar')],'amb_arca'),e4:peli(K=>[...planosE4(K),...planosE5(K,'sellar')],'amb_arca'),e5:peli(K=>planosE5(K),'amb_puente')});
 })();

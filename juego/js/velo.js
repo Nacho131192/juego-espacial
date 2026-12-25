@@ -86,7 +86,7 @@ PRUEBAS_VEL.destreza=(n,av)=>{n.regla=n.regla||pick(Object.keys(REGLAS));const R
   {t:'Aceptar la prueba',ef:()=>({combate:cfgDestreza(n.regla,P.sector),txt:'¡Empieza la prueba!',get txtFin(){return P.ultimaPrueba==='ok'?pruebaSuperada('destreza'):pruebaFallada('destreza')}})},
   {t:'Marcharse sin hacerla',ef:()=>'Los cristales se apagan. Ni te aprueban ni te suspenden: te ignoran.'}],img)};
 /* terminar la prueba desde dentro del combate */
-function cierraPrueba(ok,txt){if(C.pruebaFin)return;C.pruebaFin=1;P.ultimaPrueba=ok?'ok':'fallo';banner(txt||(ok?'¡PRUEBA SUPERADA!':'PRUEBA FALLADA'),2);sfx(ok?'nivel':'alarma');
+function cierraPrueba(ok,txt){if(C.pruebaFin)return;C.pruebaFin=1;P.ultimaPrueba=ok?'ok':'fallo';banner(txt||(ok?'¡PRUEBA SUPERADA!':'PRUEBA FALLADA'),2);sfx(ok?'logro':'error');
  for(const e of C.en){e.hp=0;e.sucked=1}C.estado='saliendo';setTimeout(()=>{if(C)terminar(true)},1300)}
 /* el orden: cristales fijos que hay que romper en el orden en que se encienden */
 Object.assign(ENEM,{cristalOrden:{k:'cristalOrden',vida:14,vel:0,dano:0,xp:1,ia:'quieto',r:11,fija:1,d:'Rómpelos en el orden en que se encienden.'}});
@@ -100,14 +100,14 @@ GANCHOS.push({
    if(R==='espejos'){C.espj={em:[30,120],esp:[{x:320,y:120,o:'/',cd:0},{x:320,y:280,o:'\\',cd:0}],obj:[110,280],tk:0};grito('espejos','¡Toca los espejos para girarlos! ¡Lleva el rayo hasta el cristal apagado!')}
    if(R==='orden'){C.ord={orden:[0,1,2,3].sort(()=>Math.random()-.5),sig:0,show:.5};ponCristalesOrden([0,1,2,3]);grito('orden','¡Fíjate en qué orden se encienden los cristales! ¡Rómpelos igual!')}}
   if(R==='sinDisparar'&&C.bl.length)cierraPrueba(false,'¡HAS DISPARADO! PRUEBA FALLADA');
-  if(R==='espejos'&&C.esp){const E=C.espj;for(const m of E.esp){m.cd-=dt;if(m.cd<=0&&Math.hypot(p.x-m.x,p.y-m.y)<20){m.o=m.o==='/'?'\\':'/';m.cd=.9;sfx('click',m.x)}}
+  if(R==='espejos'&&C.esp){const E=C.espj;for(const m of E.esp){m.cd-=dt;if(m.cd<=0&&Math.hypot(p.x-m.x,p.y-m.y)<20){m.o=m.o==='/'?'\\':'/';m.cd=.9;sfx('estante',m.x)}}
    E.camino=trazaRayo(E);E.tk-=dt;
    for(let i=1;i<E.camino.length;i++){const[a,b]=[E.camino[i-1],E.camino[i]];if(E.tk<=0&&segd(p.x,p.y,a[0],a[1],b[0],b[1])<6){E.tk=.5;herirJugador(2,p.x,p.y)}}
    if(E.acierto)cierraPrueba(true)}
   if(R==='orden'&&C.ord){C.ord.show-=dt;if(C.ord.show<-9)C.ord.show=0}},
  /* al romper un cristal del orden: si es el que toca, sigue; si no, se curan todos */
  baja(e){if(e.k!=='cristalOrden'||!C.ord||C.pruebaFin)return;const O=C.ord;
-  if(e.idx===O.orden[O.sig]){O.sig++;sfx('moneda');if(O.sig>=4)cierraPrueba(true)}
+  if(e.idx===O.orden[O.sig]){O.sig++;sfx('nota',e.x,{tono:Math.pow(2,[0,3,7,12][Math.min(3,O.sig-1)]/12)});if(O.sig>=4)cierraPrueba(true)}
   else{O.sig=0;O.mal=(O.mal||0)+1;banner('FUERA DE ORDEN: LOS CRISTALES SE CURAN',1.8);grito('ordenMal','¡Ese no tocaba! ¡Se han curado todos!');
    const vivos=C.en.filter(q=>q.k==='cristalOrden'&&q.hp>0&&q!==e).map(q=>q.idx);for(const q of C.en)if(q.k==='cristalOrden'&&q.hp>0)q.hp=q.max;
    ponCristalesOrden([0,1,2,3].filter(i=>!vivos.includes(i)));O.show=.3}},
@@ -160,7 +160,7 @@ function pruebaMemoria(largo,fin){const seq=Array.from({length:largo},()=>Math.r
   <p class="nota" id="memEstado">Mira…</p>`,{mem:v=>{if(M.fase!=='repetir')return;const ok=+v===M.seq[M.i];luz(+v,ok?.25:.5);
    if(!ok){M.fase='fin';setTimeout(()=>M.fin(false),300);return}if(++M.i>=M.seq.length){M.fase='fin';setTimeout(()=>M.fin(true),300)}}});
  const bs=[...d.querySelectorAll('[data-a="mem"]')],luz=(i,s)=>{const b=bs[i];if(!b)return;b.classList.add('luz');setTimeout(()=>b.classList.remove('luz'),s*1000)};
- seq.forEach((c,k)=>setTimeout(()=>{if(MEM_ACTUAL===M&&M.fase==='mirar'){luz(c,.45);sfx('click')}},400+k*650));
+ seq.forEach((c,k)=>setTimeout(()=>{if(MEM_ACTUAL===M&&M.fase==='mirar'){luz(c,.45);sfx('nota',null,{tono:Math.pow(2,[0,3,7,10,12,15][c%6]/12)})}},400+k*650));
  setTimeout(()=>{if(MEM_ACTUAL===M&&M.fase==='mirar'){M.fase='repetir';const e=d.querySelector('#memEstado');if(e)e.textContent='Ahora tú: repite el orden.'}},400+seq.length*650);return M}
 PRUEBAS_VEL.memoria=(n,av)=>{const img=ICONOS_MAPA&&ICONOS_MAPA.prueba;
  nodoOpciones(n,av,'PRUEBA · MEMORIA','#7ddcf7','Sala de prueba: la memoria','Los cristales enseñan tu propia carta, ampliada, flotando en el aire. «¿Recuerdas lo que llevas?», preguntan.',[
@@ -253,9 +253,9 @@ Object.assign(IA_NUEVAS,{
  prismatico(e,dt,tg,dT,ang,vel){e.dir=Math.atan2(C.pl.y-e.y,C.pl.x-e.x);if(dT<240)grito('prismatico','¡Sus espejos devuelven las balas de frente! ¡Rodéalo o atácalo por detrás!');return[ang,dT<60?0:vel]},
  /* lente: apunta un segundo (con la línea a la vista) y dispara un rayo */
  lente(e,dt,tg,dT,ang,vel){const p=C.pl,E=e.E;
-  if(e.st===1){e.tt-=dt;if(e.tt>.25)e.mira=Math.atan2(p.y-e.y,p.x-e.x);if(e.tt<=0){e.st=0;e.cd=E.cd;e.rayo=.22;sfx('laser',e.x);const cx=Math.cos(e.mira),cy=Math.sin(e.mira),px=p.x-e.x,py=p.y-e.y;if(px*cx+py*cy>0&&Math.abs(px*cy-py*cx)<8)herirJugador(e.dano*1.3,p.x,p.y)}return[ang,0]}
+  if(e.st===1){e.tt-=dt;if(e.tt>.25)e.mira=Math.atan2(p.y-e.y,p.x-e.x);if(e.tt<=0){e.st=0;e.cd=E.cd;e.rayo=.22;sfx('enRayo',e.x);const cx=Math.cos(e.mira),cy=Math.sin(e.mira),px=p.x-e.x,py=p.y-e.y;if(px*cx+py*cy>0&&Math.abs(px*cy-py*cx)<8)herirJugador(e.dano*1.3,p.x,p.y)}return[ang,0]}
   if(e.rayo>0)e.rayo-=dt;if(dT<E.dist-30)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;
-  if(e.cd<=0&&dT<E.dist+120){e.st=1;e.tt=1;sfx('apunta',e.x);grito('lente','¡Una lente apunta! ¡Sal de la línea antes de que dispare!')}return[ang+Math.sin(C.t+e.wob)*.3,vel]},
+  if(e.cd<=0&&dT<E.dist+120){e.st=1;e.tt=1;sfx('avLaser',e.x);grito('lente','¡Una lente apunta! ¡Sal de la línea antes de que dispare!')}return[ang+Math.sin(C.t+e.wob)*.3,vel]},
  /* cascarón: cerrado (no recibe daño) y abierto (ataca y se le puede herir) */
  cascaron(e,dt,tg,dT,ang,vel){const p=C.pl;e.ciclo=(e.ciclo??Math.random()*3)+dt;const abierto=e.ciclo%5>3;e.sk=abierto?'cascaronA':'cascaron';e.mulDano=abierto?1.4:0;
   if(abierto&&!e.dispa){e.dispa=1;for(let i=0;i<8;i++)disparoEn(e.x,e.y,e.x+Math.cos(i/8*6.28),e.y+Math.sin(i/8*6.28),e.dano*.7,'#c79bff',110)}if(!abierto)e.dispa=0;
@@ -276,7 +276,7 @@ Object.assign(IA_NUEVAS,{
   if(e.menor&&dT<radioJugador()+6){e.hp=0;e.sucked=1;boom(e.x,e.y,8);herirJugador(e.dano*.6,e.x,e.y)}return[ang,e.menor?vel*2.6:vel]},
  /* corbeta científica: guarda la distancia y te atrapa con su rayo tractor, que frena y arrastra */
  corbeta(e,dt,tg,dT,ang,vel){const p=C.pl,E=e.E;mirarA(e,p,dt);if(dT<E.dist)ang+=Math.PI;else if(dT<E.dist+40)vel*=.25;
-  e.tr=(e.tr??2)-dt;if(e.tr<=0&&dT<300&&!C.tractor){e.tr=5;C.tractor={e,t:2};sfx('escudo',e.x);grito('corbeta','¡Rayo tractor! ¡Nos arrastra: tira en dirección contraria!')}
+  e.tr=(e.tr??2)-dt;if(e.tr<=0&&dT<300&&!C.tractor){e.tr=5;C.tractor={e,t:2};sfx('tractor',e.x);grito('corbeta','¡Rayo tractor! ¡Nos arrastra: tira en dirección contraria!')}
   if(e.cd<=0&&dT<E.dist+160){e.cd=E.cd;const[bx,by]=bocaFuego(e,0);disparoEn(bx,by,p.x,p.y,e.dano,'#9fd8ff',150)}return[ang,vel]}});
 ENEM.astilla.alMorir=e=>{if(e.menor)return;for(let i=0;i<3;i++){const o=spawnEn('astilla',e.x+Math.cos(i*2.1)*10,e.y+Math.sin(i*2.1)*8);o.menor=1;o.sk='astillaM';o.hp=o.max=o.max*.35}grito('astilla','¡Las astillas se parten al romperse! ¡Cuidado con los trozos!')};
 ENEM.cientifico.alMorir=e=>{for(const d of e.bolsa||[])C.dr.push({...d,x:e.x+(Math.random()-.5)*16,y:e.y+(Math.random()-.5)*10})};
@@ -357,7 +357,7 @@ Object.assign(ENEM,{
 Object.assign(IA_NUEVAS,{
  /* la corbeta de Venn: rayo tractor, rocas lanzadas contra ti y lanzaderas que recogen los restos */
  jefe_corbetavenn(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;ang=0;vel=0;e.x=CW/2+Math.sin(e.t*.35)*180;e.y=90+Math.sin(e.t*.6)*8;e.mira=Math.PI/2;
-  e.tr=(e.tr??1.5)-dt;if(e.tr<=0&&!C.tractor){e.tr=fu?5.5:7;C.tractor={e,t:2};sfx('escudo',e.x);grito('tractorVenn','¡El rayo tractor de Venn nos arrastra! ¡Tira en dirección contraria!')}
+  e.tr=(e.tr??1.5)-dt;if(e.tr<=0&&!C.tractor){e.tr=fu?5.5:7;C.tractor={e,t:2};sfx('tractor',e.x);grito('tractorVenn','¡El rayo tractor de Venn nos arrastra! ¡Tira en dirección contraria!')}
   e.ro=(e.ro??3)-dt;if(e.ro<=0){e.ro=fu?3:4.5;const r=C.rocks.length?C.rocks[Math.random()*C.rocks.length|0]:null;if(r){const a=Math.atan2(p.y-r.y,p.x-r.x);r.vx=Math.cos(a)*150;r.vy=Math.sin(a)*150;r.lanzada=1.4;grito('rocas','¡Nos lanza rocas con el rayo! ¡Esquívalas!')}}
   e.la=(e.la??4)-dt;if(e.la<=0){e.la=7;const o=spawnEn('lanzaderaCi',e.x+(Math.random()<.5?-50:50),e.y+30);o.hp=o.max=o.max*1.5}
   if(e.cd<=0){for(let i=-1;i<=1;i++)disparoEn(e.x+i*20,e.y+40,p.x,p.y,e.dano*.5,'#9fd8ff',160,i*.12);e.cd=fu?1.6:2.4}return[ang,vel]},
@@ -438,7 +438,7 @@ Object.assign(IA_NUEVAS,{
  jefe_espejo(e,dt,tg,dT,ang,vel){const p=C.pl;if(!e.ini){e.ini=1;e.sk=spEspejo(P.cap.id);e.arma=P.cap.armas[0]&&P.cap.armas[0].id;grito('espejo','¡Es tu reflejo! ¡Usa tu arma y tu embestida!')}
   if(e.falso){if(!e.real||e.real.hp<=0){e.hp=0;e.sucked=1}e.mulDano=0}
   const r=embestida(e,dt,ang,vel,{dur:.4,vel:300,r:20,k:1.3,rec:.5});if(r)return r;
-  if(!e.falso&&!e.dividido&&e.hp<e.max*.5){e.dividido=1;const o=spawnEn('espejo',e.x+40,e.y);o.falso=1;o.real=e;o.ini=1;o.sk=e.sk;o.arma=e.arma;o.hp=o.max=e.hp;C.jefeFalso=o;banner('EL ESPEJO SE DIVIDE: SOLO UNO ES EL BUENO',1.8);grito('espejoDiv','¡Se ha dividido! ¡Solo uno de los dos recibe daño!')}
+  if(!e.falso&&!e.dividido&&e.hp<e.max*.5){e.dividido=1;const o=spawnEn('espejo',e.x+40,e.y);o.falso=1;o.real=e;o.ini=1;o.sk=e.sk;o.arma=e.arma;o.hp=o.max=e.hp;C.jefeFalso=o;sfx('invisible',e.x);banner('EL ESPEJO SE DIVIDE: SOLO UNO ES EL BUENO',1.8);grito('espejoDiv','¡Se ha dividido! ¡Solo uno de los dos recibe daño!')}
   e.carga=(e.carga??2.5)-dt;if(e.carga<=0&&dT<200){empiezaEmbestida(e,ang,.5);e.carga=3;return[ang,0]}
   if(e.cd<=0&&dT<260){const A=ARMAS[e.arma]||{};e.cd=Math.max(.5,(A.cd||.6)*1.6);e.dispara=(e.dispara||0)+1;disparoEn(e.x+e.face*8,e.y-4,p.x,p.y,e.dano*.6,A.col||'#ff4d6d',170)}
   return[ang+Math.sin(C.t*2+e.wob)*.4,dT<90?-vel*.5:vel*.7]},
@@ -455,7 +455,7 @@ GANCHOS.push({
  actualiza(dt){if(!C.pl)return;(C.rastro||(C.rastro=[])).push({t:C.t,x:C.pl.x,y:C.pl.y});if(C.rastro.length>240)C.rastro.shift();
   for(const e of C.en)if(e.congelado>0){e.congelado-=dt;e.x-=e.vx*dt;e.y-=e.vy*dt;e.cd=Math.max(e.cd,.2)}},
  baja(e){if(e.k!=='cantor'||!e.coro)return;const J=e.coro;if(J.hp<=0)return;
-  if(e.idx===J.seq[J.sig]){J.sig++;J.seguidos=0;sfx('moneda');if(J.sig>=3){J.seq=null;J.hp=Math.max(0,J.hp-J.max*.34);boom(J.x,J.y,30);sfx('explosion');banner('EL CORO SE RESQUEBRAJA',1.6);J.can=[]}}
+  if(e.idx===J.seq[J.sig]){J.sig++;J.seguidos=0;sfx('nota',e.x,{tono:Math.pow(2,[0,4,7][Math.min(2,J.sig-1)]/12)});if(J.sig>=3){J.seq=null;J.hp=Math.max(0,J.hp-J.max*.34);boom(J.x,J.y,30);sfx('explosion');banner('EL CORO SE RESQUEBRAJA',1.6);J.can=[]}}
   else{J.mal=(J.mal||0)+1;J.sig=0;banner('FUERA DE ORDEN: EL CORO SE CURA',1.8);grito('coroMal','¡Ese no tocaba! ¡Los cristales se han curado!');J.seguidos=(J.seguidos||0)+1;
    const vivos=J.can.filter(c=>c.hp>0&&c!==e).map(c=>c.idx);for(const c of J.can)if(c.hp>0)c.hp=c.max;
    for(const i of[0,1,2].filter(i=>!vivos.includes(i))){const[dx,dy]=CANT_POS[i],c=spawnEn('cantor',J.x+dx,J.y+dy);c.idx=i;c.sk='coro';c.coro=J;J.can.push(c)}J.canta=0}},
@@ -488,9 +488,9 @@ ARMA_TIPOS.prisma=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if
  const lanza=t0=>{golpeCristal(t0,dmg,A.col);const R=[[[p.x+p.face*8,p.y-4],[t0.x,t0.y]]],n=A.parte??3,otros=C.en.filter(o=>o!==t0&&o.hp>0&&!o.bajo).sort((a,b)=>Math.hypot(a.x-t0.x,a.y-t0.y)-Math.hypot(b.x-t0.x,b.y-t0.y)).slice(0,n);
   for(const o of otros)if(Math.hypot(o.x-t0.x,o.y-t0.y)<130){golpeCristal(o,dmg*.5,A.col);R.push([[t0.x,t0.y],[o.x,o.y]]);C.prismaSplit=(C.prismaSplit||0)+1}
   (C.rayosV||(C.rayosV=[])).push({R,t:.15,ancho:n?1:1.9,color:n>3||A.doble})};
- lanza(tg);if(A.doble){const o=near(p.x,p.y,C.en,alc+10,q=>q!==tg&&q.hp>0)||(tg.hp>0?tg:null);if(o){lanza(o);C.dobleRayo=(C.dobleRayo||0)+1}}sfx('laser',p.x)};
+ lanza(tg);if(A.doble){const o=near(p.x,p.y,C.en,alc+10,q=>q!==tg&&q.hp>0)||(tg.hp>0?tg:null);if(o){lanza(o);C.dobleRayo=(C.dobleRayo||0)+1}}sfx('prisma',p.x,evo(w))};
 ARMA_TIPOS.esquirlas=(A,w,p,cs,cad,dmg,alc,pb)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;const ox=p.x+p.face*8,oy=p.y-4;
- for(let i=0;i<A.n2;i++){disparo(ox,oy,tg.x,tg.y,{vel:A.vel,col:A.col,dmg,sp:(i-(A.n2-1)/2)*.13,life:alc/A.vel,perf:1+pb});const b=C.bl[C.bl.length-1];b.cristal=1;b.alGolpe=(e,b)=>{(C.esqs||(C.esqs=[])).push({e,t:1,dmg:b.dmg*.8*(A.estalla||1),r:20*(A.radio||1),vid:A.vidriera});cuentaCr3(e)}}sfx('escopeta',ox)};
+ for(let i=0;i<A.n2;i++){disparo(ox,oy,tg.x,tg.y,{vel:A.vel,col:A.col,dmg,sp:(i-(A.n2-1)/2)*.13,life:alc/A.vel,perf:1+pb});const b=C.bl[C.bl.length-1];b.cristal=1;b.alGolpe=(e,b)=>{(C.esqs||(C.esqs=[])).push({e,t:1,dmg:b.dmg*.8*(A.estalla||1),r:20*(A.radio||1),vid:A.vidriera});cuentaCr3(e)}}sfx('esquirlas',ox,evo(w))};
 ARMA_TIPOS.espejo=()=>{};
 GANCHOS.push({
  actualiza(dt){const p=C.pl;if(!p)return;
@@ -576,7 +576,7 @@ Object.assign(IA_NUEVAS,{
   const r=embestida(e,dt,ang,vel,{dur:.5,vel:300,r:24,k:1.4,rec:.7});if(r){e.dir=e.da+Math.PI;return r}
   e.carga=(e.carga??3)-dt;if(e.carga<=0&&dT<230){empiezaEmbestida(e,ang,.6);e.carga=fu?3:4;grito('vennCarga','¡Venn va a cargar! ¡Sal de la línea!');return[ang,0]}
   if(e.cd<=0&&dT<240){for(let i=-1;i<=1;i++)disparoEn(e.x+e.face*10,e.y-8,p.x,p.y,e.dano*.5,'#9fd8ff',160,i*.15,{frio:1});e.cd=fu?1.8:2.6}
-  if(fu){e.ll=(e.ll??0)-dt;if(e.ll<=0){e.ll=8;for(let i=0;i<2;i++)spawnEn(i?'cientifico':'crio',e.x+(i?50:-50),e.y+20);e.llama=(e.llama||0)+1;grito('vennLlama','¡Venn llama a la expedición!')}}
+  if(fu){e.ll=(e.ll??0)-dt;if(e.ll<=0){e.ll=8;for(let i=0;i<2;i++)spawnEn(i?'cientifico':'crio',e.x+(i?50:-50),e.y+20);e.llama=(e.llama||0)+1;avInvoca(e);grito('vennLlama','¡Venn llama a la expedición!')}}
   return[ang,dT<80?0:vel*.8]}});
 
 /* ---------- las memorias del Archivo: los portadores anteriores ---------- */
@@ -661,8 +661,8 @@ Object.assign(IA_NUEVAS,{
  jefe_archivero(e,dt,tg,dT,ang,vel){const p=C.pl;e.x=CW/2;e.y=110;if(C.cfg.corto&&!e.corto){e.corto=1;e.hp=e.max*.33}
   const fa=e.hp>e.max*.66?1:e.hp>e.max*.33?2:3;if(fa!==e.fase){if(e.fase)banner(fa===2?'EL ARCHIVO LLAMA A LOS PORTADORES':'EL NÚCLEO DEL ARCHIVO SE ABRE',1.8);e.fase=fa;(e.fases||(e.fases=[])).push(fa)}
   e.mulDano=fa===3?1:.5;
-  if(fa===1){e.gu=(e.gu??1)-dt;if(e.gu<=0){e.gu=5;for(const k of['astilla','prismatico','lente'])if(C.en.length<12)spawnEn(k,e.x+(Math.random()-.5)*300,e.y+80)}grito('archGuard','¡El Archivero llama a sus guardianes!')}
-  if(fa===2){e.ec=(e.ec??1)-dt;if(e.ec<=0){e.ec=6;for(let i=0;i<3;i++)spawnEn('eco',p.x,p.y)}grito('archEcos','¡Los ecos de los que llevaron la carta antes que tú!')}
+  if(fa===1){e.gu=(e.gu??1)-dt;if(e.gu<=0){e.gu=5;for(const k of['astilla','prismatico','lente'])if(C.en.length<12)spawnEn(k,e.x+(Math.random()-.5)*300,e.y+80)}avInvoca(e);grito('archGuard','¡El Archivero llama a sus guardianes!')}
+  if(fa===2){e.ec=(e.ec??1)-dt;if(e.ec<=0){e.ec=6;avInvoca(e);for(let i=0;i<3;i++)spawnEn('eco',p.x,p.y)}grito('archEcos','¡Los ecos de los que llevaron la carta antes que tú!')}
   if(fa===3&&e.cd<=0){for(let i=0;i<16;i++)disparoEn(e.x,e.y,e.x+Math.cos(i/16*6.28+e.t),e.y+Math.sin(i/16*6.28+e.t),e.dano*.5,'#c79bff',100);e.cd=2.2;grito('archNucleo','¡El núcleo está abierto! ¡Ahora le entra todo el daño!')}
   if(fa<3&&e.cd<=0){for(let i=-2;i<=2;i++)disparoEn(e.x,e.y+30,p.x,p.y,e.dano*.4,'#7ddcf7',140,i*.15);e.cd=2.8}
   return[0,0]}});

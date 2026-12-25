@@ -57,10 +57,10 @@ function ganaMision(){const M=C.mis,s=C.cfg.sector,b=C.botin,da=o=>Object.entrie
  else if(M.k==='cazar')t=da({cr:22+10*s,...(Math.random()<.35?{artefactos:1}:{piezas:3})});
  else if(M.k==='proteger')t=da({cr:16+8*s,piezas:2+s});
  else t=da({[C.cfg.botin]:C.cfg.botin==='cr'?18+8*s:7+3*s,piezas:2+s});
- M.premio=t.join(' · ');banner('OBJETIVO CUMPLIDO · '+M.premio,3);sfx('victoria')}
+ M.premio=t.join(' · ');banner('OBJETIVO CUMPLIDO · '+M.premio,3);sfx('logro')}
 /* al acabar la última oleada (o al dejar una sala), lo que esté a medias se pierde; el carguero que siga entero cuenta como salvado */
 function cierraMision(ult){const M=C.mis;if(!M||M.k==='bodega'||M.est!=='activa'||!(ult||(C.salas&&M.k!=='cazar')))return;if(M.k==='proteger'&&C.prot&&(M.p||0)>.35)ganaMision();else M.est='perdida';C.prot=null}
-function pierdeMision(txt){C.mis.est='perdida';C.prot=null;banner(txt,2);sfx('dolor')}
+function pierdeMision(txt){C.mis.est='perdida';C.prot=null;banner(txt,2);sfx('error')}
 /* el oficial que huye: se aparta de ti pegado a los bordes, y al final busca una salida */
 function huida(e,dt){const M=C.mis,p=C.pl;if(M.t<=0){const S=C.cfg.modo==='A'?LOCKS:[[0,e.y],[CW,e.y],[e.x,0],[e.x,CH]],q=S.reduce((a,b)=>Math.hypot(a[0]-e.x,a[1]-e.y)<Math.hypot(b[0]-e.x,b[1]-e.y)?a:b);
   if(Math.hypot(q[0]-e.x,q[1]-e.y)<20||M.t<-7){e.sucked=1;e.hp=0;pierdeMision('SE ESCAPA CON LA PAGA');return[0,0]}return[Math.atan2(q[1]-e.y,q[0]-e.x),e.sp*1.3]}

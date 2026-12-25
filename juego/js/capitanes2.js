@@ -34,8 +34,8 @@ Object.assign(HAB,{
  oro:{n:'Bolsa explosiva',d:'Lanzas una bolsa de monedas trucada que estalla y suelta más bombas.',cd:8,cap:'vantor'}});
 /* habilidades nuevas: devuelve true si la ha gestionado */
 function usarHab2(k,p,cs,dx,dy){const S2=A2();
- if(k==='sobrecarga'){p.sobre=4;sfx('carga',p.x);for(let i=0;i<20;i++){const a=Math.random()*6.28;C.fx.push({x:p.x,y:p.y-6,vx:Math.cos(a)*50,vy:Math.sin(a)*50,life:.4,col:'#ff4d4d'})}return true}
- if(k==='metralla'){puntosMetralla(p).forEach(([tx,ty],i)=>S2.mor.push({x0:p.x,y0:p.y-6,tx,ty,t:-i*.04,dur:.5,dmg:11*cs.dano,area:30*areaMul(),n:0,arde:hm('met_fuego')}));sfx('lanzar',p.x);return true}
+ if(k==='sobrecarga'){p.sobre=4;sfx('sobrecarga',p.x);for(let i=0;i<20;i++){const a=Math.random()*6.28;C.fx.push({x:p.x,y:p.y-6,vx:Math.cos(a)*50,vy:Math.sin(a)*50,life:.4,col:'#ff4d4d'})}return true}
+ if(k==='metralla'){puntosMetralla(p).forEach(([tx,ty],i)=>S2.mor.push({x0:p.x,y0:p.y-6,tx,ty,t:-i*.04,dur:.5,dmg:11*cs.dano,area:30*areaMul(),n:0,arde:hm('met_fuego')}));sfx('granada',p.x);return true}
  if(k==='nube'){S2.nub=S2.nub||[];S2.nub.push({x:p.x,y:p.y,t:4,r:78,v:3.2*cs.dano,tk:0});sfx('vapor',p.x);return true}
  if(k==='abanico'){const e=near(p.x,p.y,C.en,400),a0=e?Math.atan2(e.y-p.y,e.x-p.x):Math.atan2(dy,dx);
   const vu=hm('aba_vuelta')?12:0,con=hm('aba_contagio');/* los diez de delante y, con Vuelta completa, doce que cubren el resto del círculo */
@@ -45,8 +45,8 @@ function usarHab2(k,p,cs,dx,dy){const S2=A2();
   humo(p.x,p.y);const a=Math.atan2(e.y-p.y,e.x-p.x);p.x=Math.max(10,Math.min(CW-10,e.x+Math.cos(a)*(e.E.r+12)));p.y=Math.max(20,Math.min(CH-10,e.y+Math.sin(a)*(e.E.r+12)));p.face=e.x>p.x?1:-1;
   humo(p.x,p.y);p.inv=.5;golpe(e,20*cs.dano*2,'#5ce1ff',1);trasSombra(e,p,cs);sfx('tajo',p.x);return true}
  if(k==='danza'){p.inv=.7;latigazo(cs,0,5);return true}
- if(k==='torretas'){for(const s of[-1,1])S2.tor.push({w:null,x:p.x+s*20,y:p.y+8,t:6,cd:.4,dmg:3*cs.dano,alc:180,col:'#ffd34d',a:0,ap:0,oro:1});sfx('torretaN',p.x);return true}
- if(k==='oro'){const e=near(p.x,p.y,C.en,300),tx=e?e.x:p.x+dx*90,ty=e?e.y:p.y+dy*90;S2.mor.push({x0:p.x,y0:p.y-6,tx,ty,t:0,dur:hm('oro_cebo')?1.6:.6,vuelo:.6,cebo:hm('oro_cebo'),dmg:16*cs.dano,area:40*areaMul(),n:hm('oro_fondo')?10:6,grande:1,oro:1});sfx('lanzar',p.x);return true}
+ if(k==='torretas'){for(const s of[-1,1])S2.tor.push({w:null,x:p.x+s*20,y:p.y+8,t:6,cd:.4,dmg:3*cs.dano,alc:180,col:'#ffd34d',a:0,ap:0,oro:1});sfx('torretaPon',p.x);return true}
+ if(k==='oro'){const e=near(p.x,p.y,C.en,300),tx=e?e.x:p.x+dx*90,ty=e?e.y:p.y+dy*90;S2.mor.push({x0:p.x,y0:p.y-6,tx,ty,t:0,dur:hm('oro_cebo')?1.6:.6,vuelo:.6,cebo:hm('oro_cebo'),dmg:16*cs.dano,area:40*areaMul(),n:hm('oro_fondo')?10:6,grande:1,oro:1});sfx('mortero',p.x);return true}
  return false}
 /* la nube de Okoro envenena a quien la cruza */
 function actualizaHab2(dt){const S2=C.a2;if(!S2||!S2.nub)return;

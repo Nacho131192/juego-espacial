@@ -373,26 +373,27 @@ function cinematicaA1(cb,opc={}){
   :/^e5_cap[AB]$/.test(n)?n+'_'+cap:/_cap[A-C]?$/.test(n)?n+'_'+gC:/_trip_[mf]$/.test(n)?n+'_'+tgC(tA):n==='a2_narr'||n==='e1_hask2'?n+'_'+gC:n);
  /* como cargarVoz, pero con volumen por frase */
  const cargaClip=n=>(!AC||!BUS||location.protocol==='file:')?cargarVoz(n):fetch(VOZD+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(buf=>({dur:buf.duration,play:(v=1)=>{
-   const sc=AC.createBufferSource(),g=AC.createGain();sc.buffer=buf;g.gain.value=Math.min(1.4,volVoz()*v);sc.connect(g);g.connect(BUS.comp);sc.start();return()=>{try{g.gain.setTargetAtTime(0,AC.currentTime,.03);sc.stop(AC.currentTime+.15)}catch(e){}}}})).catch(()=>cargarVoz(n));
+   const sc=AC.createBufferSource(),g=AC.createGain();sc.buffer=buf;g.gain.value=Math.min(1.4,volVoz()*v);sc.connect(g);g.connect(BUS.comp);sc.start();hablaVoz(buf.duration);return()=>{try{g.gain.setTargetAtTime(0,AC.currentTime,.03);sc.stop(AC.currentTime+.15)}catch(e){}}}})).catch(()=>cargarVoz(n));
  const necesarias=[...new Set(LISTA.flatMap(p=>p.voces.map(v=>v[0])))],VOCES={};
  /* SONIDO PROPIO de las películas (hecho con chirp en herramientas/sonido-cine, en audio/cine-sonido): el ambiente de cada plano
     (p.amb; si no lo dice, el de la película, DEF.ambC; null = ninguno) suena en bucle y funde al cambiar, y los efectos 'fx_…'
     van en p.son como los demás: [segundo, 'fx_nombre', volumen]. */
  const SND={},VAMB=.9,VFX=.9,ambDe=p=>p.amb!==undefined?p.amb:(DEF&&DEF.ambC)||null;
  const sndNec=[...new Set(LISTA.flatMap(p=>[ambDe(p),...(p.son||[]).map(s=>s[1]).filter(s=>/^fx_/.test(s))]).filter(Boolean))];
- const cargaSnd=n=>(!AC||location.protocol==='file:')?Promise.resolve():fetch('audio/cine-sonido/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(buf=>{SND[n]=buf}).catch(()=>{});
+ const cargaSnd=n=>(!AC||location.protocol==='file:')?Promise.resolve():fetch('audio/cine-sonido/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(buf=>{SND[n]=/^amb_/.test(n)?cierraBucle(buf):buf}).catch(()=>{});
+ /* un ambiente grabado, de 0,5 s a 12,5 s, con el final fundido sobre el principio: al repetirse no hace «clic» */
+ const cierraBucle=q=>{const s=q.sampleRate,a=Math.round(.5*s),z=Math.min(q.length,Math.round(12.5*s)),x=Math.round(.4*s),n=z-a-x,o=AC.createBuffer(q.numberOfChannels,n,s);for(let c=0;c<q.numberOfChannels;c++){const e=q.getChannelData(c),d=o.getChannelData(c);for(let i=0;i<n;i++){const k=i/x;d[i]=k<1?e[a+i]*Math.sqrt(k)+e[a+n+i]*Math.sqrt(1-k):e[a+i]}}return o};
  let ambA=null;const fxVivos=[];
- /* el bucle va de 0,5 s a 12,5 s: el archivo lleva un segundo de más para que el silencio que mete el MP3 al principio no se oiga */
  const ponAmb=n=>{if(!AC||!BUS||(ambA&&ambA.n===n))return;const t=AC.currentTime;
   if(ambA){const v=ambA;v.g.gain.setTargetAtTime(0,t,.35);setTimeout(()=>{try{v.src.stop()}catch(e){}},2500);ambA=null}
-  if(!n||!SND[n])return;const src=AC.createBufferSource(),g=AC.createGain();src.buffer=SND[n];src.loop=true;src.loopStart=.5;src.loopEnd=Math.min(12.5,SND[n].duration);
-  g.gain.value=0;g.gain.setTargetAtTime(VAMB,t,.4);src.connect(g);g.connect(BUS.sfx);src.start(t,.5);ambA={n,src,g}};
- const fxSnd=(n,v=1)=>{if(!AC||!BUS||!SND[n])return;const src=AC.createBufferSource(),g=AC.createGain();src.buffer=SND[n];g.gain.value=v*VFX;src.connect(g);g.connect(BUS.sfx);src.start();fxVivos.push({src,g});src.onended=()=>{const i=fxVivos.findIndex(o=>o.src===src);if(i>=0)fxVivos.splice(i,1)}};
+  if(!n||!SND[n])return;const src=AC.createBufferSource(),g=AC.createGain();src.buffer=SND[n];src.loop=true;
+  g.gain.value=0;g.gain.setTargetAtTime(VAMB*(NIVEL_CINE[n]??1),t,.4);src.connect(g);g.connect(BUS.sfx);src.start(t);ambA={n,src,g}};
+ const fxSnd=(n,v=1)=>{if(!AC||!BUS||!SND[n])return;const src=AC.createBufferSource(),g=AC.createGain();src.buffer=SND[n];g.gain.value=v*VFX*(NIVEL_CINE[n]??1);/* los cristales, tan agudos, pasan por un filtro para que no pinchen */if(/cristal/.test(n)){const fl=AC.createBiquadFilter();fl.type='highshelf';fl.frequency.value=5200;fl.gain.value=-9;src.connect(fl);fl.connect(g)}else src.connect(g);g.connect(BUS.sfx);src.start();fxVivos.push({src,g});src.onended=()=>{const i=fxVivos.findIndex(o=>o.src===src);if(i>=0)fxVivos.splice(i,1)}};
  /* los efectos siguen sonando al cambiar de plano (la cola de un golpe pasa al siguiente) y se cortan al cerrar la película */
  const callaFx=()=>{for(const{src,g}of fxVivos)try{g.gain.setTargetAtTime(0,AC.currentTime,.05);src.stop(AC.currentTime+.3)}catch(e){}fxVivos.length=0};
 
  /* ---------- reproducción ---------- */
- const TEMA0=DEF&&DEF.mus!==undefined?DEF.mus:'prologo';/* un plano puede llevar su propio tema (p.tema) */
+ const TEMA0=DEF&&DEF.mus!==undefined?DEF.mus:DEF?temaPeli(opc.peli):'prologo';/* un plano puede llevar su propio tema (p.tema) */
  let vivo=1,iP=Math.max(0,LISTA.indexOf(PLANOS[opc.plano||0])),t0=0,activas=[],sonados={},pausaT=opc.t;
  const volM=k=>{if(BUS)BUS.mus.gain.setTargetAtTime(volMus()*VM*k,AC.currentTime,.08)};
  const parar=()=>{for(const s of activas)try{s.parar()}catch(e){}activas=[];volM(1)};
@@ -415,7 +416,7 @@ function cinematicaA1(cb,opc={}){
  const tecla=e=>{if(e.key==='Escape'){e.preventDefault();cerrar(true)}else if([' ','Enter'].includes(e.key)){e.preventDefault();siguiente()}};
  /* en el juego, la película se lee como un cómic (comic.js). Las páginas de herramientas la siguen viendo en movimiento: ?video, un segundo fijo o un plano */
  if(!opc.video&&opc.t==null&&opc.plano==null&&typeof leeComic==='function'){let CM=null;const cierraC=salt=>cerrar(salt);btn.addEventListener('click',e=>{e.stopPropagation();window.CMC&&window.CMC.fin?window.CMC.fin(true):cerrar(true)});btn.textContent='Saltar';
-  sndNec.forEach(cargaSnd);MUS.forzado=TEMA0;MUS.intForzado=0;AMB.forzado=DEF&&DEF.amb!==undefined?DEF.amb:'pirata';if(BUS)volumenes();
+  sndNec.forEach(cargaSnd);MUS.forzado=TEMA0;MUS.intForzado=0;AMB.forzado=DEF?DEF.amb||'nada':'pirata';if(BUS)volumenes();
   return leeComic({c,x,F,f,FW,FH,LISTA,textoDe,cap,fem,opc,QUIEN,JU:JUEGO,alarma,peli:(opc.peli||'a1').toUpperCase(),callado:v=>{MUDO=v},cerrar:cierraC,suena(v){const p=v.p;MUS.intForzado=p.musica;if(p.tema!==undefined||TEMA0!==MUS.forzado)MUS.forzado=p.tema!==undefined?p.tema:TEMA0;ponAmb(ambDe(p));v.son.slice(0,3).forEach(([,n,vo],i)=>setTimeout(()=>{if(!vivo)return;if(n==='ruidoTV'){for(let k=0;k<6;k++)nota(2000+Math.random()*4000,k*.05,.12,.03,'sawtooth')}else if(/^fx_/.test(n))fxSnd(n,vo);else sfx(n)},i*260));v.ton.slice(0,2).forEach(([,fn],i)=>setTimeout(()=>{if(vivo)try{fn()}catch(e){}},120+i*500));if(v.alarma)sfx('alarma')}})}
  c.addEventListener('pointerdown',siguiente);btn.addEventListener('click',e=>{e.stopPropagation();cerrar(true)});addEventListener('keydown',tecla);
  window.A1cerrar=cerrar;window.A1snd=()=>({amb:ambA&&ambA.n,cargados:Object.keys(SND).length,nec:sndNec.length,faltan:sndNec.filter(n=>!SND[n]),fx:fxVivos.length});window.A1ir=(p,t)=>{parar();iP=Math.max(0,LISTA.indexOf(PLANOS[p]));pausaT=t;alarma.on=0;entra()};window.A1A=A;window.A1irL=(i,t)=>{parar();iP=i;pausaT=t;alarma.on=0;entra()};window.A1dur=LISTA.map(p=>[p.n,p.dur]);window.A1F=c;
@@ -451,7 +452,7 @@ function cinematicaA1(cb,opc={}){
   window.A1carga=Math.round(performance.now()-T0);
   if(pausaT==null)await Promise.race([Promise.all([...necesarias.map(n=>cargaClip(archivo(n)).then(v=>{VOCES[n]=v})),...sndNec.map(cargaSnd)]),new Promise(r=>setTimeout(r,6000))]);encadena();
   window.A1voces=LISTA.map(p=>[p.n,+(p.k||1).toFixed(2),+durDe(p).toFixed(1),...p.voces.map(v=>v[0]+(VOCES[v[0]]&&VOCES[v[0]].dur?' '+VOCES[v[0]].dur.toFixed(1):' SIN'))]);
-  if(!vivo)return;MUS.forzado=TEMA0;MUS.intForzado=0;AMB.forzado=DEF&&DEF.amb!==undefined?DEF.amb:'pirata';if(BUS)volM(1);entra();window.A1lista=1;pide()})();
+  if(!vivo)return;MUS.forzado=TEMA0;MUS.intForzado=0;AMB.forzado=DEF?DEF.amb||'nada':'pirata';if(BUS)volM(1);entra();window.A1lista=1;pide()})();
  return LISTA.map(p=>p.n)}
 
 window.cinematicaA1=cinematicaA1;

@@ -60,6 +60,8 @@ Las imágenes de `juego/img/` (estaciones y eventos) y de `juego/iconos/` no se 
 node herramientas/laminas/genera.js              las 31 láminas (unos 40 s)
 node herramientas/laminas/genera.js est_velo     solo una
 node herramientas/laminas/iconos.js              los iconos de la aplicación
+node herramientas/sonido/nivelar.js              mide todo el sonido y escribe sus volúmenes (1 minuto)
+node herramientas/sonido/grabar.js pelea.wav leviatan jefe 3 40   graba lo que suena en una pelea
 ```
 
 ## Voces del prólogo

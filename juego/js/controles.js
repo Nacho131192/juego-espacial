@@ -55,7 +55,7 @@ function mueveFoco(dx,dy){const raiz=capaFoco();if(!raiz)return false;const L=en
  if(mejor){mejor.focus({preventScroll:true});mejor.scrollIntoView({block:'nearest',inline:'nearest'});sfx('click')}return !!mejor}
 /* en la carta, arriba y abajo recorren los destinos a los que se puede saltar */
 const enMapa=()=>escena==='mapa'&&P&&P.mapa&&!UI.querySelector('.capa,#consejo');
-function mueveMapa(d){const v=vecinos(P.nodo).map(i=>P.mapa.nodos[i]).filter(Boolean).sort((a,b)=>a.y-b.y);if(!v.length)return;const i=v.findIndex(n=>n.id===mapaSel);mapaSel=v[i<0?(d>0?0:v.length-1):(i+d+v.length)%v.length].id;sfx('click');pintarMapa();const b=UI.querySelector('[data-a="saltar"]');b&&b.focus({preventScroll:true})}
+function mueveMapa(d){const v=vecinos(P.nodo).map(i=>P.mapa.nodos[i]).filter(Boolean).sort((a,b)=>a.y-b.y);if(!v.length)return;const i=v.findIndex(n=>n.id===mapaSel);mapaSel=v[i<0?(d>0?0:v.length-1):(i+d+v.length)%v.length].id;sfx('mapaNodo');pintarMapa();const b=UI.querySelector('[data-a="saltar"]');b&&b.focus({preventScroll:true})}
 function navega(dx,dy){if(enMapa()&&dy){mueveMapa(dy);return true}return mueveFoco(dx,dy)}
 function cambiaPest(d){const raiz=capaFoco();if(!raiz)return;const L=[...raiz.querySelectorAll('.tabs button')];if(L.length<2)return;const i=L.findIndex(b=>b.classList.contains('on')),q=L[(i+d+L.length)%L.length],v=q.dataset.v;q.click();const n=[...UI.querySelectorAll('.tabs button')].find(b=>b.dataset.v===v);n&&n.focus({preventScroll:true})}
 const teclaFalsa=k=>dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));

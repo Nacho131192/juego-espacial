@@ -9,12 +9,12 @@ const IA_NUEVAS={
  franco(e,dt,tg,dT,ang,vel){const p=C.pl,E=e.E;
   if(e.st===1){e.tt-=dt;if(e.tt>.3)e.mira=Math.atan2(p.y-e.y,p.x-e.x);e.face=Math.cos(e.mira)>0?1:-1;
    if(e.tt<=0){e.st=0;e.cd=E.cd*(.8+Math.random()*.4);const a=e.mira,bx=e.x+Math.cos(a)*16,by=e.y-4+Math.sin(a)*16;
-    disparoEn(bx,by,bx+Math.cos(a)*10,by+Math.sin(a)*10,e.dano,'#ff4d6d',470,0,{sz:2});sfx('rifle',e.x)}return[ang,0]}
+    disparoEn(bx,by,bx+Math.cos(a)*10,by+Math.sin(a)*10,e.dano,'#ff4d6d',470,0,{sz:2});sfx('enRayo',e.x)}return[ang,0]}
   if(dT<E.dist)ang+=Math.PI;else if(dT<E.dist+40)vel*=.15;
-  if(e.cd<=0&&dT<E.dist+170){e.st=1;e.tt=1.05;e.mira=Math.atan2(p.y-e.y,p.x-e.x);sfx('apunta',e.x)}return[ang,vel]},
+  if(e.cd<=0&&dT<E.dist+170){e.st=1;e.tt=1.05;e.mira=Math.atan2(p.y-e.y,p.x-e.x);sfx('avMira',e.x)}return[ang,vel]},
  /* granadero: mantiene la distancia y lanza granadas en arco; antes de que caigan se ve el círculo de aviso */
  granadero(e,dt,tg,dT,ang,vel){const p=C.pl,E=e.E;if(dT<E.dist-30)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;
-  if(e.cd<=0&&dT<E.dist+100){e.cd=E.cd*(.85+Math.random()*.3);lanzarArco(e.x+e.face*10,e.y-6,p.x+(Math.random()-.5)*16,p.y+(Math.random()-.5)*12,'granada',e.dano);sfx('lanzar',e.x)}
+  if(e.cd<=0&&dT<E.dist+100){e.cd=E.cd*(.85+Math.random()*.3);lanzarArco(e.x+e.face*10,e.y-6,p.x+(Math.random()-.5)*16,p.y+(Math.random()-.5)*12,'granada',e.dano);sfx('enLanza',e.x)}
   return[ang,vel]},
  /* escupidor: igual, pero el ácido deja un charco que quema unos segundos */
  escupidor(e,dt,tg,dT,ang,vel){const p=C.pl,E=e.E;if(dT<E.dist-30)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;
@@ -61,7 +61,7 @@ function grito(k,txt){if(!C||!C.pl||C.cfg.guion)return;C.gritosVistos=C.gritosVi
  C.colaGritos=C.colaGritos||[];C.colaGritos.push({k,txt,q,quien});if(!C.grito)sigGrito()}
 /* el bocadillo se pinta en el lienzo: en un móvil su letra bajaría de 7 px. Se agranda hasta los 11 px, sin pasar de 1,6 veces */
 const escalaGrito=()=>Math.max(OPC.grande?1.3:1,Math.min(1.6,11/(8*ZM*JUEGO.clientWidth/W)));
-function sigGrito(){const G=(C.colaGritos||[]).shift();if(!G){C.grito=null;return}const d=durGrito(G.txt);C.grito={...G,t:d,d,lento:1,s:escalaGrito()};sfx('alarma')}
+function sigGrito(){const G=(C.colaGritos||[]).shift();if(!G){C.grito=null;return}const d=durGrito(G.txt);C.grito={...G,t:d,d,lento:1,s:escalaGrito()};sfx('aviso')}
 /* cámara lenta suave durante el primer segundo de cada bocadillo */
 function tiempoGrito(dt){const G=C.grito;if(!G||!(G.lento>0))return dt;G.lento-=dt;return dt*.6}
 function partirTexto(g,tx,ancho){const pal=tx.split(' '),lin=[];let l='';for(const w of pal){const t=l?l+' '+w:w;if(l&&g.measureText(t).width>ancho){lin.push(l);l=w}else l=t}if(l)lin.push(l);return lin}
@@ -91,7 +91,7 @@ function fichaAviso(){if(FICHA||!C||C.estado!=='jugando'||C.muerte||C.ban>0||!(C
    <div class="fa-lam">${s?im(filoT(s,'#ffffff',3),17):'<em>¡!</em>'}</div>${en?`<div class="fa-en"><b>${en[0]}</b><span class="nota">${en[1]}</span></div>`:''}
    <p class="fa-grito"><span class="fa-quien">${F.quien}</span>${F.txt}</p>
    <div class="fila"><button data-k="ok" disabled>${i<lista.length-1?'Siguiente':'¡Entendido!'}</button></div>`;
-  ponerImgs(caja);IMGS=[];sfx('alarma');listo=0;const b=caja.querySelector('[data-k=ok]');
+  ponerImgs(caja);IMGS=[];sfx('ficha');listo=0;const b=caja.querySelector('[data-k=ok]');
   /* medio segundo sin poder cerrarla, para que no se salte sin querer mientras se dispara o se esquiva */
   clearTimeout(tm);tm=setTimeout(()=>{listo=1;b.disabled=false;b.focus()},600)};
  caja.addEventListener('click',e=>{if(e.target.closest('[data-k=ok]'))sigue()});
@@ -129,7 +129,7 @@ function avisosCombate(dt){if(C.grito){C.grito.t-=dt;if(C.grito.t<=0)sigGrito()}
 
 /* regla: ningún jefe se gana quieto. Si llevas un rato en el mismo sitio, te fija y cae un golpe donde estás (se avisa con un círculo) */
 function miraJefe(dt){const p=C.pl,J=C.jefe,R=C.ship?46:30;C.miras=C.miras||[];
- if(J&&J.hp>0&&!J.entra&&!C.cfg.sinMira&&!window.__sinMira/* solo para las pruebas, que dejan quieto al capitán */){/* cuenta lo que te mueves tú: que te arrastre un arpón o te empujen no vale */const q=C.quieto||(C.quieto={x:0,y:0,t:0});if(p.mv){q.x+=p.vx*75*dt;q.y+=p.vy*75*dt}if(Math.hypot(q.x,q.y)>R*.8){q.x=q.y=0;q.t=0;q.n=0}else if((q.t+=dt)>2.6){q.t=.9;/* cada golpe seguido pega más */C.miras.push({x:p.x,y:p.y,t:1.05,r:R,k:.24+.14*(q.n||0)});q.n=(q.n||0)+1;sfx('carga',p.x);grito('mira','¡Te ha fijado! ¡No te quedes quieto: sal del círculo!')}}
+ if(J&&J.hp>0&&!J.entra&&!C.cfg.sinMira&&!window.__sinMira/* solo para las pruebas, que dejan quieto al capitán */){/* cuenta lo que te mueves tú: que te arrastre un arpón o te empujen no vale */const q=C.quieto||(C.quieto={x:0,y:0,t:0});if(p.mv){q.x+=p.vx*75*dt;q.y+=p.vy*75*dt}if(Math.hypot(q.x,q.y)>R*.8){q.x=q.y=0;q.t=0;q.n=0}else if((q.t+=dt)>2.6){q.t=.9;/* cada golpe seguido pega más */C.miras.push({x:p.x,y:p.y,t:1.05,r:R,k:.24+.14*(q.n||0)});q.n=(q.n||0)+1;sfx('avZona',p.x);grito('mira','¡Te ha fijado! ¡No te quedes quieto: sal del círculo!')}}
  for(const m of C.miras){m.t-=dt;if(m.t<=0){boom(m.x,m.y,26);sfx('explosion',m.x);if(OPC.sacudida)C.shake=Math.max(C.shake,.2);if(Math.hypot(p.x-m.x,p.y-m.y)<m.r)herirJugador(Math.max(5,p.max*m.k)+(C.ship?0:C.cs.armadura),m.x,m.y)}}C.miras=C.miras.filter(m=>m.t>0)}
 function dibujaMiras(g){for(const m of C.miras||[]){const k=1-m.t/1.05,b=(C.t*14|0)%2;g.globalAlpha=.16+.2*k;g.fillStyle='#ff2f55';g.beginPath();g.ellipse(m.x,m.y,m.r*k,m.r*.8*k,0,0,6.283);g.fill();g.globalAlpha=1;g.strokeStyle=b?'#ff2f55':'#ff9aac';g.lineWidth=1.4;g.beginPath();g.ellipse(m.x,m.y,m.r,m.r*.8,0,0,6.283);g.stroke();
   g.fillStyle=g.strokeStyle;const d=m.r*(1.35-.35*k);for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]])g.fillRect(m.x+a*d-(a?4:.75),m.y+c*d*.8-(c?4:.75),a?8:1.5,c?8:1.5)}}

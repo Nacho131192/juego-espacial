@@ -89,40 +89,40 @@ BOCAS.ballenera=[[0,32]];
 /* arpones con cable: si dan, arrastran al jugador (o a su nave) hacia quien lo lanzó */
 const radioJugador=()=>C.ship?spr.ship[0].width/(3*ESC_NAVE)+8:12;
 function lanzaArpon(e,a,sp,dmg){const[ox,oy]=e.E.nave?bocaFuego(e,0):[e.x+Math.cos(a)*14,e.y-4+Math.sin(a)*14];
- (C.arpones||(C.arpones=[])).push({x:ox,y:oy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1.7,e,dmg});sfx('lanzar',e.x)}
+ (C.arpones||(C.arpones=[])).push({x:ox,y:oy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1.7,e,dmg});sfx('enArpon',e.x)}
 const mirarA=(e,p,dt,max=2.2)=>{const obj=Math.atan2(p.y-e.y,p.x-e.x);if(e.mira===undefined)e.mira=obj;const da=((obj-e.mira+Math.PI*3)%(Math.PI*2))-Math.PI;e.mira+=Math.max(-max*dt,Math.min(max*dt,da))};
 /* embestida en línea (despiezador y capitana): aviso con la línea, carrera y recuperación */
 function embestida(e,dt,ang,vel,o){const p=C.pl;
- if(e.em===1){e.tt-=dt;if((e.t*14|0)%2)e.fl=.04;if(e.tt<=0){e.em=2;e.tt=o.dur;e.golpeo=0;sfx('carga',e.x)}return[e.da,0]}
+ if(e.em===1){e.tt-=dt;if((e.t*14|0)%2)e.fl=.04;if(e.tt<=0){e.em=2;e.tt=o.dur;e.golpeo=0;sfx('embiste',e.x)}return[e.da,0]}
  if(e.em===2){e.tt-=dt;if(!e.golpeo&&Math.hypot(p.x-e.x,p.y-e.y)<o.r){e.golpeo=1;herirJugador(e.dano*o.k,e.x,e.y)}if(e.tt<=0){e.em=3;e.tt=o.rec}return[e.da,o.vel]}
  if(e.em===3){e.tt-=dt;if(e.tt<=0)e.em=0;return[ang,0]}
  return null}
-const empiezaEmbestida=(e,ang,aviso)=>{e.em=1;e.tt=aviso;e.da=ang};
+const empiezaEmbestida=(e,ang,aviso)=>{sfx('avCarga',e.x);e.em=1;e.tt=aviso;e.da=ang};
 
 Object.assign(IA_NUEVAS,{
  /* arponero: guarda la distancia, apunta medio segundo (se ve el cable tenso) y dispara */
  arponero(e,dt,tg,dT,ang,vel){const p=C.pl,E=e.E;
   if(e.st===1){e.tt-=dt;e.mira=Math.atan2(p.y-e.y,p.x-e.x);e.face=Math.cos(e.mira)>0?1:-1;if(e.tt<=0){e.st=0;e.cd=E.cd*(.8+Math.random()*.4);lanzaArpon(e,e.mira,240,e.dano)}return[ang,0]}
   if(dT<E.dist-30)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;
-  if(e.cd<=0&&dT<E.dist+120&&!C.tiron){e.st=1;e.tt=.55;sfx('apunta',e.x)}return[ang,vel]},
+  if(e.cd<=0&&dT<E.dist+120&&!C.tiron){e.st=1;e.tt=.55;sfx('avMira',e.x)}return[ang,vel]},
  /* despiezador: se acerca, avisa y embiste con la sierra; después se queda vendido un momento */
  despiezador(e,dt,tg,dT,ang,vel){const r=embestida(e,dt,ang,vel,{dur:.42,vel:280,r:20,k:1.4,rec:.8});if(r)return r;
   if(dT<80&&e.cd<=0){empiezaEmbestida(e,ang,.5);e.cd=1.8;grito('sierra','¡Va a embestir con la sierra! ¡Apártate de la línea roja!');return[ang,0]}return[ang+Math.sin(C.t*3+e.wob)*.3,vel]},
  /* gasero: lanza botes que sueltan una nube de gas; dentro, te mueves más despacio */
  gasero(e,dt,tg,dT,ang,vel){const p=C.pl,E=e.E;if(dT<E.dist-30)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;
-  if(e.cd<=0&&dT<E.dist+100){e.cd=E.cd*(.85+Math.random()*.3);(C.botes||(C.botes=[])).push({x0:e.x+e.face*10,y0:e.y-6,tx:p.x+(Math.random()-.5)*20,ty:p.y+(Math.random()-.5)*14,t:0,dur:.8});sfx('lanzar',e.x)}
+  if(e.cd<=0&&dT<E.dist+100){e.cd=E.cd*(.85+Math.random()*.3);(C.botes||(C.botes=[])).push({x0:e.x+e.face*10,y0:e.y-6,tx:p.x+(Math.random()-.5)*20,ty:p.y+(Math.random()-.5)*14,t:0,dur:.8});sfx('enLanza',e.x)}
   return[ang,vel]},
  /* ballenera: nave que guarda la distancia, gira la proa hacia ti y dispara arpones que tiran de tu nave */
  ballenera(e,dt,tg,dT,ang,vel){const p=C.pl,E=e.E;mirarA(e,p,dt);
   if(e.st===1){e.tt-=dt;if(e.tt<=0){e.st=0;e.cd=E.cd*(.8+Math.random()*.4);lanzaArpon(e,e.mira,230,e.dano)}return[ang,vel*.2]}
   if(dT<E.dist)ang+=Math.PI;else if(dT<E.dist+40)vel*=.25;
-  if(e.cd<=0&&dT<E.dist+160&&!C.tiron){e.st=1;e.tt=.6;sfx('apunta',e.x)}
+  if(e.cd<=0&&dT<E.dist+160&&!C.tiron){e.st=1;e.tt=.6;sfx('avMira',e.x)}
   else if(e.cd<=0&&dT<E.dist+160&&C.tiron){e.cd=1.2;const[bx,by]=bocaFuego(e,0);disparoEn(bx,by,p.x,p.y,e.dano*.7,'#ff9a3c',150)}return[ang,vel]},
  /* el viejo Tobías: abanicos de arpones, clava arpones en el suelo que estorban y, herido, llama a los despiezadores */
  jefe_tobias(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;
   if(dT<100)ang+=Math.PI;else if(dT<150)vel*=.3;
   if(e.cd<=0){const n=fu?5:3,a0=Math.atan2(p.y-e.y,p.x-e.x);for(let i=0;i<n;i++)lanzaArpon(e,a0+(i-(n-1)/2)*.22,230,e.dano*.8);e.cd=fu?2.2:2.8}
-  e.est=(e.est??4)-dt;if(e.est<=0){e.est=fu?5:6.5;for(let i=0;i<3;i++){const a=i*2.1+Math.random(),r=40+Math.random()*30;(C.estacas||(C.estacas=[])).push({x:Math.max(30,Math.min(CW-30,p.x+Math.cos(a)*r)),y:Math.max(40,Math.min(CH-30,p.y+Math.sin(a)*r*.7)),t:7,arm:.7,cd:0})}sfx('lanzar',e.x);grito('estacas','¡Ha clavado arpones en el suelo! ¡No los pises!')}
+  e.est=(e.est??4)-dt;if(e.est<=0){e.est=fu?5:6.5;for(let i=0;i<3;i++){const a=i*2.1+Math.random(),r=40+Math.random()*30;(C.estacas||(C.estacas=[])).push({x:Math.max(30,Math.min(CW-30,p.x+Math.cos(a)*r)),y:Math.max(40,Math.min(CH-30,p.y+Math.sin(a)*r*.7)),t:7,arm:.7,cd:0})}sfx('avZona',e.x);grito('estacas','¡Ha clavado arpones en el suelo! ¡No los pises!')}
   if(fu&&e.t%9<dt)for(let i=0;i<2;i++)spawnEn('despiezador',e.x+(i?36:-36),e.y+10);
   return[ang,vel]},
  /* la capitana Ámbar, en tres fases: carga con la lanza; arpón y carga encadenados; llama a su tripulación */
@@ -232,12 +232,12 @@ function registrarLev2(){regN('contramaestre');regN('cantorAl');
 Object.assign(ENEM,{
  contramaestre:{k:'contramaestre',vida:850,vel:24,dano:8,xp:30,ia:'jefe_contra',r:30,jefe:1,escudo:1,n:'EL CONTRAMAESTRE'},
  insignia:{k:'insignia',vida:560,vel:26,dano:6,xp:20,ia:'jefe_insignia',r:44,jefe:1,lug:1,nave:1,n:'LA INSIGNIA DE ÁMBAR'}});
-function lanzaArponDesde(e,x,y,a,sp,dmg){(C.arpones||(C.arpones=[])).push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1.8,e,dmg});sfx('lanzar',x)}
+function lanzaArponDesde(e,x,y,a,sp,dmg){(C.arpones||(C.arpones=[])).push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1.8,e,dmg});sfx('enArpon',x)}
 Object.assign(IA_NUEVAS,{
  /* el Contramaestre: su escudo para las balas de frente; lanza el ancla y tira de ti, y barre a su alrededor */
  jefe_contra(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;if(!e.avisado){e.avisado=1;grito('escudo','¡Su escudo para las balas! ¡Rodéalo y dispárale por la espalda!')}
   if(e.barre>0){e.barre-=dt;if(e.barre<=0){sfx('explosion',e.x);boom(e.x,e.y,16);if(Math.hypot(p.x-e.x,p.y-e.y)<72)herirJugador(e.dano*1.6,e.x,e.y);for(const a of C.al)if(!a.ko&&Math.hypot(a.x-e.x,a.y-e.y)<72)herirAliado(a,e.dano)}return[ang,0]}
-  e.bc=(e.bc??5)-dt;if(e.bc<=0&&dT<110){e.bc=fu?4.5:6.5;e.barre=.9;grito('barrido','¡Va a barrer con el ancla! ¡Aléjate del círculo!');return[ang,0]}
+  e.bc=(e.bc??5)-dt;if(e.bc<=0&&dT<110){e.bc=fu?4.5:6.5;e.barre=.9;sfx('avZona',e.x);grito('barrido','¡Va a barrer con el ancla! ¡Aléjate del círculo!');return[ang,0]}
   if(e.cd<=0&&dT>70&&!C.tiron){lanzaArpon(e,ang,250,e.dano);e.cd=fu?3:4}
   if(fu&&e.t%9<dt){spawnEn('despiezador',e.x-40,e.y+20);spawnEn('arponero',e.x+40,e.y+20)}
   return[ang,vel]},
@@ -344,7 +344,7 @@ Object.assign(IA_NUEVAS,{
     Fase 1: garras que arponean. Fase 2: además, torretas. Fase 3: suelta balleneras */
  jefe_fauces(e,dt,tg,dT,ang,vel){const p=C.pl,fa=e.hp>e.max*.66?1:e.hp>e.max*.33?2:3;ang=0;vel=0;e.x=CW/2+Math.sin(e.t*.35)*170;e.y=92+Math.sin(e.t*.6)*8;
   if(fa!==e.fase){if(e.fase)banner(fa===2?'LAS FAUCES ABREN SUS TORRETAS':'LAS FAUCES SUELTAN SUS BALLENERAS',1.6);e.fase=fa}
-  e.boca=(e.boca??4)-dt;if(e.boca<=0){e.abierta=!e.abierta;e.boca=e.abierta?3:(fa===3?3:4);if(e.abierta){sfx('alarma',e.x);grito('horno','¡Ha abierto la boca! ¡Dispara al horno ahora!')}}
+  e.boca=(e.boca??4)-dt;if(e.boca<=0){e.abierta=!e.abierta;e.boca=e.abierta?3:(fa===3?3:4);if(e.abierta){sfx('expuesto',e.x);grito('horno','¡Ha abierto la boca! ¡Dispara al horno ahora!')}}
   e.sk=e.abierta?'faucesA':'fauces';e.mulDano=e.abierta?2:.45;
   if(e.abierta){e.fu=(e.fu??0)-dt;if(e.fu<=0){e.fu=.5;for(let i=-2;i<=2;i++)disparoEn(e.x,e.y+60,p.x,p.y,e.dano*.5,'#ff9a3c',140,i*.16)}}
   if(e.cd<=0&&!C.tiron){for(const s of[-1,1])lanzaArponDesde(e,e.x+s*68,e.y+48,Math.atan2(p.y-e.y-48,p.x-e.x-s*68),220,e.dano*.7);e.cd=fa===1?3.2:4}
@@ -486,8 +486,8 @@ Object.assign(IA_NUEVAS,{
  jefe_ojorec(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;
   const r=embestida(e,dt,ang,vel,{dur:.45,vel:300,r:24,k:1.4,rec:.5});if(r)return r;
   const L=e.las||(e.las={t:3,f:0});L.t-=dt;
-  if(L.f===0&&L.t<=0){L.f=1;L.t=1.1;sfx('alarma');grito('ojoLaser','¡Su ojo se carga! ¡Sal de la línea roja!')}
-  if(L.f===1){if(L.t>.3)L.a=Math.atan2(p.y-e.y,p.x-e.x);if(L.t<=0){L.f=2;L.t=.5;sfx('laser')}return[ang,0]}
+  if(L.f===0&&L.t<=0){L.f=1;L.t=1.1;sfx('avLaser',e.x);grito('ojoLaser','¡Su ojo se carga! ¡Sal de la línea roja!')}
+  if(L.f===1){if(L.t>.3)L.a=Math.atan2(p.y-e.y,p.x-e.x);if(L.t<=0){L.f=2;L.t=.5;sfx('enRayo',e.x)}return[ang,0]}
   if(L.f===2){const cx=Math.cos(L.a),cy=Math.sin(L.a),px=p.x-e.x,py=p.y-e.y;if(px*cx+py*cy>0&&Math.abs(px*cy-py*cx)<9)herirJugador(e.dano*1.4,p.x,p.y);if(L.t<=0){L.f=0;L.t=fu?3.5:5}return[ang,0]}
   e.carga=(e.carga??2.5)-dt;if(e.carga<=0&&dT<220){empiezaEmbestida(e,ang,.6);e.carga=fu?3:4;grito('ojoCarga','¡Ojo Rojo va a embestir! ¡Sal de la línea!');return[ang,0]}
   if(e.cd<=0&&!C.tiron&&dT>80){lanzaArpon(e,ang,260,e.dano);e.cd=fu?2.8:3.6}
@@ -504,17 +504,17 @@ Object.assign(IA_NUEVAS,{
   if(fa!==e.fase){if(e.fase)banner(fa===2?'LA CORAZA SE ROMPE: EL ANCIANO CANTA':'EL ANCIANO LLAMA A LA MANADA',1.8);e.fase=fa}
   e.mulDano=fa===1?.08:1;
   if(fa===1){if(e.t>1)grito('coraza','¡Su coraza no cede! ¡Rompe los cristales azules!');if(e.cd<=0){for(let i=-2;i<=2;i++)disparoEn(e.x,e.y+50,p.x,p.y,e.dano*.5,'#7fe3ff',120,i*.2);e.cd=2.8}}
-  if(fa>=2){e.ond=(e.ond??1)-dt;if(e.ond<=0){e.ond=fa===2?2.6:3.4;(C.ondas||(C.ondas=[])).push({x:e.x,y:e.y+30,r:40,gap:Math.atan2(p.y-e.y-30,p.x-e.x)+(Math.random()-.5)*1.4,ga:.7,dmg:e.dano});sfx('escudo');grito('canto','¡Su canto! ¡Pasa por el hueco de la onda!')}}
-  if(fa===3){e.ll=(e.ll??1.5)-dt;if(e.ll<=0){e.ll=6;spawnEn('pez',e.x-80,e.y+40);spawnEn('polipo',e.x+80,e.y+40);grito('llamada','¡Llama a la manada! ¡Y esos arpones clavados se mueven!')}
+  if(fa>=2){e.ond=(e.ond??1)-dt;if(e.ond<=0){e.ond=fa===2?2.6:3.4;(C.ondas||(C.ondas=[])).push({x:e.x,y:e.y+30,r:40,gap:Math.atan2(p.y-e.y-30,p.x-e.x)+(Math.random()-.5)*1.4,ga:.7,dmg:e.dano});sfx('canto',e.x);grito('canto','¡Su canto! ¡Pasa por el hueco de la onda!')}}
+  if(fa===3){e.ll=(e.ll??1.5)-dt;if(e.ll<=0){e.ll=6;avInvoca(e);spawnEn('pez',e.x-80,e.y+40);spawnEn('polipo',e.x+80,e.y+40);grito('llamada','¡Llama a la manada! ¡Y esos arpones clavados se mueven!')}
    if(e.cd<=0&&!C.tiron){for(const s of[-1,1])lanzaArponDesde(e,e.x+s*50,e.y+40,Math.atan2(p.y-e.y-40,p.x-e.x-s*50),230,e.dano*.7);e.cd=3.4}}
   if(e.hp<=e.max*.25)e.hp=0;
   return[ang,vel]},
  /* el arpón del Comprador, clavado en el corazón: anillos de luz dorada, rémoras y, herido, tira de ti */
  jefe_arpon(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;e.x=CW/2;e.y=CH/2-30;
   if(!e.avisado){e.avisado=1;grito('arponComp','¡El arpón del Comprador! ¡Rómpelo y el Anciano quedará libre!')}
-  if(e.cd<=0){const n=fu?20:14;for(let i=0;i<n;i++)disparoEn(e.x,e.y,e.x+Math.cos(i/n*6.28+e.t),e.y+Math.sin(i/n*6.28+e.t),e.dano*.6,'#ffd34d',100);e.cd=fu?2.4:3.2;sfx('escudo')}
+  if(e.cd<=0){const n=fu?20:14;for(let i=0;i<n;i++)disparoEn(e.x,e.y,e.x+Math.cos(i/n*6.28+e.t),e.y+Math.sin(i/n*6.28+e.t),e.dano*.6,'#ffd34d',100);e.cd=fu?2.4:3.2;sfx('onda',e.x)}
   if(e.t%6<dt)for(let i=0;i<2;i++)spawnEn('remora',e.x+(i?60:-60),e.y+40);
-  if(fu){e.lat=(e.lat??3)-dt;if(e.lat<=0&&!C.tiron){e.lat=5;C.tiron={e,t:.6};grito('latido','¡El latido te arrastra hacia el arpón! ¡Embiste para soltarte!')}}
+  if(fu){e.lat=(e.lat??3)-dt;if(e.lat<=0&&!C.tiron){e.lat=5;C.tiron={e,t:.6};sfx('tractor',e.x);grito('latido','¡El latido te arrastra hacia el arpón! ¡Embiste para soltarte!')}}
   return[ang,0]}});
 
 /* el interior de un leviatán muerto: bolsas de gas que se hinchan y revientan */

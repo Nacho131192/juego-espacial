@@ -106,7 +106,7 @@ function charla(id,cb=()=>{}){const lin=(ESCENAS[id]||[]).filter(l=>{if(l.q!=='t
    <div class="fila"><span class="nota">${i+1}/${lin.length}</span><button class="sec" data-c="saltar">Saltar escena</button><button data-c="seguir">${i<lin.length-1?'Seguir':'Cerrar'}</button></div></div>`;
   ponerImgs(d);IMGS=[];const p=d.querySelector('.txt');let k=0;clearInterval(tim);tim=setInterval(()=>{k+=2;p.textContent=l.t.slice(0,k);if(k>=l.t.length)clearInterval(tim)},18);
   d.querySelector('[data-c=seguir]').focus()};
- const avanza=()=>{const p=d.querySelector('.txt');if(p&&p.textContent.length<lin[i].t.length){clearInterval(tim);p.textContent=lin[i].t;return}if(++i>=lin.length)fin();else{sfx('click');pinta()}};
+ const avanza=()=>{const p=d.querySelector('.txt');if(p&&p.textContent.length<lin[i].t.length){clearInterval(tim);p.textContent=lin[i].t;return}if(++i>=lin.length)fin();else{sfx('pagina');pinta()}};
  d.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-c]');if(b&&b.dataset.c==='saltar'){fin();return}avanza()});
  CHARLA={avanza,fin};alEsc=fin;pinta()}
 /* la escena solo se ve una vez por partida */
@@ -127,7 +127,7 @@ function ofertasContrato(n){if(n.ofertas)return n.ofertas;const s=P.sector,o=[];
  if(naveEs('golondrina')&&!n.ofertas.some(c=>c.tipo==='entrega'))n.ofertas[n.ofertas.length-1]=o.find(c=>c.tipo==='entrega');guardar();return n.ofertas}
 function aceptarContrato(c){P.contratos=P.contratos||[];c.acept=1;P.contratos.push({...c,uid:Date.now()%1e7});if(c.nodo!=null)P.mapa.nodos[c.nodo].objetivo=1;nota('Contrato aceptado: '+c.n+'.')}
 function cumplirContrato(c){P.contratos=P.contratos.filter(x=>x!==c);dar(P,{cr:c.cr,piezas:c.piezas});cambiaRep(P,c.fac,12);if(c.fac==='piratas')cambiaRep(P,'armada',-6);if(c.tipo==='caza')cambiaRep(P,'piratas',-6);
- if(c.nodo!=null&&!P.contratos.some(x=>x.nodo===c.nodo))delete P.mapa.nodos[c.nodo].objetivo;sfx('victoria');const t=`Contrato cumplido: ${c.n}. +${c.cr} CR, +${c.piezas} piezas, +12 reputación con ${FACN[c.fac].toLowerCase()}.`;nota(t);return t}
+ if(c.nodo!=null&&!P.contratos.some(x=>x.nodo===c.nodo))delete P.mapa.nodos[c.nodo].objetivo;sfx('contrato');setTimeout(()=>sfx('logro'),260);const t=`Contrato cumplido: ${c.n}. +${c.cr} CR, +${c.piezas} piezas, +12 reputación con ${FACN[c.fac].toLowerCase()}.`;nota(t);return t}
 function revisaContratos(n,cuando){const hechos=[];for(const c of[...(P.contratos||[])]){
  if(cuando==='llegar'&&(c.tipo==='escolta'||c.tipo==='contrabando')&&c.nodo===n.id)hechos.push(cumplirContrato(c));
  if(cuando==='ganar'&&c.tipo==='caza'&&c.nodo===n.id)hechos.push(cumplirContrato(c))}return hechos}
@@ -175,7 +175,7 @@ const LLEGADAS={
    {ir:()=>combatir(cfg,r=>{elegirPremio(()=>{n.hecho=1;P.pendiente=null;guardar();irMapa()})}),pasar:()=>{cerrarNodo(n,'Evitas al lugarteniente.','Pasas de largo')}})})};
 function elegirPremio(cb){const op=Object.keys(OBJETOS).sort(()=>Math.random()-.5).slice(0,3);escena='resultado';
  render(`<div class="capa"><div class="modal panel"><span class="tag au">BOTÍN DEL LUGARTENIENTE</span><h3>Elige un objeto</h3><div class="grid g3">${op.map(o=>`<button class="mej" data-a="o" data-v="${o}">${im(big(icono(OBJETOS[o].icono),48),4.8)}<b>${OBJETOS[o].n}</b><span>${OBJETOS[o].d}</span></button>`).join('')}</div></div></div>`,
-  {o:v=>{P.cap.objetos.push(v);sfx('nivel');toast(OBJETOS[v].n+' equipado');cb()}})}
+  {o:v=>{P.cap.objetos.push(v);sfx('mejora');toast(OBJETOS[v].n+' equipado');cb()}})}
 function irNegro(n){escena='estacion';const s=P.sector,r=P.rec;
  if(!n.stock){const esp=Object.keys(OBJETOS).filter(k=>OBJETOS[k].esp||k==='brujula').sort(()=>Math.random()-.5).slice(0,2),ar=armasLibres().sort(()=>Math.random()-.5).slice(0,2);
   n.stock=[...esp.map(id=>({k:'obj',id})),...ar.map(id=>({k:'arma',id,t:s>=3?3:2}))];guardar()}
@@ -186,7 +186,7 @@ function irNegro(n){escena='estacion';const s=P.sector,r=P.rec;
   <h3>Servicios</h3><div class="grid g2"><div class="item"><div class="col"><b>Vender artefactos</b><span class="nota">Tienes ${r.artefactos}. Pagan 90 CR cada uno.</span></div><button data-a="art" ${r.artefactos<1?'disabled':''}>Vender todos</button></div>
   <div class="item"><div class="col"><b>Borrar tu rastro</b><span class="nota">Un falsificador cambia tu firma de motor: −35% persecución.</span></div><button data-a="rastro" ${r.cr<60||n.rastro?'disabled':''}>${n.rastro?'Hecho':'60 CR'}</button></div></div></div></div></div>`,
   {zarpar:irMapa,comprar:v=>{const it=n.stock[+v],p=pr(it);if(r.cr<p)return;r.cr-=p;it.vendido=1;cuentaDicho();sfx('compra');if(it.k==='arma')toast(anadirArma(it.id,it.t));else{P.cap.objetos.push(it.id);toast(OBJETOS[it.id].n+' equipado')}guardar();irNegro(n)},
-   art:()=>{r.cr+=r.artefactos*90;r.artefactos=0;sfx('compra');guardar();irNegro(n)},rastro:()=>{r.cr-=60;n.rastro=1;P.amenaza=Math.max(0,P.amenaza-35);sfx('compra');guardar();irNegro(n)}},irMapa)}
+   art:()=>{r.cr+=r.artefactos*90;r.artefactos=0;sfx('vende');guardar();irNegro(n)},rastro:()=>{r.cr-=60;n.rastro=1;P.amenaza=Math.max(0,P.amenaza-35);sfx('compra');guardar();irNegro(n)}},irMapa)}
 function irAstillero(n){escena='estacion';const r=P.rec,m=cascoMax(P),falta=m-P.nave.casco,cch=Math.ceil(falta/2),rotos=P.flota.filter(f=>f.hp<fmax(f)).length;DESCUENTO=1;
  render(`${barraSup()}<div class="vista"><div class="cab"><div><span class="tag cy">ASTILLERO ORBITAL</span><h2>Astillero</h2></div><button data-a="zarpar">Zarpar</button></div><div class="cuerpo">
   <div class="fila" style="align-items:flex-start;flex-wrap:nowrap">${im(imgNave(P.nave.id,P.nave.up,96,144,P.nave.salas),18)}<div class="col" style="flex:1">
@@ -194,7 +194,7 @@ function irAstillero(n){escena='estacion';const r=P.rec,m=cascoMax(P),falta=m-P.
   <div class="item"><div class="col"><b>Reparación completa del casco</b><span class="nota">${P.nave.casco}/${m}. Cuesta la mitad de chatarra que a bordo.</span></div><button data-a="rep" ${!falta||r.chatarra<cch?'disabled':''}>${falta?cch+' chatarra':'Completo'}</button></div>
   <div class="item"><div class="col"><b>Revisión del hangar</b><span class="nota">Reparan todos tus cazas (también los destruidos).</span></div><button data-a="cazas" ${!rotos||n.cazas||r.cr<40?'disabled':''}>${n.cazas?'Hecho':rotos?'40 CR':'Todo bien'}</button></div>
   <div class="item"><div class="col"><b>Mejoras de la nave con descuento</b><span class="nota">Ranuras y salas a un 70% del precio mientras estés en el astillero.</span></div><button data-a="mej">Abrir el taller</button></div></div></div></div></div>`,
-  {zarpar:irMapa,rep:()=>{r.chatarra-=cch;P.nave.casco=m;sfx('compra');guardar();irAstillero(n)},cazas:()=>{r.cr-=40;n.cazas=1;P.flota.forEach(f=>f.hp=fmax(f));sfx('compra');guardar();irAstillero(n)},
+  {zarpar:irMapa,rep:()=>{r.chatarra-=cch;P.nave.casco=m;sfx('repara');guardar();irAstillero(n)},cazas:()=>{r.cr-=40;n.cazas=1;P.flota.forEach(f=>f.hp=fmax(f));sfx('repara');guardar();irAstillero(n)},
    mej:()=>{DESCUENTO=.7;irNave('mej',()=>irAstillero(n))}},irMapa)}
 
 /* ---------- eventos nuevos: encadenados entre sectores y según la tripulación ---------- */
@@ -291,7 +291,7 @@ function consejos(id,intento=0){if(OPC.consejos===false||!P)return;LEG.consejos=
   if(!r){x=(J.width-cw)/2;y=(J.height-ch)/2}
   else{x=Math.max(q,Math.min(J.width-cw-q,r.l+r.w/2-cw/2));y=r.t+r.h+1.5*q;if(y+ch>J.height-q)y=r.t-ch-1.5*q;if(y<q){y=Math.max(q,Math.min(J.height-ch-q,r.t));x=r.l>J.width/2?r.l-cw-1.5*q:r.l+r.w+1.5*q}}
   caja.style.left=x+'px';caja.style.top=y+'px';caja.querySelector('[data-k=ok]').focus()};
- caja.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;sfx('click');if(b.dataset.k==='no'){OPC.consejos=false;guardarOpc();fin();toast('Consejos desactivados. Puedes reactivarlos en Opciones.');return}if(++i>=lista.length)fin();else pon()});
+ caja.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;sfx(b.dataset.k==='no'?'cierra':'pagina');if(b.dataset.k==='no'){OPC.consejos=false;guardarOpc();fin();toast('Consejos desactivados. Puedes reactivarlos en Opciones.');return}if(++i>=lista.length)fin();else pon()});
  CONSJ={fin,esc:escena,id};alEsc=fin;pon()}
 
 /* ---------- prólogo: la cinemática A1 y, si se quiere, la huida jugable (js/prologo-j.js) ---------- */

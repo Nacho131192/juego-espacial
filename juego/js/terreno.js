@@ -150,7 +150,7 @@ function chocaEnemigo(e,tg,dt){const E=e.E;if(E.vuela||E.nave||E.fija||e.bajo||e
 function rompeSol(s){if(s.fin)return;if(s.tipo==='bidon'){prendeBidon(s,.05);return}s.fin=1;sfx('explosion',s.x);if(OPC.sacudida)C.shake=Math.max(C.shake,.14);
  for(let i=0;i<22;i++)C.fx.push({x:s.x+(Math.random()-.5)*s.w,y:s.y-s.z/2+(Math.random()-.5)*s.h,vx:(Math.random()-.5)*150,vy:-30-Math.random()*90,life:.35+Math.random()*.35,col:s.tipo==='cristal'?(i%2?'#a8e0f4':'#4a8ac0'):(i%2?'#6a6058':'#3a342e')})}
 /* bidones: una mecha corta y revientan; se encadenan unos a otros */
-function prendeBidon(s,t=.3){if(s.mecha>0||s.fin)return;s.mecha=t;sfx('carga',s.x)}
+function prendeBidon(s,t=.3){if(s.mecha>0||s.fin)return;s.mecha=t;sfx('mecha',s.x)}
 function revientaBidon(s){s.fin=1;const sc=escala(),R=50;explosion(s.x,s.y,R,15*sc.v,null,1);if(OPC.sacudida)C.shake=Math.max(C.shake,.22);C.bidones=(C.bidones||0)+1;
  for(let i=0;i<26;i++){const a=i/26*6.283;C.fx.push({x:s.x+Math.cos(a)*8,y:s.y+Math.sin(a)*6,vx:Math.cos(a)*150,vy:Math.sin(a)*105,life:.32,ramp:1})}
  const p=C.pl;if(Math.hypot(p.x-s.x,p.y+PIE-s.y)<R*.85)herirJugador(5*sc.d,s.x,s.y);for(const a of C.al)if(!a.ko&&!a.guion&&Math.hypot(a.x-s.x,a.y+PIE-s.y)<R*.85)herirAliado(a,4*sc.d);
@@ -160,7 +160,7 @@ function balaSol(b,mia){const Y=b.y+PIE+1;for(const s of C.sol){if(s.fin||Math.a
   if(s.tipo==='bidon'){prendeBidon(s);return true}
   if(s.tipo==='cristal'&&(b.eco||0)<3){const px=s.w/2-Math.abs(b.x-s.x),py=s.h/2-Math.abs(Y-s.y);if(px<py){b.vx=Math.abs(b.vx)*Math.sign(b.x-s.x||1);b.x+=Math.sign(b.x-s.x||1)*(px+2)}else{b.vy=Math.abs(b.vy)*Math.sign(Y-s.y||1);b.y+=Math.sign(Y-s.y||1)*(py+2)}
    b.eco=(b.eco||0)+1;C.fx.push({x:b.x,y:b.y,vx:0,vy:0,life:.12,col:'#dcf6ff',big:1});
-   if(!mia){/* la bala enemiga devuelta pasa a ser tuya */C.bl.push({x:b.x,y:b.y,vx:b.vx*1.3,vy:b.vy*1.3,col:'#8ad8ff',life:1.4,dmg:Math.max(4,b.dmg*2.2),area:0,perf:1,hit:[],eco:1});C.devueltas=(C.devueltas||0)+1;sfx('escudo',b.x);return true}
+   if(!mia){/* la bala enemiga devuelta pasa a ser tuya */C.bl.push({x:b.x,y:b.y,vx:b.vx*1.3,vy:b.vy*1.3,col:'#8ad8ff',life:1.4,dmg:Math.max(4,b.dmg*2.2),area:0,perf:1,hit:[],eco:1});C.devueltas=(C.devueltas||0)+1;sfx('rebote',b.x);return true}
    b.hit=[];return false}
   if(!b.llama)C.fx.push({x:b.x,y:b.y,vx:-b.vx*.12,vy:-b.vy*.12,life:.13,col:mia?'#ffe0a0':'#ff8a6a',big:1});return true}
  return false}

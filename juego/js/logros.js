@@ -69,7 +69,7 @@ function comprobarRango(silencio){LEG.rango=LEG.rango||0;let r;
 const COLA_AV=[];let avisando=0;
 function avisoLogro(tag,n,premio){COLA_AV.push([tag,n,premio]);if(!avisando)sigAviso()}
 function sigAviso(){const a=COLA_AV.shift();if(!a){avisando=0;return}avisando=1;
- const d=document.createElement('div');d.className='logro-aviso';d.innerHTML=`<span class="tag au">${a[0]}</span><b>${a[1]}</b>${a[2]?`<span class="nota">${a[2]}</span>`:''}`;(document.getElementById('juego')||UI).appendChild(d);sfx('nivel');
+ const d=document.createElement('div');d.className='logro-aviso';d.innerHTML=`<span class="tag au">${a[0]}</span><b>${a[1]}</b>${a[2]?`<span class="nota">${a[2]}</span>`:''}`;(document.getElementById('juego')||UI).appendChild(d);sfx('logro');
  setTimeout(()=>{d.remove();sigAviso()},3400)}
 
 /* registro de lo que pasa en combate (lo llama terminar) */
@@ -93,7 +93,7 @@ function htmlRangoFin(tot0){const r0=rangoDe(tot0),r1=rangoAct(),L=(P.logrosNuev
  return`<div class="rango-fin" data-t0="${tot0}" data-t1="${LEG.total}"><div class="fila" style="justify-content:space-between;flex-wrap:nowrap"><span class="tag au rango-n">${RANGOS[r0].n.toUpperCase()}</span><span class="nota rango-c"></span></div><div class="barra-rango"><i></i></div></div>
  ${Rn.length||L.length?`<div class="logros-fin">${[...Rn.map(R=>['NUEVO RANGO',R.n,textoPremioRango(R),1]),...L.map(l=>['LOGRO',l.n,[l.ren?'+'+l.ren:'',l.cosm?nombreCosm(l.cosm):'',l.cap?'Capitán: '+CAPITANES[l.cap].n:''].filter(Boolean).join(' · ')])].map(([t,n,pr,r],i)=>`<div class="logro-fin${r?' rango':''}" style="animation-delay:${1.6+i*.3}s"><span class="tag${r?' au':''}">${t}</span><b class="au">${n}</b><span class="nota">${pr}</span></div>`).join('')}</div>`:''}`}
 function animarRango(){const el=UI.querySelector('.rango-fin');if(!el)return;const t0=+el.dataset.t0,t1=+el.dataset.t1,b=el.querySelector('.barra-rango i'),nm=el.querySelector('.rango-n'),cn=el.querySelector('.rango-c'),ini=performance.now();let rv=rangoDe(t0);
- const pinta=v=>{const r=rangoDe(v),R=RANGOS[r],S=RANGOS[r+1];if(r!==rv){rv=r;nm.textContent=R.n.toUpperCase();el.classList.remove('sube');void el.offsetWidth;el.classList.add('sube');sfx('nivel')}
+ const pinta=v=>{const r=rangoDe(v),R=RANGOS[r],S=RANGOS[r+1];if(r!==rv){rv=r;nm.textContent=R.n.toUpperCase();el.classList.remove('sube');void el.offsetWidth;el.classList.add('sube');sfx('logro')}
   b.style.width=(S?Math.min(100,(v-R.min)/(S.min-R.min)*100):100)+'%';cn.textContent=S?`${Math.round(v)} / ${S.min} para ${S.n}`:'Rango máximo'};
  pinta(t0);const paso=()=>{const k=Math.min(1,Math.max(0,(performance.now()-ini-900)/1600));pinta(t0+(t1-t0)*(1-Math.pow(1-k,3)));if(k<1&&UI.contains(el))requestAnimationFrame(paso)};requestAnimationFrame(paso)}
 /* al cargar: cuenta lo que ya se había hecho antes de que existieran los logros */

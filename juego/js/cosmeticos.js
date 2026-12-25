@@ -76,7 +76,7 @@ function htmlTaquilla(){
  <h3 style="margin:.6cqw 0">Sombreros</h3><span class="nota">Sustituyen a la gorra del capitán. Okoro, Zhe y Vantor llevan su propio tocado y no lo cambian.</span><div class="grid g4">${Object.entries(SOMBREROS).map(([id,o])=>carta('s',id,o,muestraSomb(id))).join('')}</div>
  <h3 style="margin:.6cqw 0">Pinturas de nave</h3><div class="grid g4">${Object.entries(PINTURAS).map(([id,o])=>carta('p',id,o,muestraNave(id))).join('')}</div>`}
 const accionesTaquilla=volver=>({
- cosm:k=>{const[t,id]=k.split(':'),o=(COSM_T[t]||{})[id];if(!o||!o.coste||cosmTiene(k)||LEG.renombre<o.coste)return;LEG.renombre-=o.coste;desbloquearCosm(k);LEG[COSM_C[t]]=id;guardarLegado();alCambiarCosm(t);sfx('compra');volver()},
+ cosm:k=>{const[t,id]=k.split(':'),o=(COSM_T[t]||{})[id];if(!o||!o.coste||cosmTiene(k)||LEG.renombre<o.coste)return;LEG.renombre-=o.coste;desbloquearCosm(k);LEG[COSM_C[t]]=id;guardarLegado();alCambiarCosm(t);sfx('logro');volver()},
  poner:k=>{const[t,id]=k.split(':');if(!COSM_T[t]||!cosmTiene(k))return;LEG[COSM_C[t]]=id;guardarLegado();alCambiarCosm(t);sfx('click');volver()}});
 /* con una partida en marcha, el capitán se vuelve a pintar con lo que lleve puesto */
 function alCambiarCosm(t){if(t!=='p'&&P&&P.cap&&spr.cap)registrarCap(P.cap.id)}

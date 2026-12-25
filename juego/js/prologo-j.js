@@ -13,33 +13,6 @@ const PJG={};/* geometría de los decorados que usa el director */
 const rndI=n=>Math.random()*n|0;
 
 /* =====================================================================================
-   Sonidos propios
-   ===================================================================================== */
-Object.assign(SFX,{
- /* botas al otro lado de una puerta: golpes sordos, desiguales */
- botas:(D,R)=>{const t=T0();for(let i=0;i<9;i++){const d=i*.13+Math.random()*.04;ruido(R,t+d,.09,.05+Math.random()*.03,{f:260,f2:90});osc(D,t+d,.07,'sine',88*var1(.3),52,.045)}},
- /* megafonía: chasquido, acople corto y zumbido de línea */
- megafono:(D,R)=>{const t=T0();ruido(D,t,.05,.07,{ft:'highpass',f:2600});osc(R,t+.05,.34,'sine',2350,2580,.022,{a:.08,vib:9,vibP:.01});osc(D,t+.05,.5,'sawtooth',100,100,.012,{filt:500,a:.05})},
- megafonoFin:(D,R)=>{const t=T0();ruido(D,t,.04,.05,{ft:'highpass',f:2400});osc(D,t,.1,'square',140,90,.02,{filt:700})},
- /* la compuerta del muelle: chirrido largo de metal y golpe al llegar al tope */
- compuerta:(D,R)=>{const t=T0();osc(R,t,1.05,'sawtooth',310,205,.03,{filt:1500,filt2:700,vib:27,vibP:.05,vibD:.02,a:.06});osc(R,t,1.05,'sawtooth',463,318,.017,{filt:1900,vib:31,vibP:.06,vibD:.02,a:.08});
-  ruido(R,t,1.05,.045,{ft:'bandpass',f:950,f2:420,q:2.2,a:.1});osc(D,t+1.02,.2,'square',86,50,.09,{filt:520});ruido(D,t+1.02,.16,.08,{f:700,f2:150})},
- /* la escotilla del carguero: cerrojos, golpe y aire */
- escotilla:(D,R)=>{const t=T0();for(let i=0;i<3;i++)osc(D,t+i*.07,.05,'square',420-i*60,300,.04,{filt:1800});osc(D,t+.24,.24,'sine',120,48,.13);ruido(D,t+.24,.14,.09,{f:900,f2:160});ruido(R,t+.3,.7,.05,{ft:'highpass',f:3400,f2:1500,a:.05})},
- /* forzar la cerradura: chispazo */
- chispa:(D,R)=>{const t=T0();ruido(D,t,.05,.022,{ft:'highpass',f:5200});osc(D,t,.04,'square',2400*var1(.4),1500,.007,{filt:6000})},
- /* el bruto aporrea el casco */
- porrazo:(D,R)=>{const t=T0();osc(D,t,.2,'sine',96,40,.16);ruido(R,t,.16,.09,{f:520,f2:110});osc(R,t,.3,'triangle',410*var1(.1),396,.012)},
- /* te levantan: tirón y alivio */
- rescate:(D,R)=>{const t=T0();ruido(D,t,.1,.05,{ft:'bandpass',f:700,f2:1900,q:1.4});[523,784,1046].forEach((f,k)=>osc(R,t+.06+k*.06,.3,'triangle',f,f,.04,{a:.02,vib:6}))},
- /* el motor de salto cogiendo carga, y el salto */
- cargaSalto:(D,R)=>{const t=T0();osc(R,t,1.5,'sawtooth',52,96,.04,{filt:240,filt2:900,a:.4});osc(R,t,1.5,'sine',104,192,.03,{a:.4})},
- saltoPro:(D,R)=>{const t=T0();osc(R,t,1.25,'sawtooth',60,2100,.085,{filt:320,filt2:7200,a:.5});ruido(D,t,1.25,.085,{ft:'bandpass',f:240,f2:5200,q:1.6,a:.6});osc(D,t+1.16,.5,'sine',150,30,.2);ruido(R,t+1.16,.8,.14,{f:5200,f2:120})},
- /* golpe de percusión con el que empieza el tramo */
- golpePro:(D,R)=>{const t=T0();osc(D,t,.4,'sine',128,38,.24,{desliz:.2});ruido(R,t,.26,.12,{f:1200,f2:120});ruido(D,t,.05,.07,{ft:'highpass',f:3200})}});
-Object.assign(GAN,{botas:1.5,megafono:1.3,compuerta:1.5,escotilla:1.5,porrazo:1.5,saltoPro:1.3,golpePro:1.5,chispa:1.2});TOPE.chispa=90;
-
-/* =====================================================================================
    Decorados (640 × 360, pintados una vez por combate; mismas piezas y paleta que las bases piratas del juego)
    ===================================================================================== */
 /* pila de contenedores con sombra y, si se pide, un segundo piso */
@@ -206,12 +179,12 @@ function habla(it){const pj=C.pj;if(pj.vozPara){try{pj.vozPara()}catch(e){}pj.vo
  if(it.meg){const[d,para]=tocaVoz('j_ojo_meg'+it.meg),dur=Math.max(4.6,d+.5);pj.meg={txt:MEG[it.meg],t:0,dur};pj.vozPara=para;pj.vozFin=pj.T+dur+.25;sfx('megafono');return}
  const L=LIN[it.k],q=L.q===1?pj.T1:pj.T2,[d,para]=tocaVoz(archVoz(it.k,q.c,pj.fem));pj.vozPara=para;
  pj.boc={k:it.k,q,quien:q.c.n.split(' ')[0],txt:typeof L.t==='function'?L.t(pj.fem):L.t,ctrl:L.ctrl||null,t:0,dur:Math.max(2.5,d+.9),fija:it.fija&&it.paso===pj.paso,lin:null};
- pj.vozFin=pj.T+Math.max(1.3,d)+.2;if(!d)sfx('alarma')}
+ pj.vozFin=pj.T+Math.max(1.3,d)+.2;if(!d)sfx('comunicado')}
 function pasoVoces(dt){const pj=C.pj;if(pj.boc){pj.boc.t+=dt;if(!pj.boc.fija&&pj.boc.t>pj.boc.dur)pj.boc=null}
  if(pj.meg){pj.meg.t+=dt;if(pj.meg.t>pj.meg.dur){pj.meg=null;sfx('megafonoFin')}}
  if(pj.colaV.length&&pj.T>=pj.vozFin)habla(pj.colaV.shift())}
 /* pasar de paso: suena la moneda y el bocadillo desaparece */
-function pasa(n,moneda=1){const pj=C.pj;if(moneda)sfx('moneda');if(pj.boc&&pj.boc.fija){pj.boc.fija=0;pj.boc.dur=Math.max(pj.boc.t+.3,1.5)}pj.paso=n;pj.t=0;pj.ini=1}
+function pasa(n,moneda=1){const pj=C.pj;if(moneda)sfx('nota');if(pj.boc&&pj.boc.fija){pj.boc.fija=0;pj.boc.dur=Math.max(pj.boc.t+.3,1.5)}pj.paso=n;pj.t=0;pj.ini=1}
 
 /* =====================================================================================
    Estado común de los dos tramos
@@ -242,7 +215,7 @@ function pirata(L,k='pir'){const e=spawnEn(k,L[0]+(Math.random()-.5)*10,L[1]+(Ma
 function iniJ1(){const pj=C.pj=nuevoPJ('j1'),p=C.pl;C.limite=null;C.meta=null;C.rotulo='';C.cuenta='';
  C.al=pj.tr.map((c,i)=>({c,k:'c_'+c.id,rol:c.rol,x:p.x+(i?24:-24),y:p.y+20,tx:p.x+(i?40:-40),ty:p.y-6,cd:0,ang:0,face:i?-1:1,hp:1,max:1,ko:0,inv:0,guion:1,mv:0,vel:104,cob:-1}));
  pj.T1=C.al[0];pj.T2=C.al[1];fondo(C.fondoK);pj.rot={a:'Puerto Garfio',b:'Bodega de carga',t:0};pj.intro=1;pj.ab=0;pj.esc=0;sfx('golpePro');sfx('puerta')}
-function entraMuelle(){const pj=C.pj,p=C.pl;fondo(C.fondoK);pj.boc=null;sfx('moneda');pj.paso=6;pj.t=0;pj.ini=1;C.puerta=null;p.x=74;p.y=180;p.face=1;pj.px=p.x;pj.py=p.y;
+function entraMuelle(){const pj=C.pj,p=C.pl;fondo(C.fondoK);pj.boc=null;sfx('nota');pj.paso=6;pj.t=0;pj.ini=1;C.puerta=null;p.x=74;p.y=180;p.face=1;pj.px=p.x;pj.py=p.y;
  pj.T1.x=52;pj.T1.y=160;pj.T2.x=54;pj.T2.y=202;for(const a of C.al){a.tx=a.x;a.ty=a.y;a.cob=-1}
  C.limite=limMuelle;pj.rot={a:'Puerto Garfio',b:'Muelle 3 · tu carguero',t:0};pj.cuenta=25;pj.cont=0;pj.osp=0;pj.bruto=null}
 /* por dónde se puede andar en el muelle: la pasarela larga y, al final, la que lleva a la escotilla */
@@ -319,7 +292,7 @@ IA_NUEVAS.pjcaza=(e,dt,tg,dT,ang,vel)=>{const pj=C.pj,p=C.pl;if(!pj)return[ang,v
  const ox=p.x+Math.sin(C.t*.7)*70,oy=Math.min(CH-14,p.y+214),dx=ox-e.x,dy=oy-e.y,d=Math.hypot(dx,dy);
  const obj=Math.atan2(p.y-e.y,p.x-e.x);if(e.mira===undefined)e.mira=obj;const da=((obj-e.mira+Math.PI*3)%(Math.PI*2))-Math.PI;e.mira+=Math.max(-3*dt,Math.min(3*dt,da));
  if(e.fase==null){e.fase=0;e.ft=1.1}e.ft-=dt;
- if(e.fase===0&&e.ft<=0){e.fase=1;e.ft=.75;sfx('apunta',e.x)}
+ if(e.fase===0&&e.ft<=0){e.fase=1;e.ft=.75;sfx('avMira',e.x)}
  else if(e.fase===1&&e.ft<=0){e.fase=2;e.ft=.42;e.n=0;pj.raf={hp:p.hp,d0:pj.dist}}
  else if(e.fase===2){const k=Math.min(2,Math.floor((.42-e.ft)/.14));while(e.n<=k){const[bx,by]=bocaFuego(e,e.n);disparoEn(bx,by,p.x,p.y,e.dano,'#ff4d6d',175);e.n++}if(e.ft<=0){e.fase=3;e.ft=1.2;if(pj.raf)pj.raf.fin=1}}
  else if(e.fase===3&&e.ft<=0&&!C.eb.length){e.fase=0;e.ft=.35}
@@ -352,7 +325,7 @@ function actJ2(dt){const pj=C.pj,p=C.pl;comun(dt);
    if(pj.bajas>pj.b0)pasa(3);else if(pj.t>3&&!C.en.length)cazaJ2('caza');break;
   /* 3 · el escudo: se enciende, para un golpe, se apaga y tarda en volver */
   case 3:if(pj.ini){pj.ini=0;pj.escF=1;pj.t3=0;pj.sp3=0;p.shield=0}
-   if(pj.escF===1){p.shield=Math.min(1,p.shield+dt/1.1);if(p.shield>=1){pj.escF=2;sfx('escudo')}}
+   if(pj.escF===1){p.shield=Math.min(1,p.shield+dt/1.1);if(p.shield>=1){pj.escF=2;sfx('escudoListo')}}
    else if(pj.escF===2){pj.t3+=dt;pj.sp3-=dt;if(pj.sp3<=0&&C.en.length<3){cazaJ2(hay('caza2')?'caza':'caza2');pj.sp3=2}
     if(pj.t3>1.1&&p.inv<=0&&!C.eb.some(b=>b.pj)){const e=C.en.find(q=>q.hp>0&&q.x>10&&q.x<CW-10&&q.y>10&&q.y<CH-10);if(e){C.eb.push({x:e.x,y:e.y,vx:0,vy:0,dmg:e.dano,col:'#ff4d6d',life:8,pj:1});sfx('enBala',e.x);pj.t3=0}}
     if(p.shield<1){pj.escF=3;decir('escudo',{fija:1})}}

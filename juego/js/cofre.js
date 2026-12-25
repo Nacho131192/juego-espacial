@@ -81,17 +81,17 @@ function abrirCofre(t,cb){const K=COFRES[t],op=premiosCofre(t);if(!op.length){cb
  function rayos(cx,cy,k){const p=OPC.calma?0:performance.now()/90|0;rayasT(g,cx,cy,34,40,250*k,A2[0],3+p%7,0,2.2);rayasT(g,cx,cy,20,50,250*k,'#ffffff',30+p%5,0,1)}
  function mostrarPremios(){const caja=cap.querySelector('.cofre-premios');cap.querySelector('.cofre-pista').textContent='Elige un premio';IMGS=[];
   caja.innerHTML=op.map((o,i)=>{const[n,d]=textoPremio(o);return`<button class="cofre-premio${o.k==='cosm'||o.k==='plano'?' raro':''}${o.k==='leg'?' raro leg':''}" data-i="${i}" style="animation-delay:${i*.18}s"><span class="cp-ico">${im(copiaT(filoT(imgPremio(o),'#ffffff',3)))}</span><b>${n}</b><span class="nota">${d}</span></button>`}).join('');ponerImgs(caja);
-  caja.querySelectorAll('.cofre-premio').forEach(b=>b.addEventListener('click',()=>{if(!vivo)return;vivo=0;const o=op[+b.dataset.i];darPremioCofre(o);sfx('compra');
+  caja.querySelectorAll('.cofre-premio').forEach(b=>b.addEventListener('click',()=>{if(!vivo)return;vivo=0;const o=op[+b.dataset.i];darPremioCofre(o);sfx('cartaElige');
    b.classList.add('elegido');caja.querySelectorAll('.cofre-premio').forEach(x=>{if(x!==b)x.classList.add('fuera')});setTimeout(()=>{cap.remove();cb(o)},900)}))}
  function cuadro(){if(!cap.isConnected)return;const s=(performance.now()-t0)/1000;g.clearRect(0,0,VW,VH);
   const cx=VW/2,suelo=98;
   /* caída con rebote */
   let by=suelo;if(s<.55){const k=s/.55;by=-20+(suelo+20)*k*k}else if(s<.85){const k=(s-.55)/.3;by=suelo-Math.sin(k*Math.PI)*8}
-  if(s>=.55&&!golpeado){golpeado=1;sfx('golpeMetal');for(let i=0;i<10;i++)parts.push({x:cx+(Math.random()-.5)*60,y:suelo,vx:(Math.random()-.5)*40,vy:-Math.random()*30,v:.6,c:'#8a8070',s:1.5})}
+  if(s>=.55&&!golpeado){golpeado=1;sfx('cofreGolpe');for(let i=0;i<10;i++)parts.push({x:cx+(Math.random()-.5)*60,y:suelo,vx:(Math.random()-.5)*40,vy:-Math.random()*30,v:.6,c:'#8a8070',s:1.5})}
   /* sacudidas antes de abrirse */
   let dx=0;if(s>1&&s<A){const k=(s-1)/(A-1);dx=Math.sin(s*60)*k*2.2;if(Math.random()<.06*k)sfx('tic')}
   const tapa=s<A?0:Math.min(1,(s-A)/.35);
-  if(tapa>0&&fase<1){fase=1;sfx('artefacto');for(let i=0;i<46;i++){const a=-Math.PI/2+(Math.random()-.5)*2.2,v=40+Math.random()*90;parts.push({x:cx,y:suelo-30,vx:Math.cos(a)*v,vy:Math.sin(a)*v,v:1.4+Math.random(),c:Math.random()<.6?K.col:K.brillo,s:Math.random()<.3?2.5:1.5,mon:Math.random()<.4})}}
+  if(tapa>0&&fase<1){fase=1;sfx('cofreAbre');for(let i=0;i<46;i++){const a=-Math.PI/2+(Math.random()-.5)*2.2,v=40+Math.random()*90;parts.push({x:cx,y:suelo-30,vx:Math.cos(a)*v,vy:Math.sin(a)*v,v:1.4+Math.random(),c:Math.random()<.6?K.col:K.brillo,s:Math.random()<.3?2.5:1.5,mon:Math.random()<.4})}}
   if(tapa>0)rayos(cx,suelo-32,Math.min(1,tapa*1.5));
   cofre(cx+dx,by,tapa,s>1&&s<A?(s-1)/(A-1)*.5:0);
   for(const p of parts){p.vy+=90/60;p.x+=p.vx/60;p.y+=p.vy/60;p.v-=1/60;if(p.y>suelo+2){p.y=suelo+2;p.vy*=-.35;p.vx*=.7}

@@ -181,10 +181,10 @@ Object.assign(IA_NUEVAS,{
  /* zángano: revolotea alrededor y, de vez en cuando, marca el suelo y cae en picado */
  zangano(e,dt,tg,dT,ang,vel){const p=C.pl;
   if(!e.grupo){e.grupo=1;if(!e.hijo)for(let i=0;i<2;i++){const o=spawnEn('zangano',e.x+(i?18:-18),e.y-10);o.grupo=1;o.hijo=1}}
-  if(e.st===1){e.tt-=dt;if(e.tt<=0){e.st=2;e.tt=.5;e.da=Math.atan2(e.ty-e.y,e.tx-e.x);sfx('carga',e.x)}return[ang,0]}
+  if(e.st===1){e.tt-=dt;if(e.tt<=0){e.st=2;e.tt=.5;e.da=Math.atan2(e.ty-e.y,e.tx-e.x);sfx('embiste',e.x)}return[ang,0]}
   if(e.st===2){e.tt-=dt;if(!e.golpe&&Math.hypot(p.x-e.x,p.y-e.y)<16){e.golpe=1;herirJugador(e.dano*1.5,e.x,e.y)}if(e.tt<=0||Math.hypot(e.tx-e.x,e.ty-e.y)<6){e.st=3;e.tt=.8}return[e.da,330]}
   if(e.st===3){e.tt-=dt;if(e.tt<=0){e.st=0;e.cd=2.5+Math.random()*2}return[ang+Math.PI,vel*.8]}
-  if(e.cd<=0&&dT<170){e.st=1;e.tt=.65;e.golpe=0;e.tx=p.x;e.ty=p.y;grito('zangano','¡Zánganos en picado! ¡Apártate cuando bajen!');return[ang,0]}
+  if(e.cd<=0&&dT<170){e.st=1;e.tt=.65;e.golpe=0;e.tx=p.x;e.ty=p.y;sfx('picado',e.x);grito('zangano','¡Zánganos en picado! ¡Apártate cuando bajen!');return[ang,0]}
   const a=Math.atan2(e.y-p.y,e.x-p.x)+.9;return[Math.atan2(p.y+Math.sin(a)*90-e.y,p.x+Math.cos(a)*90-e.x),vel*.8]},
  /* ariete: se encara, avisa y carga; tras la carga queda panza arriba (daño doble) */
  ariete(e,dt,tg,dT,ang,vel){e.dir=e.vuelto>0?e.dir:Math.atan2(C.pl.y-e.y,C.pl.x-e.x);
@@ -194,12 +194,12 @@ Object.assign(IA_NUEVAS,{
   return[ang,vel*.7]},
  /* portaesporas: guarda la distancia y deja brotes */
  portaesporas(e,dt,tg,dT,ang,vel){const E=e.E;if(dT<E.dist-30)ang+=Math.PI;else if(dT<E.dist+30)vel*=.25;
-  if(e.cd<=0&&C.en.filter(o=>o.k==='brote').length<6){e.cd=E.cd*(.8+Math.random()*.4);spawnEn('brote',e.x+(Math.random()-.5)*20,e.y+10);sfx('minaPon',e.x);grito('brote','¡Está sembrando brotes! ¡Rómpelos antes de que se abran!')}return[ang,vel]},
+  if(e.cd<=0&&C.en.filter(o=>o.k==='brote').length<6){e.cd=E.cd*(.8+Math.random()*.4);spawnEn('brote',e.x+(Math.random()-.5)*20,e.y+10);sfx('enAcido',e.x);grito('brote','¡Está sembrando brotes! ¡Rómpelos antes de que se abran!')}return[ang,vel]},
  /* brote: a los seis segundos se abre en tres larvas */
  brote(e,dt){if(e.t>=6&&e.hp>0){e.hp=0;e.sucked=1;boom(e.x,e.y,10);sfx('enAcido',e.x);for(let i=0;i<3;i++)spawnEn('larva',e.x+(i-1)*12,e.y+(i%2)*6)}return[0,0]},
  /* tejedora: a distancia, lanza bolas de seda que se abren en redes en el suelo */
  tejedora(e,dt,tg,dT,ang,vel){const p=C.pl,E=e.E;if(dT<E.dist-30)ang+=Math.PI;else if(dT<E.dist+30)vel*=.2;
-  if(e.cd<=0&&dT<E.dist+120){e.cd=E.cd*(.85+Math.random()*.3);(C.hilos||(C.hilos=[])).push({x0:e.x,y0:e.y-6,tx:p.x+(Math.random()-.5)*16,ty:p.y+(Math.random()-.5)*10,t:0,dur:.7});sfx('lanzar',e.x)}return[ang,vel]},
+  if(e.cd<=0&&dT<E.dist+120){e.cd=E.cd*(.85+Math.random()*.3);(C.hilos||(C.hilos=[])).push({x0:e.x,y0:e.y-6,tx:p.x+(Math.random()-.5)*16,ty:p.y+(Math.random()-.5)*10,t:0,dur:.7});sfx('enRed',e.x)}return[ang,vel]},
  /* nido: genera bichos o larvas cada cuatro segundos mientras viva */
  nido(e,dt){e.gen=(e.gen??1.5)-dt;if(e.gen<=0&&C.inter<=0){e.gen=4;if(C.en.length<30){const k=Math.random()<.5?'bug':'larva';spawnEn(k,e.x+(Math.random()-.5)*30,e.y+20);e.genera=(e.genera||0)+1}}
   if(Math.hypot(C.pl.x-e.x,C.pl.y-e.y)<260)grito('nido','¡Un nido! ¡No para de soltar bichos: rómpelo!');return[0,0]}});
@@ -315,12 +315,12 @@ Object.assign(IA_NUEVAS,{
  jefe_hiladora(e,dt,tg,dT,ang,vel){const p=C.pl,fa=e.hp>e.max*.66?1:e.hp>e.max*.33?2:3;
   if(fa!==e.fase){if(e.fase)banner(fa===2?'LA HILADORA TEJE MEDIA SALA':'LAS CRÍAS BAJAN DEL TECHO',1.8);e.fase=fa;(e.fases||(e.fases=[])).push(fa);if(fa===2)telarana(p.x<CW/2?-1:1)}
   if(e.cd<=0){const n=fa===1?5:3,a0=Math.atan2(p.y-e.y,p.x-e.x);for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.32,d=Math.min(220,dT);(C.hilos||(C.hilos=[])).push({x0:e.x,y0:e.y-10,tx:e.x+Math.cos(a)*d,ty:e.y+Math.sin(a)*d,t:0,dur:.8})}
-   sfx('lanzar',e.x);grito('redesReina','¡Redes en abanico! ¡Pasa por los huecos!');e.cd=fa===1?3:3.6}
+   sfx('enRed',e.x);grito('redesReina','¡Redes en abanico! ¡Pasa por los huecos!');e.cd=fa===1?3:3.6}
   if(fa>=2){e.tl=(e.tl??8)-dt;if(e.tl<=0){e.tl=9;telarana(C.tela&&C.tela.lado===1?-1:1)}}
-  if(fa===3){e.cr=(e.cr??1)-dt;if(e.cr<=0){e.cr=4.5;for(let i=0;i<3;i++){const x=40+Math.random()*(CW-80),c=spawnEn(i?'larva':'tejedora',x,30);c.hilo=1;(C.crias||(C.crias=[])).push({e:c,x,t:1.2})}grito('crias','¡Bajan crías del techo! ¡Que no te rodeen!')}}
+  if(fa===3){e.cr=(e.cr??1)-dt;if(e.cr<=0){e.cr=4.5;for(let i=0;i<3;i++){const x=40+Math.random()*(CW-80),c=spawnEn(i?'larva':'tejedora',x,30);c.hilo=1;(C.crias||(C.crias=[])).push({e:c,x,t:1.2})}avInvoca(e);grito('crias','¡Bajan crías del techo! ¡Que no te rodeen!')}}
   if(dT<80)ang+=Math.PI;return[ang+Math.sin(e.t)*.5,vel*(fa===3?1.2:.8)]}});
 /* la telaraña: cubre media sala durante unos segundos; dentro, todo frena y no se puede embestir */
-function telarana(lado){C.tela={lado,t:6};sfx('lanzar');grito('telarana','¡Ha tejido media sala! ¡Quédate en la otra mitad!')}
+function telarana(lado){C.tela={lado,t:6};sfx('enRed');sfx('avZona');grito('telarana','¡Ha tejido media sala! ¡Quédate en la otra mitad!')}
 GANCHOS.push({
  actualiza(dt){const p=C.pl;if(!p)return;
   if(C.tela){C.tela.t-=dt;if((C.tela.lado<0?p.x<CW/2:p.x>CW/2)){p.red=1;p.lento=Math.max(p.lento,.15);if(p.dash)p.dash=null}if(C.tela.t<=0)C.tela=null}
@@ -352,12 +352,12 @@ Object.assign(EVOS,{
 /* las larvas aliadas: persiguen al más cercano, se le pegan y muerden durante tres segundos */
 const LARVAS_MAX=18;
 function larvaAliada(x,y,dmg,o={}){const L=C.larvasAl||(C.larvasAl=[]);if(L.length<LARVAS_MAX)L.push({x,y,dmg,t:4,pegada:null,mt:0,mord:0,...o})}
-ARMA_TIPOS.larva=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;const n=A.larvas||1;for(let i=0;i<n;i++)larvaAliada(p.x+p.face*8,p.y-2+(i-(n-1)/2)*12,dmg,{voraz:A.voraz,jauria:A.jauria,i});sfx('lanzar',p.x)};
+ARMA_TIPOS.larva=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;const n=A.larvas||1;for(let i=0;i<n;i++)larvaAliada(p.x+p.face*8,p.y-2+(i-(n-1)/2)*12,dmg,{voraz:A.voraz,jauria:A.jauria,i});sfx('larva',p.x,evo(w))};
 /* el estoque: golpea en línea y salta a un segundo enemigo a menos de 60 */
 ARMA_TIPOS.estoque=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;
  let d=dmg,cr=Math.random()<cs.crit;if(cr)d*=2;const v=A.ven*cs.dano*(1+.4*((w.a.t||1)-1)),pica=(e,q,u)=>{/* se marca antes del golpe: si muere de la estocada, también contagia */if(A.maldito)e.maldito=1;envenenar(e,u,A.topeVen);golpe(e,q,A.col,e===tg&&cr)},pts=[[p.x+p.face*6,p.y-4],[tg.x,tg.y]],hit=[tg];pica(tg,d,v);
  for(let i=0,de=tg;i<(A.saltos||1);i++){const o=near(de.x,de.y,C.en,A.saltos?84:60,q=>!hit.includes(q)&&q.hp>0);if(!o)break;hit.push(o);pica(o,d*.7,v*.7);pts.push([o.x,o.y]);C.saltoAgui=(C.saltoAgui||0)+1;de=o}
- (C.estocadas||(C.estocadas=[])).push({pts,t:.16,col:A.maldito?'#b8ff5a':A.col});sfx('filo',p.x)};
+ (C.estocadas||(C.estocadas=[])).push({pts,t:.16,col:A.maldito?'#b8ff5a':A.col});sfx('aguijon',p.x,evo(w))};
 GANCHOS.push({
  actualiza(dt){for(const l of C.larvasAl||[]){l.t-=dt;
    if(l.pegada){const e=l.pegada;if(e.hp<=0){l.pegada=null;/* La jauría: la presa cae, la larva se repone y cría otra */if(l.jauria){l.t=4;larvaAliada(e.x+6,e.y-4,l.dmg,{voraz:l.voraz,jauria:1,i:(l.i||0)+1});C.fx.push({x:e.x,y:e.y,vx:0,vy:0,life:.14,col:'#7dff9a',ring:1})}continue}
@@ -514,7 +514,7 @@ Object.assign(IA_NUEVAS,{
  /* la Reina Zumbadora: vuela en círculos alrededor del capitán, lanza enjambres de zánganos y ráfagas de aguijones */
  jefe_zumbadora(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;
   const a=e.t*(fu?.9:.6),tx=p.x+Math.cos(a)*130,ty=p.y-40+Math.sin(a)*70;
-  e.enj=(e.enj??2)-dt;if(e.enj<=0){e.enj=fu?4.5:6;if(C.en.filter(o=>o.k==='zangano').length<9){const z=spawnEn('zangano',e.x,e.y+10);z.cd=1}grito('enjambreZ','¡La Zumbadora suelta un enjambre! ¡Atento a los picados!')}
+  e.enj=(e.enj??2)-dt;if(e.enj<=0){e.enj=fu?4.5:6;if(C.en.filter(o=>o.k==='zangano').length<9){const z=spawnEn('zangano',e.x,e.y+10);z.cd=1}avInvoca(e);grito('enjambreZ','¡La Zumbadora suelta un enjambre! ¡Atento a los picados!')}
   if(e.cd<=0){const n=fu?7:5;for(let i=0;i<n;i++)disparoEn(e.x,e.y+16,p.x,p.y,e.dano*.5,'#7dff9a',150,(i-(n-1)/2)*.14);e.cd=fu?1.8:2.6}
   return[Math.atan2(ty-e.y,tx-e.x),vel]},
  /* el Gusano: se hunde, te sigue bajo tierra, avisa (el suelo tiembla y brilla) y sale debajo de ti. Cada fase, más rápido */
@@ -539,7 +539,7 @@ Object.assign(ARMAS,{morteroesp:{n:'Mortero de esporas',d:'Lanza una bola que re
 ARMA_TIPOS.esporas=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;
  /* la segunda bola busca otro enemigo; si solo hay uno, cae a su lado */
  const L=[tg];if(A.bolas>1)L.push(near(tg.x,tg.y,C.en,170,q=>q!==tg&&q.hp>0)||{x:tg.x+(Math.random()<.5?-26:26),y:tg.y+10});
- for(const[i,q]of L.entries())(C.bolasEsp||(C.bolasEsp=[])).push({x0:p.x,y0:p.y-6,tx:q.x,ty:q.y,t:-i*.09,dur:.55,dmg,ven:dmg*.5*(1+.4*((w.a.t||1)-1))*(A.densa||1),tope:A.densa?14:7,r:34*(A.nube||1),nt:3.5+(A.nubeT||0),flor:A.flor});sfx('lanzar',p.x)};
+ for(const[i,q]of L.entries())(C.bolasEsp||(C.bolasEsp=[])).push({x0:p.x,y0:p.y-6,tx:q.x,ty:q.y,t:-i*.09,dur:.55,dmg,ven:dmg*.5*(1+.4*((w.a.t||1)-1))*(A.densa||1),tope:A.densa?14:7,r:34*(A.nube||1),nt:3.5+(A.nubeT||0),flor:A.flor});sfx('esporas',p.x,evo(w))};
 /* una nube de esporas aliada. flor: si alguien muere dentro, brota otra (más pequeña y sin pasar de diez) */
 function nubeAliada(x,y,o){const L=C.nubesAl||(C.nubesAl=[]);if(L.length>=10&&o.brote)return;L.push({x,y,tk:0,...o});if(L.length>14)L.shift()}
 GANCHOS.push({
@@ -648,9 +648,9 @@ Object.assign(IA_NUEVAS,{
  /* la incineradora: va de lado a lado arriba, deja franjas de fuego en el campo y, herida, llama a una patrulla */
  jefe_incineradora(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;ang=0;vel=0;e.x=CW/2+Math.sin(e.t*.4)*190;e.y=84+Math.sin(e.t*.7)*8;
   e.fr=(e.fr??2)-dt;if(e.fr<=0){e.fr=fu?3.2:4.4;const vert=Math.random()<.4,pos=vert?Math.max(60,Math.min(CW-60,p.x+(Math.random()-.5)*80)):Math.max(150,Math.min(CH-40,p.y+(Math.random()-.5)*60));
-   (C.llamas||(C.llamas=[])).push({vert,pos,ancho:34,t:5.5,arm:.9,tk:0,dmg:e.dano*.6});sfx('llamas');grito('llamas','¡Va a quemar una franja! ¡Sal de la línea de fuego!')}
+   (C.llamas||(C.llamas=[])).push({vert,pos,ancho:34,t:5.5,arm:.9,tk:0,dmg:e.dano*.6});sfx('avZona',e.x);grito('llamas','¡Va a quemar una franja! ¡Sal de la línea de fuego!')}
   if(e.cd<=0){for(const s of[-1,1])disparoEn(e.x+s*12,e.y+40,p.x,p.y,e.dano*.5,'#ff9a3c',170,s*.08);e.cd=fu?1.2:1.8}
-  if(fu){e.pa=(e.pa??0)-dt;if(e.pa<=0){e.pa=8;for(let i=0;i<2;i++)spawnEn(i?'caza2':'caza',e.x+(i?70:-70),e.y+30);e.patrulla=(e.patrulla||0)+1;grito('patrulla','¡La comandante llama a una patrulla!')}}
+  if(fu){e.pa=(e.pa??0)-dt;if(e.pa<=0){e.pa=8;for(let i=0;i<2;i++)spawnEn(i?'caza2':'caza',e.x+(i?70:-70),e.y+30);e.patrulla=(e.patrulla||0)+1;avInvoca(e);grito('patrulla','¡La comandante llama a una patrulla!')}}
   return[ang,vel]}});
 /* franjas de fuego: avisan (parpadean) y luego queman a todo lo que esté dentro */
 GANCHOS.push({
@@ -714,15 +714,15 @@ Object.assign(IA_NUEVAS,{
   if(fa!==e.fase){if(e.fase)banner(fa===2?'LOS NIDOS CAEN: LA COLMENA ABRE SUS BOCAS':'LA COLMENA MADRE LATE',1.8);e.fase=fa;(e.fases||(e.fases=[])).push(fa)}
   e.mulDano=fa===1?0:1;
   if(fa===1){if(e.t>1)grito('nidosSup','¡No le entra nada! ¡Revienta los nidos de su superficie!');if(e.cd<=0){for(let i=-2;i<=2;i++)disparoEn(e.x,e.y+60,p.x,p.y,e.dano*.5,'#7dff9a',120,i*.2);e.cd=3.2}}
-  if(fa>=2){e.bo=(e.bo??1)-dt;if(e.bo<=0){e.bo=fa===2?5:6;for(const s of[-1,1]){if(C.en.filter(o=>o.k==='langosta').length<8){const o=spawnEn('langosta',e.x+s*80,e.y+50);o.band=1;o.hijo=1;o.giro=s}}grito('bocas','¡Salen langostas por sus bocas!')}
+  if(fa>=2){e.bo=(e.bo??1)-dt;if(e.bo<=0){e.bo=fa===2?5:6;avInvoca(e);for(const s of[-1,1]){if(C.en.filter(o=>o.k==='langosta').length<8){const o=spawnEn('langosta',e.x+s*80,e.y+50);o.band=1;o.hijo=1;o.giro=s}}grito('bocas','¡Salen langostas por sus bocas!')}
    if(e.cd<=0){const n=14;for(let i=0;i<n;i++)disparoEn(e.x,e.y+20,e.x+Math.cos(i/n*6.28+e.t),e.y+20+Math.sin(i/n*6.28+e.t),e.dano*.5,'#c0a0ff',100);e.cd=fa===2?2.8:2.2}}
-  if(fa===3){e.lt=(e.lt??2)-dt;e.sk=e.lt<.5?'colmenamadreL':'colmenamadre';if(e.lt<=0){e.lt=4;(C.empujes||(C.empujes=[])).push({x:e.x,y:e.y,r:60,dmg:e.dano*.8,hit:0});sfx('escudo');grito('latidoCM','¡La colmena late! ¡La onda empuja: aléjate!')}}
+  if(fa===3){e.lt=(e.lt??2)-dt;e.sk=e.lt<.5?'colmenamadreL':'colmenamadre';if(e.lt<=0){e.lt=4;(C.empujes||(C.empujes=[])).push({x:e.x,y:e.y,r:60,dmg:e.dano*.8,hit:0});sfx('onda',e.x);grito('latidoCM','¡La colmena late! ¡La onda empuja: aléjate!')}}
   if(e.hp<=e.max*.25)e.hp=0;
   return[ang,vel]},
  /* el corazón: crías sin fin, membranas que cierran la sala y un núcleo que solo se puede herir cuando late */
  jefe_corazon(e,dt,tg,dT,ang,vel){const p=C.pl,fu=e.hp<e.max*.5;e.x=CW/2;e.y=CH/2-30;
   e.lat=(e.lat??3.2)-dt;const late=e.lat<1.2;e.mulDano=late?1:0;e.sk=late?'corazonL':null;if(e.lat<=0)e.lat=fu?2.8:3.6;
-  if(late&&!e.avisoLat){e.avisoLat=1;sfx('alarma');grito('nucleo','¡El núcleo late! ¡Dispárale ahora, solo se le puede herir así!')}if(!late)e.avisoLat=0;
+  if(late&&!e.avisoLat){e.avisoLat=1;sfx('expuesto',e.x);grito('nucleo','¡El núcleo late! ¡Dispárale ahora, solo se le puede herir así!')}if(!late)e.avisoLat=0;
   e.cr=(e.cr??1.5)-dt;if(e.cr<=0){e.cr=fu?2.2:3;if(C.en.length<14)for(let i=0;i<2;i++){const o=spawnEn(Math.random()<.6?'larva':'zangano',e.x+(i?70:-70),e.y+20);o.hijo=1}}
   if(e.cd<=0){for(let i=0;i<10;i++)disparoEn(e.x,e.y,e.x+Math.cos(i/10*6.28+e.t),e.y+Math.sin(i/10*6.28+e.t),e.dano*.5,'#7dff9a',90);e.cd=fu?2:2.8}
   C.muro=Math.min(fu?130:70,(C.muro||0)+dt*12);if(fu)grito('membranas','¡Las membranas cierran la sala! ¡No te pegues a las paredes!');

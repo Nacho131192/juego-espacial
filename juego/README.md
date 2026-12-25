@@ -40,7 +40,9 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/destinos.js` | Destinos del mapa (arena, faro, contrabandistas, nebulosa ciega), armas de la reserva del mercado y cadena del Leviatán |
 | `js/nube.js` | Cuentas y guardado en la nube (Supabase) |
 | `js/registro.js` | Registro de sprites e iconos |
-| `js/sonido.js` | Efectos sintetizados con WebAudio |
+| `js/sonido.js` | Motor de sonido: mezcla, prioridades, bajada automática, salida para altavoces pequeños y ambientes por lugar |
+| `js/efectos.js` | Los 175 efectos, por capas; `js/efectos-nivel.js` lleva el volumen medido de cada uno (lo escribe `node herramientas/sonido/nivelar.js`) |
+| `js/musica.js` | La música: temas del mapa, combates, jefes, finales y películas, y los remates |
 | `js/mapa.js` | Generación y dibujo del mapa de sector, saltos |
 | `js/condiciones.js` | Lo que se decide en la carta: dos rutas, pistas y condiciones de los combates; y la moral |
 | `js/combate.js` | Motor de combate (a pie, naves y planetas) |

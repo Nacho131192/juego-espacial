@@ -52,7 +52,7 @@ const A2=()=>C.a2||(C.a2={lat:[],mor:[],haz:[],sin:[],tor:[]});
 function armaNueva(A,w,p,cs,cad,dmg,alc,pb){const t=A.tipo,S2=A2();
  if(!['latigo','dardo','mortero','haz','singu','torreta'].includes(t))return false;
  if(t==='torreta'){if(w.cd<=0&&C.en.length){w.cd=A.cd/cad;const mias=S2.tor.filter(q=>q.w===w);if(mias.length>=A.n2)mias[0].t=0;
-   S2.tor.push({w,x:p.x+p.face*14,y:p.y+6,t:7+(A.vuela?3:0),cd:.3,dmg:dmg*(A.pesada?3:1),alc,col:A.col,a:0,ap:0,pesada:A.pesada,vuela:A.vuela});sfx('torretaN',p.x)}return true}
+   S2.tor.push({w,x:p.x+p.face*14,y:p.y+6,t:7+(A.vuela?3:0),cd:.3,dmg:dmg*(A.pesada?3:1),alc,col:A.col,a:0,ap:0,pesada:A.pesada,vuela:A.vuela});sfx('torretaPon',p.x,evo(w))}return true}
  const tg=near(p.x,p.y,C.en,alc+10);
  /* la carga va con el reloj del combate: de 1 a 2 en dos décimas; con el haz de fusión, de 1 a 4 en unos dos segundos.
     Rayo perpetuo: no se pierde al cambiar de blanco, solo tras segundo y medio sin ninguno */
@@ -66,22 +66,22 @@ function armaNueva(A,w,p,cs,cad,dmg,alc,pb){const t=A.tipo,S2=A2();
   lanza(tg,w.rampa);
   /* el segundo rayo, al más cercano que no esté ya en la línea del primero */
   if(A.rayos===2){const a=Math.atan2(tg.y-oy,tg.x-ox),o=near(p.x,p.y,C.en,alc+10,q=>q!==tg&&q.hp>0&&Math.abs(-(q.x-ox)*Math.sin(a)+(q.y-oy)*Math.cos(a))>q.E.r+3);if(o)lanza(o,w.rampa)}
-  if(toca)sfx('haz',ox);return true}
+  if(toca)sfx('haz',ox,evo(w));return true}
  if(!tg||w.cd>0)return true;
  w.cd=A.cd/cad;const ox=p.x+p.face*8,oy=p.y-4;p.face=tg.x>p.x?1:-1;
- if(t==='latigo'){const ang=Math.atan2(tg.y-p.y,tg.x-p.x);sfx('latigo',p.x);const da=(e,k)=>{let d=dmg*k,cr=Math.random()<cs.crit;if(cr)d*=2;golpe(e,d,A.col,cr);
+ if(t==='latigo'){const ang=Math.atan2(tg.y-p.y,tg.x-p.x);sfx('latigo',p.x,evo(w));const da=(e,k)=>{let d=dmg*k,cr=Math.random()<cs.crit;if(cr)d*=2;golpe(e,d,A.col,cr);
    /* Látigo de presa: tira del enemigo hasta dejarlo a mano */
    if(A.presa&&!e.E.jefe&&!e.E.fija){const dx=p.x-e.x,dy=p.y-e.y,l=Math.hypot(dx,dy)||1,q=Math.min(34,Math.max(0,l-28))/l;e.x+=dx*q;e.y+=dy*q;aturdir(e,.35)}};
   for(const g of A.atras?[ang,ang+Math.PI]:[ang]){S2.lat.push({x:p.x,y:p.y-4,ang:g,len:alc,life:.18,col:A.presa?'#ff8a3a':A.col,s:Math.random()<.5?1:-1});
    for(const e of C.en){if(e.hp<=0||e.bajo)continue;const dx=e.x-p.x,dy=e.y-p.y,pr=dx*Math.cos(g)+dy*Math.sin(g);if(pr<-4||pr>alc+e.E.r)continue;if(Math.abs(-dx*Math.sin(g)+dy*Math.cos(g))<e.E.r+9)da(e,1)}}
   /* Danza del látigo: la vuelta entera, un poco más corta y más floja */
   if(A.danza){const R=alc*.8;S2.lat.push({x:p.x,y:p.y-4,ang,len:R,life:.3,t0:.3,col:A.col,vuelta:1});for(const e of C.en)if(e.hp>0&&!e.bajo&&Math.hypot(e.x-p.x,e.y-p.y)<R+e.E.r)da(e,.4);C.danzas=(C.danzas||0)+1}}
- else if(t==='dardo'){const n=A.n2||1;for(let i=0;i<n;i++){disparo(ox,oy,tg.x,tg.y,{vel:A.vel,col:A.sangre?'#c83a5a':A.col,dmg,perf:1+pb,sp:(i-(n-1)/2)*.17});const b=C.bl[C.bl.length-1];b.ven=A.ven*cs.dano*(1+.4*((w.a.t||1)-1));b.topeVen=A.topeVen;b.dardo=1;if(A.neuro||A.sangre)b.alGolpe=e=>{if(A.neuro)e.neuro=1;if(A.sangre)e.sangre=A.topeVen||7}}sfx('dardo',ox)}
+ else if(t==='dardo'){const n=A.n2||1;for(let i=0;i<n;i++){disparo(ox,oy,tg.x,tg.y,{vel:A.vel,col:A.sangre?'#c83a5a':A.col,dmg,perf:1+pb,sp:(i-(n-1)/2)*.17});const b=C.bl[C.bl.length-1];b.ven=A.ven*cs.dano*(1+.4*((w.a.t||1)-1));b.topeVen=A.topeVen;b.dardo=1;if(A.neuro||A.sangre)b.alGolpe=e=>{if(A.neuro)e.neuro=1;if(A.sangre)e.sangre=A.topeVen||7}}sfx('dardo',ox,evo(w))}
  else if(t==='mortero'){/* la salva reparte los proyectiles entre los enemigos cercanos; si faltan, caen alrededor */
   const L=[tg];for(let i=1;i<(A.salva||1);i++)L.push(near(tg.x,tg.y,C.en,150,q=>!L.includes(q)&&q.hp>0)||{x:tg.x+Math.cos(i*2.6+w.cd)*34,y:tg.y+Math.sin(i*2.6+w.cd)*26});
-  L.forEach((q,i)=>S2.mor.push({x0:ox,y0:oy,tx:q.x+(q.vx||0)*.5,ty:q.y+(q.vy||0)*.5,t:-i*.12,dur:.5,dmg,area:A.area*areaMul(),n:A.n2+(w.a.t>=3?2:0),grande:1,arde:A.arde,abre:A.abre}));sfx('lanzar',ox)}
+  L.forEach((q,i)=>S2.mor.push({x0:ox,y0:oy,tx:q.x+(q.vx||0)*.5,ty:q.y+(q.vy||0)*.5,t:-i*.12,dur:.5,dmg,area:A.area*areaMul(),n:A.n2+(w.a.t>=3?2:0),grande:1,arde:A.arde,abre:A.abre}));sfx('mortero',ox,evo(w))}
  else if(t==='singu'){const L=[tg];if(A.esferas===2)L.push(near(tg.x,tg.y,C.en,240,q=>q!==tg&&q.hp>0&&Math.hypot(q.x-tg.x,q.y-tg.y)>60)||{x:p.x*2-tg.x,y:p.y*2-tg.y});
-  for(const q of L)S2.sin.push({x:ox,y:oy,tx:q.x,ty:q.y,f:0,t:0,dmg,area:A.area*areaMul(),col:A.col,dur:1.2+(A.mas||0),negro:A.negro});sfx('singu',ox)}
+  for(const q of L)S2.sin.push({x:ox,y:oy,tx:q.x,ty:q.y,f:0,t:0,dmg,area:A.area*areaMul(),col:A.col,dur:1.2+(A.mas||0),negro:A.negro});sfx('singu',ox,evo(w))}
  return true}
 /* el veneno se acumula: cada dardo suma daño por segundo y renueva la duración */
 /* tope: hasta dónde se acumula (7 de serie; el veneno de reina llega al doble). Nunca baja el que ya tuviera */

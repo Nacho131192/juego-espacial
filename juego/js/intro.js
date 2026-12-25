@@ -127,7 +127,7 @@ function introJuego(cb){const escPrev=escena;escena='intro';
   .then(()=>{listo=true;if(pide)confirma()}).catch(e=>{console.error('intro',e);cerrar()});
  const suena=desde=>{if(!AC||!buf)return;try{const B=AC.createBuffer(2,buf[0].length,48000);B.copyToChannel(buf[0],0);B.copyToChannel(buf[1],1);
    const s=AC.createBufferSource(),g=AC.createGain(),lim=AC.createDynamicsCompressor();lim.threshold.value=-6;lim.ratio.value=12;lim.attack.value=.002;lim.release.value=.15;
-   g.gain.value=1.7*Math.min(1,(OPC.sonido??.6)/.6);s.buffer=B;s.connect(g);g.connect(lim);lim.connect(AC.destination);s.start(0,desde);src=s;gn=g;t0=AC.currentTime-desde}catch(e){console.error('intro: audio',e)}};
+   g.gain.value=.72*Math.min(1,(OPC.sonido??.6)/.6);s.buffer=B;s.connect(g);g.connect(lim);lim.connect(AC.destination);s.start(0,desde);src=s;gn=g;t0=AC.currentTime-desde}catch(e){console.error('intro: audio',e)}};
  const empieza=()=>{if(estado==='juega'||!vivo)return;estado='juega';tP=performance.now();suena(0)};
  let tConf=0;const confirma=()=>{if(estado!=='puerta'||!vivo)return;estado='confirma';tConf=performance.now();if(typeof sfx==='function')try{sfx('click')}catch(e){}};
  const toque=e=>{if(e&&e.type==='keydown'&&!['Escape',' ','Enter'].includes(e.key))return;if(e){e.preventDefault();e.stopPropagation()}audio();
