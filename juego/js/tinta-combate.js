@@ -95,9 +95,9 @@ function numeroT(v,col,crit){const id=v+col+(crit?1:0);let n=NUMS_T.get(id);if(n
 
 /* ================= PIEZAS DE LA ESCENA ================= */
 const PIES_T=19;
-function sombraT(g,x,y,w){g.fillStyle=TINTA_N;g.globalAlpha=.78;g.beginPath();g.ellipse(x+2.5,y,w*.6,w*.2+.6,0,0,6.283);g.fill();g.globalAlpha=1}
+function sombraT(g,x,y,w){if(w<=1)return;/* lo que apenas se ve no da sombra */g.fillStyle=TINTA_N;g.globalAlpha=.78;g.beginPath();g.ellipse(x+2.5,y,w*.6,w*.2+.6,0,0,6.283);g.fill();g.globalAlpha=1}
 /* aro de tinta: contorno negro y color encima */
-function aroT(g,x,y,rx,ry,col,an=2,a0=0,a1=6.283){g.lineCap='round';for(const[w,c]of[[an+2,TINTA_N],[an,col]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(x,y,rx,ry,0,a0,a1);g.stroke()}g.lineCap='butt'}
+function aroT(g,x,y,rx,ry,col,an=2,a0=0,a1=6.283){if(!(rx>0&&ry>0))return;g.lineCap='round';for(const[w,c]of[[an+2,TINTA_N],[an,col]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(x,y,rx,ry,0,a0,a1);g.stroke()}g.lineCap='butt'}
 function flechaT(g,p){const y=p.y-34+Math.round(Math.sin(C.t*5)*2)/1.5,e=1.5,tri=(m,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(p.x-(4+m)*e,y-(2.4+m*.7)*e);g.lineTo(p.x+(4+m)*e,y-(2.4+m*.7)*e);g.lineTo(p.x,y+(2.6+m)*e);g.fill()};tri(1.2,TINTA_N);tri(0,'#ffd91a')}
 /* barra de vida en diagonal */
 function barraT(g,x,y,w,v,col,h=2.6){const s=1.2,q=(X,Y,L,A,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(X+s,Y);g.lineTo(X+L+s,Y);g.lineTo(X+L-s,Y+A);g.lineTo(X-s,Y+A);g.fill()};q(x-w/2-1.4,y-1.3,w+2.8,h+2.6,TINTA_N);q(x-w/2,y,w,h,'#3a3348');if(v>0)q(x-w/2,y,w*limT(v),h,col)}

@@ -1194,6 +1194,13 @@ const PRUEBAS={
   const sin=await p.evaluate(()=>{C=null;OPC.dialogos=false;combatir(combateDe('jefe',1),()=>{});const e=C.estado;OPC.dialogos=true;return e});afirmar(sin!=='presenta','con las escenas quitadas sale la presentación');
   /* todos los jefes y lugartenientes tienen dibujo para la suya */
   const mal=await p.evaluate(()=>Object.keys(ENEM).filter(k=>ENEM[k].jefe&&!granT(k,330,300)));afirmar(!mal.length,'jefes sin dibujo a página completa: '+mal.join(', '));return p},
+ 'dibujo: ningún combate de ninguna campaña da errores al pintarse':async b=>{const p=await abrir(b);
+  const mal=await p.evaluate(()=>{const E={};OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;LEG.fichas=new Proxy({},{get:()=>1});window.__auto=true;
+   for(const c of['ojorojo','leviatan','enjambre','velo','arca']){nuevaPartida('varo','mula',{campana:c});prepararPartida();
+    for(const s of[1,2,3])for(const t of['planeta','mercante','pecio','elite','jefe']){P.sector=s;P.cap.vida=99;P.nave.casco=99;C=null;combatir({...combateDe(t,s),cuota:99},()=>{});
+     for(let i=0;i<220&&C&&C.pl;i++){C.nivPend=0;C.topeXp=1;if(C.estado!=='fin')C.estado='jugando';C.pl.hp=C.pl.max;try{pasoCombate(1/20);if(C&&i%3===0)dibujaCombate(G)}catch(e){const k=c+' '+t+' '+s+': '+e.message;E[k]=(E[k]||0)+1;G.setTransform(R,0,0,R,0,0)}}}}
+   C=null;return Object.keys(E)});
+  afirmar(!mal.length,mal.length+' combates con errores: '+mal.slice(0,4).join(' | '));return p},
  'cinemáticas en viñetas: las páginas pasan, se vuelve atrás, se saltan y todas las películas tienen las suyas':async b=>{const p=await abrir(b);await partida(p);
   const abre=k=>p.evaluate(k=>{window.CMC=null;window.__fin=0;cinematicaA1(()=>{window.__fin++},{peli:k})},k);
   await abre('a2');await p.waitForFunction(()=>window.CMC&&CMC.PG.length&&CMC.PG[0].every(v=>v.lista),null,{timeout:30000});
