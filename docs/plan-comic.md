@@ -1,6 +1,6 @@
 # El juego entero, en cómic: «tinta negra»
 
-Nacho eligió el estilo cómic para los combates el 25-12-2026 (`herramientas/combate/estilos.html`, opción C) y, para todo lo demás, la **opción B, «tinta negra»** (`herramientas/comic/menus.html`). Pidió hacer todas las fases seguidas, sin paradas. **Está hecho entero en la versión 0.63.0.**
+Nacho eligió el estilo cómic para los combates el 25-12-2026 (`herramientas/combate/estilos.html`, opción C) y, para todo lo demás, la **opción B, «tinta negra»** (`herramientas/comic/menus.html`). Pidió hacer todas las fases seguidas, sin paradas. **Está hecho entero en la versión 0.63.1.**
 
 La rama **`salvavidas-antes-del-comic`** guarda el juego como estaba antes (0.62.2): no se toca.
 

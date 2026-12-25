@@ -455,3 +455,5 @@ body.tactil #ui #inicio button.ini-op{min-height:max(4.1cqw,32px)}
 @container (max-width:900px){#ui .opciones .cab-opc h3{margin-bottom:2.6cqw}#ui .controles .opc-pie{position:sticky;bottom:-1cqw;z-index:2;background:var(--n);padding:.7cqw 0 1cqw}.ayuda .ay-cab{padding-bottom:1.9cqw}#ui .lado-mapa .acciones .tecla{text-align:center;padding:0 1.1cqw}#ui .lado-mapa .acciones .tecla.on{flex:1.5;font-size:14px;padding:0 1.1cqw}}
 @container (max-width:900px){#ui .est-lado .est-fila{flex-wrap:nowrap;padding-left:2.4cqw}#ui .est-lado .est-fila .fila{flex-wrap:nowrap;flex:none}#ui .vista.est .tabs{flex-wrap:nowrap;gap:0;justify-content:space-between;padding-right:3cqw}#ui .vista.est .tabs button{padding:0 0 .35cqw;font-size:max(1.9cqw,12.5px)}}
 @container (max-width:900px){#ui .item.dos>.fila{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:.5cqw}#ui .item.dos>.fila button{padding-left:.6cqw;padding-right:.6cqw}}
+/* el título, siempre por delante del dibujo del destino */
+.lado-mapa .losa h2,.lado-mapa .losa .lbl{position:relative;z-index:1}
