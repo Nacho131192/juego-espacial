@@ -42,7 +42,7 @@ node pruebas/ejecutar.js combate        solo las que contienen «combate»
 npm run pruebas:lento                   además, tiempo de los escenarios con la CPU 4 veces más lenta
 ```
 
-En GitHub se ejecutan solas en cada subida a `main` (pestaña Actions).
+En GitHub se ejecutan solas en cada subida a `main` (pestaña Actions), repartidas en cuatro tandas a la vez (`--parte=1/4`…).
 
 ### Adaptación a pantallas
 

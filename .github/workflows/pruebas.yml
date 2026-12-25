@@ -7,6 +7,11 @@ jobs:
   pruebas:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # cuatro tandas a la vez: todas seguidas tardaban casi 19 minutos, al borde del límite
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -14,4 +19,4 @@ jobs:
           node-version: 20
       - run: npm install
       - run: npx playwright install --with-deps chromium
-      - run: npm run pruebas
+      - run: node pruebas/ejecutar.js --parte=${{ matrix.parte }}/4

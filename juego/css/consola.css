@@ -714,7 +714,7 @@ body.sinscan .mapa .crt-capa::after{background:linear-gradient(165deg,rgba(255,2
 .lado-mapa.con-cond{gap:.6cqw}.lado-mapa.con-cond .ico .crt{height:4.8cqw}.lado-mapa.con-cond .ico canvas{height:3.9cqw!important}.lado-mapa.con-cond h2{font-size:max(2.3cqw,15px)}.lado-mapa.con-cond .costes{gap:.3cqw .8cqw}.lado-mapa.con-cond .acciones{gap:.5cqw}
 @container (max-width:900px){
  .lado-mapa .acciones{position:sticky;bottom:-1cqw;margin-bottom:-1cqw;padding:.6cqw 0 1cqw;background:linear-gradient(180deg,transparent,#161b22 22%);flex-direction:row}
- .lado-mapa .acciones .tecla{flex:1}.lado-mapa .acciones [data-a=desel]{flex:0 0 38%}
+ .lado-mapa .acciones .tecla{flex:1}.lado-mapa .acciones [data-a=desel]{/* al menos lo que mida su texto: cambia con las letras de cada sistema */flex:0 0 auto;min-width:38%}
  .lado-mapa.con-cond>.lbl:first-child,.lado-mapa.con-cond .col>p:not(.vi):not(.oro){display:none}
  .lado-mapa.con-cond .cond{padding:.4cqw .6cqw}.lado-mapa.con-cond .costes{gap:0 .8cqw}
  #ui .lado-mapa .acciones .tecla{padding:0 .4cqw;text-align:center}
