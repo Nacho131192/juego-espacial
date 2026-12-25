@@ -44,8 +44,18 @@ function bordePol(X,Y,a,m,hor){let best=m,nx=0,ny=0;for(let i=0,j=a.length-2;i<a
 /* ruido suave para los materiales */
 const h2r=(x,y)=>{let n=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
 const ruidoR=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),a=h2r(xi,yi),b=h2r(xi+1,yi),c=h2r(xi,yi+1),d=h2r(xi+1,yi+1);return a+(b-a)*u+(c+(d-c)*u-a-(b-a)*u)*v};
-/* interruptores del motor (para comparar en las maquetas): materiales y sombras arrojadas */
-const MOTOR={mat:true,somb:true};
+/* ---------- tinta ----------
+   Desde la 0.63.0 todo se dibuja como un cómic (docs/plan-comic.md). Las reglas de arriba siguen mandando en la forma y el volumen; encima:
+   a. el color va plano, en tres tonos por pieza (luz, color y sombra), sin grano ni tramado, y con más saturación;
+   b. por fuera corre un contorno de tinta de 3 píxeles reales, que cabe en el margen de siempre: ningún dibujo cambia de tamaño;
+   c. donde una pieza tapa a otra hay una línea de tinta; en los dibujos ampliados (P.esc) la línea y el contorno engordan con ellos.
+   MOTOR.tinta=false devuelve el dibujo de antes (para comparar en las maquetas). */
+const TINTA_N='#0a0810';
+const MOTOR={mat:true,somb:true,tinta:true};
+const VIVOS={};/* el color, con más tinta: los grises apenas cambian y los tonos medios se separan */
+const vivoC=c=>VIVOS[c]||(VIVOS[c]=(([h,s,l])=>{const piel=h>=10&&h<=38&&l>.42&&s>.2,q=s<.12?s*1.15:piel?Math.min(.8,s*1.08):Math.min(.92,s*1.42+.03);return hsl2hex(h,q,Math.max(.05,Math.min(.95,l<.5?l*1.08+.012:l+.02)))})(rgb2hsl(hex(c))));
+const RAMPT={};/* sombra, color, luz y brillo */
+const rampaT=c=>RAMPT[c]||(RAMPT[c]=(([h,s,l])=>[[toward(h,265,h>=10&&h<=38?14:26),s*(h>=10&&h<=38&&l>.42?.7:.95),l*.5],[toward(h,265,h>=10&&h<=38?5:10),s*(h>=10&&h<=38&&l>.42?.82:1),l*.76],[h,s,l],[toward(h,52,12),s*.96,Math.min(.97,l+(1-l)*.26)],[toward(h,52,18),s*.8,Math.min(.985,l+(1-l)*.56)]].map(v=>hex(hsl2hex(...v))))(rgb2hsl(hex(vivoC(c)))));
 function raster(w,h,P,flash=false){const W2=(w+2)*R,H2=(h+2)*R,N=W2*H2,id=new Int16Array(N).fill(-1),tv=new Float32Array(N),E=P.esc||1,EG=Math.sqrt(E);let smax=0;
  P.forEach((p,k)=>{const o=typeof p[p.length-1]==='object'&&!Array.isArray(p[p.length-1])?p[p.length-1]:{};p.o=o;p.c=o===p[p.length-1]?p[p.length-2]:p[p.length-1];
   let x0,y0,x1,y1,hor=1;const t=p[0];
@@ -53,7 +63,7 @@ function raster(w,h,P,flash=false){const W2=(w+2)*R,H2=(h+2)*R,N=W2*H2,id=new In
   else if(t==='p'){const a=p[1];x0=1e9;y0=1e9;x1=-1e9;y1=-1e9;let ar=0;for(let i=0,j=a.length-2;i<a.length;j=i,i+=2){x0=Math.min(x0,a[i]);x1=Math.max(x1,a[i]);y0=Math.min(y0,a[i+1]);y1=Math.max(y1,a[i+1]);ar+=a[j]*a[i+1]-a[i]*a[j+1]}hor=ar>0?-1:1}
   else{const r=p[5]/2+1;x0=Math.min(p[1],p[3])-r;x1=Math.max(p[1],p[3])+r;y0=Math.min(p[2],p[4])-r;y1=Math.max(p[2],p[4])+r}
   p.sm=(x1-x0)*(y1-y0)<=4.5;const fino=o.n||p.sm,vol=!fino&&o.t==null,rc=t==='r'?(o.rr??(fino?0:Math.min(1.4,Math.min(x1-x0,y1-y0)*.38))):0;
-  const mat=MOTOR.mat&&!flash&&vol&&!o.glow?(o.m||'liso'):null,sem=k*7.3;p.sl=fino||o.glow?0:(o.s??.7)*R*E;if(p.sl>smax)smax=p.sl;
+  const mat=MOTOR.mat&&!MOTOR.tinta&&!flash&&vol&&!o.glow?(o.m||'liso'):null,sem=k*7.3;p.sl=fino||o.glow?0:(o.s??.7)*R*E;if(p.sl>smax)smax=p.sl;
   for(let j=Math.max(0,Math.floor(y0*R));j<Math.min(h*R,Math.ceil(y1*R));j++)for(let i=Math.max(0,Math.floor(x0*R));i<Math.min(w*R,Math.ceil(x1*R));i++){const X=(i+.5)/R,Y=(j+.5)/R;let ins=false,l=.5;
    const u=(X-x0)/(x1-x0||1),v=(Y-y0)/(y1-y0||1);
    if(t==='r'){ins=X>=x0&&X<x1&&Y>=y0&&Y<y1;
@@ -75,6 +85,7 @@ function raster(w,h,P,flash=false){const W2=(w+2)*R,H2=(h+2)*R,N=W2*H2,id=new In
      else l+=(ruidoR(A*1.3+sem,B*1.3)-.5)*.14}
     const n=(j+R)*W2+i+R;id[n]=k;tv[n]=o.t!=null?o.t:l}}});
  const[c,x]=cv2(w+2,h+2),im=x.createImageData(W2,H2),d=im.data,G=k=>P[k].o.g??k,O=hex(OUT),SO={};
+ if(MOTOR.tinta){entinta(W2,H2,id,tv,d,P,G,E,flash);x.putImageData(im,0,0);return c}
  /* contorno tintado: el tono más oscuro de la pieza, mezclado con el negro del contorno */
  const selOut=k=>SO[k]||(SO[k]=(r=>[(r[0]+O[0]*1.4)/2.4|0,(r[1]+O[1]*1.4)/2.4|0,(r[2]+O[2]*1.4)/2.4|0])(ramp(P[k].c)[0]));
  const tapa=(q,k)=>q>k&&G(q)!==G(k)&&!P[q].o.glow&&!P[q].o.n&&!P[q].sm;
@@ -97,6 +108,23 @@ function raster(w,h,P,flash=false){const W2=(w+2)*R,H2=(h+2)*R,N=W2*H2,id=new In
    col=RP[Math.max(0,Math.min(5,ti))]}
   if(col){const a=n*4;if(flash){d[a]=d[a+1]=d[a+2]=255}else{d[a]=col[0];d[a+1]=col[1];d[a+2]=col[2]}d[a+3]=255}}
  x.putImageData(im,0,0);return c}
+/* el acabado a tinta de raster(): id dice qué pieza hay en cada punto y tv su luz */
+function entinta(W2,H2,id,tv,d,P,G,E,flash){const TN=hex(TINTA_N),N=W2*H2,gr=Math.max(1,Math.round(Math.sqrt(E)*1.15)),dentro=Math.round((E-1)*1.1),pon=(n,c)=>{const a=n*4;d[a]=c[0];d[a+1]=c[1];d[a+2]=c[2];d[a+3]=255};
+ const tapa=(q,k)=>q>k&&G(q)!==G(k)&&!P[q].o.glow&&!P[q].o.n&&!P[q].sm,DISCO=[];for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++)if(x*x+y*y<=10&&(x||y))DISCO.push([x,y]);
+ for(let j=0;j<H2;j++)for(let i=0;i<W2;i++){const n=j*W2+i,k=id[n];
+  if(k<0){let q=0;for(const[x,y]of DISCO){const X=i+x,Y=j+y;if(X<0||Y<0||X>=W2||Y>=H2)continue;const m=id[Y*W2+X];if(m>=0&&!P[m].o.glow){q=2;break}if(m>=0&&x*x+y*y<3)q=1}if(q)pon(n,TN);continue}
+  if(flash){pon(n,[255,255,255]);continue}
+  const p=P[k],o=p.o;
+  if(o.glow){pon(n,id[n-1]===k&&id[n+1]===k&&id[n-W2]===k&&id[n+W2]===k?nucleo(vivoC(p.c)):hex(vivoC(p.c)));continue}
+  /* en los dibujos ampliados el contorno crece hacia dentro */
+  if(dentro>0){let b=false;for(let s=1;s<=dentro&&!b;s++)b=id[n-s]<0||id[n+s]<0||id[n-s*W2]<0||id[n+s*W2]<0;if(b){pon(n,TN);continue}}
+  let ti,junta=false;for(let s=1;s<=gr&&!junta;s++)for(const m of[n-s,n+s,n-s*W2,n+s*W2])if(tapa(id[m],k)){junta=true;break}
+  if(junta&&!p.sm&&!o.n){pon(n,TN);continue}
+  const l=tv[n],RP=rampaT(p.c);
+  if(o.t!=null)ti=o.t<.2?0:o.t<.45?1:o.t<.68?2:o.t<.88?3:4;
+  else{ti=l>.98?4:l>.7?3:l>.36?2:1;
+   /* sombra arrojada, de un solo escalón */if(MOTOR.somb&&!o.n&&!p.sm&&ti>0){const L=Math.min(12*E,60);for(let s=2;s<=L;s++){const dx=Math.round(s*.7);if(i<dx||j<s)break;const q=id[n-s*W2-dx];if(q>=0&&tapa(q,k)&&s<=P[q].sl){ti=Math.max(0,ti-1);break}}}}
+  pon(n,RP[ti])}}
 const T=(P,dx,dy)=>P.map(p=>{const q=[...p];if(q[0]==='p')q[1]=q[1].map((v,i)=>v+(i%2?dy:dx));else{q[1]+=dx;q[2]+=dy;if(q[0]==='l'){q[3]+=dx;q[4]+=dy}}return q});
 const RE=(P,map)=>P.map(p=>p.map(v=>typeof v==='string'&&map[v]?map[v]:v));
 function light(x,W0,H0,pools0,vign=.35){const r=x.canvas._r||1,W=W0*r,H=H0*r,im=x.getImageData(0,0,W,H),d=im.data;
@@ -123,7 +151,7 @@ const SC=(P,k)=>conEsc(P.map(p=>{const q=[...p];if(q[0]==='p')q[1]=q[1].map(v=>v
 
 /* sobriedad: baja la saturación de un sprite (los brillos se respetan) */
 const SOBC={};const sobC=(c,k)=>SOBC[c+k]||(SOBC[c+k]=(([h,s,l])=>hsl2hex(h,s*k,l))(rgb2hsl(hex(c))));
-const SOB=(P,k=.78)=>P.map(p=>p.some(v=>v&&typeof v==='object'&&!Array.isArray(v)&&v.glow)?p:p.map(v=>typeof v==='string'&&v[0]==='#'?sobC(v,k):v));
+const SOB=(P,k=.78)=>MOTOR.tinta?P:P.map(p=>p.some(v=>v&&typeof v==='object'&&!Array.isArray(v)&&v.glow)?p:p.map(v=>typeof v==='string'&&v[0]==='#'?sobC(v,k):v));
 const rS=(w,h,P,k=.7)=>raster(w,h,SOB(P,k));const rICN=I=>rS(I[0],I[1],I[2]);
 
 /* opacidad de un fogonazo a pantalla completa: con «Menos destellos» se queda en un velo */

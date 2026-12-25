@@ -3,7 +3,7 @@ const UI=document.getElementById('ui');
 let escena='titulo',ACC={},alEsc=null,IMGS=[];
 const im=(c,w)=>{if(w)c.style.width=w+'cqw';IMGS.push(c);return`<i data-im="${IMGS.length-1}"></i>`};
 const ponerImgs=el=>{el.querySelectorAll('[data-im]').forEach(n=>n.replaceWith(IMGS[+n.dataset.im]))};
-function render(html,acc={},esc=null){/* un consejo del tutorial no sobrevive a un cambio de pantalla */if(typeof CONSJ!=='undefined'&&CONSJ&&CONSJ.esc!==escena)cerrarConsejo();document.body.classList.toggle('sinscan',OPC.escaneo===false);UI.innerHTML=html;ponerImgs(UI);IMGS=[];ACC=acc;alEsc=esc}
+function render(html,acc={},esc=null){/* un consejo del tutorial no sobrevive a un cambio de pantalla */if(typeof CONSJ!=='undefined'&&CONSJ&&CONSJ.esc!==escena)cerrarConsejo();acento();UI.innerHTML=html;ponerImgs(UI);IMGS=[];ACC=acc;alEsc=esc}
 function modal(html,acc={},clase='modal panel'){if(typeof CONSJ!=='undefined'&&CONSJ)cerrarConsejo();const d=document.createElement('div');d.className='capa';d.innerHTML=`<div class="${clase}">${html}</div>`;ponerImgs(d);IMGS=[];UI.appendChild(d);Object.assign(ACC,acc);const f=d.querySelector('button:not([disabled])');f&&f.focus();return d}
 const cerrarModales=()=>UI.querySelectorAll('.capa').forEach(c=>c.remove());
 UI.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b._toque&&performance.now()-b._toque<900)return;audio();sfx('click');const f=ACC[b.dataset.a];f&&f(b.dataset.v,b)});
