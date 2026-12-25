@@ -351,3 +351,6 @@ body.txt-grande .ev-lam figcaption .lbl{font-size:calc(max(1.3cqw,10px)*var(--g1
 @container (max-width:900px){
 body.txt-grande #ui .lado-mapa .acciones .tecla.on{font-size:calc(14px*var(--g1,1.22))}
 }
+@container (max-width:900px){
+body.txt-grande #ui .vista.est .tabs button{font-size:calc(max(1.9cqw,12.5px)*var(--g2,1.12))}
+}
