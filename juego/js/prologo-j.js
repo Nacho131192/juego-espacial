@@ -365,8 +365,8 @@ function partir(g,t,max){const out=[];let l='';for(const w of t.split(' ')){cons
 function tecla(g,x,y,t){g.font='10px "Jersey 10"';const w=Math.max(12,Math.ceil(g.measureText(t).width)+8);figT(g,[x+2,y,x+w,y,x+w-2,y+11,x,y+11]);g.fillStyle='#050409';g.fill();g.fillStyle='#ffd91a';g.textAlign='center';g.fillText(t,x+w/2,y+8.6);g.textAlign='left';return w}
 /* la línea pequeña de debajo: el control. Devuelve su ancho; con `pinta` a false solo mide */
 function control(g,x,y,ctrl,pinta){let w=0;const f='10px "Jersey 10"',txt=t=>{g.font=f;const a=g.measureText(t).width;if(pinta){g.fillStyle='#5a5268';g.fillText(t,x+w,y+8.6)}w+=a},tk=t=>{if(pinta)w+=tecla(g,x+w,y,t)+1.4;else{g.font=f;w+=Math.max(12,Math.ceil(g.measureText(t).width)+8)+1.4}};
- if(ctrl==='mov'){if(TACTIL)txt('Arrastra el dedo');else if(PAD.on)txt('Mueve la palanca');else{for(const a of['arr','izq','aba','der'])tk(aFrase(nomTecla(teclaDe(a))));w+=3;txt('o flechas')}}
- else if(ctrl==='hab'){if(TACTIL)txt('Toca el botón redondo');else tk(aFrase(etiquetaCtl('hab')))}
+ if(ctrl==='mov'){if(TACTIL&&!PAD.on)txt(document.body.classList.contains('bandas')?`Arrastra el círculo de la ${OPC.zurdo?'derecha':'izquierda'}`:'Arrastra el dedo por la pantalla');else if(PAD.on)txt('Mueve la palanca');else{for(const a of['arr','izq','aba','der'])tk(aFrase(nomTecla(teclaDe(a))));w+=3;txt('o flechas')}}
+ else if(ctrl==='hab'){if(TACTIL&&!PAD.on)txt('Toca el botón amarillo');else tk(aFrase(etiquetaCtl('hab')))}
  else txt(aFrase(ctrl));return w}
 /* bocadillo de cómic: blanco, de canto redondo y con el nombre en una tira amarilla */
 function globoT(g,x,y,w,h,punta){const forma=()=>{g.beginPath();g.roundRect(x,y,w,h,7)};g.lineJoin='round';g.strokeStyle='#050409';g.lineWidth=4;forma();g.stroke();figT(g,punta);g.stroke();g.fillStyle='#ffffff';forma();g.fill();figT(g,punta);g.fill()}
@@ -468,8 +468,8 @@ function jugar(cfg,cb){cerrarModales();escena='combate';iniciarCombate({...cfg},
 /* prologoJugable(fin): J1 → A2 (primera parte) → J2 → A2 (segunda parte) → fin(). «Saltar el prólogo» (en la pausa) lleva a lo que quede de A2 */
 window.prologoJugable=function(fin){cargaVocesJ();let entero=1;
  const cierra=()=>{MUS.forzado=null;if(P){P.cap.vida=statsCap(P).vidaMax;P.nave.casco=cascoMax(P);P.trip.forEach(c=>c.ko=0)}
-  /* quien ha jugado la huida entera ya sabe lo que cuentan los consejos de combate: no se le repiten */
-  if(entero){LEG.consejos=[...new Set([...(LEG.consejos||[]),'combate','duelo'])];guardarLegado()}fin()};
+  /* quien ha jugado la huida entera ya sabe moverse, coger el botín y usar la habilidad: los consejos de combate solo le cuentan lo demás (campana.js) */
+  if(entero){LEG.huida=1;guardarLegado()}fin()};
  const j2=()=>jugar(J2,r=>{if(r.cfg.saltado)entero=0;cinematica('a2b',cierra,cierra)});
  MUS.forzado='prologo';MUS.intForzado=3;
  jugar(J1,r=>{MUS.forzado=null;if(r.cfg.saltado){entero=0;cinematica('a2',cierra,cierra);return}cinematica('a2a',j2,j2)})};

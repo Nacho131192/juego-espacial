@@ -25,14 +25,16 @@ function cambiaTecla(a,k){k=k.toLowerCase();if(k==='escape'||!ACCIONES[a])return
  OPC.teclas={...(OPC.teclas||{}),[a]:k};if(otra)OPC.teclas[otra]=antes;guardarOpc();for(const t in TECLAS)TECLAS[t]=0;return true}
 /* pantalla de controles: se toca una acción y se pulsa la tecla nueva */
 let ESPERA_T=null;
-function irControles(volver){let sel=null;
+function irControles(volver){let sel=null,teclas=!TACTIL;
  const fila=a=>`<button class="fila-tecla${sel===a?' on':''}" data-a="cambia" data-v="${a}"><span>${ACCIONES[a][0]}</span><span class="tk">${sel===a?'Pulsa una tecla…':nomTecla(teclaDe(a))}</span>${ACCIONES[a][2].length?`<span class="tk fija">o ${ACCIONES[a][2].map(k=>FLECHA[k]||nomTecla(k)).join(' o ')}</span>`:'<span></span>'}</button>`;
  const M=[['Palanca izquierda o cruceta','Mover'],['A','Habilidad'],['X','Pulso de la llave'],['LB y RB','Postura anterior y siguiente'],['Start','Pausa'],['En los menús','A elige, B vuelve, LB y RB cambian pestaña']];
+ /* con el dedo: lo que hay en pantalla y para qué sirve. En una pantalla táctil sale esto, y las teclas, con su botón (hay tabletas con teclado) */
+ const D=[['Arrastra el dedo','Mover. Sale una palanca donde lo apoyes'],['Botón amarillo','Habilidad, cuando está lleno'],['Fuego, Defensa y Huida','Postura de la nave'],['Botón dorado','Pulso de la llave (El Arca)'],['Dos barras','Pausa'],['Tus armas','Disparan solas']];
  const html=()=>`<div class="cab-opc"><h3>Controles</h3></div>
-  <div class="ctl-cuerpo"><div class="chapa ctl-lista"><span class="lbl">Teclado · toca una para cambiarla</span><div class="ctl-dos">${Object.keys(ACCIONES).map(fila).join('')}</div></div>
+  <div class="ctl-cuerpo">${teclas?'':`<div class="chapa ctl-mando ctl-dedo"><span class="lbl">Con el dedo</span><div class="ctl-tres">${D.map(([b,t])=>`<div class="ctl-m"><span class="tk">${b}</span><span>${t}</span></div>`).join('')}</div></div>`}${teclas?`<div class="chapa ctl-lista"><span class="lbl">Teclado · toca una para cambiarla</span><div class="ctl-dos">${Object.keys(ACCIONES).map(fila).join('')}</div></div>`:''}
    <div class="chapa ctl-mando"><span class="lbl">Mando${PAD.id?' · conectado':' · conéctalo y pulsa un botón: se activa solo'}</span><div class="ctl-tres">${M.map(([b,t])=>`<div class="ctl-m"><span class="tk">${b}</span><span>${t}</span></div>`).join('')}</div></div></div>
-  <div class="opc-pie"><button class="sec" data-a="serie">Volver a las de serie</button><button class="tecla on" data-a="listo" style="margin-left:auto"><span class="led on"></span>Listo<span class="k2">Esc</span></button></div>`;
- const suelta=()=>{sel=null;ESPERA_T=null},capa=modal(html(),{cambia:v=>{sel=sel===v?null:v;ESPERA_T=sel?k=>{if(k!=='escape')cambiaTecla(sel,k);const a=sel;suelta();pinta(a)}:null;pinta(v)},serie:()=>{delete OPC.teclas;guardarOpc();suelta();pinta()},
+  <div class="opc-pie">${TACTIL?`<button class="sec" data-a="teclas">${teclas?'Con el dedo':'Teclado'}</button>`:''}${teclas?'<button class="sec" data-a="serie">Volver a las de serie</button>':''}<button class="tecla on" data-a="listo" style="margin-left:auto"><span class="led on"></span>Listo<span class="k2">Esc</span></button></div>`;
+ const suelta=()=>{sel=null;ESPERA_T=null},capa=modal(html(),{cambia:v=>{sel=sel===v?null:v;ESPERA_T=sel?k=>{if(k!=='escape')cambiaTecla(sel,k);const a=sel;suelta();pinta(a)}:null;pinta(v)},teclas:()=>{teclas=!teclas;suelta();pinta();const b=capa.querySelector('[data-a="teclas"]');b&&b.focus({preventScroll:true})},serie:()=>{delete OPC.teclas;guardarOpc();suelta();pinta()},
   listo:()=>{suelta();capa.remove();alEsc=esc0;volver&&volver()}},'modal panel k opciones controles'),esc0=alEsc;
  const pinta=foco=>{capa.firstChild.innerHTML=html();const b=foco&&capa.querySelector(`[data-v="${foco}"]`);b&&b.focus({preventScroll:true})};
  alEsc=()=>{if(sel){suelta();pinta()}else ACC.listo()}}

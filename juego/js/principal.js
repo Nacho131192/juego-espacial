@@ -26,7 +26,9 @@ function joyPon(e){JOY={id:e.pointerId,x0:e.clientX,y0:e.clientY,dx:0,dy:0};
  MANDO.style.left=e.clientX+'px';MANDO.style.top=e.clientY+'px';MANDO.classList.add('on');POMO.style.transform=''}
 function joyMueve(e){if(!JOY||e.pointerId!==JOY.id)return;const R=radioJoy();let dx=e.clientX-JOY.x0,dy=e.clientY-JOY.y0,d=Math.hypot(dx,dy);
  if(d>R*1.6){/* el mando sigue al dedo si se aleja mucho */const k=(d-R*1.6)/d;JOY.x0+=dx*k;JOY.y0+=dy*k;MANDO.style.left=JOY.x0+'px';MANDO.style.top=JOY.y0+'px';dx=e.clientX-JOY.x0;dy=e.clientY-JOY.y0;d=Math.hypot(dx,dy)}
- JOY.dx=dx;JOY.dy=dy;const c=Math.min(d,R)/(d||1);POMO.style.transform=`translate(${dx*c}px,${dy*c}px)`}
+ JOY.dx=dx;JOY.dy=dy;if(!LEG.dedo&&d>R*.6)yaSabeMover();const c=Math.min(d,R)/(d||1);POMO.style.transform=`translate(${dx*c}px,${dy*c}px)`}
+/* la primera vez que se arrastra la palanca, sobra la ayuda que dice cómo */
+function yaSabeMover(){LEG.dedo=1;guardarLegado();const e=UI.querySelector('.hud .br .solo-tactil');if(e)e.remove()}
 function joyQuita(e){if(JOY&&(!e||e.pointerId===JOY.id)){JOY=null;MANDO.classList.remove('on')}}
 LZ.addEventListener('pointerdown',e=>{audio();if(e.pointerType==='touch'&&!TACTIL)ponTactil(true);const[x,y]=aLienzo(e);
  if(escena==='combate'){LZ.setPointerCapture(e.pointerId);if(e.pointerType==='touch'){if(!JOY)joyPon(e)}else PUNT=[x,y]}

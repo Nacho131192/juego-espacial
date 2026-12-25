@@ -681,7 +681,7 @@ body.con-mando #lienzo{cursor:none}
 #banda-i{left:0}#banda-d{right:0}
 body.bandas[data-esc=combate] .banda{display:flex}
 body.bandas.zurdo #banda-i{left:auto;right:0}body.bandas.zurdo #banda-d{right:auto;left:0}
-body.bandas .hud .hab,body.bandas .hud .posturas,body.bandas .hud .pausa,body.bandas .hud .br{display:none!important}
+body.bandas .hud .hab,body.bandas .hud .posturas,body.bandas .hud .pausa{display:none!important}
 .banda [data-b]{box-sizing:border-box;touch-action:none;cursor:pointer;text-align:center;color:#ece6da;font:600 11px/1.1 "IBM Plex Sans Condensed",sans-serif}
 .bn-pausa{width:48px;height:44px;display:flex;align-items:center;justify-content:center;gap:5px;background:var(--n1);border:0}
 .bn-pausa i{width:5px;height:16px;background:#dcd6ca}

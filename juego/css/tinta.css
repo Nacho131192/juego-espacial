@@ -179,6 +179,8 @@ body{background:#000}
 .hud .combo{font-size:max(1.35cqw,10px);color:var(--vi);align-self:flex-end}
 .hud .sin{top:11.4cqw;left:1.4cqw;font-size:max(1.2cqw,9.5px);gap:.45cqw}.hud .sin span{background:none;border:0;padding:0 0 0 .85cqw;position:relative;color:#e3deee}.hud .sin span::before{content:"";position:absolute;left:0;top:0;bottom:0;width:.4cqw;background:var(--ce);transform:skewX(-16deg);box-shadow:0 0 0 max(.18cqw,1px) #000}.hud.en-nave .sin{top:12.6cqw}
 .hud .br{color:#d5cfe4;font-size:max(1.25cqw,10px)}
+/* con el dedo, la ayuda va abajo y en el centro: a la derecha está el botón de la habilidad */
+body.tactil #ui .hud .br{left:18cqw;right:26cqw;bottom:1.4cqw;text-align:center;font-size:max(1.7cqw,12px);color:#fff;pointer-events:none}
 #ui .hud .hab{background:none;border:0;box-shadow:none;clip-path:none;padding:0;color:#fff;gap:.55cqw 1.1cqw;font:400 max(1.75cqw,12px)/1 "Jersey 10",sans-serif;flex-direction:row-reverse;right:1.4cqw;bottom:3.6cqw}
 #ui .hud .hab .rel{display:grid;place-items:center;width:6cqw;height:6cqw;border:0;background:radial-gradient(circle,#100d17 0 57%,#0000 59%),conic-gradient(var(--y) calc(var(--c,1)*360deg),var(--n3) 0);box-shadow:0 0 0 .34cqw #000}.hud .hab .rel canvas{width:3.5cqw;height:auto;filter:grayscale(.7) brightness(.7)}
 #ui .hud .hab.lista .rel{background:var(--y);animation:none;box-shadow:0 0 0 .34cqw #000,0 0 0 .7cqw #fff}#ui .hud .hab.lista .rel canvas{filter:none}#ui .hud .hab b{color:var(--y);display:inline-block;text-transform:lowercase}#ui .hud .hab b::first-letter{text-transform:uppercase}
@@ -445,7 +447,9 @@ body.tactil #ui #inicio button.ini-op{min-height:max(4.1cqw,32px)}
 /* las bandas de los lados, a tinta (van fuera de #juego: los colores, escritos) */
 .banda{background:#050409}.banda [data-b]{font:400 clamp(11px,calc(var(--bw)*.16),15px)/1 "Jersey 10",sans-serif;color:#fff}
 .bn-pausa{background:#1b1626;clip-path:polygon(14% 0,100% 0,86% 100%,0 100%);width:54px}.bn-pausa i{background:#fff;height:17px}
-.bn-palanca{border:3px solid #2b2438;background:#0000}.bn-palanca i{background:#2b2438}
+.bn-palanca{border:3px solid #6b5f8a;background:#0000}.bn-palanca i{background:#6b5f8a}
+/* mientras un consejo señala un control de la banda, los demás se apagan */
+body.senala .banda :is([data-b],.bn-palanca):not(.senalado):not(.senalado *){opacity:.28}.banda .senalado{outline:3px solid #ffd91a;outline-offset:5px}.bn-palanca.senalado{outline-offset:4px;border-color:#fff}.bn-palanca.senalado i{background:#fff}
 .bn-hab,.bn-pulso{width:100%;aspect-ratio:auto;background:none!important;border:0;border-radius:0;gap:9px}
 .bn-hab .rel,.bn-pulso .rel{position:relative;inset:auto;-webkit-mask:none;mask:none;width:min(calc(var(--bw)*.74),82px);aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(circle,#100d17 0 57%,#0000 59%),conic-gradient(#ffd91a calc(var(--c,1)*360deg),#2b2438 0)}
 .bn-pulso .rel{width:min(calc(var(--bw)*.52),56px);background:radial-gradient(circle,#100d17 0 57%,#0000 59%),conic-gradient(#ffb52e calc(var(--c,1)*360deg),#2b2438 0)}

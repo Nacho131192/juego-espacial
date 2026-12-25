@@ -754,7 +754,8 @@ const PRUEBAS={
   await combatir(p,'combateDe("pecio",1)');
   Object.assign(r,await p.evaluate(()=>{const v={},g0=grito,gr=[];grito=(k,t)=>{gr.push(k);return g0(k,t)};const reset=()=>{C.en=[];C.eb=[];C.spawn=999;C.timer=99;C.pl.hp=C.pl.max=9999;C.pl.x=CW/2;C.pl.y=CH/2;C.tractor=null};
    const paso=(n,f)=>{for(let i=0;i<n;i++){C.timer=99;C.spawn=999;C.pl.hp=9999;pasoCombate(1/60);if(f)f()}};
-   reset();const e=spawnEn('espina',C.pl.x+80,C.pl.y);paso(3);v.espinaSeDivide=C.en.filter(q=>q.k==='espina'&&q.menor).length===3;
+   /* se cuentan los trozos que salen, no los que quedan: un caza puede cargarse uno en el mismo instante */
+   reset();const sp0=spawnEn;let tr=0;spawnEn('espina',C.pl.x+80,C.pl.y);spawnEn=(k,...x)=>{if(k==='espina')tr++;return sp0(k,...x)};paso(3);spawnEn=sp0;v.espinaSeDivide=tr===3;
    reset();const c=spawnEn('corbeta',C.pl.x+220,C.pl.y-80);c.hp=c.max=9999;c.tr=0;paso(60,()=>{if(C.tractor)v.corbetaAtrapa=1});grito=g0;v.gritosEsp=gr;return v}));
   r.gritos=[...new Set([...r.gritos,...r.gritosEsp])];
   for(const k of['astillaTres','prismaDevuelve','lenteApunta','lenteRayo','cerradoNoDana','abiertoDana','fantasmaInvisible','fantasmaCerca','crioFrena','cientificoHuye','espinaSeDivide','corbetaAtrapa'])afirmar(r[k],'un enemigo del Velo no hace lo suyo ('+k+'): '+JSON.stringify(r));
@@ -1630,8 +1631,29 @@ const PRUEBAS={
   await p.evaluate(()=>sim(()=>C.estado==='fin',200));await esperar(900);
   afirmar(await p.evaluate(()=>escena==='mapa'&&!C&&LEG.prologo===1&&!document.querySelector('.resultados')),'al acabar J2 no se llega al mapa');
   afirmar(await p.evaluate(c=>P.rec.cr>=c&&c>120&&P.rec.chatarra>40&&P.cap.nivel===2&&P.cap.vida===statsCap(P).vidaMax&&P.nave.casco===cascoMax(P),cr),'el botín y el nivel del prólogo no se conservan');
-  afirmar(await p.evaluate(()=>LEG.consejos.includes('combate')&&LEG.consejos.includes('duelo')),'tras jugar el prólogo entero se repiten los consejos de combate');
+  /* quien ha jugado la huida ya sabe moverse y usar la habilidad: solo se le cuenta lo que allí no sale */
+  afirmar(await p.evaluate(()=>{LEG.consejos=[];OPC.consejos=true;C=null;const L={};for(const[id,t]of[['combate','mercante'],['duelo','pecio']]){escena='combate';iniciarCombate({...combateDe(t,1),mision:null},()=>{});consejos(id);L[id]=[];while(CONSJ&&L[id].length<9){L[id].push(document.querySelector('#consejo p').textContent);document.querySelector('#consejo [data-k=ok]').click()}}C=null;escena='mapa';OPC.consejos=false;
+   return LEG.huida===1&&L.combate.length===1&&/bajas que pide/.test(L.combate[0])&&L.duelo.length===3&&/cazas/.test(L.duelo[0])&&/posturas/.test(L.duelo[1])||JSON.stringify(L)})===true,'tras el prólogo entero no salen los consejos de lo que no enseña, o se repiten los que sí');
   await p.evaluate(()=>{window.__auto=false;OPC.dialogos=true});return p},
+
+ 'tutorial en el móvil: cada consejo señala un control que se ve, dice cómo moverse, y la ayuda se va al arrastrar':async b=>{let p;
+  for(const[nom,d,ban]of[['alargado',{...devices['iPhone 14 landscape']},1],['sin franjas',{...devices['iPhone SE landscape']},0],['tableta',{...devices['iPad (gen 7) landscape']},0]]){if(p)await p.cerrar();p=await abrir(b,d);
+   const r=await p.evaluate(()=>{const mal=[],J=JUEGO.getBoundingClientRect(),dichos={};OPC.consejos=false;LEG.prologo=1;LEG.consejos=[];LEG.huida=0;LEG.dedo=0;nuevaPartida('varo','mula',{});prepararPartida();
+     const cruza=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
+     for(const[id,t]of[['combate','mercante'],['duelo','pecio']]){LEG.consejos=[];C=null;escena='combate';iniciarCombate({...combateDe(t,1),mision:null},()=>{});document.body.dataset.esc='combate';mideBandas();hudCombate(true);
+      /* la ayuda de abajo: entera, dentro y sin pisar ningún botón */
+      const ay=document.querySelector('.hud .br .solo-tactil'),q=ay&&ay.getBoundingClientRect();if(!q||!q.width)mal.push(id+': falta la ayuda de moverse');else{if(q.left<J.left||q.right>J.right||q.bottom>J.bottom+1)mal.push(id+': la ayuda se sale');for(const s of['#hhab','#hpos'])for(const e of document.querySelectorAll(s))if(e.getClientRects().length&&cruza(q,e.getBoundingClientRect()))mal.push(id+': la ayuda pisa '+s)}
+      OPC.consejos=true;consejos(id);OPC.consejos=false;dichos[id]=[];let n=0;while(CONSJ&&n++<9){const c=document.getElementById('consejo'),k=c.getBoundingClientRect(),txt=c.querySelector('p').textContent,sen=document.querySelector('.senalado')||document.getElementById('resalte'),z=sen.getBoundingClientRect();dichos[id].push(txt);
+       if(k.left<J.left-1||k.right>J.right+1||k.top<J.top-1||k.bottom>J.bottom+1)mal.push(id+' '+n+': el consejo se sale');if(!(z.width>20&&z.height>20&&z.left>=-8&&z.right<=innerWidth+8&&z.top>=-8&&z.bottom<=innerHeight+8))mal.push(id+' '+n+': no señala nada («'+txt.slice(0,30)+'»)');else if(cruza(k,z))mal.push(id+' '+n+': el consejo tapa lo que señala');
+       c.querySelector('[data-k=ok]').click()}
+      if(document.querySelector('.senalado')||document.body.classList.contains('senala'))mal.push(id+': el control se queda marcado')}
+     if(!/arrástralo/.test(dichos.combate[0]))mal.push('no dice cómo moverse: '+dichos.combate[0]);if(dichos.combate.length!==4||dichos.duelo.length!==4)mal.push('faltan consejos: '+dichos.combate.length+' y '+dichos.duelo.length);if(/ratón|flechas|Espacio/.test(JSON.stringify(dichos)))mal.push('habla del teclado');return{mal,bandas:document.body.classList.contains('bandas')}});
+   afirmar(!r.mal.length&&r.bandas===!!ban,nom+': '+JSON.stringify(r));
+   /* al arrastrar el dedo por primera vez, la ayuda desaparece y no vuelve */
+   const f=await p.evaluate(()=>{const ev=(t,x,y)=>LZ.dispatchEvent(new PointerEvent(t,{pointerId:5,pointerType:'touch',clientX:x,clientY:y,bubbles:true}));LZ.setPointerCapture=()=>{};C.estado='jugando';const antes=!!document.querySelector('.hud .br .solo-tactil');ev('pointerdown',200,200);ev('pointermove',290,200);ev('pointerup',290,200);const luego=!!document.querySelector('.hud .br .solo-tactil');hudCombate(true);return antes&&!luego&&!document.querySelector('.hud .br .solo-tactil')&&LEG.dedo===1});afirmar(f,nom+': la ayuda no se va al arrastrar');
+   /* la pantalla de controles empieza por el dedo */
+   const c=await p.evaluate(()=>{C=null;irTitulo();irControles();const mira=()=>[...document.querySelectorAll('.ctl-cuerpo>.chapa .lbl')].map(e=>e.textContent).join(', '),a=mira();document.querySelector('[data-a="teclas"]').click();const b=mira();cerrarModales();return[a,b]});afirmar(/^Con el dedo, Mando/.test(c[0])&&/^Teclado/.test(c[1]),nom+': la pantalla de controles no enseña los del dedo: '+c.join(' | '))}
+  return p},
 
  'prólogo: se juega con cualquier capitán y carguero, y en el móvil':async b=>{let p=await abrir(b);
   /* cada capitán tiene su habilidad: el paso del bruto se supera use la que use */

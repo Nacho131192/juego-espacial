@@ -263,6 +263,7 @@ body.txt-grande .hud .mio span.lg{font-size:calc(max(1.12cqw,8px)*var(--g1,1.22)
 body.txt-grande .hud .combo{font-size:calc(max(1.35cqw,10px)*var(--g1,1.22))}
 body.txt-grande .hud .sin{font-size:calc(max(1.2cqw,9.5px)*var(--g1,1.22))}
 body.txt-grande .hud .br{font-size:calc(max(1.25cqw,10px)*var(--g1,1.22))}
+body.txt-grande.tactil #ui .hud .br{font-size:calc(max(1.7cqw,12px)*var(--g2,1.12))}
 body.txt-grande #ui .hud .hab{font-size:calc(max(1.75cqw,12px)*var(--g2,1.12))}
 body.txt-grande.tactil #ui .hud .pausa{font-size:calc(max(1.7cqw,12px)*var(--g2,1.12))}
 body.txt-grande #ui .hud .ayuda.fosforo{font-size:calc(max(1.8cqw,12px)*var(--g2,1.12))}

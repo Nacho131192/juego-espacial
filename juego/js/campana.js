@@ -249,46 +249,65 @@ EVENTOS.push(
 );
 
 /* ---------- tutorial: consejos la primera vez que ves cada pantalla ---------- */
-/* cada consejo: [destino, texto]. El texto puede ser una función, si depende de la partida o de con qué se juega. Destino: selector de la interfaz, función que da {x,y} del lienzo, o null (centro) */
+/* cada consejo: [destino, texto, si]. El texto puede ser una función, si depende de la partida o de con qué se juega. Destino: selector de la interfaz, función que da {x,y,r} del lienzo
+   o un selector, o null (centro). «si»: función; el consejo solo sale si se cumple */
+/* quien juega la huida entera ya ha aprendido a moverse, a coger el botín y a usar la habilidad (LEG.huida): solo se le cuenta lo que allí no sale */
+const nuevoEn=()=>!LEG.huida;
+/* cómo se mueve uno: con el mando, con el dedo (y dónde) o con el teclado */
+const enBandas=()=>document.body.classList.contains('bandas');
+const comoMover=()=>PAD.on?'Muévete con la palanca.':TACTIL?(enBandas()?`Apoya el pulgar en el círculo de la ${OPC.zurdo?'derecha':'izquierda'} y arrástralo para moverte. También vale en cualquier punto de la imagen.`:'Apoya el dedo en cualquier punto de la imagen y arrástralo: sale una palanca y te mueves hacia donde tires.')
+ :`Muévete con ${['arr','izq','aba','der'].map(a=>nomTecla(teclaDe(a))).join(', ')} o con las flechas. También puedes dejar pulsado el ratón hacia donde quieras ir.`;
+const dondeMover=()=>TACTIL&&!PAD.on&&enBandas()?'.bn-palanca':{x:C.pl.x*ZM,y:C.pl.y*ZM-(C.ship?0:10),r:C.ship?52:30};
+const comoHab=()=>TACTIL?'Toca este botón cuando se ponga amarillo.':'Úsala con '+dichoCtl('hab')+' o tocando este botón cuando se ilumine.';
 const CONSEJOS={
- mapa:[[()=>{const v=vecinos(P.nodo).map(i=>P.mapa.nodos[i]);if(!v[0])return null;const[x,y]=mapaPos(v[0]);return{x,y,r:22}},'Este es el mapa del sector. Los destinos que parpadean están conectados contigo: tócalos para ver qué hay y cuánto cuesta el salto.'],
+ mapa:[[()=>{const v=vecinos(P.nodo).map(i=>P.mapa.nodos[i]);if(!v[0])return null;const[x,y]=mapaPos(v[0]);return{x,y,r:22}},'Este es el mapa del sector. Los destinos con aro blanco están a un salto: tócalos para ver qué hay y cuánto cuesta ir.'],
   ['#persec',()=>pers().n+' te persigue. Cada salto sube esta barra; si llega al 100%, te emboscan.'],
   ['.barra-rec','Tus recursos. Cada salto gasta 1 combustible, raciones según la tripulación y sus sueldos.'],
   ['#btn-nave','Con este botón entras a tu nave: mejoras el exterior y las salas, gestionas el hangar y la tripulación, y ves las armas y sinergias del capitán.'],
-  [null,'Iconos: estación (tienda), carguero (abordaje), pecio (duelo de naves), planeta (desembarco), señal (evento), aro con pinchos (lugarteniente) y el jefe al final. Las líneas moradas en zigzag son atajos por la tormenta.']],
+  [null,'Más lejos solo se intuye si hay combate, tienda o suceso; con mejor motor ves más. Los pinchos marcan a un lugarteniente y al jefe del sector. Una línea en zigzag es un atajo por la tormenta: te saltas una parada, pero gasta más combustible y puede dañar el casco.']],
  estacion:[['.tabs','La estación libre es tu puerto seguro: compra armas y objetos, repara, contrata tripulación, vende el botín y acepta contratos.'],
   ['.tabs [data-v=ctr]','Los contratos dan créditos, piezas y reputación. El objetivo aparece en el mapa con una bandera.'],
   ['[data-a=zarpar]','Cuando acabes, zarpa para volver al mapa.']],
  /* quien ya vio el consejo antiguo de la carta solo ve el del botón nuevo */
  botonNave:[['#btn-nave','Con este botón entras a tu nave: mejoras el exterior y las salas, gestionas el hangar y la tripulación, y ves las armas y sinergias del capitán.']],
- nave2:[['.tabs','Nave: pulsa una sala del plano o una pieza del exterior para ver qué gana y mejorarla. Hangar: tus cazas. Tripulación: tu gente y quién baja contigo. Capitán: armas, sinergias y habilidad. El número verde avisa de lo pendiente.'],
+ nave2:[['.tabs','Nave: pulsa una sala del plano o una pieza del exterior para ver qué gana y mejorarla. Hangar: tus cazas. Tripulación: tu gente y quién baja contigo. Capitán: armas, sinergias y habilidad. El número junto a una pestaña avisa de lo que tienes pendiente en ella.'],
   ['.nv-lado','Tu nave de un vistazo: el casco y el botón de reparar con chatarra, los camarotes, quién baja contigo, las plazas del hangar, la armería y tu capitán.']],
- combate:[['.hud .tl','Tu vida y tu nivel. El botín da experiencia: al subir de nivel eliges una de tres cartas.'],
-  ['#hhab',()=>'Tu habilidad especial. Úsala '+(TACTIL?'':'con '+dichoCtl('hab')+' o ')+'tocando este botón cuando se ilumine.'],
+ combate:[[dondeMover,()=>comoMover()+' Tus armas disparan solas al enemigo más cercano: tú acércate y esquiva.',nuevoEn],
+  ['.hud .tl','Tu vida y tu nivel. El botín da experiencia: al subir de nivel eliges una de tres cartas.',nuevoEn],
+  ['#hhab',()=>'Tu habilidad especial. '+comoHab(),nuevoEn],
   ['.hud .tc','La oleada, el tiempo que queda y las bajas que pide. Si llegas a esa cuota, la oleada acaba antes y cobras un premio. La última solo se gana así.']],
- duelo:[['#hgrupo','En los duelos de naves luchan tus cazas. Si los derriban, repáralos con chatarra en el hangar.'],['#hpos','Las posturas: Fuego dispara más rápido, Defensa carga el escudo y aguanta más, y Huida corre. Cambia cuando lo necesites, también en mitad del combate.'],['#hhab','La habilidad de tu nave. Cada estilo de carguero tiene la suya.']],
+ /* en el prólogo no hay cazas ni posturas, y la habilidad de la nave no se enseña: eso sale siempre */
+ duelo:[[dondeMover,()=>comoMover()+' Los cañones disparan solos: pon a los enemigos a tiro y esquiva.',()=>nuevoEn()&&!LEG.consejos.includes('combate')],
+  ['#hgrupo','En los duelos de naves luchan tus cazas. Si los derriban, repáralos con chatarra en el hangar.',()=>C.ft.length>0],
+  ['#hpos',()=>'Las posturas: Fuego dispara más rápido, Defensa carga el escudo y aguanta más, y Huida corre. '+(TACTIL?'Toca una':`Con ${dichoCtl('post')} pasas a la siguiente, o toca una`)+' para cambiar, también en mitad del combate.'],
+  ['#hhab',()=>'La habilidad de tu nave; cada estilo de carguero tiene la suya. '+comoHab()]],
  /* la primera vez que un arma llega a rango III (lo llama elegirRama, cartas.js, y deja el arma en CONS_ARMA) */
  evolucion:[[null,()=>{const a=CONS_ARMA,o=EVOS[a.id].obj,n=ARMAS[a.id].n;return P.cap.objetos.includes(o)?`Tu arma «${n}» ya está a rango III y llevas el objeto que la hace evolucionar: ${OBJETOS[o].n}. La carta te saldrá la próxima vez que subas de nivel.`:`Tu arma «${n}» ya está a rango III y todavía puede evolucionar: le falta un objeto, ${OBJETOS[o].n}. Búscalo en las tiendas. Lo tienes apuntado en Tu nave, pestaña Capitán.`}]]};
 let CONS_ARMA=null;
 let CONSJ=null;
+const EN_BANDA={'#hhab':'.bn-hab','#hpos':'.bn-post'};
 /* consejos de la carta: el recorrido entero la primera vez; si ya lo viste, solo el del botón «Tu nave» */
 function consejosMapa(){consejos((LEG.consejos||[]).includes('mapa')?'botonNave':'mapa')}
 /* cierra el consejo en pantalla; si se interrumpe (cambio de pantalla o ventana encima), vuelve a salir más adelante */
 function cerrarConsejo(){if(!CONSJ)return;const id=CONSJ.id;CONSJ.fin();LEG.consejos=(LEG.consejos||[]).filter(x=>x!==id)}
 function consejos(id,intento=0){if(OPC.consejos===false||!P)return;LEG.consejos=LEG.consejos||[];if(LEG.consejos.includes(id)||CONSJ)return;
  if(UI.querySelector('.capa')){if(intento<40){const e0=escena;setTimeout(()=>{if(escena===e0)consejos(id,intento+1)},500)}return}
- LEG.consejos.push(id);if(id==='mapa'&&!LEG.consejos.includes('botonNave'))LEG.consejos.push('botonNave');guardarLegado();const lista=CONSEJOS[id].filter(([d])=>!d||typeof d==='function'?true:UI.querySelector(d));if(!lista.length)return;
+ LEG.consejos.push(id);if(id==='mapa'&&!LEG.consejos.includes('botonNave'))LEG.consejos.push('botonNave');guardarLegado();const lista=CONSEJOS[id].filter(([d,,si])=>(!si||si())&&(!d||typeof d==='function'||UI.querySelector(d)));if(!lista.length)return;
  const pausado=escena==='combate'&&C&&C.estado==='jugando';if(pausado)C.estado='tutorial';
  const caja=document.createElement('div');caja.id='consejo';caja.className='globo';const res=document.createElement('div');res.id='resalte';JUEGO.append(res,caja);
- let i=0;const esc0=alEsc;
- const fin=()=>{caja.remove();res.remove();CONSJ=null;alEsc=esc0;if(pausado&&C&&C.estado==='tutorial')C.estado='jugando'};
- const pon=()=>{const[d,t]=lista[i],J=JUEGO.getBoundingClientRect(),q=J.width/100;let r=null;
-  if(typeof d==='function'){const o=d();if(o){const k=J.width/W;r={l:(o.x-o.r)*k,t:(o.y-o.r)*k,w:o.r*2*k,h:o.r*2*k}}}
-  else if(d){const el=UI.querySelector(d);if(el){const b=el.getBoundingClientRect();r={l:b.left-J.left,t:b.top-J.top,w:b.width,h:b.height}}}
+ let i=0;const esc0=alEsc,banda=el=>{document.querySelectorAll('.senalado').forEach(e=>e.classList.remove('senalado'));document.body.classList.toggle('senala',!!el);if(el)el.classList.add('senalado')};
+ const fin=()=>{caja.remove();res.remove();banda(null);CONSJ=null;alEsc=esc0;if(pausado&&C&&C.estado==='tutorial')C.estado='jugando'};
+ const pon=()=>{const[d,t]=lista[i],J=JUEGO.getBoundingClientRect(),q=J.width/100;let r=null,eb=null;const o=typeof d==='function'?d():d;
+  if(o&&typeof o==='object'){const k=J.width/W;r={l:(o.x-o.r)*k,t:(o.y-o.r)*k,w:o.r*2*k,h:o.r*2*k}}
+  else if(o){/* con los controles en los lados, el botón de verdad está en la banda, fuera de la imagen */let el=UI.querySelector(o);if(!el||!el.getClientRects().length)eb=el=document.querySelector(EN_BANDA[o]||o);
+   if(el){const b=el.getBoundingClientRect();r={l:b.left-J.left,t:b.top-J.top,w:b.width,h:b.height}}}
+  banda(eb);
   caja.innerHTML=`<span class="cj-tit">Consejo${lista.length>1?' '+(i+1)+' de '+lista.length:''}</span><p>${typeof t==='function'?t():t}</p><div class="fila"><button class="sec" data-k="no">No más consejos</button><button data-k="ok">${i<lista.length-1?'Siguiente':'Entendido'}</button></div>`;
-  if(r){const m=.6*q;Object.assign(res.style,{display:'block',left:r.l-m+'px',top:r.t-m+'px',width:r.w+2*m+'px',height:r.h+2*m+'px'})}else res.style.display='none';
+  if(eb)/* todo lo de dentro se oscurece y el marco lo lleva la banda */Object.assign(res.style,{display:'block',left:'-40px',top:'-40px',width:0,height:0});
+  else if(r){const m=.6*q;Object.assign(res.style,{display:'block',left:r.l-m+'px',top:r.t-m+'px',width:r.w+2*m+'px',height:r.h+2*m+'px'})}else res.style.display='none';
   const cw=caja.offsetWidth,ch=caja.offsetHeight;let x,y;
   if(!r){x=(J.width-cw)/2;y=(J.height-ch)/2}
+  else if(eb){x=r.l<0?1.5*q:J.width-cw-1.5*q;y=Math.max(4*q,Math.min(J.height-ch-q,r.t+r.h/2-ch/2))}
   else{x=Math.max(q,Math.min(J.width-cw-q,r.l+r.w/2-cw/2));y=r.t+r.h+1.5*q;if(y+ch>J.height-q)y=r.t-ch-1.5*q;if(y<q){y=Math.max(q,Math.min(J.height-ch-q,r.t));x=r.l>J.width/2?r.l-cw-1.5*q:r.l+r.w+1.5*q}}
   caja.style.left=x+'px';caja.style.top=y+'px';caja.querySelector('[data-k=ok]').focus()};
  caja.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;sfx(b.dataset.k==='no'?'cierra':'pagina');if(b.dataset.k==='no'){OPC.consejos=false;guardarOpc();fin();toast('Consejos desactivados. Puedes reactivarlos en Opciones.');return}if(++i>=lista.length)fin();else pon()});
