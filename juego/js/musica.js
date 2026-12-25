@@ -1,10 +1,11 @@
 /* La Sombra del Leviatán: música. Temas, secuenciador por capas y remates (docs/plan-sonido.md, fase 3).
-   · Mapa, título y películas: un secuenciador con capas según la intensidad (0 calma … 3 máxima).
-   · Combate, jefes y jefes finales: piezas de 30 a 40 segundos en dos partes (A, ritmo y gancho; B, estribillo; los jefes finales añaden C,
-     el motivo del Leviatán, que es el del título). Seis pistas (ritmo, percusión, bajo, armonía, melodía y tensión) que entran y salen
-     con la intensidad, y cinco orquestas, una por campaña.
+   · Cinco orquestas, una por campaña (ORQ para pelear, VIAJE para el mapa), y la del título. Seis pistas (ritmo, percusión, bajo, armonía,
+     melodía y tensión) que entran y salen con la intensidad (0 calma … 3 máxima).
+   · Combate, jefes y jefes finales: de 30 a 40 segundos en dos partes (A, ritmo y gancho; B, estribillo; los finales añaden C, el motivo del
+     Leviatán, que es la melodía del título).
+   · Mapa: A, la melodía del sector; B, el gancho de su combate a media velocidad. Viajar y pelear son la misma pieza.
+   · Películas: una partitura por película, más sueltas y con sus propios instrumentos.
    · Los golpes de batería se dibujan una vez en memoria (KIT): suenan con mucho menos trabajo que fabricándolos cada vez. */
-/* ---------- música (synthwave por capas) ---------- */
 const ESCALAS={eolico:[0,2,3,5,7,8,10],dorico:[0,2,3,5,7,9,10],frigio:[0,1,3,5,7,8,10],armonica:[0,2,3,5,7,8,11],frigdom:[0,1,4,5,7,8,10]};
 const mf=n=>440*Math.pow(2,(n-69)/12);
 /* melodías escritas a mano en grados de la escala: «grado:duración en semicorcheas», compases separados por «|» */
@@ -24,7 +25,6 @@ const MELOS={
  combate7:'0:4 1:4 0:4 4:4|3:4 1:4 0:8|0:4 1:4 3:4 5:4|4:8 1:4 0:4',
  combate4:'0:3 0:3 2:2 4:4 5:4|7:3 5:3 4:2 2:4 0:4|0:3 0:3 2:2 4:2 7:2 9:4|7:4 5:4 4:4 2:4',
  combate3:'0:2 0:2 2:2 4:4 7:4 4:2|5:2 5:2 7:2 9:4 7:4 5:2|3:2 3:2 5:2 7:4 8:4 7:2|6:4 8:4 11:4 6:4',
- jefe:'0:3 1:3 2:2 4:4 1:4|5:3 3:3 1:2 0:8|7:3 8:3 9:2 11:4 8:4|6:4 5:4 3:4 1:4',
  /* prólogo: frases sueltas y tensas, con silencios */
  prologo:'.:16|.:16|4:8 3:4 1:4|0:16|.:16|.:16|5:6 4:2 1:8|0:12 .:4',
  /* el Arca: una sola voz, lenta, que sube y se queda */
@@ -39,74 +39,23 @@ function leerMelodia(txt){const out=[];let st=0;for(const bar of txt.split('|'))
 /* el número del final es el estilo de música (los de las campañas nuevas pasan de 9); sin melodía propia, usa la de un estilo de siempre */
 const melo=(k,s)=>MELOS[k+s]||MELOS[k+((s-1)%7+1)];
 function temaDe(id){const n=+((id.match(/\d+$/)||['1'])[0]),s=SECT_MUS[n-1]?n:1,B=SECT_MUS[s-1];
- if(/^(combate|jefe|final)/.test(id))return piezaDe(id,s,B);if(TEMAS_CINE[id])return temaCine(id);
- const base=id==='prologo'?{tipo:'cine',raiz:38,modo:'frigio',prog:[0,1,0,5],cpa:2,bpm:98,mel:MELOS.prologo}
-  /* el tema del Arca (cinemáticas E1 a E5): re dórico, solemne y sin amenaza */
-  :id==='arca'?{tipo:'cine',calma:1,raiz:38,modo:'dorico',prog:[0,3,5,4],cpa:2,bpm:66,mel:MELOS.arca}
-  :id==='titulo'?{tipo:'titulo',raiz:45,modo:'eolico',prog:[0,5,2,6],cpa:2,bpm:84,mel:MELOS.titulo}
-  :id.startsWith('mapa')?{tipo:'mapa',raiz:B.raiz,modo:B.modo,prog:B.prog,cpa:2,bpm:B.bpm,mel:melo('mapa',s)}
-  :id.startsWith('combate')?{tipo:'combate',raiz:B.raiz,modo:B.modo,prog:B.prog,cpa:1,bpm:B.bpmC,mel:melo('combate',s)}
-  :{tipo:'jefe',raiz:B.raiz,modo:'frigdom',prog:[0,1,0,6],cpa:1,bpm:138,mel:MELOS.jefe};
- const M={id,...base,E:ESCALAS[base.modo]};M.L=M.prog.length*M.cpa*16;M.melo={};for(const[st,d,n]of leerMelodia(M.mel))if(st<M.L)M.melo[st]=[d,n];return M}
+ if(/^(combate|jefe|final)/.test(id))return piezaDe(id,s,B);if(TEMAS_CINE[id])return temaCine(id);if(id!=='prologo'&&id!=='arca')return viajeDe(id,s,B);
+ const base=id==='prologo'?{raiz:38,modo:'frigio',prog:[0,1,0,5],bpm:98,mel:MELOS.prologo}
+  /* el tema del Arca (cinemática E1): re dórico, solemne y sin amenaza */
+  :{calma:1,raiz:38,modo:'dorico',prog:[0,3,5,4],bpm:66,mel:MELOS.arca};
+ const M={id,tipo:'cine',cpa:2,...base,E:ESCALAS[base.modo]};M.L=M.prog.length*M.cpa*16;M.melo={};for(const[st,d,n]of leerMelodia(M.mel))if(st<M.L)M.melo[st]=[d,n];return M}
 const gradoMidi=(M,d,oct)=>M.raiz+oct+M.E[((d%7)+7)%7]+12*Math.floor(d/7);
 /* acorde de séptima sobre el grado c (el sonido típico de los fondos synthwave) */
 const acorde=(M,c)=>[0,2,4,6].map(k=>gradoMidi(M,c+k,12));
 
-/* ---------- interpretación «humana» ----------
-   - nada cae exactamente en la rejilla: pequeños adelantos y retrasos, y un poco de swing en las semicorcheas
-   - cada golpe y cada nota tiene su fuerza (acentos en los tiempos fuertes y variación)
-   - los acordes se enlazan por la nota más cercana en lugar de saltar todos en paralelo
-   - las repeticiones cambian: adornos en la melodía, otro dibujo de arpegio, notas de paso en el bajo, redobles distintos
-   - los osciladores derivan unos centésimos, como un sintetizador analógico */
+/* nada cae exactamente en la rejilla ni con la misma fuerza, y los osciladores derivan unos centésimos */
 const humo=ms=>(Math.random()-.5)*2*ms/1000;
 const vari=(v,k=.15)=>v*(1-k/2+Math.random()*k);
-/* azar repetible: la misma vuelta y compás dan la misma decisión (los adornos no cambian al azar cada vez) */
-function dado(a,b,c=0){let h=(Math.imul(a+1,2654435761)^Math.imul(b+7,40503)^Math.imul(c+3,9973))>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return(h>>>0)/4294967296}
 const deriva=()=>(Math.random()-.5)*10;
-/* coloca cada nota del acorde en la octava más cercana a un centro fijo: los acordes se enlazan sin saltos */
-function voces(M,c,centro){return acorde(M,c).map(n=>{while(n<centro-6)n+=12;while(n>centro+6)n-=12;return n}).sort((x,y)=>x-y)}
-
 /* instrumentos */
-function padI(ch,t,D,notas,vol){const a=AC,fl=a.createBiquadFilter(),g=a.createGain();fl.type='lowpass';fl.Q.value=.6;fl.frequency.setValueAtTime(550,t);fl.frequency.linearRampToValueAtTime(1300+Math.random()*400,t+D*.55);fl.frequency.linearRampToValueAtTime(650,t+D+.4);
- fl.connect(g);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(1.4,D*.4));g.gain.setValueAtTime(vol,t+D*.82);g.gain.linearRampToValueAtTime(.0001,t+D+.8);conecta(g,[ch.duck,ch.rev]);
- /* deriva lenta común: el acorde «respira» */
- const l=a.createOscillator(),lg=a.createGain();l.frequency.value=.12+Math.random()*.1;lg.gain.value=5;l.connect(lg);l.start(t);l.stop(t+D+.9);
- notas.forEach((n,k)=>{const t0=t+k*.018+Math.random()*.02;for(const det of[-8,8]){const o=a.createOscillator(),p=BUS.pan(det<0?-.5:.5);o.setPeriodicWave(ONDAS.calida);o.frequency.value=mf(n);o.detune.value=det+deriva();lg.connect(o.detune);o.connect(p);p.connect(fl);o.start(t0);o.stop(t+D+.9)}})}
 function bajoI(ch,t,dur,n,vol,duro){const f=mf(n);osc(ch.duck,t,dur,duro?'calida':'suave',f,f,vol,{filt:duro?850:480,filt2:duro?170:150,a:.006,det:deriva()});osc(ch.duck,t,dur,'sine',f>90?f/2:f,f>90?f/2:f,vol*.65,{a:.006})}
-function arpI(ch,t,dur,n,vol,corte){const f=mf(n);osc([ch.seco,ch.eco],t,dur,'pulso',f,f,vol,{filt:corte,filt2:corte*.45,a:.004,det:deriva()})}
-function contraI(ch,t,dur,n,vol){const f=mf(n);osc([ch.seco,ch.eco,ch.rev],t,dur,'suave',f,f,vol,{a:.012,filt:1600,filt2:600,det:deriva()})}
-/* voz solista: dos osciladores cálidos, filtro que se abre al atacar y se cierra después, vibrato que llega tarde
-   y solo en notas largas; el ligado (portamento) solo entre notas pegadas y cercanas */
-function leadI(ch,t,dur,n,vol,lig){const f=mf(n),a=AC,g=a.createGain(),fl=a.createBiquadFilter(),largo=dur>.35;fl.type='lowpass';fl.Q.value=1.1;
- fl.frequency.setValueAtTime(lig?2000:3200,t);fl.frequency.exponentialRampToValueAtTime(1700,t+Math.min(.5,dur));fl.connect(g);
- const at=lig?.025:largo?.05:.012;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+at);g.gain.setValueAtTime(vol*(largo?.8:.9),t+Math.max(at+.01,dur*.6));
- g.gain.linearRampToValueAtTime(vol*(largo?.62:.8),t+dur);g.gain.exponentialRampToValueAtTime(.0001,t+dur+(largo?.22:.09));conecta(g,[ch.seco,ch.rev,ch.eco]);
- const f0=lig&&MUS.ultLead?MUS.ultLead:f;MUS.ultLead=f;
- for(const det of[-5,5]){const o=a.createOscillator();o.setPeriodicWave(ONDAS.calida);o.frequency.setValueAtTime(f0,t);if(f0!==f)o.frequency.exponentialRampToValueAtTime(f,t+.07);o.detune.value=det+deriva();
-  if(largo){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=4.6+Math.random()*1.2;const d0=t+.18+Math.random()*.12;lg.gain.setValueAtTime(0,t);lg.gain.setValueAtTime(0,d0);lg.gain.linearRampToValueAtTime(f*.011,Math.max(d0+.05,t+dur));l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur+.3)}
-  o.connect(fl);o.start(t);o.stop(t+dur+.3)}}
-function bombo(ch,t,v,d16){golpeK(ch.seco,t,'bombo',v*2.6);
- /* bombeo: los fondos y el bajo bajan un instante con cada bombo */
- const g=ch.duck.gain;if(g.cancelAndHoldAtTime)g.cancelAndHoldAtTime(t);else g.cancelScheduledValues(t);g.linearRampToValueAtTime(.35,t+.012);g.linearRampToValueAtTime(1,t+d16*3.2)}
-const caja=(ch,t,v)=>golpeK([ch.seco,ch.rev],t,'caja',v*2.4);
-const plato=(ch,t,v,abierto)=>golpeK(ch.seco,t,abierto?'platoA':'plato',v*3);
-const platoC=(ch,t,v)=>golpeK([ch.seco,ch.rev],t,'choque',v*2);
-const tom=(ch,t,f,v)=>golpeK([ch.seco,ch.rev],t,'tom',v*2.6,f/160);
-
-/* ritmos por tipo de tema: a = bajo, k = bombo, s = caja, h = plato cerrado, o = plato abierto */
-const RIT={
- titulo:{a:'x.......x..x....',k:'',s:'',h:'',o:''},
- mapa:{a:'x..x..x.x..x..x.',k:'x.......x.......',s:'........x.......',h:'..x...x...x...x.',o:'..............x.'},
- combate:{a:'x.o.x.o.x.o.x.oo',k:'x...x...x...x...',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',o:'..x...x...x...x.'},
- cine:{a:'x.......x.......',k:'x.......x..x....',s:'....x.......x...',h:'..x...x...x...x.',o:'..x...x...x...x.'},
- jefe:{a:'x.xxx.xxx.xxx.xo',k:'x...x...x...x.x.',s:'....x.......x..x',h:'xxxxxxxxxxxxxxxx',o:'..x...x...x...x.'}};
-/* dibujos de arpegio (posiciones dentro del acorde): cambian de una vuelta a otra */
-const ARPS=[[0,1,2,3,2,1,0,2],[0,2,1,3,0,2,1,3],[3,2,1,0,1,2,3,1],[0,1,3,2,1,3,2,0]];
 /* fuerza de cada semicorchea del compás: tiempos fuertes, contratiempos y el resto */
 const ACENTO=[1,.55,.75,.6,.92,.55,.75,.62,.96,.55,.75,.6,.9,.55,.78,.66];
-/* mezcla de cada tipo de tema */
-const MEZ={cine:{pad:.07,ba:.085,ar:.016,le:.04,co:0},titulo:{pad:.075,ba:.085,ar:.02,le:.045,co:.035},mapa:{pad:.065,ba:.075,ar:.019,le:.04,co:.03},combate:{pad:.06,ba:.095,ar:.019,le:.042,co:0},jefe:{pad:.06,ba:.095,ar:.017,le:.045,co:0}};
-
 /* música de la cinemática: nada de sintetizadores del menú; dron grave, campanas lejanas, latido, cuerdas en staccato y tambores de guerra */
 function tocarCine(M,p,t,ch){if(p%16===0)MUS.int=MUS.intObj;const s=p%M.L,i=s%16,d16=60/M.bpm/4,I=MUS.int,ci=Math.floor(s/(16*M.cpa)),A=acorde(M,M.prog[ci]),raiz=A[0]-12,ini=s%(16*M.cpa)===0;
  /* dron grave y aire: siempre */
@@ -128,46 +77,6 @@ function tocarCine(M,p,t,ch){if(p%16===0)MUS.int=MUS.intObj;const s=p%M.L,i=s%16
   if(i===0&&Math.floor(s/16)%2===0){osc([ch.seco,ch.rev],t,.9,'sine',60,34,.38,{desliz:.5});ruido(ch.rev,t,.6,.05,{f:300,f2:80})}}
  /* melodía de viento, lenta y con mucha sala */
  const m=M.melo[s];if(m&&I>=1){const fq=mf(gradoMidi(M,m[0],12));osc([ch.seco,ch.rev,ch.eco],t+humo(10),m[1]*d16*1.1,'suave',fq,fq,.03,{a:.12,vib:4.6,vibP:.006,vibD:.3,filt:1800})}}
-function tocarPaso(M,p,t0,ch){if(M.tipo==='cine'){tocarCine(M,p,t0,ch);return}const s=p%M.L,i=s%16,d16=60/M.bpm/4,vuelta=Math.floor(p/M.L),X=MEZ[M.tipo],R=RIT[M.tipo],bar=Math.floor(s/16),frase=Math.floor(p/16);
- const lento=M.tipo==='titulo'||M.tipo==='mapa',sw=(i%2?(lento?.14:.07)*d16:0),t=t0+sw;
- if(i===0){if(MUS.intObj>MUS.int&&MUS.intObj>=2)platoC(ch,t,.055);else if(MUS.int>=2&&frase%4===0&&MUS.relleno&&dado(vuelta,bar,1)<.6)platoC(ch,t,.04);MUS.relleno=0;MUS.int=MUS.intObj;MUS.trans=MUS.transObj}
- const I=MUS.int,tr=MUS.trans,ci=Math.floor(s/(16*M.cpa)),cA=M.prog[ci],A=acorde(M,cA).map(n=>n+tr),finAc=(s+1)%(16*M.cpa)===0||(s+2)%(16*M.cpa)===0;
- /* fondo: siempre, con las voces enlazadas */
- if(s%(16*M.cpa)===0)padI(ch,t0+humo(8),16*M.cpa*d16,voces(M,cA,M.raiz+19).map(n=>n+tr),vari(X.pad,.1));
- /* arpegio: siempre; a intensidad 3 pasa a semicorcheas. El filtro sube y baja despacio en lugar de reiniciarse */
- const rapido=I>=3,seq=ARPS[(vuelta+(M.tipo==='combate'?bar>>1:0))%ARPS.length];
- if(rapido||i%2===0){const k=rapido?i%8:(i/2)%8,n=A[seq[k]]+12,fase=p/(16*4)*Math.PI*2,corte=1250+750*Math.sin(fase)+(I>=2?500:0);
-  arpI(ch,t+humo(4),d16*(rapido?.85:1.5+Math.random()*.4),n,vari(X.ar*(I===0?.7:1)*(.75+.35*ACENTO[i])),corte)}
- /* bajo: desde intensidad 1; antes de cambiar de acorde, a veces una nota de paso hacia el siguiente */
- const b=R.a[i];if(I>=1&&b!=='.'){let n=A[0]-12+(b==='o'?12:0);
-  if(finAc&&b!=='o'&&dado(vuelta,ci,2)<.55){const sig=M.prog[(ci+1)%M.prog.length],dir=dado(vuelta,ci,3)<.5?-1:1;n=gradoMidi(M,sig+dir,0)+tr;while(n>A[0]-6)n-=12;while(n<A[0]-19)n+=12}
-  const corto=M.tipo==='combate'||M.tipo==='jefe';bajoI(ch,t+humo(3),d16*(corto?.75+Math.random()*.15:1.6),n,vari(X.ba*ACENTO[i],.12),corto)}
- if(I>=1&&R.h[i]==='x'&&!(I>=3&&R.o[i]==='x'))plato(ch,t+humo(5),vari(.03*ACENTO[i],.3));
- /* batería: desde intensidad 2, con notas fantasma en la caja y algún bombo de más */
- if(I>=2){if(R.k[i]==='x'||(M.tipo!=='mapa'&&i===10&&dado(frase,i,4)<.25))bombo(ch,t0+humo(3),vari(.26,.08),d16);
-  if(R.s[i]==='x')caja(ch,t0+humo(4),vari(.1,.1));else if((i===7||i===10||i===15)&&dado(frase,i,5)<.22)caja(ch,t+humo(4),.022)}
- if(I>=3&&R.o[i]==='x')plato(ch,t+humo(5),vari(.03,.25),true);
- /* redobles al final de cada frase de cuatro compases, distintos cada vez */
- if(I>=2&&frase%4===3&&i>=12){MUS.relleno=1;const tipo=dado(Math.floor(frase/4),0,6)*3|0,j=i-12;
-  if(tipo===0)caja(ch,t0+humo(3),.03+j*.022);else if(tipo===1)tom(ch,t0+humo(3),[220,190,160,128][j],.06+j*.012);else if(j===2)plato(ch,t,.04,true)}
- /* melodía. Título siempre; mapa en vueltas alternas; combate desde 2 (alternas) y siempre en 3; jefe siempre */
- const toca=M.tipo==='titulo'||M.tipo==='jefe'||(M.tipo==='cine'&&I>=1)||(M.tipo==='mapa'&&I>=1&&vuelta%2===0)||(M.tipo==='combate'&&(I>=3||(I>=2&&vuelta%2===1)));
- const m=M.melo[s];
- if(m&&toca){const vez=M.tipo==='mapa'?vuelta>>1:vuelta,[d,len]=m,prev=MUS.prevMel;
-  let nota=gradoMidi(M,d,24)+tr;const pegada=prev&&prev.fin===s,cerca=pegada&&Math.abs(nota-prev.n)<=2&&dado(vez,s,7)<.45;
-  const fuerza=vari(X.le*(.82+.2*ACENTO[i]),.1),dur=len*d16*(M.melo[s+len]?.97:.85),tt=t+humo(lento?9:5)+(lento?.006:0);
-  /* adornos en las repeticiones: apoyatura desde la nota de arriba, o nota partida con bordadura */
-  const adorno=vez%2===1&&len>=4?dado(vez,s,8):1;
-  if(adorno<.3){const ap=gradoMidi(M,d+1,24)+tr;leadI(ch,tt,d16*.55,ap,fuerza*.85,false);leadI(ch,tt+d16*.5,dur-d16*.5,nota,fuerza,true)}
-  else if(adorno<.5&&len>=6){const h=Math.floor(len/2);leadI(ch,tt,h*d16*.97,nota,fuerza,cerca);leadI(ch,tt+h*d16,(len-h-1)*d16,gradoMidi(M,d-1,24)+tr,fuerza*.8,true);leadI(ch,tt+(len-1)*d16,d16*.95,nota,fuerza*.85,true)}
-  else leadI(ch,tt,dur,nota,fuerza,cerca);
-  /* en el clímax, la melodía doblada una octava por debajo */
-  if(I>=3&&M.tipo!=='titulo')leadI(ch,tt+.004,dur,nota-12,fuerza*.45,false);
-  MUS.prevMel={n:nota,fin:s+len}}
- /* contramelodía suave en las vueltas del mapa y del título sin melodía principal */
- if(X.co&&!toca&&I>=1&&(i===0||i===6||i===10)&&dado(vuelta,s,9)<.7){const k=[0,2,1,3][(bar+i)%4],n=(k===3?A[0]+12:A[k]);contraI(ch,t+humo(10),d16*(i===0?5:3),n,vari(X.co,.2))}
- /* latido con poca vida */
- if(MUS.peligro&&(i===0||i===3||i===8||i===11))osc(ch.seco,t0,.18,'sine',62,40,i%8===0?.16:.1)}
 
 /* =====================================================================================
    BATERÍA EN MEMORIA: cada golpe se calcula una vez, muestra a muestra
@@ -264,7 +173,7 @@ const JEFES_MUS={
   A:{p:[0,0,5,4,0,3,4,0],m:'0:3 0:1 4:4 7:8|9:3 8:1 7:4 4:8|5:3 5:1 9:4 12:8|11:4 8:4 6:8|7:3 7:1 11:4 14:8|12:3 11:1 10:4 7:8|8:4 11:4 13:4 11:4|7:12 .:4'},
   B:{p:[3,3,0,0,5,5,4,4],m:'10:6 9:2 7:8|5:4 7:4 10:8|11:6 9:2 7:8|4:4 7:4 9:8|12:6 11:2 9:8|7:4 9:4 12:8|13:6 11:2 8:8|6:4 8:4 11:4 13:4'}}};
 /* jefes finales: su parte A propia, el estribillo del jefe de la campaña como recuerdo (B) y el motivo del Leviatán, la melodía del título (C) */
-const MOTIVO_LEV={p:[0,0,5,5,2,2,6,4],m:'4:8 2:4 0:4|1:8 2:8|5:8 4:4 2:4|4:16|4:8 6:4 7:4|6:8 4:8|8:8 7:4 6:4|4:16'};
+const MOTIVO_LEV={p:[0,4,5,5,2,2,6,4],m:'4:8 2:4 0:4|1:8 2:8|5:8 4:4 2:4|4:16|4:8 6:4 7:4|6:8 4:8|8:8 7:4 6:4|4:16'};
 const FINALES_MUS={
  ojorojo:{n:'El Acorazado',raiz:36,modo:'armonica',bpm:144,partes:'ABC',A:{p:[0,0,0,0,5,5,4,4],m:'0:4 0:3 0:1 2:4 4:4|7:12 .:4|9:4 7:3 4:1 7:4 4:4|2:8 4:8|5:4 5:3 5:1 7:4 9:4|12:12 .:4|11:4 8:3 6:1 8:4 11:4|13:8 11:8'}},
  leviatan:{n:'El Anciano',raiz:37,modo:'eolico',bpm:108,partes:'AC',A:{p:[0,0,5,5,3,3,4,4],m:'0:8 4:8|7:12 5:4|9:8 7:8|5:16|3:8 7:8|10:12 9:4|8:8 6:8|4:16'}},
@@ -304,7 +213,7 @@ const NIV_INT=[.55,.72,.92,1.14];
 /* ---------- montaje de una pieza ---------- */
 function piezaDe(id,s,B){const jefe=id.startsWith('jefe'),fin=id.startsWith('final'),camp=campMus(s),O=ORQ[camp],J=JEFES_MUS[camp],X=fin?FINALES_MUS[camp]:jefe?J:null;
  const P=X?{A:X.A,B:fin?J.B:X.B,C:MOTIVO_LEV}:{A:{p:[...B.prog,...B.prog],g:melo('combate',s)},B:ESTRIB[s]||ESTRIB[(s-1)%7+1]};
- const orden=(X&&X.partes||'AB').split(''),M={id,tipo:'pieza',pieza:1,clase:fin?'final':jefe?'jefe':'combate',camp,O,n:X?X.n:null,raiz:X?X.raiz:B.raiz,modo:X?X.modo:B.modo,bpm:X?X.bpm:B.bpmC,E:ESCALAS[X?X.modo:B.modo]};
+ const orden=(X&&X.partes||'AB').split(''),M={id,tipo:'pieza',pieza:1,clase:fin?'final':jefe?'jefe':'combate',camp,O,n:X?X.n:null,raiz:X?X.raiz:B.raiz,modo:X?X.modo:B.modo,bpm:X?X.bpm:B.bpmC,entrada:-8,E:ESCALAS[X?X.modo:B.modo]};
  M.partes=orden.map((k,i)=>{const q=P[k],r={k,ini:i*128,p:q.p,m:{}};for(const[st,d,n]of leerMelodia(q.m||q.g))if(st<128)r.m[st]=[d,n];r.gancho=!q.m;return r});
  M.L=M.partes.length*128;M.dur=M.L*60/M.bpm/4;/* a dónde salta cuando sube la tensión: al estribillo; con un jefe final, al motivo */M.clim=M.partes[M.partes.length-1].ini;return M}
 const fuerzaG=c=>c==='x'?1:c==='g'?.32:0;
@@ -325,14 +234,14 @@ function armonia(M,st,P,i,bar,t,d16,A,I){const d=st.arm,B=P.k!=='A',ini=i===0,V=
  default:if('x.xxx.xxx.xxx.xx'[i]==='x')cuerdaI(d,t,d16*.9,A[[0,2,1,2][i%4]],.055*(i%4?.75:1));if(B&&ini)metalI(d,t,d16*5,V.slice(0,3),.045,{brillo:2000})}
  if(M.clase!=='combate'&&M.O!==ORQ.velo){const g=(B?'x..x..x.x..x..x.':'x.....x...x.x...')[i];if(g==='x')quintaI(st,t,d16*(i%8===0?2.6:1.1),A[0]-12,.16)}}
 const voces2=(A,c)=>A.map(n=>{while(n<c-6)n+=12;while(n>c+6)n-=12;return n}).sort((x,y)=>x-y);
-function mezclaPistas(ch,I,t,pronto){const C0=CAPAS_INT[I];for(const k of PISTAS)if(ch.obj[k]!==C0[k]){ch.obj[k]=C0[k];ch.niv[k].gain.setTargetAtTime(C0[k],t,pronto?.01:C0[k]?.12:.35)}ch.todo.gain.setTargetAtTime(NIV_INT[I],t,pronto?.01:.25)}
+function mezclaPistas(M,ch,I,t,pronto){const C0=(M.capas||CAPAS_INT)[I];for(const k of PISTAS)if(ch.obj[k]!==C0[k]){ch.obj[k]=C0[k];ch.niv[k].gain.setTargetAtTime(C0[k],t,pronto?.01:C0[k]?.12:.35)}ch.todo.gain.setTargetAtTime((M.nivs||NIV_INT)[I],t,pronto?.01:.25)}
 /* una semicorchea de una pieza de combate. Los pasos negativos son la entrada: un redoble de dos tiempos */
 function tocarPieza(M,p0,t0,ch){let p=p0;const d16=60/M.bpm/4,st=ch.st,O=M.O;
  if(p<0){const j=p+8;golpeK(st.rit0,t0,'caja',.14+j*.03);if(j%2===0)golpeK(st.rit0,t0,'tom',.3+j*.03,1.5-j*.09);if(j===4)metalI(st.arm0,t0,d16*3.4,[M.raiz+12,M.raiz+19],.05,{brillo:2200});return}
  /* salto a la parte final cuando la pelea se pone seria: solo una vez, al empezar un grupo de cuatro compases */
  if(p%64===0&&MUS.salto){const s0=p%M.L;MUS.salto=0;if(s0<M.clim){p=MUS.paso=Math.floor(p/M.L)*M.L+M.clim}}
  const s=p%M.L,q=M.partes[Math.floor(s/128)],r=s%128,i=r%16,bar=r>>4,vuelta=Math.floor(p/M.L),B=q.k!=='A';
- if(i===0){if(MUS.intObj>MUS.int&&MUS.intObj>=2)golpeK([ch.st.rit0,ch.rev],t0,'choque',.32);MUS.int=MUS.intObj;MUS.trans=MUS.transObj;mezclaPistas(ch,MUS.int,t0,p===0);if(bar===0&&MUS.int>=2)golpeK([st.rit,ch.rev],t0,'choque',.34)}
+ if(i===0){if(MUS.intObj>MUS.int&&MUS.intObj>=2)golpeK([ch.st.rit0,ch.rev],t0,'choque',.32);MUS.int=MUS.intObj;MUS.trans=MUS.transObj;mezclaPistas(M,ch,MUS.int,t0,p===0);if(bar===0&&MUS.int>=2)golpeK([st.rit,ch.rev],t0,'choque',.34)}
  const I=MUS.int,L=CAPAS_INT[I],tr=MUS.trans,c=q.p[bar],A=acorde(M,c).map(n=>n+tr),sw=i%2?.06*d16:0,t=t0+sw;
  /* ritmo y percusión */
  const R=M.clase==='final'?RIT_FINAL:M.clase==='jefe'?RIT_JEFE:null,rit=(R||O.rit)[B?'B':'A'],relleno=(bar===7||bar===3&&vuelta%2)&&i>=(bar===7?8:12);
@@ -352,6 +261,64 @@ function tocarPieza(M,p0,t0,ch){let p=p0;const d16=60/M.bpm/4,st=ch.st,O=M.O;
  if(L.ten){if(i%2===0||B)cuerdaI(st.ten,t,d16*.8,A[[0,1,2,1][i%4]]+12,.03*(i%4?.7:1));if(bar===7&&i===0)ruido([st.ten],t0,d16*15,.06,{ft:'bandpass',f:500,f2:6000,q:.9,a:d16*13})}}
 /* los fondos y el bajo se agachan un instante con cada bombo */
 function bombeo(ch,t,d16){const g=ch.duck.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.5,t,.006);g.setTargetAtTime(1,t+.045,d16*.9)}
+
+/* =====================================================================================
+   EL VIAJE: música del mapa, de las estaciones y del título
+   La misma orquesta de la campaña, sin prisa. Intensidad 0 en tierra (estación y nave), 1 en el mapa, 2 cuando te pisan los talones
+   ===================================================================================== */
+const VIAJE={
+ ojorojo:{largo:2,rit:{A:{bombo:'x.........x.....',aro:'....x.......x...',plato:'..x...x...x...x.'},B:{bombo:'x......x..x.....',caja:'....x..g....x..g',plato:'x.x.x.x.x.x.x.x.'}},per:{bongoA:'......x...x....x',bongoB:'...x........x...'},baj:{A:'x.....x...f.....',B:'x..x..x...f.o...'}},
+ leviatan:{largo:11,rit:{A:{taiko:'x...............',maraca:'....g...x...g...'},B:{taiko:'x.........x.....',caja:'............g...',maraca:'x...g...x...g...'}},per:{yunque:'........g.......',tom:'..............g.'},baj:{A:'x...............',B:'x.......f.......'}},
+ enjambre:{largo:1.3,rit:{A:{bombo:'x.......x.......',aro:'...x..x...x..x..'},B:{bombo:'x.......x..x....',aro:'...x..x...x..x..',platoA:'......x.......x.'}},per:{sonajero:'x.....x...x.....'},baj:{A:'x..x..x..x..x.o.',B:'x.ox..x.xo.x..f.'}},
+ velo:{largo:12,rit:{A:{aro:'........x.......'},B:{bombo:'x.........g.....',aro:'....x.......x...',maraca:'..x...x...x...x.'}},per:{maraca:'..g...g...g...g.'},baj:{A:'x...............',B:'x.........f.....'}},
+ arca:{largo:5,rit:{A:{timbal:'x...............',caja:'..........g.g.gg'},B:{bombo:'x.......x.......',caja:'x.gg..g.x.gg..gg'}},per:{timbal:'........g.....g.'},baj:{A:'x.......x.......',B:'x...x...x...x.f.'}},
+ /* la portada: todas las campañas a la vez, de una sola voz al estallido */
+ titulo:{largo:4,rit:{A:{taiko:'x...............'},B:{bombo:'x.....x...x.....',taiko:'x...............',caja:'....x..g....x..g',plato:'..x...x...x...x.',platoA:'..............x.'}},per:{maraca:'..g...g...g...g.'},baj:{A:'x...............',B:'x..x..x...f.o...'}}};
+/* acordes del mapa, compás a compás: los que mejor sostienen cada melodía */
+const ACORDES_VIAJE={1:{A:[0,0,3,6,0,0,2,0],B:[0,0,3,1,4,0,1,4]},2:{A:[0,0,1,0,5,0,6,0],B:[0,0,1,2,0,5,0,1]},3:{A:[0,5,5,0,3,3,4,4],B:[0,0,5,5,3,4,2,4]},4:{A:[0,5,3,5,0,0,5,0],B:[0,5,5,0,3,0,3,0]},
+ 5:{A:[0,3,0,3,0,1,0,0],B:[0,0,3,3,0,3,4,0]},6:{A:[0,2,5,0,5,0,5,0],B:[0,0,2,6,5,5,0,4]},7:{A:[0,1,0,1,0,3,2,0],B:[0,0,1,0,1,3,0,1]},8:{A:[0,6,1,1,0,1,0,0],B:[0,0,1,0,1,5,1,0]},
+ 9:{A:[0,0,6,0,5,3,5,0],B:[0,3,0,5,3,6,3,0]},10:{A:[0,1,0,6,0,6,5,0],B:[0,1,0,6,0,5,6,0]},11:{A:[0,3,0,3,0,1,0,0],B:[0,0,2,3,0,0,3,0]},12:{A:[0,0,5,0,3,5,2,0],B:[0,0,5,5,0,2,5,4]},
+ 13:{A:[0,1,3,2,0,3,0,0],B:[0,3,3,0,3,0,3,0]},14:{A:[0,3,1,1,3,5,1,0],B:[3,0,1,0,3,1,3,6]},15:{A:[3,0,3,5,0,3,5,0],B:[3,3,5,6,3,6,3,6]},16:{A:[0,4,0,4,2,0,2,0],B:[0,2,0,5,0,5,0,3]}};
+const CAPAS_VIAJE=[{rit:0,per:.7,baj:.85,arm:1,mel:.75,ten:0},{rit:.65,per:.8,baj:.9,arm:1,mel:1,ten:0},{rit:1,per:1,baj:1,arm:1,mel:.9,ten:1},{rit:1,per:1,baj:1,arm:1,mel:1,ten:1}],NIV_VIAJE=[1.05,1,.95,1];
+const CAPAS_TITULO=[0,1,2,3].map(()=>({rit:1,per:1,baj:1,arm:1,mel:1,ten:0})),NIV_TITULO=[1,1,1,1];
+function viajeDe(id,s,B){const ti=id==='titulo',Q=ACORDES_VIAJE[s],partes=L=>L.map(([k,p,m,x],i)=>{const r={k,ini:i*128,p,m:{}};for(const[st,d,n]of leerMelodia(m))if(st*x<128)r.m[st*x]=[d,n*x];return r});
+ const M=ti?{raiz:45,modo:'eolico',bpm:88,camp:'titulo',partes:partes([['A',MOTIVO_LEV.p,MOTIVO_LEV.m,1],['B',MOTIVO_LEV.p,MOTIVO_LEV.m,1]]),capas:CAPAS_TITULO,nivs:NIV_TITULO}
+  :{raiz:B.raiz,modo:B.modo,bpm:B.bpm,camp:campMus(s),partes:partes([['A',Q.A,melo('mapa',s),1],['B',Q.B,melo('combate',s),2]]),capas:CAPAS_VIAJE,nivs:NIV_VIAJE};
+ Object.assign(M,{id,tipo:'pieza',pieza:1,viaje:1,clase:ti?'titulo':'mapa',O:VIAJE[M.camp],E:ESCALAS[M.modo]});M.L=256;M.dur=M.L*60/M.bpm/4;M.clim=128;return M}
+/* fondo largo y blando */
+const colchon=(d,t,dur,notas,v)=>{for(const n of notas)for(const det of[-7,7])osc(d,t,dur*1.08,'calida',mf(n),mf(n),v,{a:dur*.22,filt:1300,filt2:650,det:det+deriva()})};
+const punteo=(d,t,dur,n,v)=>osc(d,t,dur,'suave',mf(n),mf(n),v,{a:.004,filt:2600,filt2:700});
+function armoniaViaje(M,st,B,r,i,bar,t,d16,A,comp){const d=st.arm,ini=comp>0,D=d16*16*comp,V=voces2(A,M.raiz+19),arp=[0,2,1,3,2,1,3,2];switch(M.camp){
+ case'ojorojo':if(ini)colchon(d,t,D,V.slice(0,3),.022);if((B?'..x...x...x..x..':'......x.......x.')[i]==='x')wahI(d,t,d16*.9,[V[1]+12,V[2]+12],.045,i%4!==2);if(i%2===0&&!B)punteo(d,t,d16*2.4,A[arp[(i/2+bar)%8]]+12,.03*(i%8?.75:1));break;
+ case'leviatan':if(ini)coroI(d,t,D,V.slice(0,3),.075);if(i%4===0)punteo(d,t,d16*6,A[arp[(i/4+bar*2)%8]]+12,.04);if(B&&r%64===48)trompaI(d,t,d16*13,A[0]-12,.075);break;
+ case'enjambre':if(ini)colchon(d,t,D,V.slice(0,3),.018);if('..x..x....x..x..'[i]==='x')for(const q of V.slice(0,2))osc(d,t,d16*1.1,'square',mf(q),mf(q),.02,{filt:1700,filt2:400});if(B&&i%8===4)punteo(d,t,d16*2,A[arp[bar%8]]+24,.022);break;
+ case'velo':if(ini)coroI(d,t,D,V.slice(0,2),.05);if(i%2===0&&(B||i%4===0))cristalI(d,t,d16*4,A[arp[(i/2+bar)%8]%A.length]+12,.03,2);break;
+ case'arca':if(ini)coroI(d,t,D,V.slice(0,3),.05);if(i%2===0)cuerdaI(d,t,d16*1.7,A[[0,2,1,2][(i/2)%4]],.045*(i%8?.75:1));if(B&&ini)trompaI(d,t,D*.9,V[0],.05);break;
+ default:if(ini){coroI(d,t,D,V.slice(0,3),B?.075:.06);if(B)metalI(d,t,d16*6,V.slice(0,3),.05,{brillo:2200})}if(i%2===0)(B?cuerdaI:punteo)(d,t,d16*(B?1.4:3),A[arp[(i/2+bar)%8]]+12,B?.045:.032)}}
+/* quién canta en el viaje: más suave que en la pelea. En la parte B del mapa, el mismo instrumento que llevará el gancho en combate */
+function cantaViaje(M,st,B,t,dur,n,v){const d=st.mel;if(B&&M.camp!=='titulo'){solista(M,st,t,dur,n,v*.72);return}switch(M.camp){
+ case'ojorojo':metalI(d,t,dur*.95,n,v*.62,{brillo:1500});break;
+ case'leviatan':trompaI(d,t,dur,n,v*.95);break;
+ case'enjambre':osc(d,t,dur,'pulso',mf(n),mf(n),v*.6,{a:.03,filt:1900,filt2:1100,vib:15,vibP:.007,vibD:.12});break;
+ case'velo':cristalI(d,t,dur,n,v*.8);osc(d,t,dur*1.1,'suave',mf(n),mf(n),v*.45,{a:.08,vib:4.8,vibP:.008,vibD:.3});break;
+ case'arca':for(const det of[-9,8])osc(d,t,dur*1.1,'calida',mf(n),mf(n),v*.42,{a:.09,filt:2600,filt2:1300,vib:5,vibP:.005,vibD:.3,det});trompaI(d,t,dur,n-12,v*.4);break;
+ default:if(B){metalI(d,t,dur*.97,n,v*.7,{brillo:3000});osc(d,t,dur,'calida',mf(n-12),mf(n-12),v*.5,{a:.02,filt:1800})}else{cristalI(d,t,dur,n,v*.75);trompaI(d,t,dur,n-12,v*.6)}}}
+const PESO_VIAJE={bombo:.5,taiko:.55,caja:.2,plato:.07,platoA:.08,aro:.14,maraca:.09,timbal:.42,tom:.3,bongoA:.24,bongoB:.26,sonajero:.2,yunque:.2};
+function tocarViaje(M,p,t0,ch){const d16=60/M.bpm/4,st=ch.st,O=M.O,s=p%M.L,q=M.partes[s>>7],r=s%128,i=r%16,bar=r>>4,vuelta=Math.floor(p/M.L),B=q.k!=='A',ti=M.camp==='titulo';
+ if(i===0){MUS.int=MUS.intObj;mezclaPistas(M,ch,MUS.int,t0,p===0);if(r===0&&B&&ti)golpeK([st.rit,ch.rev],t0,'choque',.3)}
+ const L=M.capas[MUS.int],A=acorde(M,q.p[bar]),t=t0+(i%2?.1*d16:0),X=B?'B':'A';
+ if(L.rit)for(const k in O.rit[X]){const v=fuerzaG(O.rit[X][k][i]);if(!v)continue;golpeK(k==='caja'?[st.rit,ch.revR]:st.rit,t+humo(4),k,vari(PESO_VIAJE[k]*v,.18));if(k==='bombo'&&v===1&&B)bombeo(ch,t0,d16)}
+ if(L.per)for(const k in O.per){const v=fuerzaG(O.per[k][i]);if(v)golpeK(st.per,t+humo(7),k,vari(PESO_VIAJE[k]*v,.3))}
+ /* al final de cada parte, un par de golpes que llevan a la siguiente */
+ if(L.rit&&bar===7&&i>=12&&(ti||B))golpeK(st.rit,t+humo(3),ti?'tom':'bongoB',(ti?.3:.2)+(i-12)*.04,ti?[1.4,1.25,1.1,.95][i-12]:1);
+ const b=O.baj[X][i];if(L.baj&&b!=='.'){let n=A[0]-12+(b==='o'?12:0);if(b==='f')n=A[2]-12;while(n>M.raiz+12)n-=12;const v=.15*(.8+.25*ACENTO[i]),dur=d16*O.largo;
+  if(M.camp==='ojorojo'||ti&&B)bajoFunk(st.baj,t+humo(4),dur,n,v*.75,b==='o');else if(M.camp==='enjambre')bajoAcido(st.baj,t,dur,n,v*.5,420+260*Math.sin(r/128*Math.PI*2));else bajoI({duck:st.baj},t+humo(5),dur,n,v*.8)}
+ /* el fondo entra al cambiar de acorde y dura los compases que se queda en él */
+ if(L.arm){let k=0;if(i===0&&(!bar||q.p[bar]!==q.p[bar-1])){k=1;while(q.p[bar+k]===q.p[bar])k++}armoniaViaje(M,st,B,r,i,bar,t,d16,A,k)}
+ /* la melodía. A la segunda vuelta, la parte A baja una octava: la misma canción contada por otro */
+ const m=q.m[r];if(m&&L.mel){let n=gradoMidi(M,m[0],24);if(vuelta%2&&!B&&!ti&&n-12>=57)n-=12;cantaViaje(M,st,B,t+humo(8),m[1]*d16*.97,n,vari(.105*(.85+.18*ACENTO[i]),.1))}
+ /* te pisan los talones: un pulso grave con el semitono de la amenaza */
+ if(L.ten){if(i%2===0)cuerdaI(st.ten,t,d16*1.3,M.raiz+12+[0,0,1,0,0,0,1,-2][(i/2)%8],.05*(i%8?.8:1));if(i===0||i===3)golpeK(st.ten,t0,'taiko',i?.15:.24,.85)}}
 
 /* =====================================================================================
    MÚSICA DE LAS PELÍCULAS: una partitura por película (A1 y el prólogo jugable comparten «prologo»; E1, «arca»)
@@ -406,13 +373,13 @@ function ponMusica(id,forzar){MUS.deseado=id;if(!AC||!BUS||(MUS.id===id&&!forzar
  const[seco,f1]=mk(BUS.mus,1),[rev,f2]=mk(BUS.rev,.3),[eco,f3]=mk(BUS.eco,.28),duck=AC.createGain();duck.connect(seco);
  const dt=60/M.bpm*.75;BUS.eco.delayTime.setTargetAtTime(dt,t,.1);BUS.ecoR.delayTime.setTargetAtTime(dt,t,.1);
  MUS.canal={seco,rev,eco,duck,fades:[f1,f2,f3]};if(M.pieza)montaPistas(MUS.canal);
- MUS.tema=M;MUS.paso=M.pieza?-8:0;MUS.sig=t1+(M.pieza?.05:.15);MUS.int=MUS.intObj;MUS.trans=MUS.transObj=0;MUS.ultLead=null;MUS.prevMel=null;MUS.relleno=0;MUS.salto=0}
+ MUS.tema=M;MUS.paso=M.entrada||0;MUS.sig=t1+(M.entrada?.05:.15);MUS.int=MUS.intObj;MUS.trans=MUS.transObj=0;MUS.salto=0}
 /* las seis pistas de una pieza: entrada → volumen de la pista → conjunto, con su parte de sala y de eco */
 function montaPistas(ch){const G=(v,...d)=>{const g=AC.createGain();g.gain.value=v;for(const x of d)g.connect(x);return g};ch.todo=G(1,ch.seco);ch.duck.disconnect();ch.duck.connect(ch.todo);ch.niv={};ch.st={};ch.obj={};
  const REV={rit:.05,per:.25,baj:0,arm:.55,mel:.6,ten:.5},ECO={per:.2,arm:.2,mel:.5};for(const k of PISTAS){const n=ch.niv[k]=G(0,k==='baj'||k==='arm'||k==='ten'?ch.duck:ch.todo);if(REV[k])n.connect(G(REV[k],ch.rev));if(ECO[k])n.connect(G(ECO[k],ch.eco));ch.st[k]=G(1,n);ch.obj[k]=-1}
  ch.st.rit0=ch.st.arm0=ch.todo;ch.revR=G(.5,ch.rev);
  const di=AC.createWaveShaper(),lp=AC.createBiquadFilter(),hp=AC.createBiquadFilter();di.curve=curva(5,.08);lp.type='lowpass';lp.frequency.value=3300;hp.type='highpass';hp.frequency.value=130;const dg=G(.34,ch.niv.arm);di.connect(lp);lp.connect(hp);hp.connect(dg);ch.st.dist=di}
-function tocar(M,p,t,ch){if(M.pieza)tocarPieza(M,p,t,ch);else if(M.tipo==='peli')tocarPeli(M,p,t,ch);else tocarPaso(M,p,t,ch)}
+const tocar=(M,p,t,ch)=>(M.viaje?tocarViaje:M.pieza?tocarPieza:M.tipo==='peli'?tocarPeli:tocarCine)(M,p,t,ch);
 function planificar(hasta){const M=MUS.tema;if(!AC||!M||volMus()<=0)return;if(MUS.sig<AC.currentTime-.1)MUS.sig=AC.currentTime+.05;
  const d16=60/M.bpm/4;while(MUS.sig<hasta){try{tocar(M,MUS.paso,MUS.sig,MUS.canal)}catch(e){if(!MUS.err){MUS.err=e.message;console.error('música',M.id,e)}}MUS.sig+=d16;MUS.paso++}}
 setInterval(()=>{if(AC&&AC.state==='running')planificar(AC.currentTime+.3)},70);

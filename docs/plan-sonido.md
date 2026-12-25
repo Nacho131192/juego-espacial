@@ -1,6 +1,6 @@
 # El sonido del juego: dirección, fases y medidas
 
-Encargo de Nacho (25-12-2026): rehacer todo el audio con estilo cómic, en cinco fases. Las cinco están hechas en la 0.65.0.
+Encargo de Nacho (25-12-2026): rehacer todo el audio con estilo cómic, en cinco fases. Las cinco están hechas en la 0.65.0; la música del mapa y del título, en la 0.66.0.
 Para oírlo todo por separado: `herramientas/sonido/escucha.html` (también en la web, en `/juego-espacial/herramientas/sonido/escucha.html`).
 
 **Honestidad por delante:** quien ha hecho este sonido no puede oírlo. Todo está medido (volumen, espectro, parecidos, acordes, picos) y jugado, pero el gusto lo tiene que poner Nacho. Lo que necesita su oído está marcado como `[PENDIENTE DE CONFIRMAR]`.
@@ -15,7 +15,7 @@ Para oírlo todo por separado: `herramientas/sonido/escucha.html` (también en l
 |---|---|---|---|---|
 | 1. Fallos y mezcla | Efectos mudos, niveles, bajada automática, prioridades, móvil | Motor nuevo, 175 efectos nivelados por medida, 37 MP3 reajustados | Crítica | Que alguien con auriculares en el móvil eche de menos graves (hay opción) |
 | 2. Combate | Avisos, estados, armas | 12 avisos, 15 estados, 3 de daño, 32 de armas, 15 de habilidades, 16 de enemigos | Crítica | Fatiga si un aviso sale demasiado: tienen tiempo mínimo entre dos |
-| 3. Música | Combates, jefes, finales, remates | 16 temas de combate, 5 de jefe, 5 finales, 5 remates en el tono de lo que suena | Alta | El gusto: hay que oírla |
+| 3. Música | Combates, jefes, finales, remates, mapa y título | 16 temas de combate, 5 de jefe, 5 finales, 16 de mapa, el del título y 5 remates en el tono de lo que suena | Alta | El gusto: hay que oírla |
 | 4. Ambientes y cómic | Lugares, películas, página y tinta | 39 lugares, 45 sucesos, 14 temas de película nuevos (y 2 de antes), 8 sonidos de cómic | Media | Ambientes tapados en altavoces pequeños |
 | 5. Menús | Economía, navegación, cartas | 31 sonidos de interfaz | Media | Cansancio en sesiones largas: cuatro variantes de los más usados |
 
@@ -76,7 +76,7 @@ Un solo camino de señal, una categoría para cada sonido y el volumen decidido 
 - **Dos avisos seguidos** se separan 0,16 s para que se reconozcan.
 - **Altavoz pequeño** (`perfilSalida`): corta por debajo de 105 Hz, sube 2,5 dB la presencia (2,7 kHz) y convierte los graves en armónicos de 180 a 900 Hz. Se activa solo en móviles y tabletas, y se cambia en Opciones, «Suena por». Los sonidos importantes llevan su energía entre 300 y 3000 Hz.
 - **Mono:** nada depende del estéreo; la posición nunca pasa del 70 %.
-- **Rendimiento:** los efectos que se repiten se graban en memoria la primera vez (cuatro tomas, `BANCO`). Con el procesador a la cuarta parte, un disparo pasa de 1,2 a 0,4 ms; la música crea entre un 10 y un 45 % menos de piezas por segundo que antes.
+- **Rendimiento:** los efectos que se repiten se graban en memoria la primera vez (cuatro tomas, `BANCO`). Con el procesador a la cuarta parte, un disparo pasa de 1,2 a 0,4 ms; la música de combate crea hasta un 45 % menos de piezas por segundo que antes, y la del mapa, entre un 20 y un 60 %.
 
 ### Validación
 - `node herramientas/sonido/nivelar.js --mira`: tabla de lo medido y lo buscado.
@@ -144,6 +144,14 @@ Cinco orquestas, una por campaña, y un motivo que las une: la melodía del tít
 | Enjambre | Bajo ácido, sonajeros, zumbidos | 3 | La Reina | El corazón de la Colmena |
 | Velo | Campanas de cristal, coro, ritmo partido | 3 | El Coro | El Archivero |
 | Arca | Caja de desfile, timbales, cuerda, metales | 3 | La marcha de Hask | El Guardián |
+
+**Mapa y título** (`VIAJE` en `js/musica.js`): la misma orquesta de la campaña, sin prisa. Cada mapa tiene dos partes de ocho compases: la melodía del sector y, después, el gancho de su combate a media velocidad y con el mismo instrumento, para que viajar y pelear se reconozcan como la misma pieza. Los acordes se eligieron compás a compás para sostener cada melodía: antes, en las campañas nuevas, caía dentro del acorde entre el 50 y el 70 % de las notas; ahora, entre el 85 y el 100 %. El título empieza con una sola voz y estalla en la segunda mitad con metales y batería.
+
+| Dónde | Intensidad | Qué cambia |
+|---|---|---|
+| Estación y nave | 0 | Sin batería, la melodía más baja |
+| Mapa | 1 | Ritmo suave y melodía |
+| Mapa con la persecución al 70 % o más | 2 | Ritmo entero y un pulso grave de amenaza |
 
 **Remates:** entrada (redoble de dos tiempos), crecida y golpe del jefe, victoria, victoria ante un jefe, derrota. Los de victoria y derrota se tocan en el tono de lo que estaba sonando.
 
@@ -230,10 +238,9 @@ La mesa del capitán: papel, sellos y monedas. Lo que se gana sube; lo que se pi
 
 ## Cómo se toca
 - Cambiar un efecto: su receta en `js/efectos.js` y luego `node herramientas/sonido/nivelar.js --solo efectos`.
-- Cambiar una melodía: `ESTRIB`, `JEFES_MUS` o `FINALES_MUS` en `js/musica.js`, y `--solo musica`.
+- Cambiar una melodía: `MELOS` (mapas y ganchos), `ESTRIB`, `JEFES_MUS` o `FINALES_MUS` en `js/musica.js`, y `--solo musica`.
 - Grabar una pelea para oírla: `node herramientas/sonido/grabar.js pelea.wav leviatan jefe 3 40`.
 
 ## Preguntas abiertas
 1. ¿Las películas siguen sin voz? Las 13 MB de `audio/voces/cine2` ya no se usan en el juego; se conservan hasta que lo digas.
 2. ¿Alguna campaña te suena fuera de su mundo? Se puede cambiar su orquesta sin tocar las melodías.
-3. ¿Quieres que la música siga a la del sector también en el mapa con las orquestas nuevas? Ahora el mapa conserva el sonido de siempre.

@@ -11,8 +11,7 @@ Plan completo en [plan-mejoras.md](plan-mejoras.md). Las ocho fases están hecha
 ## Hecho: el sonido entero, rehecho (0.65.0)
 Las cinco fases de [plan-sonido.md](plan-sonido.md): mezcla, avisos y armas, música de combate y jefes, ambientes y cómic, y menús. **Queda** lo que solo puede decir un oído, y el que lo ha hecho no oye:
 - escucharlo con altavoces, auriculares y móvil (`herramientas/sonido/escucha.html` lo tiene todo suelto) y decir qué arma, tema o ambiente no convence;
-- decidir si las películas siguen sin voz: `audio/voces/cine2` (13 MB) ya no se usa en el juego;
-- la música del mapa y del título es la de siempre, con otra batería: se puede pasar a las orquestas nuevas.
+- decidir si las películas siguen sin voz: `audio/voces/cine2` (13 MB) ya no se usa en el juego.
 
 ## Hecho: el juego entero en cómic (0.63.0)
 Todas las fases de [plan-comic.md](plan-comic.md), con el estilo «tinta negra» que eligió Nacho. **Queda** que lo juegue, sobre todo en su móvil, y diga si las cinemáticas se quedan en viñetas sin voces o vuelven a ser películas.
