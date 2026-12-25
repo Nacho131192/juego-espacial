@@ -21,7 +21,7 @@ function barraSup(){return barraRec()}
 
 /* ================= TÍTULO ================= */
 /* la portada: el ojo del leviatán lo dibuja titulo.js en el lienzo; encima van el rótulo, el menú y una línea con tus cifras */
-function irTitulo(){escena='titulo';C=null;const hp=hayPartida(),gp=hp?leer(K_PARTIDA,null):null,sec=gp&&gp.sector&&secDe(gp.sector,gp),G=LEG.ganadas||{};
+function irTitulo(){CAMP_FIJA=null;escena='titulo';C=null;const hp=hayPartida(),gp=hp?leer(K_PARTIDA,null):null,sec=gp&&gp.sector&&secDe(gp.sector,gp),G=LEG.ganadas||{};
  const op=(a,t,on,em='',cls='')=>`<button class="ini-op${on?' on':''}${cls?' '+cls:''}" data-a="${a}">${t}${em?`<em>${em}</em>`:''}</button>`,cif=(v,t)=>`<span><b>${v}</b> ${t}</span>`;
  render(`<div id="inicio" class="k"><h1 class="jt"><small>La sombra del</small><b>Leviatán</b></h1>
   <nav class="ini-menu">${hp?op('cont','Continuar',1,sec?`Sector ${ROMANOS[gp.sector]} · ${sec.n}`:''):''}${op('nueva','Nueva partida',!hp)}${op('legado','Legado')}${op('bitacora','Bitácora')}${op('ayuda','Cómo se juega')}${op('opc','Opciones')}</nav>
@@ -50,7 +50,7 @@ function estadoCara(c){if(!c.id)return{t:'Sin luz',d:'Nadie sabe qué marca esta
 function cristalCara(c,on){const col=COL_CARA[c.cara],N='#050409',cara=(p,f,o=1)=>`<polygon points="${p}" fill="${f}" opacity="${o}"/>`,borde=`<polygon points="20,3 36,18 20,49 4,18" fill="none" stroke="${N}" stroke-width="2.6" stroke-linejoin="round"/><path d="M4,18L20,22L36,18M20,3V22V49" fill="none" stroke="${N}" stroke-width="1.3"/>`;
  if(!col||!on)return`<svg viewBox="0 0 40 52">${cara('20,3 36,18 20,49 4,18','#2b2438')}${cara('20,3 36,18 20,22','#4a4260')}${cara('4,18 20,22 20,49','#1b1626')}${borde}${col?'':`<polyline points="14,8 22,20 16,30 24,44" fill="none" stroke="${N}" stroke-width="2.6"/>`}</svg>`;
  return`<svg viewBox="0 0 40 52">${cara('20,3 36,18 20,49 4,18',col)}${cara('20,3 36,18 20,22','#ffffff',.55)}${cara('20,3 20,22 4,18','#ffffff',.22)}${cara('4,18 20,22 20,49','#000000',.38)}${borde}<path d="M24,9L31,16" stroke="#fff" stroke-width="1.6"/></svg>`}
-function irNueva(paso=cartaAbierta()?0:1){escena='titulo';
+function irNueva(paso=cartaAbierta()?0:1){CAMP_FIJA=null;escena='titulo';
  if(paso===0){const c=CAMPANAS[selCamp]||CAMPANAS[0],e=estadoCara(c),nf=(LEG.fragmentos||[]).length;
   const placa=(q,i)=>{const s=estadoCara(q),on=s.ok;return`<button class="placa${i===selCamp?' on':''}${on?'':' apagada'}" data-a="cara" data-v="${i}"${ACENTOS[q.id]&&on?` style="--p:${ACENTOS[q.id][0]};--p2:${ACENTOS[q.id][1]};--p3:${ACENTOS[q.id][2]}"`:''}><span class="crt">${cristalCara(q,on)}<b>${q.n||'Cara agrietada'}</b><span class="lbl">${s.t}</span></span></button>`};
   render(`<div class="np carta-v k">${cabNueva(0,'Carta del Vacío')}
@@ -421,13 +421,13 @@ function irNave(tab=tabNave,volver){escena='nave';if(tab==='mej'){tab='nave';if(
    fusion:v=>{const[i,j]=v.split(':').map(Number),a=P.cap.armas;a[i].t++;a.splice(j,1);sfx('nivel');toast(ARMAS[a[i].id].n+' sube a '+TIER[a[i].t]);guardar();const q=armaSinRama();if(q){elegirRama(q,()=>{guardar();irNave()});return}irNave()}},()=>{volverNave=null;guardar();back()})}
 
 /* ================= SECTOR SUPERADO, FIN ================= */
-function irSectorSuperado(){escena='titulo';const v=P.sector,s=secDe(v+1),J=secDe(v).jefe,o=P.statsSec||{combates:0,kills:0,saltos:0},
+function irSectorSuperado(){escena='resultado';const v=P.sector,s=secDe(v+1),J=secDe(v).jefe,o=P.statsSec||{combates:0,kills:0,saltos:0},
   cifras=[['COMBATES',P.stats.combates-(o.combates||0)],['BAJAS',P.stats.kills-(o.kills||0)],['SALTOS',P.stats.saltos-(o.saltos||0)]];
- render(`<div class="capa"><div class="modal panel superado"><span class="tag vd">SECTOR ${v} SUPERADO</span><h2>${secDe(v).n} es tuyo</h2>
-  <div class="fila" style="align-items:stretch;flex-wrap:nowrap"><div class="vencido">${im(big(spr[J][0],96),10)}<i class="tacha"></i></div>
-   <div class="col" style="flex:1"><div class="grid g3">${cifras.map(([n,c],i)=>`<div class="carta"><span class="tag">${n}</span><b class="cuenta au" data-n="${Math.max(0,c)}" data-i="${i}">0</b></div>`).join('')}</div>
-   <p class="dim" style="margin:0">Siguiente: <b class="au">${s.n}</b>. ${s.d}</p><span class="nota">Reparas el 40% del casco y cargas 2 de combustible en el salto largo. Los enemigos serán más duros.</span></div></div>
-  <button data-a="ok" class="brilla">Saltar al sector ${v+1}</button></div></div>`,
+ const jf=granT(J,300,220)||spr[J][0];
+ render(`<div class="capa fin superado k"><div class="res-cab"><span class="lbl">Sector ${v} superado</span><h1 class="jt">${secDe(v).n}<br>es tuyo</h1><div class="res-fig vencido">${im(copiaT(filoT(jf,'#ffffff',4)))}<i class="tacha"></i></div></div>
+  <div class="fin-cuerpo"><div class="fin-cifras">${cifras.map(([n,c],i)=>`<div><b class="cuenta" data-n="${Math.max(0,c)}" data-i="${i}">0</b><span class="lbl">${aFrase(n)}</span></div>`).join('')}</div>
+   <div class="fin-notas"><p>Siguiente: <b>${s.n}</b>. ${s.d}</p><p class="nota">Reparas el 40% del casco y cargas 2 de combustible en el salto largo. Los enemigos serán más duros.</p></div></div>
+  <button data-a="ok" class="tecla on continuar">Saltar al sector ${v+1}<span class="k2">Intro</span></button></div>`,
   {ok:()=>{fallanContratos();P.sector++;P.mapa=generarSector(P.sector);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;cartasSector();P.amenaza=amenazaIni();P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.4));P.rec.combustible+=2;P.pendiente=null;ICONOS_MAPA=null;
    P.statsSec={...P.stats};nota('Llegas al '+secDe(P.sector).n+'.');if(secDe(P.sector).aviso){nota(secDe(P.sector).aviso);setTimeout(()=>toast(secDe(P.sector).aviso),4200)}guardar();UI.innerHTML='';transicionSector(P.sector-1,P.sector,irMapa)}});
  animarCuentas()}
@@ -435,19 +435,16 @@ function irSectorSuperado(){escena='titulo';const v=P.sector,s=secDe(v+1),J=secD
 function animarCuentas(){const t0=performance.now(),els=[...UI.querySelectorAll('.cuenta')];if(!els.length)return;const pasoN=()=>{const t=(performance.now()-t0)/1000;let sigue=0;
   for(const e of els){const k=Math.max(0,Math.min(1,(t-.3-e.dataset.i*.35)/.9)),n=+e.dataset.n;e.textContent=(e.dataset.pre||'')+Math.round(n*(1-Math.pow(1-k,3)))+(e.dataset.suf||'');if(k<1)sigue=1;else if(!e.dataset.fin){e.dataset.fin=1;sfx('moneda')}}
   if(sigue&&UI.contains(els[0]))requestAnimationFrame(pasoN)};requestAnimationFrame(pasoN)}
-function irFin(victoria){escena='titulo';const st={...P.stats},sec=P.sector,capId=P.cap.id,tot0=P.totalIni??LEG.total,ren=finPartida(victoria);
+function irFin(victoria){escena='titulo';CAMP_FIJA=null;CAMP_FIJA=CAMPS_TINTA.includes(P.campana)?P.campana:null;const st={...P.stats},sec=P.sector,capId=P.cap.id,tot0=P.totalIni??LEG.total,ren=finPartida(victoria);
  if(hayCofre(victoria,P))abrirCofre(nivelCofre(victoria,P),()=>pantallaFin(victoria,st,sec,capId,tot0,ren));else pantallaFin(victoria,st,sec,capId,tot0,ren)}
-function pantallaFin(victoria,st,sec,capId,tot0,ren){
- const cifra=(n,v,i,suf='')=>`<div class="carta"><span class="tag">${n}</span><b class="cuenta" data-n="${v}" data-i="${i}" data-suf="${suf}">0</b></div>`;
- const ceniza=victoria?'':`<div class="ceniza">${Array.from({length:22},(_,i)=>`<i style="left:${(i*41)%100}%;animation-delay:${(i*.47)%5}s;animation-duration:${6+(i%4)*1.5}s"></i>`).join('')}</div>`;
- const confeti=victoria?`<div class="confeti">${Array.from({length:36},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i*.23)%3.2}s;animation-duration:${3+(i%5)*.6}s;background:${['#e0a040','#ffd34d','#fff0b0','#c8881e'][i%4]}"></i>`).join('')}</div>`:'';
- render(`<div class="capa">${confeti}${ceniza}<div class="modal panel${victoria?' victoria':' derrota'}"><span class="tag ${victoria?'au':'rd'}">${victoria?'VICTORIA':'FIN DE LA PARTIDA'}${P.dif&&P.dif!=='capitan'?' · '+dif().n.toUpperCase():''}</span>
-  ${victoria?`<div class="fila" style="flex-wrap:nowrap;align-items:center"><div class="medalla">${im(retratoCap(capId,72),8)}<i></i></div><div class="col" style="gap:.3cqw"><h2 class="dorado">${(campActual().fin||FIN_GENERICO).t}</h2><p class="dim" style="margin:0">${(campActual().fin||FIN_GENERICO).d}</p></div></div>`
-  :`<div class="fila" style="flex-wrap:nowrap;align-items:center"><div class="retrato-roto">${im(retratoCap(capId,72),8)}<i></i></div><div class="col" style="gap:.3cqw"><h2 class="rd">Tu viaje acaba aquí</h2><p class="dim" style="margin:0">Tu nave se pierde en el vacío. Pero tu nombre sigue corriendo de boca en boca.</p></div></div>`}
-  <div class="grid g4">${cifra('SECTOR',sec,0,' / '+numSectores())}${cifra('COMBATES',st.combates,1)}${cifra('ENEMIGOS',st.kills,2)}${cifra('SALTOS',st.saltos,3)}</div>
-  <h3 class="au"><span class="cuenta" data-n="${ren}" data-i="4" data-pre="+">+0</span> de renombre${P.marca?` (${MARCAS[P.marca].n}: ×${multMarca(P.marca).toFixed(2).replace('.',',')})`:''}</h3>${htmlMaesNueva(capId,P.maesNueva)}<span class="nota">El renombre se gasta en el legado: capitanes nuevos y ventajas para las próximas partidas.</span>
-  ${P.retoNuevo?`<span class="nota au">Condición superada: ${P.retoNuevo.toLowerCase()} (+${PREMIO_RETO} de renombre).</span>`:''}${P.cartaNueva?'<span class="nota au">La Carta del Vacío se ha agrietado: en «Nueva partida» podrás elegir su ruta.</span>':''}${P.marcaNueva?`<span class="nota au">Desbloqueas la ${P.marcaNueva.replace('Marca','marca')} de Ojo Rojo.</span>`:''}${!victoria&&LEG.caido?`<span class="nota">Los restos de tu nave quedan a la deriva ${enSector(LEG.caido.sector,LEG.caido.campana)}. En la próxima partida podrás recuperar parte del botín.</span>`:''}<span class="tag au">${CAPITANES[capId].n.toUpperCase()} · ${textoMaes(capId)}</span>${htmlRangoFin(tot0)}
-  <div class="fila"><button data-a="leg"${victoria?' class="brilla"':''}>Ir al legado</button><button class="sec" data-a="tit">Volver al título</button></div></div></div>`,{leg:irLegado,tit:irTitulo});P=null;animarCuentas();animarRango()}
+function pantallaFin(victoria,st,sec,capId,tot0,ren){const F=campActual().fin||FIN_GENERICO,n=(t,cl='au')=>`<span class="nota ${cl}">${t}</span>`;
+ const cifra=(n,v,i,suf='')=>`<div><b class="cuenta" data-n="${v}" data-i="${i}" data-suf="${suf}">0</b><span class="lbl">${n}</span></div>`;
+ render(`<div class="capa fin k ${victoria?'victoria':'derrota'}"><div class="res-cab"><span class="lbl">${victoria?'Victoria':'Fin de la partida'}${P.dif&&P.dif!=='capitan'?' · '+dif().n:''}</span><h1 class="jt">${victoria?F.t:'Tu viaje<br>acaba aquí'}</h1><div class="res-fig">${im(copiaT(filoT(big(RETR.cap(),200),'#ffffff',5)))}</div></div>
+  <div class="fin-cuerpo"><div class="fin-izq"><div class="fin-cifras">${cifra('Sector',sec,0,' / '+numSectores())}${cifra('Combates',st.combates,1)}${cifra('Enemigos',st.kills,2)}${cifra('Saltos',st.saltos,3)}</div>
+    <div class="fin-ren"><b class="cuenta" data-n="${ren}" data-i="4" data-pre="+">+0</b><span>de renombre${P.marca?`<br><span class="lbl">${MARCAS[P.marca].n}: ×${multMarca(P.marca).toFixed(2).replace('.',',')}</span>`:''}</span></div>${htmlRangoFin(tot0)}</div>
+   <div class="fin-notas"><p>${victoria?F.d:'Tu nave se pierde en el vacío. Pero tu nombre sigue corriendo de boca en boca.'}</p>${htmlMaesNueva(capId,P.maesNueva)}${n('El renombre se gasta en el legado: capitanes nuevos y ventajas para las próximas partidas.','')}
+    ${P.retoNuevo?n(`Condición superada: ${P.retoNuevo.toLowerCase()} (+${PREMIO_RETO} de renombre).`):''}${P.cartaNueva?n('La Carta del Vacío se ha agrietado: en «Nueva partida» podrás elegir su ruta.'):''}${P.marcaNueva?n(`Desbloqueas la ${P.marcaNueva.replace('Marca','marca')} de Ojo Rojo.`):''}${!victoria&&LEG.caido?n(`Los restos de tu nave quedan a la deriva ${enSector(LEG.caido.sector,LEG.caido.campana)}. En la próxima partida podrás recuperar parte del botín.`,''):''}${n(CAPITANES[capId].n+' · '+aFrase(textoMaes(capId)),'')}</div></div>
+  <div class="fila fin-pie"><button class="tecla" data-a="tit">Volver al título</button><button class="tecla on continuar" data-a="leg">Ir al legado</button></div></div>`,{leg:irLegado,tit:irTitulo});P=null;animarCuentas();animarRango()}
 
 /* ================= LEGADO, OPCIONES, AYUDA ================= */
 /* Legado del capitán: columna fija con el capitán, el renombre y los récords; a la derecha, cuatro pestañas.

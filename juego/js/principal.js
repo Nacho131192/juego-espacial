@@ -57,7 +57,7 @@ const dibujaTitulo=(g,t)=>TITULO.dibuja(g,t);
 
 let tPrev=performance.now(),tGlob=0,hudAcc=0;
 function bucle(ahora){const dt=Math.min(.05,(ahora-tPrev)/1000);tPrev=ahora;tGlob+=dt;
- try{leeMando(dt);if(document.body.dataset.esc!==escena){document.body.dataset.esc=escena;mideBandas()}
+ try{leeMando(dt);if(document.body.dataset.esc!==escena){barridoT(document.body.dataset.esc,escena);document.body.dataset.esc=escena;mideBandas()}
   if(escena!=='combate'&&JOY)joyQuita();
   if(escena==='combate'&&C){if(C.estado==='jugando'||C.estado==='fin')pasoCombate(dt);if(C){dibujaCombate(G);hudAcc+=dt;if(hudAcc>.08){hudAcc=0;hudCombate(false)}}}
   else if((escena==='mapa'||escena==='estacion'||escena==='nave'||escena==='resultado')&&P&&P.mapa)dibujaMapa(G,tGlob);

@@ -36,10 +36,11 @@ function iniciarCombate(cfg,fin){
  eligeObjetivo(cfg);empiezaOla();
  if(cfg.salas&&!cfg.jefe){C.sala=0;entraSala(true)}
  C.combos=COMBOS.filter(k=>{const roles=ship?P.trip.map(c=>c.rol):C.al.map(a=>a.rol);return roles.includes(k.a)&&roles.includes(k.b)});
- if(cfg.jefe){const J=ENEM[cfg.jefe];const e=spawnEn(cfg.jefe,CW/2,-30);C.jefe=e;e.y=J.nave&&!J.lug?-40:-30;e.entra=1;banner(J.n,3);sfx('jefe')}
+ if(cfg.jefe){const J=ENEM[cfg.jefe];const e=spawnEn(cfg.jefe,CW/2,-30);C.jefe=e;e.y=J.nave&&!J.lug?-40:-30;e.entra=1;banner(J.n,3);sfx('jefe');JEFE_NUEVO=e}
  else if(!C.salas&&!cfg.guion)banner(cfg.titulo.toUpperCase()+(cfg.cond?' · '+CONDICIONES[cfg.cond].n.toUpperCase():''),2);
  if(cfg.blanco){const[x,y]=puntoSpawn(),e=spawnEn({A:'bruto',B:'fragata',C:'nodriza'}[cfg.modo],x,y,true);e.hp*=1.3;e.max*=1.3;e.blanco=1;banner('OBJETIVO: '+cfg.blanco.toUpperCase(),2.6)}
- precargaT();hudCombate(true);if(cfg.guion)ganchosCombate('inicio')}
+ precargaT();hudCombate(true);if(cfg.guion)ganchosCombate('inicio');if(JEFE_NUEVO){const e=JEFE_NUEVO;JEFE_NUEVO=null;presentaJefe(e)}}
+let JEFE_NUEVO=null;
 
 function banner(t,d=1.8){C.ban=d;C.banTxt=t}
 const S=id=>C.sin.some(q=>q.id===id);

@@ -60,38 +60,31 @@ const textoSellos=()=>{const S=LEG.sellos||{};return Object.keys(S).filter(k=>S[
 /* ---------- la animación ---------- */
 function abrirCofre(t,cb){const K=COFRES[t],op=premiosCofre(t);if(!op.length){cb();return}
  UI.innerHTML='';const cap=document.createElement('div');cap.className='capa cofre-capa';
- cap.innerHTML=`<div class="cofre-escena"><span class="tag cofre-titulo" style="color:${K.col}">${K.n.toUpperCase()}</span><div class="cofre-lienzo"></div><div class="cofre-premios"></div><span class="nota cofre-pista">Toca para abrirlo</span></div>`;UI.appendChild(cap);
- const VW=170,VH=92,[cv,g]=cv2(VW,VH);cap.querySelector('.cofre-lienzo').appendChild(cv);
+ cap.innerHTML=`<div class="cofre-escena"><h2 class="jt cofre-titulo">${K.n}</h2><div class="cofre-lienzo"></div><div class="cofre-premios"></div><span class="nota cofre-pista">Toca para abrirlo</span></div>`;UI.appendChild(cap);
+ const VW=294,VH=166,[cv,g]=cv2(VW,VH);cap.querySelector('.cofre-lienzo').appendChild(cv);
  const ini=performance.now(),parts=[];let t0=ini,fase=0,abierto=0,vivo=1,golpeado=0;
  const A=2.1;/* segundo en que se abre la tapa */
  const saltar=()=>{if(abierto)return;t0=performance.now()-A*1000};cap.addEventListener('pointerdown',saltar);
- const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
- function cofre(cx,by,tapa,brillo){const[c1,c2,c3]=K.cuerpo,[b1,b2]=K.banda,w=56,h=30,x=cx-w/2,y=by-h;
-  /* sombra y cuerpo */
-  g.fillStyle='#0008';g.beginPath();g.ellipse(cx,by+2,w*.6,4,0,0,7);g.fill();
-  px(x,y,w,h,c2);for(let i=0;i<4;i++)px(x,y+i*7.5,w,1,c3);px(x,y,w,2,c1);px(x,y+h-3,w,3,c3);
-  for(const bx of[x+6,x+w-12])px(bx,y,6,h,b2),px(bx,y,2,h,b1);px(x,y,2,h,c3);px(x+w-2,y,2,h,c3);
-  /* tapa en tres fotogramas: cerrada, entreabierta y abierta hacia atrás */
-  const fr=tapa<=0?0:tapa<.5?1:2,lh=13;
-  if(fr>0){const gr=g.createLinearGradient(0,y-5,0,y+3);gr.addColorStop(0,K.brillo);gr.addColorStop(1,c3);g.fillStyle=gr;g.fillRect(x+2,y-4,w-4,7)}
-  if(fr===0){px(x-1,y-lh,w+2,lh,c1);px(x-1,y-lh,w+2,2,'#ffffff22');px(x-1,y-lh+4,w+2,1,c2);px(x-1,y-2,w+2,2,c3);
-   for(const bx of[x+6,x+w-12])px(bx,y-lh,6,lh,b1),px(bx+4,y-lh,2,lh,b2);px(cx-4,y-5,8,8,b1);px(cx-2,y-3,4,4,c3);px(cx-1,y-2,2,3,'#000')}
-  else if(fr===1){const ly=y-7;px(x-1,ly-6,w+2,6,c1);px(x-1,ly-6,w+2,1,'#ffffff22');px(x-1,ly-1,w+2,1,c3);for(const bx of[x+6,x+w-12])px(bx,ly-6,6,6,b1);px(cx-4,ly-3,8,5,b1)}
-  else{/* abierta: se ve la cara de dentro de la tapa, inclinada hacia atrás (trapecio) */const ly=y-4,top=ly-lh-3,tr=(a,b2_,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(a[2],a[3]);g.lineTo(a[4],a[5]);g.lineTo(a[6],a[7]);g.fill()};
-   tr([x+5,top,x+w-5,top,x+w+1,ly,x-1,ly],0,c3);tr([x+8,top+2,x+w-8,top+2,x+w-3,ly-2,x+3,ly-2],0,c2);
-   for(const f of[.2,.8]){const bx=x+w*f;tr([bx-2+(f<.5?2:-2),top,bx+2+(f<.5?2:-2),top,bx+3,ly,bx-3,ly],0,b2)}
-   px(x-1,ly-1,w+2,2,c1);px(x+5,top,w-10,1,b2)}
-  if(t===2&&!tapa){g.fillStyle='#5cff9a';g.fillRect(cx-1,y-11,2,2)}
-  if(brillo>0){g.globalAlpha=brillo;px(x+4+((performance.now()/9)%w),y+2,2,h-4,'#fff');g.globalAlpha=1}}
- function rayos(cx,cy,k){g.save();g.translate(cx,cy);g.rotate(performance.now()/2600);g.globalCompositeOperation='lighter';
-  for(let i=0;i<14;i++){g.rotate(Math.PI*2/14);g.fillStyle=K.brillo;g.globalAlpha=.08*k*(i%2?1:.6);g.beginPath();g.moveTo(0,0);g.lineTo(-7,-150);g.lineTo(7,-150);g.fill()}
-  const rg=g.createRadialGradient(0,0,0,0,0,46);rg.addColorStop(0,K.brillo);rg.addColorStop(1,'transparent');g.globalAlpha=.55*k;g.fillStyle=rg;g.fillRect(-46,-46,92,92);g.restore()}
+ const A2=acentoDe();
+ /* el cofre, a tinta: tres tonos planos, contorno gordo y herrajes. tapa: 0 cerrado, 0,5 entreabierto, 1 abierto hacia atrás */
+ const forma=(p,c,an=2.6)=>{figT(g,p);g.fillStyle=c;g.fill();g.lineWidth=an;g.strokeStyle='#050409';g.lineJoin='round';g.stroke()};
+ function cofre(cx,by,tapa,brillo){const[c1,c2,c3]=K.cuerpo.map(vivoC),[b1,b2]=K.banda.map(vivoC),w=62,h=30,x=cx-w/2,y=by-h,ab=limT(tapa);
+  g.fillStyle='#050409';g.beginPath();g.ellipse(cx,by+3,w*.62,4.6,0,0,7);g.fill();
+  /* tapa: al abrirse se ve por dentro */
+  if(ab<=0){forma([x-2,y,x-2,y-9,x+5,y-17,x+w-5,y-17,x+w+2,y-9,x+w+2,y],c1);g.fillStyle=c2;g.fillRect(x-.6,y-5,w+1.2,4);g.fillStyle='#ffffff';g.fillRect(x+9,y-15.4,w-26,1.6)}
+  else{const up=6+ab*17;g.fillStyle=K.brillo;g.fillRect(x,y-up+4,w,up);forma([x-1,y-up+3,x+6,y-up-13*ab-4,x+w-6,y-up-13*ab-4,x+w+1,y-up+3],c3);g.fillStyle=c2;figT(g,[x+5,y-up+.6,x+9.6,y-up-10*ab-3,x+w-9.6,y-up-10*ab-3,x+w-5,y-up+.6]);g.fill();
+   /* el botín asoma */for(let i=0;i<11;i++){const q=x+7+i*4.8,z=y-1-Math.abs(Math.sin(i*2.2))*5*ab;g.fillStyle='#050409';g.beginPath();g.arc(q,z,3.9,0,7);g.fill();g.fillStyle=i%3?'#ffd91a':'#fff3a8';g.beginPath();g.arc(q,z,2.7,0,7);g.fill()}}
+  forma([x,y,x+w,y,x+w-1.5,by,x+1.5,by],c2);g.fillStyle=c1;g.fillRect(x+1.4,y+1.4,w-2.8,5);g.fillStyle=c3;g.fillRect(x+2.4,by-7,w-4.8,5.6);g.strokeStyle='#050409';g.lineWidth=1;for(const q of[9.6,18.6]){g.beginPath();g.moveTo(x+1,y+q);g.lineTo(x+w-1,y+q);g.stroke()}
+  for(const bx of[x+7,x+w-14]){forma([bx,y,bx+7,y,bx+7,by,bx,by],b1,2);g.fillStyle=b2;g.fillRect(bx+4.4,y+1,1.8,h-2);if(ab<=0)forma([bx,y-16.6,bx+7,y-16.6,bx+7,y,bx,y],b1,2)}
+  forma([cx-6,y-6,cx+6,y-6,cx+6,y+7,cx-6,y+7],b1,2);g.fillStyle='#050409';g.beginPath();g.arc(cx,y-1,2,0,7);g.fill();g.fillRect(cx-.9,y-1,1.8,5);
+  if(brillo>0){g.globalAlpha=brillo;g.fillStyle='#ffffff';figT(g,[x+((performance.now()/9)%w),y+1,x+4+((performance.now()/9)%w),y+1,x+((performance.now()/9)%w),by-1,x-4+((performance.now()/9)%w),by-1]);g.fill();g.globalAlpha=1}}
+ function rayos(cx,cy,k){const p=OPC.calma?0:performance.now()/90|0;rayasT(g,cx,cy,34,40,250*k,A2[0],3+p%7,0,2.2);rayasT(g,cx,cy,20,50,250*k,'#ffffff',30+p%5,0,1)}
  function mostrarPremios(){const caja=cap.querySelector('.cofre-premios');cap.querySelector('.cofre-pista').textContent='Elige un premio';IMGS=[];
-  caja.innerHTML=op.map((o,i)=>{const[n,d]=textoPremio(o);return`<button class="cofre-premio${o.k==='cosm'||o.k==='plano'?' raro':''}${o.k==='leg'?' raro leg':''}" data-i="${i}" style="animation-delay:${i*.18}s">${im(imgPremio(o),4.8)}<b>${n}</b><span class="nota">${d}</span></button>`}).join('');ponerImgs(caja);
+  caja.innerHTML=op.map((o,i)=>{const[n,d]=textoPremio(o);return`<button class="cofre-premio${o.k==='cosm'||o.k==='plano'?' raro':''}${o.k==='leg'?' raro leg':''}" data-i="${i}" style="animation-delay:${i*.18}s"><span class="cp-ico">${im(copiaT(filoT(imgPremio(o),'#ffffff',3)))}</span><b>${n}</b><span class="nota">${d}</span></button>`}).join('');ponerImgs(caja);
   caja.querySelectorAll('.cofre-premio').forEach(b=>b.addEventListener('click',()=>{if(!vivo)return;vivo=0;const o=op[+b.dataset.i];darPremioCofre(o);sfx('compra');
    b.classList.add('elegido');caja.querySelectorAll('.cofre-premio').forEach(x=>{if(x!==b)x.classList.add('fuera')});setTimeout(()=>{cap.remove();cb(o)},900)}))}
  function cuadro(){if(!cap.isConnected)return;const s=(performance.now()-t0)/1000;g.clearRect(0,0,VW,VH);
-  const cx=VW/2,suelo=VH-22;
+  const cx=VW/2,suelo=98;
   /* caída con rebote */
   let by=suelo;if(s<.55){const k=s/.55;by=-20+(suelo+20)*k*k}else if(s<.85){const k=(s-.55)/.3;by=suelo-Math.sin(k*Math.PI)*8}
   if(s>=.55&&!golpeado){golpeado=1;sfx('golpeMetal');for(let i=0;i<10;i++)parts.push({x:cx+(Math.random()-.5)*60,y:suelo,vx:(Math.random()-.5)*40,vy:-Math.random()*30,v:.6,c:'#8a8070',s:1.5})}
@@ -102,7 +95,7 @@ function abrirCofre(t,cb){const K=COFRES[t],op=premiosCofre(t);if(!op.length){cb
   if(tapa>0)rayos(cx,suelo-32,Math.min(1,tapa*1.5));
   cofre(cx+dx,by,tapa,s>1&&s<A?(s-1)/(A-1)*.5:0);
   for(const p of parts){p.vy+=90/60;p.x+=p.vx/60;p.y+=p.vy/60;p.v-=1/60;if(p.y>suelo+2){p.y=suelo+2;p.vy*=-.35;p.vx*=.7}
-   if(p.v>0){g.globalAlpha=Math.min(1,p.v);if(p.mon){px(p.x-1.5,p.y-1.5,3,3,'#a8781e');px(p.x-1,p.y-1.5,2,2,'#ffd34d')}else px(p.x,p.y,p.s,p.s,p.c);g.globalAlpha=1}}
+   if(p.v>0){g.globalAlpha=Math.min(1,p.v);g.fillStyle='#050409';g.beginPath();g.arc(p.x,p.y,p.mon?3.3:p.s+.9,0,7);g.fill();g.fillStyle=p.mon?'#ffd91a':p.c;g.beginPath();g.arc(p.x,p.y,p.mon?2.2:p.s,0,7);g.fill();g.globalAlpha=1}}
   if(tapa>=1&&!abierto){abierto=1;mostrarPremios()}
   requestAnimationFrame(cuadro)}
  requestAnimationFrame(cuadro)}

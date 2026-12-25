@@ -239,44 +239,19 @@ body.tactil .campo input{min-height:36px}
 .hud .sello.peq b{font-size:max(3cqw,18px)}
 @keyframes sello{0%{opacity:0;transform:translate(-50%,-50%) rotate(-14deg) scale(2.6)}70%{opacity:1;transform:translate(-50%,-50%) rotate(-5deg) scale(.94)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-6deg) scale(1)}}
 /* pantalla de sector superado */
-.superado .vencido{position:relative;background:var(--n);border:.25cqw solid var(--ln);padding:.6cqw;display:grid;place-items:center}
-.superado .vencido canvas{filter:grayscale(.5) brightness(.8)}
-.superado .tacha{position:absolute;inset:12%;pointer-events:none}
-.superado .tacha::before,.superado .tacha::after{content:"";position:absolute;left:50%;top:50%;width:120%;height:.5cqw;background:var(--rd);transform:translate(-50%,-50%) rotate(45deg) scaleX(0);animation:tacha .35s .5s ease-out forwards}
-.superado .tacha::after{transform:translate(-50%,-50%) rotate(-45deg) scaleX(0);animation-delay:.75s}
 @keyframes tacha{to{transform:translate(-50%,-50%) rotate(var(--r,45deg)) scaleX(1)}}
-.superado .tacha::after{--r:-45deg}
-.superado .cuenta{font:400 max(3.4cqw,20px) "Jersey 10",sans-serif}
-.superado .carta{align-items:center;text-align:center}
 button.brilla{animation:brilla 1.6s ease-in-out infinite}
 @keyframes brilla{0%,100%{box-shadow:0 .3cqw 0 #7a5a00,0 0 0 #e0a04000}50%{box-shadow:0 .3cqw 0 #7a5a00,0 0 2.4cqw #e0a040a0}}
 /* lienzo de la carta de navegación y el salto */
 .cine-trans{position:absolute;inset:0;width:100%;height:100%;z-index:40;image-rendering:auto;cursor:pointer;touch-action:none}
 /* ---------- victoria ---------- */
-.victoria{border-color:#a8781e}
-.dorado{background:linear-gradient(100deg,#b07a20 0%,#e0a040 40%,#fff6d0 50%,#e0a040 60%,#8a5a10 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:dorado 2.6s linear infinite}
-@keyframes dorado{from{background-position:120% 0}to{background-position:-120% 0}}
-.medalla{position:relative;flex:none;border:.3cqw solid #a8781e;background:var(--n);padding:.4cqw}
-.medalla i{position:absolute;right:-1.2cqw;bottom:-1.2cqw;width:3.6cqw;height:3.6cqw;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff0b0,#e0a040 45%,#8a5a10);border:.25cqw solid var(--n3)}
-.medalla i::before{content:"★";position:absolute;inset:0;display:grid;place-items:center;font-size:2cqw;color:#5a3a08}
-.victoria .cuenta{font-size:max(2.4cqw,16px)}
-.confeti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.confeti i{position:absolute;top:-3%;width:.7cqw;height:1.1cqw;opacity:.9;animation:confeti linear infinite}
-@keyframes confeti{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110cqh) rotate(720deg)}}
 /* ---------- derrota ---------- */
 .hud .sello.gris{border-color:#8a2e3e;color:#c8485e;animation:selloGris 1.1s ease-out both}
 .hud .sello.gris b{color:#d8dde2}
 @keyframes selloGris{0%{opacity:0;transform:translate(-50%,-40%) rotate(-6deg) scale(1.05)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-6deg) scale(1)}}
-.derrota{border-color:var(--n3)}
-.retrato-roto{position:relative;flex:none;border:.3cqw solid var(--n3);background:var(--n);padding:.4cqw}
-.retrato-roto canvas{filter:grayscale(1) brightness(.75)}
 /* grieta en el cristal del retrato */
-.retrato-roto i{position:absolute;inset:0;pointer-events:none;background:linear-gradient(62deg,transparent 47%,#cfd8e0aa 48%,transparent 49.5%) 0 0/100% 100%,
  linear-gradient(-28deg,transparent 58%,#cfd8e088 59%,transparent 60%) 0 0/100% 100%,
  linear-gradient(15deg,transparent 30%,#cfd8e066 31%,transparent 32%) 0 0/100% 100%}
-.ceniza{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.ceniza i{position:absolute;top:-3%;width:.45cqw;height:.45cqw;background:#6a6e76;opacity:.55;animation:ceniza linear infinite}
-@keyframes ceniza{0%{transform:translate(0,0)}50%{transform:translate(2cqw,55cqh)}100%{transform:translate(-1cqw,110cqh)}}
 /* botón para saltar la cinemática del prólogo */
 .saltar-cine{position:absolute;right:1.6cqw;top:1.2cqw;z-index:41;opacity:.85}
 /* rangos y logros */
