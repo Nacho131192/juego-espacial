@@ -348,6 +348,7 @@ body.txt-grande #ui #ficha-aviso .fa-quien{font-size:calc(max(1cqw,9.5px)*var(--
 body.txt-grande.tactil #ui .hud .pausa{font-size:calc(10px*var(--g1,1.22))}
 body.txt-grande.tactil #ui .hud .hab{font-size:calc(max(1.5cqw,10px)*var(--g1,1.22))}
 body.txt-grande.tactil #ui .hud .hab>span:last-child{font-size:calc(max(1.5cqw,10px)*var(--g1,1.22))}
+body.txt-grande .ge-cinta{font-size:calc(16px*var(--g2,1.12))}
 @container (max-width:900px){
 body.txt-grande .ev-lam figcaption .lbl{font-size:calc(max(1.3cqw,10px)*var(--g1,1.22))}
 }

@@ -1655,6 +1655,28 @@ const PRUEBAS={
    const c=await p.evaluate(()=>{C=null;irTitulo();irControles();const mira=()=>[...document.querySelectorAll('.ctl-cuerpo>.chapa .lbl')].map(e=>e.textContent).join(', '),a=mira();document.querySelector('[data-a="teclas"]').click();const b=mira();cerrarModales();return[a,b]});afirmar(/^Con el dedo, Mando/.test(c[0])&&/^Teclado/.test(c[1]),nom+': la pantalla de controles no enseña los del dedo: '+c.join(' | '))}
   return p},
 
+ 'el guante enseña el gesto con el dedo: sobre el control, sin tapar nada, y se va cuando lo hace el jugador':async b=>{
+  const una=async(nom,d,zurdo,ultima)=>{const p=await abrir(b,d),que=v=>p.waitForFunction(v=>GESTO.activo===v,v,{timeout:15000}).catch(()=>{throw new Error(nom+': el guante no llega a '+v)});
+   /* dónde está la yema del dedo, si la mano se ve y si la cinta cabe y no pisa el marcador */
+   const mira=(sel,punto)=>p.evaluate(([sel,punto])=>{const J=JUEGO.getBoundingClientRect(),e=sel?document.querySelector(sel).getBoundingClientRect():null,c=e?[e.left+e.width/2,e.top+e.height/2]:[J.left+J.width*punto[0],J.top+J.height*punto[1]],m=new DOMMatrix(GESTO.mano.style.transform),g=parseFloat(GESTO.mano.style.width),y=m.transformPoint(new DOMPoint(.348*g,.106*g)),t=GESTO.el.querySelector('.ge-cinta'),q=t.getClientRects().length?t.getBoundingClientRect():null,v=document.querySelector('.hud .tl').getBoundingClientRect();
+     return{ve:getComputedStyle(GESTO.el).display!=='none'&&g>25,d:Math.hypot(y.x-c[0],y.y-c[1])/J.width,cinta:!q||(q.left>=J.left-1&&q.right<=J.right+1&&q.top>=J.top&&!(q.left<v.right&&q.top<v.bottom))}},[sel,punto]);
+   await p.evaluate(z=>{OPC.consejos=true;OPC.dialogos=false;OPC.zurdo=z;LEG.prologo=1;LEG.dedo=0;LEG.toque=0;LEG.huida=0;LEG.consejos=[];LEG.fichas=new Proxy({},{get:()=>1});nuevaPartida('varo','mula',{});prepararPartida();cerrarModales();PROLOGO_J.jugar(PROLOGO_J.J1,()=>{})},!!zurdo);
+   await que('mov');await esperar(300);const ban=await p.evaluate(()=>document.body.classList.contains('bandas'));let r=await mira(ban?'.bn-palanca':null,[zurdo?.8:.2,.5]);afirmar(r.ve&&r.d<.1&&r.cinta,nom+': el guante no está en la palanca, o su cinta estorba: '+JSON.stringify(r));
+   /* al apoyar el dedo se quita; al arrastrar, se aprende */
+   await p.evaluate(()=>{const T=document.body.classList.contains('bandas')?document.getElementById('banda-i'):LZ;T.setPointerCapture=()=>{};window.ev=(t,x,y)=>T.dispatchEvent(new PointerEvent(t,{pointerId:5,pointerType:'touch',clientX:x,clientY:y,bubbles:true}));ev('pointerdown',300,200);ev('pointermove',390,200)});await p.waitForFunction(()=>GESTO.activo===null&&LEG.dedo===1,null,{timeout:4000});await p.evaluate(()=>ev('pointerup',390,200));
+   await p.evaluate(()=>{window.__auto=true;let n=0;while(!(C.pj.paso===7&&C.pj.avB)&&n++<9000){if(C.estado==='nivel'){const q=document.querySelector('.carta-niv');if(q)q.click();C.estado='jugando';cerrarModales()}if(C.pj.paso===7)window.__auto=false;pasoCombate(1/30)}window.__auto=false;cerrarModales();hudCombate(true)});
+   await que('hab');await esperar(500);r=await mira(ban?'.bn-hab .rel':'#hhab .rel');afirmar(r.ve&&r.d<.08&&r.cinta,nom+': el guante no está en la habilidad: '+JSON.stringify(r));
+   await p.evaluate(()=>pausaCombate());await p.waitForFunction(()=>GESTO.activo===null,null,{timeout:4000});await p.evaluate(()=>{cerrarModales();C.estado='jugando';C.pl.hab=0;pedirHabilidad()});await p.waitForFunction(()=>LEG.toque===1&&GESTO.activo===null,null,{timeout:4000});
+   /* en los consejos no tapa sus botones */
+   await p.evaluate(()=>{C=null;LEG.consejos=[];combatir({...combateDe('pecio',1),mision:null},()=>{});C.pl.hp=C.pl.max=9999});await p.waitForSelector('#consejo',{timeout:9000});
+   for(let i=0;i<4;i++){await esperar(500);const m=await p.evaluate(()=>{if(!GESTO.activo)return'';const m=GESTO.mano.firstChild.getBoundingClientRect(),b=document.querySelector('#consejo [data-k=ok]').getBoundingClientRect();return m.left<b.right&&m.right>b.left&&m.top<b.bottom&&m.bottom>b.top?document.querySelector('#consejo p').textContent:''});afirmar(!m,nom+': el guante tapa el botón del consejo «'+m+'»');await p.click('#consejo [data-k=ok]')}
+   /* ya aprendido, no vuelve; con los consejos apagados o con el mando, tampoco sale */
+   const no=await p.evaluate(()=>{const v=[];C.t=9;C.pl.hab=0;const prueba=()=>{for(let i=0;i<40;i++)GESTO.paso(1/30);return GESTO.activo};if(prueba())v.push('aprendido');LEG.dedo=0;OPC.consejos=false;if(prueba())v.push('sin consejos');OPC.consejos=true;PAD.on=1;if(prueba())v.push('con mando');PAD.on=0;C.estado='jugando';JOY=null;if(prueba()!=='mov')v.push('no sale cuando sí toca');return v});afirmar(!no.length,nom+': el guante falla: '+no.join(', '));
+   afirmar(!p.errores.length,nom+': '+p.errores.slice(0,2).join(' | '));if(!ultima)await p.cerrar();return p};
+  const[p]=await Promise.all([una('alargado',devices['iPhone 14 landscape'],0,1),una('zurdo',devices['iPhone 14 landscape'],1),una('sin franjas',devices['iPhone SE landscape'],0),una('tableta',devices['iPad (gen 7) landscape'],0)]);
+  /* en el ordenador, nunca */
+  const o=await abrir(b);await partida(o);const q=await o.evaluate(()=>{OPC.consejos=true;LEG.dedo=0;LEG.consejos=['combate','duelo'];combatir({...combateDe('mercante',1),mision:null},()=>{});C.t=9;for(let i=0;i<60;i++)GESTO.paso(1/30);return GESTO.activo});await o.cerrar();afirmar(q===null,'el guante sale en el ordenador');return p},
+
  'prólogo: se juega con cualquier capitán y carguero, y en el móvil':async b=>{let p=await abrir(b);
   /* cada capitán tiene su habilidad: el paso del bruto se supera use la que use */
   for(const[cap,nave]of[['marrow','ballena'],['ilse','sombra'],['okoro','arcap'],['zhe','colmena']]){

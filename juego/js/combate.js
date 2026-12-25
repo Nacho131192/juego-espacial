@@ -253,7 +253,7 @@ function armasCap(dt){if(C.cfg.sinArmas||C.cfg.sinDisparar)return;const p=C.pl,c
 /* habilidad activa */
 let HABPED=0;
 function pedirHabilidad(){HABPED=1}
-function usarHab(mx,my){const p=C.pl,k=p.habK,cs=C.cs;p.hab=p.habMax;C.habUsada=1;
+function usarHab(mx,my){const p=C.pl,k=p.habK,cs=C.cs;p.hab=p.habMax;C.habUsada=1;typeof GESTO!=='undefined'&&GESTO.usada();
  let dx=mx||p.vx||0,dy=my||p.vy||0;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
  if(C.ship){usarHabNave(k,dx,dy);return}
  if(usarHab2(k,p,cs,dx,dy)){trasHab(k,p,cs);return}

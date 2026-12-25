@@ -302,12 +302,14 @@ function consejos(id,intento=0){if(OPC.consejos===false||!P)return;LEG.consejos=
   else if(o){/* con los controles en los lados, el botón de verdad está en la banda, fuera de la imagen */let el=UI.querySelector(o);if(!el||!el.getClientRects().length)eb=el=document.querySelector(EN_BANDA[o]||o);
    if(el){const b=el.getBoundingClientRect();r={l:b.left-J.left,t:b.top-J.top,w:b.width,h:b.height}}}
   banda(eb);
+  /* con el dedo, el guante hace el gesto sobre lo que se señala (gesto.js) */
+  CONSJ.gesto=!TACTIL||PAD.on?null:d===dondeMover?(eb?'mov':null):{'#hhab':'hab','#hpos':'pos'}[d]||null;
   caja.innerHTML=`<span class="cj-tit">Consejo${lista.length>1?' '+(i+1)+' de '+lista.length:''}</span><p>${typeof t==='function'?t():t}</p><div class="fila"><button class="sec" data-k="no">No más consejos</button><button data-k="ok">${i<lista.length-1?'Siguiente':'Entendido'}</button></div>`;
   if(eb)/* todo lo de dentro se oscurece y el marco lo lleva la banda */Object.assign(res.style,{display:'block',left:'-40px',top:'-40px',width:0,height:0});
   else if(r){const m=.6*q;Object.assign(res.style,{display:'block',left:r.l-m+'px',top:r.t-m+'px',width:r.w+2*m+'px',height:r.h+2*m+'px'})}else res.style.display='none';
   const cw=caja.offsetWidth,ch=caja.offsetHeight;let x,y;
   if(!r){x=(J.width-cw)/2;y=(J.height-ch)/2}
-  else if(eb){x=r.l<0?1.5*q:J.width-cw-1.5*q;y=Math.max(4*q,Math.min(J.height-ch-q,r.t+r.h/2-ch/2))}
+  else if(eb){/* al lado de la palanca se deja sitio para el guante */const h=(CONSJ.gesto==='mov'?9:1.5)*q;x=r.l<0?h:J.width-cw-h;y=Math.max(4*q,Math.min(J.height-ch-q,r.t+r.h/2-ch/2))}
   else{x=Math.max(q,Math.min(J.width-cw-q,r.l+r.w/2-cw/2));y=r.t+r.h+1.5*q;if(y+ch>J.height-q)y=r.t-ch-1.5*q;if(y<q){y=Math.max(q,Math.min(J.height-ch-q,r.t));x=r.l>J.width/2?r.l-cw-1.5*q:r.l+r.w+1.5*q}}
   caja.style.left=x+'px';caja.style.top=y+'px';caja.querySelector('[data-k=ok]').focus()};
  caja.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;sfx(b.dataset.k==='no'?'cierra':'pagina');if(b.dataset.k==='no'){OPC.consejos=false;guardarOpc();fin();toast('Consejos desactivados. Puedes reactivarlos en Opciones.');return}if(++i>=lista.length)fin();else pon()});
