@@ -3,7 +3,7 @@
    en cada fotograma solo se pegan: el ojo sigue al cursor, respira y parpadea, y la nave se mece con su estela. */
 const TITULO=(()=>{
  const CX=436,CY=176,RO=150,AZ={o0:'#0a3560',o1:'#0f5f9a',o2:'#1fa2e0',o3:'#7fe6ff'};
- let piel=null,iris=null,pupila=null,parp=null,nave=null,listo=false,empezado=false,mx=0,my=0,ox=0,oy=0,tA=0;
+ let piel=null,iris=null,pupila=null,parp=null,nave=null,listo=false,empezado=false,mx=0,my=0,ox=0,oy=0,tA=0,fijo=null;/* fijo: párpado puesto a mano (la intro lo abre) */
  /* cada punto se queda con el color más cercano de una paleta corta: tinta plana, sin suavizados */
  function plano(c,g,pal){const im=g.getImageData(0,0,c.width*R,c.height*R),d=im.data,PA=pal.map(hex),mem=new Map();for(let i=0;i<d.length;i+=4){if(d[i+3]<128){d[i+3]=0;continue}const k=d[i]<<16|d[i+1]<<8|d[i+2];let q=mem.get(k);if(!q){let m=1e9;for(const p of PA){const a=d[i]-p[0],b=d[i+1]-p[1],e=d[i+2]-p[2],s=a*a*.9+b*b*1.2+e*e*.8;if(s<m){m=s;q=p}}mem.set(k,q)}d[i]=q[0];d[i+1]=q[1];d[i+2]=q[2];d[i+3]=255}g.putImageData(im,0,0)}
  const capa=(w,h,pal,fn)=>{const[c,g]=cv2(w,h);g.save();g.lineJoin='round';g.lineCap='round';fn(g);g.restore();plano({width:w,height:h},g,pal);return c};
@@ -29,14 +29,14 @@ const TITULO=(()=>{
  /* cierre del párpado: 0 abierto, 1 cerrado. Parpadea despacio, y de vez en cuando dos veces */
  const cierre=t=>{const p=t%9.4,q=(a,d)=>p>a&&p<a+d?Math.sin((p-a)/d*Math.PI):0;return Math.max(q(6.2,.62),(t/9.4|0)%3===1?q(7,.5):0)};
  /* dibuja la portada (640 × 360); mientras se pintan las capas, negro */
- function dibuja(g,t){g.fillStyle='#000';g.fillRect(0,0,640,360);if(!listo)return true;const dt=Math.min(.1,Math.max(0,t-tA));tA=t;
+ function dibuja(g,t,sinNave){g.fillStyle='#000';g.fillRect(0,0,640,360);if(!listo)return true;const dt=Math.min(.1,Math.max(0,t-tA));tA=t;
   const vx=mx*26+Math.sin(t*.31)*5,vy=my*16+Math.sin(t*.23+1)*3;ox+=(Math.max(-17,Math.min(17,vx))-ox)*Math.min(1,dt*3);oy+=(Math.max(-9,Math.min(9,vy))-oy)*Math.min(1,dt*3);
   g.drawImage(piel,0,0);const c=RO+8;g.save();g.beginPath();g.arc(CX,CY,RO-3,0,7);g.save();g.drawImage(iris,CX-c+ox*.35,CY-c+oy*.35);g.clip();
   const an=1+.1*Math.sin(t*.9)+.05*Math.sin(t*2.3);g.drawImage(pupila,CX+ox-42*an,CY+oy-150,84*an,300);
   g.fillStyle='#fff';g.beginPath();g.ellipse(CX-62+ox*.5,CY-74+oy*.5,26,12,-.7,0,7);g.fill();g.beginPath();g.ellipse(CX-92+ox*.5,CY-34+oy*.5,7,4,-.9,0,7);g.fill();g.restore();g.restore();
-  const k=OPC.calma?0:cierre(t);if(k>.01){const y1=CY-RO*1.05+RO*1.55*k,y2=CY+RO*1.1-RO*.62*k;g.save();g.beginPath();g.arc(CX,CY,RO+7,0,7);g.clip();
+  const k=fijo!=null?fijo:OPC.calma?0:cierre(t);if(k>.01){const y1=CY-RO*1.05+RO*1.55*k,y2=CY+RO*1.1-RO*.62*k;g.save();g.beginPath();g.arc(CX,CY,RO+7,0,7);g.clip();
    for(const[s,y,q]of[[-1,y1,RO*.5*(1-k*1.3)],[1,y2,RO*.34*(1-k*.6)]]){g.fillStyle='#000';g.beginPath();g.moveTo(CX-RO*1.3,y);g.quadraticCurveTo(CX,y-s*-1*q,CX+RO*1.3,y);g.lineTo(CX+RO*1.3,CY+s*RO*1.4);g.lineTo(CX-RO*1.3,CY+s*RO*1.4);g.fill();g.strokeStyle='#2b2538';g.lineWidth=5;g.beginPath();g.moveTo(CX-RO*1.3,y+s*9);g.quadraticCurveTo(CX,y+s*9+s*q,CX+RO*1.3,y+s*9);g.stroke()}g.restore()}
   g.drawImage(parp,0,0);
-  const x=404+Math.sin(t*.4)*9,y=264+Math.sin(t*.7)*4,e=.62;g.save();g.translate(x,y);g.rotate(-.08+Math.sin(t*.55)*.025);for(const q of[-4,4])estela(g,-nave.width*e/2+7,q,56,3.4,t+q);g.drawImage(nave,-nave.width*e/2,-nave.height*e/2,nave.width*e,nave.height*e);g.restore();return true}
- return{empezar,dibuja,get listo(){return listo}}})();
+  if(sinNave)return true;const x=404+Math.sin(t*.4)*9,y=264+Math.sin(t*.7)*4,e=.62;g.save();g.translate(x,y);g.rotate(-.08+Math.sin(t*.55)*.025);for(const q of[-4,4])estela(g,-nave.width*e/2+7,q,56,3.4,t+q);g.drawImage(nave,-nave.width*e/2,-nave.height*e/2,nave.width*e,nave.height*e);g.restore();return true}
+ return{empezar,dibuja,parpado:v=>{fijo=v},get nave(){return nave},get listo(){return listo}}})();
 if(typeof document!=='undefined'&&typeof setTimeout==='function')setTimeout(()=>{try{TITULO.empezar()}catch(e){}},60);

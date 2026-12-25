@@ -13,7 +13,8 @@ let _h=0,_s=0;function tonoSat(r,g,b){const mx=r>g?(r>b?r:b):(g>b?g:b),mn=r<g?(r
 /* medio: a qué altura cae el tono del suelo (0 a 1); en el espacio, casi negro */
 const TINTA_ESC={esp:{g:1.25,b:.13,s:1.35,neg:.34,medio:.09,bor:4},pla:{g:1.25,b:.085,s:1.45,neg:.08,medio:.4},esc:{g:1.35,b:.115,s:1.35,neg:.1},nue:{g:1.25,b:.11,s:1.3,neg:.1},pj:{g:1.25,b:.11,s:1.3,neg:.1}};
 /* escenarios con mucho detalle pequeño: se funde más para que se lean las figuras */
-const TINTA_PROPIA={'enjambre.cultivo':{g:1.25,b:.2,s:1.2,neg:.1,medio:.24,bor:4.6},'leviatan.ballenera':{g:1.25,b:.14,s:1.3,neg:.1,medio:.34,bor:2.8}};
+const TINTA_PROPIA={'enjambre.cultivo':{g:1.25,b:.2,s:1.2,neg:.1,medio:.24,bor:4.6},'leviatan.ballenera':{g:1.25,b:.14,s:1.3,neg:.1,medio:.34,bor:2.8},
+ 'pj.bodegaG':{g:1.3,b:.11,s:1.5,neg:.1,medio:.34},'pj.muelle':{g:1.3,b:.11,s:1.5,neg:.1,medio:.34},'pj.espacio':{g:1.3,b:.12,s:1.5,neg:.3,medio:.13,bor:3}};
 const NIV_L=[.028,.105,.2,.315,.47,.68],NIV_S=[.55,.8,.86,.84,.86,.75];
 /* o.fino: a densidad completa (láminas y viñetas), devolviendo el lienzo tal cual */
 function entintaFondo(src,o={}){const RW=Math.round(src.width*(src._r||1)),RH=Math.round(src.height*(src._r||1)),TF_L=o.fino?RW:960,TF_A=o.fino?RH:540,FI=o.fino?2:1,e1=o.fino?2:1;const g0=o.g||1.25,bo=o.b||.11,sa=o.s||1.3,neg=o.neg??.1;
@@ -34,6 +35,8 @@ function entintaFondo(src,o={}){const RW=Math.round(src.width*(src._r||1)),RH=Ma
   if(!chispa&&i>=e1&&j>=e1&&i<TF_L-e1&&j<TF_A-e1){const gx=fin[n+e1]-fin[n-e1],gy=fin[n+e1*TF_L]-fin[n-e1*TF_L];if((gx<0?-gx:gx)+(gy<0?-gy:gy)>bo/ga*(1.25-.5*v))col=TN}
   d[k]=col[0];d[k+1]=col[1];d[k+2]=col[2];d[k+3]=255}
  x.putImageData(out,0,0);if(o.fino)return c;const r=aLogico(c);if(src._gr)r._gr=1;return r}
+/* lo mismo para un dibujo suelto con transparencia (una capa que se mueve sobre el fondo): conserva su recorte y le pone contorno */
+function entintaCapa(c,o){const q=entintaFondo(c,{...o,fino:1}),[r,x]=cv2(c.width,c.height);x.save();x.setTransform(1,0,0,1,0,0);_di.call(x,q,0,0);x.restore();x.globalCompositeOperation='destination-in';x.drawImage(c,0,0);return filoT(r,'#050409',4)}
 /* pega un lienzo de 960 × 540 en uno del juego */
 function aLogico(c){const[r,x]=cv2(W,H);x.imageSmoothingEnabled=false;_di.call(x,c,0,0,c.width,c.height,0,0,W,H);return r}
 

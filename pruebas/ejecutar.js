@@ -39,7 +39,8 @@ async function ganar(p,maxMs=40000){const t0=Date.now();while(Date.now()-t0<maxM
   for(const e of C.en)e.hp=0;if(C.timer>.2)C.timer=.1;if(C.cuota>0&&C.inter<=0)C.bajasOla=C.cuota;if(C.puerta){C.pl.x=W/2;C.pl.y=34}return'combate'});if(est!=='combate')return est;await sinConsejos(p);await esperar(250)}return'atascado'}
 async function combatir(p,expr){await p.evaluate(e=>{cerrarModales();C=null;P.cap.vida=9999;P.nave.casco=9999;combatir(eval(e),()=>{});
   /* la vida en combate se limita al máximo normal: se sube aquí para que nadie muera mientras la prueba espera */
-  if(C&&C.pl){C.pl.hp=C.pl.max=9999}},expr);await esperar(400);await sinConsejos(p)}
+  if(C&&C.pl){C.pl.hp=C.pl.max=9999}
+  /* la presentación del jefe se salta: tiene su propia prueba */if(typeof PRES_J!=='undefined'&&PRES_J)PRES_J()},expr);await esperar(400);await sinConsejos(p)}
 
 /* ---------- pruebas ---------- */
 const PRUEBAS={
