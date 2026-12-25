@@ -8,6 +8,11 @@ Plan completo en [plan-mejoras.md](plan-mejoras.md). Las ocho fases están hecha
 - los jefes con truco (los dos de Leviatán en el sector 1, Velo 1, el Anciano), que el simulador no sabe vencer;
 - el mando de verdad (se ha probado con uno simulado) y las bandas en un móvil de verdad;
 
+## Hecho: el tráiler
+Doce vídeos (máster de 1:30, teaser, vertical, bucle, seis anuncios, sin textos y fondo limpio) y su documento, [trailer.md](trailer.md). **Queda**:
+- que alguien lo escuche, y las seis preguntas del final del documento (dirección que se enseña, licencia de las voces, inglés, fecha, tienda y la puntada);
+- si se entra en Steam, una variante con más partida y el marcador a la vista.
+
 ## Hecho: el sonido entero, rehecho (0.65.0)
 Las cinco fases de [plan-sonido.md](plan-sonido.md): mezcla, avisos y armas, música de combate y jefes, ambientes y cómic, y menús. **Queda** lo que solo puede decir un oído, y el que lo ha hecho no oye:
 - escucharlo con altavoces, auriculares y móvil (`herramientas/sonido/escucha.html` lo tiene todo suelto) y decir qué arma, tema o ambiente no convence;

@@ -64,6 +64,19 @@ node herramientas/sonido/nivelar.js              mide todo el sonido y escribe s
 node herramientas/sonido/grabar.js pelea.wav leviatan jefe 3 40   graba lo que suena en una pelea
 ```
 
+## El tráiler
+
+Se monta con el propio juego: una cámara que controla el reloj rueda peleas de verdad y cinemáticas fotograma a fotograma, y una partitura única dice qué se ve, qué se lee y qué se oye. El plan completo, con guion técnico, formatos y control de calidad, está en [docs/trailer.md](docs/trailer.md). Necesita Playwright, ffmpeg y Python con numpy:
+
+```
+bash herramientas/trailer/todo.sh carpeta                 todo: tomas, sonido, los 12 vídeos, subtítulos y revisión (unos 9 GB y media hora)
+bash herramientas/trailer/todo.sh carpeta vertical        solo una pieza
+node herramientas/trailer/rodar.js carpeta --prueba       las tomas en pequeño, para elegir
+node herramientas/trailer/montar.js master tomas hoja.jpg --cada .5     hoja de contactos
+```
+
+Los vídeos no se guardan en el repositorio.
+
 ## Voces del prólogo
 
 Las voces de la cinemática del prólogo están en `juego/audio/voces/prologo/` (41 archivos MP3). Se generaron una sola vez con ElevenLabs v3 a través de Pollinations con `herramientas/voces_prologo.py`, que tiene el guion y el reparto de voces. Para regenerar una frase: `python herramientas/voces_prologo.py nombre_del_archivo` (necesita la variable `POLLINATIONS_API_KEY`; el servicio cobra por uso). El script explica cómo escribir los prompts.
