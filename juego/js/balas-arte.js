@@ -15,21 +15,21 @@ const BOTIN_ARTE={
 const BOTIN_SPR={};
 function sprBotin(t){if(BOTIN_SPR[t])return BOTIN_SPR[t];const[w,h,fn]=BOTIN_ARTE[t];return BOTIN_SPR[t]=[raster(w,h,fn(0)),raster(w,h,fn(1))]}
 function dibujaBotin(g){for(const d of C.dr){const S=sprBotin(d.tipo)||sprBotin('chatarra'),q=C.t*(d.tipo==='cr'?4:2.4)+d.x*.13,s=S[Math.sin(q)>.55?1:0],sube=Math.round(Math.sin(C.t*4+d.x)*1.2),X=Math.round(d.x-s.width/2),Y=Math.round(d.y-s.height/2);
- if(!C.ship){g.fillStyle='#0006';g.fillRect(X+2,Math.round(d.y+s.height/2)+1,s.width-4,1.5)}g.drawImage(s,X,Y-1+sube)}}
+ if(!C.ship){g.fillStyle='#0a0810aa';g.fillRect(X+2,Math.round(d.y+s.height/2)+1,s.width-4,2)}g.drawImage(s,X,Y-1+sube)}}
 
 /* ---------- balas enemigas: disco con ribete rojo; el centro, del color de quien dispara ---------- */
 const BALA_SPR={};
 function sprBala(col){if(BALA_SPR[col])return BALA_SPR[col];const[c,x]=cv2(11,11);
  const d=(r,k)=>{x.fillStyle=k;for(let j=0;j<33;j++)for(let i=0;i<33;i++){const a=(i-16)/3,b=(j-16)/3;if(a*a+b*b<=r*r)x.fillRect(i/3,j/3,1/3,1/3)}};
- d(5.2,'#ff2f5530');d(4.3,'#1c0208');d(3.7,ROJO_BALA);d(2.3,col);d(1.1,'#ffffff');return BALA_SPR[col]=c}
+ d(5.3,TINTA_N);d(4.3,ROJO_BALA);d(2.6,col);d(1.3,'#ffffff');return BALA_SPR[col]=c}
 function dibujaBalasEn(g){for(const b of C.eb){const s=sprBala(b.col),q=b.sz||1;
  if(b.frio){g.fillStyle='#dff6ff';g.fillRect(b.x-.5,b.y-6*q,1,12*q);g.fillRect(b.x-6*q,b.y-.5,12*q,1)}
  if(q===1)g.drawImage(s,b.x-5.5,b.y-5.5);else g.drawImage(s,b.x-5.5*q,b.y-5.5*q,11*q,11*q)}}
 
-/* ---------- balas propias: trazo alargado en la dirección del disparo, sin rojo ---------- */
+/* ---------- balas propias: proyectil dibujado por tipo de arma, con dos rayas de velocidad; sin rojo ---------- */
 function dibujaBalasProp(g){g.lineCap='butt';for(const b of C.bl){if(b.boom)continue;
- if(b.llama){g.globalAlpha=.7;g.fillStyle=b.col;g.fillRect(b.x-2,b.y-2,4,4);g.globalAlpha=1;continue}
- const v=Math.hypot(b.vx,b.vy)||1,L=b.gr||b.mis?3:Math.min(11,4+v*.018),cx=b.vx/v,cy=b.vy/v,w=b.gordo||1;
- g.strokeStyle=b.col;g.globalAlpha=.28;g.lineWidth=5*w;g.beginPath();g.moveTo(b.x-cx*L*1.2,b.y-cy*L*1.2);g.lineTo(b.x+cx*3,b.y+cy*3);g.stroke();
- g.globalAlpha=1;g.lineWidth=2.4*w;g.beginPath();g.moveTo(b.x-cx*L,b.y-cy*L);g.lineTo(b.x+cx*2.5,b.y+cy*2.5);g.stroke();
- g.strokeStyle=nucB(b.col);g.lineWidth=1.1*w;g.beginPath();g.moveTo(b.x-cx*L*.35,b.y-cy*L*.35);g.lineTo(b.x+cx*2,b.y+cy*2);g.stroke()}g.globalAlpha=1}
+ if(b.llama){const s=2.6+(1.4-Math.min(1.4,b.life||0))*3;g.fillStyle=TINTA_N;g.beginPath();g.arc(b.x,b.y,s+1,0,6.283);g.fill();g.fillStyle=(b.x+b.y|0)%3?'#ff7a1e':'#ffd91a';g.beginPath();g.arc(b.x,b.y,s,0,6.283);g.fill();continue}
+ const an=Math.atan2(b.vy,b.vx),c=Math.cos(an),n=Math.sin(an),s=proyectilT(b);let al=0;
+ if(b.gr){const D=b._d0||(b._d0=Math.hypot(b.tx-b.x,b.ty-b.y)||1);al=-Math.sin(limT(1-Math.hypot(b.tx-b.x,b.ty-b.y)/D)*3.1416)*22;if(!C.ship)sombraT(g,b.x-2,b.y+3,6)}
+ else{g.strokeStyle='#ffffff';g.lineWidth=1;g.globalAlpha=.85;g.beginPath();for(const q of[-2.4,2.4]){g.moveTo(b.x-c*9-n*q,b.y-n*9+c*q);g.lineTo(b.x-c*(18+q)-n*q,b.y-n*(18+q)+c*q)}g.stroke();g.globalAlpha=1}
+ const z=b.rad?1.5:1;g.save();g.translate(b.x,b.y+al);g.rotate(b.gr?C.t*11:an);g.drawImage(s,-s.width*z/2,-s.height*z/2,s.width*z,s.height*z);g.restore()}}

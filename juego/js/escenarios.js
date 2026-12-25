@@ -159,8 +159,8 @@ function escenaEspacio(sec,enc0,seed){const[enc,jf]=enc0.split('-'),propio=jf&&t
 /* ---------- planetas ---------- */
 function escenaPlaneta(tipo,jefe,seed){const rnd=rngE(seed*313+tipo.length*41+(jefe?7:0)),[c,x]=cv2(W,H),pools=[];
  const RP={rojo:['#4a2620','#562e26','#62362c','#6e3e32','#7a4838'],hielo:['#24384a','#2c4456','#365264','#426072','#506e80'],selva:['#18241c','#1e2c22','#243428','#2a3c2e','#324634'],hueso:['#241a1e','#2c2024','#34262a','#3c2c30','#463438']}[tipo]||(PLA_EXTRA[tipo]&&PLA_EXTRA[tipo].rp)||['#4a2620','#562e26','#62362c','#6e3e32','#7a4838'];
- const s0=rnd()*10;pixR(x,0,0,W,H,(X,Y,I,J)=>{const n=Math.sin(X*.035+s0)*Math.cos(Y*.05)+Math.sin((X+Y)*.014+s0)*.8+Math.sin(X*.2+Y*.12)*.22+Math.sin(X*.8+Y*.33)*Math.sin(Y*.7-X*.3)*.1;const v=(n+2)/4*4;let k=v|0;if(dith(I,J,v-k))k++;return RP[Math.max(0,Math.min(4,k))]});
- if(tipo==='rojo'){/* dunas, cráteres y rocas */for(let k=0;k<7;k++){const Y0=30+rnd()*(H-60);x.strokeStyle='#3a1e18';alfa(x,.5,()=>{x.lineWidth=.8;x.beginPath();for(let X=0;X<=W;X+=8)x[X?'lineTo':'moveTo'](X,Y0+Math.sin(X*.02+k)*10);x.stroke()});x.strokeStyle='#8a5440';alfa(x,.35,()=>{x.lineWidth=.5;x.beginPath();for(let X=0;X<=W;X+=8)x[X?'lineTo':'moveTo'](X,Y0-1.2+Math.sin(X*.02+k)*10);x.stroke()})}
+ if(!(MOTOR.tinta&&relieveT(x,tipo==='rojo'||tipo==='hielo'||RELIEVE_T[tipo]||PLA_EXTRA[tipo]?tipo:'rojo',RP,rnd))){const s0=rnd()*10;pixR(x,0,0,W,H,(X,Y,I,J)=>{const n=Math.sin(X*.035+s0)*Math.cos(Y*.05)+Math.sin((X+Y)*.014+s0)*.8+Math.sin(X*.2+Y*.12)*.22+Math.sin(X*.8+Y*.33)*Math.sin(Y*.7-X*.3)*.1;const v=(n+2)/4*4;let k=v|0;if(dith(I,J,v-k))k++;return RP[Math.max(0,Math.min(4,k))]})}
+ if(tipo==='rojo'&&!MOTOR.tinta){/* dunas, cráteres y rocas */for(let k=0;k<7;k++){const Y0=30+rnd()*(H-60);x.strokeStyle='#3a1e18';alfa(x,.5,()=>{x.lineWidth=.8;x.beginPath();for(let X=0;X<=W;X+=8)x[X?'lineTo':'moveTo'](X,Y0+Math.sin(X*.02+k)*10);x.stroke()});x.strokeStyle='#8a5440';alfa(x,.35,()=>{x.lineWidth=.5;x.beginPath();for(let X=0;X<=W;X+=8)x[X?'lineTo':'moveTo'](X,Y0-1.2+Math.sin(X*.02+k)*10);x.stroke()})}
   for(const[X,Y]of sitiosE(rnd,6)){const r=8+rnd()*20;x.fillStyle='#3e2018';x.beginPath();x.ellipse(X,Y,r,r*.6,0,0,6.283);x.fill();x.strokeStyle='#8a5440';x.lineWidth=1;x.beginPath();x.ellipse(X,Y,r,r*.6,0,3.4,6.1);x.stroke()}
   if(!sinBultos())for(const[X,Y]of sitiosE(rnd,5))x.drawImage(ROCKS[rnd()*4|0],X,Y)}
  if(tipo==='hielo'){/* grietas de hielo, lagos helados y agujas */for(const[X,Y]of sitiosE(rnd,5)){const r=14+rnd()*22;x.fillStyle='#1a2c3c';x.beginPath();x.ellipse(X,Y,r,r*.55,rnd(),0,6.283);x.fill();x.strokeStyle='#8ab4c8';x.lineWidth=.6;x.beginPath();x.ellipse(X,Y,r,r*.55,0,3.5,5.9);x.stroke()}
@@ -174,7 +174,7 @@ function escenaPlaneta(tipo,jefe,seed){const rnd=rngE(seed*313+tipo.length*41+(j
    x.fillStyle='#2a4a32';x.beginPath();x.arc(X,Y,3,0,6.283);x.fill();x.fillStyle='#7affc8';x.fillRect(X-.8,Y-.8,1.6,1.6);pools.push([X,Y,22,'#5cd48a',.35])}}
  if(PLA_EXTRA[tipo]&&PLA_EXTRA[tipo].dib)PLA_EXTRA[tipo].dib(x,rnd,pools,jefe);
  /* grietas de los géiseres (posiciones fijas del combate) */
- for(const[X,Y]of CRACKS){for(let k=-14;k<15;k++){x.fillStyle='#120810';x.fillRect(X+k,Y+Math.round(Math.sin(k*.5)*3),2,3)}pools.push([X,Y,30,'#b07bff',.4])}
+ for(const[X,Y]of CRACKS){if(MOTOR.tinta)c._gr=1;else for(let k=-14;k<15;k++){x.fillStyle='#120810';x.fillRect(X+k,Y+Math.round(Math.sin(k*.5)*3),2,3)}pools.push([X,Y,30,'#b07bff',.4])}
  if(jefe&&!(PLA_EXTRA[tipo]&&PLA_EXTRA[tipo].sinNido)){/* nido del enjambre: membranas, huevos y costillas */for(const[X,Y]of sitiosE(rnd,6)){const r=18+rnd()*22;x.fillStyle='#231628';alfa(x,.85,()=>{x.beginPath();x.ellipse(X,Y,r,r*.6,rnd(),0,6.283);x.fill()});
    x.strokeStyle='#4a2a52';x.lineWidth=.6;for(let k=0;k<5;k++){x.beginPath();x.moveTo(X,Y);x.lineTo(X+Math.cos(k*1.3)*r,Y+Math.sin(k*1.3)*r*.6);x.stroke()}}
   for(const[X,Y]of sitiosE(rnd,5))for(let k=0;k<5;k++){const ex=X+(k%3)*12,ey=Y+((k/3)|0)*12;x.fillStyle='#07080a';x.beginPath();x.ellipse(ex,ey,5.6,7,0,0,6.283);x.fill();x.fillStyle='#6a5a48';x.beginPath();x.ellipse(ex,ey,5,6.4,0,0,6.283);x.fill();x.fillStyle='#8a7a62';x.beginPath();x.ellipse(ex-1.6,ey-2,1.8,2.4,0,0,6.283);x.fill();x.fillStyle='#2a1a2a';x.fillRect(ex-.4,ey-3,.8,6);pools.push([ex,ey,14,'#b07bff',.3])}
@@ -213,6 +213,8 @@ function claveEscenario(cfg,sala){const s=C.semilla||0;
  if(cfg.modo==='A')return'esc|'+facCombate(cfg)+'|'+(sala||'')+'|'+s;
  if(cfg.modo==='B'){const enc=cfg.jefe?'jefe-'+cfg.jefe:esArmada(cfg)?'armada':cfg.tipo==='pecio'?'pecio':'emboscada';return'esp|'+estiloSector(cfg.sector)+'|'+enc+'|'+s}
  return'pla|'+cfg.fondo+'|'+(cfg.jefe?1:0)+'|'+s}
-function construirEscenario(k){const[t,a,b,s]=k.split('|');if(t==='nue'){const e=ESC_CAMP[a];return e.alts[ESC_ELEGIDO[a]||'a'].f(+s*5+ +b+1)}if(t==='esc')return a==='propia'?fondoPropia():escenaCubierta(a,b||null,+s);if(t==='esp')return escenaEspacio(+a,b,+s);return escenaPlaneta(a,b==='1',+s)}
+/* pintado y pasado a tinta (js/tinta-fondos.js) */
+function construirEscenario(k){const t=k.split('|')[0];return MOTOR.tinta?entintaFondo(pintaEscenario(k),TINTA_PROPIA[k.split('|')[1]]||TINTA_ESC[t==='nue'&&/\.esp\d/.test(k)?'esp':t]):pintaEscenario(k)}
+function pintaEscenario(k){const[t,a,b,s]=k.split('|');if(t==='nue'){const e=ESC_CAMP[a];return e.alts[ESC_ELEGIDO[a]||'a'].f(+s*5+ +b+1)}if(t==='esc')return a==='propia'?fondoPropia():escenaCubierta(a,b||null,+s);if(t==='esp')return escenaEspacio(+a,b,+s);return escenaPlaneta(a,b==='1',+s)}
 /* los escenarios ocupan mucha memoria: solo se guardan los del combate en curso */
 function limpiarEscenarios(){for(const k in FONDOS)if(/^(esc|esp|pla|pj|nue)\|/.test(k))delete FONDOS[k]}

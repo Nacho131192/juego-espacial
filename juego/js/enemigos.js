@@ -66,15 +66,15 @@ function sigGrito(){const G=(C.colaGritos||[]).shift();if(!G){C.grito=null;retur
 function tiempoGrito(dt){const G=C.grito;if(!G||!(G.lento>0))return dt;G.lento-=dt;return dt*.6}
 function partirTexto(g,tx,ancho){const pal=tx.split(' '),lin=[];let l='';for(const w of pal){const t=l?l+' '+w:w;if(l&&g.measureText(t).width>ancho){lin.push(l);l=w}else l=t}if(l)lin.push(l);return lin}
 function dibujaGrito(g){const G=C.grito;if(!G)return;const o=G.q&&!G.q.ko?G.q:C.pl;
- g.save();g.globalCompositeOperation='source-over';g.font='8px "Jersey 10"';const lin=partirTexto(g,G.txt,190),tw=Math.max(...lin.map(l=>g.measureText(l).width));
- /* con «Texto grande» el bocadillo entero crece desde quien habla */
- const S=G.s||1,oy=o.y-20,w=Math.max(60,tw+12),h=12+lin.length*9,x=Math.max(o.x+(6-o.x)/S,Math.min(o.x+(CW-6-o.x)/S-w,o.x-w/2)),y=Math.max(oy+(6-oy)/S,o.y-52-h),a=Math.min(1,G.t/.3,(G.d-G.t)/.15);
+ g.save();g.globalCompositeOperation='source-over';g.font='9.6px "Jersey 10"';const lin=partirTexto(g,G.txt,190),tw=Math.max(...lin.map(l=>g.measureText(l).width));
+ /* bocadillo de cómic: óvalo ancho con tinta y pico hacia quien habla; el nombre, en una losa de su color. Con «Texto grande» crece entero */
+ const S=(G.s||1)/Math.min(1,ZM),oy=o.y-20,w=Math.max(70,tw+20),h=9+lin.length*9.6,x=Math.max(o.x+(6-o.x)/S,Math.min(o.x+(CW-6-o.x)/S-w,o.x-w/2)),y=Math.max(oy+(12-oy)/S,o.y-56-h),k=Math.min(1,G.t/.12),a=Math.min(1,(G.d-G.t)/.15);
  if(S!==1){g.translate(o.x,oy);g.scale(S,S);g.translate(-o.x,-oy)}
- g.globalAlpha=a;g.fillStyle=OUT;g.fillRect(x-1,y-1,w+2,h+2);g.fillStyle='#f0ead8';g.fillRect(x,y,w,h);
- const cx=Math.max(x+6,Math.min(x+w-6,o.x));g.beginPath();g.moveTo(cx-4,y+h);g.lineTo(cx+4,y+h);g.lineTo(o.x,Math.min(o.y-20,y+h+8));g.fill();
- /* barra fina con el tiempo que le queda */
- g.fillStyle='#d9cfb4';g.fillRect(x+2,y+h-2,(w-4)*Math.max(0,G.t/G.d),1);
- g.fillStyle='#a83a2a';g.font='6px Silkscreen';g.textAlign='left';g.fillText(G.quien.toUpperCase(),x+5,y+8);g.fillStyle='#1a1020';g.font='8px "Jersey 10"';lin.forEach((l,i)=>g.fillText(l,x+5,y+17+i*9));g.restore()}
+ const cx=Math.max(x+14,Math.min(x+w-14,o.x)),z=.7+.3*suavT(k)+Math.sin(Math.min(1,k)*3.14)*.08;g.globalAlpha=a;g.translate(cx,y+h);g.scale(z,z);g.translate(-cx,-y-h);
+ const glo=m=>{g.beginPath();g.roundRect(x-m,y-m,w+m*2,h+m*2,8+m);g.fill();g.beginPath();g.moveTo(cx-5-m,y+h-1);g.lineTo(cx+5+m,y+h-1);g.lineTo(o.x+m*.3,Math.min(o.y-24,y+h+13)+m*1.6);g.fill()};
+ g.fillStyle=TINTA_N;glo(1.7);g.fillStyle='#ffffff';glo(0);
+ g.textAlign='left';g.textBaseline='alphabetic';g.font='9px "Jersey 10"';const n=G.quien,nw=g.measureText(n).width+10,nx=x+7,ny=y-7;g.fillStyle=TINTA_N;g.beginPath();g.moveTo(nx+1,ny-1.6);g.lineTo(nx+nw+3.4,ny-1.6);g.lineTo(nx+nw,ny+10.6);g.lineTo(nx-2.4,ny+10.6);g.fill();g.fillStyle='#ffd91a';g.beginPath();g.moveTo(nx+1.8,ny);g.lineTo(nx+nw+1,ny);g.lineTo(nx+nw-1.4,ny+9);g.lineTo(nx-.6,ny+9);g.fill();g.fillStyle='#000';g.fillText(n,nx+5,ny+7.2);
+ g.font='9.6px "Jersey 10"';lin.forEach((l,i)=>g.fillText(l,x+(w-g.measureText(l).width)/2,y+11.4+i*9.6));g.restore()}
 /* ficha de algo nuevo: congela el combate y espera a que se pulse «Entendido». Si llegan varias a la vez, salen seguidas */
 let FICHA=null;
 function hayFicha(){return !!FICHA}

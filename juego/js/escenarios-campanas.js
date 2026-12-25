@@ -126,7 +126,7 @@ function santabarbara(s){const rnd=rngE(s*977+7717),p=PCB,[c,x]=cv2(W,H),pools=[
 /* ===================== tierra · mina en un asteroide (Cinturón de Kessa) ===================== */
 const GEO='#b07bff';
 /* grietas de los géiseres en sus sitios fijos del combate (como en escenaPlaneta) */
-function grietas(x,pools,col='#120810'){for(const[X,Y]of CRACKS){for(let k=-14;k<15;k++){x.fillStyle=col;x.fillRect(X+k,Y+Math.round(Math.sin(k*.5)*3),2,3)}pools.push([X,Y,30,GEO,.4])}}
+function grietas(x,pools,col='#120810'){for(const[X,Y]of CRACKS){if(MOTOR.tinta)x.canvas._gr=1;else for(let k=-14;k<15;k++){x.fillStyle=col;x.fillRect(X+k,Y+Math.round(Math.sin(k*.5)*3),2,3)}pools.push([X,Y,30,GEO,.4])}}
 const ROCA=['#2e2723','#352d28','#3c332d','#433932','#4b4038'];
 /* A · la galería: roca picada, paredes de la cueva, vías de vagonetas, puntales de madera, farolillos y vetas de mineral */
 function minaGaleria(s){const rnd=rngE(s*313+9001),[c,x]=cv2(W,H),pools=[];const s0=rnd()*10;
@@ -926,7 +926,7 @@ function ruido(x,RP,rnd,X0=0,Y0=0,w=W,h=H,esc=1){const s0=rnd()*10,n1=RP.length-
 function nebD(x,NX,NY,NR,ramp,rnd){const s=rnd()*10,n=ramp.length;pixD(x,NX-NR,NY-NR,NR*2,NR*2,(X,Y)=>{const i=X-NX,j=Y-NY,q=Math.sin(i*.06+j*.035+s)*.15+Math.sin(i*.022-j*.08+s)*.15+Math.sin(i*.18+j*.15)*.04+Math.sin(i*.5-j*.37)*Math.sin(j*.55+i*.2)*.03,d=Math.hypot(i,j*1.3)/NR+q;return d>=1?-1:(1-d)*n},
  (v,I,J)=>{if(v<0)return null;let k=v|0;if(dith(I>>1,J>>1,v-k))k++;return k>0?ramp[Math.min(n-1,k-1)]:null})}
 /* las grietas de los géiseres (posiciones fijas del combate en tierra) */
-function grietas(x,pools){for(const[X,Y]of CRACKS){for(let k=-14;k<15;k++){x.fillStyle='#120810';x.fillRect(X+k,Y+Math.round(Math.sin(k*.5)*3),2,3)}pools.push([X,Y,30,'#b07bff',.4])}}
+function grietas(x,pools){for(const[X,Y]of CRACKS){if(MOTOR.tinta)x.canvas._gr=1;else for(let k=-14;k<15;k++){x.fillStyle='#120810';x.fillRect(X+k,Y+Math.round(Math.sin(k*.5)*3),2,3)}pools.push([X,Y,30,'#b07bff',.4])}}
 /* una vena que serpentea (con brillo) */
 function vena(x,pts,g,c1,c2,c3){x.lineCap='round';x.lineJoin='round';for(const[lw,col]of[[g+1.2,c1],[g,c2],[g*.3,c3]]){x.strokeStyle=col;x.lineWidth=lw;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()}x.lineCap='butt';x.lineJoin='miter'}
 /* fondo de espacio del mismo sector (degradado, nebulosas de su estilo y estrellas), con las nebulosas en otro sitio */

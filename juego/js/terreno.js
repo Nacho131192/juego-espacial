@@ -126,9 +126,9 @@ function montaTerreno(){C.sol=[];C.memb=[];C.terreno=conTerreno(C.cfg)?1:0;if(!C
  for(let i=0,g=0;i<(cfg.polvorin||0)&&g<80;g++){const x=50+rnd()*(CW-100),y=60+rnd()*(CH-130);if(!libre(x,y,13,12,-12))continue;pon('bidon','bidon',x,y,13,12,8);i++}}
 /* dibuja el objetivo y los solidos: el orden por profundidad lo pone dibujaCombate */
 function dibujaSolido(g,s){if(!s.spr)return;const X=s.x-s.w/2,Y=s.y-s.h/2-s.z,v=s.mecha>0;
- g.fillStyle='#00000055';g.fillRect(X-1,s.y+s.h/2-1,s.w+4,3.5);g.fillRect(X+s.w,s.y-s.h/2+2,3,s.h);
- const tem=v?(Math.random()-.5)*1.6:0;g.drawImage(s.spr,X+tem,Y);
- if(v&&(C.t*22|0)%2){g.globalAlpha=.6;g.fillStyle='#fff0c0';g.fillRect(X+1,Y+2,s.w-2,s.h+s.z-3);g.globalAlpha=1}
+ sombraT(g,s.x+2,s.y+s.h/2-1,s.w*1.08);
+ const tem=v?(Math.random()-.5)*1.6:0,F=filoT(s.spr,TINTA_N);g.drawImage(F,X+tem-M_FILO,Y-M_FILO);
+ if(v&&(C.t*22|0)%2){g.globalAlpha=.7;g.drawImage(siluetaT(s.spr,'#fff0c0'),X+tem,Y);g.globalAlpha=1}
  if(s.luz){g.globalCompositeOperation='lighter';g.globalAlpha=.07+.03*Math.sin(C.t*2+s.x);g.fillStyle=s.luz[0];g.beginPath();g.ellipse(s.x,s.y-s.z/2,s.luz[1],s.luz[1]*.6,0,0,6.283);g.fill();g.globalCompositeOperation='source-over';g.globalAlpha=1}
  if(s.tipo==='cristal'){const q=(C.t*.5+s.x*.01)%2;if(q<1){g.globalAlpha=.75;g.fillStyle='#fff';g.fillRect(X+q*s.w,Y+4+Math.abs(q-.5)*8,1.4,3);g.globalAlpha=1}}}
 function dibujaMembranas(g){for(const m of C.memb||[]){const la=1+Math.sin(C.t*1.6+m.s)*.03;g.globalAlpha=.5;g.fillStyle='#2a1430';g.beginPath();g.ellipse(m.x,m.y,m.rx*la,m.ry*la,0,0,6.283);g.fill();g.globalAlpha=.42;g.fillStyle='#7a3a6a';g.beginPath();g.ellipse(m.x,m.y-1,m.rx*.9*la,m.ry*.86*la,0,0,6.283);g.fill();

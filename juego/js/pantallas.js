@@ -205,30 +205,44 @@ function tras(n,r){n.hecho=1;P.pendiente=null;ganchoSec('trasGanar',n,r);
 /* ================= COMBATE ================= */
 function combatir(cfg,despues){cerrarModales();escena='combate';iniciarCombate(cfg,r=>{if(!r.victoria){cinematicaDerrota(()=>irFin(false,r));return}resultados(r,despues)})}
 let hudT=0;
-function hudCombate(init){if(!C)return;const p=C.pl;
- if(init){render(`<div class="hud${conPosturas()?' con-post':''}"><div class="tl"><span id="hvl">${C.ship?'CASCO':'VIDA'}</span>${barra(1,1,C.ship?'#5ce1ff':'#ff4d6d').replace('class="bar"','class="bar" id="hhp"')}<div style="height:.4cqw"></div>${C.ship?'<span>ESCUDO</span>'+barra(0,1,'#2a6a88').replace('class="bar"','class="bar" id="hsh"')+(C.cfg.guion?'':'<div style="height:.4cqw"></div><span id="hniv">NIVEL</span>'+barra(0,1,'#c79bff').replace('class="bar"','class="bar" id="hxp"')):'<span id="hniv">NIVEL</span>'+barra(0,1,'#5ce1ff').replace('class="bar"','class="bar" id="hxp"')}</div>
-  <div class="tc" id="hcen"><div id="hola"></div><div id="htim" class="au" style="font-size:2.2cqw"></div><div id="hcuo" class="cuota" style="display:none"><i></i><span></span></div><div id="hobj" class="cy"></div></div>
-  <div class="tr" id="hbot"></div><div class="jefe" id="hjefe" style="display:none"><span id="hjn"></span>${barra(1,1,'#ff4d6d').replace('class="bar"','class="bar" id="hjb"')}</div>
-  <div class="bl" id="hgrupo"></div><div class="sin">${C.sin.map(q=>`<span style="border-color:${ETIQ[q.et].col}">${ETIQ[q.et].n.toUpperCase()} ${q.n}: ${q.d}</span>`).join('')}</div>
-  <button class="hab" data-a="hab" id="hhab"><span class="rel"></span><b>${etiquetaCtl('hab')}</b><span>${HAB[C.pl.habK].n}</span></button>${typeof hayPulso==='function'&&hayPulso()?'<button class="hab pulso" data-a="pulso" id="hpul"><span class="rel"></span><b>'+etiquetaCtl('pulso')+'</b><span>Pulso</span></button>':''}${conPosturas()?htmlPosturas():''}<div class="br"><span class="solo-pc">${PAD.on?'PALANCA MUEVE':(['arr','izq','aba','der'].map(a=>nomTecla(teclaDe(a))).join('').toUpperCase().slice(0,12)+' / FLECHAS')}${conPosturas()?' · '+etiquetaCtl('post')+' POSTURA':''} · ${PAD.on?'START':'ESC'} PAUSA</span><span class="solo-tactil">ARRASTRA EL DEDO PARA MOVERTE</span></div><div class="banner" id="hban" style="display:none"></div>
+/* el marcador del combate: sin cajas, números grandes con tinta. Cada dato tiene su sitio fijo:
+   arriba a la izquierda tú, en el centro la oleada, a la derecha el botín, abajo a la izquierda los tuyos y a la derecha la habilidad.
+   Se monta una vez (init) y después solo cambian los números y los anchos */
+const enNum=(id,cl,n)=>`<div class="hb ${cl}" role="img" aria-label="${n}"><i id="${id}"></i></div>`;
+function hudCombate(init){if(!C)return;const p=C.pl,nave=C.ship;
+ if(init){const guia=!nave&&(LEG.rec.combates||0)<4||nave&&(LEG.rec.combates||0)<6;
+  render(`<div class="hud${conPosturas()?' con-post':''}${nave?' en-nave':''}">
+  <div class="tl"><div class="yo">${nave?im(big(spr.ship[0],64,96),0):im(RETR.cap())}</div><div class="cifras"><div class="vida" id="hvl"><b></b><span></span></div>${enNum('hhp','v',nave?'Casco':'Vida')}
+   ${nave?enNum('hsh','e','Escudo'):''}${nave&&C.cfg.guion?'':`<div class="nivel">${enNum('hxp','x','Experiencia')}<span id="hniv"></span></div>`}</div></div>
+  <div class="tc" id="hcen"><div id="htim"></div><div id="hola"></div><div id="hcuo" class="cuota" style="display:none"><i></i><span></span></div><div id="hobj"></div></div>
+  <div class="tr" id="hbot"></div><div class="jefe" id="hjefe" style="display:none"><span id="hjn"></span>${enNum('hjb','j','Vida del jefe')}</div>
+  <div class="bl" id="hgrupo"></div>${C.sin.length?`<div class="sin">${C.sin.map(q=>`<span style="--ce:${ETIQ[q.et].col}"><b>${ETIQ[q.et].n} ${q.n}</b> ${q.d}</span>`).join('')}</div>`:''}
+  <button class="hab" data-a="hab" id="hhab"><span class="rel">${im(icono(icoHab(C.pl.habK)))}</span><b>${etiquetaCtl('hab')}</b><span>${HAB[C.pl.habK].n}</span></button>${typeof hayPulso==='function'&&hayPulso()?'<button class="hab pulso" data-a="pulso" id="hpul"><span class="rel"></span><b>'+etiquetaCtl('pulso')+'</b><span>Pulso</span></button>':''}${conPosturas()?htmlPosturas():''}
+  <div class="br">${guia?`<span class="solo-pc">${PAD.on?'Palanca: mover':(['arr','izq','aba','der'].map(a=>nomTecla(teclaDe(a))).join('').toUpperCase().slice(0,12)+' o flechas: mover')}${conPosturas()?' · '+etiquetaCtl('post')+': postura':''} · ${PAD.on?'Start':'Esc'}: pausa</span><span class="solo-tactil">Arrastra el dedo para moverte</span>`:''}</div><div class="banner" id="hban" style="display:none"></div>
   <div class="ayuda fosforo" id="hayu" style="display:none"></div><button class="pausa sec" data-a="pausa">Pausa</button></div>`,{pausa:pausaCombate,hab:pedirHabilidad,post:v=>ponPostura(v),pulso:()=>typeof lanzarPulso==='function'&&lanzarPulso()},pausaCombate);setTimeout(()=>escena==='combate'&&C&&!C.cfg.guion&&consejos(C.ship?'duelo':'combate'),1600)}
  if(!document.getElementById('hbot'))return;
- const set=(id,v)=>{const e=document.getElementById(id);if(e&&e.textContent!==v)e.textContent=v},w=(id,v)=>{const e=document.querySelector('#'+id+' i');if(e)e.style.width=Math.max(0,Math.min(100,v*100))+'%'};
- const hb=document.getElementById('hhab');if(hb){const c=Math.max(0,Math.min(1,1-p.hab/p.habMax));hb.style.setProperty('--c',c);hb.classList.toggle('lista',c>=1)}pintaBandas();
- const ay=C.cfg.guion?'':C.puerta?(TACTIL?'CAMINA HASTA LA PUERTA DE ARRIBA':'CRUZA LA PUERTA DE ARRIBA PARA SEGUIR'):'',he=document.getElementById('hayu');if(he){he.style.display=ay?'block':'none';if(he.textContent!==ay)he.textContent=ay}
- w('hhp',p.hp/p.max);set('hvl',(C.ship?'CASCO ':'VIDA ')+Math.ceil(p.hp)+'/'+Math.round(p.max));
- if(C.ship){w('hsh',p.shield||0);const nn=P.nave.nivel||1;w('hxp',(P.nave.xp||0)/xpNaveCap(nn));set('hniv','NAVE NIVEL '+nn);pintaPosturas()}else{w('hxp',P.cap.xp/xpCap(P.cap.nivel));set('hniv','NIVEL '+P.cap.nivel)}
- set('hola',C.cfg.guion?(C.rotulo||''):C.cfg.jefe?'JEFE':C.extra?'BODEGA':'OLEADA '+C.ola+' / '+C.cfg.oleadas);set('htim',C.cfg.guion?(C.cuenta||''):C.cfg.jefe||C.cfg.dur>=999?'':C.inter>0||C.extra?'':String(Math.max(0,Math.ceil(C.timer))));
- const cu=document.getElementById('hcuo'),hc=C.cuota>0&&C.inter<=0&&!C.puerta;cu.style.display=hc?'':'none';if(hc){cu.firstChild.style.width=Math.min(100,C.bajasOla/C.cuota*100)+'%';const t='BAJAS '+Math.min(C.cuota,C.bajasOla)+' / '+C.cuota;if(cu.lastChild.textContent!==t)cu.lastChild.textContent=t}
- set('hobj',C.obj?(C.obj.done?'CONSOLA HACKEADA':'OBJETIVO OPCIONAL: HACKEA LA CONSOLA '+Math.round(C.obj.p*100)+'%'):textoMision());
- const b=C.botin;document.getElementById('hbot').innerHTML=Object.keys(b).filter(k=>b[k]).map(k=>`<div>${RNOM[k]} <span style="color:${RCOL[k]}">${b[k]}</span></div>`).join('')||'<div class="dim">SIN BOTÍN</div>';
- const hj=document.getElementById('hjefe');hj.parentElement.classList.toggle('con-jefe',!!C.jefe);if(C.jefe){hj.style.display='block';set('hjn',C.jefe.E.n);w('hjb',C.jefe.hp/C.jefe.max)}else hj.style.display='none';
- const gr=C.ship?C.ft.map(a=>`<span class="chip" style="color:${FT[a.f.t].col}">${nomCaza(a.f.t).toUpperCase()} ${Math.ceil(a.f.hp)}/${fmax(a.f)}</span>`).join('')||(C.cfg.sinCazas?'':'<span class="chip rd">SIN CAZAS</span>'):C.al.map(a=>`<span class="chip" style="color:${a.ko?'#ff4d6d':ROLES[a.rol].col}">${a.c.n.split(' ')[0].toUpperCase()}${a.guion?'':' '+(a.ko?'K.O.':Math.ceil(a.hp)+'/'+a.max)}</span>`).join('');
- const g2=document.getElementById('hgrupo');const comb=C.combos.map(k=>`<span class="chip vi">${k.n.toUpperCase()}</span>`).join('');if(g2.dataset.h!==gr+comb){g2.dataset.h=gr+comb;g2.innerHTML=gr+comb}
- const bn=document.getElementById('hban');if(C.ban>0){bn.style.display='block';set('hban',C.banTxt);/* debajo del contador, mida lo que mida */const hc2=document.getElementById('hcen'),y=hc2.offsetTop+hc2.offsetHeight+JUEGO.clientWidth*.005;bn.style.top=Math.max(y,JUEGO.clientWidth*.062)+'px'}else bn.style.display='none';
+ const el=id=>document.getElementById(id),pon=(e,v)=>{if(e&&e.textContent!==v)e.textContent=v},set=(id,v)=>pon(el(id),v),w=(id,v)=>{const e=el(id);if(e)e.style.width=Math.max(0,Math.min(100,v*100))+'%'};
+ const hb=el('hhab');if(hb){const c=Math.max(0,Math.min(1,1-p.hab/p.habMax));hb.style.setProperty('--c',c);hb.classList.toggle('lista',c>=1)}pintaBandas();
+ const ay=C.cfg.guion?'':C.puerta?(TACTIL?'Camina hasta la puerta de arriba':'Cruza la puerta de arriba para seguir'):'',he=el('hayu');if(he){he.style.display=ay?'block':'none';pon(he,ay)}
+ const vl=el('hvl');pon(vl.firstChild,String(Math.max(0,Math.ceil(p.hp))));pon(vl.lastChild,'/ '+Math.round(p.max));w('hhp',p.hp/p.max);vl.parentElement.parentElement.classList.toggle('peligro',p.hp/p.max<.34);
+ if(nave){w('hsh',p.shield||0);const nn=P.nave.nivel||1;w('hxp',(P.nave.xp||0)/xpNaveCap(nn));set('hniv','Nivel '+nn);pintaPosturas()}else{w('hxp',P.cap.xp/xpCap(P.cap.nivel));set('hniv','Nivel '+P.cap.nivel)}
+ set('hola',C.cfg.guion?(C.rotulo||''):C.cfg.jefe?'':C.extra?'Bodega':'Oleada '+C.ola+' de '+C.cfg.oleadas);set('htim',C.cfg.guion?(C.cuenta||''):C.cfg.jefe||C.cfg.dur>=999?'':C.inter>0||C.extra?'':String(Math.max(0,Math.ceil(C.timer))));el('htim').classList.toggle('fin',C.timer<6);
+ const cu=el('hcuo'),hc=C.cuota>0&&C.inter<=0&&!C.puerta;cu.style.display=hc?'':'none';if(hc){cu.firstChild.style.width=Math.min(100,C.bajasOla/C.cuota*100)+'%';pon(cu.lastChild,'Bajas '+Math.min(C.cuota,C.bajasOla)+' de '+C.cuota)}
+ set('hobj',C.obj?(C.obj.done?'Consola hackeada':'Opcional: hackea la consola, '+Math.round(C.obj.p*100)+' %'):textoMision());
+ /* botín: el mismo dibujo que se recoge del suelo */
+ const b=C.botin,kb=el('hbot'),K=Object.keys(b).filter(k=>b[k]);if(kb.dataset.k!==K.join()){kb.dataset.k=K.join();kb.innerHTML=K.map(k=>`<div title="${RNOM[k]}" style="--k:${RCOL[k]}"><b></b></div>`).join('');K.forEach((k,i)=>kb.children[i].append(copiaT(sprBotin(k)[0])))}K.forEach((k,i)=>pon(kb.children[i].firstChild,String(b[k])));
+ const hj=el('hjefe');hj.parentElement.classList.toggle('con-jefe',!!C.jefe);if(C.jefe){hj.style.display='block';set('hjn',C.jefe.E.n);w('hjb',C.jefe.hp/C.jefe.max)}else hj.style.display='none';
+ /* los tuyos: su cara y su barra; en el espacio, los cazas */
+ const g2=el('hgrupo'),gente=nave?C.ft.map(a=>({c:spr[a.k][0],n:nomCaza(a.f.t),v:a.f.hp/fmax(a.f),col:FT[a.f.t].col})):C.al.map(a=>({c:RETR.trip&&TRIPS[a.c.id]?a.c.id:null,s:spr[a.k][0],n:a.c.n.split(' ')[0],v:a.hp/a.max,ko:a.ko,col:ROLES[a.rol]?ROLES[a.rol].col:'#fff',g:a.guion}));
+ const firma=gente.map(a=>a.n+(a.ko?'x':'')).join()+C.combos.map(k=>k.n).join();if(g2.dataset.h!==firma){g2.dataset.h=firma;g2.innerHTML=gente.map(a=>`<div class="mio${a.ko?' ko':''}" style="--k:${a.col}" title="${a.n}"><span>${a.ko?'K. O.':a.n}</span><u><i></i></u></div>`).join('')+C.combos.map(k=>`<span class="combo">${k.n}</span>`).join('');gente.forEach((a,i)=>g2.children[i].prepend(copiaT(nave?a.c:a.c?caraTrip(a.c):a.s)))}
+ gente.forEach((a,i)=>{const e=g2.children[i].querySelector('i');if(e)e.style.width=Math.max(0,Math.min(1,a.v))*100+'%'});
+ const bn=el('hban');if(C.ban>0){bn.style.display='block';set('hban',C.banTxt);/* debajo del contador, mida lo que mida */const hc2=el('hcen'),y=hc2.offsetTop+hc2.offsetHeight+JUEGO.clientWidth*.005;bn.style.top=Math.max(y,JUEGO.clientWidth*.062)+'px'}else bn.style.display='none';
  /* lo que haya debajo del contador, del aviso o de la barra del jefe se tiene que ver: se vuelven casi transparentes */
- const tapa=(id,x0,y0,x1,y1)=>{const e=document.getElementById(id);if(e)e.classList.toggle('tapa',hayDebajo(x0,y0,x1,y1))},wb=C.ban>0?Math.min(230,30+C.banTxt.length*5.6):0;
- tapa('hcen',W/2-70,0,W/2+70,46);if(wb)tapa('hban',W/2-wb,46,W/2+wb,72);tapa('hjefe',W*.25,H-34,W*.75,H);tapa('hgrupo',0,H-24,190,H)}
+ const tapa=(id,x0,y0,x1,y1)=>{const e=el(id);if(e)e.classList.toggle('tapa',hayDebajo(x0,y0,x1,y1))},wb=C.ban>0?Math.min(230,30+C.banTxt.length*5.6):0;
+ tapa('hcen',W/2-50,0,W/2+50,46);if(wb)tapa('hban',W/2-wb,46,W/2+wb,72);tapa('hjefe',W*.25,H-34,W*.75,H);tapa('hgrupo',0,H-34,150,H)}
+/* copia de un dibujo del juego para ponerla en la página (con sus píxeles reales) */
+function copiaT(c){const r=c._r||1,w=Math.ceil(c.width*r),h=Math.ceil(c.height*r),n=document.createElement('canvas');n.width=w;n.height=h;_di.call(n.getContext('2d'),c,0,0);return n}
+const CARAS_T={};const caraTrip=id=>CARAS_T[id]||(CARAS_T[id]=RETR.trip(id));
 /* ¿hay alguien del combate en este rectángulo de la pantalla? (coordenadas de 640 × 360) */
 function hayDebajo(x0,y0,x1,y1){const hay=(o,r)=>{const x=o.x*ZM,y=o.y*ZM;r*=ZM;return x+r>x0&&x-r<x1&&y+r>y0&&y-r<y1};
  return hay(C.pl,C.ship?26:16)||C.al.some(a=>hay(a,14))||C.en.some(e=>e.hp>0&&!e.bajo&&hay(e,e.E.r))}

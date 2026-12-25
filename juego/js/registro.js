@@ -1,6 +1,8 @@
 /* La Sombra del Leviatán: registro de sprites e iconos */
 const spr={},flash={};
-const reg=(k,w,h,fn)=>{spr[k]=[raster(w,h,fn(0)),raster(w,h,fn(1))];flash[k]=[raster(w,h,fn(0),true),raster(w,h,fn(1),true)]};
+/* REG_ARTE guarda la receta de cada dibujo: de ella salen el paso de seis fotogramas y el retroceso (js/tinta-combate.js) */
+const REG_ARTE={};
+const reg=(k,w,h,fn)=>{REG_ARTE[k]=[w,h,fn];spr[k]=[raster(w,h,fn(0)),raster(w,h,fn(1))];flash[k]=[raster(w,h,fn(0),true),raster(w,h,fn(1),true)]};
 const regS=(k,w,h,fn)=>reg(k,w,h,f=>SOB(fn(f)));
 const regB=(k,w,h,fn)=>reg(k,w,h,f=>SOB(fn(f),.72));
 const reg1=(k,w,h,P)=>{const a=raster(w,h,P),b=raster(w,h,P,true);spr[k]=[a,a];flash[k]=[b,b]};
