@@ -20,7 +20,7 @@ La rama **`salvavidas-antes-del-comic`** guarda el juego como estaba antes (0.62
 4. **Menús.** Todas las pantallas (`css/tinta.css`), la portada con el ojo (`js/titulo.js`), la carta del sector, los tenderos (`js/tenderos.js`) y las 31 láminas (`img/`).
 5. **Momentos grandes.** La presentación de cada jefe a página completa, el cambio de sector, la victoria, la derrota, los cofres y el barrido entre pantallas (`js/tinta-momentos.js`, `js/transicion.js`).
 6. **Escenarios.** Los fondos pasan por `js/tinta-fondos.js`: suelos, espacio y fondos de jefe.
-7. **Repaso.** Rendimiento, «Texto grande», «Menos destellos», 19 tamaños de pantalla y controles táctiles en tabletas y móviles 16:9.
+7. **Repaso.** Rendimiento (si el aparato baja de 37 cuadros por segundo, el combate quita solo los adornos que más pintan: `mideLigero`), «Texto grande», «Menos destellos», 19 tamaños de pantalla y controles táctiles en tabletas y móviles 16:9.
 8. **Cinemáticas en viñetas.** Las 18 películas se leen como páginas de cómic con bocadillos (`js/comic.js`), y el prólogo jugable y la intro van a tinta.
 
 ## Decisiones tomadas sin preguntar (se pueden cambiar)
@@ -32,5 +32,5 @@ La rama **`salvavidas-antes-del-comic`** guarda el juego como estaba antes (0.62
 - Se quitó la opción «Efecto de monitor»: no pinta nada con este estilo.
 
 ## Lo que falta
-- **Que Nacho lo juegue.** Sobre todo en su móvil: el rendimiento solo se ha medido en este ordenador, también con la CPU frenada.
+- **Que Nacho lo juegue.** Sobre todo en su móvil: el rendimiento solo se ha medido en un ordenador sin tarjeta gráfica y con la CPU frenada. Ahí, los combates a pie van un tercio más lentos que en la 0.62.2 (32 cuadros por segundo frente a 47); con la gráfica de un móvil debería notarse mucho menos, pero no está comprobado.
 - El menú provisional «Revisar cinemáticas» enseña ahora las páginas, no las películas.

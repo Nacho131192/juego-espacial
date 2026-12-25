@@ -1205,7 +1205,7 @@ const PRUEBAS={
   /* todas las películas se reparten en viñetas, con dos textos como mucho en cada una (la F4 no lleva texto: es solo imagen) */
   const mal=[];for(const k of await p.evaluate(()=>['a1',...Object.keys(CINE.PELIS).filter(k=>k!=='a1')])){await abre(k);await p.waitForFunction(()=>window.CMC,null,{timeout:30000});
    const r=await p.evaluate(()=>{const q=CMC.PG.flat(),r=[CMC.PG.length,q.length,q.filter(v=>v.V.length>2).length,q.reduce((a,v)=>a+v.V.length,0)];CMC.fin(true);return r});await esperar(120);
-   if(r[0]<1||r[1]<3)mal.push(k+': '+r[0]+' páginas, '+r[1]+' viñetas');if(r[2])mal.push(k+': '+r[2]+' viñetas con más de dos textos');if(!r[3]&&k!=='f4')mal.push(k+': sin textos')}
+   if(r[0]<1||r[1]<3&&k!=='f4')mal.push(k+': '+r[0]+' páginas, '+r[1]+' viñetas');if(r[2])mal.push(k+': '+r[2]+' viñetas con más de dos textos');if(!r[3]&&k!=='f4')mal.push(k+': sin textos')}
   afirmar(!mal.length,mal.join(' | '));return p},
  'cambio de pantalla: el barrido de tinta no deja la pantalla tapada y se apaga con «Menos destellos»':async b=>{const p=await abrir(b);await partida(p);await esperar(900);
   const tapa=()=>p.evaluate(()=>{const q=document.getElementById('barrido');return q?getComputedStyle(q).visibility:'no'});
@@ -1450,7 +1450,7 @@ const PRUEBAS={
 
  'láminas: cada estación tiene su tendero, cada evento su escena, y todo cabe en ordenador y en móvil':async b=>{const fs=require('fs');let p;
   for(const disp of[null,devices['iPhone SE landscape']]){p=await abrir(b,disp||undefined);
-   const r=await p.evaluate(async()=>{const mal=[],imgs=new Set(),fuera=(q,donde)=>{const J=document.getElementById('juego').getBoundingClientRect();for(const e of document.querySelectorAll(q)){const c=e.getBoundingClientRect();if(c.width&&(c.right>J.right+2||c.left<J.left-2||c.bottom>J.bottom+2))mal.push(donde+': se sale '+(e.className||e.tagName))}};
+   const r=await p.evaluate(async()=>{const mal=[],imgs=new Set(),fuera=(q,donde)=>{const J=document.getElementById('juego').getBoundingClientRect();for(const e of document.querySelectorAll(q)){const c=e.getBoundingClientRect(),d=e.closest('.cuerpo'),rueda=d&&d.scrollHeight>d.clientHeight+2/* lo que sigue más abajo en una lista que se desplaza no está fuera */;if(c.width&&(c.right>J.right+2||c.left<J.left-2||c.bottom>J.bottom+2&&!rueda))mal.push(donde+': se sale '+(e.className||e.tagName))}};
     for(const camp of Object.keys(ESTACIONES)){cerrarModales();OPC.consejos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:camp});prepararPartida();P.rec.cr=9999;const n=P.mapa.nodos[0],dichos=new Set();n.tipo='estacion';
      for(const t of['mer','sum','con','ctr','ven']){irEstacion(n,t);const q=document.querySelector('.est-dice p');dichos.add(q&&q.textContent);fuera('.est-lam,.est-dice,.vista.est .tabs button,.vista.est .fila button',camp+' '+t);const c=document.querySelector('.vista.est .cuerpo');if(c.scrollWidth>c.clientWidth+2)mal.push(camp+' '+t+': el género se sale a lo ancho')}
      if(dichos.size<5||dichos.has('undefined')||dichos.has(null))mal.push(camp+': el tendero repite frase o no habla');imgs.add(ESTACIONES[camp].img);

@@ -9,7 +9,9 @@ function evT(k,o){if(!C)return;const L=C.ev||(C.ev=[]);o.k=k;o.t=C.t;L.push(o);i
 function tiroT(x,y,tx,ty,o){if(o.llama)return;let q=null,m=24;for(const e of[C.pl,...C.al]){const d=Math.hypot(e.x-x,e.y-y);if(d<m){m=d;q=e}}if(q){if(C.t-(q._at??-9)<.05)return;/* los perdigones son un solo fogonazo */q._at=C.t}evT('tiro',{x,y,a:Math.atan2(ty-y,tx-x),q:C.ship?null:q})}
 function golpeT(e,col,crit){if(C.t-(e._g??-9)<.07)return;e._g=C.t;evT('golpe',{x:e.x,y:e.y-4,crit,v:(e.x*7+e.y|0)&7})}
 /* marca de quemado, para que el suelo recuerde la pelea */
-function calcoT(x,y,r){if(C.ship)return;const L=C.calcos||(C.calcos=[]);L.push({x,y,r:Math.min(40,r*.62),v:L.length*7%5,t:C.t});if(L.length>24)L.shift()}
+function calcoT(x,y,r){if(C.ship)return;const L=C.calcos||(C.calcos=[]);L.push({x,y,r:Math.min(40,r*.62),v:L.length*7%5,t:C.t});while(L.length>(LIGERO?4:14))L.shift()}
+/* si el aparato no llega (por debajo de 37 cuadros por segundo durante cuatro segundos), se quitan los adornos que más pintan */
+let LIGERO=0,LIG_M=16,LIG_T=0;function mideLigero(ms){if(LIGERO||ms>250)return;LIG_M+=(ms-LIG_M)*.03;LIG_T=LIG_M>27?LIG_T+ms:0;if(LIG_T>4000)LIGERO=1}
 /* quien cae sale despedido, rueda y se deshace */
 function caidoT(e){if(e.E.nave||e.E.jefe||e.k==='mina')return;const L=C.caidos||(C.caidos=[]);L.push({k:e.sk||e.k,x:e.x,y:e.y,t:C.t,vx:limT((e.x-C.pl.x)/3,-26,26)});if(L.length>16)L.shift()}
 
@@ -103,8 +105,10 @@ function barraT(g,x,y,w,v,col,h=2.6){const s=1.2,q=(X,Y,L,A,c)=>{g.fillStyle=c;g
 function llamaT(g,x,y,an,l,cols){for(const[i,c]of[TINTA_N,...cols].entries()){const w=(i?an*(1-(i-1)*.34):an+1.1),L=(i?l*(1-(i-1)*.3):l+1.6);g.fillStyle=c;g.beginPath();g.moveTo(x-w,y-(i?0:.6));g.quadraticCurveTo(x-w*.9,y+L*.55,x,y+L);g.quadraticCurveTo(x+w*.9,y+L*.55,x+w,y-(i?0:.6));g.fill()}}
 /* grietas del suelo por donde brotan los géiseres: raja de tinta con el brillo dentro (late si hay géiseres) */
 function grietasT(g,viva){for(const[X,Y]of CRACKS){const P=[-17,-11,-6,0,5,11,17].map((d,i)=>[X+d,Y+[0,-4,2.5,-3,3.4,-2,1][i]*(X%2?1:-1)]);g.lineJoin='miter';for(const[w,c]of[[5.4,TINTA_N],[2,'#7a3ad0'],[.9,'#e2c8ff']]){if(w<1&&!viva)continue;g.globalAlpha=w<1?.5+.5*Math.sin(C.t*3+X):1;g.strokeStyle=c;g.lineWidth=w;g.beginPath();P.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));if(w>5){g.moveTo(...P[2]);g.lineTo(P[2][0]-4,P[2][1]+8);g.moveTo(...P[4]);g.lineTo(P[4][0]+5,P[4][1]+7)}g.stroke()}}g.globalAlpha=1}
-/* las esquinas, comidas de negro con trama */
-let VIN_T=null;function vinetaT(){if(VIN_T)return VIN_T;const c=document.createElement('canvas');c.width=TF_L;c.height=TF_A;const x=c.getContext('2d'),im=x.createImageData(TF_L,TF_A),d=im.data;for(let j=0;j<TF_A;j++)for(let i=0;i<TF_L;i++){const q=Math.hypot((i/TF_L-.5)*2,(j/TF_A-.5)*2),t=(q-1.02)*1.9;if(t>0&&t>punto(i,j)*.9){const a=(j*TF_L+i)*4;d[a]=6;d[a+1]=4;d[a+2]=9;d[a+3]=255}}x.putImageData(im,0,0);return VIN_T=aLogico(c)}
+/* las esquinas, comidas de negro con trama. Van en tiras: solo se pinta lo que tiene tinta, no una pantalla entera por cuadro */
+let VIN_T=null;function vinetaT(){if(VIN_T)return VIN_T;const T=[],n=9,al=TF_A/n,k=TF_L/W;for(let b=0;b<n;b++){const y0=b*al,lejos=Math.max(Math.abs(y0/TF_A-.5),Math.abs((y0+al)/TF_A-.5))*2,xe=1.02**2-lejos*lejos,an=Math.ceil(TF_L/6*(1-Math.sqrt(Math.max(0,xe))))*3;if(xe>=1||an<2)continue;
+  for(const der of[0,1]){const x0=der?TF_L-an:0,c=document.createElement('canvas');c.width=an;c.height=al;const x=c.getContext('2d'),im=x.createImageData(an,al),d=im.data;for(let j=0;j<al;j++)for(let i=0;i<an;i++){const X=i+x0,Y=j+y0,q=Math.hypot((X/TF_L-.5)*2,(Y/TF_A-.5)*2),t=(q-1.02)*1.9;if(t>0&&t>punto(X,Y)*.9){const a=(j*an+i)*4;d[a]=6;d[a+1]=4;d[a+2]=9;d[a+3]=255}}x.putImageData(im,0,0);const[r,z]=cv2(an/k,al/k);z.imageSmoothingEnabled=false;_di.call(z,c,0,0,an,al,0,0,an/k,al/k);T.push([r,x0/k,y0/k])}}return VIN_T=T}
+function pintaVinetaT(g){if(!LIGERO)for(const[c,x,y]of vinetaT())g.drawImage(c,x,y)}
 
 /* una figura a pie: seis fotogramas, retroceso, golpe que la aplasta y zancada que la inclina */
 function figuraEnT(g,it){const o=it.o,F=figuraT(it.k),mov=it.pl?it.o.mv:(o.guion?o.mv:it.an),T=C.t,at=T-(o._at??-9),gp=T-(o._g??-9),i=((T*10.5+o.x*.082)%6+6)%6|0,s=at<.12&&F.hum?F.ataque():mov?F.paso(i):F.quieto(),h=s.height,dir=o.face<0&&(F.hum||it.fx)?-1:1,pies=o.y+h/2-2,vu=o.E&&o.E.vuela;
