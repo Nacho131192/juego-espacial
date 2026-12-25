@@ -22,7 +22,6 @@
 .bisel{position:relative;padding:.7cqw;background:var(--n1);border:0}
 .crt{position:relative;height:100%;background:var(--n);border:0;overflow:hidden}
 .crt::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.26) 0 1px,transparent 1px 3px),linear-gradient(165deg,rgba(255,255,255,.055),transparent 38%)}
-body.sinscan .crt::after{background:linear-gradient(165deg,rgba(255,255,255,.05),transparent 38%)}
 
 /* teclas físicas con piloto */
 #ui button.tecla{display:flex;align-items:center;gap:.86cqw;min-height:max(4.2cqw,32px);padding:0 1.25cqw;background:var(--n1);border:0;color:#dcd6ca;font:600 max(1.1cqw,11px)/1 "IBM Plex Sans Condensed",sans-serif;letter-spacing:.03em;text-align:left;white-space:nowrap}
@@ -48,68 +47,6 @@ body.sinscan .crt::after{background:linear-gradient(165deg,rgba(255,255,255,.05)
 .esqs>.esq{position:absolute;width:1.1cqw;height:1.1cqw;border:0 solid var(--f);pointer-events:none}
 .esq.a{left:-1px;top:-1px;border-width:2px 0 0 2px}.esq.b{right:-1px;top:-1px;border-width:2px 2px 0 0}.esq.c{left:-1px;bottom:-1px;border-width:0 0 2px 2px}.esq.d{right:-1px;bottom:-1px;border-width:0 2px 2px 0}
 .linea{height:1px;background:linear-gradient(90deg,var(--f2),transparent)}
-
-/* ---------- pantalla de inicio: el ventanal de proa ---------- */
-#inicio{position:absolute;inset:0;overflow:hidden}
-/* el cristal: dos reflejos muy tenues y los bordes oscurecidos */
-#inicio .ini-cristal{position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 27%,rgba(255,255,255,.028) 33%,rgba(255,255,255,.006) 39%,transparent 40%,transparent 61%,rgba(255,255,255,.018) 64%,transparent 68%),radial-gradient(120% 95% at 58% 42%,transparent 52%,rgba(0,0,0,.6))}
-#inicio .ini-marco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 .35cqw .7cqw rgba(0,0,0,.75))}
-#inicio .ini-placa{position:absolute;left:50%;top:3.42cqw;transform:translateX(-50%);display:flex;gap:1.2cqw;align-items:center;white-space:nowrap;pointer-events:none}
-#inicio .ini-placa .lbl{color:#8a93a0;font-size:max(.66cqw,8px);line-height:1}
-/* cinta de rumbo */
-#inicio .ini-cinta{position:absolute;left:50%;top:6.2cqw;transform:translateX(-50%);width:34cqw;height:2cqw;pointer-events:none;opacity:.95;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
-#inicio .ini-cinta i{position:absolute;top:0;width:1px;background:rgba(255,181,71,.7)}
-#inicio .ini-cinta em{position:absolute;top:1cqw;transform:translateX(-50%);font:400 max(.58cqw,8px) Silkscreen,monospace;font-style:normal;color:rgba(255,181,71,.85);letter-spacing:.08em}
-#inicio .ini-cinta::after{content:"";position:absolute;left:50%;top:-.5cqw;margin-left:-.35cqw;border:.35cqw solid transparent;border-top-color:var(--f)}
-/* rótulo */
-#inicio .ini-rot{position:absolute;left:7.6cqw;top:7.4cqw;display:flex;flex-direction:column;gap:1cqw}
-#inicio .ini-rot h1{margin:0;font-size:10.6cqw;line-height:.84;letter-spacing:.012em;text-shadow:none;filter:drop-shadow(0 .32cqw 0 #170d12) drop-shadow(0 .5cqw 0 rgba(0,0,0,.5)) drop-shadow(0 0 2.6cqw rgba(0,0,0,.65))}
-#inicio .ini-rot h1 .pre{display:block;font-size:.43em;line-height:1.05;letter-spacing:.06em;color:#c7d3d8}
-#inicio .ini-rot h1 .gr{display:block;background:linear-gradient(180deg,#fffaf0 0 38%,#f3e6cb 38% 62%,#dcc199 62% 80%,#b89468 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
-#inicio .ini-regla{display:flex;align-items:center;gap:.9cqw;white-space:nowrap}
-#inicio .ini-regla i{width:8.5cqw;height:1px;background:linear-gradient(90deg,var(--f),rgba(255,181,71,.15))}
-#inicio .ini-regla b{width:.5cqw;height:.5cqw;background:var(--f);transform:rotate(45deg);box-shadow:0 0 .7cqw var(--fg)}
-#inicio .ini-regla .lbl{color:#b9c2c8;letter-spacing:.24em;text-shadow:0 .1cqw 0 #000}
-/* la carta dorada: quien ha ganado el Arca */
-#inicio .carta-dorada{display:flex;align-items:center;gap:.8cqw;margin-top:.2cqw}
-#inicio .carta-dorada svg{width:2.4cqw;height:auto;animation:latidoDorado 3.2s ease-in-out infinite}
-#inicio .carta-dorada .lbl{color:#e0b84a}
-/* la mesa de mando */
-#inicio .ini-mesa{position:absolute;left:0;right:0;bottom:0;height:16cqw}
-#inicio .ini-metal{position:absolute;inset:0;clip-path:polygon(4.6% 0,95.4% 0,100% 100%,0 100%);background:linear-gradient(180deg,#2d343f 0,#1c2129 14%,#12161c 100%)}
-#inicio .ini-metal::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 4px)}
-#inicio .ini-filo{position:absolute;left:5.2%;right:5.2%;top:-.1cqw;height:.2cqw;background:linear-gradient(90deg,transparent,#ffb547 10%,#ffe0ae 50%,#ffb547 90%,transparent);box-shadow:0 0 1.2cqw rgba(255,181,71,.6),0 0 .3cqw #ffb547}
-#inicio .ini-cont{position:absolute;inset:0;padding:1.9cqw 8cqw 1.7cqw;display:grid;grid-template-columns:18.6cqw minmax(0,1fr) 18.6cqw;gap:1.9cqw}
-#inicio .ini-ver{position:absolute;right:6.4cqw;bottom:.4cqw;color:#5d6570;font-size:max(.58cqw,8px);line-height:1}
-#inicio .bisel{padding:.42cqw;background:var(--n1);border:0;min-height:0}
-#inicio .crt{background:var(--n);padding:.7cqw 1.05cqw .75cqw;display:flex;flex-direction:column;gap:.18cqw}
-#inicio .ini-cab{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #3a3020;padding-bottom:.2cqw;margin-bottom:.15cqw}
-#inicio .ini-cab .lbl{color:var(--f);line-height:1.3}
-#inicio .ini-cifra{display:flex;justify-content:space-between;align-items:baseline}
-#inicio .ini-cifra .lbl{line-height:1.2}
-#inicio .ini-cifra .jt{font-size:max(1.85cqw,13px);line-height:1;color:var(--f);text-shadow:0 0 .8cqw rgba(255,181,71,.5)}
-#inicio .ini-rango{display:flex;flex-direction:column;gap:.2cqw;margin-top:auto}
-#inicio .ini-rango .lbl{line-height:1.2}
-#inicio .ini-rango div{height:max(.34cqw,3px);background:#1c1810;border:1px solid #000}
-#inicio .ini-rango i{display:block;height:100%;background:var(--f);box-shadow:0 0 .5cqw var(--f)}
-#inicio .estado-cuenta{color:#d9cfb8}
-#inicio .cuenta-txt{font-size:max(.95cqw,10px);color:#c9bfa9;line-height:1.3}
-#inicio .cuenta-bts{margin-top:auto;display:flex;gap:.5cqw}
-#inicio .cuenta-bts .btnf{flex:1;padding:0 .4cqw;min-height:max(2.4cqw,30px)}
-/* teclas: las principales, grandes, arriba; las demás, en una fila debajo */
-#inicio .ini-teclas{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:1cqw;align-content:center}
-#ui #inicio button.tecla{grid-column:span 5;min-height:max(3.3cqw,30px);padding:0 .8cqw;gap:.55cqw;font-size:max(1cqw,10px);letter-spacing:.03em}
-#ui #inicio button.tecla:not(.gr){white-space:normal;line-height:1.1}
-body.tactil #ui #inicio button.tecla:not(.gr){justify-content:center;text-align:center;padding:0 .4cqw}body.tactil #inicio button.tecla:not(.gr) .led{display:none}
-#ui #inicio button.tecla.gr{grid-column:span 10;min-height:max(4.2cqw,34px);padding:0 1.15cqw;gap:.8cqw;font-size:max(1.32cqw,11.5px);letter-spacing:.05em}
-#ui #inicio .ini-teclas.sin button.tecla.gr{grid-column:span 20}
-body.tactil #ui #inicio button.tecla:not(.gr){grid-column:span 4}
-#inicio .tecla .k2{letter-spacing:.04em}
-/* el sector de «Continuar» es un dato, no una tecla: letra estrecha para que quepa entero */
-#inicio [data-a="cont"] .k2{font:600 max(.8cqw,9px)/1 "IBM Plex Sans Condensed",sans-serif}
-@keyframes latidoDorado{50%{filter:drop-shadow(0 0 1.4cqw #ffd86a)}}
-/* en ventanas más pequeñas no cabe: el sector ya se lee bajo el título */
-@container (max-width:1150px){#inicio [data-a="cont"] .k2{display:none}}
 
 /* ---------- nueva partida ---------- */
 .np{position:absolute;inset:0;background:var(--n)}
@@ -182,18 +119,6 @@ body.txt-grande .np .pie .tecla .k2{display:none}
  #ui button.tecla{padding:0 .8cqw;gap:.6cqw;font-size:max(1.25cqw,9.5px);letter-spacing:0}
  #ui button.tecla .k2{display:none}
  #ui button.tecla{white-space:normal;line-height:1.1;overflow:hidden}
- #inicio .ini-mesa{height:19cqw}
- #inicio .ini-cont{padding:1.6cqw 4.5cqw 1.4cqw;grid-template-columns:15cqw minmax(0,1fr) 15cqw;gap:1.2cqw}
- #inicio .ini-teclas{gap:.7cqw}
- #inicio .cuenta-txt,#inicio .ini-rango,#inicio .ini-cab .led{display:none!important}
- #inicio .ini-teclas .tecla:not(.gr) .led{display:none}
- #ui #inicio button.tecla:not(.gr){padding:0 .4cqw;justify-content:center;text-align:center;font-size:max(1.15cqw,9px)}
- #inicio .crt{padding:.7cqw .8cqw;gap:.2cqw}
- #inicio .cuenta-bts{margin:auto 0}
- /* «Entrar o registrarse» no cabe en la columna estrecha: basta con «Entrar» */
- #inicio .cuenta-bts .largo{display:none}
- #inicio .ini-regla .lbl{letter-spacing:.12em}
- #inicio .ini-cinta{display:none}
  .np .datos{grid-template-columns:auto minmax(0,1fr)}
  .np .arma .tenue,.np .arma .lbl{display:none}
  .np .arma b{font-size:max(1cqw,9px)}
@@ -234,38 +159,14 @@ body.txt-grande .np .pie .tecla .k2{display:none}
 .barra-rec .vitales{margin-left:auto;display:flex;gap:1.4cqw}
 .barra-rec .vitales b{font-family:"Jersey 10",sans-serif;font-weight:400;font-size:max(1.5cqw,12px);letter-spacing:0}
 /* el marco deja ver la carta (lienzo) y tapa el resto de la pantalla */
-.mapa .marco{position:absolute;left:1.56cqw;top:5.63cqw;width:71.25cqw;height:43.75cqw;pointer-events:none}
-.mapa .crt-capa{position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--fb) 1px,transparent 1px) 0 0/4.4cqw 4.4cqw,linear-gradient(90deg,var(--fb) 1px,transparent 1px) 0 0/4.4cqw 4.4cqw}
-.mapa .crt-capa::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),linear-gradient(165deg,rgba(255,255,255,.045),transparent 38%)}
-body.sinscan .mapa .crt-capa::after{background:linear-gradient(165deg,rgba(255,255,255,.04),transparent 38%)}
-.mapa .persec{position:absolute;left:1.25cqw;top:1.1cqw;width:17.2cqw;display:flex;flex-direction:column;gap:.3cqw;pointer-events:none}
-.mapa .leyenda{position:absolute;right:1.25cqw;top:1.1cqw}
-.lado-mapa{position:absolute;left:74.1cqw;top:5.63cqw;width:24.4cqw;height:43.75cqw;padding:1.4cqw;display:flex;flex-direction:column;gap:.94cqw;overflow:auto}
-.lado-mapa h2{margin:0;font-size:3.1cqw;color:var(--tinta)}
-.lado-mapa p{margin:0;font-size:max(1.1cqw,10px);color:#c9c3b7;line-height:1.35}
-.lado-mapa p.vi{color:#c79bff}.lado-mapa p.oro{color:var(--oro)}
-.lado-mapa .ico{padding:.55cqw}
-.lado-mapa .ico .crt{height:8.75cqw;display:flex;align-items:center;justify-content:center}
-.lado-mapa .costes{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.5cqw .8cqw;align-items:baseline;font-size:max(1.1cqw,10px)}
-.lado-mapa .acciones{margin-top:auto;display:flex;flex-direction:column;gap:.78cqw}
-.lado-mapa .acciones .tecla{justify-content:center}
-.lado-mapa .contratos{display:flex;flex-direction:column;gap:.3cqw;padding:.8cqw;font-size:max(1cqw,10px);color:#c9c3b7}
-.consola-mapa{position:absolute;left:0;right:0;bottom:0;height:max(5.6cqw,38px);padding:0 1.56cqw;display:flex;align-items:center;gap:.94cqw;border-width:1px 0 0}
-.consola-mapa .tecla{min-height:max(3.6cqw,32px)!important}
 #ui button.diario{flex:1;min-width:0;height:max(3.6cqw,32px);min-height:0;padding:.4cqw;cursor:pointer;color:inherit;font:inherit;text-align:left}
 #ui button.diario .crt{display:flex;align-items:center;gap:.8cqw;padding:0 .94cqw}
 .diario .ult{font-size:max(1.02cqw,10px);color:#c9c3b7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @container (max-width:900px){
  .barra-rec{gap:.5cqw;padding:0 1cqw}.barra-rec .sector{display:none}
- .lado-mapa{padding:1cqw;gap:.6cqw}
- .lado-mapa .ico{display:none}
- .lado-mapa .costes .tenue{display:none}
- .lado-mapa h2{font-size:max(2.6cqw,16px)}
- .mapa .persec .lbl{white-space:nowrap}
  .consola-mapa{gap:.6cqw;padding:0 1cqw}
 }
 #ui>.mapa{pointer-events:none}
-.lado-mapa .ico canvas{height:6.6cqw!important;width:auto!important;max-width:90%}
 
 /* =====================================================================
    FASE 4: el resto de menús (estación, nave, legado, bitácora, opciones,
@@ -642,11 +543,9 @@ body.sinscan .mapa .crt-capa::after{background:linear-gradient(165deg,rgba(255,2
 #ui .nv-diver{height:.6cqw;background:var(--n);border:0;position:relative}
 #ui .nv-diver::after{content:"";position:absolute;left:50%;top:-.2cqw;bottom:-.2cqw;width:1px;background:#4a5260}
 #ui .nv-diver i{position:absolute;top:0;bottom:0}
-#ui .consola-mapa button.btn-nave{padding:0 1.6cqw;gap:.8cqw}#ui .tecla .nv-pend{margin-left:.4cqw;color:var(--ok)}
+#ui #ui .tecla .nv-pend{margin-left:.4cqw;color:var(--ok)}
 
 /* menú provisional para revisar las cinemáticas (js/revision-cine.js) */
-#ui #inicio button.ini-rev{position:absolute;left:6.4cqw;bottom:.1cqw;min-height:0;height:max(1.1cqw,13px);line-height:1;padding:0 .6cqw;font-size:max(.55cqw,8px);opacity:.8}
-#ui #inicio button.ini-rev:hover{opacity:1}
 .rc-modal{width:min(62cqw,100%)}
 .rc-top{align-items:center;gap:1.2cqw}
 .rc-top select{font:inherit;background:var(--n1);color:#e8eef2;border:1px solid var(--n3);padding:.2cqw .4cqw}
@@ -657,7 +556,6 @@ body.sinscan .mapa .crt-capa::after{background:linear-gradient(165deg,rgba(255,2
 .rc-todo{font-family:monospace;font-size:max(.9cqw,11px)}
 /* en el móvil (pantalla baja): el botón, del tamaño del dedo, bajo el subtítulo; y el panel, casi a pantalla entera */
 @media (max-height:520px){
- #ui #inicio button.ini-rev{left:8.4cqw;top:auto;bottom:calc(100% + 8px);height:28px;font-size:8px;padding:0 10px}
  .rc-modal{width:min(94cqw,100%)}
  .rc-lista{max-height:none;flex:1 1 auto;min-height:0}
  .rc{display:flex;flex-direction:column;gap:6px;max-height:calc(92cqh - 3cqw)}
@@ -703,15 +601,8 @@ body.sinscan .mapa .crt-capa::after{background:linear-gradient(165deg,rgba(255,2
 .cond canvas{flex:none;image-rendering:pixelated}
 .cond .col{gap:.1cqw}.cond b{color:var(--cc);font:400 max(1.35cqw,12px)/1.05 "Jersey 10",sans-serif;letter-spacing:.02em}
 .cond .ok{color:#8fe3a0}
-.lado-mapa .cond{margin-top:.3cqw}
 /* con una condición hay más que contar: el dibujo y el título se encogen para que los botones queden siempre a la vista */
-.lado-mapa.con-cond{gap:.6cqw}.lado-mapa.con-cond .ico .crt{height:4.8cqw}.lado-mapa.con-cond .ico canvas{height:3.9cqw!important}.lado-mapa.con-cond h2{font-size:max(2.3cqw,15px)}.lado-mapa.con-cond .costes{gap:.3cqw .8cqw}.lado-mapa.con-cond .acciones{gap:.5cqw}
 @container (max-width:900px){
- .lado-mapa .acciones{position:sticky;bottom:-1cqw;margin-bottom:-1cqw;padding:.6cqw 0 1cqw;background:linear-gradient(180deg,transparent,#161b22 22%);flex-direction:row}
- .lado-mapa .acciones .tecla{flex:1}.lado-mapa .acciones [data-a=desel]{/* al menos lo que mida su texto: cambia con las letras de cada sistema */flex:0 0 auto;min-width:38%}
- .lado-mapa.con-cond>.lbl:first-child,.lado-mapa.con-cond .col>p:not(.vi):not(.oro){display:none}
- .lado-mapa.con-cond .cond{padding:.4cqw .6cqw}.lado-mapa.con-cond .costes{gap:0 .8cqw}
- #ui .lado-mapa .acciones .tecla{padding:0 .4cqw;text-align:center}
 }
 
 /* ---------- estaciones: el tendero a la izquierda, de arriba abajo, y el género a la derecha ---------- */
@@ -819,10 +710,10 @@ body.bandas .hud .hab,body.bandas .hud .posturas,body.bandas .hud .pausa,body.ba
 #ui button.btn-dif[disabled]{opacity:.4}
 
 /* ---------- menos destellos ---------- */
-body.calma .hud .hab.lista .rel,body.calma #resalte,body.calma button.brilla,body.calma #inicio .carta-dorada svg,body.calma .panel::before{animation:none!important}
+body.calma .hud .hab.lista .rel,body.calma #resalte,body.calma button.brilla,body.calma .panel::before{animation:none!important}
 body.calma #ui .carta-niv.r-leg{animation:repartir .28s both!important}
 @container (max-width:900px){.dificultad{gap:.4cqw;margin-top:0}#ui button.btn-dif{min-height:0;padding:.6cqw .8cqw;font-size:9.5px;line-height:1.16;gap:.15cqw}.dif-tres{gap:.7cqw}}
 
 /* con el dedo, ningún botón por debajo de 30 px (va al final para que mande sobre los tamaños de cada pantalla) */
-@media (pointer:coarse){#ui .nv-trip button,#ui button.nv-ext,#ui #consejo button,#consejo button,#ui select,#ui .item button,#ui #inicio button.ini-rev{min-height:32px}#ui .nv-trip button,#ui .item button{min-width:44px}
+@media (pointer:coarse){#ui .nv-trip button,#ui button.nv-ext,#ui #consejo button,#consejo button,#ui select,#ui .item button{min-height:32px}#ui .nv-trip button,#ui .item button{min-width:44px}
  #ui .nv-acc button,#ui .nv-constr button,#ui .nv-tpie button{min-height:32px}}

@@ -52,28 +52,8 @@ function entradaMov(){let x=(pulsada('der')?1:0)-(pulsada('izq')?1:0),y=(pulsada
  if(!x&&!y&&JOY){const d=Math.hypot(JOY.dx,JOY.dy);if(d>radioJoy()*.18){x=JOY.dx/d;y=JOY.dy/d}}
  else if(!x&&!y&&PUNT&&C){const dx=PUNT[0]/ZM-C.pl.x,dy=PUNT[1]/ZM-C.pl.y,d=Math.hypot(dx,dy);if(d>6){x=dx/d;y=dy/d}}return[x,y]}
 
-/* fondo animado del título: nebulosa, estrellas y un carguero que cruza */
-let tituloNave=null;
-/* la llama de los dos motores de la nave del título, a la salida de cada tobera:
-   resplandor, cono naranja, interior amarillo, núcleo blanco y chispas que se quedan atrás */
-const TOBERAS_TITULO=[[37.5,116],[49.5,116]];/* salida de las dos toberas del Cuervo, en píxeles de su imagen */
-function llamaTitulo(g,t,x,y,s){const q=1,H2=s.height/2,W2=s.width/2;
- for(const[k,[ex,ey]]of TOBERAS_TITULO.entries()){const px=x-(ey-H2)*q,py=y+(ex-W2)*q,f=.5+.5*Math.sin(t*23+k*2.1)*Math.sin(t*9.7+k),L=15+f*7;
-  const gr=g.createRadialGradient(px,py,0,px,py,L*.9);gr.addColorStop(0,'rgba(255,170,70,.45)');gr.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=gr;g.fillRect(px-L,py-L*.6,L*1.1,L*1.2);
-  const cono=(len,ancho,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(px,py-ancho);g.quadraticCurveTo(px-len*.45,py-ancho*.9,px-len,py);g.quadraticCurveTo(px-len*.45,py+ancho*.9,px,py+ancho);g.closePath();g.fill()};
-  cono(L,2.8,'#e8551c');cono(L*.72,2.1,'#ff9a3c');cono(L*.48,1.4,'#ffd34d');cono(L*.24,.8,'#fff6d0');
-  g.fillStyle='#fffbe8';g.fillRect(Math.round(px-1),Math.round(py-1),1,2);
-  for(let i=0;i<4;i++){const c=(t*1.6+i*.27+k*.13)%1,sx=px-L*.7-c*26,sy=py+Math.sin((t+i)*7+k)*1.4*c;g.globalAlpha=1-c;g.fillStyle=i%2?'#ffd34d':'#ff9a3c';g.fillRect(Math.round(sx),Math.round(sy),1,1)}
-  g.globalAlpha=1}}
-function dibujaTitulo(g,t){/* el cielo nuevo (titulo.js); mientras se pinta, la nebulosa de siempre */
- if(!(typeof TITULO!=='undefined'&&TITULO.dibuja(g,t))){g.drawImage(fondo('nebulosa'),0,0);
- for(const s of STARS){const x=((s.x-t*6*s.z)%W+W)%W;g.fillStyle=s.z===3?'#fff':s.z===2?'#9aa3d4':'#4a5080';g.fillRect(x,s.y,s.z===3?1:.5,s.z===3?1:.5)}}
- if(!tituloNave){const d=SHIPS[2];tituloNave=raster(...tamNave(d),shipP({canon:2,torretas:1,motor:2,escudo:0,blindaje:1,garfio:1},d,undefined,null))}
- /* F5, la cabecera: la Carta del Vacío girando, con las caras que el jugador ha conseguido, y un leviatán muy lejos */
- if(window.cabeceraTitulo)try{cabeceraTitulo(g,t)}catch(e){}
- const s=tituloNave,x=396+Math.sin(t*.4)*14,y=206+Math.sin(t*.7)*5;g.save();g.translate(x,y);g.rotate(Math.PI/2);const k=1;g.drawImage(s,-s.width*k/2,-s.height*k/2,s.width*k,s.height*k);g.restore();
- llamaTitulo(g,t,x,y,s)
- g.fillStyle='#0000000e';if(OPC.escaneo)for(let j=0;j<H;j+=2)g.fillRect(0,j,W,1)}
+/* fondo de la portada y de las pantallas de fuera de la partida (titulo.js) */
+const dibujaTitulo=(g,t)=>TITULO.dibuja(g,t);
 
 let tPrev=performance.now(),tGlob=0,hudAcc=0;
 function bucle(ahora){const dt=Math.min(.05,(ahora-tPrev)/1000);tPrev=ahora;tGlob+=dt;

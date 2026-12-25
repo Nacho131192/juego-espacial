@@ -42,7 +42,7 @@ const topeRanura=k=>(naveEs('ballenavacio')||naveEs('prisma'))&&k==='blindaje'?0
 const stNave=Q=>{Q=Q||P;return Q.nave.st||(SHIPS.find(s=>s.id===Q.nave.id)||SHIPS[0]).st};
 /* el Remiendo reparte 13 puntos al azar (entre 1 y 5 por atributo) */
 function statsAzar(){const k=['Casco','Bodega','Hangar','Velocidad','Armas'],o={};k.forEach(x=>o[x]=1);let r=8;while(r>0){const x=pick(k);if(o[x]<5){o[x]++;r--}}return o}
-let OPC=Object.assign({sonido:.6,musica:.5,ambiente:.5,sacudida:true,numeros:true,escaneo:true,consejos:true,dialogos:true,
+let OPC=Object.assign({sonido:.6,musica:.5,ambiente:.5,sacudida:true,numeros:true,consejos:true,dialogos:true,
  /* quien pide menos movimiento en su sistema empieza con menos destellos */calma:typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches},leer(K_OPC,{}));
 /* las voces tienen su propio volumen; quien tenía el sonido a cero las sigue teniendo calladas */
 if(OPC.voces===undefined)OPC.voces=OPC.sonido?.9:0;
@@ -61,21 +61,21 @@ const borrarPartida=()=>{try{localStorage.removeItem(K_PARTIDA)}catch(e){}avisaN
    las que actúan durante la partida se miran en P.ventajas (copia de LEG.mej al zarpar), no en LEG.mej */
 const RAMAS_LEG={prov:['Provisiones','#f2c14e'],comb:['Combate','#ff7a6a'],flota:['Nave y tripulación','#7cc4ff'],rel:['Reliquias','#c79bff']};
 const LEGADO_MEJ=[
- {id:'contactos',r:'prov',i:'¢',n:'Contactos',d:'Empiezas con +60 créditos.',coste:40},
- {id:'despensa',r:'prov',i:'≡',n:'Despensa llena',d:'Empiezas con +6 raciones y +2 combustible.',coste:40},
- {id:'chatarrero',r:'prov',i:'⚙',n:'Chatarrero',d:'Empiezas con +30 chatarra y +10 piezas.',coste:50},
- {id:'puerto',r:'prov',i:'⚓',n:'Amigos en el puerto',d:'Empiezas con +15 de reputación con los mercantes: las tiendas te cobran un 6% menos.',coste:90},
- {id:'botin',r:'prov',i:'▣',n:'Botín de la casa',d:'El cofre de botín del final de la partida es, como mínimo, de hierro.',coste:130},
- {id:'veterano',r:'comb',i:'✚',n:'Veterano',d:'El capitán empieza con +6 vida máxima y +10% daño.',coste:100},
- {id:'instructor',r:'comb',i:'★',n:'Instructor de abordaje',d:'El capitán empieza en nivel 2, con una mejora a elegir.',coste:140,req:'veterano'},
- {id:'voluntad',r:'comb',i:'✝',n:'Última voluntad',d:'Una vez por partida, si el capitán cae a pie, se levanta con el 40% de la vida.',coste:250,req:'veterano'},
- {id:'escuadrilla',r:'flota',i:'✈',n:'Escuadrilla',d:'Empiezas con un caza pesado extra.',coste:90},
- {id:'leales',r:'flota',i:'♥',n:'Tripulación leal',d:'La moral de la tripulación inicial empieza al 100%.',coste:65},
- {id:'astillero',r:'flota',i:'⌂',n:'Astillero de legado',d:'Antes de zarpar eliges un módulo de inicio para el carguero: torreta, escudo, blindaje o postquemador.',coste:90},
- {id:'cartas',r:'flota',i:'✦',n:'Cartas del contrabandista',d:'Al entrar en cada sector conoces los destinos a dos saltos de distancia.',coste:110},
- {id:'fama',r:'flota',i:'☠',n:'Fama temible',d:'La persecución empieza a cero en cada sector y sube un 15% más despacio.',coste:100},
- {id:'reliquia',r:'rel',i:'◆',n:'Reliquia de familia',d:'Antes de zarpar eliges un arma u objeto que hayas tenido en otra partida.',coste:75},
- {id:'reliquia2',r:'rel',i:'◆',n:'Cofre de reliquias',d:'Un segundo hueco de reliquia.',coste:150,req:'reliquia'}
+ {id:'contactos',r:'prov',i:'dobl',n:'Contactos',d:'Empiezas con +60 créditos.',coste:40},
+ {id:'despensa',r:'prov',i:'polv',n:'Despensa llena',d:'Empiezas con +6 raciones y +2 combustible.',coste:40},
+ {id:'chatarrero',r:'prov',i:'n_motor',n:'Chatarrero',d:'Empiezas con +30 chatarra y +10 piezas.',coste:50},
+ {id:'puerto',r:'prov',i:'n_garfio',n:'Amigos en el puerto',d:'Empiezas con +15 de reputación con los mercantes: las tiendas te cobran un 6% menos.',coste:90},
+ {id:'botin',r:'prov',i:'h_oro',n:'Botín de la casa',d:'El cofre de botín del final de la partida es, como mínimo, de hierro.',coste:130},
+ {id:'veterano',r:'comb',i:'esti',n:'Veterano',d:'El capitán empieza con +6 vida máxima y +10% daño.',coste:100},
+ {id:'instructor',r:'comb',i:'c_golpe',n:'Instructor de abordaje',d:'El capitán empieza en nivel 2, con una mejora a elegir.',coste:140,req:'veterano'},
+ {id:'voluntad',r:'comb',i:'h_sedante',n:'Última voluntad',d:'Una vez por partida, si el capitán cae a pie, se levanta con el 40% de la vida.',coste:250,req:'veterano'},
+ {id:'escuadrilla',r:'flota',i:'n_caza',n:'Escuadrilla',d:'Empiezas con un caza pesado extra.',coste:90},
+ {id:'leales',r:'flota',i:'c_mando',n:'Tripulación leal',d:'La moral de la tripulación inicial empieza al 100%.',coste:65},
+ {id:'astillero',r:'flota',i:'n_reactivo',n:'Astillero de legado',d:'Antes de zarpar eliges un módulo de inicio para el carguero: torreta, escudo, blindaje o postquemador.',coste:90},
+ {id:'cartas',r:'flota',i:'bruj',n:'Cartas del contrabandista',d:'Al entrar en cada sector conoces los destinos a dos saltos de distancia.',coste:110},
+ {id:'fama',r:'flota',i:'c_elite',n:'Fama temible',d:'La persecución empieza a cero en cada sector y sube un 15% más despacio.',coste:100},
+ {id:'reliquia',r:'rel',i:'amul',n:'Reliquia de familia',d:'Antes de zarpar eliges un arma u objeto que hayas tenido en otra partida.',coste:75},
+ {id:'reliquia2',r:'rel',i:'relo',n:'Cofre de reliquias',d:'Un segundo hueco de reliquia.',coste:150,req:'reliquia'}
 ];
 /* ventaja activa en la partida en curso (las partidas guardadas de antes no tienen la copia: sin ventajas nuevas) */
 const ventaja=id=>!!(P&&(P.ventajas||[]).includes(id));

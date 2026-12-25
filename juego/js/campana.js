@@ -100,8 +100,10 @@ function charla(id,cb=()=>{}){const lin=(ESCENAS[id]||[]).filter(l=>{if(l.q!=='t
   if(l.q==='cap'){ret=RETR.cap();nom=CAPITANES[P?P.cap.id:CHARLA_CAP].n}
   else if(l.q==='trip'){const c=l.r?P.trip.find(x=>x.rol===l.r):P.trip[0];ret=RETR.trip(c.id);nom=c.n+' · '+ROLES[c.rol].n}
   else{ret=RETR[l.q]();nom=NOMBRE[l.q]}
-  d.innerHTML=`<div class="consola dialogo"><div class="marco-ret">${im(big(ret,96),11)}</div><div class="col" style="flex:1;gap:.4cqw"><span class="tag ${l.q==='cap'||l.q==='trip'?'cy':l.q==='voz'?'au':'rd'}">${nom.toUpperCase()}</span><p class="txt"></p>
-   <div class="fila" style="justify-content:flex-end"><span class="nota">${i+1}/${lin.length}</span><button class="sec" data-c="saltar">Saltar escena</button><button data-c="seguir">${i<lin.length-1?'Seguir':'Cerrar'}</button></div></div></div>`;
+  /* quien habla, recortado a lo grande sobre su losa: los tuyos a la izquierda y los demás a la derecha; lo que dice, en un bocadillo */
+  const mio=l.q==='cap'||l.q==='trip',narra=l.q==='voz';
+  d.innerHTML=`<div class="dialogo${mio?' mio':''}${narra?' narra':''}"><div class="quien">${im(copiaT(filoT(big(ret,160),'#ffffff',5)))}</div><div class="globo"><span class="nom">${nom}</span><p class="txt"></p></div>
+   <div class="fila"><span class="nota">${i+1}/${lin.length}</span><button class="sec" data-c="saltar">Saltar escena</button><button data-c="seguir">${i<lin.length-1?'Seguir':'Cerrar'}</button></div></div>`;
   ponerImgs(d);IMGS=[];const p=d.querySelector('.txt');let k=0;clearInterval(tim);tim=setInterval(()=>{k+=2;p.textContent=l.t.slice(0,k);if(k>=l.t.length)clearInterval(tim)},18);
   d.querySelector('[data-c=seguir]').focus()};
  const avanza=()=>{const p=d.querySelector('.txt');if(p&&p.textContent.length<lin[i].t.length){clearInterval(tim);p.textContent=lin[i].t;return}if(++i>=lin.length)fin();else{sfx('click');pinta()}};
@@ -253,7 +255,7 @@ const CONSEJOS={
   ['#persec',()=>pers().n+' te persigue. Cada salto sube esta barra; si llega al 100%, te emboscan.'],
   ['.barra-rec','Tus recursos. Cada salto gasta 1 combustible, raciones según la tripulación y sus sueldos.'],
   ['#btn-nave','Con este botón entras a tu nave: mejoras el exterior y las salas, gestionas el hangar y la tripulación, y ves las armas y sinergias del capitán.'],
-  [null,'Iconos: estación (tienda), carguero (abordaje), pecio (duelo de naves), planeta (desembarco), señal (evento), estrella roja (lugarteniente) y el jefe al final. Las líneas moradas son atajos por la tormenta.']],
+  [null,'Iconos: estación (tienda), carguero (abordaje), pecio (duelo de naves), planeta (desembarco), señal (evento), aro con pinchos (lugarteniente) y el jefe al final. Las líneas moradas en zigzag son atajos por la tormenta.']],
  estacion:[['.tabs','La estación libre es tu puerto seguro: compra armas y objetos, repara, contrata tripulación, vende el botín y acepta contratos.'],
   ['.tabs [data-v=ctr]','Los contratos dan créditos, piezas y reputación. El objetivo aparece en el mapa con una bandera.'],
   ['[data-a=zarpar]','Cuando acabes, zarpa para volver al mapa.']],
@@ -277,13 +279,13 @@ function consejos(id,intento=0){if(OPC.consejos===false||!P)return;LEG.consejos=
  if(UI.querySelector('.capa')){if(intento<40){const e0=escena;setTimeout(()=>{if(escena===e0)consejos(id,intento+1)},500)}return}
  LEG.consejos.push(id);if(id==='mapa'&&!LEG.consejos.includes('botonNave'))LEG.consejos.push('botonNave');guardarLegado();const lista=CONSEJOS[id].filter(([d])=>!d||typeof d==='function'?true:UI.querySelector(d));if(!lista.length)return;
  const pausado=escena==='combate'&&C&&C.estado==='jugando';if(pausado)C.estado='tutorial';
- const caja=document.createElement('div');caja.id='consejo';caja.className='panel';const res=document.createElement('div');res.id='resalte';JUEGO.append(res,caja);
+ const caja=document.createElement('div');caja.id='consejo';caja.className='globo';const res=document.createElement('div');res.id='resalte';JUEGO.append(res,caja);
  let i=0;const esc0=alEsc;
  const fin=()=>{caja.remove();res.remove();CONSJ=null;alEsc=esc0;if(pausado&&C&&C.estado==='tutorial')C.estado='jugando'};
  const pon=()=>{const[d,t]=lista[i],J=JUEGO.getBoundingClientRect(),q=J.width/100;let r=null;
   if(typeof d==='function'){const o=d();if(o){const k=J.width/W;r={l:(o.x-o.r)*k,t:(o.y-o.r)*k,w:o.r*2*k,h:o.r*2*k}}}
   else if(d){const el=UI.querySelector(d);if(el){const b=el.getBoundingClientRect();r={l:b.left-J.left,t:b.top-J.top,w:b.width,h:b.height}}}
-  caja.innerHTML=`<span class="tag au">CONSEJO${lista.length>1?' '+(i+1)+'/'+lista.length:''}</span><p>${typeof t==='function'?t():t}</p><div class="fila"><button class="sec" data-k="no">No más consejos</button><button data-k="ok">${i<lista.length-1?'Siguiente':'Entendido'}</button></div>`;
+  caja.innerHTML=`<span class="cj-tit">Consejo${lista.length>1?' '+(i+1)+' de '+lista.length:''}</span><p>${typeof t==='function'?t():t}</p><div class="fila"><button class="sec" data-k="no">No más consejos</button><button data-k="ok">${i<lista.length-1?'Siguiente':'Entendido'}</button></div>`;
   if(r){const m=.6*q;Object.assign(res.style,{display:'block',left:r.l-m+'px',top:r.t-m+'px',width:r.w+2*m+'px',height:r.h+2*m+'px'})}else res.style.display='none';
   const cw=caja.offsetWidth,ch=caja.offsetHeight;let x,y;
   if(!r){x=(J.width-cw)/2;y=(J.height-ch)/2}

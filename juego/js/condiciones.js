@@ -28,10 +28,10 @@ const COL_CAT={combate:['#ff9a5c','#8a4a28'],tienda:['#5ce1ff','#1c5a70'],suceso
 const GLF={};function sprGlifo(k,col,som){const id=k+col;if(GLF[id])return GLF[id];const[c,x]=cv2(9,9);GLIFO[k].forEach((f,j)=>[...f].forEach((q,i)=>{if(q==='.')return;x.fillStyle=q==='a'?col:som;x.fillRect(i,j,1,1)}));return GLF[id]=c}
 /* destinos que se intuyen desde aquí: las dos columnas siguientes, sin contar lo que ya se conoce ni el jefe */
 const pistasMapa=()=>{const M=P.mapa,cur=M.nodos[P.nodo];return M.nodos.filter(n=>n.tipo!=='jefe'&&!conocido(n)&&n.col>cur.col&&n.col<=cur.col+2)};
-function dibujaRutasPista(g){const M=P.mapa;g.save();g.globalAlpha=.5;for(const l of M.enl){if(!vecinos(P.nodo).includes(l[0])||!rutaOk(l)||l[3])continue;const[ax,ay]=mapaPos(M.nodos[l[0]]),[bx,by]=mapaPos(M.nodos[l[1]]),n=Math.hypot(bx-ax,by-ay)/6|0;g.fillStyle=l[2]?'#5a4a7a':'#7a8492';for(let i=2;i<n-1;i++)g.fillRect(ax+(bx-ax)*i/n-.5,ay+(by-ay)*i/n-.5,1,1)}g.restore()}
-function dibujaPistas(g,t){g.save();g.textAlign='center';g.font='5px Silkscreen';for(const n of pistasMapa()){const mk=ganchoSec('marcaNodo',n),k=mk&&mk.oculto?'nada':catNodo(n.tipo),[c,s]=COL_CAT[k],[x,y]=mapaPos(n);
-  g.globalAlpha=.78;g.fillStyle='#0a0e14';g.beginPath();g.arc(x,y,9.5,0,6.283);g.fill();g.strokeStyle=c;g.lineWidth=.7;g.setLineDash([2,2]);g.beginPath();g.arc(x,y,9.5,0,6.283);g.stroke();g.setLineDash([]);g.drawImage(sprGlifo(k,c,s),x-4.5,y-4.5);
-  g.globalAlpha=.85;const nom={combate:'COMBATE',tienda:'TIENDA',suceso:'SUCESO',elite:'LUGARTENIENTE',nada:'¿?'}[k];g.fillStyle='#000a';g.fillText(nom,x+.5,y+16.5);g.fillStyle=c;g.fillText(nom,x,y+16)}g.restore()}
+function dibujaRutasPista(g){const M=P.mapa;for(const l of M.enl){if(!vecinos(P.nodo).includes(l[0])||!rutaOk(l)||l[3])continue;const[ax,ay]=mapaPos(M.nodos[l[0]]),[bx,by]=mapaPos(M.nodos[l[1]]);rutaT(g,ax,ay,bx,by,{an:1.2,col:l[2]?'#6b549a':'#6a6284',guion:[1.5,5],m0:22,m1:14})}}
+function dibujaPistas(g,t){for(const n of pistasMapa()){const mk=ganchoSec('marcaNodo',n),k=mk&&mk.oculto?'nada':catNodo(n.tipo),[c,s]=COL_CAT[k],[x,y]=mapaPos(n);
+  g.fillStyle='#050409';g.beginPath();g.arc(x,y,12.5,0,6.284);g.fill();g.strokeStyle='#6a6284';g.lineWidth=1.2;g.setLineDash([3,2.4]);g.beginPath();g.arc(x,y,10.5,0,6.284);g.stroke();g.setLineDash([]);g.drawImage(sprGlifo(k,c,s),x-4.5,y-4.5);
+  letraT(g,{combate:'Combate',tienda:'Tienda',suceso:'Suceso',elite:'Lugarteniente',nada:'¿?'}[k],x,y+20.5,9,'#a49cba')}}
 
 /* ---------- condiciones ---------- */
 /* d: qué cambia · p: qué ganas · ap(cfg, sector): lo aplica al combate */
@@ -50,7 +50,7 @@ const COND_TIPOS={mercante:'A',base:'A',pecio:'B',planeta:'C'};
 function ponCondiciones(nodos,s){for(const n of nodos){const m=COND_TIPOS[n.tipo];if(!m||n.col<(s===1?2:1)||Math.random()>=.36)continue;const L=Object.keys(CONDICIONES).filter(k=>CONDICIONES[k].modos.includes(m)&&(k!=='iones'||P&&P.nave.up.escudo>0/* sin escudo sería un premio regalado */));n.cond=pick(L)}}
 function aplicaCondicion(cfg,k){const c=CONDICIONES[k];if(!c||!c.modos.includes(cfg.modo)||cfg.jefe)return cfg;c.ap(cfg,cfg.sector);cfg.cond=k;return cfg}
 /* marca en la carta, sobre el destino */
-function dibujaCond(g,n,x,y,r,t){if(!n.cond||n.hecho)return;const c=CONDICIONES[n.cond];if(!c)return;const X=x+r*.72,Y=y-r*.72+Math.sin(t*2.4+n.id)*.6;g.save();g.translate(X,Y);g.fillStyle='#05070a';g.beginPath();g.arc(0,0,7.2,0,6.283);g.fill();g.fillStyle='#141a22';g.beginPath();g.arc(0,0,6.4,0,6.283);g.fill();g.strokeStyle=c.col;g.lineWidth=.8;g.beginPath();g.arc(0,0,6.4,0,6.283);g.stroke();g.drawImage(sprGlifo(n.cond,c.col,'#2a2018'),-3.6,-3.6,7.2,7.2);g.restore()}
+function dibujaCond(g,n,x,y,r,t){if(!n.cond||n.hecho)return;const c=CONDICIONES[n.cond];if(!c)return;g.save();g.translate(x+r*.82,y-r*.82+(OPC.calma?0:Math.sin(t*2.4+n.id)*.6));g.fillStyle='#050409';g.beginPath();g.arc(0,0,9.4,0,6.284);g.fill();g.fillStyle=c.col;g.beginPath();g.arc(0,0,7.8,0,6.284);g.fill();g.drawImage(siluetaT(sprGlifo(n.cond,c.col,'#2a2018'),'#050409'),-4.5,-4.5,9,9);g.restore()}
 const htmlCond=k=>{const c=CONDICIONES[k];return c?`<div class="cond" style="--cc:${c.col}">${im(big(sprGlifo(k,c.col,'#2a2018'),27),2.4)}<div class="col"><b>${c.n}</b><span>${c.d}</span><span class="ok">Premio: ${premioCond(k)}</span></div></div>`:''};
 /* en el combate: minas del campo minado al empezar cada oleada */
 function siembraMinas(){const n=C.cfg.minado||0;for(let i=0;i<n;i++){let x,y,q=0;do{x=40+Math.random()*(CW-80);y=40+Math.random()*(CH-80)}while(Math.hypot(x-C.pl.x,y-C.pl.y)<120&&q++<30);const e=spawnEn('mina',x,y);e.eterna=1}}

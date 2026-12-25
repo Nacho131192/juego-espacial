@@ -1,7 +1,6 @@
-/* La Sombra del Leviatán: piezas comunes de las cinemáticas · F4 «Una luz más» y F5, la cabecera del juego.
+/* La Sombra del Leviatán: piezas comunes de las cinemáticas · F4 «Una luz más».
    (F1, la caída del jefe; F2, el salto entre sectores; y F3, la derrota, están en transicion.js: salen siempre, dentro del juego.)
    F4 cierra las tres campañas del medio: viene después de B2, C2, D2 o D3. cinematicaPeli('f4', cb). No lleva voz.
-   F5 no es una película: es lo que dibuja el fondo de la pantalla de título (cabeceraTitulo, llamada desde principal.js).
    Guion: docs/guion/06-comunes.md. En la página de pruebas: ?camp=leviatan|enjambre|velo&velo=calido|frio&luces=1|2|3. */
 (()=>{
 const{FW,FH,cl,lerp,ease,h2,sn}=CINE,{comunes}=CINE.X;
@@ -40,39 +39,4 @@ Object.assign(CINE.PELIS,{f4:K=>({planos:planosF4(K),textos:{},quien:{},amb:null
 /* enganche: tras la cinemática final de las tres campañas del medio (pantallas.js mira cineLuz) */
 if(typeof CAMP_DATOS!=='undefined')for(const c of['leviatan','enjambre','velo'])if(CAMP_DATOS[c])CAMP_DATOS[c].cineLuz='f4';
 
-/* ================= F5 · la cabecera del juego ================= */
-/* la Carta del Vacío, grande, girando en la pantalla de título. Sus caras cuentan lo que el jugador ha conseguido:
-   en la primera partida, solo la roja; después, una por cada campaña ganada; con el Arca sellada, el cristal entero y gris;
-   con el Arca cruzada, solo su contorno, blanco y vacío. De vez en cuando una luz sale del cristal, cruza la pantalla y vuelve.
-   Detrás, muy lejos y muy despacio, pasa la silueta de un leviatán. g: el lienzo del juego (640×360) */
-let levT=null,vuelta=-1;
-const estadoCarta=()=>{const L=typeof LEG!=='undefined'?LEG:{},g=L.ganadas||{},fr=L.fragmentos||[],fin=(L.finales||{}).arca,arca=!!g.arca;
- const c={1:'n',6:'n'};let luces=[];if(arca&&fin!=='cruzar')for(const k of[0,2,3,4,5])c[k]='a';
- else{for(const[k,[i,p]]of Object.entries(CARA))if(fr.includes(k)){c[i]=p;luces.push(k==='eco'?'125,220,247':k==='zumbido'?'125,255,154':'110,160,255')}else if(fr.length)c[i]='a';if(fr.length){c[0]='a';c[3]='a'}}
- return{caras:c,roja:!fr.length&&!arca,grietas:arca?.22:fr.length||g.ojorojo||(L.rec&&L.rec.victorias>0)?1:0,vacio:arca&&fin==='cruzar',gris:arca&&fin!=='cruzar',luces:luces.length?luces:['255,77,109']}};
-/* el cristal en píxel, como el resto del título: se dibuja a un punto por unidad, se quitan los bordes suaves y se trama cada cara
-   con la luz de arriba a la izquierda. Se repinta 15 veces por segundo, que es como giraría un dibujo hecho a mano */
-let gemP=null,gemX=null,gemN=-1;const GW=100,GH=140,GX=50,GY=59;
-const gemaPixel=(g,cx,cy,rad,t,o)=>{if(!gemP){gemP=document.createElement('canvas');gemP.width=GW;gemP.height=GH;gemX=gemP.getContext('2d',{willReadFrequently:true})}
- const n=Math.floor(t*15);if(n!==gemN){gemN=n;gemX.clearRect(0,0,GW,GH);CINE.gema(gemX,GX,GY,rad,n/15*.25,o);const I=gemX.getImageData(0,0,GW,GH),d=I.data;
-  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const k=(j*GW+i)*4;if(d[k+3]<130){d[k+3]=0;continue}d[k+3]=255;
-   const b=(i-GX)/rad*.5+(j-GY)/rad*.34,tr=(BY[((j&3)<<2)|(i&3)]+.5)/16-.5,v=-b*1.15+tr*.9,m=v>.42?1.13:v<-.42?.8:1;
-   /* once niveles por canal: cada cara se queda en dos o tres tonos, sin degradado */
-   for(let c=0;c<3;c++)d[k+c]=Math.min(255,Math.round(d[k+c]*m/23)*23)}
-  /* canto claro arriba a la izquierda, justo por dentro del contorno */
-  const a=(i,j)=>i<0||j<0||i>=GW||j>=GH?0:d[(j*GW+i)*4+3];for(let j=2;j<GH-2;j++)for(let i=2;i<GW-2;i++){const k=(j*GW+i)*4;if(!d[k+3])continue;if(!a(i-1,j)||!a(i+1,j)||!a(i,j-1)||!a(i,j+1)){d[k]=12;d[k+1]=14;d[k+2]=24}else if(!a(i-2,j)||!a(i,j-2)){d[k]=Math.min(255,d[k]+46);d[k+1]=Math.min(255,d[k+1]+46);d[k+2]=Math.min(255,d[k+2]+40)}}
-  gemX.putImageData(I,0,0)}
- const s=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.drawImage(gemP,Math.round(cx-GX),Math.round(cy-GY),GW,GH);g.imageSmoothingEnabled=s};
-window.cabeceraTitulo=(g,t)=>{const gema=CINE.gema,motivo=CINE.motivo;if(!gema)return;const W2=640,cx=470,cy=128+Math.sin(t*.7)*4,E=estadoCarta(),halo=(x,y,r,col)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)};
- /* el leviatán, muy lejos: una silueta que tarda minuto y medio en cruzar */
- if(!levT){levT=document.createElement('canvas');levT.width=220;levT.height=60;const x=levT.getContext('2d');x.fillStyle='#0a1020';x.beginPath();x.moveTo(8,30);x.bezierCurveTo(40,6,150,4,196,26);x.lineTo(216,14);x.lineTo(210,30);x.lineTo(216,46);x.lineTo(196,34);x.bezierCurveTo(150,54,40,52,8,30);x.fill();x.beginPath();x.moveTo(90,44);x.lineTo(112,58);x.lineTo(120,42);x.fill();x.fillStyle='#16203a';x.fillRect(26,26,3,2)}
- const lx=((t*5)%980)-240;g.globalAlpha=.5;g.drawImage(levT,Math.round(lx),Math.round(52+Math.sin(t*.2)*6));g.globalAlpha=1;
- g.save();g.globalCompositeOperation='lighter';halo(cx,cy,120,E.gris?'rgba(90,110,130,.14)':E.vacio?'rgba(255,255,255,.2)':`rgba(${E.luces[0]},.2)`);
- /* una luz que sale del cristal, cruza la pantalla y vuelve */
- if(!E.gris&&!E.vacio){const per=11,u=(t%per)/per,i=Math.floor(t/per)%E.luces.length;if(u<.5){const k=Math.sin(u/.5*Math.PI),an=Math.floor(t/per)*2.4,x=cx+Math.cos(an)*k*300,y=cy+Math.sin(an)*k*130;halo(x,y,16,`rgba(${E.luces[i]},.8)`);g.fillStyle=`rgba(${E.luces[i]},.5)`;g.fillRect(Math.round(x),Math.round(y),2,2);g.strokeStyle=`rgba(${E.luces[i]},.18)`;g.lineWidth=1;g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.stroke()}}
- g.restore();
- if(E.vacio){g.save();g.globalAlpha=.22;gemaPixel(g,cx,cy,40,t,{grietas:0,rojaOn:0,caras:{0:'a',1:'a',2:'a',3:'a',4:'a',5:'a',6:'a'}});g.restore();g.save();g.globalCompositeOperation='lighter';halo(cx,cy,60,'rgba(255,255,255,.34)');g.restore()}
- else gemaPixel(g,cx,cy,40,t,{grietas:E.grietas,rojaOn:E.roja?1:0,caras:E.roja?undefined:E.caras});
- /* el motivo de la carta, cada vez que el cristal completa una vuelta */
- const v=Math.floor(t*.25/6.2832);if(v!==vuelta){if(vuelta>=0&&motivo)motivo(.025);vuelta=v}};
 })();

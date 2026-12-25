@@ -28,7 +28,7 @@ let ESPERA_T=null;
 function irControles(volver){let sel=null;
  const fila=a=>`<button class="fila-tecla${sel===a?' on':''}" data-a="cambia" data-v="${a}"><span>${ACCIONES[a][0]}</span><span class="tk">${sel===a?'Pulsa una tecla…':nomTecla(teclaDe(a))}</span>${ACCIONES[a][2].length?`<span class="tk fija">o ${ACCIONES[a][2].map(k=>FLECHA[k]||nomTecla(k)).join(' o ')}</span>`:'<span></span>'}</button>`;
  const M=[['Palanca izquierda o cruceta','Mover'],['A','Habilidad'],['X','Pulso de la llave'],['LB y RB','Postura anterior y siguiente'],['Start','Pausa'],['En los menús','A elige, B vuelve, LB y RB cambian pestaña']];
- const html=()=>`<div class="cab-opc"><span class="lbl">Configuración de la consola</span><h3>Controles</h3></div>
+ const html=()=>`<div class="cab-opc"><h3>Controles</h3></div>
   <div class="ctl-cuerpo"><div class="chapa ctl-lista"><span class="lbl">Teclado · toca una para cambiarla</span><div class="ctl-dos">${Object.keys(ACCIONES).map(fila).join('')}</div></div>
    <div class="chapa ctl-mando"><span class="lbl">Mando${PAD.id?' · conectado':' · conéctalo y pulsa un botón: se activa solo'}</span><div class="ctl-tres">${M.map(([b,t])=>`<div class="ctl-m"><span class="tk">${b}</span><span>${t}</span></div>`).join('')}</div></div></div>
   <div class="opc-pie"><button class="sec" data-a="serie">Volver a las de serie</button><button class="tecla on" data-a="listo" style="margin-left:auto"><span class="led on"></span>Listo<span class="k2">Esc</span></button></div>`;

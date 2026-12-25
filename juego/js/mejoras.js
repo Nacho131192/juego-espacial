@@ -107,17 +107,16 @@ function salaArte(k,lv){const P=[],F=[];
  return[...P,...DT(F)]}
 /* una sala con su suelo y su marco */
 function salaCaja(k,lv){return[['r',0,0,44,30,SUELO,{g:'s'}],...[0,1,2,3,4].map(i=>['r',0,i*6,44,.5,SUELO2,{n:1,t:.5}]),...salaArte(k,lv)]}
-const NOMSALA={puente:'PUENTE',camarotes:'CAMAROTES',armeria:'ARMERÍA',enfermeria:'ENFERMERÍA',maquinas:'MÁQUINAS',bodega:'BODEGA',esclusa:'ESCLUSA'};
-/* plano de la nave: casco con el color de cada carguero, pasillo central y siete compartimentos */
+const NOMSALA={puente:'Puente',camarotes:'Camarotes',armeria:'Armería',enfermeria:'Enfermería',maquinas:'Máquinas',bodega:'Bodega',esclusa:'Esclusa'};
+/* plano de la nave: el casco en corte, a línea blanca sobre negro, con el pasillo y los siete compartimentos */
 const PLANO_SITIOS={camarotes:[14,14],armeria:[62,14],enfermeria:[110,14],maquinas:[14,64],bodega:[62,64],esclusa:[110,64],puente:[158,39]};
-function planoNave(id,salas){const d=SHIPS.find(s=>s.id===id),H=d.hull,s={...salas,maquinas:1},P=[
- ['p',[8,6,168,6,206,54,168,102,8,102,2,54],H,{g:'h'}],['p',[11,10,166,10,201,54,166,98,11,98,6,54],'#14161c',{g:'i'}],
- ['r',12,46,146,16,'#2a2e38',{g:'c'}],['r',156,46,8,16,'#2a2e38',{g:'c'}],
- ...Object.entries(PLANO_SITIOS).flatMap(([k,[x,y]])=>T(salaCaja(k,s[k]||0),x,y).map(p=>{const q=[...p],o=q[q.length-1];if(o&&typeof o==='object'&&!Array.isArray(o)&&o.g==='s')q[q.length-1]={...o,g:'s'+k};return q})),
- ...DT([['l',12,54,158,54,.6,HAZ,.5],...[0,1,2,3,4,5,6,7,8,9].map(i=>['r',16+i*14,47.4,1,.6,ENG,.9]),['l',8,6,2,54,.5,'#b8bbc2',.85],['l',8,6,168,6,.5,'#b8bbc2',.85],['l',168,6,206,54,.5,'#9da0a8',.7],
-  ...[0,1,2,3,4,5,6,7,8,9,10].map(i=>['r',12+i*14,3.6,.8,.8,GM4,.9]),...[0,1,2,3,4,5,6,7,8,9,10].map(i=>['r',12+i*14,103.6,.8,.8,GM4,.9])])];
- const c=raster(210,110,P),x=c.getContext('2d'),r=c._r||1;x.setTransform(1,0,0,1,0,0);x.font=`${4.4*r}px Silkscreen, monospace`;x.textBaseline='top';
- for(const[k,[sx,sy]]of Object.entries(PLANO_SITIOS)){const tx=(sx+1+1)*r,ty=(sy+1+(sy<40?31:sy>60?-6:-6.5))*r;x.fillStyle='#05070acc';x.fillRect(tx-1,ty-1,x.measureText(NOMSALA[k]).width+3,5.4*r);x.fillStyle=k==='maquinas'?'#7a8794':'#c8d2dc';x.fillText(NOMSALA[k],tx,ty)}
+function planoNave(id,salas){const s={...salas,maquinas:1},[c,x]=cv2(212,112),[a,a2]=acentoDe(),H=new Path2D('M8,6 L168,6 L206,54 L168,102 L8,102 L2,54 Z'),D=new Path2D('M11.4,10 L166,10 L200.6,54 L166,98 L11.4,98 L6,54 Z');x.translate(1,1);x.lineJoin='miter';
+ for(const y of[28,80]){x.fillStyle=a;x.beginPath();x.moveTo(6,y-9);x.lineTo(-1,y-12);x.lineTo(-1,y+12);x.lineTo(6,y+9);x.fill()}
+ x.fillStyle='#ffffff';x.fill(H);x.strokeStyle='#050409';x.lineWidth=1;x.stroke(H);x.fillStyle='#050409';x.fill(D);
+ x.save();x.clip(D);x.fillStyle=a2;let j=0;for(let y=8;y<102;y+=2.6,j++)for(let X=j&1?2.6:0;X<206;X+=5.2){const v=limT((X-120)/110);if(v>.08){x.beginPath();x.arc(X,y,2.7*Math.sqrt(v),0,6.284);x.fill()}}x.restore();
+ x.fillStyle='#1b1626';x.fillRect(11,46.4,147,15.2);x.fillStyle='#4a4260';for(let i=0;i<14;i++){x.beginPath();x.moveTo(15+i*10,52);x.lineTo(20+i*10,54);x.lineTo(15+i*10,56);x.fill()}
+ for(const[k,[X,Y]]of Object.entries(PLANO_SITIOS)){x.fillStyle='#ffffff';x.fillRect(X-1,Y-1,46,32);x.fillStyle='#17131f';x.fillRect(X,Y,44,30);x.drawImage(raster(44,30,salaArte(k,s[k]||0)),X,Y)}
+ for(const[k,[X,Y]]of Object.entries(PLANO_SITIOS))letraT(x,NOMSALA[k],X+1.4,Y+28.4,8,k==='maquinas'?'#a49cba':'#ffffff','left',2.2);
  return c}
 const miniSala=(k,lv)=>raster(44,30,salaCaja(k,lv));
 

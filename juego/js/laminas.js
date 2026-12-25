@@ -78,6 +78,6 @@ function caraEv(id){const c=CARA_EV[id];if(!c)return null;try{
  return[RETR[c](),NOMBRE[c]]}catch(e){return null}}
 /* la escena con el retrato enmarcado abajo. Sin lámina (un evento nuevo al que no se le ha puesto) no sale la columna */
 function htmlEscenaEv(id){const e=ESCENA_EV[id];if(!e)return'';const c=caraEv(id);
- return`<figure class="ev-lam">${LAMINA('ev_'+e)}${c?`<figcaption>${im(big(c[0],33,31),7.4)}<span class="lbl">${c[1]}</span></figcaption>`:''}</figure>`}
+ return`<figure class="ev-lam">${LAMINA('ev_'+e)}${c?`<figcaption>${im(copiaT(filoT(big(c[0],70,66),'#ffffff',4)))}<span class="lbl">${c[1]}</span></figcaption>`:''}</figure>`}
 /* se piden por adelantado las del destino, para que al abrir la pantalla ya estén */
 const _lamPed=new Set();const pideLamina=k=>{if(!k||_lamPed.has(k))return;_lamPed.add(k);const i=new Image();i.src=`img/${k}.webp?v=${VERSION}`};

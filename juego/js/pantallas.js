@@ -20,36 +20,14 @@ const res=(k,v)=>`<span class="res" title="${RNOM[k]}"><i style="background:${RC
 function barraSup(){return barraRec()}
 
 /* ================= TÍTULO ================= */
-/* el ventanal de proa: el lienzo dibuja el espacio y la nave; encima van el marco, el rótulo y la mesa de mando */
-function irTitulo(){escena='titulo';C=null;const hp=hayPartida(),gp=hp?leer(K_PARTIDA,null):null;
- const tecla=(a,t,on,k2='',cls='')=>`<button class="tecla${on?' on':''}${cls?' '+cls:''}" data-a="${a}"><span class="led${on?' on':''}"></span>${t}${k2?`<span class="k2">${k2}</span>`:''}</button>`;
- const bolt=(x,y)=>`<circle cx="${x}" cy="${y}" r="5.5" fill="#0b0e12"/><circle cx="${x}" cy="${y}" r="3.6" fill="url(#iniBo)"/>`;
- /* el marco del ventanal: viga, pilares, dos cartelas y la placa del rótulo */
- const marco=`<svg class="ini-marco" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="iniMt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d4551"/><stop offset=".45" stop-color="#252b34"/><stop offset="1" stop-color="#14181d"/></linearGradient>
-  <linearGradient id="iniMl" x1="0" x2="1"><stop offset="0" stop-color="#14181d"/><stop offset=".55" stop-color="#2e353f"/><stop offset="1" stop-color="#171b21"/></linearGradient><linearGradient id="iniMr" x1="1" x2="0"><stop offset="0" stop-color="#14181d"/><stop offset=".55" stop-color="#2e353f"/><stop offset="1" stop-color="#171b21"/></linearGradient>
-  <linearGradient id="iniPl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#333b46"/><stop offset="1" stop-color="#161a20"/></linearGradient><radialGradient id="iniBo" cx=".35" cy=".3"><stop offset="0" stop-color="#8a94a2"/><stop offset="1" stop-color="#2a313b"/></radialGradient></defs>
-  <path d="M0,0H1600V40L1560,54H40L0,40Z" fill="url(#iniMt)"/><path d="M0,40L40,54H1560L1600,40" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="2"/><path d="M0,1H1600" stroke="#5a6472" stroke-opacity=".5"/>
-  <path d="M0,40L40,54L24,900H0Z" fill="url(#iniMl)"/><path d="M1600,40L1560,54L1576,900H1600Z" fill="url(#iniMr)"/>
-  <path d="M40,54H176L40,190Z" fill="url(#iniPl)" stroke="#000" stroke-opacity=".7"/><path d="M50,64H152L50,166Z" fill="none" stroke="#56606d" stroke-opacity=".45"/><path d="M62,76H112L62,126Z" fill="#0a0d11" fill-opacity=".55"/>
-  <path d="M1560,54H1424L1560,190Z" fill="url(#iniPl)" stroke="#000" stroke-opacity=".7"/><path d="M1550,64H1448L1550,166Z" fill="none" stroke="#56606d" stroke-opacity=".45"/><path d="M1538,76H1488L1538,126Z" fill="#0a0d11" fill-opacity=".55"/>
-  <path d="M640,54H960L934,86H666Z" fill="url(#iniMt)" stroke="#000" stroke-opacity=".7"/>${bolt(22,27)}${bolt(1578,27)}${bolt(400,27)}${bolt(1200,27)}${bolt(142,68)}${bolt(1458,68)}${bolt(54,156)}${bolt(1546,156)}</svg>`;
- /* la cinta de rumbo, proyectada en el cristal bajo la viga */
- const cinta=`<div class="ini-cinta" aria-hidden="true">${Array.from({length:35},(_,i)=>`<i style="left:${i/34*100}%;height:${i%5===0?.8:.4}cqw"></i>`).join('')}${[['040',14.7],['050',29.4],['060',44.1],['070',58.8],['080',73.5],['090',88.2]].map(([n,x])=>`<em style="left:${x}%">${n}</em>`).join('')}</div>`;
- const rg=rangoAct(),Rg=RANGOS[rg],Sg=RANGOS[rg+1],pct=Sg?Math.round((LEG.total-Rg.min)/(Sg.min-Rg.min)*100):100,enCurso=gp&&gp.sector&&secDe(gp.sector,gp);
- render(`<div id="inicio" class="k"><div class="ini-cristal"></div>${cinta}
-  <div class="ini-rot"><h1 class="jt"><span class="pre">La sombra del</span><span class="gr">Leviatán</span></h1>
-   <div class="ini-regla"><i></i><b></b><span class="lbl">${enCurso?'Sector '+ROMANOS[gp.sector]+' · '+secDe(gp.sector,gp).n:'Algo enorme despierta bajo las estrellas'}</span></div>
-   ${campanaGanada('arca')?`<div class="carta-dorada">${cristalCara({cara:'dorada'},1)}<span class="lbl">La llave entera · ${(LEG.finales||{}).arca==='cruzar'?'cruzaste la puerta':'sellaste la puerta'}</span></div>`:''}</div>
-  ${marco}<div class="ini-placa"><span class="led on"></span><span class="lbl">Ventanal de proa</span><span class="led"></span></div>
-  <div class="ini-mesa"><div class="ini-metal"></div><div class="ini-filo"></div><div class="ini-cont">
-   <div class="bisel"><div class="crt"><div class="ini-cab"><span class="lbl">Hoja de servicio</span><span class="led on"></span></div>
-    <div class="ini-cifra"><span class="lbl">Renombre</span><span class="jt">${LEG.renombre}</span></div><div class="ini-cifra"><span class="lbl">Partidas</span><span class="jt">${LEG.rec.partidas}</span></div><div class="ini-cifra"><span class="lbl">Victorias</span><span class="jt">${LEG.rec.victorias}</span></div>
-    <div class="ini-rango"><span class="lbl fo">${Rg.n}</span><div><i style="width:${pct}%"></i></div></div></div></div>
-   <div class="ini-teclas${hp?'':' sin'}">${hp?tecla('cont','Continuar',1,gp&&gp.sector?'Sector '+gp.sector:'','gr'):''}${tecla('nueva','Nueva partida',!hp,'','gr')}${tecla('legado','Legado')}${tecla('bitacora','Bitácora')}${tecla('ayuda','Cómo se juega')}${tecla('opc','Opciones')}${tecla('full','Pantalla completa',0,'','solo-tactil')}</div>
-   <div class="bisel"><div class="crt"><div class="ini-cab"><span class="lbl">Cuenta</span><span class="led ${SES?'v':'r'}"></span></div><span class="lbl estado-cuenta">${SES?'Sesión: '+SES.usuario:'Sin sesión'}</span>
-    <span class="cuenta-txt" id="nubeEst">${textoNube()}</span>
-    <div class="cuenta-bts"><button class="btnf" data-a="cuenta">${SES?'Cuenta':'Entrar<span class="largo"> o registrarse</span>'}</button></div></div></div>
-  </div><span class="lbl ini-ver">Versión ${VERSION}</span>${typeof abrirRevisionCine==='function'?'<button class="btnf ini-rev" data-a="revcine">Revisar cinemáticas</button>':''}</div></div>`,
+/* la portada: el ojo del leviatán lo dibuja titulo.js en el lienzo; encima van el rótulo, el menú y una línea con tus cifras */
+function irTitulo(){escena='titulo';C=null;const hp=hayPartida(),gp=hp?leer(K_PARTIDA,null):null,sec=gp&&gp.sector&&secDe(gp.sector,gp),G=LEG.ganadas||{};
+ const op=(a,t,on,em='',cls='')=>`<button class="ini-op${on?' on':''}${cls?' '+cls:''}" data-a="${a}">${t}${em?`<em>${em}</em>`:''}</button>`,cif=(v,t)=>`<span><b>${v}</b> ${t}</span>`;
+ render(`<div id="inicio" class="k"><h1 class="jt"><small>La sombra del</small><b>Leviatán</b></h1>
+  <nav class="ini-menu">${hp?op('cont','Continuar',1,sec?`Sector ${ROMANOS[gp.sector]} · ${sec.n}`:''):''}${op('nueva','Nueva partida',!hp)}${op('legado','Legado')}${op('bitacora','Bitácora')}${op('ayuda','Cómo se juega')}${op('opc','Opciones')}</nav>
+  <div class="ini-pie"><span class="ini-caras" title="Campañas ganadas">${CAMPS_TINTA.map(c=>`<i${G[c]?` style="background:${ACENTOS[c][0]}"`:''}></i>`).join('')}</span>${cif(LEG.renombre,'renombre')}${cif(LEG.rec.partidas,LEG.rec.partidas===1?'partida':'partidas')}${cif(LEG.rec.victorias,LEG.rec.victorias===1?'victoria':'victorias')}<span class="ini-rango">${RANGOS[rangoAct()].n}</span>
+   <span class="ini-nube"><span class="estado-cuenta">${SES?SES.usuario:'Sin sesión'}</span><span class="cuenta-txt" id="nubeEst">${textoNube()}</span></span><button class="ini-cuenta solo-tactil" data-a="full">Pantalla completa</button><button class="ini-cuenta" data-a="cuenta">${SES?'Cuenta':'Entrar o registrarse'}</button></div>
+  <span class="ini-ver">Versión ${VERSION}${typeof abrirRevisionCine==='function'?'<button class="ini-rev" data-a="revcine">Revisar cinemáticas</button>':''}</span></div>`,
  {cont:()=>{cargar();cambiaHabGen();prepararPartida();continuarPartida()},nueva:()=>{if(hayPartida()){modal(`<h3>¿Empezar de cero?</h3><p class="dim">Hay una partida en curso. Si empiezas otra, se pierde.</p><div class="fila"><button class="mal" data-a="si">Sí, empezar otra</button><button class="sec" data-a="no">Cancelar</button></div>`,{si:()=>{borrarPartida();irNueva()},no:cerrarModales})}else irNueva()},
   legado:irLegado,bitacora:()=>irBitacora(),ayuda:irAyuda,opc:()=>irOpciones(irTitulo),full:pantallaCompleta,cuenta:irCuenta,revcine:()=>abrirRevisionCine()})}
 
@@ -69,12 +47,12 @@ function estadoCara(c){if(!c.id)return{t:'Sin luz',d:'Nadie sabe qué marca esta
  if(!c.lista)return{t:'Dormida',d:c.d+' Esta ruta aún no se puede seguir.',ok:0};
  if(c.obras)return{t:(c.principal?'Ruta principal':'Ruta')+' · en construcción',d:c.d+' '+c.obras,ok:1};
  return{t:campanaGanada(c.id)?'Completada · rejugable':c.principal?'Ruta principal':'Disponible',d:c.d,ok:1}}
-function cristalCara(c,on){const col=COL_CARA[c.cara];
- if(!col)return`<svg viewBox="0 0 40 52"><polygon points="20,2 36,18 20,50 4,18" fill="#2a2f38"/><polygon points="20,2 36,18 20,22" fill="#3a414c"/><polyline points="14,10 22,24 17,34 24,44" fill="none" stroke="#0a0c10" stroke-width="2"/><polyline points="15,10 23,24 18,34 25,44" fill="none" stroke="#8a93a0" stroke-opacity=".35" stroke-width=".6"/></svg>`;
- return`<svg viewBox="0 0 40 52"${on?` style="filter:drop-shadow(0 0 .9cqw ${col})"`:''}><polygon points="20,2 36,18 20,50 4,18" fill="${col}" opacity="${on?1:.3}"/><polygon points="20,2 36,18 20,22" fill="#fff" opacity="${on?.35:.08}"/><polygon points="4,18 20,22 20,50" fill="#000" opacity=".3"/><polyline points="4,18 20,2 36,18" fill="none" stroke="#fff" stroke-opacity="${on?.7:.15}" stroke-width=".8"/></svg>`}
+function cristalCara(c,on){const col=COL_CARA[c.cara],N='#050409',cara=(p,f,o=1)=>`<polygon points="${p}" fill="${f}" opacity="${o}"/>`,borde=`<polygon points="20,3 36,18 20,49 4,18" fill="none" stroke="${N}" stroke-width="2.6" stroke-linejoin="round"/><path d="M4,18L20,22L36,18M20,3V22V49" fill="none" stroke="${N}" stroke-width="1.3"/>`;
+ if(!col||!on)return`<svg viewBox="0 0 40 52">${cara('20,3 36,18 20,49 4,18','#2b2438')}${cara('20,3 36,18 20,22','#4a4260')}${cara('4,18 20,22 20,49','#1b1626')}${borde}${col?'':`<polyline points="14,8 22,20 16,30 24,44" fill="none" stroke="${N}" stroke-width="2.6"/>`}</svg>`;
+ return`<svg viewBox="0 0 40 52">${cara('20,3 36,18 20,49 4,18',col)}${cara('20,3 36,18 20,22','#ffffff',.55)}${cara('20,3 20,22 4,18','#ffffff',.22)}${cara('4,18 20,22 20,49','#000000',.38)}${borde}<path d="M24,9L31,16" stroke="#fff" stroke-width="1.6"/></svg>`}
 function irNueva(paso=cartaAbierta()?0:1){escena='titulo';
  if(paso===0){const c=CAMPANAS[selCamp]||CAMPANAS[0],e=estadoCara(c),nf=(LEG.fragmentos||[]).length;
-  const placa=(q,i)=>{const s=estadoCara(q),on=s.ok;return`<button class="placa bisel${i===selCamp?' on':''}${on?'':' apagada'}" data-a="cara" data-v="${i}"><span class="crt">${cristalCara(q,on)}<span class="led ${on?'on':''}"></span><b>${q.n||'Cara agrietada'}</b><span class="lbl">${s.t}</span></span></button>`};
+  const placa=(q,i)=>{const s=estadoCara(q),on=s.ok;return`<button class="placa${i===selCamp?' on':''}${on?'':' apagada'}" data-a="cara" data-v="${i}"${ACENTOS[q.id]&&on?` style="--p:${ACENTOS[q.id][0]};--p2:${ACENTOS[q.id][1]};--p3:${ACENTOS[q.id][2]}"`:''}><span class="crt">${cristalCara(q,on)}<b>${q.n||'Cara agrietada'}</b><span class="lbl">${s.t}</span></span></button>`};
   render(`<div class="np carta-v k">${cabNueva(0,'Carta del Vacío')}
    <div class="placas">${CAMPANAS.map(placa).join('')}</div>
    <div class="ficha-ruta chapa rem"><div class="txt"><span class="lbl" style="color:${COL_CARA[c.cara]||'#8a93a0'}">${e.t}</span><h2 class="jt">${c.n||'Cara agrietada'}</h2><p>${e.d}</p></div>
@@ -84,14 +62,14 @@ function irNueva(paso=cartaAbierta()?0:1){escena='titulo';
    {cara:v=>{selCamp=+v;sfx('click');irNueva(0)},volver:irTitulo,sig:()=>{if(estadoCara(CAMPANAS[selCamp]).ok)irNueva(1)}},irTitulo);return}
  if(paso===1){const ids=Object.keys(CAPITANES),c=CAPITANES[selCap],lock=!LEG.caps.includes(selCap),A=ARMAS[c.arma],libres=ids.filter(id=>LEG.caps.includes(id)).length;
   const casilla=id=>{const q=CAPITANES[id],l=!LEG.caps.includes(id);return`<button class="casilla${selCap===id?' on':''}${l?' bloq':''}" data-a="cap" data-v="${id}">${im(retratoCap(id,90))}<span>${q.n}</span>
-   <span class="lbl" style="font-size:max(.62cqw,8px);color:inherit">${selCap===id&&!l?(q.fem?'Elegida':'Elegido'):l?(q.coste?q.coste+' renombre':'Bloqueado'):'Disponible'}</span></button>`};
+   <span class="lbl">${selCap===id&&!l?(q.fem?'Elegida':'Elegido'):l?(q.coste?q.coste+' renombre':'Bloqueado'):'Disponible'}</span></button>`};
   /* atributos en barras y la habilidad, que es lo que de verdad distingue a un capitán de otro */
   const hb=HAB[c.hab],alt=Object.values(HAB).find(h=>h.cap===selCap),barra=(n,v,mx)=>`<span class="lbl">${n}</span><div class="cap-barra"><div class="pista"><div class="medidor" style="width:${Math.min(100,v/mx*100)}%"></div></div><span class="jt fo">${v}</span></div>`;
   const accion=lock?(c.coste?`<div class="aviso chapa"><span class="led${LEG.renombre>=c.coste?' on':''}"></span><span>${LEG.renombre>=c.coste?'Tienes renombre suficiente para desbloquearlo.':'Te falta renombre para desbloquearlo.'}</span><button class="btnf${LEG.renombre>=c.coste?' on':''}" data-a="desb" data-v="${selCap}" ${LEG.renombre<c.coste?'disabled':''}>Desbloquear · ${c.coste}</button></div>`
    :`<div class="aviso chapa"><span class="led r"></span><span>${c.de||'Se desbloquea más adelante.'}</span></div>`):'';
   render(`<div class="np k">${cabNueva(1,'Renombre <b class="oro">'+LEG.renombre+'</b>')}
    <div class="expediente cap bisel"><div class="crt">
-    <div style="display:flex;flex-direction:column;gap:.94cqw"><div class="retrato esqs"><span class="esq a"></span><span class="esq b"></span><span class="esq c"></span><span class="esq d"></span>${im(retratoCap(selCap,180))}</div></div>
+    <div style="display:flex;flex-direction:column;gap:.94cqw"><div class="retrato esqs"><span class="esq a"></span><span class="esq b"></span><span class="esq c"></span><span class="esq d"></span>${im(copiaT(filoT(retratoCap(selCap,180),'#ffffff',5)))}</div></div>
     <div class="ficha"><span class="lbl fo">${lock?'Expediente sellado':c.fem?'Capitana elegida':'Capitán elegido'}</span><h2 class="jt">${c.n}</h2><p>${c.d}</p>
      <div class="datos">${barra('Vida',c.vida,40)}${barra('Velocidad',c.vel,110)}${lock?'':`<span class="lbl">Maestría</span><span>${textoMaes(selCap).replace(/^MAESTR[IÍ]A\s*/i,'')}</span>`}</div></div>
     <div class="cap-equipo"><div class="arma etq hab"><div class="bisel"><div class="crt">${im(big(icono(icoHab(c.hab)),30),4.4)}</div></div><div class="col"><span class="lbl oro">Habilidad · ${hb.cd} s</span><b>${hb.n}</b><span class="tenue">${hb.d}</span>${alt?`<span class="lbl alt">Con maestría 2: ${alt.n}</span>`:''}</div></div>
@@ -110,7 +88,7 @@ function irNueva(paso=cartaAbierta()?0:1){escena='titulo';
    <button class="btnf" data-a="comprar" ${puedeComprarNave(d)?'':'disabled'}>Desbloquear</button><span class="tenue">Tienes ${LEG.renombre} de renombre y ${trofeos(campNave(d))} ${trofeos(campNave(d))===1?'trofeo':'trofeos'}${campNave(d)!==CAMPANA?' de '+campDe(campNave(d)).n:''}. Los trofeos se ganan venciendo lugartenientes (1), jefes (3) y la campaña (5).${d.precio.req?(campanaGanada(d.precio.req)?'':' Solo se puede comprar después de ganar '+campDe(d.precio.req).n+'.'):pl.rebaja?'':' Si te cruzas con su historia en una partida, la licencia costará la mitad.'}</span></div>`;
  const casilla=s=>{const ok=naveLibre(s.id);return`<button class="casilla nav${selNave===s.id?' on':''}${ok?'':' bloq'}" data-a="nave" data-v="${s.id}" title="${s.n} · ${s.cls}">${im(imgNave(s.id,null,48,72))}<span class="col"><b>${s.n}</b><span class="lbl">${ok?(selNave===s.id?'Elegida':'Libre'):'Bloqueada'}</span></span></button>`};
  render(`<div class="np k">${cabNueva(2,CAPITANES[selCap].n)}
-  <div class="dique bisel${libre?'':' bloq'}"><div class="crt"><span class="lbl" style="left:1.7cqw;top:1.4cqw">Dique seco · vista cenital</span><span class="lbl fo" style="right:1.7cqw;top:1.4cqw">${libre?d.n:'Sin licencia'}</span><div class="eje"></div>${im(imgNave(d.id,null,96,144))}</div></div>
+  <div class="dique bisel${libre?'':' bloq'}"><div class="crt">${libre?'':'<span class="lbl">Sin licencia</span>'}${im(copiaT(filoT(imgNave(d.id,null,96,144),'#ffffff',4)))}</div></div>
   <div class="tecnica chapa rem"><div class="txt"><span class="lbl fo">${d.cls}</span><h2 class="jt">${d.n}</h2><p>${d.d}</p>${rasgo}</div>
    <div class="der"><div class="barras">${st.map(([k,v])=>`<span class="lbl">${k}</span><div class="pista${azar?' azar':''}"><div class="medidor" style="width:${azar?60:v*20}%"></div></div><span class="jt fo">${azar?'?':v}</span>`).join('')}</div>${compra}</div></div>
   <div class="naves">${SHIPS.map(casilla).join('')}</div>
@@ -134,28 +112,26 @@ function barraRec(){const r=P.rec,cm=cascoMax(P),vm=statsCap(P).vidaMax;const co
   ${e(r.cr,'cr','#f2c14e')}${e(r.chatarra,'chatarra','#c8cfe6')}${e(r.piezas,'piezas','#5ce1ff')}${e(r.mineral,'mineral','#c79bff')}${r.artefactos?e(r.artefactos,'artefactos','#5cff9a'):''}${e(r.combustible,'combustible',r.combustible<2?'#ff6464':'#ffa64d')}${e(r.raciones,'raciones','#8fe3a0')}
   <span class="vitales"><span class="lbl">Casco <b style="color:${P.nave.casco<cm*.35?'#ff6464':'#5ce1ff'}">${P.nave.casco}/${cm}</b></span><span class="lbl">Vida <b style="color:#7ee0a0">${P.cap.vida}/${vm}</b></span></span></div>`}
 function pintarMapa(){const M=P.mapa,cur=M.nodos[P.nodo],vec=vecinos(P.nodo),sel=mapaSel!=null?M.nodos[mapaSel]:null,oculto=!!(sel&&(ganchoSec('marcaNodo',sel)||{}).oculto),c=costeSalto(),S=secDe(P.sector);
- const T2=sel?TIPOS[sel.tipo]:null,ame=P.amenaza,col=ame>70?'#ff6464':'#ff9a3c';
+ const T2=sel?TIPOS[sel.tipo]:null,ame=P.amenaza;
  let lado;
  if(sel){const cs=costeSalto(sel.id),nom=sel.tipo==='planeta'?({rojo:'Planeta rojo',hielo:'Planeta helado',selva:'Planeta selvático',colonia:'Colonia caída',galeria:'Galería',colmena:'Interior de la colmena',niebla:'Banco de niebla',cristal:'Sala de cristal',archivo:'El Archivo'}[S.planeta]||T2.n):T2.n;
-  lado=`<span class="lbl">Destino seleccionado</span>
-   <div class="bisel ico"><div class="crt">${im(Object.assign(big(iconosMapa()[sel.tipo],96),{className:"ico-dest"}))}</div></div>
-   <div class="col" style="gap:.3cqw"><span class="lbl" style="color:${T2.col}">${T2.t}</span><h2 class="jt">${nom}</h2><p>${T2.d}</p>
+  const ic=filoT(iconosMapa()[oculto?'evento':sel.tipo],'#ffffff',3);
+  lado=`<div class="losa"><span class="lbl">${aFrase(T2.t)}</span><h2 class="jt">${nom}</h2><div class="ico">${im(Object.assign(copiaT(ic),{className:'ico-dest'}))}</div></div>
+   <div class="col" style="gap:.3cqw"><p>${T2.d}</p>
     ${esAtajo(P.nodo,sel.id)?`<p class="vi">Ruta por la tormenta: te saltas una parada${naveEs('golondrina')?'':', pero gasta más combustible'} y puede dañar el casco${danoTormenta()>1?' (doble daño en tu nave)':''}.</p>`:''}${esCorriente(P.nodo,sel.id)?'<p class="vi">Ruta de la corriente: vas a favor de la migración y el salto no gasta combustible.</p>':''}${sel.objetivo?'<p class="oro">Objetivo de un contrato.</p>':''}${sel.cond&&!oculto?htmlCond(sel.cond):''}</div>
    <div class="costes"><span class="lbl">Combustible</span><span><b>−${cs.combustible}</b> <span class="tenue">· te quedan ${Math.max(0,P.rec.combustible-cs.combustible)}</span></span>
     <span class="lbl">Raciones</span><span><b>−${c.raciones}</b> <span class="tenue">· te quedan ${Math.max(0,P.rec.raciones-c.raciones)}</span></span>
     ${c.sueldos?`<span class="lbl">Sueldos</span><span><b>−${c.sueldos}</b> cr</span>`:''}
     <span class="lbl">Persecución</span><span class="rojo" style="font-weight:600">+${avancePersecucion()}% tras el salto</span></div>
    <div class="acciones"><button class="tecla on" data-a="saltar"><span class="led on"></span>Saltar al destino</button><button class="tecla" data-a="desel">Cancelar</button></div>`}
- else{lado=`<span class="lbl">Sector ${P.sector} de ${numSectores()}</span><h2 class="jt">${S.n}</h2><p>${S.d}</p>
+ else{lado=`<div class="losa"><span class="lbl">Sector ${P.sector} de ${numSectores()}</span><h2 class="jt">${S.n}</h2></div><p>${S.d}</p>
    <p class="tenue">${vec.length?'Elige uno de los destinos marcados en la carta para ver qué hay y cuánto cuesta el salto. De los siguientes solo se intuye si hay combate, tienda o suceso.':''}</p>
    ${(P.contratos||[]).length?`<div class="contratos etq"><span class="lbl oro">Contratos</span>${P.contratos.map(k=>`<span>· ${k.n}${k.tipo==='entrega'?` (${P.rec.mineral}/${k.cant} mineral)`:''}</span>`).join('')}</div>`:''}
-   <div class="acciones">${cur.tipo==='estacion'&&(P.nodo!==M.inicio||(P.sector===1&&!P.stats.saltos))?`<button class="tecla" data-a="est"><span class="led on"></span>${P.nodo!==M.inicio?'Volver a la estación':'Visitar la estación'}</button>`:''}</div>`}
+   <div class="acciones">${cur.tipo==='estacion'&&(P.nodo!==M.inicio||(P.sector===1&&!P.stats.saltos))?`<button class="tecla on" data-a="est">${P.nodo!==M.inicio?'Volver a la estación':'Visitar la estación'}</button>`:''}</div>`}
  const ult=P.diario[0]||'Sin novedades.';
  render(`<div class="mapa k">${barraRec()}
-  <div class="marco"><div class="crt-capa"></div>
-   <div id="persec" class="persec"><span class="lbl" style="color:${col}">${pers().barra} · ${ame}%</span><div class="pista"><div class="medidor" style="width:${Math.min(100,ame)}%;background:repeating-linear-gradient(90deg,${col} 0 .47cqw,transparent .47cqw .62cqw)"></div></div></div>
-   <span class="lbl leyenda">Carta del sector</span></div>
-  <div class="lado-mapa chapa rem${sel&&sel.cond&&!oculto?' con-cond':''}">${lado}</div>
+  <div id="persec" class="persec${ame>70?' alta':''}"><b>${ame}</b><span>${pers().barra}</span><div class="pista"><div class="medidor" style="width:${Math.min(100,ame)}%"></div></div></div>
+  <div class="lado-mapa${sel?' con-sel':''}${sel&&sel.cond&&!oculto?' con-cond':''}">${lado}</div>
   <div class="consola-mapa chapa rem">
    ${(()=>{const av=avisosNave(),n=av.nave+av.hang+av.trip+av.cap;return`<button class="tecla btn-nave" data-a="nave" id="btn-nave"><span class="led${P.trip.some(c=>c.herida)?' r':' v'}"></span>Tu nave${n?`<span class="k2 nv-pend">${n}</span>`:''}</button>`})()}
    <button class="diario bisel" data-a="diario" aria-label="Diario de a bordo"><span class="crt"><span class="lbl fo">Diario</span><span class="ult">${ult}</span></span></button>
@@ -164,7 +140,7 @@ function pintarMapa(){const M=P.mapa,cur=M.nodos[P.nodo],vec=vecinos(P.nodo),sel
    diario:()=>modal(`<span class="tag">DIARIO DE A BORDO</span><h3>Últimas entradas</h3><div class="col">${P.diario.slice(0,12).map(t=>`<span class="nota">· ${t}</span>`).join('')||'<span class="nota">Aún no hay nada escrito.</span>'}</div><button data-a="ok">Cerrar</button>`,{ok:cerrarModales})},menuPausa)}
 function mapaClick(x,y){const n=nodoEn(x,y);if(n&&vecinos(P.nodo).includes(n.id)){mapaSel=n.id;sfx('click');pintarMapa()}else if(n)ganchoSec('clickBloqueado',n)}
 function menuPausa(){modal(`<h3>Menú</h3><span class="nota">La partida se guarda sola en cada salto.</span><button data-a="seguir">Seguir jugando</button><button class="sec" data-a="opc">Opciones</button><button class="sec" data-a="ayuda">Cómo se juega</button>${DIF_K.indexOf(P.dif||'capitan')>0?`<button class="sec" data-a="difi">Dificultad: ${dif().n}</button>`:''}<button class="sec" data-a="salir">Guardar y salir al título</button><button class="mal" data-a="rendir">Abandonar la partida</button>`,
- {seguir:cerrarModales,opc:()=>irOpciones(irMapa),ayuda:()=>irAyuda(irMapa),difi:()=>{cerrarModales();irDificultad()},salir:()=>{guardar();irTitulo()},rendir:()=>{cerrarModales();modal(`<h3>¿Abandonar?</h3><p class="dim">La partida termina y cobras el renombre conseguido hasta ahora.</p><div class="fila"><button class="mal" data-a="si">Abandonar</button><button class="sec" data-a="no">No</button></div>`,{si:()=>irFin(false),no:cerrarModales})}})}
+ {seguir:cerrarModales,opc:()=>irOpciones(irMapa),ayuda:()=>irAyuda(irMapa),difi:()=>{cerrarModales();irDificultad()},salir:()=>{guardar();irTitulo()},rendir:()=>{cerrarModales();modal(`<h3>¿Abandonar?</h3><p class="dim">La partida termina y cobras el renombre conseguido hasta ahora.</p><div class="fila"><button class="mal" data-a="si">Abandonar</button><button class="sec" data-a="no">No</button></div>`,{si:()=>irFin(false),no:cerrarModales})}},'modal panel menu')}
 
 /* ================= LLEGADA A UN NODO ================= */
 function llegarNodo(msgs=[]){escena='mapa';const n=P.mapa.nodos[P.nodo],pend=P.pendiente||{};pintarMapa();
@@ -250,7 +226,7 @@ function pausaCombate(){if(!C||C.estado!=='jugando')return;C.estado='pausa';
  const p=C.pl,b=C.botin,bot=Object.keys(b).filter(k=>b[k]).map(k=>`<span class="lbl">${RNOM[k].toLowerCase()} <b style="color:${RCOL[k]}">+${b[k]}</b></span>`).join('')||'<span class="lbl">Botín · nada aún</span>';
  const grupo=C.ship?C.ft.map(a=>`<span class="miembro">${im(big(spr[spCaza(a.f.t,a.f.nv)][0],32),2.2)}${nomCaza(a.f.t)} <span class="tenue">${Math.ceil(a.f.hp)}/${fmax(a.f)}</span></span>`).join('')||'<span class="tenue">Sin cazas</span>'
   :C.al.map(a=>`<span class="miembro">${a.c.n.split(' ')[0]} <span class="${a.ko?'rojo':'tenue'}">${a.ko?'K.O.':Math.ceil(a.hp)+'/'+a.max}</span></span>`).join('')||'<span class="tenue">Vas solo</span>';
- modal(`<div class="pausa-izq"><span class="lbl">Combate detenido · ${C.cfg.titulo}</span><h2 class="jt fo">Pausa</h2>
+ modal(`<div class="pausa-izq"><span class="lbl">Combate detenido · ${C.cfg.titulo}</span><h2 class="jt">Pausa</h2>
    <button class="tecla on" data-a="seguir"><span class="led on"></span>Seguir<span class="k2">Esc</span></button>
    <button class="tecla" data-a="opc2"><span class="led${OPC.sonido?' on':''}"></span>Sonido: ${OPC.sonido?'sí':'no'}</button>
    ${C.ship&&!C.cfg.jefe?`<button class="tecla huir" data-a="huir" ${P.rec.combustible<1?'disabled':''}><span class="led r"></span>Huir · −1 combustible, sin botín</button>`:''}
@@ -265,9 +241,9 @@ function pausaCombate(){if(!C||C.estado!=='jugando')return;C.estado='pausa';
    huir:()=>{P.rec.combustible--;P.nave.casco=Math.round(C.pl.hp);const f=C.fin;C=null;cerrarModales();nota('Huyes del combate.');f({victoria:true,huida:true,botin:{},heridos:[],subidas:[]})},
    rendir:()=>{cerrarModales();C.estado='jugando';if(C.cfg.guion){C.cfg.saltado=1;terminar(true)}else terminar(false)}},'modal panel k pausa-c');alEsc=ACC.seguir}
 /* mano de cartas (subidas de nivel, ramas de arma…). o.otra: función que da otra mano (una sola vez) · o.tit, o.tag: rótulos */
-function cartaHtml(m,i){const R=RAREZA[m.rar||'comun'];return`<button class="mej carta-niv r-${m.rar||'comun'}" data-a="m" data-v="${i}" style="--rc:${R.col};--i:${i}"><span class="cn-tipo"><span>${m.tipo||'Atributo'}</span><span class="cn-rar">${m.rar==='leg'?'★':R.n}</span></span><span class="cn-ico">${im(big(icono(m.ico||'c_golpe'),60))}</span><b>${m.n}</b><span class="cn-txt">${m.d}</span></button>`}
+function cartaHtml(m,i){const R=RAREZA[m.rar||'comun'];return`<button class="mej carta-niv r-${m.rar||'comun'}" data-a="m" data-v="${i}" style="--rc:${R.col};--i:${i}"><span class="cn-ico"><span class="cn-tipo"><span>${m.tipo||'Atributo'}</span><span class="cn-rar">${m.rar==='leg'?'Única':R.n}</span></span>${im(copiaT(filoT(big(icono(m.ico||'c_golpe'),60),'#ffffff',3)))}</span><b>${m.n}</b><span class="cn-txt">${m.d}</span></button>`}
 function mostrarSubida(op,cb,o={}){const mano=()=>`<div class="mano-cartas n${op.length}">${op.map(cartaHtml).join('')}</div>`;
- const d=modal(`<div class="niv-cab"><span class="tag au">${o.tag||'¡SUBES A NIVEL '+P.cap.nivel+'!'}</span><h3>${o.tit||'Elige una carta'}</h3></div><div id="mano">${mano()}</div>${o.otra?'<div class="niv-pie"><button class="sec" data-a="otra">Otra mano · 1 gratis</button><span class="nota">Las cartas duran toda la partida.</span></div>':''}`,
+ const d=modal(`<div class="niv-cab"><span class="lbl">${o.tag?aFrase(o.tag):'¡Subes a nivel '+P.cap.nivel+'!'}</span><h3>${o.tit||'Elige una carta'}</h3></div><div id="mano">${mano()}</div>${o.otra?'<div class="niv-pie"><button class="sec" data-a="otra">Otra mano · 1 gratis</button><span class="nota">Las cartas duran toda la partida.</span></div>':''}`,
   {m:v=>{const c=op[+v];if(!c)return;cerrarModales();alEsc=C&&escena==='combate'?pausaCombate:null;cb(c)},
    otra:(v,b)=>{op=o.otra();sfx('moneda');d.querySelector('#mano').innerHTML=mano();ponerImgs(d);IMGS=[];b.disabled=true;b.textContent='Otra mano · gastada'}},'modal panel k subida');alEsc=null}
 function resultados(r,despues){escena='resultado';const b=r.botin||{},lst=Object.keys(b).filter(k=>b[k]);
@@ -276,7 +252,7 @@ function resultados(r,despues){escena='resultado';const b=r.botin||{},lst=Object
  const filas=[...caz.map(f=>`<span class="miembro">${im(big(spr[spCaza(f.t,f.nv)][0],32),2.6)}${nomCaza(f.t)}<span class="lbl ${f.hp<=0?'rojo':f.hp<fmax(f)?'oro':'ok'}">${f.hp<=0?'Fuera de combate':f.hp<fmax(f)?f.hp+' / '+fmax(f):'Ileso'}</span></span>`),
   ...r.subidas.map(t=>`<span class="miembro"><span class="led on"></span><span class="fo">${t}</span></span>`),
   ...r.heridos.map(t=>`<span class="miembro"><span class="led r"></span><span>${t} queda herido (−25% daño hasta que lo curen).</span></span>`)];
- render(`<div class="capa resultados k"><div class="res-cab"><span class="lbl">Informe de combate${r.cfg&&r.cfg.titulo?' · '+r.cfg.titulo:''}</span><h1 class="jt fo">${r.huida?'Huida':'Victoria'}</h1></div>
+ render(`<div class="capa resultados k${r.huida?' huida':''}"><div class="res-cab"><span class="lbl">${r.cfg&&r.cfg.titulo?r.cfg.titulo:'Informe de combate'}</span><h1 class="jt">${r.huida?'Huida':'¡Victoria!'}</h1><div class="res-fig${ship?' nave':''}">${im(copiaT(filoT(ship?imgNave(P.nave.id,P.nave.up,96,144,P.nave.salas):big(RETR.cap(),200),'#ffffff',5)))}</div></div>
   <div class="res-cuerpo">
    <div class="bisel"><div class="crt"><span class="lbl">Cifras</span>
     <div class="cifra"><span class="lbl">Bajas</span><span class="jt fo">${r.kills||0}</span></div>
@@ -284,10 +260,10 @@ function resultados(r,despues){escena='resultado';const b=r.botin||{},lst=Object
     ${r.cuotas?`<div class="cifra"><span class="lbl">Cuotas cumplidas</span><span class="jt fo">${r.cuotas} / ${r.cfg.oleadas}</span></div>`:''}
     <div class="cifra"><span class="lbl">${ship?'Casco':'Vida'}</span><span class="jt fo">${ship?P.nave.casco+' / '+cascoMax(P):P.cap.vida+' / '+statsCap(P).vidaMax}</span></div></div></div>
    <div class="botin chapa rem"><span class="lbl">${lst.length?'Botín cargado en bodega':'Sin botín'}</span>
-    <div class="botin-rej">${lst.map(k=>`<div class="etq"><i style="background:${RCOL[k]};box-shadow:0 0 .6cqw ${RCOL[k]}"></i><span class="jt" style="color:${RCOL[k]}">+${b[k]}</span><span class="lbl">${RNOM[k].toLowerCase()}</span></div>`).join('')}</div>
-    ${r.trofeos?`<div class="etq"><i style="background:var(--oro);box-shadow:0 0 .6cqw var(--oro)"></i><span class="jt" style="color:var(--oro)">+${r.trofeos}</span><span class="lbl">${r.trofeos===1?'trofeo':'trofeos'} · ${trofeos()} en total</span></div>`:''}
+    <div class="botin-rej">${lst.map(k=>`<div class="etq"><i style="background:${RCOL[k]}"></i><span class="jt" style="color:${RCOL[k]}">+${b[k]}</span><span class="lbl">${RNOM[k].toLowerCase()}</span></div>`).join('')}</div>
+    ${r.trofeos?`<div class="etq"><i style="background:var(--oro)"></i><span class="jt" style="color:var(--oro)">+${r.trofeos}</span><span class="lbl">${r.trofeos===1?'trofeo':'trofeos'} · ${trofeos()} en total</span></div>`:''}
     ${naveEs('fortuna')&&!r.huida&&b.cr>0?`<div class="pris"><button class="sec" data-a="apuesta">Doble o nada: apostar los ${b.cr} CR del botín</button></div>`:''}
-    ${r.mision?`<div class="etq"><i style="background:#5cff9a;box-shadow:0 0 .6cqw #5cff9a"></i><span class="lbl" style="color:#5cff9a">Objetivo cumplido · ${r.mision.n}</span></div>`:''}
+    ${r.mision?`<div class="etq"><i style="background:#6ce39a"></i><span class="lbl" style="color:#5cff9a">Objetivo cumplido · ${r.mision.n}</span></div>`:''}
     ${pris?`<div class="pris">${pris}</div>`:''}</div>
    <div class="bisel"><div class="crt"><span class="lbl">${ship?'Escuadrilla y tripulación':'Tripulación'}</span>${filas.join('')||'<span class="tenue">Sin novedades.</span>'}</div></div>
   </div>
@@ -361,7 +337,7 @@ const puedePagar=c=>P.rec.cr>=c[0]&&P.rec.piezas>=c[1];
 /* niveles en segmentos: encendidos, el siguiente rayado y los que no caben en esta nave apagados */
 const nivSeg=(lv,mx,tope)=>`<span class="nv-niv">${Array.from({length:tope},(_,i)=>`<i class="${i<lv?'on':i===lv&&lv<mx?'sig':i>=mx?'no':''}"></i>`).join('')}</span>`;
 const mejoraNave=(t,k)=>{const s=(t==='s'?SALAS:RANURAS).find(x=>x.k===k),lv=t==='s'?P.nave.salas[k]:P.nave.up[k],mx=t==='s'?s.ef.length-1:Math.min(s.ef.length-1,Math.max(lv,topeRanura(k)));return{s,lv,mx,coste:lv<mx?costeMej(s,lv):null}};
-const ICO_RAN={canon:'¤',torretas:'⊕',motor:'»',escudo:'◎',blindaje:'▣',garfio:'⚓'};
+const ICO_RAN={canon:'n_canon',torretas:'n_torreta',motor:'n_motor',escudo:'n_escudo',blindaje:'n_casco',garfio:'n_garfio'};
 let PLANO_CACHE={k:'',c:null};
 function planoCache(){const k=P.nave.id+JSON.stringify(P.nave.salas);if(PLANO_CACHE.k!==k)PLANO_CACHE={k,c:big(planoNave(P.nave.id,P.nave.salas),424,224)};return PLANO_CACHE.c}
 /* lo pendiente en cada pestaña de la nave (sale en las pestañas y en el botón de la carta) */
@@ -374,7 +350,7 @@ function irNave(tab=tabNave,volver){escena='nave';if(tab==='mej'){tab='nave';if(
  if(tab==='nave'){const[t,k]=selPieza.split(':'),{s,lv,mx,coste}=mejoraNave(t,k),max=lv>=mx,full=lv>=s.ef.length-1;
   const hot=Object.entries(PLANO_SITIOS).map(([kk,[x,y]])=>{if(!SALAS.some(q=>q.k===kk))return'';const m=mejoraNave('s',kk);const up=m.lv<m.mx&&puedePagar(m.coste);
    return`<button class="nv-hot${selPieza==='s:'+kk?' on':''}" data-a="selN" data-v="s:${kk}" aria-label="${m.s.n}" style="left:${(x+1)/2.12}%;top:${(y+1)/1.12}%;width:${44/2.12}%;height:${30/1.12}%"><span class="${m.lv>=m.mx?'mx':up?'up':''}">${m.lv>=m.mx?'MÁX':m.lv+'/'+(m.s.ef.length-1)}${up?' ▲':''}</span></button>`}).join('');
-  const ext=RANURAS.map(q=>{const m=mejoraNave('r',q.k),up=m.lv<m.mx&&puedePagar(m.coste);return`<button class="nv-ext${selPieza==='r:'+q.k?' on':''}" data-a="selN" data-v="r:${q.k}"><span class="nv-ico">${ICO_RAN[q.k]||'•'}</span><b>${q.n}</b>${up?'<span class="nv-up">▲</span>':''}${nivSeg(m.lv,m.mx,q.ef.length-1)}</button>`}).join('');
+  const ext=RANURAS.map(q=>{const m=mejoraNave('r',q.k),up=m.lv<m.mx&&puedePagar(m.coste);return`<button class="nv-ext${selPieza==='r:'+q.k?' on':''}" data-a="selN" data-v="r:${q.k}"><span class="nv-ico">${im(big(icono(ICO_RAN[q.k]),24),2)}</span><b>${q.n}</b>${up?'<span class="nv-up">▲</span>':''}${nivSeg(m.lv,m.mx,q.ef.length-1)}</button>`}).join('');
   const det=`<div class="nv-det"><span class="tag">${t==='s'?'SALA INTERIOR':'EXTERIOR DE LA NAVE'}</span><h3>${s.n}</h3><div class="fila" style="gap:.7cqw">${nivSeg(lv,mx,s.ef.length-1)}<span class="tag au">NIVEL ${lv}/${s.ef.length-1}</span></div>
    ${t==='s'?`<div class="nv-antes">${im(big(miniSala(k,lv),88,60))}<span class="nv-fl">${max?'':'▶'}</span>${lv<mx?im(big(miniSala(k,lv+1),88,60)):`<span class="tag vd" style="text-align:center">${full?'AL MÁXIMO':'NO CABE'}</span>`}</div>`:`<div class="nv-navedet">${im(imgNave(P.nave.id,P.nave.up,96,144,P.nave.salas))}</div>`}
    <div class="nv-efecto"><span class="tag">AHORA</span><span>${s.ef[lv]||'Sin construir'}</span>${!max?`<span class="tag au">SIGUIENTE</span><span class="cy">${s.ef[lv+1]}</span>`:''}${s.ef.slice(lv+2,mx+1).map(e=>`<span class="tag">LUEGO</span><span class="dim">${e}</span>`).join('')}</div>
@@ -479,7 +455,7 @@ function pantallaFin(victoria,st,sec,capId,tot0,ren){
 function irLegado(tab='ven'){escena='titulo';tab={log:'hoja',rec:'hoja',taq:'des'}[tab]||tab;
  const T=(id,t)=>`<button data-a="tab" data-v="${id}" class="${tab===id?'on':''}">${t}</button>`,H=t=>`<h3 style="margin:.6cqw 0">${t}</h3>`;let body='';
  if(tab==='ven'){const tiene=m=>LEG.mej.includes(m.id),falta=m=>m.req&&!LEG.mej.includes(m.req);
-  const fila=m=>`<div class="leg-fila${tiene(m)?' on':''}${falta(m)?' bloq':''}" style="--r:${RAMAS_LEG[m.r][1]}"><span class="leg-ico">${m.i}</span><div class="col" style="gap:.05cqw"><b>${m.n}</b><span class="nota">${m.d}${falta(m)?` <span class="au">Necesita ${LEGADO_MEJ.find(x=>x.id===m.req).n.toLowerCase()}.</span>`:''}</span></div>${
+  const fila=m=>`<div class="leg-fila${tiene(m)?' on':''}${falta(m)?' bloq':''}" style="--r:${RAMAS_LEG[m.r][1]}"><span class="leg-ico">${im(big(icono(m.i),30),2.6)}</span><div class="col" style="gap:.05cqw"><b>${m.n}</b><span class="nota">${m.d}${falta(m)?` <span class="au">Necesita ${LEGADO_MEJ.find(x=>x.id===m.req).n.toLowerCase()}.</span>`:''}</span></div>${
    tiene(m)?'<span class="tag vd">COMPRADA</span>':`<button data-a="comprar" data-v="${m.id}" ${LEG.renombre<m.coste||falta(m)?'disabled':''}>${m.coste} renombre</button>`}</div>`;
   body=`<span class="nota">Las ventajas se aplican al empezar una partida nueva.</span>${textoSellos()?`<span class="nota au">Sellos del cofre para la próxima partida: ${textoSellos()}</span>`:''}
   <div class="leg-ramas">${Object.entries(RAMAS_LEG).map(([k,[n,col]])=>`<div class="leg-rama"><span class="leg-rama-t" style="--r:${col}">${n}</span>${LEGADO_MEJ.filter(m=>m.r===k).map(fila).join('')}</div>`).join('')}</div>`}
@@ -506,16 +482,16 @@ function irLegado(tab='ven'){escena='titulo';tab={log:'hoja',rec:'hoja',taq:'des
 function irOpciones(volver){const esc0=escena;/* las opciones que cambian el aspecto de la página entera */
  const canal=(id,n,v)=>`<div class="canal"><label class="lbl" for="${id}">${n}</label><span class="bisel lect"><span class="crt"><span class="jt fo" id="${id}n">${Math.round(v*100)}</span></span></span><input type="range" min="0" max="1" step=".1" value="${v}" id="${id}"></div>`;
  const sw=(k,n,d,on)=>`<div class="interruptor"><div class="col" style="gap:.1cqw"><b>${n}</b><span class="nota">${d}</span></div><button class="btnf sw${on?' on':''}" role="switch" aria-checked="${on}" aria-label="${n}" data-a="t" data-v="${k}"><span class="led${on?' on':''}"></span>${on?'Sí':'No'}</button></div>`;
- const html=`<div class="cab-opc"><span class="lbl">Configuración de la consola</span><h3>Opciones</h3></div>
-  <div class="opc-cuerpo"><div class="mezcla chapa"><span class="lbl">Audio · mesa de mezclas</span>${canal('vol','Efectos',OPC.sonido)}${canal('volm','Música',OPC.musica??.5)}${canal('vola','Ambiente',OPC.ambiente??.5)}${canal('volz','Voces',volVoz())}</div>
+ const html=`<div class="cab-opc"><h3>Opciones</h3></div>
+  <div class="opc-cuerpo"><div class="mezcla chapa"><span class="lbl">Sonido</span>${canal('vol','Efectos',OPC.sonido)}${canal('volm','Música',OPC.musica??.5)}${canal('vola','Ambiente',OPC.ambiente??.5)}${canal('volz','Voces',volVoz())}</div>
    <div class="switches chapa"><span class="lbl">Pantalla y ayudas</span>
     ${sw('sacudida','Sacudida de pantalla','Golpes, explosiones y caídas de jefes.',!!OPC.sacudida)}${sw('numeros','Números de daño','Cifras flotantes al golpear.',!!OPC.numeros)}
-    ${sw('escaneo','Efecto de monitor','Líneas de barrido sobre las pantallas.',!!OPC.escaneo)}${sw('consejos','Consejos del tutorial','Avisos la primera vez que ves algo.',OPC.consejos!==false)}
+    ${sw('consejos','Consejos del tutorial','Avisos la primera vez que ves algo.',OPC.consejos!==false)}
     ${sw('dialogos','Escenas de historia','Diálogos y viñetas durante el viaje.',OPC.dialogos!==false)}
     ${sw('grande','Texto grande','Letra mayor en menús, avisos y combate.',!!OPC.grande)}${sw('calma','Menos destellos','Sin fogonazos blancos ni parpadeos.',!!OPC.calma)}
     ${TACTIL?sw('bandas','Controles en los lados','En las franjas negras, si el móvil es alargado.',OPC.bandas!==false)+sw('zurdo','Para zurdos','La palanca a la derecha y los botones a la izquierda.',!!OPC.zurdo):''}</div></div>
   <div class="opc-pie"><button class="btnf on" data-a="ctl">Controles</button>${typeof INSTALA!=='undefined'&&INSTALA.puede()?'<button class="btnf" data-a="inst">Instalar el juego</button>':''}<button class="sec" data-a="rep">Repetir el tutorial</button><button class="sec" data-a="full">Pantalla completa</button><button class="mal" data-a="borrar">Borrar todo el progreso</button><button class="tecla on" data-a="ok" style="margin-left:auto"><span class="led on"></span>Listo<span class="k2">Esc</span></button></div>`;
- const acc={t:(v,b)=>{OPC[v]=OPC[v]===false?true:!OPC[v];guardarOpc();const on=!!OPC[v];b.classList.toggle('on',on);b.setAttribute('aria-checked',on);b.innerHTML=`<span class="led${on?' on':''}"></span>${on?'Sí':'No'}`;if(v==='escaneo')document.body.classList.toggle('sinscan',!on);aplicaOpc()},ctl:()=>irControles(),inst:(v,b)=>INSTALA.pide(b),full:pantallaCompleta,
+ const acc={t:(v,b)=>{OPC[v]=OPC[v]===false?true:!OPC[v];guardarOpc();const on=!!OPC[v];b.classList.toggle('on',on);b.setAttribute('aria-checked',on);b.innerHTML=`<span class="led${on?' on':''}"></span>${on?'Sí':'No'}`;aplicaOpc()},ctl:()=>irControles(),inst:(v,b)=>INSTALA.pide(b),full:pantallaCompleta,
   rep:(v,b)=>{LEG.consejos=[];LEG.prologo=0;OPC.consejos=true;guardarOpc();guardarLegado();b.textContent='Hecho: verás de nuevo los consejos y el prólogo';b.disabled=true},
   borrar:()=>{modal(`<h3>¿Borrar todo?</h3><p class="dim">Se pierden en este dispositivo la partida en curso, el renombre y los desbloqueos, y se cierra la sesión. La copia de la nube no se borra.</p><div class="fila"><button class="mal" data-a="si">Borrar</button><button class="sec" data-a="no2">Cancelar</button></div>`,{si:()=>{[K_PARTIDA,K_LEGADO,K_MARCA,K_SES].forEach(k=>localStorage.removeItem(k));location.reload()},no2:()=>{UI.querySelector('.capa:last-child').remove()}})},
   ok:()=>{cerrarModales();if(volver===irTitulo)irTitulo();else if(esc0==='mapa')irMapa();else volver&&volver()}};

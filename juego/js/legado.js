@@ -259,7 +259,7 @@ function irBitacora(tab='en'){escena='titulo';const b=bit();
  else{const ks=Object.keys(OBJETOS);body=`<span class="nota">${ks.filter(k=>b.objetos.includes(k)).length} de ${ks.length} descubiertos.</span><div class="grid g3">${ks.map(k=>{const O=OBJETOS[k],ok=b.objetos.includes(k);
    return`<div class="item">${caja(icono(O.icono),ok)}<div class="col" style="gap:.1cqw"><b>${ok?O.n:'???'}</b><span class="nota">${ok?O.d:'Aún no lo has tenido.'}</span></div><span></span></div>`}).join('')}</div>`}
  const T={en:'Enemigos',armas:'Armas',obj:'Objetos',hist:'Historias'};
- render(`<div class="vista" style="padding-top:2cqw"><div class="cab"><div><span class="tag">REGISTRO DE TODAS TUS PARTIDAS</span><h2>Bitácora</h2></div><button data-a="volver">Volver</button></div>
+ render(`<div class="vista" style="padding-top:2cqw"><div class="cab"><h2>Bitácora</h2><button data-a="volver">Volver</button></div>
   <div class="tabs">${Object.entries(T).map(([k,n])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div><div class="cuerpo col">${body}</div></div>`,
   {volver:irTitulo,tab:v=>irBitacora(v),arco:repasarCapitulo},irTitulo)}
 

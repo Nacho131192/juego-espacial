@@ -90,14 +90,11 @@ function ponPuertas(M){const sal=id=>M.enl.filter(l=>l[0]===id&&!(l[4]&&l[4].pue
 const rutaPuerta=(a,b)=>P.mapa.enl.find(l=>l[0]===a&&l[1]===b);
 const rutaVisibleArc=l=>!(l[4]&&l[4].puerta&&!l[4].abierta);
 /* la puerta en la carta: una línea de oro discontinua con el anillo cerrado en medio */
-function dibujaPuerta(g,l,t){if(!l[4]||!l[4].puerta)return;const M=P.mapa,[ax,ay]=mapaPos(M.nodos[l[0]]),[bx,by]=mapaPos(M.nodos[l[1]]),cerca=l[0]===P.nodo;
- g.save();g.globalAlpha=cerca?.85:.4;g.strokeStyle=KO2;g.lineWidth=1;g.setLineDash([2,2]);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();g.setLineDash([]);
- const mx=(ax+bx)/2,my=(ay+by)/2,img=ICONOS_MAPA&&ICONOS_MAPA.puertaK;if(img)g.drawImage(img,mx-6,my-6,12,12);
- g.fillStyle=COL_FRAG[l[4].puerta];g.globalAlpha=(cerca?.7:.35)+.3*Math.sin(t*3);g.fillRect(mx-1,my+6,2,2);g.restore()}
+function dibujaPuerta(g,l,t){if(!l[4]||!l[4].puerta)return;const M=P.mapa,[ax,ay]=mapaPos(M.nodos[l[0]]),[bx,by]=mapaPos(M.nodos[l[1]]),cerca=l[0]===P.nodo,mx=(ax+bx)/2,my=(ay+by)/2,img=ICONOS_MAPA&&ICONOS_MAPA.puertaK;
+ rutaT(g,ax,ay,bx,by,{an:1.6,col:cerca?KO2:'#4a4260',guion:[2,3]});g.save();g.globalAlpha=cerca?1:.6;g.fillStyle='#050409';g.beginPath();g.arc(mx,my,10,0,6.284);g.fill();g.fillStyle=COL_FRAG[l[4].puerta];g.beginPath();g.arc(mx,my,8.4,0,6.284);g.fill();if(img)g.drawImage(filoT(img,'#050409',2),mx-8,my-8,16,16);g.restore()}
 /* las cargas de la llave en la carta del sector */
-function barraLlave(g,t){const x=346,y=60,n=llave();g.save();g.font='5px Silkscreen';g.textAlign='left';g.fillStyle='#000a';g.fillText('LLAVE · '+n+' DE '+LLAVE_MAX+' CARGAS',x+.5,y-3.5);g.fillStyle=KO;g.fillText('LLAVE · '+n+' DE '+LLAVE_MAX+' CARGAS',x,y-4);
- for(let i=0;i<LLAVE_MAX;i++){const cx=x+5+i*12,on=i<n;g.globalAlpha=on?.95:.35;g.strokeStyle=on?KO:'#5a5040';g.lineWidth=1.4;g.beginPath();g.arc(cx,y+4,3.6,0,6.283);g.stroke();
-  if(on){g.fillStyle=KL;g.globalAlpha=.6+.3*Math.sin(t*3+i);g.fillRect(cx-1,y+3,2,2)}}g.restore()}
+function marcasT(g,x,y,t,n,m,col){letraT(g,t,x,y-3,11,'#ffffff','left');for(let i=0;i<m;i++){const c=Array.isArray(col)?col[i]:i<n?col:0,X=x+i*13;g.fillStyle='#050409';g.beginPath();g.moveTo(X+1.4,y-.6);g.lineTo(X+13.4,y-.6);g.lineTo(X+10.4,y+9.6);g.lineTo(X-1.6,y+9.6);g.fill();g.fillStyle=c||'#2b2438';g.beginPath();g.moveTo(X+2.6,y+1);g.lineTo(X+11.4,y+1);g.lineTo(X+9.2,y+8);g.lineTo(X+.4,y+8);g.fill()}}
+function barraLlave(g,t){const n=llave();marcasT(g,300,48,'Llave · '+n+' de '+LLAVE_MAX+' cargas',n,LLAVE_MAX,KL)}
 /* pulsar una puerta cerrada desde la carta: abrirla gasta una carga */
 function clickPuerta(n){const l=rutaPuerta(P.nodo,n.id);if(!l||!l[4]||!l[4].puerta||l[4].abierta)return false;const f=l[4].puerta,c=llave();
  modal(`<span class="tag" style="color:${KO}">PUERTA PRECURSORA</span><h3>Una puerta con la marca del ${NOM_FRAG_A[f]}</h3><p class="dim">Un anillo de oro cierra la ruta. Al acercar la carta, la marca del ${NOM_FRAG_A[f]} se enciende. Abrirla gasta una carga de la llave (tienes ${c}). Detrás suele haber algo que los precursores quisieron guardar.</p>
@@ -353,9 +350,8 @@ function giroAnillos(msgs){const M=P.mapa,col=M.nodos[P.nodo].col;M.giro=(M.giro
   if(k)msgs.push('Los anillos empiezan a girar: las rutas que brillan en oro cambiarán de destino en el próximo salto.')}
  else{let k=0;for(const l of M.enl)if(l[4]&&l[4].gira){const d=otroDestino(M,l);if(d!=null){l[1]=d;k++;M.giros=(M.giros||0)+1}l[4].gira=0}
   if(k)msgs.push('Los anillos giran: '+(k===1?'una ruta cambia':k+' rutas cambian')+' de destino.')}}
-function dibujaGiro(g,t){const M=P.mapa;g.save();for(const l of M.enl)if(l[4]&&l[4].gira){const[ax,ay]=mapaPos(M.nodos[l[0]]),[bx,by]=mapaPos(M.nodos[l[1]]);
- g.globalAlpha=.35+.3*Math.sin(t*5);g.strokeStyle=KL;g.lineWidth=2.2;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
- const mx=(ax+bx)/2,my=(ay+by)/2;g.globalAlpha=.8;g.strokeStyle=KO;g.lineWidth=.8;g.beginPath();g.arc(mx,my,3.4,t*3,t*3+4.2);g.stroke()}g.restore()}
+function dibujaGiro(g,t){const M=P.mapa;for(const l of M.enl)if(l[4]&&l[4].gira){const[ax,ay]=mapaPos(M.nodos[l[0]]),[bx,by]=mapaPos(M.nodos[l[1]]);rutaT(g,ax,ay,bx,by,{an:2.6,col:KL,guion:[5,3],pasa:OPC.calma?0:t*14%8});
+ const mx=(ax+bx)/2,my=(ay+by)/2;g.fillStyle='#050409';g.beginPath();g.arc(mx,my,7,0,6.284);g.fill();g.strokeStyle=KO;g.lineWidth=2;g.beginPath();g.arc(mx,my,4.4,t*3,t*3+4.6);g.stroke()}}
 /* ---------- los Cantores, si en el Leviatán acabaste con buena confianza de la Orden ---------- */
 const cantoresAliados=()=>(LEG.ordenMax??-100)>=30;
 function cantoresArca(msgs){if(P.sector===2&&!P.cantArca&&cantoresAliados()){P.cantArca=1;P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.35));P.trip.forEach(c=>c.herida=0);
@@ -536,11 +532,10 @@ function mapaCorazon(M){const col=c=>M.nodos.filter(n=>n.col===c);
 const rutaVisibleCor=l=>rutaVisibleArc(l)&&!(P&&P.mapa&&l[1]===P.mapa.jefe&&cerrAbiertas()<3);
 /* la ruta al jefe, cerrada: línea de oro con la cerradura grande y las gemas que ya se han abierto */
 function dibujaCorazon(g,l,t){if(l[4]&&l[4].puerta){dibujaPuerta(g,l,t);return}const M=P.mapa;if(l[1]!==M.jefe)return;
- const[ax,ay]=mapaPos(M.nodos[l[0]]),[bx,by]=mapaPos(M.nodos[l[1]]),mx=(ax+bx)/2,my=(ay+by)/2;g.save();g.globalAlpha=.45;g.strokeStyle=KO2;g.lineWidth=1;g.setLineDash([2,3]);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();g.setLineDash([]);
- g.globalAlpha=.9;g.strokeStyle=KO;g.beginPath();g.arc(mx,my,5,0,6.283);g.stroke();FRAGS.forEach((f,i)=>{const a=-1.57+i*2.094,on=P.cerr&&P.cerr[f];g.fillStyle=on?COL_FRAG[f]:'#3a3442';g.globalAlpha=on?.7+.3*Math.sin(t*3+i):.6;g.fillRect(mx+Math.cos(a)*3-1,my+Math.sin(a)*3-1,2,2)});g.restore()}
+ const[ax,ay]=mapaPos(M.nodos[l[0]]),[bx,by]=mapaPos(M.nodos[l[1]]),mx=(ax+bx)/2,my=(ay+by)/2;rutaT(g,ax,ay,bx,by,{an:1.6,col:KO2,guion:[2,3]});
+ g.fillStyle='#050409';g.beginPath();g.arc(mx,my,9.4,0,6.284);g.fill();g.strokeStyle=KO;g.lineWidth=1.8;g.beginPath();g.arc(mx,my,7.4,0,6.284);g.stroke();FRAGS.forEach((f,i)=>{const a=-1.57+i*2.094;g.fillStyle=P.cerr&&P.cerr[f]?COL_FRAG[f]:'#4a4260';g.beginPath();g.arc(mx+Math.cos(a)*3.4,my+Math.sin(a)*3.4,1.9,0,6.284);g.fill()})}
 /* en la carta: las cargas de la llave y las cerraduras abiertas */
-function barraCorazon(g,t){barraLlave(g,t);const x=346,y=82,n=cerrAbiertas();g.save();g.font='5px Silkscreen';g.textAlign='left';g.fillStyle='#000a';g.fillText('CERRADURAS · '+n+' DE 3',x+.5,y-3.5);g.fillStyle=KO;g.fillText('CERRADURAS · '+n+' DE 3',x,y-4);
- FRAGS.forEach((f,i)=>{const on=P.cerr&&P.cerr[f],cx=x+5+i*12;g.globalAlpha=on?.95:.4;g.fillStyle=on?COL_FRAG[f]:'#3a3442';g.beginPath();g.arc(cx,y+4,3,0,6.283);g.fill();if(on){g.globalAlpha=.35+.25*Math.sin(t*3+i);g.beginPath();g.arc(cx,y+4,5,0,6.283);g.fill()}});g.restore()}
+function barraCorazon(g,t){barraLlave(g,t);marcasT(g,300,78,'Cerraduras · '+cerrAbiertas()+' de 3',0,3,FRAGS.map(f=>P.cerr&&P.cerr[f]?COL_FRAG[f]:0))}
 /* ---------- los combates de las cerraduras: cada uno con el eco de su campaña ---------- */
 function cfgCerr(f){const s=3;
  if(f==='zumbido')return combateDe('planeta',s,{modo:'C',fondo:'corazon',oleadas:3,dur:22,en:{bug:1.6,zangano:1,larva:.6,ariete:.4,tejedora:.3},botin:'mineral',titulo:'La cerradura del Zumbido',geiser:0,cerradura:f});

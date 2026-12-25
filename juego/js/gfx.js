@@ -156,3 +156,6 @@ const rS=(w,h,P,k=.7)=>raster(w,h,SOB(P,k));const rICN=I=>rS(I[0],I[1],I[2]);
 
 /* opacidad de un fogonazo a pantalla completa: con «Menos destellos» se queda en un velo */
 const fogonazo=a=>OPC.calma?a*.22:a;
+
+/* rótulo suelto en el lienzo del juego: letra del cómic con tinta alrededor */
+function letraT(g,t,x,y,tam,col='#ffffff',ali='center',an=0){g.save();g.font=tam+'px "Jersey 10"';g.textAlign=ali;g.textBaseline='alphabetic';g.lineJoin='round';g.lineWidth=an||Math.max(2.2,tam*.24);g.strokeStyle='#050409';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y);g.restore()}

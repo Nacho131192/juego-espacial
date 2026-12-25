@@ -6,3 +6,5 @@ const ACENTOS={ojorojo:['#ff5a1f','#c83a10','#5e1a08'],leviatan:['#2f8fd6','#1c5
 function campTinta(){let c=null;if(typeof P!=='undefined'&&P&&P.campana&&escena!=='titulo')c=P.campana;else if(typeof CAMPANAS!=='undefined'&&typeof selCamp!=='undefined'&&CAMPANAS[selCamp])c=CAMPANAS[selCamp].id;return CAMPS_TINTA.includes(c)?c:'ojorojo'}
 const acentoDe=c=>ACENTOS[c||campTinta()]||ACENTOS.ojorojo;
 function acento(){const j=document.getElementById('juego'),c=campTinta();if(j&&j.dataset.camp!==c)j.dataset.camp=c}
+/* rótulo de consola en mayúsculas, escrito como frase */
+const aFrase=t=>t?t[0].toUpperCase()+t.slice(1).toLowerCase():'';

@@ -31,9 +31,8 @@ function armaDelNido(){if(Math.random()>=.3)return;const lleno=P.cap.armas.lengt
  const txt='Entre los restos del nido encuentras un arma: '+ARMAS[id].n+(ya?'. Se fusiona con la tuya (nivel '+ya.t+').':'.');toast(txt);nota(txt)}
 const marcaEnj=n=>n.infestado&&!n.hecho?{icono:'infestado'}:null;
 /* en el mapa: anillo morado que respira y patas de bicho asomando */
-MARCAS_MAPA.infestado=(g,x,y,r,t)=>{g.save();const k=.5+.5*Math.sin(t*3+x);g.globalAlpha=.35+.3*k;g.strokeStyle='#b07bff';g.lineWidth=1.2;g.setLineDash([2,2]);g.beginPath();g.arc(x,y,r+2+k,0,6.283);g.stroke();g.setLineDash([]);
- g.globalAlpha=.9;for(let i=0;i<5;i++){const a=i*1.26+t*.4;g.fillStyle=i%2?'#7dff9a':'#8e5be0';g.fillRect(x+Math.cos(a)*(r+2)-1,y+Math.sin(a)*(r+2)-1,2,2)}
- g.fillStyle='#2a1650';g.fillRect(x+r-6,y-r-2,9,7);g.fillStyle='#8e5be0';g.fillRect(x+r-5,y-r-1,7,5);g.fillStyle='#ffe94a';g.fillRect(x+r-4,y-r,1.5,1.5);g.fillRect(x+r-1,y-r,1.5,1.5);g.restore()};
+MARCAS_MAPA.infestado=(g,x,y,r,t)=>{const q=OPC.calma?0:Math.sin(t*3+x);for(let i=0;i<6;i++){const a=i*1.047+.3,b=a+.34,R1=r+1,R2=r+9+q;for(const[w,c]of[[4.4,'#050409'],[2.2,'#b07bff']]){g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.strokeStyle=c;g.beginPath();g.moveTo(x+Math.cos(a)*R1,y+Math.sin(a)*R1);g.lineTo(x+Math.cos(a)*(R2),y+Math.sin(a)*(R2));g.lineTo(x+Math.cos(b)*(R2+2),y+Math.sin(b)*(R2+2));g.stroke()}}g.lineCap='butt';
+ letraT(g,'Infestado',x,y-r-6,9,'#c9a2ff')};
 
 CAMP_DATOS.enjambre={n:'El canto del Enjambre',escala:[1.1],escEsp:[.87,1.3,2.1],escPie:[.85,1,1.2],esc:'enj_',
  fin:{t:'La Hiladora ha caído',d:'Las Colonias Caídas respiran. Pero la marea no se detiene: el canto sigue hacia las Galerías.'},
@@ -102,7 +101,7 @@ GANCHOS.push({
   g.fillStyle='#0008';g.beginPath();g.ellipse(x,y+14,22,5,0,0,6.283);g.fill();g.save();g.translate(0,-sube);
   g.fillStyle=OUT;g.fillRect(x-17,y-11,34,24);g.fillStyle='#8a8a78';g.fillRect(x-16,y-10,32,22);g.fillStyle='#5a5a4a';g.fillRect(x-16,y+4,32,8);g.fillStyle='#8ab4c8';g.fillRect(x-10,y-6,20,5);
   g.fillStyle=(C.t*4|0)%2?'#ffcf5a':'#a87428';g.fillRect(x-14,y+8,4,2);g.fillRect(x+10,y+8,4,2);if(sube){g.fillStyle='#ffb35a';g.fillRect(x-8,y+12,16,6+Math.random()*6)}g.restore();
-  if(C.estado==='jugando'){g.font='8px Silkscreen';g.textAlign='center';g.fillStyle='#000a';g.fillText(t+' s',x+1,y-15);g.fillStyle='#ffcf5a';g.fillText(t+' s',x,y-16)}}});
+  if(C.estado==='jugando')letraT(g,t+' s',x,y-16,17,'#ffd91a')}});
 
 /* eventos de la cuarentena: la Armada quiere a tus colonos. Entregarlos los pierde, pero te deja en paz unos saltos */
 const cuarentenaOk=P=>!(P.calma>0)&&colonos()>0;
@@ -600,8 +599,7 @@ function latido(M,msgs){const col=M.nodos[P.nodo].col,seg=new Set(M.seguro||[]);
 function latidoTrasSalto(msgs){const M=P.mapa;M.pulso=(M.pulso||0)+1;if(M.pulso%3===0)latido(M,msgs)}
 /* en el mapa, la ruta cerrada se ve tapada por una membrana que late */
 const dibujaMembrana=(g,l,t)=>{if(!l[4]||!l[4].cerrada)return;const M=P.mapa,[ax,ay]=mapaPos(M.nodos[l[0]]),[bx,by]=mapaPos(M.nodos[l[1]]),k=.5+.5*Math.sin(t*2.4+l[0]);
- g.save();g.globalAlpha=.55;g.strokeStyle='#4a2a52';g.lineWidth=2.4;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
- const mx=(ax+bx)/2,my=(ay+by)/2;g.globalAlpha=.85;g.fillStyle='#6a3a6a';g.beginPath();g.ellipse(mx,my,4+k,6+k,Math.atan2(by-ay,bx-ax),0,6.283);g.fill();g.fillStyle='#b07bff';g.fillRect(mx-.6,my-.6,1.2,1.2);g.restore()};
+ rutaT(g,ax,ay,bx,by,{an:2,col:'#5a3270',guion:[3,3]});const mx=(ax+bx)/2,my=(ay+by)/2;g.save();g.translate(mx,my);g.rotate(Math.atan2(by-ay,bx-ax));g.fillStyle='#050409';g.beginPath();g.ellipse(0,0,6.6+k,10.6+k,0,0,6.284);g.fill();g.fillStyle='#b07bff';g.beginPath();g.ellipse(0,0,4.6+k,8.6+k,0,0,6.284);g.fill();g.fillStyle='#050409';g.fillRect(-.9,-7,1.8,14);g.restore()};
 const rutaVisibleColmena=l=>abierta(l);
 /* el interior de la colmena: celdas hexagonales, paredes que laten (venas) y luz verde */
 PLA_EXTRA.colmena={rp:['#241828','#2c1c30','#342238','#3c2840','#462e4a'],dib(x,rnd,pools,jefe){

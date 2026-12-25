@@ -141,11 +141,10 @@ function rutasCristal(M){const col=c=>M.nodos.filter(n=>n.col===c&&n.tipo!=='jef
  const L=M.nodos.filter(n=>n.col>=2&&n.col<=5&&!['estacion','elite','jefe'].includes(n.tipo));for(let i=0;i<2&&L.length;i++)L.splice(Math.random()*L.length|0,1)[0].cura=1}
 const rutaVisibleVel=l=>!(l[4]&&l[4].cristal)||nivelRes()>=2;
 function curaCristal(msgs,n){if(nivelRes()>=3&&n.cura&&!n.curado){n.curado=1;P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.25));msgs.push('Un cristal del Velo resuena con la carta y repara el casco: +25%.')}}
-MARCAS_MAPA.curaVel=(g,x,y,r,t)=>{g.save();g.globalAlpha=.6+.3*Math.sin(t*3);g.fillStyle='#7dffb0';g.beginPath();g.moveTo(x-r,y-r-4);g.lineTo(x-r+3,y-r);g.lineTo(x-r,y-r+4);g.lineTo(x-r-3,y-r);g.fill();g.restore()};
+MARCAS_MAPA.curaVel=(g,x,y,r,t)=>{const X=x-r*.8,Y=y-r*.8;for(const[q,c]of[[8,'#050409'],[6,'#6ce39a']]){g.fillStyle=c;g.beginPath();g.moveTo(X,Y-q*1.3);g.lineTo(X+q*.8,Y);g.lineTo(X,Y+q*1.3);g.lineTo(X-q*.8,Y);g.fill()}g.fillStyle='#050409';g.fillRect(X-.8,Y-3,1.6,6);g.fillRect(X-3,Y-.8,6,1.6)};
 /* barra de resonancia en la carta del sector */
-function barraRes(g,t){const v=resV(),x=346,y=60,w=110,n=nivelRes();g.save();g.font='5px Silkscreen';g.textAlign='left';g.fillStyle='#000a';g.fillText('RESONANCIA · '+v+' · NIVEL '+n,x+.5,y-3.5);g.fillStyle='#c79bff';g.fillText('RESONANCIA · '+v+' · NIVEL '+n,x,y-4);
- g.fillStyle='#1a1428';g.fillRect(x,y,w,4);const gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,'#6a5ad0');gr.addColorStop(1,'#7ddcf7');g.fillStyle=gr;g.fillRect(x,y,w*v/100,4);
- for(const k of[30,60,90]){g.fillStyle=v>=k?'#ffffff':'#4a4060';g.fillRect(x+w*k/100-.5,y-1,1,6)}g.globalAlpha=.4+.2*Math.sin(t*2);g.fillStyle='#ffffff';g.fillRect(x+w*v/100-1,y,1,4);g.restore()}
+function barraRes(g,t){const v=resV(),x=296,y=48,w=130,n=nivelRes();letraT(g,'Resonancia '+v+' · nivel '+n,x,y-3,11,'#ffffff','left');const par=(X,Y,l,a,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(X+3,Y);g.lineTo(X+l+3,Y);g.lineTo(X+l,Y+a);g.lineTo(X,Y+a);g.fill()};
+ par(x-1.6,y-1.4,w+3,9.8,'#050409');par(x,y,w,7,'#2b2438');if(v>0)par(x,y,w*v/100,7,'#8a5af0');for(const k of[30,60,90])par(x+w*k/100-1,y,2,7,v>=k?'#ffffff':'#050409')}
 /* se añaden a los enganches de cada sector del Velo */
 const enganchesVel0=enganchesVel;
 enganchesVel=function(sec,i){enganchesVel0(sec,i);const ts=sec.trasSalto,mk=sec.marcaNodo;Object.assign(sec,{mapaListo:M=>{rutasCristal(M);if(sec.mapaListo2)sec.mapaListo2(M)},rutaVisible:rutaVisibleVel,
