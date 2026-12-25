@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Combate · tres estilos</title>
+<!-- Laboratorio aparte: carga el juego tal cual y pinta el mismo combate de tres maneras. No cambia el juego ni guarda nada. -->
+<base href="../../juego/">
+<link rel="stylesheet" href="css/juego.css">
+<link rel="stylesheet" href="css/consola.css">
+<link rel="stylesheet" href="../herramientas/combate/estilos.css">
+</head>
+<body>
+<main id="lab">
+ <div class="cab"><div><h1>El mismo combate, tres estilos</h1><p>Se juega solo y siempre igual. Cambia de estilo sin que se pare, o compáralo con el actual.</p></div></div>
+ <div id="juego">
+  <canvas id="lienzo"></canvas>
+  <div id="ui"></div><div id="marc"></div>
+  <button id="raya" aria-label="Mover la línea de comparación"></button><span class="rot" id="rI">Como está</span><span class="rot" id="rD"></span>
+  <div id="espera" style="position:absolute;inset:0;display:grid;place-items:center;background:#0b0d11">Preparando la escena…</div>
+ </div>
+ <div id="mandos"><div><button data-est="0">Como está</button><button data-est="A">A · Sobrio</button><button data-est="B">B · Luz y contraste</button><button data-est="C">C · Cómic</button><button data-est="M">A con la luz de B</button></div><div><button id="btComp">Comparar con el actual</button><button id="btPausa">Pausa</button><button id="btLento">Cámara lenta</button><button id="btOtra">Desde el principio</button></div></div>
+ <div id="notas"><section id="nota"></section>
+  <section><h2>Mezcla por piezas</h2><p>Si te gusta el suelo de uno y los disparos de otro, combínalos. La dirección de la página guarda tu mezcla.</p><div id="mezcla"><div><span>Suelo</span><button data-pz="suelo" data-v="0" aria-label="Suelo: Actual">Actual</button><button data-pz="suelo" data-v="A" aria-label="Suelo: A">A</button><button data-pz="suelo" data-v="B" aria-label="Suelo: B">B</button><button data-pz="suelo" data-v="C" aria-label="Suelo: C">C</button></div><div><span>Personajes</span><button data-pz="pers" data-v="0" aria-label="Personajes: Actual">Actual</button><button data-pz="pers" data-v="A" aria-label="Personajes: A">A</button><button data-pz="pers" data-v="B" aria-label="Personajes: B">B</button><button data-pz="pers" data-v="C" aria-label="Personajes: C">C</button></div><div><span>Disparos</span><button data-pz="fx" data-v="0" aria-label="Disparos: Actual">Actual</button><button data-pz="fx" data-v="A" aria-label="Disparos: A">A</button><button data-pz="fx" data-v="B" aria-label="Disparos: B">B</button><button data-pz="fx" data-v="C" aria-label="Disparos: C">C</button></div><div><span>Luz</span><button data-pz="luz" data-v="0" aria-label="Luz: Actual">Actual</button><button data-pz="luz" data-v="A" aria-label="Luz: A">A</button><button data-pz="luz" data-v="B" aria-label="Luz: B">B</button><button data-pz="luz" data-v="C" aria-label="Luz: C">C</button></div><div><span>Marcador</span><button data-pz="hud" data-v="0" aria-label="Marcador: Actual">Actual</button><button data-pz="hud" data-v="A" aria-label="Marcador: A">A</button><button data-pz="hud" data-v="B" aria-label="Marcador: B">B</button><button data-pz="hud" data-v="C" aria-label="Marcador: C">C</button></div></div></section></div>
+</main>
+<script>window.SIN_INTRO=true;/* este laboratorio no guarda: el almacenamiento va a un cajón de usar y tirar */
+(()=>{const m={},s={getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},clear(){},key:()=>null,length:0};try{Object.defineProperty(window,'localStorage',{value:s})}catch(e){}})()</script>
+<script src="js/version.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/arte.js"></script>
+<script src="js/mejoras.js"></script>
+<script src="js/cazas.js"></script>
+<script src="js/fondos.js"></script>
+<script src="js/escenarios.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/campanas.js"></script>
+<script src="js/nube.js"></script>
+<script src="js/registro.js"></script>
+<script src="js/sonido.js"></script>
+<script src="js/carta-campanas.js"></script>
+<script src="js/carta.js"></script>
+<script src="js/condiciones.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/balas-arte.js"></script>
+<script src="js/combate.js"></script>
+<script src="js/cartas.js"></script>
+<script src="js/terreno.js"></script>
+<script src="js/nave-combate.js"></script>
+<script src="js/enemigos.js"></script>
+<script src="js/objetivos.js"></script>
+<script src="js/transicion.js"></script>
+<script src="js/laminas.js"></script>
+<script src="js/pantallas.js"></script>
+<script src="js/campana.js"></script>
+<script src="js/leviatan.js"></script>
+<script src="js/enjambre.js"></script>
+<script src="js/velo.js"></script>
+<script src="js/arca.js"></script>
+<script src="js/escenarios-campanas.js"></script>
+<script src="js/escenarios-jefes.js"></script>
+<script src="js/legado.js"></script>
+<script src="js/arcos.js"></script>
+<script src="js/cosmeticos.js"></script>
+<script src="js/logros.js"></script>
+<script src="js/cofre.js"></script>
+<script src="js/destinos.js"></script>
+<script src="js/armas2.js"></script>
+<script src="js/capitanes2.js"></script>
+<script src="js/capitanes-arte.js"></script>
+<script src="js/tripulantes-arte.js"></script>
+<script src="js/enemigos-arte.js"></script>
+<script src="js/cazas-enemigos.js"></script>
+<script src="js/personas-arte.js"></script>
+<script src="js/criaturas-arte.js"></script>
+<script src="js/legendarios.js"></script>
+<script src="js/modopruebas.js"></script>
+<script src="js/prologo.js"></script>
+<script src="js/controles.js"></script>
+<script src="../herramientas/combate/figuras.js"></script>
+<script src="../herramientas/combate/suelos.js"></script>
+<script src="../herramientas/combate/efectos.js"></script>
+<script src="../herramientas/combate/escena.js"></script>
+<script src="../herramientas/combate/marcadores.js"></script>
+<script src="../herramientas/combate/base.js"></script>
+<script src="../herramientas/combate/pagina.js"></script>
+</body>
+</html>

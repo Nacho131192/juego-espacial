@@ -8,6 +8,9 @@ Plan completo en [plan-mejoras.md](plan-mejoras.md). Las ocho fases están hecha
 - los jefes con truco (los dos de Leviatán en el sector 1, Velo 1, el Anciano), que el simulador no sabe vencer;
 - el mando de verdad (se ha probado con uno simulado) y las bandas en un móvil de verdad;
 
+## En marcha: el aspecto de los combates (a la espera de que Nacho elija)
+El combate se ha quedado por detrás de los menús, las estaciones y las cinemáticas. `herramientas/combate/estilos.html` pinta el mismo combate de verdad en tres estilos (A sobrio, B luz y contraste, C cómic), los compara con el actual y deja mezclar por piezas: suelo, personajes, disparos, luz y marcador. **El juego no ha cambiado.** Propuesta: A con los disparos y la luz de B. Orden cuando se elija: disparos, luz y marca del capitán; después suelos y marcador; al final, animaciones (el paso de seis fotogramas sale solo de los dibujos que ya hay, moviendo sus piezas: `herramientas/combate/figuras.js`).
+
 Las ramas y evoluciones están en las 28 armas desde la 0.61.0, y las 16 habilidades de capitán tienen sus dos mejoras propias desde la 0.62.0.
 
 ## Para cuando estén todas las campañas (ya están las cuatro)
