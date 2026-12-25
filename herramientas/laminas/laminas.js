@@ -27,7 +27,7 @@ function monta(id,png){const l=LAMINAS[id];let out,w,h;
  if(l.peli){A1irL(l.plano,l.t);A1cuadro();A1cuadro();const F=window.A1F,[x,y,rw,rh]=l.rec,Y0=(360-CINE.FH)/2|0,yy=34/* donde el reproductor pone la banda (Y0 en cine-a1.js) */;w=rw;h=rh;const[c,g]=cv2(w,h);g.imageSmoothingEnabled=false;g.drawImage(F,-x,-(y+yy));if(l.tras)l.tras(g,w,h);out=c}
  else{w=l.w||EV_W;h=l.h||EV_H;const[c,g]=cv2(w,h);const A=Object.assign({},...(l.pelis||[]).map(k=>PIEZAS[k]));out=l.dib(g,A,w,h)||c}
  /* a los puntos reales, sin el tamaño en unidades del juego */
- const s=document.createElement('canvas');s.width=w*R;s.height=h*R;const x=s.getContext('2d');x.imageSmoothingEnabled=false;x.fillStyle='#05060a';x.fillRect(0,0,s.width,s.height);x.setTransform(R,0,0,R,0,0);x.drawImage(out,0,0);return s.toDataURL(png?'image/png':'image/webp',.86)}
+ const s=document.createElement('canvas');s.width=w*R;s.height=h*R;const x=s.getContext('2d');x.imageSmoothingEnabled=false;x.fillStyle='#05060a';x.fillRect(0,0,s.width,s.height);x.setTransform(R,0,0,R,0,0);x.drawImage(out,0,0);if(MOTOR.tinta)return entintaFondo(s,{fino:1,g:1.25,b:.15,s:1.35,neg:.12,medio:l.medio||.3,bor:1.5,linea:.9,...(l.tinta||{})}).toDataURL(png?'image/png':'image/webp',.86)}
 /* ================= ESTACIONES ================= */
 /* o: {pared(L), luego(g) (lo que se ve por las ventanas y lo que brilla en la pared), quien: figura, x, y, mostrador(L), delante(g), luces, amb} */
 const estacion=(g,o)=>{const L=new _Lam(EST_W,EST_H);o.pared(L);const[c,x]=cv2(EST_W,EST_H);if(o.fuera)o.fuera(x);x.drawImage(L.fin(),0,0);if(o.luego)o.luego(x);

@@ -38,8 +38,8 @@ const estacionDe=()=>ESTACIONES[(P&&P.campana)||CAMPANA]||ESTACIONES.ojorojo;
 let dichoEst=0;const cuentaDicho=()=>{dichoEst=1};
 function fraseEst(E,lista,n){const L=dichoEst&&E.compra?E.compra:lista;dichoEst=0;return L[(((n&&n.id)||0)+(P?P.sector:0))%L.length]}
 /* la columna de la izquierda: el sitio, su nombre y lo que dice el tendero */
-const htmlEst=(E,o)=>`<div class="est-lam">${LAMINA(E.img)}<div class="est-cab"><span class="tag ${o.cl||'cy'}">${o.tag}</span><h2>${o.n||E.n}</h2></div>
- <div class="est-dice"><span class="lbl">${E.quien} · ${E.que}</span><p>${o.frase}</p></div></div>`;
+const htmlEst=(E,o)=>`<div class="est-lam">${im(copiaT(tenderoT(E.img.slice(4),campTinta())))}<div class="est-cab"><span class="tag">${o.tag}</span><h2>${o.n||E.n}</h2></div>
+ <div class="est-dice globo"><p>${o.frase}</p><span class="lbl">${E.quien}, ${E.que}</span></div></div>`;
 function htmlTendero(n,tab,pm){const E=estacionDe(),r=P.rep?P.rep.mercantes:0,especial=!dichoEst&&tab==='mer'&&pm!==1?(pm<1?E.barato:E.caro):'';
  return htmlEst(E,{tag:'ESTACIÓN LIBRE',frase:especial||fraseEst(E,E[tab]||E.mer,n)})}
 

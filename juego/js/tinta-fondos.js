@@ -15,10 +15,11 @@ const TINTA_ESC={esp:{g:1.25,b:.13,s:1.35,neg:.34,medio:.09,bor:4},pla:{g:1.25,b
 /* escenarios con mucho detalle pequeño: se funde más para que se lean las figuras */
 const TINTA_PROPIA={'enjambre.cultivo':{g:1.25,b:.2,s:1.2,neg:.1,medio:.24,bor:4.6},'leviatan.ballenera':{g:1.25,b:.14,s:1.3,neg:.1,medio:.34,bor:2.8}};
 const NIV_L=[.028,.105,.2,.315,.47,.68],NIV_S=[.55,.8,.86,.84,.86,.75];
-function entintaFondo(src,o={}){const g0=o.g||1.25,bo=o.b||.11,sa=o.s||1.3,neg=o.neg??.1;
+/* o.fino: a densidad completa (láminas y viñetas), devolviendo el lienzo tal cual */
+function entintaFondo(src,o={}){const RW=Math.round(src.width*(src._r||1)),RH=Math.round(src.height*(src._r||1)),TF_L=o.fino?RW:960,TF_A=o.fino?RH:540,FI=o.fino?2:1,e1=o.fino?2:1;const g0=o.g||1.25,bo=o.b||.11,sa=o.s||1.3,neg=o.neg??.1;
  const c=document.createElement('canvas');c.width=TF_L;c.height=TF_A;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
- const pinta=(f)=>{x.filter=f;_di.call(x,src,0,0,src.width*(src._r||1),src.height*(src._r||1),0,0,TF_L,TF_A);x.filter='none';return x.getImageData(0,0,TF_L,TF_A)};
- const A=pinta('blur('+(o.bor||2.2)+'px)'),B=pinta('blur(1.1px)'),a=A.data,b=B.data,N=TF_L*TF_A,lum=new Float32Array(N),fin=new Float32Array(N),H=new Uint32Array(256),TO=new Float32Array(36);
+ const pinta=(f)=>{x.filter=f;_di.call(x,src,0,0,RW,RH,0,0,TF_L,TF_A);x.filter='none';return x.getImageData(0,0,TF_L,TF_A)};
+ const A=pinta('blur('+(o.bor||2.2)*FI+'px)'),B=pinta('blur('+(o.linea||1.1)*FI+'px)'),a=A.data,b=B.data,N=TF_L*TF_A,lum=new Float32Array(N),fin=new Float32Array(N),H=new Uint32Array(256),TO=new Float32Array(36);
  for(let n=0,k=0;n<N;n++,k+=4){lum[n]=a[k]*.34+a[k+1]*.5+a[k+2]*.24;fin[n]=b[k]*.34+b[k+1]*.5+b[k+2]*.24;H[lum[n]|0]++;tonoSat(a[k],a[k+1],a[k+2]);TO[(_h/10|0)%36]+=_s*(.2+lum[n]/255)}
  /* la luz del escenario, de la sombra más honda a la lámpara más clara */
  let ac=0,lo=0,hi=255,me=0;for(let i=0;i<256;i++){ac+=H[i];if(!lo&&ac>N*.02)lo=i||.5;if(!me&&ac>N*.5)me=i;if(ac>N*.993){hi=i;break}}const ga=1/Math.max(18,hi-lo),mn=limT((me-lo)*ga,.03,.9),
@@ -26,13 +27,13 @@ function entintaFondo(src,o={}){const g0=o.g||1.25,bo=o.b||.11,sa=o.s||1.3,neg=o
  let base=0;for(let i=1;i<36;i++)if(TO[i]>TO[base])base=i;base=base*10+5;if(o.tono!=null)base=o.tono;
  const out=x.createImageData(TF_L,TF_A),d=out.data,mem=new Map(),TN=hex(TINTA_N);
  for(let j=0;j<TF_A;j++)for(let i=0;i<TF_L;i++){const n=j*TF_L+i,k=n*4;const chispa=fin[n]-lum[n]>.055/ga;/* lamparita, estrella o brillo: se queda en luz, sin línea */let v=Math.pow(limT(((chispa?fin[n]*1.5-lum[n]*.5:lum[n])-lo)*ga),chispa?Math.min(1,ex*.7):ex*g0/1.25);if(v<neg*.5)v=0;
-  const f=v*5,q=f|0,nv=Math.min(5,q+(f-q>punto(i,j)*.62+.19?1:0));
+  const f=v*5,q=f|0,nv=Math.min(5,q+(f-q>punto(i/FI,j/FI)*.62+.19?1:0));
   if(chispa)tonoSat(b[k],b[k+1],b[k+2]);else tonoSat(a[k],a[k+1],a[k+2]);let dh=Math.abs(((_h-base+540)%360)-180),h=_s>.3&&dh>34?Math.round(_h/20)*20:base,s=limT(Math.max(_s,o.gris?0:.42)*sa,0,.95);if(_s<.12&&dh<=34&&o.gris)s=_s;
   const id=nv*100000+(h|0)*100+(s*20|0);let col=mem.get(id);if(!col){col=hex(hsl2hex(h,(s*20|0)/20*NIV_S[nv],NIV_L[nv]));mem.set(id,col)}
   /* línea de tinta donde la luz salta de golpe */
-  if(!chispa&&i>0&&j>0&&i<TF_L-1&&j<TF_A-1){const gx=fin[n+1]-fin[n-1],gy=fin[n+TF_L]-fin[n-TF_L];if((gx<0?-gx:gx)+(gy<0?-gy:gy)>bo/ga*(1.25-.5*v))col=TN}
+  if(!chispa&&i>=e1&&j>=e1&&i<TF_L-e1&&j<TF_A-e1){const gx=fin[n+e1]-fin[n-e1],gy=fin[n+e1*TF_L]-fin[n-e1*TF_L];if((gx<0?-gx:gx)+(gy<0?-gy:gy)>bo/ga*(1.25-.5*v))col=TN}
   d[k]=col[0];d[k+1]=col[1];d[k+2]=col[2];d[k+3]=255}
- x.putImageData(out,0,0);const r=aLogico(c);if(src._gr)r._gr=1;return r}
+ x.putImageData(out,0,0);if(o.fino)return c;const r=aLogico(c);if(src._gr)r._gr=1;return r}
 /* pega un lienzo de 960 × 540 en uno del juego */
 function aLogico(c){const[r,x]=cv2(W,H);x.imageSmoothingEnabled=false;_di.call(x,c,0,0,c.width,c.height,0,0,W,H);return r}
 
