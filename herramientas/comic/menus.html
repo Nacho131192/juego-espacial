@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menús en cómic · tres propuestas</title>
+<!-- Maqueta aparte: enseña cuatro pantallas del juego en tres estilos de cómic. No cambia el juego ni guarda nada. -->
+<base href="../../juego/">
+<link rel="stylesheet" href="../herramientas/comic/pagina.css">
+<link rel="stylesheet" href="../herramientas/comic/propuestas.css">
+</head>
+<body>
+<main id="lab">
+ <div class="cab"><h1>Los menús en cómic, tres propuestas</h1><p>Título, mapa, estación y nave con el contenido de una partida de verdad.</p></div>
+ <div class="mandos"><div id="elP"></div><div id="elS"></div></div>
+ <div id="juego" class="escena"><canvas id="lienzo" hidden></canvas><div id="ui" hidden></div><div id="hoja"></div><div id="espera">Entintando…</div></div>
+ <div id="notas"></div>
+ <section id="guia"></section>
+</main>
+<script>window.SIN_INTRO=true;/* este laboratorio no guarda: el almacenamiento va a un cajón de usar y tirar */
+(()=>{const m={},s={getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},clear(){},key:()=>null,length:0};try{Object.defineProperty(window,'localStorage',{value:s})}catch(e){}})()</script>
+<script src="js/version.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/arte.js"></script>
+<script src="js/mejoras.js"></script>
+<script src="js/cazas.js"></script>
+<script src="js/fondos.js"></script>
+<script src="js/escenarios.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/campanas.js"></script>
+<script src="js/nube.js"></script>
+<script src="js/registro.js"></script>
+<script src="js/sonido.js"></script>
+<script src="js/carta-campanas.js"></script>
+<script src="js/carta.js"></script>
+<script src="js/condiciones.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/balas-arte.js"></script>
+<script src="js/combate.js"></script>
+<script src="js/cartas.js"></script>
+<script src="js/terreno.js"></script>
+<script src="js/nave-combate.js"></script>
+<script src="js/enemigos.js"></script>
+<script src="js/objetivos.js"></script>
+<script src="js/transicion.js"></script>
+<script src="js/laminas.js"></script>
+<script src="js/pantallas.js"></script>
+<script src="js/campana.js"></script>
+<script src="js/leviatan.js"></script>
+<script src="js/enjambre.js"></script>
+<script src="js/velo.js"></script>
+<script src="js/arca.js"></script>
+<script src="js/escenarios-campanas.js"></script>
+<script src="js/escenarios-jefes.js"></script>
+<script src="js/legado.js"></script>
+<script src="js/arcos.js"></script>
+<script src="js/cosmeticos.js"></script>
+<script src="js/logros.js"></script>
+<script src="js/cofre.js"></script>
+<script src="js/destinos.js"></script>
+<script src="js/armas2.js"></script>
+<script src="js/capitanes2.js"></script>
+<script src="js/capitanes-arte.js"></script>
+<script src="js/tripulantes-arte.js"></script>
+<script src="js/enemigos-arte.js"></script>
+<script src="js/cazas-enemigos.js"></script>
+<script src="js/personas-arte.js"></script>
+<script src="js/criaturas-arte.js"></script>
+<script src="js/legendarios.js"></script>
+<script src="js/modopruebas.js"></script>
+<script src="js/prologo.js"></script>
+<script src="js/controles.js"></script>
+<script src="js/cine-base.js"></script>
+<script src="../herramientas/combate/figuras.js"></script>
+<script src="../herramientas/combate/suelos.js"></script>
+<script src="../herramientas/combate/base.js"></script>
+<script src="../herramientas/comic/arte.js"></script>
+<script src="../herramientas/comic/escenas.js"></script>
+<script src="../herramientas/comic/pantallas.js"></script>
+<script src="../herramientas/comic/pagina.js"></script>
+</body>
+</html>
