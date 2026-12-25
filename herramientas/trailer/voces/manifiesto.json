@@ -1,0 +1,489 @@
+{
+ "formato": "WAV, 48 kHz, 24 bits, mono, sin música ni efectos",
+ "motor": "elevenlabs/eleven-v4 (Pollinations)",
+ "piezas_sin_voz": [
+  "B_9x16",
+  "B_4x5",
+  "B_1x1",
+  "bucle",
+  "limpia"
+ ],
+ "archivos": [
+  {
+   "archivo": "VO_01_OjoRojo_0m02s_DRY_M.wav",
+   "linea": 1,
+   "personaje": "OjoRojo",
+   "voz": "james",
+   "texto": "¿Me oyes, contramaestre?",
+   "dura": 1.982,
+   "techo": 2.0,
+   "margen": 0.018,
+   "ritmo": "+0.0 %",
+   "pausas": [
+    0.23
+   ],
+   "toma": "01_james_06",
+   "tono": 111.5,
+   "piezas": [
+    "master",
+    "sin_textos",
+    "teaser",
+    "vertical",
+    "A_9x16",
+    "A_4x5",
+    "A_1x1"
+   ]
+  },
+  {
+   "archivo": "VO_01_OjoRojo_0m02s_RESERVA_DRY_M.wav",
+   "linea": 1,
+   "personaje": "OjoRojo",
+   "voz": "james",
+   "texto": "¿Me oyes, contramaestre?",
+   "dura": 1.982,
+   "techo": 2.0,
+   "margen": 0.018,
+   "ritmo": "+0.0 %",
+   "pausas": [
+    0.3
+   ],
+   "toma": "01_james_03",
+   "tono": 117.2
+  },
+  {
+   "archivo": "VO_02_OjoRojo_0m05s_DRY_M.wav",
+   "linea": 2,
+   "personaje": "OjoRojo",
+   "voz": "james",
+   "texto": "Me has robado una nave…",
+   "dura": 1.362,
+   "techo": 1.4,
+   "margen": 0.038,
+   "ritmo": "+0.0 %",
+   "pausas": [],
+   "toma": "02_james_08",
+   "tono": 94.1,
+   "piezas": [
+    "master",
+    "sin_textos",
+    "teaser",
+    "vertical",
+    "A_9x16",
+    "A_4x5",
+    "A_1x1"
+   ]
+  },
+  {
+   "archivo": "VO_02_OjoRojo_0m05s_RESERVA_DRY_M.wav",
+   "linea": 2,
+   "personaje": "OjoRojo",
+   "voz": "james",
+   "texto": "Me has robado una nave…",
+   "dura": 1.362,
+   "techo": 1.4,
+   "margen": 0.038,
+   "ritmo": "+0.0 %",
+   "pausas": [],
+   "toma": "02_james_00",
+   "tono": 91.3
+  },
+  {
+   "archivo": "VO_03_OjoRojo_0m06s_DRY_M.wav",
+   "linea": 3,
+   "personaje": "OjoRojo",
+   "voz": "james",
+   "texto": "…y MI carta.",
+   "dura": 1.013,
+   "techo": 1.2,
+   "margen": 0.187,
+   "ritmo": "-7.0 %",
+   "pausas": [],
+   "toma": "03_james_03",
+   "tono": 155.3,
+   "piezas": [
+    "master",
+    "sin_textos",
+    "teaser",
+    "vertical",
+    "A_9x16",
+    "A_4x5",
+    "A_1x1"
+   ]
+  },
+  {
+   "archivo": "VO_03_OjoRojo_0m06s_RESERVA_DRY_M.wav",
+   "linea": 3,
+   "personaje": "OjoRojo",
+   "voz": "james",
+   "texto": "…y MI carta.",
+   "dura": 1.131,
+   "techo": 1.2,
+   "margen": 0.069,
+   "ritmo": "-7.0 %",
+   "pausas": [],
+   "toma": "03_james_00",
+   "tono": 104.2
+  },
+  {
+   "archivo": "VO_04_OjoRojo_0m08s_DRY_M.wav",
+   "linea": 4,
+   "personaje": "OjoRojo",
+   "voz": "james",
+   "texto": "Te voy a colgar del mástil por las dos cosas.",
+   "dura": 2.762,
+   "techo": 2.8,
+   "margen": 0.038,
+   "ritmo": "+0.0 %",
+   "pausas": [
+    0.48
+   ],
+   "toma": "04_james_204",
+   "tono": 108.1,
+   "piezas": [
+    "master",
+    "sin_textos",
+    "teaser",
+    "vertical",
+    "A_9x16",
+    "A_4x5",
+    "A_1x1"
+   ]
+  },
+  {
+   "archivo": "VO_04_OjoRojo_0m08s_RESERVA_DRY_M.wav",
+   "linea": 4,
+   "personaje": "OjoRojo",
+   "voz": "james",
+   "texto": "Te voy a colgar del mástil por las dos cosas.",
+   "dura": 2.762,
+   "techo": 2.8,
+   "margen": 0.038,
+   "ritmo": "+0.0 %",
+   "pausas": [
+    0.48
+   ],
+   "toma": "04_james_210",
+   "tono": 104.6
+  },
+  {
+   "archivo": "VO_05_Nera_0m11s_DRY_M.wav",
+   "linea": 5,
+   "personaje": "Nera",
+   "voz": "domi",
+   "texto": "Ven a buscarla, Ojo Rojo.",
+   "dura": 1.682,
+   "techo": 1.7,
+   "margen": 0.018,
+   "ritmo": "+3.3 %",
+   "pausas": [
+    0.15
+   ],
+   "toma": "05_domi_612",
+   "tono": 210.5,
+   "piezas": [
+    "master",
+    "sin_textos",
+    "teaser",
+    "vertical"
+   ]
+  },
+  {
+   "archivo": "VO_05_Nera_0m11s_RESERVA_DRY_M.wav",
+   "linea": 5,
+   "personaje": "Nera",
+   "voz": "domi",
+   "texto": "Ven a buscarla, Ojo Rojo.",
+   "dura": 1.682,
+   "techo": 1.7,
+   "margen": 0.018,
+   "ritmo": "+0.0 %",
+   "pausas": [
+    0.21
+   ],
+   "toma": "05_domi_303",
+   "tono": 196.3
+  },
+  {
+   "archivo": "VO_06_Nera_0m13s_DRY_M.wav",
+   "linea": 6,
+   "personaje": "Nera",
+   "voz": "domi",
+   "texto": "El vacío es muy grande.",
+   "dura": 1.462,
+   "techo": 1.5,
+   "margen": 0.038,
+   "ritmo": "+0.0 %",
+   "pausas": [],
+   "toma": "06_domi_112",
+   "tono": 173.9,
+   "piezas": [
+    "master",
+    "sin_textos"
+   ]
+  },
+  {
+   "archivo": "VO_06_Nera_0m13s_RESERVA_DRY_M.wav",
+   "linea": 6,
+   "personaje": "Nera",
+   "voz": "domi",
+   "texto": "El vacío es muy grande.",
+   "dura": 1.482,
+   "techo": 1.5,
+   "margen": 0.018,
+   "ritmo": "+0.7 %",
+   "pausas": [],
+   "toma": "06_domi_121",
+   "tono": 180.8
+  },
+  {
+   "archivo": "VO_07_Nera_0m32s_DRY_M.wav",
+   "linea": 7,
+   "personaje": "Nera",
+   "voz": "domi",
+   "texto": "Tres rutas.",
+   "dura": 0.872,
+   "techo": 1.0,
+   "margen": 0.128,
+   "ritmo": "+0.0 %",
+   "pausas": [],
+   "toma": "07_domi_07",
+   "tono": 191.7,
+   "piezas": [
+    "master",
+    "sin_textos"
+   ]
+  },
+  {
+   "archivo": "VO_07_Nera_0m32s_RESERVA_DRY_M.wav",
+   "linea": 7,
+   "personaje": "Nera",
+   "voz": "domi",
+   "texto": "Tres rutas.",
+   "dura": 0.962,
+   "techo": 1.0,
+   "margen": 0.038,
+   "ritmo": "+0.0 %",
+   "pausas": [],
+   "toma": "07_domi_09",
+   "tono": 196.9
+  },
+  {
+   "archivo": "VO_08_Nera_0m33s_DRY_M.wav",
+   "linea": 8,
+   "personaje": "Nera",
+   "voz": "domi",
+   "texto": "Y un tesoro al final de todas.",
+   "dura": 1.982,
+   "techo": 2.0,
+   "margen": 0.018,
+   "ritmo": "+0.0 %",
+   "pausas": [
+    0.16
+   ],
+   "toma": "08_domi_212",
+   "tono": 155.0,
+   "piezas": [
+    "master",
+    "sin_textos"
+   ]
+  },
+  {
+   "archivo": "VO_08_Nera_0m33s_RESERVA_DRY_M.wav",
+   "linea": 8,
+   "personaje": "Nera",
+   "voz": "domi",
+   "texto": "Y un tesoro al final de todas.",
+   "dura": 1.982,
+   "techo": 2.0,
+   "margen": 0.018,
+   "ritmo": "+0.0 %",
+   "pausas": [
+    0.25
+   ],
+   "toma": "08_domi_201",
+   "tono": 170.2
+  },
+  {
+   "archivo": "VO_09_Narrador_0m36s_DRY_M.wav",
+   "linea": 9,
+   "personaje": "Narrador",
+   "voz": "daniel",
+   "texto": "Detrás de ellos, siempre, van los balleneros.",
+   "dura": 2.982,
+   "techo": 3.0,
+   "margen": 0.018,
+   "ritmo": "+0.0 %",
+   "pausas": [
+    0.15,
+    0.29
+   ],
+   "toma": "09_daniel_201",
+   "tono": 95.2,
+   "piezas": [
+    "master",
+    "sin_textos"
+   ]
+  },
+  {
+   "archivo": "VO_09_Narrador_0m36s_RESERVA_DRY_M.wav",
+   "linea": 9,
+   "personaje": "Narrador",
+   "voz": "daniel",
+   "texto": "Detrás de ellos, siempre, van los balleneros.",
+   "dura": 2.982,
+   "techo": 3.0,
+   "margen": 0.018,
+   "ritmo": "+0.0 %",
+   "pausas": [
+    0.16,
+    0.26
+   ],
+   "toma": "09_daniel_202",
+   "tono": 94.8
+  },
+  {
+   "archivo": "VO_10_Narrador_0m40s_DRY_M.wav",
+   "linea": 10,
+   "personaje": "Narrador",
+   "voz": "daniel",
+   "texto": "Desde entonces, la colmena entera está despierta.",
+   "dura": 2.982,
+   "techo": 3.0,
+   "margen": 0.018,
+   "ritmo": "+3.6 %",
+   "pausas": [
+    0.15
+   ],
+   "toma": "10_daniel_03",
+   "tono": 109.2,
+   "piezas": [
+    "master",
+    "sin_textos"
+   ]
+  },
+  {
+   "archivo": "VO_10_Narrador_0m40s_RESERVA_DRY_M.wav",
+   "linea": 10,
+   "personaje": "Narrador",
+   "voz": "daniel",
+   "texto": "Desde entonces, la colmena entera está despierta.",
+   "dura": 2.981,
+   "techo": 3.0,
+   "margen": 0.019,
+   "ritmo": "+5.7 %",
+   "pausas": [
+    0.15
+   ],
+   "toma": "10_daniel_01",
+   "tono": 109.4
+  },
+  {
+   "archivo": "VO_11_Narrador_0m44s_DRY_M.wav",
+   "linea": 11,
+   "personaje": "Narrador",
+   "voz": "daniel",
+   "texto": "Apunta al corazón del Velo, donde los cristales hablan.",
+   "dura": 3.532,
+   "techo": 3.7,
+   "margen": 0.168,
+   "ritmo": "+0.0 %",
+   "pausas": [
+    0.51
+   ],
+   "toma": "11_daniel_201",
+   "tono": 106.8,
+   "piezas": [
+    "master",
+    "sin_textos"
+   ]
+  },
+  {
+   "archivo": "VO_11_Narrador_0m44s_RESERVA_DRY_M.wav",
+   "linea": 11,
+   "personaje": "Narrador",
+   "voz": "daniel",
+   "texto": "Apunta al corazón del Velo, donde los cristales hablan.",
+   "dura": 3.552,
+   "techo": 3.7,
+   "margen": 0.148,
+   "ritmo": "+0.0 %",
+   "pausas": [
+    0.48
+   ],
+   "toma": "11_daniel_204",
+   "tono": 105.1
+  },
+  {
+   "archivo": "VO_12_Narrador_0m48s_DRY_M.wav",
+   "linea": 12,
+   "personaje": "Narrador",
+   "voz": "daniel",
+   "texto": "Y canta tan fuerte que la oye toda la Frontera.",
+   "dura": 3.962,
+   "techo": 4.0,
+   "margen": 0.038,
+   "ritmo": "+0.0 %",
+   "pausas": [
+    0.51
+   ],
+   "toma": "12_daniel_03",
+   "tono": 108.8,
+   "piezas": [
+    "master",
+    "sin_textos"
+   ]
+  },
+  {
+   "archivo": "VO_12_Narrador_0m48s_RESERVA_DRY_M.wav",
+   "linea": 12,
+   "personaje": "Narrador",
+   "voz": "daniel",
+   "texto": "Y canta tan fuerte que la oye toda la Frontera.",
+   "dura": 3.982,
+   "techo": 4.0,
+   "margen": 0.018,
+   "ritmo": "+0.0 %",
+   "pausas": [
+    0.52
+   ],
+   "toma": "12_daniel_05",
+   "tono": 110.7
+  },
+  {
+   "archivo": "VO_13_Guardian_1m01s_DRY_M.wav",
+   "linea": 13,
+   "personaje": "Guardian",
+   "voz": "callum",
+   "texto": "…Otra… vez.",
+   "dura": 1.582,
+   "techo": 1.6,
+   "margen": 0.018,
+   "ritmo": "+3.6 %",
+   "pausas": [
+    0.45
+   ],
+   "toma": "13_callum_123",
+   "tono": 102.2,
+   "piezas": [
+    "master",
+    "sin_textos"
+   ]
+  },
+  {
+   "archivo": "VO_13_Guardian_1m01s_RESERVA_DRY_M.wav",
+   "linea": 13,
+   "personaje": "Guardian",
+   "voz": "callum",
+   "texto": "…Otra… vez.",
+   "dura": 1.582,
+   "techo": 1.6,
+   "margen": 0.018,
+   "ritmo": "+1.8 %",
+   "pausas": [
+    0.45
+   ],
+   "toma": "13_callum_205",
+   "tono": 101.6
+  }
+ ]
+}

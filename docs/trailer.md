@@ -84,7 +84,7 @@ Un pulso es medio segundo; un compás, dos. Los cortes caen en el pulso.
 | 0:24–0:28 | Saquea y mejora | Una mano de cartas y seis armas | «Saquea y mejora» · 28 armas, y todas evolucionan | Profundidad |
 | 0:28–0:32 | Elige | Ocho capitanes caen uno a uno; desfile de naves | «8 capitanes» · «19 naves» | Variedad |
 | 0:32–0:36 | La carta se rompe | El cristal se agrieta y salen tres rayos | «Tres rutas.» «Y un tesoro al final de todas.» | Pasa de sistema a mundo |
-| 0:36–0:52 | Cuatro rutas | Leviatán, Enjambre, Velo y Arca: cuatro segundos cada una, con su color, su música y su jefe | Nombre y frase de la narradora | Mundo |
+| 0:36–0:52 | Cuatro rutas | Leviatán, Enjambre, Velo y Arca: cuatro segundos cada una, con su color, su música y su jefe | Nombre y frase del narrador | Mundo |
 | 0:52–1:00 | 34 jefes | Cuatro presentaciones, mosaico de doce y cuatro peleas; se congela | «34 jefes» y sus nombres | Escalada |
 | 1:00–1:06 | Giro | Silencio. El Guardián te mira | «…Otra vez.» «Morirás.» «Volverás más fuerte.» | Qué es un roguelite, sin decirlo |
 | 1:06–1:18 | Clímax | Todo a la vez con el tema del Leviatán; se abre la puerta; la nave ante el ojo; se cierra el iris | — | Asombro |
@@ -157,7 +157,7 @@ Todo se sintetiza con el motor del juego (`banda.js`). 120 pulsos por minuto; la
 
 | Pista | Qué lleva | Se aparta |
 |---|---|---|
-| Voz | Las grabaciones de las cinemáticas, igualadas entre sí. Ojo Rojo, por radio: de 420 a 3.300 Hz y algo de saturación | — |
+| Voz | Trece frases grabadas para el tráiler, en seco e igualadas entre sí ([voces/trailer-voces.md](voces/trailer-voces.md)). Ojo Rojo, por radio: de 420 a 3.300 Hz y algo de saturación | — |
 | Efectos | Los que sonaron de verdad en cada toma, en su instante | −8 dB con voz |
 | Transiciones | Impactos, cortes, viñetas, subidas, puerta, canto, latidos | −6 dB con voz |
 | Música | Piezas del juego y puentes escritos para el tráiler | −9 dB con voz, −4 dB en cada impacto grande |
@@ -166,7 +166,7 @@ Todo se sintetiza con el motor del juego (`banda.js`). 120 pulsos por minuto; la
 - **Golpes:** 0:16, 1:06 y 1:18. Los tres llegan tras un silencio.
 - **Silencios:** 0:02, 0:15,5, 1:00 y 1:17,5. Son lo que hace grande lo que viene después.
 - **Motivo:** la melodía de la portada solo se oye entera al final. Empieza en 1:06 y se resuelve con el título.
-- **Voz nueva:** ninguna. Se reutilizan ocho grabaciones.
+- **Voz nueva:** toda. Trece frases, una por archivo, cada una dentro de su hueco. Reparto, textos para el motor, nombres y control de calidad, en [voces/trailer-voces.md](voces/trailer-voces.md).
 
 | Destino | Sonoridad | Pico real |
 |---|---|---|
@@ -239,7 +239,7 @@ El máster sin textos, las pistas separadas y los `.srt` permiten hacer otro idi
 
 ### Legal
 
-- **Voces.** Son sintéticas (ElevenLabs v3 a través de Pollinations). ElevenLabs solo permite el uso comercial de lo generado con un plan de pago. `[PENDIENTE DE CONFIRMAR]` qué licencia da Pollinations antes de pagar anuncios. Si no la hay: regrabar con personas o usar el máster sin voz, que se entiende por los bocadillos.
+- **Voces.** Son sintéticas (ElevenLabs v4 a través de Pollinations). ElevenLabs solo permite el uso comercial de lo generado con un plan de pago. `[PENDIENTE DE CONFIRMAR]` qué licencia da Pollinations antes de pagar anuncios. Si no la hay: regrabar con personas o usar el máster sin voz, que se entiende por los bocadillos.
 - **Música y efectos.** Sintetizados por el juego: sin licencias de terceros.
 - **Letras.** Jersey 10 e IBM Plex Sans Condensed, las dos con licencia abierta OFL.
 - **Edad.** `[PENDIENTE DE CONFIRMAR]`. Hipótesis: PEGI 12 (violencia de fantasía sin sangre). En la web no es obligatorio; en una tienda, sí.

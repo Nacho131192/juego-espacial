@@ -10,7 +10,7 @@ Plan completo en [plan-mejoras.md](plan-mejoras.md). Las ocho fases están hecha
 
 ## Hecho: el tráiler
 Doce vídeos (máster de 1:25, teaser, vertical, bucle, seis anuncios, sin textos y fondo limpio) y su documento, [trailer.md](trailer.md). **Queda**:
-- que alguien lo escuche, y las cinco preguntas del final del documento (dirección que se enseña, licencia de las voces, inglés, fecha y tienda);
+- que alguien lo escuche, sobre todo las trece voces nuevas ([voces/trailer-voces.md](voces/trailer-voces.md); hay una toma de reserva de cada una), y las cinco preguntas del final del documento (dirección que se enseña, licencia de las voces, inglés, fecha y tienda);
 - registrar `meteorwakestudio.com` y los perfiles del estudio, y buscar «Meteor Wake» en el registro de marcas;
 - si se entra en Steam, una variante con más partida y el marcador a la vista.
 

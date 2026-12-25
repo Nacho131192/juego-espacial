@@ -3,6 +3,11 @@
    La leen montaje.js (imagen), banda.js (sonido) y subtitulos (los .srt). Los minutajes de docs/trailer.md salen de aquí. */
 const PIEZAS=(()=>{
  const A=id=>ACENTOS[id],NAR='#5d5478';
+ /* las 13 frases del guion: archivo en seco, cuánto dura, qué dice y quién. La radio de Ojo Rojo la pone banda.js; la piedra del Guardián ya viene en su archivo */
+ const VOCES={1:['VO_01_OjoRojo_0m02s_DRY_M',1.98,'¿Me oyes, contramaestre?','Ojo Rojo',{radio:1}],2:['VO_02_OjoRojo_0m05s_DRY_M',1.36,'Me has robado una nave…','Ojo Rojo',{radio:1}],3:['VO_03_OjoRojo_0m06s_DRY_M',1.01,'…y mi carta.','Ojo Rojo',{radio:1,mas:1.2}],4:['VO_04_OjoRojo_0m08s_DRY_M',2.76,'Te voy a colgar del mástil por las dos cosas.','Ojo Rojo',{radio:1}],
+  5:['VO_05_Nera_0m11s_DRY_M',1.68,'Ven a buscarla, Ojo Rojo.','La capitana'],6:['VO_06_Nera_0m13s_DRY_M',1.46,'El vacío es muy grande.','La capitana'],7:['VO_07_Nera_0m32s_DRY_M',.87,'Tres rutas.','La capitana',{mas:1.6}],8:['VO_08_Nera_0m33s_DRY_M',1.98,'Y un tesoro al final de todas.','La capitana'],
+  9:['VO_09_Narrador_0m36s_DRY_M',2.98,'Detrás de ellos, siempre, van los balleneros.','Narrador'],10:['VO_10_Narrador_0m40s_DRY_M',2.98,'Desde entonces, la colmena entera está despierta.','Narrador'],11:['VO_11_Narrador_0m44s_DRY_M',3.53,'Apunta al corazón del Velo, donde los cristales hablan.','Narrador',{mas:1.35}],12:['VO_12_Narrador_0m48s_DRY_M',3.96,'Y canta tan fuerte que la oye toda la Frontera.','Narrador'],
+  13:['VO_13_Guardian_1m01s_PIEDRA_M',1.85,'…Otra vez.','El Guardián']};
  /* ---------- constructor ---------- */
  function nueva(W,H,dur){const B={W,H,dur,E:[],S:[],V:[],M:[],SUB:[],golpes:[]},w=W/3,h=H/3;B.w=w;B.h=h;B.TODO=[-14,-14,w+14,-14,w+14,h+14,-14,h+14];
   B.son=(t,k,v=1,o={})=>B.S.push({t,k,v,...o});B.golpe=(t,f=3)=>B.golpes.push([t,f]);
@@ -17,8 +22,8 @@ const PIEZAS=(()=>{
   B.tinta=(a,d,o={})=>{B.E.push({t:'tinta',a,b:a+d,quieto:1,...o});B.son(a,'pagina',.8)};
   B.negro=(a,b,o={})=>B.E.push({t:'negro',a,b,quieto:1,...o});
   B.f=(a,b,f,o={})=>B.E.push({t:'f',a,b,f,...o});
-  /* voz: archivo de juego/audio/voces, desde qué segundo del archivo y cuánto. Con sub, sale en los subtítulos */
-  B.voz=(t,f,de,dur,sub,quien,o={})=>{B.V.push({t,f,de,dur,...o});if(sub)B.SUB.push([t,t+dur+.15,sub,quien])};
+  /* voz: la frase n del guion (herramientas/trailer/voces, sacadas con voces.py), entera. Sale también en los subtítulos */
+  B.voz=(t,n,o={})=>{const[f,dur,sub,quien,p={}]=VOCES[n],d=Math.min(dur,o.max||9);B.V.push({t,f,n,de:0,dur:d,...p,...o});B.SUB.push([t,t+d+.15,sub,quien])};
   B.mus=(t,tipo,o={})=>B.M.push({t,tipo,...o});return B}
  /* toma del juego: 'id', segundo en que se entra, y la cámara */
  const j=(id,t0,o={})=>({id,t0,...o}),ci=(id,t0=0,o={})=>({id:'c_'+id,t0,...o});
@@ -52,12 +57,12 @@ const PIEZAS=(()=>{
   /* 0:02 la llamada: una página que se va llenando mientras Ojo Rojo habla */
   B.negro(2,2.45);B.son(2.05,'estatica',1,{d:.6});B.mus(2.4,'amenaza',{hasta:11});
   const R=pag(B,[[1.12,[1]],[1,[1.15,.85]]],0);
-  B.lleno(2.45,5,[[2.45,ci('radio',.1,{z0:1.02,z1:1.16,f:[.5,.5],vel:.62,lin:1})]]);B.v(5,8,R[0],ci('radio',1.68,{z0:1.12,z1:1.24,f:[.5,.52],vel:.6}),{en:'a'});B.voz(2.5,'cine2/a2_ojo',0,2.05,'¿Me oyes, contramaestre?','Ojo Rojo',{radio:1});B.boc(2.6,5,'¿Me oyes, contramaestre?',34,40,170,{nom:'Ojo Rojo',radio:1,cola:[258,150],tam:18});
-  B.v(5,8,R[1],ci('huida',.2,{z0:1.05,z1:1.2,f:[.42,.45]}),{en:'i'});B.voz(5,'cine2/a2_ojo',3.2,1.45,'Me has robado una nave…','Ojo Rojo',{radio:1});B.boc(5.05,8,'Me has robado una nave…',26,300,200,{radio:1,tam:14.5});
-  B.v(6.5,8,R[2],ci('carta',.6,{z0:1.1,z1:1.3}),{en:'d'});B.voz(6.5,'cine2/a2_ojo',4.78,1.35,'…y mi carta.','Ojo Rojo',{radio:1});B.boc(6.55,8,'…y mi carta.',606,300,150,{radio:1,ali:'right',tam:14.5});B.son(6.5,'cristal',.8);
-  B.lleno(8,11.35,[[8,ci('ojorojo',.2,{z0:1.02,z1:1.3,f:[.4,.36],f1:[.24,.3],lin:1})]]);B.golpe(8,5);B.son(8,'impactoG',.9);B.voz(8.05,'cine2/a2_ojo',6.84,2.9,'Te voy a colgar del mástil por las dos cosas.','Ojo Rojo',{radio:1});B.boc(8.15,11.35,'Te voy a colgar del mástil por las dos cosas.',424,40,176,{nom:'Ojo Rojo',radio:1,cola:[262,120],tam:17});
-  B.negro(11.35,11.5);B.lleno(11.5,13.7,[[11.5,ci('capitana',0,{z0:1.05,z1:1.18,f:[.46,.45]})]]);B.voz(11.55,'cine2/a2_cap_f',0,1.72,'Ven a buscarla, Ojo Rojo.','La capitana');B.boc(11.6,13.7,'Ven a buscarla, Ojo Rojo.',404,58,180,{nom:'Nera la Roja',cola:[352,150],tam:17,col:'#ff5a1f'});
-  B.lleno(13.7,15.5,[[13.7,ci('puente',.8,{z0:1,z1:1.12})]]);B.voz(13.75,'cine2/a2_cap_f',2.22,1.5,'El vacío es muy grande.','La capitana');B.boc(13.8,15.5,'El vacío es muy grande.',320,296,220,{ali:'center',tam:17,cola:[312,232]});B.son(13.5,'subida',1,{d:2});B.mus(13.7,'sube',{hasta:15.5});
+  B.lleno(2.45,5,[[2.45,ci('radio',.1,{z0:1.02,z1:1.16,f:[.5,.5],vel:.62,lin:1})]]);B.v(5,8,R[0],ci('radio',1.68,{z0:1.12,z1:1.24,f:[.5,.52],vel:.6}),{en:'a'});B.voz(2.5,1);B.boc(2.6,5,'¿Me oyes, contramaestre?',34,40,170,{nom:'Ojo Rojo',radio:1,cola:[258,150],tam:18});
+  B.v(5,8,R[1],ci('huida',.2,{z0:1.05,z1:1.2,f:[.42,.45]}),{en:'i'});B.voz(5,2);B.boc(5.05,8,'Me has robado una nave…',26,300,200,{radio:1,tam:14.5});
+  B.v(6.5,8,R[2],ci('carta',.6,{z0:1.1,z1:1.3}),{en:'d'});B.voz(6.5,3);B.boc(6.55,8,'…y mi carta.',606,300,150,{radio:1,ali:'right',tam:14.5});B.son(6.5,'cristal',.45);
+  B.lleno(8,11.35,[[8,ci('ojorojo',.2,{z0:1.02,z1:1.3,f:[.4,.36],f1:[.24,.3],lin:1})]]);B.golpe(8,5);B.son(8,'impactoG',.9);B.voz(8.05,4);B.boc(8.15,11.35,'Te voy a colgar del mástil por las dos cosas.',424,40,176,{nom:'Ojo Rojo',radio:1,cola:[262,120],tam:17});
+  B.negro(11.35,11.5);B.lleno(11.5,13.7,[[11.5,ci('capitana',0,{z0:1.05,z1:1.18,f:[.46,.45]})]]);B.voz(11.55,5);B.boc(11.6,13.7,'Ven a buscarla, Ojo Rojo.',404,58,180,{nom:'Nera la Roja',cola:[352,150],tam:17,col:'#ff5a1f'});
+  B.lleno(13.7,15.5,[[13.7,ci('puente',.8,{z0:1,z1:1.12})]]);B.voz(13.75,6);B.boc(13.8,15.5,'El vacío es muy grande.',320,296,220,{ali:'center',tam:17,cola:[312,232]});B.son(13.5,'subida',1,{d:2});B.mus(13.7,'sube',{hasta:15.5});
   B.negro(15.5,16);
   /* 0:16 GOLPE 1: a qué se juega. Cuatro verbos, cuatro segundos cada uno */
   B.mus(16,'pelea',{hasta:24});B.mus(24,'peleaB',{hasta:32});const V=(t,txt,sub,ac,tam=96)=>{B.trama(t,.24,ac[0]);B.tit(t,t+1.9,txt,30,tam<90?308:300,tam,{losa:ac,fuerte:1});B.lin(t+.35,t+1.9,sub,34,tam<90?338:332,19,{giro:-.05})};
@@ -70,20 +75,20 @@ const PIEZAS=(()=>{
   B.lleno(30.5,32,[[30.5,desfile(A('leviatan'),3)]]);B.trama(30.5,.2,'#2f8fd6');B.tit(30.5,32,'19 naves',548,322,50,{losa:NA,ali:'center',fuerte:1});
   /* 0:32 la carta se rompe: cinco campañas */
   B.mus(32,'carta',{hasta:36});B.tinta(31.86,.3);B.lleno(32.02,33.5,[[32.02,ci('grieta',.4,{z0:1.05,z1:1.25})]]);B.son(32.9,'crujido',1);B.lleno(33.5,36,[[33.5,ci('tres',1.8,{z0:1,z1:1.1,vel:1.4})]]);
-  B.voz(32.5,'cine2/a3_cap_f',0,1.05,'Tres rutas.','La capitana');B.voz(33.75,'cine2/a3_cap_f',1.55,2.05,'Y un tesoro al final de todas.','La capitana');B.boc(32.6,33.5,'Tres rutas.',440,60,150,{tam:19,nom:'Nera la Roja'});B.boc(33.85,35.9,'Y un tesoro al final de todas.',390,48,170,{tam:17,cola:[322,218]});
-  const camp=(t,id,nom,cine,jue,voz,sub,vd,o={})=>{const ac=A(id),P2=pag(B,[[1,[1.5,1]]],o.n||0);B.mus(t,id,{hasta:t+4});B.v(t,t+2.25,P2[0],cine[0].map((c,i)=>i?c:[t,c[1]]),{en:'i'});B.v(t+.25,t+2.25,P2[1],jue[0],{en:'d'});B.trama(t,.22,ac[0]);
-   B.lleno(t+2.25,t+4,jue[1]);B.golpe(t+2.25,4);B.son(t+2.25,'impacto',.8);B.tit(t,t+4,nom,28,318,50,{losa:ac});B.voz(t+.2,voz,0,vd,sub,'Narradora',{mas:o.mas||1});B.boc(t+.3,t+3.9,sub,320,16,o.an||420,{narra:1,ali:'center',tam:15})};
-  camp(36,'leviatan','La ruta del Leviatán',[[[0,ci('manada',.4,{z0:1.05,z1:1.2})],[37.75,ci('arponeros',.6,{z0:1.1,z1:1.2})]]],[j('ab3',1,{s:'pl',z0:1.3,z1:1.4}),[[38.25,j('je_anciano',1.6,{f:[.44,.3],z0:1.25,z1:1.38})]]],'cine2/b1_narr4','Detrás de ellos, siempre, van los balleneros.',3);
-  camp(40,'enjambre','El canto del Enjambre',[[[0,ci('huevos',.6,{z0:1.1,z1:1.35})],[41.4,ci('semilla',.8,{z0:1.1,z1:1.2})]]],[j('es3',.8,{s:'pl',z0:1.3,z1:1.4}),[[42.25,j('ab5',2.6,{s:'pl',z0:1.5,z1:1.6})],[43,j('je_colmenamadre',1.2,{f:[.52,.2],z0:1.3,z1:1.45})]]],'cine2/c1_narr2','Desde entonces, la colmena entera está despierta.',3,{n:1});
-  camp(44,'velo','El corazón del Velo',[[[0,ci('cristales',.4,{z0:1.05,z1:1.15})],[45.3,ci('espejo',.6,{z0:1.02,z1:1.12})]]],[j('es4',2,{s:'pl',z0:1.3,z1:1.4}),[[46.25,j('ar_lanzaesq',.9,{s:'pl',z0:1.5,z1:1.6})],[47,j('je_faro',1.2,{s:'je',z0:1.35,z1:1.5})]]],'cine2/d1_narr2','Apunta al corazón del Velo, donde los cristales hablan.',3.71,{mas:1.5});
-  camp(48,'arca','El Arca',[[[0,ci('canto',.2,{z0:1.05,z1:1.2})],[49.2,ci('arca',2,{z0:1.05,z1:1.2})]]],[j('ab4',1,{s:'pl',z0:1.2,z1:1.3}),[[50.25,j('je_guardianF',.8,{s:'dos',z0:1.3,z1:1.5})]]],'cine2/e1_narr3','Y canta tan fuerte que la oye toda la Frontera.',4.41,{n:1});
+  B.voz(32.5,7);B.voz(33.75,8);B.boc(32.6,33.5,'Tres rutas.',440,60,150,{tam:19,nom:'Nera la Roja'});B.boc(33.85,35.9,'Y un tesoro al final de todas.',390,48,170,{tam:17,cola:[322,218]});
+  const camp=(t,id,nom,cine,jue,voz,o={})=>{const ac=A(id),P2=pag(B,[[1,[1.5,1]]],o.n||0);B.mus(t,id,{hasta:t+4});B.v(t,t+2.25,P2[0],cine[0].map((c,i)=>i?c:[t,c[1]]),{en:'i'});B.v(t+.25,t+2.25,P2[1],jue[0],{en:'d'});B.trama(t,.22,ac[0]);
+   B.lleno(t+2.25,t+4,jue[1]);B.golpe(t+2.25,4);B.son(t+2.25,'impacto',.8);B.tit(t,t+4,nom,28,318,50,{losa:ac});B.voz(t+.2,voz);B.boc(t+.3,t+3.9,VOCES[voz][2],320,16,o.an||420,{narra:1,ali:'center',tam:15})};
+  camp(36,'leviatan','La ruta del Leviatán',[[[0,ci('manada',.4,{z0:1.05,z1:1.2})],[37.75,ci('arponeros',.6,{z0:1.1,z1:1.2})]]],[j('ab3',1,{s:'pl',z0:1.3,z1:1.4}),[[38.25,j('je_anciano',1.6,{f:[.44,.3],z0:1.25,z1:1.38})]]],9);
+  camp(40,'enjambre','El canto del Enjambre',[[[0,ci('huevos',.6,{z0:1.1,z1:1.35})],[41.4,ci('semilla',.8,{z0:1.1,z1:1.2})]]],[j('es3',.8,{s:'pl',z0:1.3,z1:1.4}),[[42.25,j('ab5',2.6,{s:'pl',z0:1.5,z1:1.6})],[43,j('je_colmenamadre',1.2,{f:[.52,.2],z0:1.3,z1:1.45})]]],10,{n:1});
+  camp(44,'velo','El corazón del Velo',[[[0,ci('cristales',.4,{z0:1.05,z1:1.15})],[45.3,ci('espejo',.6,{z0:1.02,z1:1.12})]]],[j('es4',2,{s:'pl',z0:1.3,z1:1.4}),[[46.25,j('ar_lanzaesq',.9,{s:'pl',z0:1.5,z1:1.6})],[47,j('je_faro',1.2,{s:'je',z0:1.35,z1:1.5})]]],11);
+  camp(48,'arca','El Arca',[[[0,ci('canto',.2,{z0:1.05,z1:1.2})],[49.2,ci('arca',2,{z0:1.05,z1:1.2})]]],[j('ab4',1,{s:'pl',z0:1.2,z1:1.3}),[[50.25,j('je_guardianF',.8,{s:'dos',z0:1.3,z1:1.5})]]],12,{n:1});
   /* 0:52 jefes: cuatro presentaciones, un mosaico y las peleas */
   B.mus(52,'jefes',{hasta:60});B.lleno(52,53,[[52,{dib(g,[x,y,w,h],u){losaT(g,[x,y,x+w,y,x+w,y+h,x,y+h],NA);rayasT(g,320,180,50,120,420,'#050409',5+(u*6|0),0,1.6)}}]]);B.tit(52,53,'34 jefes',320,214,150,{ali:'center',fuerte:1});
   const J4=[['ojo','ojorojo'],['hiladora','enjambre'],['ambar','leviatan'],['guardianP','arca']];J4.forEach(([k,c],i)=>{const t=53+i*.5;B.lleno(t,t+.5,[[t,jefe(k,A(c),{cx:i%2?.34:.68,al:.95})]]);B.golpe(t,5);B.son(t,'golpeJefe',.7);B.tit(t,t+.5,NOMJ(k),i%2?614:26,316,54,{ali:i%2?'right':'left',mudo:1})});
   const MO=pag(B,[[1,[1,1,1,1]],[1,[1,1,1,1]],[1,[1,1,1,1]]],0),MK=['reina','colmenamadre','gusano','contramaestre','haskarm','faro','brasa','escarcha','zumbadora','pastor','vennarmadura','guardianF'],MA=['ojorojo','enjambre','enjambre','leviatan','arca','velo','ojorojo','leviatan','enjambre','velo','velo','arca'];MK.forEach((k,i)=>{const t=55+i*.125;B.v(t,57,MO[i],jefe(k,A(MA[i]),{an:.92,al:.96,n:18,enc:.05}),{en:'z',mudo:1});if(!(i%2))B.son(t,'vineta',.8)});
   B.lleno(57,60,[[57,j('je_acorazado',1.2,{f:[.42,.42],z0:1.5,z1:1.25})],[58,j('je_insigniaH',1.4,{s:'dos',z0:1.4,z1:1.5})],[58.5,j('je_reina',1,{s:'dos',z0:1.5,z1:1.6})],[59,j('je_fauces',1.2,{s:'dos',z0:1.4,z1:1.6})],[59.5,j('ca_guardianF',2.62,{f:[.62,.27],z0:1.9,z1:2,para:0,duo:'#ff5a1f'})]]);B.trama(57,.2,'#ff5a1f');[57,58,58.5,59].forEach(t=>B.son(t,'impacto',.7));B.son(59.5,'impactoG',1);B.golpe(59.5,8);
   /* 1:00 silencio. La muerte es parte del juego */
-  B.negro(60,60.6);B.mus(60,'silencio',{hasta:66});B.lleno(60.6,62.9,[[60.6,ci('guardian',.4,{z0:1,z1:1.14,f:[.5,.42],lin:1})]]);B.voz(61,'cine2/e2_guar',0,1.57,'…Otra vez.','El Guardián');B.boc(61.05,62.9,'…Otra vez.',470,70,150,{nom:'El Guardián',tam:20,col:'#ffd34d',cola:[392,130]});
+  B.negro(60,60.6);B.mus(60,'silencio',{hasta:66});B.lleno(60.6,62.9,[[60.6,ci('guardian',.4,{z0:1,z1:1.14,f:[.5,.42],lin:1})]]);B.voz(61,13);B.boc(61.05,62.9,'…Otra vez.',470,70,150,{nom:'El Guardián',tam:20,col:'#ffd34d',cola:[392,130]});
   B.negro(62.9,66);B.tit(63.2,64.5,'Morirás.',320,196,84,{ali:'center',giro:-.03});B.tit(64.5,65.85,'Volverás más fuerte.',320,196,68,{ali:'center',giro:-.03,som:'#ff5a1f'});B.son(64.6,'subida',1,{d:1.4});[60.15,62.65,63.75,64.2].forEach(t=>B.son(t,'latido',1));
   /* 1:06 todo a la vez */
   B.mus(66,'climax',{hasta:74});B.mus(74,'climaxB',{hasta:77.5});B.trama(66,.26,'#ff5a1f');B.golpe(66,8);B.son(66,'impactoG',1.1);
@@ -114,11 +119,11 @@ const PIEZAS=(()=>{
  /* la llamada de Ojo Rojo en ocho segundos. Devuelve cuándo acaba */
  function llamada(B,o={}){const v=pie(B),a=ancho(B),Q=o.q||[.25,2.5,4,5.25],F=B.TODO,fin=o.fin??8.1;const R=v?pag(B,[[.85,[1]],[.9,[1]],[1.4,[1]]],0):a?pag(B,[[1.12,[1]],[1,[1.15,.85]]],0):pag(B,[[1.15,[1]],[1,[1,1]]],0),R0=R[0];
   B.lleno(0,Q[1],[[0,j('ca_colmenamadre',.42,{f:[.64,.2],z0:a?2.3:1.5,z1:a?2:1.35})],[Q[0],ci(v?'radioV':'radio',.1,{z0:1.02,z1:1.14,f:[.5,.5],vel:.62,lin:1})]]);B.golpe(0,7);B.son(0,'impactoG',1);B.son(Q[0]-.05,'estatica',.8,{d:.35});
-  B.voz(Q[0]+.05,'cine2/a2_ojo',0,2.05,'¿Me oyes, contramaestre?','Ojo Rojo',{radio:1});const t0=Q[0]+.12;v?B.boc(t0,Q[1],'¿Me oyes, contramaestre?',166,104,190,{nom:'Ojo Rojo',radio:1,ali:'center',tam:20,cola:[186,210]}):a?B.boc(t0,Q[1],'¿Me oyes, contramaestre?',34,40,170,{nom:'Ojo Rojo',radio:1,cola:[258,150],tam:18}):B.boc(t0,Q[1],'¿Me oyes, contramaestre?',B.w/2,24,220,{nom:'Ojo Rojo',radio:1,ali:'center',tam:18,cola:[B.w*.52,B.h*.36]});
-  B.v(Q[1],Q[3],R0,ci('radio',1.5,{z0:1.12,z1:1.24,f:[.5,.52],vel:.6}),{en:'a'});B.v(Q[1],Q[3],R[1],ci('huida',.2,{z0:1.05,z1:1.2,f:[.42,.45]}),{en:'i'});B.v(Q[2],Q[3],R[2],ci('carta',.6,{z0:1.05,z1:1.25}),{en:'d'});B.son(Q[2],'cristal',.8);
+  B.voz(Q[0]+.05,1);const t0=Q[0]+.12;v?B.boc(t0,Q[1],'¿Me oyes, contramaestre?',166,104,190,{nom:'Ojo Rojo',radio:1,ali:'center',tam:20,cola:[186,210]}):a?B.boc(t0,Q[1],'¿Me oyes, contramaestre?',34,40,170,{nom:'Ojo Rojo',radio:1,cola:[258,150],tam:18}):B.boc(t0,Q[1],'¿Me oyes, contramaestre?',B.w/2,24,220,{nom:'Ojo Rojo',radio:1,ali:'center',tam:18,cola:[B.w*.52,B.h*.36]});
+  B.v(Q[1],Q[3],R0,ci('radio',1.5,{z0:1.12,z1:1.24,f:[.5,.52],vel:.6}),{en:'a'});B.v(Q[1],Q[3],R[1],ci('huida',.2,{z0:1.05,z1:1.2,f:[.42,.45]}),{en:'i'});B.v(Q[2],Q[3],R[2],ci('carta',.6,{z0:1.05,z1:1.25}),{en:'d'});B.son(Q[2],'cristal',.45);
   const boca=(t,h,txt,P,ab)=>{const k=MESA_CAJA(P);B.boc(t,h,txt,k[0]+k[2]/2-(v?12:0),k[1]+k[3]*(ab??.7),k[2]*.8,{radio:1,ali:'center',tam:v?17.5:14.5})};
-  B.voz(Q[1],'cine2/a2_ojo',3.2,1.45,'Me has robado una nave…','Ojo Rojo',{radio:1});boca(Q[1]+.05,Q[3],v||a?'Me has robado una nave…':'Me has robado\nuna nave…',R[1],v?.72:a?.68:.6);B.voz(Q[2],'cine2/a2_ojo',4.78,1.25,'…y mi carta.','Ojo Rojo',{radio:1});boca(Q[2]+.05,Q[3],'…y mi carta.',R[2],v?.07:.68);
-  B.lleno(Q[3],fin,[[Q[3],ci(v?'ojorojoV':'ojorojo',.2,v?{z0:1.02,z1:1.16,f:[.5,.45],lin:1}:{z0:1.02,z1:1.26,f:[a?.4:.3,.36],f1:[a?.26:.24,.3],lin:1})]]);B.golpe(Q[3],5);B.son(Q[3],'impactoG',.9);B.voz(Q[3]+.05,'cine2/a2_ojo',6.84,Math.min(2.9,fin-Q[3]-.05),'Te voy a colgar del mástil por las dos cosas.','Ojo Rojo',{radio:1});
+  B.voz(Q[1],2);boca(Q[1]+.05,Q[3],v||a?'Me has robado una nave…':'Me has robado\nuna nave…',R[1],v?.72:a?.68:.6);B.voz(Q[2],3);boca(Q[2]+.05,Q[3],'…y mi carta.',R[2],v?.07:.68);
+  B.lleno(Q[3],fin,[[Q[3],ci(v?'ojorojoV':'ojorojo',.2,v?{z0:1.02,z1:1.16,f:[.5,.45],lin:1}:{z0:1.02,z1:1.26,f:[a?.4:.3,.36],f1:[a?.26:.24,.3],lin:1})]]);B.golpe(Q[3],5);B.son(Q[3],'impactoG',.9);B.voz(Q[3]+.05,4,{max:fin-Q[3]-.05});
   const T='Te voy a colgar del mástil\npor las dos cosas.';v?B.boc(Q[3]+.12,fin,T,164,352,216,{nom:'Ojo Rojo',radio:1,ali:'center',tam:19,cola:[172,300]}):a?B.boc(Q[3]+.12,fin,T,424,40,176,{nom:'Ojo Rojo',radio:1,cola:[262,120],tam:17}):B.boc(Q[3]+.12,fin,T,B.w/2,B.h-96,270,{nom:'Ojo Rojo',radio:1,ali:'center',tam:17,cola:[B.w*.4,B.h-130]});return fin}
  const MESA_CAJA=p=>{const X=p.filter((_,i)=>!(i%2)),Y=p.filter((_,i)=>i%2);return[Math.min(...X),Math.min(...Y),Math.max(...X)-Math.min(...X),Math.max(...Y)-Math.min(...Y)]};
  const g=(id,t0,z0=1.5,z1=1.6,s='pl',o={})=>j(id,t0,{s,z0,z1,...o});
@@ -126,7 +131,7 @@ const PIEZAS=(()=>{
  function mosaico(B,t,h,paso=.125){const v=pie(B),MO=pag(B,v?[[1,[1,1]],[1,[1,1]],[1,[1,1]],[1,[1,1]]]:ancho(B)?[[1,[1,1,1,1]],[1,[1,1,1,1]]]:[[1,[1,1,1]],[1,[1,1,1]],[1,[1,1,1]]],0),K=[['ojo','ojorojo'],['hiladora','enjambre'],['ambar','leviatan'],['guardianP','arca'],['colmenamadre','velo'],['reina','ojorojo'],['vennarmadura','velo'],['gusano','enjambre'],['contramaestre','leviatan']];MO.forEach((p,i)=>{const[k,c]=K[i%K.length];B.v(t+i*paso,h,p,jefe(k,A(c),{an:.92,al:.96,n:18,enc:.05}),{en:'z',mudo:1});if(!(i%2))B.son(t+i*paso,'vineta',.8)})}
  /* ---------- 30 s: el teaser (16:9) y el vertical (9:16) ---------- */
  function corto(W,H){const B=nueva(W,H,30),v=pie(B);B.mus(.3,'amenaza',{hasta:5.25});B.mus(5.25,'sube',{hasta:9.8});llamada(B);
-  B.lleno(8.1,9.8,[[8.1,ci(v?'capitanaV':'capitana',0,{z0:1.05,z1:1.16,f:[v?.5:.46,v?.48:.45]})]]);B.voz(8.15,'cine2/a2_cap_f',0,1.65,'Ven a buscarla, Ojo Rojo.','La capitana');v?B.boc(8.2,9.8,'Ven a buscarla,\nOjo Rojo.',164,100,220,{nom:'Nera la Roja',ali:'center',tam:21,cola:[190,236]}):B.boc(8.2,9.8,'Ven a buscarla, Ojo Rojo.',404,58,180,{nom:'Nera la Roja',cola:[352,150],tam:17});B.son(8.1,'subida',1,{d:1.7});B.negro(9.8,10);
+  B.lleno(8.1,9.8,[[8.1,ci(v?'capitanaV':'capitana',0,{z0:1.05,z1:1.16,f:[v?.5:.46,v?.48:.45]})]]);B.voz(8.15,5);v?B.boc(8.2,9.8,'Ven a buscarla,\nOjo Rojo.',164,100,220,{nom:'Nera la Roja',ali:'center',tam:21,cola:[190,236]}):B.boc(8.2,9.8,'Ven a buscarla, Ojo Rojo.',404,58,180,{nom:'Nera la Roja',cola:[352,150],tam:17});B.son(8.1,'subida',1,{d:1.7});B.negro(9.8,10);
   B.mus(10,'pelea',{hasta:16});verbo(B,10,12,'Aborda','Con toda tu tripulación',A('ojorojo'),[[0,g('ab2',0,1.7,1.55)],[1,g('ab3',.3)]],[[0,g('ab5',3.3)],[1,g('je_ojo',1.1,1.6,1.7,'dos')]]);
   verbo(B,12,14,'Pilota','Cañones, cazas y abordajes',A('leviatan'),[[0,g('es1',.4,1.5,1.35)],[1,g('es2',.6)]],[[0,g('es3',2.2,1.4,1.55)],[1,g('es4',.6)]],{n:1});
   verbo(B,14,16,'28 armas','Y todas evolucionan',A('enjambre'),[[0,g('ar_singu',1.25)],[.5,g('ab4',.3,1.35,1.45)],[1,g('ar_granada',1.35)],[1.5,g('ar_haz',.92)]],[[0,g('ar_mortero',.8)],[.5,g('ar_arco',.42)],[1,g('ab6',2.9)],[1.5,g('ar_lanzaesq',.9)]]);

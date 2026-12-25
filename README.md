@@ -75,7 +75,7 @@ node herramientas/trailer/rodar.js carpeta --prueba       las tomas en pequeño,
 node herramientas/trailer/montar.js master tomas hoja.jpg --cada .5     hoja de contactos
 ```
 
-Los vídeos no se guardan en el repositorio.
+Los vídeos no se guardan en el repositorio. Las trece voces sí, en `herramientas/trailer/voces/`: se piden, se miden y se montan con `herramientas/trailer/voces.py` (ElevenLabs a través de Pollinations; cobra por uso), y su ficha está en [docs/voces/trailer-voces.md](docs/voces/trailer-voces.md).
 
 ## Voces del prólogo
 
