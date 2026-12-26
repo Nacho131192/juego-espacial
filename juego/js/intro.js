@@ -12,7 +12,11 @@ const azar=seed=>{let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imu
 let F=null,f=null;const A={};
 /* quién espera al final de cada campaña, y su color */
 const TIRAS=[['ojorojo','ojo'],['leviatan','anciano'],['enjambre','colmenamadre'],['velo','archivero'],['arca','guardianF']];
-async function prepara(){const cede=()=>new Promise(r=>setTimeout(r,0));A.jefes=[];for(const[c,k]of TIRAS){const im=granT(k,190,250);A.jefes.push(im&&filoT(im,'#ffffff',3));await cede()}TITULO.empezar();while(!TITULO.listo)await new Promise(r=>setTimeout(r,20))}
+/* los jefes y la banda sonora vienen ya hechos (img/intro-jefes.webp y audio/intro.mp3, de herramientas/intro/previos.js); si no se pueden cargar, se fabrican aquí */
+const enWeb=/^http/.test(location.protocol),conV=u=>u+'?v='+VERSION;
+async function pintaJefes(){const L=[];for(const[,k]of TIRAS){const im=granT(k,190,250);L.push(im&&filoT(im,'#ffffff',3));await new Promise(r=>setTimeout(r,0))}return L}
+async function jefesHechos(){const im=new Image();im.src=conV('img/intro-jefes.webp');await im.decode();const n=TIRAS.length,an=im.width/n,al=im.height;return TIRAS.map((_,i)=>{const[c,x]=lienzoT(an/R,al/R,R);x.drawImage(im,i*an,0,an,al,0,0,an/R,al/R);return c})}
+async function prepara(){A.jefes=await(enWeb?jefesHechos().catch(pintaJefes):pintaJefes());TITULO.empezar();while(!TITULO.listo)await new Promise(r=>setTimeout(r,20))}
 
 /* ================= planos ================= */
 /* el sello de Meteor Wake Studio: un meteoro atraviesa un anillo y deja tres surcos, a dos tintas */
@@ -107,7 +111,11 @@ const lienzo=()=>{if(!F){[F,f]=cv2(W,H)}return F};
 let preparada=null;
 const preparar=()=>preparada||(preparada=(async()=>{lienzo();await prepara();return true})());
 const liberar=()=>{A.jefes=null;preparada=null;TITULO.parpado(null)};
-window.INTRO={T,DUR,W,H,renderAt:t=>renderAt(t),banda,preparar,lienzo:()=>lienzo(),liberar};
+/* la banda sonora como AudioBuffer: la grabada o, si no hay red, la sintetizada (con el pico a .89) */
+async function bandaHecha(){const r=await fetch('audio/intro.mp3');if(!r.ok)throw 0;const b=await r.arrayBuffer();return new Promise((ok,no)=>new OfflineAudioContext(2,1,48000).decodeAudioData(b,ok,no))}
+async function bandaSint(){const L=await banda();let pk=0;for(const c of L)for(let i=0;i<c.length;i++)pk=Math.max(pk,Math.abs(c[i]));const g=pk>0?.89/pk:1,B=new OfflineAudioContext(2,1,48000).createBuffer(2,L[0].length,48000);L.forEach((c,i)=>B.copyToChannel(c.map(v=>v*g),i));return B}
+const suenaIntro=()=>enWeb?bandaHecha().catch(bandaSint):bandaSint();
+window.INTRO={T,DUR,W,H,renderAt:t=>renderAt(t),banda,pintaJefes,preparar,lienzo:()=>lienzo(),liberar};
 
 /* ================= la pantalla de inicio («Pulsa para empezar») =================
    El navegador no deja sonar nada hasta que el jugador toca la pantalla: esta es la pantalla que pide ese toque.
@@ -122,14 +130,14 @@ function pintaPuerta(t,{listo,pide,kc}){f.setTransform(R,0,0,R,0,0);f.globalAlph
 
 function introJuego(cb){const escPrev=escena;escena='intro';
  const cv=lienzo();cv.className='cine-trans intro-juego';cv.style.background='#000';JUEGO.appendChild(cv);TITULO.empezar();
- let estado='puerta',listo=false,pide=false,buf=null,src=null,gn=null,t0=0,tP=0,vivo=true;
+ const P0=window.PUERTA0;let estado='puerta',listo=false,pide=!!(P0&&P0.pide),buf=null,src=null,gn=null,t0=0,tP=0,vivo=true;
  const reloj=()=>AC&&AC.state==='running'&&src?AC.currentTime-t0:(performance.now()-tP)/1000;
- /* la banda sonora, sintetizada aparte (no necesita el permiso del navegador) */
- Promise.all([preparar(),banda().then(([l,r])=>{let pk=0;for(let i=0;i<l.length;i++)pk=Math.max(pk,Math.abs(l[i]),Math.abs(r[i]));const g=pk>0?.89/pk:1;for(let i=0;i<l.length;i++){l[i]*=g;r[i]*=g}buf=[l,r]}).catch(e=>console.error('intro: sonido',e))])
-  .then(()=>{listo=true;if(pide)confirma()}).catch(e=>{console.error('intro',e);cerrar()});
- const suena=desde=>{if(!AC||!buf)return;try{const B=AC.createBuffer(2,buf[0].length,48000);B.copyToChannel(buf[0],0);B.copyToChannel(buf[1],1);
-   const s=AC.createBufferSource(),g=AC.createGain(),lim=AC.createDynamicsCompressor();lim.threshold.value=-6;lim.ratio.value=12;lim.attack.value=.002;lim.release.value=.15;
-   g.gain.value=.72*Math.min(1,(OPC.sonido??.6)/.6);s.buffer=B;s.connect(g);g.connect(lim);lim.connect(AC.destination);s.start(0,desde);src=s;gn=g;t0=AC.currentTime-desde}catch(e){console.error('intro: audio',e)}};
+ /* prepararlo no necesita el permiso del navegador; lo que llega después de la portada (RESTO) sigue cargando mientras tanto */
+ if(pide)audio();
+ Promise.all([preparar(),suenaIntro().then(b=>{buf=b}).catch(e=>console.error('intro: sonido',e))])
+  .then(()=>{listo=true;performance.mark('intro lista');if(pide)confirma()}).catch(e=>{console.error('intro',e);cerrar()});
+ const suena=desde=>{if(!AC||!buf)return;try{const s=AC.createBufferSource(),g=AC.createGain(),lim=AC.createDynamicsCompressor();lim.threshold.value=-6;lim.ratio.value=12;lim.attack.value=.002;lim.release.value=.15;
+   g.gain.value=.72*Math.min(1,(OPC.sonido??.6)/.6);s.buffer=buf;s.connect(g);g.connect(lim);lim.connect(AC.destination);s.start(0,desde);src=s;gn=g;t0=AC.currentTime-desde}catch(e){console.error('intro: audio',e)}};
  const empieza=()=>{if(estado==='juega'||!vivo)return;estado='juega';tP=performance.now();suena(0)};
  let tConf=0;const confirma=()=>{if(estado!=='puerta'||!vivo)return;estado='confirma';tConf=performance.now();if(typeof sfx==='function')try{sfx('click')}catch(e){}};
  const toque=e=>{if(e&&e.type==='keydown'&&!['Escape',' ','Enter'].includes(e.key))return;if(e){e.preventDefault();e.stopPropagation()}audio();
@@ -139,7 +147,7 @@ function introJuego(cb){const escPrev=escena;escena='intro';
   cv.remove();liberar();if(escena==='intro')escena=escPrev==='intro'?'titulo':escPrev;cb&&cb()};
  window.INTROcerrar=cerrar;
  const cuadro=()=>{if(!vivo)return;try{
-  if(estado==='puerta'||estado==='confirma'){const ahora=performance.now(),kc=estado==='confirma'?(ahora-tConf)/1000:-1;if(kc>=PUERTA.dur)empieza();else pintaPuerta(ahora/1000,{listo,pide,kc})}
+  if(estado==='puerta'||estado==='confirma'){const ahora=performance.now();/* la puerta de la página se quita cuando esta ya tiene su dibujo */if(P0&&P0.el.isConnected&&TITULO.listo){if(P0.pide&&!pide){pide=true;audio();if(listo)confirma()}P0.quita()}const kc=estado==='confirma'?(ahora-tConf)/1000:-1;if(kc>=PUERTA.dur)empieza();else pintaPuerta(ahora/1000,{listo,pide,kc})}
   else{const t=reloj();if(t>=DUR){cerrar();return}renderAt(t)}}catch(e){console.error('intro',e);cerrar();return}
   requestAnimationFrame(cuadro)};
  cuadro()}

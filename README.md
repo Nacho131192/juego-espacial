@@ -17,6 +17,7 @@ El juego usa versiones `0.MENOR.PARCHE` mientras esté en desarrollo; no pasa a 
 Antes de cada subida:
 
 ```
+node herramientas/juntar.js            # junta juego/js y juego/css en juego/dist: hay que pasarlo tras cada cambio para verlo
 node herramientas/version.js parche    # arreglos y ajustes: 0.5.0 → 0.5.1
 node herramientas/version.js menor     # algo nuevo: 0.5.3 → 0.6.0
 ```

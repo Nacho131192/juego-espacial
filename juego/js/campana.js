@@ -34,14 +34,14 @@ function BUSTO(o){const S=o.piel,H=o.pelo||'#3a2418',P=[];
   ...(o.ciber?[['e',19.6,10.9,.5,.5,'#ffffff',1],['l',17,9.2,22.4,9.2,.5,'#c8d0f0',1]]:[]),
   ...(o.mascara?[['r',10.6,14.2,10.6,.5,'#dfe4f3',1]]:[])]));
  return P}
-const BCAP={piel:SK,pelo:'#6b3d2a',barba:1,ropa:'#a8323e',ropa2:'#8f2a36',cuello:'#e6e9f5',som:'tricornio',somC:'#2b3a7a',somC2:'#1a2350',galones:1};
 const BTRIP=[{piel:SK,pelo:'#8a2a3a',ropa:'#7a4a2a',ropa2:'#3a3a4a',som:'capucha',somC:'#8a2a3a',gafas:'#ffb04a'},
  {piel:'#c98e6e',pelo:'#a8a8b4',barba:1,ropa:'#6a7088',ropa2:'#8a5a34',ciber:1},
  {piel:'#8fd4b4',ropa:'#4a3488',ropa2:'#2e5a5a',som:'capucha',somC:'#6a4aae',alien:1},
  {piel:'#c98e5e',ropa:'#2a2a34',cuello:'#c98e5e',cresta:'#ff4d6d',mascara:1},
  {piel:'#d49a6a',pelo:'#3a2418',barba:1,ropa:'#7a5034',cuello:'#e6e0d0',som:'bandana',somC:'#2a6a9a',somC2:'#1a4a7a',parche:1}];
 const RETR={
- cap:()=>{const id=P?P.cap.id:CHARLA_CAP,c=CAPITANES[id];return raster(32,30,SOB(RE(BUSTO({...BCAP,barba:!c.fem,fem:c.fem}),mapaCap(id))))},
+ /* el capitán sale de su propio dibujo, ampliado: con sus rasgos, su uniforme y el sombrero que lleve puesto */
+ cap:()=>raster(32,30,SOB(SCN(T(capArte2(P?P.cap.id:CHARLA_CAP,0),-9,-.2),1.75))),
  ojo:()=>raster(32,30,SOB([...BUSTO({piel:'#d49a6a',pelo:'#3a2418',barba:1,ropa:'#8a2030',ropa2:'#2a1a20',cuello:'#e6e0d0',som:'tricornio',somC:'#1a1020',somC2:'#120a16',parche:1,galones:1}),['e',13.2,11,1.3,1,'#ff4d6d',{glow:1}]])),
  brasa:()=>raster(32,30,SOB(BUSTO({piel:'#c88a5a',pelo:'#e8702a',fem:1,ropa:'#5a4a40',ropa2:'#3a2a20',som:'bandana',somC:'#e86a2a',somC2:'#b04a1a',gafas:'#ffd34d'}))),
  reina:()=>raster(64,44,T(REINA2(0),-8,0)),

@@ -8,6 +8,8 @@
 const path=require('path');
 let chromium,devices;
 try{({chromium,devices}=require('playwright'))}catch(e){console.error('Falta Playwright. Instálalo con:  npm install  y  npx playwright install chromium');process.exit(2)}
+/* el juego que se abre es el junto (juego/dist): se rehace si han cambiado los archivos sueltos. En GitHub no: allí tiene que venir ya al día */
+{const J=require('../herramientas/juntar.js');if(process.env.CI){if(!J.alDia()){console.error('juego/dist no está al día: node herramientas/juntar.js');process.exit(1)}}else J.escribe()}
 const URL_JUEGO='file://'+path.resolve(__dirname,'../juego/index.html').replace(/\\/g,'/');
 const filtro=process.argv.slice(2).filter(a=>!a.startsWith('--'))[0]||'';
 const LENTO=process.argv.includes('--lento');
@@ -19,7 +21,9 @@ let ULTIMA=null;/* última página abierta: si una prueba falla, se guarda su ca
 const esperar=ms=>new Promise(r=>setTimeout(r,ms));
 function afirmar(cond,msg){if(!cond)throw new Error(msg)}
 async function abrir(b,ctxOpc={viewport:{width:1280,height:720}}){const ctx=await b.newContext(ctxOpc),p=await ctx.newPage(),errores=[];
- p.on('pageerror',e=>errores.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::ERR/.test(m.text()))errores.push(m.text())});
+ p.on('pageerror',e=>errores.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::ERR|^Access to font at 'file:/.test(m.text()))errores.push(m.text())});
+ /* lo que se carga después de la portada (dist/luego.js) también tiene que estar, al abrir y al recargar */
+ for(const k of['goto','reload']){const f=p[k].bind(p);p[k]=async(...a)=>{const r=await f(...a);await p.waitForFunction(()=>window.RESTO_LISTO);return r}}
  /* cada prueba abre un contexto aislado del navegador: el almacenamiento ya empieza vacío */
  await p.goto(URL_JUEGO);await p.waitForFunction(()=>typeof irTitulo==='function'&&document.querySelector('[data-a="nueva"]'));await esperar(300);
  /* si el capitán sube de nivel a mitad de un bucle de pasoCombate, el combate se queda en pausa con el menú de mejoras
@@ -48,7 +52,7 @@ const PRUEBAS={
   for(const a of['nueva','legado','bitacora','ayuda','opc'])afirmar(await p.isVisible(`[data-a="${a}"]`),'no se ve el botón '+a);return p},
  'versión: cada archivo del juego lleva la versión actual y se ve en el título':async b=>{const p=await abrir(b);
   const fs=require('fs'),html=fs.readFileSync(path.resolve(__dirname,'../juego/index.html'),'utf8'),v=await p.evaluate(()=>VERSION);
-  const sin=[...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)].map(m=>m[1]).filter(u=>!u.endsWith('?v='+v));
+  const URLS=[...html.matchAll(/(?:src|href)="((?:dist|js|css)\/[^"]+)"|url\((img\/[^)]+)\)/g)].map(m=>m[1]||m[2]),sin=URLS.filter(u=>!u.endsWith('?v='+v));afirmar(URLS.length>=4,'la página no pide los archivos juntos: '+URLS.join(', '));
   afirmar(/^0\.\d+\.\d+$/.test(v),'la versión no es 0.x: '+v);afirmar(!sin.length,'archivos sin ?v='+v+': '+sin.join(', ')+' (usa node herramientas/version.js)');
   afirmar((await p.textContent('#inicio .ini-ver')).includes(v),'el título no muestra la versión');return p},
  'partida nueva: capitán, carguero y mapa':async b=>{const p=await abrir(b);await p.click('[data-a="nueva"]');await p.click('[data-a="sig"]');await p.click('[data-a="nave"][data-v="ballena"]');
@@ -133,7 +137,7 @@ const PRUEBAS={
   const falta=await p.evaluate(()=>{const f=[];for(const t of Object.keys(FT))for(const nv of[1,2,3])if(!spr[spCaza(t,nv)])f.push(t+' '+nv);return f});afirmar(!falta.length,'faltan cazas: '+falta.join(', '));return p},
  'ayuda, legado por pestañas y modo de pruebas':async b=>{const p=await abrir(b);await p.click('[data-a="ayuda"]');
   for(const t of['bas','com','nav','cam','leg']){await p.click(`[data-a="ayt"][data-v="${t}"]`);afirmar(await p.isVisible(`.ayp[data-p="${t}"]`),'la ayuda no cambia a '+t)}await p.click('[data-a="ok"]');
-  await p.click('[data-a="legado"]');for(const t of['ven','cap','des','hoja']){await p.click(`[data-a="tab"][data-v="${t}"]`);afirmar(await p.isVisible(`[data-a="tab"][data-v="${t}"].on`),'el legado no cambia a '+t)}
+  await p.click('[data-a="legado"]');for(const t of['ven','cap','des','taq','hoja']){await p.click(`[data-a="tab"][data-v="${t}"]`);afirmar(await p.isVisible(`[data-a="tab"][data-v="${t}"].on`),'el legado no cambia a '+t)}
   afirmar(!(await p.isVisible('#btnPruebas')),'el modo de pruebas se ve sin pedirlo');
   await p.goto(p.url()+'?pruebas=1');await p.waitForSelector('#btnPruebas');await partida(p);await p.click('#btnPruebas');
   for(const i of[0,3,5])await p.click(`[data-a="pr"][data-v="${i}"]`);await p.click('[data-a="ok"]');
@@ -1842,6 +1846,47 @@ const PRUEBAS={
    afirmar(!r.length,nom+': '+r.join(' | '));afirmar(!p.errores.length,nom+': '+p.errores.slice(0,2).join(' | '));if(!ultima)await p.cerrar();return p};
   const D=[['ordenador',{},0,1],['alargado',devices['iPhone 14 landscape']],['zurdo',devices['iPhone 14 landscape'],1],['sin franjas',devices['iPhone SE landscape']],['tableta',devices['iPad (gen 7) landscape']],['ancho',{viewport:{width:1920,height:800}}]];
   const R=[];for(let i=0;i<D.length;i+=3)R.push(...await Promise.all(D.slice(i,i+3).map(q=>una(...q))));return R[0]},
+
+ 'código junto: cargado en dos archivos queda el mismo juego que con todos seguidos':async b=>{const J=require('../herramientas/juntar.js'),fs=require('fs');
+  /* los nombres que declara cada archivo al principio de línea, y una huella de lo que vale cada uno al terminar de cargar */
+  const N=new Set();for(const f of J.ORDEN)for(const m of fs.readFileSync(path.resolve(__dirname,'../juego/js/'+f+'.js'),'utf8').matchAll(/^(?:const|let|var|(?:async )?function\*?|class) ?([\w$]+)/gm))N.add(m[1]);
+  const huella=N=>{const O={};for(const n of N){let v;try{v=(0,eval)(n)}catch(e){O[n]='!'+e.name;continue}const vis=new Set(),h=(v,d)=>{if(v===null||v===undefined)return String(v);const t=typeof v;if(t==='function')return'F'+v+Object.keys(v).map(q=>q+':'+h(v[q],d-1)).join();if(t!=='object')return t[0]+v;if(v instanceof Node||v===window)return'<dom>';if(vis.has(v)||d<0)return'#';vis.add(v);if(v instanceof Map||v instanceof Set)return'<'+v.size+'>';return'{'+Object.keys(v).map(k=>{const o=Object.getOwnPropertyDescriptor(v,k);return k+':'+(o.get?'get':h(o.value,d-1))}).join()+'}'};
+    const s=h(v,6);let a=5381;for(let i=0;i<s.length;i++)a=(a*33^s.charCodeAt(i))>>>0;O[n]=a+':'+s.length}return O};
+  const una=async seguido=>{const p=await b.newPage();await p.addInitScript(()=>{Math.random=()=>.42;performance.now=()=>1234.5;Date.now=()=>1.7e12});
+   if(seguido)await p.route('**/dist/*.js*',r=>r.fulfill({contentType:'text/javascript',body:/juego\.js/.test(r.request().url())?J.junta(J.ORDEN):''}));
+   await p.goto(URL_JUEGO+'?sinIntro');await p.waitForFunction(()=>window.RESTO_LISTO&&document.querySelector('[data-a="nueva"]'),null,{polling:100});await esperar(300);const H=await p.evaluate(huella,[...N]);await p.close();return H};
+  const[A,A2,B]=await Promise.all([una(true),una(true),una(false)]),dif=Object.keys(A).filter(k=>A[k]===A2[k]&&A[k]!==B[k]);
+  afirmar(Object.keys(A).length>900,'solo se comparan '+Object.keys(A).length+' nombres');afirmar(!dif.length,'al partir el código cambian: '+dif.slice(0,12).join(', ')+' (¿algo de LUEGO, en herramientas/juntar.js, se usa antes?)');return abrir(b)},
+
+ 'arranque: la puerta sale sin esperar al juego y un toque temprano no se pierde':async b=>{const ctx=await b.newContext({viewport:{width:1280,height:720}}),p=await ctx.newPage(),errores=[];p.on('pageerror',e=>errores.push(e.message));p.errores=errores;p.cerrar=()=>ctx.close();ULTIMA=p;
+  await p.addInitScript(()=>{window.CON_PUERTA=1;Object.defineProperty(navigator,'webdriver',{get:()=>false})});
+  /* el código tarda: la puerta ya está, y se toca */
+  let suelta;const espera=new Promise(k=>suelta=k);await p.route('**/dist/juego.js*',async r=>{await espera;r.continue()});
+  p.goto(URL_JUEGO).catch(()=>{});await p.waitForSelector('#puerta',{timeout:5000});afirmar(await p.evaluate(()=>typeof irTitulo==='undefined'&&/Pulsa para empezar/.test(document.getElementById('puerta').textContent)),'la puerta espera al código');
+  await p.mouse.click(640,400);afirmar(await p.evaluate(()=>PUERTA0.pide&&!!PUERTA0.ac&&document.getElementById('puerta').classList.contains('pide')),'el toque temprano no se apunta');suelta();
+  /* la intro empieza sola, con el sonido permitido, y al tocar se llega a la portada con todo cargado */
+  await p.waitForFunction(()=>typeof AC!=='undefined'&&AC&&AC===PUERTA0.ac&&!document.getElementById('puerta')&&performance.getEntriesByName('intro lista').length,null,{timeout:20000});await esperar(1200);afirmar(await p.evaluate(()=>!!document.querySelector('.intro-juego')&&escena==='intro'),'la intro no empieza sola');
+  await p.mouse.click(640,400);await p.waitForSelector('[data-a="nueva"]',{timeout:5000});await p.waitForFunction(()=>window.RESTO_LISTO&&!document.querySelector('.intro-juego'),null,{timeout:8000});return p},
+
+ 'voces del prólogo: están todas las que se piden y no sobra ninguna':async b=>{const p=await abrir(b);const fs=require('fs'),D=path.resolve(__dirname,'../juego/audio/voces/prologo'),hay=fs.readdirSync(D).map(f=>f.replace(/\.mp3$/,''));
+  const pide=await p.evaluate(()=>{const o=cargarVoz,L=new Set();cargarVoz=n=>{L.add(n);return Promise.resolve(null)};OPC.sonido=.5;OPC.voz=1;try{for(const c of Object.keys(CAPITANES))for(const a of['rook','ondo','ixa','brask'])for(const d of['rook','ondo','ixa','brask'])if(a!==d){nuevaPartida(c,'mula',{});P.trip=[];nuevoTrip(P,a);nuevoTrip(P,d);prepararPartida();PROLOGO_J.cargaVocesJ()}}finally{cargarVoz=o}return[...L]});
+  const faltan=pide.filter(n=>!hay.includes(n)),/* jaleo: el fondo de la primera viñeta */sobran=hay.filter(n=>!pide.includes(n)&&n!=='jaleo');afirmar(pide.length>60&&!faltan.length&&!sobran.length,'piden '+pide.length+' · faltan: '+faltan.join(', ')+' · sobran: '+sobran.join(', '));return p},
+
+ 'sombreros: tres para todos y uno a medida de cada capitán, se compran, se ponen y se quitan':async b=>{const p=await abrir(b);
+  const r=await p.evaluate(()=>{const e=[],M=Object.entries(SOMBREROS).filter(([,o])=>o.cap),G=Object.entries(SOMBREROS).filter(([k,o])=>!o.cap&&k!=='base'),huella=(id,s)=>JSON.stringify(capArte2(id,0,'base',s));
+   if(G.length<3||new Set(M.map(([,o])=>o.cap)).size!==Object.keys(CAPITANES).length)e.push('faltan sombreros: '+G.length+' y '+M.length);
+   for(const[k,o]of Object.entries(SOMBREROS)){if(k!=='base'&&!(o.coste>0&&o.n&&o.d))e.push(k+' sin precio o sin texto');if(!o.P)continue;
+    /* cabe en el lienzo del capitán (el dibujo se baja 2 puntos) y no tapa los ojos */
+    for(const f of[0,1]){const[x0,y0,x1]=cajaPiezas(o.P(f));if(y0<-2||x0<.5||x1>CW2-.5)e.push(k+' se sale: '+[x0,y0,x1]);if(o.P(f).some(q=>q[0]==='p'&&pip(18,7.2,q[1])))e.push(k+' tapa los ojos')}}
+   /* cada uno solo en quien le toca */
+   for(const id in CAPITANES){for(const[k]of G)if((huella(id,k)!==huella(id,'base'))!==puedeSombrero(id))e.push(k+' en '+id);for(const[k,o]of M)if((huella(id,k)!==huella(id,'base'))!==(o.cap===id))e.push(k+' en '+id)}
+   LEG.renombre=500;LEG.caps=['varo','okoro'];LEG.cosm=[];LEG.sombrero='base';LEG.sombreros={};irLegado('taq');return e});afirmar(!r.length,r.join(' · '));
+  const pulsa=(a,k)=>p.click(`[data-a="${a}"][data-v="s:${k}"]`),lleva=()=>p.evaluate(()=>['varo','nera','okoro'].map(sombreroDe).join());
+  await pulsa('cosm','tricornio');afirmar(await lleva()==='tricornio,tricornio,base','el tricornio no se lo ponen todos: '+await lleva());
+  await pulsa('cosm','gele');await pulsa('cosm','bicornio');afirmar(await lleva()==='bicornio,tricornio,gele','los de medida no mandan: '+await lleva());
+  afirmar(await p.evaluate(()=>LEG.renombre===500-SOMBREROS.tricornio.coste-SOMBREROS.gele.coste-SOMBREROS.bicornio.coste&&!UI.querySelector('[data-a="cosm"][data-v="s:chambergo"]')&&UI.querySelector('.leg .cuerpo').scrollTop>0),'el precio, el capitán que falta o el sitio de la lista');
+  await p.reload();await p.waitForSelector('[data-a="nueva"]');afirmar(await lleva()==='bicornio,tricornio,gele','al recargar se pierden: '+await lleva());
+  await p.evaluate(()=>irLegado('taq'));await pulsa('quitar','bicornio');afirmar(await lleva()==='tricornio,tricornio,gele','no se quita: '+await lleva());return p},
 
  'sin escenas de historia se llega igual al jefe':async b=>{const p=await abrir(b);const r=await p.evaluate(()=>{OPC.dialogos=false;OPC.consejos=false;LEG.prologo=1;const mal=[];for(const c of Object.keys(CAMP_DATOS)){nuevaPartida('varo','mula',{campana:c});prepararPartida();P.nodo=P.mapa.jefe;P.pendiente={nodo:P.nodo};try{llegarNodo();if(!UI.querySelector('.capa button'))mal.push(c+': no sale nada')}catch(e){mal.push(c+': '+e.message)}cerrarModales()}return mal});afirmar(!r.length,r.join(' · '));return p},
 

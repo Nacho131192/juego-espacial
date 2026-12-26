@@ -3,12 +3,13 @@
    - Lo que lleva ?v=VERSIÓN (código, estilos, láminas) no cambia nunca: se guarda y no se vuelve a pedir.
    - Las voces y los efectos se guardan al oírlos y se comprueban por detrás.
    VERSION la escribe herramientas/version.js; al cambiar, se borra lo guardado de la versión anterior. */
-const VERSION='0.71.1',CACHE='leviatan-'+VERSION,CACHE_AUDIO='leviatan-audio',RAIZ=new URL('./',self.location).href;
+const VERSION='0.72.0',CACHE='leviatan-'+VERSION,CACHE_AUDIO='leviatan-audio',RAIZ=new URL('./',self.location).href;
 const guarda=async(c,q,r)=>{if(r&&r.status===200&&r.type==='basic')await(await caches.open(c)).put(q,r.clone());return r};
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE),r=await fetch(RAIZ,{cache:'no-store'}),html=await r.clone().text();
  /* la lista sale de la propia página: no hay que mantenerla a mano */
- const L=new Set([...html.matchAll(/(?:src|href)="((?:js|css|iconos)\/[^"]+|manifest\.webmanifest)"/g)].map(m=>m[1]));
- for(const css of[...L].filter(u=>u.startsWith('css/'))){const t=await(await fetch(css)).text();for(const m of t.matchAll(/url\(\.\.\/(fuentes\/[^)"']+)\)/g))L.add(m[1])}
+ const L=new Set([...html.matchAll(/(?:src|href)="((?:dist|css|iconos|fuentes)\/[^"]+|manifest\.webmanifest)"/g)].map(m=>m[1]));
+ for(const css of[...L].filter(u=>/\.css/.test(u))){const t=await(await fetch(css)).text();for(const m of t.matchAll(/url\(\.\.\/(fuentes\/[^)"']+)\)/g))L.add(m[1])}
+ for(const m of html.matchAll(/url\((img\/[^)]+)\)/g))L.add(m[1]);
  await c.addAll([...L]);await c.put(RAIZ,r);await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('leviatan-')&&k!==CACHE&&k!==CACHE_AUDIO)await caches.delete(k);await self.clients.claim()})()));
 const conPrisa=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(no,ms))]);

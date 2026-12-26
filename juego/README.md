@@ -69,7 +69,8 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/campana.js` | Historia y diálogos, contratos, nodos especiales, eventos encadenados, prólogo y consejos |
 | `js/guia.js` | La guía paso a paso: qué se explica en cada sitio la primera vez, el velo con la cinta y los pasos, y la oleada que espera mientras se aprende |
 | `js/titulo.js` | La portada: el ojo del Leviatán |
-| `js/intro.js` | La intro de doce segundos |
+| `js/intro.js` | La intro de doce segundos. Su música y sus dibujos vienen ya hechos (`audio/intro.mp3`, `img/intro-jefes.webp`, `img/puerta.webp`): los rehace `node herramientas/intro/previos.js` |
+| `dist/` | El código y los estilos juntos, que es lo que carga `index.html`. **Generado**: `node herramientas/juntar.js` |
 | `js/transicion.js` | Cambio de sector, victoria y derrota |
 | `js/comic-guion.js` | El guion gráfico de las cinemáticas, a mano: páginas, encuadres, frases y quién habla |
 | `js/comic.js` | El lector de cómic: pinta las viñetas, coloca los bocadillos y pasa las páginas |

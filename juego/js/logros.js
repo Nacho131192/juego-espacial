@@ -12,7 +12,7 @@ const RANGOS=[
 const rangoDe=t=>{let i=0;RANGOS.forEach((r,k)=>{if(t>=r.min)i=k});return i};
 const rangoAct=()=>rangoDe(LEG.total);
 const textoPremioRango=r=>[r.ren?`+${r.ren} de renombre`:'',r.cosm?nombreCosm(r.cosm):'',r.cap?'Capitán: '+CAPITANES[r.cap].n:'',r.extra||''].filter(Boolean).join(' · ');
-const nombreCosm=k=>{const[t,id]=k.split(':'),o=(t==='u'?UNIFORMES:PINTURAS)[id];return o?(t==='u'?'Uniforme: ':'Pintura: ')+o.n:k};
+const nombreCosm=k=>{const[t,id]=k.split(':'),o=(COSM_T[t]||{})[id];return o?({u:'Uniforme: ',p:'Pintura: ',s:'Sombrero: '})[t]+o.n:k};
 
 /* tot: combates/bajas sumando la partida en curso (finPartida ya los ha pasado al legado) */
 const enCurso=()=>P&&!P.fin;

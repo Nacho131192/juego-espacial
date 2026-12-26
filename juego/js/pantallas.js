@@ -16,7 +16,7 @@ UI.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&b
 let focoS=null;for(const ev of['pointerover','focusin'])UI.addEventListener(ev,e=>{if(ev==='pointerover'&&e.pointerType!=='mouse')return;const b=e.target.closest('button');if(!b||b===focoS)return;focoS=b;if(!b.disabled&&AC)sfx(b.classList.contains('carta-niv')?'carta':'foco')});
 /* lo que hace un botón. El reto del día lo envuelve para que la suerte de cada decisión sea la misma para todos */
 let accionMenu=(f,b)=>f(b.dataset.v,b);
-UI.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b._toque&&performance.now()-b._toque<900)return;audio();sfx(sonBoton(b));const f=ACC[b.dataset.a]||ACC_FIJA[b.dataset.a];f&&accionMenu(f,b)});
+UI.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b._toque&&performance.now()-b._toque<900)return;audio();/* recién abierto, puede faltar lo que llega después de la portada */if(window.RESTO_LISTO===false){b.classList.add('espera');RESTO.then(()=>{b.classList.remove('espera');if(b.isConnected)b.click()});return}sfx(sonBoton(b));const f=ACC[b.dataset.a]||ACC_FIJA[b.dataset.a];f&&accionMenu(f,b)});
 /* botones de combate (habilidad, Pulso): en táctil saltan al apoyar el dedo, para poder usarlos sin soltar el mando
    (el móvil no da «clic» si hay otro dedo en la pantalla); el clic que llega después se ignora */
 UI.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const b=e.target.closest('.hab[data-a]');if(!b||b.disabled)return;e.preventDefault();b._toque=performance.now();audio();sfx('click');const f=ACC[b.dataset.a];f&&f(b.dataset.v,b)});
@@ -477,9 +477,9 @@ function pantallaFin(victoria,st,sec,capId,tot0,ren){const F=campActual().fin||F
   <div class="fila fin-pie"><button class="tecla" data-a="tit">Volver al título</button><button class="tecla on continuar" data-a="leg">Ir al legado</button></div></div>`,{leg:irLegado,tit:irTitulo});P=null;animarCuentas();animarRango()}
 
 /* ================= LEGADO, OPCIONES, AYUDA ================= */
-/* Legado del capitán: columna fija con el capitán, el renombre y los récords; a la derecha, cuatro pestañas.
-   (Logros y Récords son ahora la «Hoja de servicio»; la Taquilla va dentro de Desbloqueos) */
-function irLegado(tab='ven'){escena='titulo';tab={log:'hoja',rec:'hoja',taq:'des'}[tab]||tab;
+/* Legado del capitán: columna fija con el capitán, el renombre y los récords; a la derecha, cinco pestañas.
+   (Logros y Récords son ahora la «Hoja de servicio»). Al comprar o ponerse algo, la lista se queda donde estaba */
+function irLegado(tab='ven'){escena='titulo';tab={log:'hoja',rec:'hoja'}[tab]||tab;const ant=UI.querySelector('.leg [data-a="tab"].on'),sube=ant&&ant.dataset.v===tab?UI.querySelector('.leg .cuerpo').scrollTop:0;
  const T=(id,t)=>`<button data-a="tab" data-v="${id}" class="${tab===id?'on':''}">${t}</button>`,H=t=>`<h3 style="margin:.6cqw 0">${t}</h3>`;let body='';
  if(tab==='ven'){const tiene=m=>LEG.mej.includes(m.id),falta=m=>m.req&&!LEG.mej.includes(m.req);
   const fila=m=>`<div class="leg-fila${tiene(m)?' on':''}${falta(m)?' bloq':''}" style="--r:${RAMAS_LEG[m.r][1]}"><span class="leg-ico">${im(big(icono(m.i),30),2.6)}</span><div class="col" style="gap:.05cqw"><b>${m.n}</b><span class="nota">${m.d}${falta(m)?` <span class="au">Necesita ${LEGADO_MEJ.find(x=>x.id===m.req).n.toLowerCase()}.</span>`:''}</span></div>${
@@ -492,8 +492,8 @@ function irLegado(tab='ven'){escena='titulo';tab={log:'hoja',rec:'hoja',taq:'des
   ${LEG.caido?`${H('Pecio del caído')}<span class="nota au">Los restos de ${LEG.caido.cap} siguen a la deriva ${enSector(LEG.caido.sector,LEG.caido.campana)}. Búscalos en tu próxima partida.</span>`:''}
   ${H('Reserva del mercado')}<div class="grid g2">${Object.keys(ARMAS).filter(k=>ARMAS[k].res).map(k=>{const A=ARMAS[k],ok=LEG.total>=A.res||(LEG.planos||[]).includes(k);return`<div class="item">${im(big(icono(A.icono),36),3.6)}<div class="col" style="gap:.1cqw"><b>${A.n}</b>${etiq(k)}<span class="nota">${ok?'Ya aparece en las tiendas.':'Se desbloquea con '+A.res+' de renombre total.'}</span></div><span class="tag ${ok?'vd':''}">${ok?'EN VENTA':LEG.total+'/'+A.res}</span></div>`}).join('')}</div>
   ${H('Tripulantes legendarios')}<div class="grid g4">${LEGENDARIOS.map(id=>{const T2=TRIPS[id],t=legTiene(id);return`<div class="carta${t?'':' bloq'}">${im(retratoTripId(id,76),6)}<b class="${t?'au':'dim'}">${T2.n}</b><span class="tag" style="color:${ROLES[T2.rol].col}">${ROLES[T2.rol].n.toUpperCase()}</span><span class="nota">${t?T2.d:'Sale en los cofres de botín de hierro y de oro.'}</span></div>`}).join('')}</div>
-  ${H('Veteranos')}${(LEG.vet||[]).length?`<div class="grid g2">${LEG.vet.map(v=>`<div class="item"><div class="col" style="gap:.1cqw"><b>${v.n||'Tripulante'}</b><span class="nota">Nivel ${v.nv}. Sirvió con ${v.cap||'otro capitán'}. Puede aparecer en las estaciones para volver a contratarlo.</span></div></div>`).join('')}</div>`:'<span class="nota">Los tripulantes de nivel 2 o más que lleguen al segundo sector contigo podrán volver en otras partidas.</span>'}
-  <h2 class="leg-sec">Taquilla</h2>${htmlTaquilla()}`;
+  ${H('Veteranos')}${(LEG.vet||[]).length?`<div class="grid g2">${LEG.vet.map(v=>`<div class="item"><div class="col" style="gap:.1cqw"><b>${v.n||'Tripulante'}</b><span class="nota">Nivel ${v.nv}. Sirvió con ${v.cap||'otro capitán'}. Puede aparecer en las estaciones para volver a contratarlo.</span></div></div>`).join('')}</div>`:'<span class="nota">Los tripulantes de nivel 2 o más que lleguen al segundo sector contigo podrán volver en otras partidas.</span>'}`;
+ if(tab==='taq')body=htmlTaquilla();
  if(tab==='hoja')body=htmlHoja();
  /* columna del capitán */
  const r=rangoAct(),R=RANGOS[r],S=RANGOS[r+1],capId=P&&P.cap?P.cap.id:(typeof selCap!=='undefined'&&CAPITANES[selCap]?selCap:'varo'),Cp=CAPITANES[capId];
@@ -502,10 +502,10 @@ function irLegado(tab='ven'){escena='titulo';tab={log:'hoja',rec:'hoja',taq:'des
   <div class="stats"><span class="dim">Partidas</span><span>${LEG.rec.partidas}</span><span class="dim">Victorias</span><span>${LEG.rec.victorias}</span><span class="dim">Sector más lejano</span><span>${LEG.rec.sector}</span><span class="dim">Trofeos</span><span>${trofeos()}</span></div>
   <span class="nota" style="margin-top:auto">Ventajas compradas: ${LEGADO_MEJ.filter(m=>LEG.mej.includes(m.id)).length} de ${LEGADO_MEJ.length}</span></aside>`;
  render(`<div class="vista leg" style="padding-top:2cqw"><div class="cab"><h2>Legado del capitán</h2><button data-a="volver">Volver</button></div>
-  <div class="tabs">${T('ven','Ventajas')}${T('cap','Capitanes')}${T('hoja','Hoja de servicio')}${T('des','Desbloqueos y taquilla')}</div><div class="leg-dos">${lado}<div class="cuerpo">${body}</div></div></div>`,
-  {volver:irTitulo,tab:v=>irLegado(v),bit:()=>irBitacora(),...accionesTaquilla(()=>irLegado('des')),
+  <div class="tabs">${T('ven','Ventajas')}${T('cap','Capitanes')}${T('hoja','Hoja de servicio')}${T('des','Desbloqueos')}${T('taq','Taquilla')}</div><div class="leg-dos">${lado}<div class="cuerpo">${body}</div></div></div>`,
+  {volver:irTitulo,tab:v=>irLegado(v),bit:()=>irBitacora(),...accionesTaquilla(()=>irLegado('taq')),
    comprar:v=>{const m=LEGADO_MEJ.find(x=>x.id===v);if(LEG.renombre>=m.coste&&!(m.req&&!LEG.mej.includes(m.req))){LEG.renombre-=m.coste;LEG.mej.push(v);guardarLegado();sfx('compra');irLegado('ven')}},
-   cap:v=>{const c=CAPITANES[v];if(c.coste&&LEG.renombre>=c.coste){LEG.renombre-=c.coste;LEG.caps.push(v);guardarLegado();sfx('logro');irLegado('cap');comprobarLogros()}}},irTitulo)}
+   cap:v=>{const c=CAPITANES[v];if(c.coste&&LEG.renombre>=c.coste){LEG.renombre-=c.coste;LEG.caps.push(v);guardarLegado();sfx('logro');irLegado('cap');comprobarLogros()}}},irTitulo);if(sube)UI.querySelector('.leg .cuerpo').scrollTop=sube}
 /* a qué se adapta la salida del sonido (js/sonido.js, perfilSalida) */
 const SALIDAS={auto:'Automático',altavoz:'Altavoz pequeño',equipo:'Auriculares o equipo'};
 function irOpciones(volver){const esc0=escena;/* las opciones que cambian el aspecto de la página entera */

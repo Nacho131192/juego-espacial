@@ -70,10 +70,14 @@ function bucle(ahora){const ms=ahora-tPrev,dt=Math.min(.05,ms/1000);tPrev=ahora;
  }catch(e){console.error(e)}
  requestAnimationFrame(bucle)}
 
+/* lo que no hace falta en la portada (películas, decorados de las campañas, prólogo jugable…) va en dist/luego.js y se pide ahora. En las
+   páginas de herramientas, que cargan los archivos sueltos, ya está todo. RESTO se cumple cuando está; si falla la red, se reintenta */
+var RESTO_LISTO=!document.getElementById('luego');
+var RESTO=RESTO_LISTO?Promise.resolve():new Promise(ok=>{const u=document.getElementById('luego').getAttribute('href');let n=0;const pide=()=>{const s=document.createElement('script');s.src=u;s.onload=()=>{RESTO_LISTO=true;ok()};s.onerror=()=>{s.remove();if(++n===2)toast('Sin conexión: falta por cargar parte del juego.');setTimeout(pide,Math.min(8000,1000*n))};document.head.append(s)};pide()});
 function arrancar(){aplicaOpc();crearProps();registrarBase();
  /* la intro (intro.js) sale siempre al abrir el juego; no en las páginas de herramientas (SIN_INTRO) ni en las pruebas automáticas */
  const conIntro=window.introJuego&&!window.SIN_INTRO&&!navigator.webdriver&&!/[?&]sinIntro/.test(location.search);
- const ok=()=>{document.getElementById('carga')?.remove();if(conIntro)introJuego(irTitulo);else irTitulo();revisaOrientacion();
+ const ok=()=>{if(!conIntro&&window.PUERTA0)PUERTA0.quita();if(conIntro)introJuego(irTitulo);else irTitulo();revisaOrientacion();
   nubeAlArrancar().then(c=>{if(c){toast('Cargado tu progreso más reciente de la nube.');if(escena==='titulo'&&!UI.querySelector('.capa'))irTitulo()}});requestAnimationFrame(bucle)};
  (document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(ok)}
 arrancar();

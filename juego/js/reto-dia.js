@@ -63,7 +63,7 @@ const aMedias=()=>{const q=migraPartida(leer(K_DIA,null));return q&&q.dia&&!q.fi
 
 /* ---------- entrar y salir: el legado neutro ---------- */
 /* lo que se aprende jugando (consejos vistos, fichas, bitácora) y el aspecto sí son los del jugador */
-const PROPIO=['consejos','gritos','fichas','prologo','huida','dedo','toque','repite','saltaGuia','bit','cosm','pintura','uniforme','sombrero'];
+const PROPIO=['consejos','gritos','fichas','prologo','huida','dedo','toque','repite','saltaGuia','bit','cosm','pintura','uniforme','sombrero','sombreros'];
 function entra(){if(LEG_REAL)return;const A=LEG,N=Object.assign(LEG_NUEVO(),{total:1e6,caps:Object.keys(CAPITANES),naves:SHIPS.map(s=>s.id),lev:9,rango:99,rec:{partidas:9,victorias:9,sector:1,combates:0},logros:Object.keys(LOGROS)});for(const k of PROPIO)if(A[k]!==undefined)N[k]=A[k];LEG_REAL=A;LEG=N}
 function sale(){if(!LEG_REAL)return;const A=LEG_REAL;for(const k of PROPIO)if(LEG[k]!==undefined)A[k]=LEG[k];LEG_REAL=null;LEG=A;if(P&&P.dia)P=null;guardarLegado()}
 

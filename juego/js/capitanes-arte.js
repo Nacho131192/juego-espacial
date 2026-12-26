@@ -4,7 +4,7 @@
    - Cada grupo de piezas lleva su nombre en o.k ('gorra', 'pistola', 'barba', 'sable'…): para quitar o cambiar una
      pieza se busca por nombre (sinPieza), nunca por coordenadas.
    - CAP2X guarda lo propio de cada capitán: su arma en la mano, sus rasgos y si lleva tocado propio (tocado:1), que
-     no se cambia por los sombreros de la taquilla. */
+     solo se cambia por el sombrero a medida de ese capitán (cosmeticos.js). */
 
 const CW2=38,CH2=40;
 /* para las películas: [ancho, alto, apoyo] de una figura nueva. El apoyo es el centro de los pies (ax, ay) y el medio ancho de la sombra (an) */
@@ -167,10 +167,10 @@ const CAP2X={
   pxl(15.6,4.4,17.4,6.2,'#8a4a3a',.3),pxl(16.2,4.2,16.8,5,'#8a4a3a',.3),pxl(15,5,17,4,K_PIEL,1),
   ['r',19.1,6,1.7,2,'#2a2a30',{g:'impl',rr:.3}],['r',19.5,6.5,1,1,'#ff3030',_G2],pxl(19.2,6.1,20.7,6.1,'#6a6a78',.9),
   ['r',9.3,14.6,3.5,.7,'#ff4d4d',{glow:1,n:1}],['r',9.3,20,3.4,.7,'#ff4d4d',{glow:1,n:1}],pxr(10.67,17.5,.66,.66,'#ff4d4d',1)])},
- okoro:{tocado:1,o:{arma:'dardos',sinGorra:1},extra:f=>nomb('extra',[
+ okoro:{tocado:1,o:{arma:'dardos',sinGorra:1},extra:(f,som)=>nomb('extra',[
   /* turbante con su gema y la pipa humeando */
-  ['e',17.4,3,4.1,2.9,'#e08a2a',{m:'tela',g:'turb',s:1.2}],['e',17,1.9,3,1.7,'#f0a848',{m:'tela',g:'turb2',s:.6}],['e',19.3,4.4,1.1,1.05,'#5cff9a',_G2],
-  pxl(13.8,3.8,16.6,5.5,'#e08a2a',.05),pxl(14.6,1.6,20.4,3.4,'#e08a2a',.05),pxl(14.6,1.8,17.2,.5,'#f0a848',1),pxl(18.4,5.5,21,4,'#e08a2a',.05),
+  ...(som?[]:[['e',17.4,3,4.1,2.9,'#e08a2a',{m:'tela',g:'turb',s:1.2}],['e',17,1.9,3,1.7,'#f0a848',{m:'tela',g:'turb2',s:.6}],['e',19.3,4.4,1.1,1.05,'#5cff9a',_G2],
+  pxl(13.8,3.8,16.6,5.5,'#e08a2a',.05),pxl(14.6,1.6,20.4,3.4,'#e08a2a',.05),pxl(14.6,1.8,17.2,.5,'#f0a848',1),pxl(18.4,5.5,21,4,'#e08a2a',.05)]),
   ['l',20.2,9.5,23.6,10.7,.7,'#3a2418',{g:'pipa'}],['r',23.2,9.7,1.7,1.5,'#5a3a24',{g:'pipa2',rr:.3}],pxr(23.5,9.7,1,.33,'#ff9a3c',1),
   ['e',24.4,7.6-f*.6,1.2,1,'#c8c8c8',{t:.6}],['e',25.6,5.2-f*.8,1.5,1.2,'#c8c8c8',{t:.45}]])},
  zhe:{tocado:1,o:{arma:'latigo',sinGorra:1,sinPelo:1,pistola:{luz:'#5ce1ff'}},extra:f=>nomb('extra',[
@@ -179,22 +179,23 @@ const CAP2X={
   ['p',[15.2,8.2,20.8,8.2,20.5,10.8,18.4,12.2,15.8,11.4],'#2a2a3a',{m:'tela',g:'emb'}],
   ['r',17,6.34,1.67,1,'#5ce1ff',_G2],['r',19.34,6.34,1.34,1,'#5ce1ff',_G2],
   pxl(14,4.2,15.7,1.6,'#2a2a3a',1),pxl(21,4.2,21.3,11,'#2a2a3a',.02),pxl(13.9,5.6,13.7,12,'#2a2a3a',.95),pxl(15.6,8.5,20.6,8.5,'#2a2a3a',.95),pxl(17.4,9.6,18.2,11.6,'#2a2a3a',.02)])},
- vantor:{tocado:1,o:{arma:'pistola',sinGorra:1},extra:f=>nomb('extra',[
+ vantor:{tocado:1,o:{arma:'pistola',sinGorra:1},extra:(f,som)=>nomb('extra',[
   /* chistera con su cinta, monóculo con cadena y pañuelo al cuello */
-  ['r',14.7,-1.2,5.6,4.6,'#1a1a20',{m:'tela',g:'chis',rr:.5,s:1}],['r',13.3,3,8.6,1.3,'#1a1a20',{g:'ala',rr:.5,s:1.2}],['r',14.7,2,5.6,1,'#7a1a2a',{g:'cintaV',rr:0}],
-  pxl(15.4,-.5,15.4,1.4,'#2e2e38',.75),pxl(13.9,3.2,18,3.2,'#2e2e38',.75),
+  ...(som?[]:[['r',14.7,-1.2,5.6,4.6,'#1a1a20',{m:'tela',g:'chis',rr:.5,s:1}],['r',13.3,3,8.6,1.3,'#1a1a20',{g:'ala',rr:.5,s:1.2}],['r',14.7,2,5.6,1,'#7a1a2a',{g:'cintaV',rr:0}],
+  pxl(15.4,-.5,15.4,1.4,'#2e2e38',.75),pxl(13.9,3.2,18,3.2,'#2e2e38',.75)]),
   ['e',20,7,1.25,1.25,'#ffd34d',{g:'mono'}],['e',20,7,.75,.75,'#bfe8ff',{g:'mono2'}],pxl(20.9,7.9,21.4,11.8,'#ffd34d',.7),pxr(19.67,6.67,.33,.33,'#ffffff',1),
   ['p',[16.9,11.3,20.2,11.3,19.8,14.8,18.6,16.2,17.4,14.8],'#f4f0e8',{m:'tela',g:'panu'}],pxl(17.6,12.6,19.6,12.6,'#f4f0e8',.1),pxr(18.4,13.4,.5,.5,'#ffd34d',1)])}};
 /* arte del capitán: combate, retratos, taquilla y películas pasan por aquí (las películas piden el sombrero 'base',
    para que el capitán salga con su gorra o su tocado y no con el sombrero comprado) */
-/* som: sombrero de la taquilla (cosmeticos.js); si no se dice, el que lleve puesto. Con sombrero, la gorra del dibujo base
-   se quita y las piezas propias saben que va cubierto (extra(f,conSombrero)) */
+/* som: sombrero de la taquilla (cosmeticos.js); si no se dice, el que lleve puesto. Con sombrero, la gorra del dibujo base se quita y
+   las piezas propias saben que va cubierto (extra(f,conSombrero)): Okoro y Vantor se quitan el turbante y la chistera; Zhe no, su capucha */
+/* tocado: no usa los sombreros para todos, solo el suyo a medida */
 const puedeSombrero=id=>!(CAP2X[id]||{}).tocado;
 /* el recuadro que ocupa un grupo de piezas: [x0, y0, x1, y1] */
 const cajaPiezas=P=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;const m=(x,y)=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)};
  for(const p of P){if(p[0]==='r'){m(p[1],p[2]);m(p[1]+p[3],p[2]+p[4])}else if(p[0]==='e'){m(p[1]-p[3],p[2]-p[4]);m(p[1]+p[3],p[2]+p[4])}else if(p[0]==='p'){for(let i=0;i<p[1].length;i+=2)m(p[1][i],p[1][i+1])}else{const r=p[5]/2;m(Math.min(p[1],p[3])-r,Math.min(p[2],p[4])-r);m(Math.max(p[1],p[3])+r,Math.max(p[2],p[4])+r)}}return[a,b,c,d]};
 /* las piezas de un sombrero suelto, para enseñarlo en la taquilla; el «de siempre» es la gorra del capitán id, con sus colores */
 const arteSombrero=(som,id='varo')=>{const s=SOMBREROS[som];return s&&s.P?s.P(0):RE(CAPT2(0).filter(p=>(p[p.length-1]||{}).k==='gorra'),mapaCap(id))};
-function capArte2(id,f,uni,som){const c=CAPITANES[id],x=CAP2X[id]||{},s=x.tocado?null:SOMBREROS[som||sombreroAct()],hat=s&&s.P?s.P(f):null,
+function capArte2(id,f,uni,som){const c=CAPITANES[id],x=CAP2X[id]||{},s=SOMBREROS[som||sombreroDe(id)],hat=s&&s.P&&(s.cap?s.cap===id:!x.tocado)?s.P(f):null,
   b=CAPT2(f,{...(x.o||{}),fem:c.fem,...(hat?{sinGorra:1}:{})});
  return T([...RE(b,mapaCap(id,uni)),...(x.extra?x.extra(f,!!hat):[]),...(hat?nomb('gorra',hat):[])],0,2)}

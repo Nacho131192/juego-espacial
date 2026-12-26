@@ -9,7 +9,7 @@ En orden de prioridad. El detalle de cada punto está más abajo, en «Otras cos
 1. **Ver los jefes en combate.** El bruto, el escudero, el granadero, Ojo Rojo y todos los jefes y lugartenientes de campaña solo se han visto como sprites sueltos y en los iconos, nunca peleando. Es lo siguiente que el usuario tenía en la lista.
 2. **Que el usuario revise la tanda 0.53.0.** ~~Primera ronda de correcciones~~ (aplicada en la 0.53.2). Quedan por enseñarle sobre todo las decisiones que se tomaron sin preguntar: Venn sin barba, la comandante como mujer con gorra, Hask con la cara a la vista tras el visor y la máscara del Guardián más grande. Él va dictando correcciones por nombre de personaje.
 3. ~~**Planos de película sin mirar:** E3 P01 y P03 y E4 P01 y P02 y los dos del holograma de Hask en E1 P06.~~ Vistos el 21-12-2026: se dibujan sin errores. Notas para el usuario: el holograma de Hask se ve casi sólido, el Guardián arrodillado parece un busto sin piernas y en E4 P02 el capitán casi no se ve en la oscuridad del final.
-4. **Sombreros de la taquilla:** los tres que hay son provisionales; faltan los diseños y los precios definitivos.
+4. ~~**Sombreros de la taquilla.**~~ Definitivos en la 0.72.0: tres para todos y uno a medida de cada capitán.
 5. **Limpieza de código:** que el tirador de la tripulación (`TRIP_TIR2`) salga del pirata base (`PIR2`), y borrar los dibujos antiguos cuando nada los use.
 6. **Fuera del plan por decisión del usuario:** naves, drones y estructuras de jefe.
 
@@ -27,7 +27,7 @@ Todos los personajes del juego se están redibujando con más detalle, sin dejar
 |---|---|---|
 | Motor ampliado: materiales, sombras arrojadas, rampa de seis tonos, piel con su sombreado | `juego/js/gfx.js` | 0.49.0 |
 | Los 8 capitanes, con silueta femenina, arma propia y rasgos de cada uno | `juego/js/capitanes-arte.js` | 0.50.0 |
-| Sombreros en la taquilla del legado (tres diseños provisionales) | `juego/js/cosmeticos.js` | 0.50.1 |
+| Sombreros en la taquilla del legado: tres para todos y ocho a medida | `juego/js/cosmeticos.js` | 0.72.0 |
 | Los 16 tripulantes: cinco plantillas y un rasgo propio por tripulante | `juego/js/tripulantes-arte.js` | 0.51.0 |
 | Los 8 enemigos a pie comunes: pirata, tirador, escudero, curandero, francotirador, granadero, bruto y Ojo Rojo | `juego/js/enemigos-arte.js` | 0.52.0 |
 | Las películas, pasadas a los dibujos nuevos de capitán, tripulantes, piratas, Ojo Rojo y Hask | `juego/js/cine-*.js` | 0.52.1 |
@@ -44,7 +44,7 @@ La tanda 0.53.0 se hizo de una vez, sin revisión previa en maqueta, porque el u
 1. Se dibuja en una maqueta, en `maquetas/personajes/<tanda>.js`, y se añade a la lista `ARCHIVOS` de `maquetas/personajes.html`. La maqueta enseña cada personaje con el dibujo de antes al lado, andando. Se ve en `localhost:8642/maquetas/personajes.html` con el servidor local.
    Para los de campaña y las criaturas, `maquetas/personajes/campanas.js` ya tiene la lista de comparación (dibujo de antes y el de `NUEVO2`).
 2. El usuario la revisa y pide cambios.
-3. Cuando da el visto bueno, el archivo pasa a `juego/js/`, se engancha en `registro.js`, se añade a `juego/index.html`, a las cuatro páginas de `herramientas/` que cargan el juego y al `juego/README.md`, se sube la versión con `node herramientas/version.js menor` y se hace un commit local.
+3. Cuando da el visto bueno, el archivo pasa a `juego/js/`, se engancha en `registro.js`, se añade a `ORDEN` en `herramientas/juntar.js`, a las cuatro páginas de `herramientas/` que cargan el juego y al `juego/README.md`, se sube la versión con `node herramientas/version.js menor` y se hace un commit local.
 
 ## Reglas del dibujo nuevo
 
@@ -81,6 +81,6 @@ El usuario decidió dejarlos como están, para más adelante si se decide hacerl
   - los jefes en combate, que solo se han visto como sprites sueltos.
 - **Películas:** ~~repasarlas con los dibujos nuevos~~, hecho en la 0.53.1 con todas las que estaban cambiadas sin ver. Se arregló el plano «A contraluz» de A1 (faltaba `vContraluz`, borrada en la 0.38.3; ahora está en `cine-base.js`) y el brillo de su pistola; la operadora de radio de C1 tiene dibujo propio (`PER_OPERADORA`; antes era el pirata con parche); Venn toma notas en D1 con la tablilla en la mano; Hask en E1 P04a se ve a contraluz de verdad y levanta el brazo desde su hombro; los ojos de Ojo Rojo en E1 P04b se encienden sobre la cara. Del Guardián se vieron E2 P01 a P03 y E4 P04; ~~quedan sin mirar E3 P01 y P03 y E4 P01 y P02 y los dos planos del holograma de E1 (P06)~~: vistos el 21-12-2026, sin errores.
 - **Enemigos sin ver en combate:** el bruto, el escudero, el granadero y Ojo Rojo como jefe solo se han visto como sprites sueltos. De la tanda 0.53.0 se vieron en un combate de prueba los balleneros, los soldados, el colono, el cazador y las criaturas pequeñas; los jefes solo como sprites y en los iconos.
-- **Sombreros de la taquilla:** los tres que hay (tricornio, pañuelo, gorro) son provisionales; faltan los diseños y los precios definitivos.
+- ~~**Sombreros de la taquilla**~~: definitivos en la 0.72.0.
 - **Tirador de la tripulación y pirata base:** `TRIP_TIR2` (Zek, Vex) y `PIR2` son casi el mismo dibujo en dos archivos. Convendría que el tirador saliera de `PIR2`.
 - **Dibujos antiguos que ya no usa el juego:** `CAPT`, `CREWP`, `PIR`, `TIR`, `BRUTO`, `OJO` y compañía siguen en `arte.js`, y los de campaña (`ARPONERO`, `BUG`, `HILADORA`…) en sus archivos, porque los catálogos de `herramientas/` (`disenos.js` de cada campaña, `estilo/`), las maquetas y algún recoloreado antiguo aún salen de ellos. Se podrán borrar cuando no quede nada que los use.

@@ -67,7 +67,7 @@ const presion=([EQ,O,camps])=>camps.map(camp=>{const f=[];for(let s=1;s<=4;s++){
  f.push({s,pecio:vida('pecio'),emboscada:vida('emboscada'),dps})}return{camp,f}});
 
 (async()=>{const b=await chromium.launch();
- const abre=async()=>{const p=await b.newPage();await p.goto(URL_JUEGO);await p.waitForFunction(()=>typeof combatir==='function'&&typeof iniciarCombate==='function');await p.waitForTimeout(300);
+ require('../herramientas/juntar.js').escribe();const abre=async()=>{const p=await b.newPage();await p.goto(URL_JUEGO);await p.waitForFunction(()=>typeof combatir==='function'&&typeof iniciarCombate==='function'&&window.RESTO_LISTO);await p.waitForTimeout(300);
   await p.evaluate(f=>{/* el juego no dibuja durante la simulación */window.requestAnimationFrame=()=>0;window.sfx=()=>{};window.mostrarSubida=(op,cb)=>cb(op[Math.random()*op.length|0]);window.__monta=eval('('+f+')')},monta.toString());return p};
  const med=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
  if(PRESION){const p=await abre(),t=await p.evaluate(presion,[EQUIPOS,OPCS,Object.keys(META)]);console.log('Presión en el espacio (vida que entra por segundo ÷ daño de la nave) · primera cifra, el pecio; entre paréntesis, la emboscada');

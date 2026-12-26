@@ -432,7 +432,7 @@ body.txt-grande .np .pie .tecla .k2{display:none}
 #ui .leg-escala{display:flex;flex-direction:column;gap:.15cqw;margin-top:.4cqw;font-size:max(.95cqw,10px)}
 #ui .leg-escala div{display:flex;justify-content:space-between;color:var(--tenue)}
 #ui .leg-escala div.ya{color:var(--tinta)}#ui .leg-escala div.act{color:var(--f)}
-#ui .leg-sec{margin:1.4cqw 0 .2cqw;padding-top:1cqw;border-top:1px solid var(--n3)}
+#ui .cosm-img{display:grid;place-items:end center;height:8.2cqw}#ui .cosm-img canvas{image-rendering:pixelated}#ui .grid:has(.cosm-img) .carta button{margin-top:auto}
 @container (max-width:900px){
  #ui .leg-dos{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}#ui .leg-lado{flex-direction:row;flex-wrap:wrap;align-items:center;padding:.6cqw}#ui .leg-lado .stats,#ui .leg-lado>.nota{display:none}#ui .leg-chapa{flex:1}
  #ui .leg-ramas,#ui .leg-hoja{grid-template-columns:1fr}

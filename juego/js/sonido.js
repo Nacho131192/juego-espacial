@@ -11,7 +11,7 @@
    el daño recibido y los avisos de peligro no se callan nunca y además apartan un instante la música y el resto de la pelea. */
 let AC=null,BUS=null,RUIDO=null;const ult={};
 const MUS={id:null,deseado:null,tema:null,canal:null,sig:0,paso:0};
-function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();montarBuses(AC);if(MUS.deseado)ponMusica(MUS.deseado,true);if(AMB.deseado)ponAmbiente(AMB.deseado)}catch(e){AC=null}}
+function audio(){if(!AC){try{/* si se tocó la puerta antes de que cargara el juego, el permiso para sonar lo tiene ese contexto */AC=(window.PUERTA0||{}).ac||new(window.AudioContext||window.webkitAudioContext)();montarBuses(AC);if(MUS.deseado)ponMusica(MUS.deseado,true);if(AMB.deseado)ponAmbiente(AMB.deseado)}catch(e){AC=null}}
  if(AC&&AC.state==='suspended'&&!document.hidden)AC.resume();return AC}
 function impulso(a,seg,caida=2.6,oscura=0){const n=a.sampleRate*seg|0,b=a.createBuffer(2,n,a.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0;
   for(let i=0;i<n;i++){const x=Math.random()*2-1,k=oscura?.85-.8*(i/n)*oscura:1;y+=(x-y)*Math.max(.04,k);d[i]=y*Math.pow(1-i/n,caida)}}return b}

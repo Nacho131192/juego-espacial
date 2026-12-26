@@ -364,7 +364,8 @@ function cinematicaA1(cb,opc={}){
  const LISTA=PLANOS.filter(Boolean);
  LISTA.forEach(p=>{p.voces=!p.voz?[]:Array.isArray(p.voz[0])?p.voz:[p.voz]});
  /* Las películas no tienen voces: en el juego se leen como un cómic y, en movimiento (páginas de herramientas), van con subtítulos.
-    Las que hubo (149 archivos, 0.54.5 a 0.67.0) están en el historial de git. Solo suena el jaleo de la cantina, que es del prólogo. */
+    Las que hubo (149 archivos, 0.54.5 a 0.67.0) están en el historial de git. Solo suena el jaleo de la cantina, que es del prólogo;
+    las 40 frases viejas del prólogo (0.66.0 y anteriores) se borraron en la 0.72.0. */
  const necesarias=LISTA.some(p=>p.voces.some(v=>v[0]==='jaleo'))?['jaleo']:[],VOCES={};
  /* SONIDO PROPIO de las películas (hecho con chirp en herramientas/sonido-cine, en audio/cine-sonido): el ambiente de cada plano
     (p.amb; si no lo dice, el de la película, DEF.ambC; null = ninguno) suena en bucle y funde al cambiar, y los efectos 'fx_…'

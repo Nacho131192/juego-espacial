@@ -9,7 +9,7 @@ const{chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const RAIZ=path.join(__dirname,'..','..'),pide=process.argv[2]&&process.argv[2]!=='todas'?process.argv[2].split(','):null,png=!!process.argv[3],SAL=process.argv[3]||path.join(RAIZ,'juego','img');
 (async()=>{fs.mkdirSync(SAL,{recursive:true});const b=await chromium.launch(),cod=fs.readFileSync(path.join(__dirname,'laminas.js'),'utf8');
 const abre=async()=>{const p=await b.newPage({viewport:{width:640,height:360}});p.on('pageerror',e=>console.error('error en la página:',e.message));
- await p.goto('file://'+path.join(RAIZ,'juego','index.html'));await p.waitForFunction(()=>typeof irTitulo==='function'&&document.querySelector('[data-a="nueva"]'));
+ await p.goto('file://'+path.join(RAIZ,'juego','index.html'));await p.waitForFunction(()=>typeof irTitulo==='function'&&window.RESTO_LISTO&&document.querySelector('[data-a="nueva"]'));
  await p.evaluate(()=>{OPC.consejos=false;LEG.prologo=1});await p.addScriptTag({content:cod});await p.evaluate(()=>document.fonts.ready);return p};
 let p=await abre();const lista=await p.evaluate(()=>Object.entries(LAMINAS).map(([id,l])=>[id,l.pelis||[l.peli]]));
 /* por grupos de películas: cada grupo en su página, dos a la vez */

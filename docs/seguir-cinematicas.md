@@ -142,7 +142,7 @@ Nacho pidió voces para las seis cinemáticas, con el servicio de pago. Son 119 
 
 Nacho pidió voces en la cantina y dijo que Ojo Rojo sonaba a niño. Medido: iba a 343 Hz de tono medio (un hombre gritando ronda 180–250). Nacho oyó las nuevas, dijo que estaban mejor y pidió dejarlas como definitivas (versión 0.27.2).
 
-- Ya están en `juego/audio/voces/prologo/` (41 archivos). Afectan también al prólogo que hay hoy en el juego, que usa los mismos archivos.
+- Ya están en `juego/audio/voces/prologo/` (41 archivos; se borraron en la 0.72.0, cuando ya solo se usaban las `j_*`). Afectan también al prólogo que hay hoy en el juego, que usa los mismos archivos.
 - Ojo Rojo pasa de la voz `fin` a `james` (145 Hz). Con esa voz están también el brindis y la carcajada de la cantina.
 - Cantina: brindis y carcajada de Ojo Rojo, «¡Por Ojo Rojo!» con tres voces, y un efecto de jaleo de taberna.
 - Rehechas por tono o ritmo: Brask (de unos 200 Hz a 132–152), el guardia que bosteza (de 194 a 138, con bostezo), Hessel «Ya es mía» y Vantor «Pues abrámonos paso».
