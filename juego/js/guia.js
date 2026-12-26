@@ -72,7 +72,7 @@ function avanza(){sfx('nota');if(++G.i>=G.L.length){acaba();return}G.ini=0;paso(
 function paso(dt){if(!G)return;if(!P||escena!==G.esc){corta();return}
  const tapa=UI.querySelector('.capa,#ficha-aviso')||document.querySelector('.cine-trans,.pres-jefe')||GI&&GI.classList.contains('on');if(tapa){fuera();if(CONSJ)CONSJ.gesto=null;const q=G.L[G.i];/* lo que pedía ya está hecho y ha abierto una ventana (al saltar, lo que hay allí) */if(G.ini&&q.fin&&q.fin())avanza();return}
  D.style.display='';document.body.classList.toggle('guiando',enPelea());let s=G.L[G.i];
- if(!G.ini){G.ini=1;G.t=0;s.ini&&s.ini();escribe()}G.t+=dt;if(C&&C.guia&&C.estado==='jugando')C.tGuia=(C.tGuia||0)+dt;
+ if(!G.ini){G.ini=1;G.t=0;G.r=performance.now();s.ini&&s.ini();escribe()}G.t+=dt;if(C&&C.guia&&C.estado==='jugando')C.tGuia=(C.tGuia||0)+dt;
  if(C&&C.guia){if(s.quieto&&C.estado==='jugando')C.estado='tutorial';else if(!s.quieto&&C.estado==='tutorial')C.estado='jugando'}
  if(CONSJ)CONSJ.gesto=TACTIL&&!PAD.on&&s.gesto||null;
  if(s.vuelve&&s.vuelve()){G.i=Math.max(0,G.i-1);while(G.i&&!G.L[G.i].fin)G.i--;G.ini=0;return}
@@ -80,7 +80,7 @@ function paso(dt){if(!G)return;if(!P||escena!==G.esc){corta();return}
  coloca();pintaTeclas()}
 /* una tecla que ya se venía apretando (la de la habilidad, p. ej.) no pasa el paso siguiente */
 let mant=0;addEventListener('keydown',e=>{mant=e.repeat},true);
-D.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!G||!e.detail&&mant)return;if(b&&b.dataset.g==='no'){salta();return}/* vale tocar en cualquier punto de la cinta */if(G.L[G.i].b&&(b||e.target.closest('.gu-cinta'))&&G.t>.25){avanza()}});
+D.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!G||!e.detail&&mant)return;if(b&&b.dataset.g==='no'){salta();return}/* vale tocar en cualquier punto de la cinta */if(G.L[G.i].b&&(b||e.target.closest('.gu-cinta'))&&/* contra el doble toque; con el reloj de verdad, que en un equipo lento los cuadros van más despacio */performance.now()-G.r>250){avanza()}});
 /* fuera del combate, solo se puede tocar lo que se señala: lo demás da un aviso */
 const deja=e=>{if(!G||D.style.display==='none'||enPelea()||D.contains(e.target))return true;const s=G.L[G.i];if(s.b)return false;const J=JUEGO.getBoundingClientRect();
  return H.some(h=>{if(h.e&&h.e.contains(e.target))return true;const x=e.clientX-J.left,y=e.clientY-J.top;return h.r?Math.hypot(x-h.cx,y-h.cy)<h.r*1.15:!h.e&&x>h.x&&x<h.x+h.w&&y>h.y&&y<h.y+h.h})};
