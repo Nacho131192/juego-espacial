@@ -12,7 +12,7 @@ const SELLOS={
 const nivelCofre=(victoria,P)=>{let t=victoria?2:P.sector>=2?1:0;if(rangoAct()>=6||ventaja('botin'))t=Math.max(1,t);return t};
 const hayCofre=(victoria,P)=>victoria||P.sector>=2||P.stats.combates>=3;
 
-function premiosCofre(t){const op=[],baraja=a=>a.sort(()=>Math.random()-.5);
+function premiosCofre(t){const op=[],baraja=a=>barajar(a);
  /* hueco raro: algo de la taquilla que no tengas o el plano de un arma de la reserva */
  const raros=[];
  if(t>=1&&!cosmTiene('p:vacio'))raros.push({k:'cosm',id:'p:vacio'},{k:'cosm',id:'p:vacio'});

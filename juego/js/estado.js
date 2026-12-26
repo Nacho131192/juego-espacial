@@ -1,5 +1,5 @@
 /* La Sombra del Leviatán: estado de la partida, guardado automático y legado */
-const K_PARTIDA='cv_partida_v1',K_LEGADO='cv_legado_v1',K_OPC='cv_opciones_v1';
+const K_PARTIDA='cv_partida_v1',K_LEGADO='cv_legado_v1',K_OPC='cv_opciones_v1',K_DIA='cv_reto_partida_v1';
 let P=null;
 const leer=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??def}catch(e){return def}};
 const escribir=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -49,9 +49,13 @@ if(OPC.voces===undefined)OPC.voces=OPC.sonido?.9:0;
 const volVoz=()=>Math.max(0,Math.min(1,OPC.voces??.9));
 /* cada guardado local avisa a la nube (js/nube.js) para que suba una copia */
 const avisaNube=()=>{if(typeof nubeCambio==='function')nubeCambio()};
-const guardarLegado=()=>{escribir(K_LEGADO,LEG);avisaNube()};
+/* durante el reto del día, LEG es un legado neutro, igual para todos, y el del jugador espera aquí (js/reto-dia.js). Se guarda siempre el del jugador */
+let LEG_REAL=null;
+const legadoReal=()=>LEG_REAL||LEG;
+const guardarLegado=()=>{escribir(K_LEGADO,legadoReal());avisaNube()};
 const guardarOpc=()=>{escribir(K_OPC,OPC);avisaNube()};
-const guardar=()=>{if(P&&!P.fin){escribir(K_PARTIDA,P);avisaNube();if(typeof comprobarLogros==='function')comprobarLogros()}};
+/* la partida del reto va en su propio hueco: no pisa la que tengas a medias ni sube a la nube */
+const guardar=()=>{if(P&&P.dia){if(!P.fin)escribir(K_DIA,P);return}if(P&&!P.fin){escribir(K_PARTIDA,P);avisaNube();if(typeof comprobarLogros==='function')comprobarLogros()}};
 const hayPartida=()=>!!leer(K_PARTIDA,null);
 const cargar=()=>{P=leer(K_PARTIDA,null);return P};
 const borrarPartida=()=>{try{localStorage.removeItem(K_PARTIDA)}catch(e){}avisaNube()};
@@ -87,7 +91,7 @@ function cartasSector(){if(!ventaja('cartas')||!P.mapa)return;const M=P.mapa;let
 
 function nuevaPartida(capId,naveId,prep={}){
  const C=CAPITANES[capId],has=id=>LEG.mej.includes(id);
- P={v:1,sector:1,fin:0,
+ P={v:1,sector:1,fin:0,dia:prep.dia||null,
   cap:{id:capId,vidaMax:C.vida+(has('veterano')?6:0),vida:0,nivel:1,xp:0,
    st:{dano:1+(C.bonus.dano||0)+(has('veterano')?.1:0),cadencia:1,velP:0,alcance:1,crit:.05+(C.bonus.crit||0),iman:55,regen:C.bonus.regen||0,armadura:C.bonus.armadura||0,suerte:C.bonus.suerte||0},
    armas:[{id:C.arma,t:1}],objetos:[]},
@@ -103,7 +107,7 @@ function nuevaPartida(capId,naveId,prep={}){
  if(has('escuadrilla'))P.flota.push({t:'escarabajo',nv:1,hp:14}); if(stNave(P).Hangar<=0)P.flota=[];/* sin hangar (la nave Arca), sin cazas */
  P.cap.vida=P.cap.vidaMax;P.nave.casco=cascoMax(P);
  const pool=['rook','ondo','ixa','brask'];
- for(const id of pool.sort(()=>Math.random()-.5).slice(0,2+(C.bonus.trip||0)))nuevoTrip(P,id,has('leales')?100:70);
+ for(const id of barajar(pool).slice(0,2+(C.bonus.trip||0)))nuevoTrip(P,id,has('leales')?100:70);
  P.ventajas=[...LEG.mej];P.amenaza=amenazaIni();if(has('puerto'))cambiaRep(P,'mercantes',15);if(has('instructor')){P.cap.nivel=2;P.subidaIni=1}
  aplicarLegado(P,prep);aplicarSellos(P);if(naveId==='samaritana')P.nave.up.torretas=0;
  if(prep.leg&&legTiene(prep.leg)&&P.reto!=='solitario'){if(P.trip.length>=capTrip(P))P.trip.pop();embarcarLegendario(P,prep.leg)}

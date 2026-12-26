@@ -125,7 +125,7 @@ function cartasNivel(n=3){const m=mazoCartas(),op=[];
  const saca=f=>{const L=f?m.filter(f):m;if(!L.length)return;let t=L.reduce((a,q)=>a+q.w,0)*Math.random();const q=L.find(q=>(t-=q.w)<=0)||L[L.length-1];m.splice(m.indexOf(q),1);op.push(q.c)};
  /* dos de cada tres manos traen algo que cambia tu arma o tu habilidad */
  if(op.length<n&&Math.random()<.66&&m.some(q=>q.arma))saca(q=>q.arma);
- while(op.length<n&&m.length)saca();return op.sort(()=>Math.random()-.5)}
+ while(op.length<n&&m.length)saca();return barajar(op)}
 /* aplica una carta (en combate o en el mapa). Devuelve el arma que necesita elegir rama, si la hay */
 function aplicarCarta(c){const v0=statsCap(P).vidaMax;if(c.ap)c.ap();
  for(const k in c.ef||{}){if(k==='vidaMax')P.cap.vidaMax+=c.ef[k];else P.cap.st[k]=(P.cap.st[k]||0)+c.ef[k]}

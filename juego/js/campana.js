@@ -92,8 +92,9 @@ const ESCENAS={
 
 let CHARLA=null;
 function charla(id,cb=()=>{}){const lin=(ESCENAS[id]||[]).filter(l=>{if(l.q!=='trip')return true;const c=l.r?P.trip.find(x=>x.rol===l.r&&!x.ko):P.trip[0];return !!c});
- if(!lin.length||OPC.dialogos===false){cb();return}
+ /* se da por vista aunque no se enseñe: llegarNodo() no deja pasar al jefe hasta que su escena consta como vista */
  if(P){P.flags=P.flags||{};P.flags['vis_'+id]=1}
+ if(!lin.length||OPC.dialogos===false){cb();return}
  let i=0,tim=null,parar=()=>{};const d=document.createElement('div');d.className='capa charla';UI.appendChild(d);const esc0=alEsc;
  const fin=()=>{clearInterval(tim);parar();d.remove();CHARLA=null;alEsc=esc0;cb()};
  const pinta=()=>{const l=lin[i];let ret,nom;parar();
@@ -122,7 +123,7 @@ function ofertasContrato(n){if(n.ofertas)return n.ofertas;const s=P.sector,o=[];
  if(comb.length){const m=pick(comb),q=pick(PIRNOM);o.push({tipo:'caza',fac:'armada',n:'Recompensa: '+q,d:`${q} se esconde en un nodo marcado del mapa. Gana ese combate.`,nodo:m.id,cr:90+40*s,piezas:8,blanco:q})}
  o.push({tipo:'entrega',fac:'mercantes',n:'Entrega de mineral',d:'Trae mineral a cualquier estación de este sector.',cant:8+4*s,cr:40+30*s,piezas:4});
  if(ref)o.push({tipo:'contrabando',fac:'piratas',n:'Carga sin preguntas',d:'Lleva un paquete sellado al refugio pirata del sector. A la Armada no le gustará.',nodo:ref.id,cr:80+40*s,piezas:6});
- n.ofertas=o.sort(()=>Math.random()-.5).slice(0,3);
+ n.ofertas=barajar(o).slice(0,3);
  /* la Golondrina, nave correo, siempre tiene una entrega en el tablón */
  if(naveEs('golondrina')&&!n.ofertas.some(c=>c.tipo==='entrega'))n.ofertas[n.ofertas.length-1]=o.find(c=>c.tipo==='entrega');guardar();return n.ofertas}
 function aceptarContrato(c){P.contratos=P.contratos||[];c.acept=1;P.contratos.push({...c,uid:Date.now()%1e7});if(c.nodo!=null)P.mapa.nodos[c.nodo].objetivo=1;nota('Contrato aceptado: '+c.n+'.')}
@@ -173,11 +174,11 @@ const LLEGADAS={
   modal(`${av}<div class="fila" style="align-items:flex-start">${im(big(spr[cfg.jefe][0],100,90),11)}<div class="col" style="flex:1"><span class="tag rd">LUGARTENIENTE</span><h3>${J.n.split(',')[0]}</h3><span class="nota">Un jefe intermedio. Más duro que un combate normal.</span><span class="nota vd">Recompensa: un artefacto y eliges un objeto gratis.</span></div></div>
    <div class="fila"><button data-a="ir">Luchar</button><button class="sec" data-a="pasar">Pasar de largo</button></div>`,
    {ir:()=>combatir(cfg,r=>{elegirPremio(()=>{n.hecho=1;P.pendiente=null;guardar();irMapa()})}),pasar:()=>{cerrarNodo(n,'Evitas al lugarteniente.','Pasas de largo')}})})};
-function elegirPremio(cb){const op=Object.keys(OBJETOS).sort(()=>Math.random()-.5).slice(0,3);escena='resultado';
+function elegirPremio(cb){const op=barajar(Object.keys(OBJETOS)).slice(0,3);escena='resultado';
  render(`<div class="capa"><div class="modal panel"><span class="tag au">BOTÍN DEL LUGARTENIENTE</span><h3>Elige un objeto</h3><div class="grid g3">${op.map(o=>`<button class="mej" data-a="o" data-v="${o}">${im(big(icono(OBJETOS[o].icono),48),4.8)}<b>${OBJETOS[o].n}</b><span>${OBJETOS[o].d}</span></button>`).join('')}</div></div></div>`,
   {o:v=>{P.cap.objetos.push(v);sfx('mejora');toast(OBJETOS[v].n+' equipado');cb()}})}
 function irNegro(n){escena='estacion';const s=P.sector,r=P.rec;
- if(!n.stock){const esp=Object.keys(OBJETOS).filter(k=>OBJETOS[k].esp||k==='brujula').sort(()=>Math.random()-.5).slice(0,2),ar=armasLibres().sort(()=>Math.random()-.5).slice(0,2);
+ if(!n.stock){const esp=barajar(Object.keys(OBJETOS).filter(k=>OBJETOS[k].esp||k==='brujula')).slice(0,2),ar=barajar(armasLibres()).slice(0,2);
   n.stock=[...esp.map(id=>({k:'obj',id})),...ar.map(id=>({k:'arma',id,t:s>=3?3:2}))];guardar()}
  const pr=it=>Math.round((it.k==='arma'?ARMAS[it.id].precio*(it.t===3?4:2.2):OBJETOS[it.id].precio)*1.3*(1+.15*(s-1)));
  render(`${barraSup()}<div class="vista est">${htmlEst(NEGRO,{cl:'vi',tag:'SIN PREGUNTAS',n:'Mercado negro',frase:fraseEst(NEGRO,NEGRO.d,n)})}<div class="est-lado"><div class="est-fila"><span class="lbl">Todo a precio de contrabando</span><button data-a="zarpar">Zarpar</button></div><div class="cuerpo">

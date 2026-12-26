@@ -316,4 +316,6 @@ const EVENTOS=[
 const eventoNaveOk=e=>typeof naveLibre==='function'&&!naveLibre(e.nave)&&!(LEG.rebajas||{})[e.nave];
 const rnd=n=>Math.random()*n|0;
 const pick=a=>a[Math.random()*a.length|0];
+/* mezcla una lista. No con sort y azar: eso sale distinto en cada navegador, y el reto del día tiene que ser igual en todos */
+const barajar=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function pesoAl(o){const t=Object.values(o).reduce((a,b)=>a+b,0);let r=Math.random()*t;for(const k in o){r-=o[k];if(r<=0)return k}return Object.keys(o)[0]}

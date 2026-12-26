@@ -28,7 +28,7 @@ function saqueo(msgs){if(P.amenaza<50)return;const col=P.mapa.nodos[P.nodo].col;
  if(L.length){L[0].saqueada=1;msgs.push('La expedición de Venn ha llegado antes a una sala de prueba: la han saqueado.')}}
 const marcaVel=n=>n.saqueada&&!n.hecho?{gris:true}:null;
 /* salas de prueba por sector: 3 o 4 en el 1 y en el 3; 4 o 5 en el 2 */
-function destinosVel(s,nodos){const k=s===2?4+(Math.random()<.5?1:0):3+(Math.random()<.5?1:0),cols=[1,2,3,4,5,6].sort(()=>Math.random()-.5);let n=0;
+function destinosVel(s,nodos){const k=s===2?4+(Math.random()<.5?1:0):3+(Math.random()<.5?1:0),cols=barajar([1,2,3,4,5,6]);let n=0;
  for(const c of[...cols,...cols]){if(n>=k)break;const L=nodos.filter(q=>q.col===c&&['mercante','pecio','planeta','evento','tormenta','base'].includes(q.tipo));if(L.length){pick(L).tipo='prueba';n++}}}
 /* enganches comunes de los sectores del Velo */
 function enganchesVel(sec,i){Object.assign(sec,{destinos:n=>destinosVel(i+1,n),
@@ -98,7 +98,7 @@ GANCHOS.push({
   if(!C.pruebaIni){C.pruebaIni=1;P.ultimaPrueba=R==='sinDisparar'?'ok':'fallo';
    if(R==='sinDisparar'){C.al=[];grito('sinDisparar','¡Nos han sellado las armas! ¡Esquiva y embiste durante 30 segundos!')}
    if(R==='espejos'){C.espj={em:[30,120],esp:[{x:320,y:120,o:'/',cd:0},{x:320,y:280,o:'\\',cd:0}],obj:[110,280],tk:0};grito('espejos','¡Toca los espejos para girarlos! ¡Lleva el rayo hasta el cristal apagado!')}
-   if(R==='orden'){C.ord={orden:[0,1,2,3].sort(()=>Math.random()-.5),sig:0,show:.5};ponCristalesOrden([0,1,2,3]);grito('orden','¡Fíjate en qué orden se encienden los cristales! ¡Rómpelos igual!')}}
+   if(R==='orden'){C.ord={orden:barajar([0,1,2,3]),sig:0,show:.5};ponCristalesOrden([0,1,2,3]);grito('orden','¡Fíjate en qué orden se encienden los cristales! ¡Rómpelos igual!')}}
   if(R==='sinDisparar'&&C.bl.length)cierraPrueba(false,'¡HAS DISPARADO! PRUEBA FALLADA');
   if(R==='espejos'&&C.esp){const E=C.espj;for(const m of E.esp){m.cd-=dt;if(m.cd<=0&&Math.hypot(p.x-m.x,p.y-m.y)<20){m.o=m.o==='/'?'\\':'/';m.cd=.9;sfx('estante',m.x)}}
    E.camino=trazaRayo(E);E.tk-=dt;
@@ -137,7 +137,7 @@ function cambiaRes(v){if(!P)return;P.resonancia=Math.max(0,Math.min(100,resV()+v
 const nivelRes=()=>resV()>=90?3:resV()>=60?2:1;
 /* rutas de cristal (se ven y se usan con resonancia 60) y cristales que curan (con 90) */
 function rutasCristal(M){const col=c=>M.nodos.filter(n=>n.col===c&&n.tipo!=='jefe');let k=0;
- for(const c of[1,2,3,4].sort(()=>Math.random()-.5)){if(k>=2)break;const a=pick(col(c)),b=pick(col(c+2));if(a&&b&&!M.enl.some(l=>l[0]===a.id&&l[1]===b.id)){M.enl.push([a.id,b.id,0,0,{cristal:1}]);k++}}
+ for(const c of barajar([1,2,3,4])){if(k>=2)break;const a=pick(col(c)),b=pick(col(c+2));if(a&&b&&!M.enl.some(l=>l[0]===a.id&&l[1]===b.id)){M.enl.push([a.id,b.id,0,0,{cristal:1}]);k++}}
  const L=M.nodos.filter(n=>n.col>=2&&n.col<=5&&!['estacion','elite','jefe'].includes(n.tipo));for(let i=0;i<2&&L.length;i++)L.splice(Math.random()*L.length|0,1)[0].cura=1}
 const rutaVisibleVel=l=>!(l[4]&&l[4].cristal)||nivelRes()>=2;
 function curaCristal(msgs,n){if(nivelRes()>=3&&n.cura&&!n.curado){n.curado=1;P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.25));msgs.push('Un cristal del Velo resuena con la carta y repara el casco: +25%.')}}
@@ -450,7 +450,7 @@ Object.assign(IA_NUEVAS,{
   if(e.t%7<dt)spawnEn('astilla',e.x+(Math.random()<.5?-120:120),e.y+60);
   return[0,0]}});
 const CANT_POS=[[-150,40],[0,-70],[150,40]];
-function coroCiclo(e){e.seq=[0,1,2].sort(()=>Math.random()-.5);e.sig=0;e.canta=0;e.can=CANT_POS.map(([dx,dy],i)=>{const c=spawnEn('cantor',e.x+dx,e.y+dy);c.idx=i;c.sk='coro';c.coro=e;return c});grito('coro','¡El Coro canta! ¡Rompe los cristales en el orden de su canto!')}
+function coroCiclo(e){e.seq=barajar([0,1,2]);e.sig=0;e.canta=0;e.can=CANT_POS.map(([dx,dy],i)=>{const c=spawnEn('cantor',e.x+dx,e.y+dy);c.idx=i;c.sk='coro';c.coro=e;return c});grito('coro','¡El Coro canta! ¡Rompe los cristales en el orden de su canto!')}
 GANCHOS.push({
  actualiza(dt){if(!C.pl)return;(C.rastro||(C.rastro=[])).push({t:C.t,x:C.pl.x,y:C.pl.y});if(C.rastro.length>240)C.rastro.shift();
   for(const e of C.en)if(e.congelado>0){e.congelado-=dt;e.x-=e.vx*dt;e.y-=e.vy*dt;e.cd=Math.max(e.cd,.2)}},
@@ -598,7 +598,7 @@ Object.assign(LLEGADAS,{memoria:(n,av)=>{const M=MEMORIAS[n.mem??(n.mem=n.id%MEM
   {t:'Guardar la memoria en la carta (+5 de resonancia y un artefacto)',ef:()=>{cambiaRes(5);dar(P,{artefactos:1});P.memorias=(P.memorias||0)+1;return'La carta se queda con un brillo nuevo. '+M.fin}},
   {t:'Arrancar el cristal para venderlo (+60 CR, −20 de resonancia)',ef:()=>{cambiaRes(-20);dar(P,{cr:60});return'El cristal se apaga en tus manos. El Archivo entero se queda en silencio un momento.'}}],img)}});
 /* siempre tres: si el sector sale con pocos nodos corrientes, se convierten otros de paso */
-function memoriasArchivo(nodos){const de=t=>nodos.filter(q=>q.col>=1&&q.col<=6&&t.includes(q.tipo)).sort(()=>Math.random()-.5),L=[...de(['mercante','pecio','planeta','evento','tormenta','base']),...de(['patrulla','nebciega','faro','arena','contrab','refugio','negro'])];
+function memoriasArchivo(nodos){const de=t=>barajar(nodos.filter(q=>q.col>=1&&q.col<=6&&t.includes(q.tipo))),L=[...de(['mercante','pecio','planeta','evento','tormenta','base']),...de(['patrulla','nebciega','faro','arena','contrab','refugio','negro'])];
  for(let i=0;i<3&&i<L.length;i++){L[i].tipo='memoria';L[i].mem=i}}
 
 /* el Archivo: estanterías de cristal, glifos que se encienden y memorias proyectadas en el aire */

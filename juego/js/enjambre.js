@@ -74,7 +74,7 @@ function sumaColonos(v){P.colonos=Math.max(0,colonos()+v)}
 function coloniaPerdida(n){n.tipo='nido';n.perdida=1;P.amenaza+=8}
 /* colonias del sector 1: dos o tres, cada una en una columna distinta */
 function destinosEnj(s,nodos){
- if(s===1){const k=2+(Math.random()<.5?1:0),cols=[...[2,3,4,5].sort(()=>Math.random()-.5),1,6];let n=0;
+ if(s===1){const k=2+(Math.random()<.5?1:0),cols=[...barajar([2,3,4,5]),1,6];let n=0;
   /* mejor sobre un destino de combate; si la columna no tiene, sobre cualquiera que no sea estación ni lugarteniente */
   for(const c of cols){if(n>=k)break;const de=q=>q.col===c&&q.tipo!=='estacion'&&q.tipo!=='elite',L=nodos.filter(q=>de(q)&&['mercante','pecio','planeta','evento','tormenta','base'].includes(q.tipo)),L2=nodos.filter(de);
    const q=L.length?pick(L):L2.length?pick(L2):null;if(q){q.tipo='colonia';n++}}}}
@@ -592,7 +592,7 @@ function sinAtascos(M){const vis=new Set([P.nodo]),q=[P.nodo];
 /* el latido: cada tres saltos, las membranas que estaban cerradas se abren y se cierran otras dos a cuatro rutas por delante */
 function latido(M,msgs){const col=M.nodos[P.nodo].col,seg=new Set(M.seguro||[]);
  for(const l of M.enl)if(l[4]&&l[4].cerrada)l[4].cerrada=0;
- const cand=M.enl.map((l,i)=>[l,i]).filter(([l,i])=>!seg.has(i)&&M.nodos[l[0]].col>=col).sort(()=>Math.random()-.5);let n=0;const obj=2+(Math.random()*3|0);
+ const cand=barajar(M.enl.map((l,i)=>[l,i]).filter(([l,i])=>!seg.has(i)&&M.nodos[l[0]].col>=col));let n=0;const obj=2+(Math.random()*3|0);
  for(const[l]of cand){if(n>=obj)break;marcasRuta(l).cerrada=1;
   const salidas=M.enl.filter(q=>q[0]===P.nodo&&abierta(q)).length;if(salidas<1||!sinAtascos(M)){l[4].cerrada=0;continue}n++}
  M.latidos=(M.latidos||0)+1;if(msgs)msgs.push('La colmena late: unas membranas se cierran y otras se abren. Revisa las rutas.');return n}

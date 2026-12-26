@@ -57,6 +57,8 @@ function entraSala(prim){const k=C.cfg.salas[C.sala],p=C.pl;C.salas=1;C.fondoK=c
    y escPie a pie (también mueve un poco el daño). No toca los combates de jefe */
 const ajusteCamp=()=>C.cfg.jefe?1:((C.cfg.modo==='B'?campActual().escEsp:campActual().escPie)||[])[C.cfg.sector-1]||1;
 function escala(){const s=C.cfg.sector,aj=ajusteCamp();return{v:campActual().escala[s-1]*aj*(P&&P.campana&&P.campana!==CAMPANA&&!campActual().sinFrag?1+.15*(P.fragIni||0):1)*(1+.1*(C.ola-1))*marcaVida(),d:(campActual().danoBase||1)*(C.cfg.modo==='B'?1:Math.sqrt(aj))*(1+.3*(s-1))*marcaDano()}}
+/* qué enemigo sale ahora. En el reto del día, los mismos y en el mismo orden para todos (js/reto-dia.js) */
+let tocaEnemigo=en=>pesoAl(en);
 function spawnEn(k,x,y,elite){const E=ENEM[k],sc=escala(),m=(elite?3:1)*(E.jefe?marcaJefe()*(C.cfg.vidaJefe||1):1);
  const e={k,E,x,y,hp:E.vida*sc.v*m,max:E.vida*sc.v*m,dano:E.dano*sc.d*(elite?1.3:1),sp:E.vel*(E.jefe?1:1+.03*C.ola)*(C.cfg.modo==='C'&&['bug','larva','nodriza'].includes(k)?1+.15*(C.cfg.sector-1):1),fl:0,wob:Math.random()*6,face:1,cd:E.cd?Math.random()*E.cd:0,hitcd:0,t:0,vx:0,vy:0,elite:!!elite,st:0,qt:0,quema:0};
  if(C.cfg.prisa){e.sp*=C.cfg.prisa;e.dano*=C.cfg.prisa}
@@ -147,7 +149,7 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);d
  /* aparición de enemigos */
  /* en el espacio el campo es más amplio: más enemigos a la vez y llegan antes para mantener la presión */
  C.spawn-=dt;const dens=ship&&!cfg.jefe?DENS_ESPACIO:1,tope=Math.round(((cfg.jefe?4:10+C.ola*4)+cfg.sector*3)*dens*(cfg.mas||1)*(C.extra?1.2:1));
- if(C.inter<=0&&!C.puerta&&!cfg.guion&&C.spawn<=0&&C.en.length<tope&&!(cfg.jefe&&!C.jefe)){const[x,y]=puntoSpawn(),k=pesoAl(cfg.en);
+ if(C.inter<=0&&!C.puerta&&!cfg.guion&&C.spawn<=0&&C.en.length<tope&&!(cfg.jefe&&!C.jefe)){const[x,y]=puntoSpawn(),k=tocaEnemigo(cfg.en);
   const el=!cfg.jefe&&!['larva','mina','kami'].includes(k)&&Math.random()<.03+.02*cfg.sector+(cfg.elites||0);spawnEn(k,x,y,el);C.spawn=(cfg.jefe?2.2:Math.max(.28,1.05-C.ola*.13-cfg.sector*.08))*(.6+Math.random()*.6)/dens/(cfg.mas||1)}
  enemigos(dt);extras(dt);
  /* rocas */

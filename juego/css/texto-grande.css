@@ -358,3 +358,29 @@ body.txt-grande #ui .lado-mapa .acciones .tecla.on{font-size:calc(14px*var(--g1,
 @container (max-width:900px){
 body.txt-grande #ui .vista.est .tabs button{font-size:calc(max(1.9cqw,12.5px)*var(--g2,1.12))}
 }
+body.txt-grande .rd-pie .rd-nota{font-size:calc(max(1.2cqw,10.5px)*var(--g1,1.22))}
+body.txt-grande .rd-queda{font-size:calc(max(1.15cqw,10px)*var(--g1,1.22))}
+body.txt-grande #ui .reto button.rt-dia{font-size:calc(max(1.55cqw,13px)*var(--g1,1.22))}
+body.txt-grande .rt-lista li{font-size:calc(max(1.2cqw,11px)*var(--g1,1.22))}
+body.txt-grande .rt-lista .rt-n,body.txt-grande .rt-lista .rt-p{font-size:calc(max(1.9cqw,15px)*var(--g2,1.12))}
+body.txt-grande .rt-j,body.txt-grande .rt-s{font-size:calc(max(1.02cqw,9.5px)*var(--g1,1.22))}
+body.txt-grande .rt-vacia{font-size:calc(max(1.9cqw,14px)*var(--g2,1.12))}
+body.txt-grande .rd-a .rd-cabecera small{font-size:calc(max(1cqw,9px)*var(--g1,1.22))}
+body.txt-grande .rd-a .rd-precio span{font-size:calc(max(.95cqw,8px)*var(--g1,1.22))}
+body.txt-grande .rd-a .rd-precio b{font-size:calc(max(1.75cqw,11px)*var(--g2,1.12))}
+body.txt-grande .rd-dato b{font-size:calc(max(1.8cqw,14px)*var(--g2,1.12))}
+body.txt-grande #ui .rd-dato .tenue{font-size:calc(max(1.02cqw,9.5px)*var(--g1,1.22))}
+body.txt-grande .rd-b .rd-num{font-size:calc(max(1.1cqw,9.5px)*var(--g1,1.22))}
+body.txt-grande .rd-b .rd-cartel p{font-size:calc(max(1.12cqw,9.5px)*var(--g1,1.22))}
+body.txt-grande .rd-b .rd-recomp span{font-size:calc(max(1.1cqw,9.5px)*var(--g1,1.22))}
+body.txt-grande #ui .rd-b .rd-quien .tenue{font-size:calc(max(1.2cqw,10.5px)*var(--g1,1.22))}
+body.txt-grande .rd-c .rd-carta.cd p{font-size:calc(max(1.75cqw,12px)*var(--g2,1.12))}
+body.txt-grande .rd-c .rd-carta i{font-size:calc(max(.98cqw,9px)*var(--g1,1.22))}
+body.txt-grande .rd-c .rd-carta b{font-size:calc(max(2cqw,14px)*var(--g2,1.12))}
+body.txt-grande .rf-cuentas div{font-size:calc(max(1.35cqw,11.5px)*var(--g1,1.22))}
+body.txt-grande .rf-cuentas i{font-size:calc(max(1.1cqw,10px)*var(--g1,1.22))}
+body.txt-grande .rf-cuentas b{font-size:calc(max(2.2cqw,16px)*var(--g2,1.12))}
+body.txt-grande .rf-total p{font-size:calc(max(2.4cqw,16px)*var(--g2,1.12))}
+@container (max-width:900px){
+body.txt-grande .rd-pie .rd-nota{font-size:calc(10.5px*var(--g1,1.22))}
+}

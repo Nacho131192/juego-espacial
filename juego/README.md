@@ -49,6 +49,8 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/tinta-combate.js` | Lo que da aire de cómic al combate: ribetes, explosiones, rótulos y salpicaduras |
 | `js/poses.js` | Atacar, recibir un golpe y morir: busca el esqueleto en las piezas de cada personaje y las gira |
 | `js/impacto.js` | Que los golpes pesen: parada de unas centésimas, empujón de la imagen y vibración (móvil y mando) |
+| `js/reto-dia.js` | El reto del día: qué toca, el azar con semilla, el legado neutro, los puntos y el envío a la tabla |
+| `js/reto-pantallas.js` | Las pantallas del reto: la portada con la tabla y el final con las cuentas |
 | `js/tinta-momentos.js` | Losas, rayos y títulos a lo grande; la presentación de los jefes y el barrido entre pantallas |
 | `js/cartas.js` | Subir de nivel: cartas con rareza, ramas y evoluciones de las armas y mejoras de habilidad |
 | `js/terreno.js` | Terreno de los combates a pie: sólidos, bidones, cristales y membranas, con sus dibujos por escenario |

@@ -29,12 +29,12 @@ function textoNube(){if(!SES)return'Sin sesión: se guarda solo en este disposit
 /* llamada desde estado.js en cada guardado local */
 function nubeCambio(){ponMarca(Date.now());if(!SES)return;clearTimeout(_subirT);_subirT=setTimeout(()=>nubeSubir(),1200)}
 async function nubeSubir(keepalive){if(!SES)return false;clearTimeout(_subirT);_subirT=null;estadoNube('subiendo');
- try{await rpc('cv_guardar',{p_token:SES.token,p_partida:leer(K_PARTIDA,null),p_legado:LEG,p_opciones:OPC,p_marca:marcaLocal()},keepalive);estadoNube('ok');return true}
+ try{await rpc('cv_guardar',{p_token:SES.token,p_partida:leer(K_PARTIDA,null),p_legado:legadoReal(),p_opciones:OPC,p_marca:marcaLocal()},keepalive);estadoNube('ok');return true}
  catch(e){if(e.message==='sesion')cerrarSesionLocal(TXT_ERR.sesion);else estadoNube('error');return false}}
 /* si se cierra la pestaña con un guardado pendiente, se manda ya */
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&_subirT)nubeSubir(true)});
 
-function aplicarNube(d){
+function aplicarNube(d){LEG_REAL=null;
  if(d.partida)escribir(K_PARTIDA,d.partida);else borrarPartidaSinAviso();
  LEG=Object.assign(LEG_NUEVO(),d.legado||{});escribir(K_LEGADO,LEG);
  if(d.opciones){OPC=Object.assign(OPC,d.opciones);escribir(K_OPC,OPC)}

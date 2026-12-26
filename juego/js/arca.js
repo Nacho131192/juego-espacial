@@ -85,7 +85,7 @@ function cambiaLlave(v){if(P)P.llave=Math.max(0,Math.min(LLAVE_MAX,llave()+v))}
 /* las puertas precursoras: rutas cerradas con la marca de un fragmento. Nunca la única salida de un destino */
 const FRAGS=['zumbido','reflejo','eco'];
 function ponPuertas(M){const sal=id=>M.enl.filter(l=>l[0]===id&&!(l[4]&&l[4].puerta));
- const cand=M.enl.filter(l=>!l[2]&&M.nodos[l[1]].tipo!=='jefe'&&M.nodos[l[0]].tipo!=='jefe').sort(()=>Math.random()-.5);let k=0;
+ const cand=barajar(M.enl.filter(l=>!l[2]&&M.nodos[l[1]].tipo!=='jefe'&&M.nodos[l[0]].tipo!=='jefe'));let k=0;
  for(const l of cand){if(k>=3)break;if(sal(l[0]).length<2)continue;marcasRuta(l).puerta=FRAGS[k%3];M.nodos[l[1]].trasPuerta=1;k++}}
 const rutaPuerta=(a,b)=>P.mapa.enl.find(l=>l[0]===a&&l[1]===b);
 const rutaVisibleArc=l=>!(l[4]&&l[4].puerta&&!l[4].abierta);
@@ -102,7 +102,7 @@ function clickPuerta(n){const l=rutaPuerta(P.nodo,n.id);if(!l||!l[4]||!l[4].puer
 /* llegar detrás de una puerta: lo que guardaron los precursores */
 function premioPuerta(msgs,n){if(n&&n.trasPuerta&&!n.premio){n.premio=1;dar(P,{cr:40+rnd(30),artefactos:1});msgs.push('Detrás de la puerta, un cofre precursor: créditos y un artefacto.')}}
 /* los controles de la Armada: dos o tres en columnas distintas */
-function destinosArc(nodos){const cols=[1,2,3,4,5,6].sort(()=>Math.random()-.5),k=2+(Math.random()<.5?1:0);let n=0;
+function destinosArc(nodos){const cols=barajar([1,2,3,4,5,6]),k=2+(Math.random()<.5?1:0);let n=0;
  for(const c of[...cols,...cols]){if(n>=k)break;const L=nodos.filter(q=>q.col===c&&['mercante','pecio','evento','tormenta','patrulla'].includes(q.tipo));if(L.length){pick(L).tipo='control';n++}}}
 Object.assign(LLEGADAS,{control:(n,av)=>{const s=P.sector,peaje=50+20*s,img=ICONOS_MAPA&&ICONOS_MAPA.control;
  nodoOpciones(n,av,'CONTROL','#c9a227','Control de la Armada','Una corbeta de guardia y dos fragatas cierran el paso. «Por orden del almirante Hask, toda nave que se acerque al Arca será inspeccionada».',[
@@ -345,7 +345,7 @@ const ICO_CETRO=()=>[['p',[3,13,7,13,8,19,4,19],'#3e2c22'],['r',4,10,12,4,K1],..
 function otroDestino(M,l){const d=M.nodos[l[1]],ya=M.enl.filter(q=>q[0]===l[0]).map(q=>q[1]);
  const L=M.nodos.filter(n=>n.col===d.col&&n.id!==d.id&&n.tipo!=='jefe'&&!ya.includes(n.id));return L.length?pick(L).id:null}
 function giroAnillos(msgs){const M=P.mapa,col=M.nodos[P.nodo].col;M.giro=(M.giro||0)+1;
- if(M.giro%2===1){const cand=M.enl.filter(l=>!(l[4]&&l[4].puerta)&&!l[2]&&M.nodos[l[0]].col>col&&M.nodos[l[0]].tipo!=='jefe'&&M.nodos[l[1]].tipo!=='jefe').sort(()=>Math.random()-.5);let k=0;
+ if(M.giro%2===1){const cand=barajar(M.enl.filter(l=>!(l[4]&&l[4].puerta)&&!l[2]&&M.nodos[l[0]].col>col&&M.nodos[l[0]].tipo!=='jefe'&&M.nodos[l[1]].tipo!=='jefe'));let k=0;
   for(const l of cand){if(k>=3)break;if(otroDestino(M,l)!=null){marcasRuta(l).gira=1;k++}}
   if(k)msgs.push('Los anillos empiezan a girar: las rutas que brillan en oro cambiarán de destino en el próximo salto.')}
  else{let k=0;for(const l of M.enl)if(l[4]&&l[4].gira){const d=otroDestino(M,l);if(d!=null){l[1]=d;k++;M.giros=(M.giros||0)+1}l[4].gira=0}
@@ -570,7 +570,7 @@ GANCHOS.push({actualiza(){if(!C.cfg||!C.cfg.cerradura||!C.pl)return;const f=C.cf
 /* ---------- todos los perseguidores a la vez: emboscadas con dos facciones, que a veces se pelean entre ellas ---------- */
 const FAC_EN={armada:{caza:1.2,caza2:.6,fragluz:.4},piratas:{fragata:.3,minador:.4,kami:.5},comprador:{navecaz:.9}};
 const FAC_N={armada:'la Armada de Hask',piratas:'los piratas de Ojo Rojo',comprador:'los cazadores del Comprador'},FAC_RINA={armada:'caza',piratas:'caza2',comprador:'navecaz'};
-function emboscadaTodos(){const F=Object.keys(FAC_EN).sort(()=>Math.random()-.5).slice(0,2),en={};for(const f of F)for(const[k,v]of Object.entries(FAC_EN[f]))en[k]=(en[k]||0)+v;
+function emboscadaTodos(){const F=barajar(Object.keys(FAC_EN)).slice(0,2),en={};for(const f of F)for(const[k,v]of Object.entries(FAC_EN[f]))en[k]=(en[k]||0)+v;
  const rina=Math.random()<.34;return{en,titulo:rina?'¡'+FAC_N[F[0]][0].toUpperCase()+FAC_N[F[0]].slice(1)+' contra '+FAC_N[F[1]]+'!':'¡'+FAC_N[F[0]][0].toUpperCase()+FAC_N[F[0]].slice(1)+' y '+FAC_N[F[1]]+'!',armada:F.includes('armada')?1:0,rina:rina?F:null}}
 /* en la riña, cada disparo quita una parte fija de la vida del blanco: así ningún bando arrasa al otro en dos segundos
    solo por tener naves más duras, y la riña dura lo que debe (hasta 7 s, o hasta que te acerques) */

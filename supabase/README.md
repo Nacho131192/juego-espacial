@@ -11,4 +11,12 @@ El juego guarda siempre en el navegador. Si el jugador entra con usuario y contr
 
 Para ver las cuentas y partidas: panel de Supabase > Table Editor > esquema `cv`.
 
-El SQL aplicado está en `migracion.sql`.
+El SQL aplicado está en `migracion.sql` y, después, `reto.sql`.
+
+## El reto del día
+- Tabla `cv.retos`: una fila por cuenta y día. Se llega a ella solo con tres funciones: `cv_reto_empezar` (gasta el intento), `cv_reto_acabar` (lo cierra) y `cv_reto_tabla` (los 50 primeros de un día; no pide cuenta).
+- El día cambia a medianoche en la España peninsular. Un intento empezado antes se puede acabar hasta las seis.
+- El juego manda lo que ha pasado (combates, bajas, objetivos, tiempo…) y los puntos los calcula `cv.puntos_reto`, con la misma cuenta que `PUNTOS` en `juego/js/reto-dia.js`. Una prueba automática comprueba que no se separan: si se cambia una, hay que cambiar la otra.
+- Se rechaza lo que no cabe en una partida (más de 60 bajas por combate, más tiempo de pelea del que ha pasado…). No evita que alguien se invente un resultado creíble: el juego se ejecuta en el navegador de cada uno.
+- Lo único que se ve de cada jugador es su nombre de usuario. Para quitar a alguien de la tabla: `delete from cv.retos where jugador_id = (select id from cv.jugadores where usuario = '…');`
+- El plan gratuito de Supabase detiene el proyecto si pasa una semana sin uso; se reactiva desde su panel.

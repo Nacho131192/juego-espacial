@@ -14,7 +14,9 @@ const sonBoton=b=>{const k=SON_BOTON[b.dataset.a];return k===undefined?'click':k
 UI.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&b.disabled){audio();sfx('error')}},true);
 /* pasar el ratón o el foco por encima: un roce, muy bajo */
 let focoS=null;for(const ev of['pointerover','focusin'])UI.addEventListener(ev,e=>{if(ev==='pointerover'&&e.pointerType!=='mouse')return;const b=e.target.closest('button');if(!b||b===focoS)return;focoS=b;if(!b.disabled&&AC)sfx(b.classList.contains('carta-niv')?'carta':'foco')});
-UI.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b._toque&&performance.now()-b._toque<900)return;audio();sfx(sonBoton(b));const f=ACC[b.dataset.a];f&&f(b.dataset.v,b)});
+/* lo que hace un botón. El reto del día lo envuelve para que la suerte de cada decisión sea la misma para todos */
+let accionMenu=(f,b)=>f(b.dataset.v,b);
+UI.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b._toque&&performance.now()-b._toque<900)return;audio();sfx(sonBoton(b));const f=ACC[b.dataset.a];f&&accionMenu(f,b)});
 /* botones de combate (habilidad, Pulso): en táctil saltan al apoyar el dedo, para poder usarlos sin soltar el mando
    (el móvil no da «clic» si hay otro dedo en la pantalla); el clic que llega después se ignora */
 UI.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const b=e.target.closest('.hab[data-a]');if(!b||b.disabled)return;e.preventDefault();b._toque=performance.now();audio();sfx('click');const f=ACC[b.dataset.a];f&&f(b.dataset.v,b)});
@@ -32,12 +34,12 @@ function barraSup(){return barraRec()}
 function irTitulo(){CAMP_FIJA=null;escena='titulo';C=null;const hp=hayPartida(),gp=hp?leer(K_PARTIDA,null):null,sec=gp&&gp.sector&&secDe(gp.sector,gp),G=LEG.ganadas||{};
  const op=(a,t,on,em='',cls='')=>`<button class="ini-op${on?' on':''}${cls?' '+cls:''}" data-a="${a}">${t}${em?`<em>${em}</em>`:''}</button>`,cif=(v,t)=>`<span><b>${v}</b> ${t}</span>`;
  render(`<div id="inicio" class="k"><h1 class="jt"><small>La sombra del</small><b>Leviatán</b></h1>
-  <nav class="ini-menu">${hp?op('cont','Continuar',1,sec?`Sector ${ROMANOS[gp.sector]} · ${sec.n}`:''):''}${op('nueva','Nueva partida',!hp)}${op('legado','Legado')}${op('bitacora','Bitácora')}${op('ayuda','Cómo se juega')}${op('opc','Opciones')}</nav>
+  <nav class="ini-menu">${hp?op('cont','Continuar',1,sec?`Sector ${ROMANOS[gp.sector]} · ${sec.n}`:''):''}${op('nueva','Nueva partida',!hp)}${typeof irReto==='function'?op('reto','Reto del día',0,retoLema()):''}${op('legado','Legado')}${op('bitacora','Bitácora')}${op('ayuda','Cómo se juega')}${op('opc','Opciones')}</nav>
   <div class="ini-pie"><span class="ini-caras" title="Campañas ganadas">${CAMPS_TINTA.map(c=>`<i${G[c]?` style="background:${ACENTOS[c][0]}"`:''}></i>`).join('')}</span>${G.arca?`<span class="carta-dorada">La llave entera, ${(LEG.finales||{}).arca==='cruzar'?'cruzaste la puerta':'sellaste la puerta'}</span>`:''}${cif(LEG.renombre,'renombre')}${cif(LEG.rec.partidas,LEG.rec.partidas===1?'partida':'partidas')}${cif(LEG.rec.victorias,LEG.rec.victorias===1?'victoria':'victorias')}<span class="ini-rango">${RANGOS[rangoAct()].n}</span>
    <span class="ini-nube"><span class="estado-cuenta">${SES?SES.usuario:'Sin sesión'}</span><span class="cuenta-txt" id="nubeEst">${textoNube()}</span></span><button class="ini-cuenta solo-tactil" data-a="full">Pantalla completa</button><button class="ini-cuenta" data-a="cuenta">${SES?'Cuenta':'Entrar o registrarse'}</button></div>
   <span class="ini-ver">Versión ${VERSION}${typeof abrirRevisionCine==='function'?'<button class="ini-rev" data-a="revcine">Revisar cinemáticas</button>':''}</span></div>`,
  {cont:()=>{cargar();cambiaHabGen();prepararPartida();continuarPartida()},nueva:()=>{if(hayPartida()){modal(`<h3>¿Empezar de cero?</h3><p class="dim">Hay una partida en curso. Si empiezas otra, se pierde.</p><div class="fila"><button class="mal" data-a="si">Sí, empezar otra</button><button class="sec" data-a="no">Cancelar</button></div>`,{si:()=>{borrarPartida();irNueva()},no:cerrarModales})}else irNueva()},
-  legado:irLegado,bitacora:()=>irBitacora(),ayuda:irAyuda,opc:()=>irOpciones(irTitulo),full:pantallaCompleta,cuenta:irCuenta,revcine:()=>abrirRevisionCine()})}
+  reto:()=>irReto(),legado:irLegado,bitacora:()=>irBitacora(),ayuda:irAyuda,opc:()=>irOpciones(irTitulo),full:pantallaCompleta,cuenta:irCuenta,revcine:()=>abrirRevisionCine()})}
 
 /* ================= NUEVA PARTIDA ================= */
 let selCap='varo',selNave='mula';
@@ -148,7 +150,7 @@ function pintarMapa(){const M=P.mapa,cur=M.nodos[P.nodo],vec=vecinos(P.nodo),sel
    diario:()=>modal(`<span class="tag">DIARIO DE A BORDO</span><h3>Últimas entradas</h3><div class="col">${P.diario.slice(0,12).map(t=>`<span class="nota">· ${t}</span>`).join('')||'<span class="nota">Aún no hay nada escrito.</span>'}</div><button data-a="ok">Cerrar</button>`,{ok:cerrarModales})},menuPausa)}
 function mapaClick(x,y){const n=nodoEn(x,y);if(n&&vecinos(P.nodo).includes(n.id)){mapaSel=n.id;sfx('mapaNodo');sfx('dibuja');pintarMapa()}else if(n)ganchoSec('clickBloqueado',n)}
 function menuPausa(){modal(`<h3>Menú</h3><span class="nota">La partida se guarda sola en cada salto.</span><button data-a="seguir">Seguir jugando</button><button class="sec" data-a="opc">Opciones</button><button class="sec" data-a="ayuda">Cómo se juega</button>${DIF_K.indexOf(P.dif||'capitan')>0?`<button class="sec" data-a="difi">Dificultad: ${dif().n}</button>`:''}<button class="sec" data-a="salir">Guardar y salir al título</button><button class="mal" data-a="rendir">Abandonar la partida</button>`,
- {seguir:cerrarModales,opc:()=>irOpciones(irMapa),ayuda:()=>irAyuda(irMapa),difi:()=>{cerrarModales();irDificultad()},salir:()=>{guardar();irTitulo()},rendir:()=>{cerrarModales();modal(`<h3>¿Abandonar?</h3><p class="dim">La partida termina y cobras el renombre conseguido hasta ahora.</p><div class="fila"><button class="mal" data-a="si">Abandonar</button><button class="sec" data-a="no">No</button></div>`,{si:()=>irFin(false),no:cerrarModales})}},'modal panel menu')}
+ {seguir:cerrarModales,opc:()=>irOpciones(irMapa),ayuda:()=>irAyuda(irMapa),difi:()=>{cerrarModales();irDificultad()},salir:()=>{guardar();irTitulo()},rendir:()=>{cerrarModales();modal(`<h3>¿Abandonar?</h3><p class="dim">${P.dia?'El reto termina aquí, con los puntos que lleves.':'La partida termina y cobras el renombre conseguido hasta ahora.'}</p><div class="fila"><button class="mal" data-a="si">Abandonar</button><button class="sec" data-a="no">No</button></div>`,{si:()=>irFin(false),no:cerrarModales})}},'modal panel menu')}
 
 /* ================= LLEGADA A UN NODO ================= */
 function llegarNodo(msgs=[]){escena='mapa';const n=P.mapa.nodos[P.nodo],pend=P.pendiente||{};pintarMapa();
@@ -166,7 +168,7 @@ function llegarNodo(msgs=[]){escena='mapa';const n=P.mapa.nodos[P.nodo],pend=P.p
  if(n.tipo==='jefe'&&ganchoSec('llegaJefe',n,avisos))return;
  const T2=TIPOS[n.tipo],cfg=combateDe(n.tipo,P.sector);ganchoSec('ajustaCombate',cfg,n);if(n.cond)aplicaCondicion(cfg,n.cond);const ct=(P.contratos||[]).find(k=>k.tipo==='caza'&&k.nodo===n.id);if(ct)cfg.blanco=ct.blanco;
  const img=n.tipo==='jefe'?im(big(spr[secDe(P.sector).jefe][0],120,90),14):im(big(iconosMapa()[n.tipo],60),7);
- modal(`${avisos}<div class="fila" style="align-items:flex-start">${img}<div class="col" style="flex:1"><span class="tag" style="color:${T2.col}">${T2.t}</span><h3>${cfg.titulo}</h3><span class="nota">${T2.d}</span>
+ modal(`${avisos}<div class="fila" style="align-items:flex-start">${img}<div class="col" style="flex:1"><span class="tag" style="color:${T2.col}">${T2.t}</span><h3>${cfg.titulo}</h3><span class="nota">${n.tipo==='jefe'&&P.dia?'El final del reto. Si ganas, sumas el casco, la vida y la rapidez.':T2.d}</span>
   <span class="nota">${{A:'Combate a pie con tu tripulación.',B:'Duelo de naves: usa tu casco, tus armas de nave y tus cazas.',C:'Combate a pie en la superficie. Cuidado con los géiseres.'}[cfg.modo]} ${cfg.jefe?'':cfg.oleadas+' oleadas.'}</span></div></div>${cfg.cond?htmlCond(cfg.cond):''}
   <div class="fila"><button data-a="ir">${n.tipo==='jefe'?'Enfrentarse al jefe':cfg.modo==='B'?'Entrar en combate':'¡Al abordaje!'}</button>${n.tipo!=='jefe'?`<button class="sec" data-a="pasar">Pasar de largo (${costePasar(n,cfg).txt})</button>`:''}</div>`,
   {ir:()=>combatir(cfg,r=>tras(n,r)),pasar:()=>{const c=costePasar(n,cfg);c.pagar();n.hecho=1;P.pendiente=null;nota('Pasas de largo: '+T2.n.toLowerCase()+' ('+c.txt+').');guardar();cerrarModales();irMapa()}})}
@@ -296,9 +298,9 @@ function abrirEvento(n,avisos=''){if(!n.ev){P.flags=P.flags||{};const ok=EVENTOS
 
 /* ================= ESTACIÓN ================= */
 function stockEstacion(n){if(n.stock)return n.stock;const s=[];const armas=armasLibres(),objs=Object.keys(OBJETOS);
- const mez=a=>[...a].sort(()=>Math.random()-.5);mez(armas).slice(0,3).forEach(id=>s.push({k:'arma',id,t:P.sector>1&&Math.random()<.3?2:1}));mez(objs).slice(0,3).forEach(id=>s.push({k:'obj',id}));
+ const mez=a=>barajar([...a]);mez(armas).slice(0,3).forEach(id=>s.push({k:'arma',id,t:P.sector>1&&Math.random()<.3?2:1}));mez(objs).slice(0,3).forEach(id=>s.push({k:'obj',id}));
  if(reto()==='acero')mez(armas.filter(id=>(ARMAS[id].et||[]).includes('filo'))).slice(0,2).forEach(id=>s.push({k:'arma',id,t:1}));
- ganchoCamp('stock',s);const fin=surtidoReto(s);n.stock=fin;n.recl=Object.keys(TRIPS).filter(k=>!TRIPS[k].leg&&!P.trip.some(c=>c.id===k)).sort(()=>Math.random()-.5).slice(0,2);n.vet=vetPara(P);guardar();return fin}
+ ganchoCamp('stock',s);const fin=surtidoReto(s);n.stock=fin;n.recl=barajar(Object.keys(TRIPS).filter(k=>!TRIPS[k].leg&&!P.trip.some(c=>c.id===k))).slice(0,2);n.vet=vetPara(P);guardar();return fin}
 const precioItem=it=>Math.round((it.k==='arma'?ARMAS[it.id].precio*(it.t===2?2.2:1):OBJETOS[it.id].precio)*(1+.15*(P.sector-1))*precioMod(P));
 function puedeArma(id,t){const a=P.cap.armas;if(a.length<capArmas(P))return true;return a.some(x=>x.id===id&&x.t===t&&t<3)}
 const etiq=id=>(ARMAS[id].et||[]).map(t=>`<span class="tag et"><i style="background:${ETIQ[t].col};color:${ETIQ[t].col}"></i>${ETIQ[t].n.toUpperCase()}</span>`).join(' ');
@@ -520,6 +522,7 @@ const AYUDA={
   ['Lo que se intuye','Dos columnas por delante se ve si hay combate, tienda o suceso. Con un motor mejor sabes también qué es exactamente.'],
   ['Destinos','Mercantes, pecios y planetas dan combate y botín. Las estaciones venden, reparan y contratan. También hay tormentas, mercado negro, astilleros, refugios, élites, arenas y más, cada uno con sus decisiones.'],
   ['Contratos y reputación','Acepta encargos en las estaciones. Mercantes, piratas y Armada recuerdan lo que haces: cambian precios, refugios y patrullas.'],
+  ['Reto del día','Cada día, un viaje de un solo sector con el mismo capitán, la misma nave, la misma carta y la misma suerte para todo el mundo, sin las ventajas de tu legado. El primer intento va a la tabla; después puedes practicar. Suman los combates, las bajas (hasta sesenta por combate), los objetivos, el lugarteniente y el jefe y, si lo vences, el casco, la vida y la rapidez. Dejar un combate a medias y repetirlo resta, cada vez más.'],
   ['Si caes','La partida termina, pero el renombre que ganaste se queda en tu legado. La partida se guarda sola en cada salto.']]],
  com:['Combate','Armas, nave y habilidades',[
   ['Controles','WASD o flechas, o mantén pulsado el ratón. En el móvil, arrastra el dedo por la imagen o el círculo de la izquierda para moverte, y toca el botón amarillo para la habilidad; en Opciones se cambian de lado. También con mando: conéctalo y pulsa un botón. Las teclas se cambian en Opciones. Tus armas disparan solas al enemigo más cercano.'],
@@ -584,7 +587,7 @@ function irCuenta(){cerrarModales();
   <span class="nota" id="nubeEst">${textoNube()}</span><div class="fila"><button data-a="sinc">Sincronizar ahora</button><button class="sec" data-a="salir">Cerrar sesión</button><button class="sec" data-a="vol">Volver</button></div>`,
   {sinc:async(v,b)=>{b.disabled=true;const cambio=await nubeAlArrancar();b.disabled=false;toast(cambio?'Cargada la partida más reciente de la nube.':NUBE_EST==='ok'?'Todo sincronizado.':'No hay conexión con el servidor.');if(cambio)irTitulo()},
    salir:async()=>{await nubeSalir();toast('Sesión cerrada. Tu progreso sigue en este dispositivo y en la nube.');irTitulo()},vol:cerrarModales});alEsc=cerrarModales;return}
- const d=modal(`<span class="tag cy">GUARDADO EN LA NUBE</span><h3>Entrar o crear cuenta</h3><p class="dim">Con una cuenta puedes jugar la misma partida en el portátil, el ordenador y el móvil. Sin cuenta se guarda solo en este dispositivo.</p>
+ const d=modal(`<span class="tag cy">GUARDADO EN LA NUBE</span><h3>Entrar o crear cuenta</h3><p class="dim">Con una cuenta puedes jugar la misma partida en el portátil, el ordenador y el móvil, y salir en la tabla del reto del día (los demás ven tu usuario). Sin cuenta se guarda solo en este dispositivo.</p>
   <form class="col" id="fcuenta" autocomplete="on"><label class="campo">Usuario<input name="usuario" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false" required></label>
   <label class="campo">Contraseña<input name="clave" type="password" autocomplete="current-password" maxlength="72" required></label>
   <span class="nota">Usuario: de 3 a 20 letras sin tilde, números o «_». Contraseña: al menos 6 caracteres. No hay forma de recuperarla: apúntala.</span>
