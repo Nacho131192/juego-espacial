@@ -9,8 +9,7 @@ Plan completo en [plan-mejoras.md](plan-mejoras.md). Las ocho fases están hecha
 - el mando de verdad (se ha probado con uno simulado) y las bandas en un móvil de verdad;
 
 ## Hecho: el reto del día con tabla común (0.69.0)
-Un viaje de un solo sector, igual para todo el mundo, que cambia a medianoche (`js/reto-dia.js`, `js/reto-pantallas.js`, `supabase/reto.sql`). El primer intento va a la tabla; después, práctica. **Queda**:
-- que Nacho elija la portada (`RETO_V`: `a` portada de cómic, `b` «Se busca», `c` tablero) y borrar las otras dos;
+Un viaje de un solo sector, igual para todo el mundo, que cambia a medianoche (`js/reto-dia.js`, `js/reto-pantallas.js`, `supabase/reto.sql`). La portada es el cartel de «Se busca» que eligió Nacho; las otras dos (portada de cómic y tablero) están en la 0.69.0. El primer intento va a la tabla; después, práctica. **Queda**:
 - ver con gente de verdad si los puntos están bien repartidos y si algún día sale injugable;
 - si se suman trampas, guardar más datos de cada partida para revisarlas a mano.
 

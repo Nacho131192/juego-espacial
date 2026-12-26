@@ -1745,6 +1745,11 @@ const PRUEBAS={
   /* el servidor rechaza la sesión caducada sin gastar nada, y el título ofrece el reto */
   await p.click('[data-a="tit"]');await esperar(200);afirmar(/puntos/.test(await p.textContent('[data-a="reto"]')),'el título no enseña tu marca');return p},
 
+ 'quien se salta el prólogo ve los consejos de la carta nada más llegar, aunque haya una cinemática por medio':async b=>{const p=await abrir(b);await p.click('[data-a="nueva"]');await p.click('[data-a="sig"]');await p.click('[data-a="zarpar"]');await p.click('[data-a="sin"]');await esperar(900);
+  /* salta todo lo que salga: la película del prólogo, la de la campaña y el capítulo del capitán */
+  const t0=Date.now();let v='';while(Date.now()-t0<20000&&!v){v=await p.evaluate(()=>{const c=document.querySelector('#consejo p');if(c)return c.textContent;const s=[...document.querySelectorAll('.charla [data-c=saltar],button')].find(b=>/^Saltar/.test(b.textContent.trim())&&b.getClientRects().length);if(s)s.click();return''});await esperar(250)}
+  afirmar(/mapa del sector/.test(v),'en la carta no sale ningún consejo');return p},
+
  'sin escenas de historia se llega igual al jefe':async b=>{const p=await abrir(b);const r=await p.evaluate(()=>{OPC.dialogos=false;OPC.consejos=false;LEG.prologo=1;const mal=[];for(const c of Object.keys(CAMP_DATOS)){nuevaPartida('varo','mula',{campana:c});prepararPartida();P.nodo=P.mapa.jefe;P.pendiente={nodo:P.nodo};try{llegarNodo();if(!UI.querySelector('.capa button'))mal.push(c+': no sale nada')}catch(e){mal.push(c+': '+e.message)}cerrarModales()}return mal});afirmar(!r.length,r.join(' · '));return p},
 
  'prólogo: se juega con cualquier capitán y carguero, y en el móvil':async b=>{let p=await abrir(b);

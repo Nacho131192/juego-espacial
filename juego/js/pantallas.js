@@ -111,7 +111,7 @@ function prepararPartida(){registrarCap(P.cap.id);registrarNave();P.trip.forEach
 function continuarPartida(){if(P.pendiente)llegarNodo();else irMapa()}
 
 /* ================= MAPA ================= */
-function irMapa(){if(escena!=='mapa')sfx('mapa');escena='mapa';mapaSel=null;pintarMapa();pideLamina(estacionDe().img);setTimeout(()=>escena==='mapa'&&consejosMapa(),400);setTimeout(subidaInicial,300);setTimeout(ramasPendientes,900)}
+function irMapa(){if(escena!=='mapa')sfx('mapa');escena='mapa';mapaSel=null;pintarMapa();pideLamina(estacionDe().img);setTimeout(consejosMapa,400);setTimeout(subidaInicial,300);setTimeout(ramasPendientes,900)}
 /* Instructor de abordaje: el capitán zarpa en nivel 2 y elige su mejora en cuanto llega al mapa (sin nada más abierto) */
 function subidaInicial(){if(!P||!P.subidaIni||escena!=='mapa')return;if(UI.querySelector('.capa')||(typeof CONSJ!=='undefined'&&CONSJ)){setTimeout(subidaInicial,700);return}
  P.subidaIni=0;sfx('nivel');

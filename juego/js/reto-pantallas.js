@@ -1,9 +1,8 @@
-/* La Sombra del Leviatán: las pantallas del reto del día (js/reto-dia.js): la portada con la tabla, y el final con las cuentas.
-   La portada tiene tres diseños en prueba (RETO_V: a portada de cómic · b cartel de «Se busca» · c tablero) */
-let RETO_V='a',retoVer='hoy';
+/* La Sombra del Leviatán: las pantallas del reto del día (js/reto-dia.js): el cartel de «Se busca» con la tabla, y el final con las cuentas */
+let retoVer='hoy';
 const milR=n=>Math.round(n).toLocaleString('es-ES').replace('-','−'),nomJefeR=Q=>{const s=CAMP_DATOS[Q.campana].sectores[0];return s.combJefe(1,s).titulo};
 /* «contra la capitana Ámbar» */
-const conArt=t=>t.replace(/^(La|El) /,x=>x.toLowerCase());
+const conArt=t=>/^(La|El|Las|Los) /.test(t)?t.charAt(0).toLowerCase()+t.slice(1):t;
 /* un dibujo sin el aire de alrededor, para que todos los jefes salgan igual de grandes */
 function recortaR(c){const r=c._r||1,w=c.width*r,h=c.height*r,d=c.getContext('2d').getImageData(0,0,w,h).data;let a=w,b=h,e=0,f=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){if(x<a)a=x;if(x>e)e=x;if(y<b)b=y;if(y>f)f=y}
  const[o,g]=cv2(Math.ceil((e-a+1)/r)+2,Math.ceil((f-b+1)/r)+2);g.imageSmoothingEnabled=false;g.drawImage(c,1-a/r,1-b/r);return o}
@@ -23,12 +22,15 @@ function htmlTablaR(d){const D=retoDatos[d],yo=SES&&SES.usuario;if(!D)return'<p 
 const cabTablaR=()=>{const h=RETO.hoy(),d=retoVer==='hoy'?h:RETO.diaAntes(h),D=retoDatos[d],n=D&&D.total;return`<div class="rt-cab"><button class="rt-dia${retoVer==='hoy'?' on':''}" data-a="dia" data-v="hoy">Hoy</button>${RETO.numero(h)>1?`<button class="rt-dia${retoVer==='ayer'?' on':''}" data-a="dia" data-v="ayer">Ayer</button>`:''}<span class="lbl">${n?n+(n===1?' ha terminado':' han terminado'):''}</span></div>`};
 const bloqueTablaR=()=>{const h=RETO.hoy(),d=retoVer==='hoy'?h:RETO.diaAntes(h);return`<div class="rt" id="rt">${cabTablaR()}${htmlTablaR(d)}</div>`};
 async function traeTablaR(){const h=RETO.hoy(),d=retoVer==='hoy'?h:RETO.diaAntes(h);try{const r=await RETO.tabla(d);retoDatos[d]=r;if(r.hoy!==h){irReto();return}}catch(e){retoDatos[d]={error:1}}pintaTablaR()}
-function pintaTablaR(){const q=document.getElementById('rt');if(!q)return;const t=q.querySelector('.rt-lista'),y=t?t.scrollTop:0;q.outerHTML=bloqueTablaR();const n=document.querySelector('#rt .rt-lista'),yo=n&&n.querySelector('.yo');if(n)n.scrollTop=y||(yo&&yo.offsetTop-n.offsetTop>n.clientHeight-30?yo.offsetTop-n.offsetTop-n.clientHeight/2:0)}
+function pintaTablaR(){const q=document.getElementById('rt'),m=document.getElementById('rdr');if(!q)return;if(m&&retoVer==='hoy')m.innerHTML=htmlMarcaR(RETO.hoy());const t=q.querySelector('.rt-lista'),y=t?t.scrollTop:0;q.outerHTML=bloqueTablaR();const n=document.querySelector('#rt .rt-lista'),yo=n&&n.querySelector('.yo');if(n)n.scrollTop=y||(yo&&yo.offsetTop-n.offsetTop>n.clientHeight-30?yo.offsetTop-n.offsetTop-n.clientHeight/2:0)}
+
+/* lo que pone al pie del cartel: la marca que hay que batir */
+const htmlMarcaR=d=>{const D=retoDatos[d],q=D&&D.tabla&&D.tabla[0];return q?`<span>Mejor marca de hoy</span><b>${milR(q.p)}</b>`:`<span class="sin">${D&&D.tabla?'Todavía no hay marca que batir':'Mejor marca de hoy'}</span>`};
 
 /* ---------- la portada ---------- */
 function irReto(){CAMP_FIJA=null;RETO.sale();escena='titulo';C=null;const d=RETO.hoy(),Q=RETO.retoDe(d),A=RETO.jugado(d),M=retoAMedias(),cap=CAPITANES[Q.cap],nave=SHIPS.find(s=>s.id===Q.nave),sec=CAMP_DATOS[Q.campana].sectores[0],jefe=nomJefeR(Q),hecho=A.p!=null,gastado=A.ini||A.visto;
  CAMP_FIJA=Q.campana;
- const fCap=im(copiaT(filoT(retratoCap(Q.cap,180),'#ffffff',5))),fNave=im(copiaT(filoT(imgNave(nave.id,null,96,144),'#ffffff',4))),fJefe=im(copiaT(filoT(recortaR(spr[sec.jefe][0]),RETO_V==='b'?'#050409':'#ffffff',sec.jefe==='faro'||spr[sec.jefe][0].height>90?3:2)));
+ const fCap=im(copiaT(filoT(retratoCap(Q.cap,180),'#ffffff',5))),fJefe=im(copiaT(filoT(recortaR(spr[sec.jefe][0]),'#050409',2)));
  const cond=Q.cond?RETOS[Q.cond]:null;
  /* qué se puede hacer: seguir, jugar el intento o practicar */
  const [acc,txt]=M?['seguir',M.dia.d===d?'Seguir el reto':'Seguir el de ayer']:!gastado?['jugar','Jugar mi intento']:['practicar','Practicar'];
@@ -36,23 +38,11 @@ function irReto(){CAMP_FIJA=null;RETO.sale();escena='titulo';C=null;const d=RETO
   :hecho&&A.env===0?`Tu intento: <b>${milR(A.p)} puntos</b>. Se enviará a la tabla en cuanto haya conexión.`
   :hecho&&A.env?`Tu intento: <b>${milR(A.p)} puntos</b>. No ha entrado en la tabla: ${A.env==='tarde'?'llegó después de las seis de la mañana':'el servidor no dio por buenas las cuentas'}.`
   :A.otro?'Gastaste el intento de hoy en otro aparato. Aquí puedes practicar.':A.visto?`Has jugado el de hoy sin cuenta${A.mejor?`: <b>${milR(A.mejor)} puntos</b>`:''}. Mañana puedes entrar en la tabla.`:SES?`Un intento y a la tabla, como <b>${SES.usuario}</b>. Después puedes practicar.`:'Un intento y a la tabla. Para salir en ella hace falta una cuenta.';
- const dato=(l,v,x='')=>`<div class="rd-dato"><span class="lbl">${l}</span><b>${v}</b>${x?`<span class="tenue">${x}</span>`:''}</div>`;
- const datos=dato('Nave',nave.n,nave.rasgo?nave.rasgo.v:'')+dato('Ruta',sec.n,'Un solo sector, con '+conArt(jefe)+' al final.')+dato('Condición',cond?cond.n:'Ninguna',cond?cond.d:'');
  const pie=`<div class="rd-pie"><button class="tecla" data-a="volver">Volver<span class="k2">Esc</span></button><p class="rd-nota">${nota}</p>${hecho?'<button class="tecla" data-a="copia">Copiar resultado</button>':''}<button class="tecla on" data-a="${acc}">${txt}<span class="k2">Intro</span></button></div>`;
- const queda=`<span class="rd-queda">Cambia en <b id="rdq">${faltaR()}</b></span>`;
- const V={
- /* a: la portada del cómic de hoy, con su número, su precio y su título */
- a:()=>`<div class="rd-port"><div class="rd-dibujo"><div class="rd-trama"></div><div class="rd-jefe">${fJefe}</div><div class="rd-cap">${fCap}</div><div class="rd-nave">${fNave}</div></div>
-   <div class="rd-cabecera"><span>Reto del día</span><i>Número ${Q.n}<small>${RETO.fecha(d)}</small></i></div><div class="rd-precio"><span>Precio</span><b>Un intento</b></div>
-   <h2 class="jt"><small>${cap.n}</small>contra ${conArt(jefe)}</h2></div>
-  <div class="rd-lado"><div class="rd-tit"><h3>La tabla</h3>${queda}</div>${bloqueTablaR()}<div class="rd-datos">${datos}</div></div>`,
- /* b: el jefe, en busca y captura; la tabla son los cazadores */
- b:()=>`<div class="rd-cartel"><span class="rd-num">Reto del día n.º ${Q.n} · ${RETO.fecha(d)}</span><h2>Se busca</h2><div class="rd-foto">${fJefe}</div><h3>${jefe}</h3><p>La última vez se dejó ver en ${conArt(sec.n)}. Cobra quien lo haga mejor, y solo hay un intento.</p><div class="rd-recomp"><span>Mejor marca de hoy</span><b>${(q=>q&&q.tabla&&q.tabla[0]?milR(q.tabla[0].p):'—')(retoDatos[d])}</b></div></div>
-  <div class="rd-lado"><div class="rd-quien"><div class="rd-mini">${fCap}</div><div><span class="lbl">Lo persigue</span><b>${cap.n}</b><span class="tenue">En la ${nave.n}${cond?`. ${cond.n}: ${cond.d.charAt(0).toLowerCase()+cond.d.slice(1)}`:'.'}</span></div></div><div class="rd-tit"><h3>Cazadores</h3>${queda}</div>${bloqueTablaR()}</div>`,
- /* c: el tablero: las cuatro cartas del día arriba y la tabla debajo, a todo lo ancho */
- c:()=>`<div class="rd-tit"><h2>Reto del día <em>${Q.n}</em></h2>${queda}</div>
-  <div class="rd-cartas"><div class="rd-carta">${fCap}<span><i>Capitán</i><b>${cap.n}</b></span></div><div class="rd-carta nv">${fNave}<span><i>Nave</i><b>${nave.n}</b></span></div><div class="rd-carta jf">${fJefe}<span><i>${sec.n}</i><b>${jefe}</b></span></div><div class="rd-carta cd"><p>${cond?cond.d:'Sin condiciones: hoy se juega limpio.'}</p><span><i>Condición</i><b>${cond?cond.n:'Ninguna'}</b></span></div></div>${bloqueTablaR()}`};
- render(`<div class="reto k rd-${RETO_V}">${V[RETO_V]()}${pie}</div>`,{volver:irTitulo,dia:v=>{retoVer=v;pintaTablaR();traeTablaR()},reintenta:()=>{delete retoDatos[d];pintaTablaR();traeTablaR()},copia:()=>copiaReto(d),
+ /* el jefe del día, en busca y captura; la tabla son los cazadores */
+ render(`<div class="reto k"><div class="rd-cartel"><span class="rd-num">Reto del día n.º ${Q.n} · ${RETO.fecha(d)}</span><h2>Se busca</h2><div class="rd-foto">${fJefe}</div><h3>${jefe}</h3><p>La última vez se dejó ver en ${/^(La|El|Las|Los) /.test(sec.n)?conArt(sec.n):'el '+sec.n}. Solo tienes un intento.</p><div class="rd-recomp" id="rdr">${htmlMarcaR(d)}</div></div>
+  <div class="rd-lado"><div class="rd-quien"><div class="rd-mini">${fCap}</div><div><span class="lbl">${cap.fem?'Cazadora':'Cazador'} del día</span><b>${cap.n}</b><span class="tenue"><em>Nave:</em> ${nave.n}.${nave.rasgo?` <i>${nave.rasgo.v}</i>`:''}</span>${cond?`<span class="tenue"><em>Condición:</em> ${cond.n.toLowerCase()}. ${cond.d}</span>`:''}</div></div>
+   <div class="rd-tit"><h3>Cazadores</h3><span class="rd-queda">Cambia en <b id="rdq">${faltaR()}</b></span></div>${bloqueTablaR()}</div>${pie}</div>`,{volver:irTitulo,dia:v=>{retoVer=v;pintaTablaR();traeTablaR()},reintenta:()=>{delete retoDatos[d];pintaTablaR();traeTablaR()},copia:()=>copiaReto(d),
   seguir:()=>RETO.sigue(),practicar:()=>RETO.zarpa(d,0),jugar:(v,b)=>juegaReto(d,b)},irTitulo);
  const on=UI.querySelector('.tecla.on');on&&on.focus({preventScroll:true});clearInterval(irReto.t);irReto.t=setInterval(()=>{const q=document.getElementById('rdq');if(!q){clearInterval(irReto.t);return}if(RETO.hoy()!==d){irReto();return}q.textContent=faltaR()},20000);
  traeTablaR();RETO.pendientes()}
@@ -64,7 +54,7 @@ async function juegaReto(d,b){if(!SES){sinTablaR(d,'¿Quieres salir en la tabla?
  try{const r=await RETO.pideIntento(d);if(r.ok){RETO.zarpa(d,1);return}toast('Ya gastaste el intento de hoy en otro aparato. Puedes practicar.');irReto()}
  catch(e){if(e.message==='sesion'){cerrarSesionLocal(TXT_ERR.sesion);irReto();return}if(e.message==='otro_dia'){retoDatos={};RETO.olvida();irReto();return}irReto();sinTablaR(d,'No hay conexión con la tabla','Sin conexión no se puede apuntar tu intento. Puedes esperar o jugarlo sin que cuente para la tabla de hoy.')}}
 /* el resultado, para pegarlo donde quieras */
-function copiaReto(d){const A=RETO.jugado(d),Q=RETO.retoDe(d),q=A.q||{},url=/^http/.test(location.protocol)?location.origin+location.pathname:'';const t=`La Sombra del Leviatán · Reto del día n.º ${Q.n}\n${CAPITANES[Q.cap].n} contra ${nomJefeR(Q)}\n${milR(A.p??A.mejor)} puntos${A.n?`, ${A.n}.º de ${A.t}`:''}${q.s?` · ${q.j?'jefe vencido':'caí antes del jefe'} · ${RETO.reloj(q.s)}`:''}${url?'\n'+url:''}`;
+function copiaReto(d){const A=RETO.jugado(d),Q=RETO.retoDe(d),q=A.q||{},url=/^http/.test(location.protocol)?location.origin+location.pathname:'';const t=`La Sombra del Leviatán · Reto del día n.º ${Q.n}\n${CAPITANES[Q.cap].n} contra ${conArt(nomJefeR(Q))}\n${milR(A.p??A.mejor)} puntos${A.n?`, ${A.n}.º de ${A.t}`:''}${q.s?` · ${q.j?'jefe vencido':'caí antes del jefe'} · ${RETO.reloj(q.s)}`:''}${url?'\n'+url:''}`;
  const ok=()=>toast('Resultado copiado: pégalo donde quieras.'),mal=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let v=0;try{v=document.execCommand('copy')}catch(e){}a.remove();v?ok():toast('Este navegador no deja copiar.')};
  try{navigator.clipboard.writeText(t).then(ok,mal)}catch(e){mal()}return t}
 

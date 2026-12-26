@@ -288,11 +288,13 @@ let CONS_ARMA=null;
 let CONSJ=null;
 const EN_BANDA={'#hhab':'.bn-hab','#hpos':'.bn-post'};
 /* consejos de la carta: el recorrido entero la primera vez; si ya lo viste, solo el del botón «Tu nave» */
-function consejosMapa(){consejos((LEG.consejos||[]).includes('mapa')?'botonNave':'mapa')}
+/* quien se salta el prólogo llega a la carta con una cinemática encima: se espera a que acabe */
+let esperaMapa=0;
+function consejosMapa(){clearTimeout(esperaMapa);if(escena==='transicion'){esperaMapa=setTimeout(consejosMapa,400);return}if(escena==='mapa')consejos((LEG.consejos||[]).includes('mapa')?'botonNave':'mapa')}
 /* cierra el consejo en pantalla; si se interrumpe (cambio de pantalla o ventana encima), vuelve a salir más adelante */
 function cerrarConsejo(){if(!CONSJ)return;const id=CONSJ.id;CONSJ.fin();LEG.consejos=(LEG.consejos||[]).filter(x=>x!==id)}
 function consejos(id,intento=0){if(OPC.consejos===false||!P)return;LEG.consejos=LEG.consejos||[];if(LEG.consejos.includes(id)||CONSJ)return;
- if(UI.querySelector('.capa')){if(intento<40){const e0=escena;setTimeout(()=>{if(escena===e0)consejos(id,intento+1)},500)}return}
+ if(UI.querySelector('.capa')){if(intento<240){/* dos minutos: puede haber una conversación entera delante */const e0=escena;setTimeout(()=>{if(escena===e0)consejos(id,intento+1)},500)}return}
  LEG.consejos.push(id);if(id==='mapa'&&!LEG.consejos.includes('botonNave'))LEG.consejos.push('botonNave');guardarLegado();const lista=CONSEJOS[id].filter(([d,,si])=>(!si||si())&&(!d||typeof d==='function'||UI.querySelector(d)));if(!lista.length)return;
  const pausado=escena==='combate'&&C&&C.estado==='jugando';if(pausado)C.estado='tutorial';
  const caja=document.createElement('div');caja.id='consejo';caja.className='globo';const res=document.createElement('div');res.id='resalte';JUEGO.append(res,caja);
