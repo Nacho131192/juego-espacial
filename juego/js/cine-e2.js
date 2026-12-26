@@ -6,7 +6,7 @@
    por capitán y una común para quien no la terminó). Zhe, si no recuperó la voz, la escribe con tiza en su pizarra.
    En la página de pruebas se fuerzan con ?final=cruzar|sellar&fin=0|1|2&voz=1. */
 (()=>{
-const{FW,FH,cl,lerp,ease,h2,ruido,fbm,figura,tinte,figTinte,sn,pisa}=CINE,{puente,comunes}=CINE.X,{comunesE,arcaDec,salaDec,hojaDec,camarote,CAR3,CARO,CARG,PU,ORO,VER,AZU,CIA,TRES,GUARD_GX:GX}=CINE.E;
+const{FW,FH,cl,lerp,ease,h2,ruido,fbm,figura,tinte,figTinte,sn,pisa}=CINE,{puente,comunes}=CINE.X,{comunesE,arcaDec,salaDec,hojaDec,camarote,CAR3,CARO,CARG,PU,ORO,VER,AZU,CIA,TRES,GUARD_GX:GX,GUARD_MANO}=CINE.E;
 const BLA='255,255,255';
 
 /* lo común a los finales: la sala, el capitán pequeño ante la puerta y la baliza */
@@ -88,10 +88,10 @@ function planosE4(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,pa
 
  /* P02 · las hojas se cierran: los glifos laten más deprisa, como si protestaran. El Guardián empuja una hoja con las dos manos */
  PL.push({n:'E4 P02 · Las hojas se cierran',dur:12.4,musica:0,mudo:[0,13],son:[[1,'puertaLejos'],[6.1,'fx_puerta'],[9.6,'golpeMetal']],ton:[[1,()=>{nota(41,0,8.6,.12,'sawtooth');nota(55,0,8.6,.07,'triangle')}],[9.6,()=>{campana(0,.16);golpe(.4)}]],
-  pre(){sala();guard(0);guard(2);capPuerta(1)},
-  dib(t){const d=sala(),ab=1-ease((t-1)/8.6),ce=t>9.6,gxG=lerp(GX,214,ease((t-.6)/2.6)),os=ease((t-9.6)/2.2);if(t>9.6&&t<10.2)sacudir(.16);
+  pre(){sala();guard(0);guard(4);capPuerta(1)},
+  dib(t){const d=sala(),ab=1-ease((t-1)/8.6),ce=t>9.6,emp=t>1.2&&t<11,/* se levanta, empuja (las manos van con el canto de la hoja, que se cierra hacia la derecha) y se yergue */xE=320-PU[2]/2*ab-5-GUARD_MANO,gxG=t<1.2?lerp(GX,xE,ease((t-.6)/.6)):lerp(xE,214,ease((t-11)/1.2)),os=ease((t-9.6)/2.2);if(t>9.6&&t<10.2)sacudir(.16);
    f.drawImage(d.im,0,0);puertaD(d,ab);enciende(d.glifos,i=>ce?.4*(1-os):.3+.5*Math.max(0,Math.sin(t*(2+t*.9)+i)));enciende(d.marco,i=>ce?0:.4*Math.max(0,Math.sin(t*(2+t*.9)+i*.5)));
-   guardian(gxG,d.suelo-4,t<.6?2:0,[0,0,0]);
+   guardian(gxG,d.suelo-4,t<.6?2:emp?4:0,[0,0,0]);
    f.fillStyle='#050408';f.fillRect(400,219,8,16);llave(404,226,3.4,3.84,.6);
    /* la última raya de luz cruza las losas hasta sus pies: con la sala a oscuras, a quien se ve es a quien cierra */
    if(!ce)suma(()=>{f.fillStyle=`rgba(255,246,220,${.16+.12*(1-ab)})`;f.beginPath();f.moveTo(316,d.yS);f.lineTo(324,d.yS);f.lineTo(470,272);f.lineTo(392,272);f.fill()});

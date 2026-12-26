@@ -1889,8 +1889,9 @@ const PRUEBAS={
   await p.evaluate(()=>irLegado('taq'));await pulsa('quitar','bicornio');afirmar(await lleva()==='tricornio,tricornio,gele','no se quita: '+await lleva());return p},
 
  'películas del Arca: el Guardián cabe en su lienzo en cada pose, Hask es de luz y al capitán se le ve cerrar la puerta':async b=>{const p=await abrir(b);
-  const r=await p.evaluate(async()=>{const e=[],E=CINE.E;for(let q=0;q<4;q++){const[x0,y0,x1,y1]=cajaPiezas(E.GUARD(q));if(x0<0||y0<0||x1>E.GUARD_W||y1>E.GUARD_H)e.push('la pose '+q+' se sale: '+[x0,y0,x1,y1].map(v=>v.toFixed(1)))}
+  const r=await p.evaluate(async()=>{const e=[],E=CINE.E;for(let q=0;q<5;q++){const[x0,y0,x1,y1]=cajaPiezas(E.GUARD(q));if(x0<0||y0<0||x1>E.GUARD_W||y1>E.GUARD_H)e.push('la pose '+q+' se sale: '+[x0,y0,x1,y1].map(v=>v.toFixed(1)))}
    /* de rodillas: la cabeza baja respecto a estar de pie */const alto=q=>Math.min(...E.GUARD(q).filter(p=>(p[p.length-1]||{}).k==='cabeza').map(p=>cajaPiezas([p])[1]));if(!(alto(1)>alto(0)+6))e.push('de rodillas no baja la cabeza');
+   /* empujando: las manos son lo que más se adelanta, y llegan a donde se dice */const mano=Math.max(...E.GUARD(4).filter(p=>/^mano/.test((p[p.length-1]||{}).g||'')).map(p=>cajaPiezas([p])[2])),todo=cajaPiezas(E.GUARD(4))[2];if(Math.abs(mano-todo)>.6||Math.abs((mano-16-32)*3-E.GUARD_MANO)>3)e.push('las manos no llegan a la hoja: '+[mano,todo]);
    /* Hask: ni una línea negra, y se ve a través */const H=E.haskLuz(3),L=H.w*R,D=H.im.getContext('2d').getImageData(0,0,L,H.h*R).data;let negro=0,claro=0,n=0;for(let i=0;i<D.length;i+=4)if(D[i+3]>20){n++;if(D[i]<60)negro++;if(D[i+3]<120)claro++}if(!n||negro>n*.01||claro<n*.15)e.push('Hask no es un holograma: '+[n,negro,claro]);
    /* las viñetas del portazo: se compara la zona del capitán con la pared de al lado */
    CALLADO_CMC=1;OPC.dialogos=true;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'arca'});prepararPartida();cerrarModales();UI.innerHTML='';cinematicaPeli('e4',()=>{},{});for(let i=0;i<400&&!window.CMC;i++)await new Promise(k=>setTimeout(k,50));

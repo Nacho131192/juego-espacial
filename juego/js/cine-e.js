@@ -87,22 +87,24 @@ const holoFig=(F,os,cl)=>{const[c,x]=cv2(F.w,F.h),L=F.w*R,H=F.h*R;x.drawImage(F.
  x.putImageData(b,0,0);return{...F,im:c}};
 /* el almirante, por holograma, en el ámbar de la Armada (el de su nombre en los diálogos) */
 const HOLO_HASK=[[96,40,0],[255,240,170]],haskLuz=k=>holoFig(figura(HASK(0),FIG2[0],FIG2[1],k,FIG2[2]),...HOLO_HASK);
-/* el Guardián sin las gemas encendidas (se pintan aparte, para apagarlas), en cuatro poses. Mira hacia la derecha.
-   0 de pie · 1 una rodilla en tierra y la cabeza baja · 2 lo mismo, con la cabeza alta · 3 de pie, la reverencia: el puño en el pecho y la máscara inclinada
-   Las poses giran el tronco (tr, en grados) alrededor de la cadera y la cabeza (cab) alrededor del cuello; los brazos y las piernas dobladas se dibujan aparte */
+/* el Guardián sin las gemas encendidas (se pintan aparte, para apagarlas), en cinco poses. Mira hacia la derecha.
+   0 de pie · 1 una rodilla en tierra y la cabeza baja · 2 lo mismo, con la cabeza alta · 3 de pie, la reverencia: el puño en el pecho y la máscara inclinada · 4 empujando la hoja con las dos manos
+   Las poses giran el tronco (tr, en grados) alrededor de la cadera y la cabeza (cab) alrededor del cuello; los brazos y las piernas dobladas se dibujan aparte. an: lo que se estrecha el tronco al ponerse de lado */
 const GUARD_W=100,GUARD_H=64,GUARD_X=16,GUARD_CAD=[28,45],GUARD_CUE=[31,17];
-const GUARD_POSE=[{},{tr:13,dx:2,dy:3.6,cab:22,cy:3,rod:1},{tr:4,dx:1,dy:3.6,cab:-2,rod:1},{tr:21,dx:-1,dy:1.4,cab:26,cy:3,rev:1}];
+const GUARD_POSE=[{},{tr:13,dx:2,dy:3.6,cab:22,cy:3,rod:1},{tr:4,dx:1,dy:3.6,cab:-2,rod:1},{tr:21,dx:-1,dy:1.4,cab:26,cy:3,rev:1},{tr:21,dx:0,dy:1.6,cab:-1,cy:3.4,an:.72,emp:1}];
 const giro=(a,[cx,cy],dx=0,dy=0)=>{const c=Math.cos(a*Math.PI/180),q=Math.sin(a*Math.PI/180);return(x,y)=>[cx+(x-cx)*c-(y-cy)*q+dx,cy+(x-cx)*q+(y-cy)*c+dy]};
 /* gira piezas con una función de punto; los rectángulos pasan a polígonos */
 const girPz=(P,F)=>P.map(p=>{const q=[...p],t=p[0];if(t==='p'){q[1]=[];for(let i=0;i<p[1].length;i+=2)q[1].push(...F(p[1][i],p[1][i+1]))}else if(t==='l'){[q[1],q[2]]=F(p[1],p[2]);[q[3],q[4]]=F(p[3],p[4])}else if(t==='e')[q[1],q[2]]=F(p[1],p[2]);
  else{const[x,y,w,h]=p.slice(1,5);return['p',[...F(x,y),...F(x+w,y),...F(x+w,y+h),...F(x,y+h)],...p.slice(5)]}return q});
-const guardTr=pose=>{const o=GUARD_POSE[pose];return giro(o.tr||0,GUARD_CAD,o.dx,o.dy)};
+const guardTr=pose=>{const o=GUARD_POSE[pose],F=giro(o.tr||0,GUARD_CAD,o.dx,o.dy),c=GUARD_CAD[0];return(x,y)=>F(c+(x-c)*(o.an||1),y)};
+/* hasta dónde llegan sus manos cuando empuja (x, desde los pies y ya a la escala de las películas) */
+const GUARD_MANO=(80-32)*3;
 /* dónde queda la gema i en cada pose */
 const guardGema=(pose,i)=>{const[x,y]=guardTr(pose)(GEMAS_GUARD2[i],30);return[x+GUARD_X,y]};
 const GUARD=pose=>{const o=GUARD_POSE[pose],de=p=>{const q=p[p.length-1]||{},g=q.g||'';if(q.k==='sombra'||q.k==='piernas'||q.k==='cabeza')return q.k;if(/^(brazoB|manoB)/.test(g))return'bb';if(/^(brazoD|manoD)/.test(g))return'bd';
    if(p[0]==='l'&&(p[1]+p[3])/2<12&&(p[2]+p[4])/2>21)return'bd';return'tronco'};
  const G={sombra:[],piernas:[],cabeza:[],bb:[],bd:[],tronco:[]};for(const p of PER_GUARDIANP(0))if(!((p[p.length-1]||{}).k==='gemas'&&p[p.length-1].glow))G[de(p)].push(p);
- const tr=guardTr(pose),cu=giro(o.cab||0,GUARD_CUE,0,o.cy||0),cab=girPz(girPz(G.cabeza,cu),tr),tro=girPz(G.tronco,tr),/* el hombro de delante va por encima de su brazo */hom=q=>/^homD/.test((q[q.length-1]||{}).g||'');let P;
+ const tr=guardTr(pose),cu0=giro(o.cab||0,GUARD_CUE,0,o.cy||0),/* la cabeza se estrecha menos que el tronco */en=o.an?.86/o.an:1,cu=(x,y)=>cu0(GUARD_CUE[0]+(x-GUARD_CUE[0])*en,y),cab=girPz(girPz(G.cabeza,cu),tr),tro=girPz(G.tronco,tr),/* el hombro de delante va por encima de su brazo */hom=q=>/^homD/.test((q[q.length-1]||{}).g||'');let P;
  if(o.rod){const alta=pose===2;
   /* pierna de detrás: el muslo adelantado, la rodilla en alto con su placa y la espinilla a plomo */
   const pB=[['p',[34,42,60,39.6,69,43,68,51,42,54],K2,{g:'musB',s:.8}],['p',[59.4,45,71,45,71.4,58,59,58],K2,{g:'espB'}],['r',57.8,56.6,19,2.8,K3,{g:'pieB',rr:.5}],['p',[59,40.8,64.6,38.4,71.4,41,71.6,47,59,47],K3,{g:'rodB2',s:.4}],['p',[58.6,46.8,72,46.8,71.8,50.4,65.4,51.8,58.8,50.4],KO2,{m:'metal',g:'rodB',s:.6}],pxl(59.2,47.2,71.4,47.2,KL,.9),pxl(60.4,52.4,60.2,57.4,K4,.7)];
@@ -119,6 +121,14 @@ const GUARD=pose=>{const o=GUARD_POSE[pose],de=p=>{const q=p[p.length-1]||{},g=q
  else if(o.rev){/* el brazo de delante, doblado con el puño en el pecho; el otro, atrás */
   const br=girPz([['p',[2.6,21.6,12,19,15.6,22.6,14.6,36,6.4,39.6,2.4,36],K3,{g:'brazoD',s:1}],pxl(3.4,22.6,3.6,35,K4,.95),['p',[4.6,33.6,12.4,30.6,27,25.6,29.6,31.4,14.6,38.4,7,40],KO,{m:'metal',g:'antD',s:.8}],['p',[25.4,23.6,32.6,22.6,34.6,28.6,31.6,33,26,32.6],KO,{m:'metal',g:'manoD',s:.6}],pxl(12.4,31.2,26.6,26.2,KL,1),...[0,1,2].map(i=>pxl(31.4,24.6+i*2.4,34,24.8+i*2.4,KO2,.2))],tr),
    bb=girPz(girPz(G.bb,giro(-26,[55,21])),tr);P=[...G.piernas,...bb,...tro.filter(q=>!hom(q)),...br,...tro.filter(hom),...cab]}
+ else if(o.emp){
+  /* la pierna de atrás, tendida y clavada; la de delante, doblada bajo el peso */
+  const pD=[['p',[14.6,42.6,30.4,46.6,8.6,58.8,-3.4,54.4],K3,{g:'piernaD',s:.8}],['p',[-9.4,55,1.6,52.2,9.4,59.4,-10.4,59.4],K4,{g:'pieD',s:.4}],['p',[10.8,44.6,17.6,55.4,15.2,56.8,8.4,46],KO,{m:'metal',g:'rodD',s:.4}],pxl(12.6,43.8,-1.6,53.6,K4,.95),pxl(-8.4,55.6,1.2,53.2,KO3,.8)],
+   pB=[['p',[30,44,46,42.4,58.6,47.4,56,55,38,55.4],K3,{g:'musB',s:.8}],['p',[46.4,49,58.4,48.4,57.8,58,45.4,58],K3,{g:'espB'}],['r',44.2,56.2,18,3.2,K4,{g:'pieB',rr:.5}],pxl(47,52.4,46.4,56,K4,.95),pxl(45,56.6,61.6,56.6,KO3,.7),['p',[46,48.4,58.8,47.8,58.6,51,46,51.6],KO2,{m:'metal',g:'rodB',s:.4}],pxl(46.6,48.8,58.2,48.2,KL,.9)],
+  /* los dos brazos hacia delante, con las palmas abiertas contra la hoja */
+   bB=[['p',[49,23.6,57.4,22.6,66.4,31.6,61.4,39,50,35.6],K2,{g:'brazoB'}],['p',[59.6,30.6,63.4,38.4,75.4,36.6,74.6,28.4],KO2,{m:'metal',g:'antB',s:.5}],['p',[73.6,23.4,79.2,22.6,80.4,38.6,74.8,39.6],KO2,{m:'metal',g:'manoB',s:.5}],...[0,1,2].map(i=>pxl(75.2,26.6+i*3.4,79.6,26+i*3.4,K2,.2))],
+   bD=[['p',[17.6,17.4,27.4,12.6,46,25,41,35.6,23,28.4],K3,{g:'brazoD',s:1}],pxl(19,17.6,27,13.8,K4,.95),pxl(27.6,13.8,45,25.6,K4,.95),['p',[38,26.2,43.4,35.8,62.6,27.8,60.6,17.8],KO,{m:'metal',g:'antD',s:.8}],['p',[59.8,12.4,66.4,11.2,68.2,28.6,61.6,30],KO,{m:'metal',g:'manoD',s:.6}],pxl(38.8,26.6,60.4,18.4,KL,1),pxl(60.6,13,66,12,KL,1),...[0,1,2].map(i=>pxl(62.2,16.4+i*3.6,67,15.6+i*3.6,KO2,.2))];
+  P=[...pB,...bB,...pD,...tro.filter(q=>!hom(q)),...bD,...tro.filter(hom),...cab]}
  else P=[...G.sombra,...G.piernas,...G.bb,...tro,...G.bd,...cab];
  return T(P,GUARD_X,0)};
 /* a un lado de la puerta, donde se arrodilla */
@@ -160,7 +170,7 @@ function comunesE(K){const{f,A,nec,fg,suma,halo,cono,nota,gema,fem,opc,ARTE,DIM}
  /* enciende glifos (los de las columnas o los del marco). fn(i) → brillo 0..1 */
  const enciende=(lista,fn)=>suma(()=>lista.forEach(([x,y,w,h],i)=>{const a=fn(i);if(a<=0)return;f.fillStyle=`rgba(${ORO},${.8*a})`;f.fillRect(x,y,w,h);halo(x+w/2,y+h/2,14,`rgba(${ORO},${.4*a})`)}));
  /* el Guardián. pose: la de GUARD. gem: brillo de cada gema */
- const kG=3,guard=pose=>nec('guard'+pose,()=>figura(SOB(GUARD(pose),.9),GUARD_W,GUARD_H,kG,{ax:32+GUARD_X,ay:60.4,an:pose===1||pose===2?40:27}));
+ const kG=3,guard=pose=>nec('guard'+pose,()=>figura(SOB(GUARD(pose),.9),GUARD_W,GUARD_H,kG,{ax:32+GUARD_X,ay:60.4,an:pose===1||pose===2||pose===4?40:27}));
  const guardian=(x,y,pose,gem=[1,1,1],o2={})=>{const F=guard(pose);pisa(f,F,x,y,{so:o2.so??.5,sy:.16,fl:o2.fl,al:o2.al});
   suma(()=>GEMAS.forEach(([c],i)=>{const a=gem[i]*(o2.al??1);if(a<=0)return;const[qx,qy]=guardGema(pose,i),X=x-F.ax+1+(o2.fl?GUARD_W-qx:qx)*kG,Y=y-F.ay+1+qy*kG;halo(X,Y,7.4*kG,`rgba(${c},${.8*a})`);f.fillStyle=`rgba(${c},${a})`;f.fillRect(sn(X-1.5*kG),sn(Y-1.5*kG),3*kG,3*kG);f.fillStyle=`rgba(255,255,255,${a})`;f.fillRect(sn(X-.6*kG),sn(Y-1*kG),.8*kG,.8*kG)}))};
  /* el capitán con la carta: guarda el arma. brazo: 1 con la mano tendida hacia el marco. Mirando a la izquierda, la mano queda en x-16, y-21 (con el brazo tendido, en x-24, y-39) */
@@ -373,7 +383,7 @@ const TEX=fem=>({e1_narr1:'Con los tres fragmentos, la carta deja de ser un mapa
  e2_zhe:'La carta se ha callado. Por una vez, soy yo la que habla primero.',e2_arc:'Rompiste lo que guardábamos para llegar hasta aquí. Ahora veremos qué haces tú con lo que guarda ella.',
  e2_trip_m:'¿Y ahora qué, capitán?',e2_trip_f:'¿Y ahora qué, capitana?'});
 const QU={hask:['Almirante Hask · holograma','#c9a227'],guar:['El Guardián','#e0b84a'],arch:['El Archivero','#b8a8e8'],com:['El Comprador','#c8a04a']};
-CINE.E={comunesE,GUARD_GX,GUARD_W,GUARD_H,haskLuz,arcaDec,salaDec,hojaDec,camarote,GUARD,HASK,CAR3,CARO,CARG,PU,ORO,VER,AZU,CIA,TRES,TEX,QU};
+CINE.E={comunesE,GUARD_GX,GUARD_W,GUARD_H,GUARD_MANO,haskLuz,arcaDec,salaDec,hojaDec,camarote,GUARD,HASK,CAR3,CARO,CARG,PU,ORO,VER,AZU,CIA,TRES,TEX,QU};
 Object.assign(CINE.PELIS,{e1:K=>({planos:planosE1(K),textos:TEX(K.fem),quien:QU,amb:null,ambC:'amb_puente',mus:'arca'}),e2:K=>({planos:planosE2(K),textos:TEX(K.fem),quien:QU,amb:null,ambC:'amb_arca'})});
 /* enganche en el juego: E1 al empezar la campaña y E2 al vencer al Guardián (después viene la decisión de la puerta) */
 if(typeof CAMP_DATOS!=='undefined'&&CAMP_DATOS.arca)Object.assign(CAMP_DATOS.arca,{cineInicio:'e1',cineFinal:'e2'});

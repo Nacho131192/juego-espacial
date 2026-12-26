@@ -3175,7 +3175,7 @@ E3:[
 [[[1,[.8,1.2]]],{p:'E5 P02',t:1.9,f:[.5,.5],z:1.05,v:['0:0'],b:'b',luz:1.3,n:.1,li:60},{p:'E5 P02',t:13.1,f:[.5,.42],z:1.5,v:['1','2:1'],m:[.5,.42,.05],b:['a','b'],luz:1.4,n:.05,li:90}],
 [[[1,[1]]],{p:'E5 P03',t:6.4}]],
 E4:[
-[[[1.05,[1]],[1,[1.1,.9]]],{p:'P01',t:4.9,f:[.6,.84],z:2.8,tx:'Encajas la llave en el marco. Y la puerta obedece.',l:'i',b:'a',an:180,n:.12},{p:'P02',t:3.1,f:[.46,.64],z:1.3,n:.12},{p:'P02',t:8.4,f:[.5,.64],z:1.3,rot:['¡Dooong!',.6,.2],n:.1}],
+[[[1.05,[1]],[1,[1.1,.9]]],{p:'P01',t:4.9,f:[.6,.84],z:2.8,tx:'Encajas la llave en el marco. Y la puerta obedece.',l:'i',b:'a',an:180,n:.12},{p:'P02',t:4.6,f:[.4,.64],z:1.15,n:.1,luz:1.15},{p:'P02',t:8.4,f:[.41,.64],z:1.2,rot:['¡Dooong!',.77,.15,.74],n:.08,luz:1.15}],
 [[[1,[1,1,1,1]],[1.15,[1,1]]],{p:'P03',t:.9,f:[.5,.42],z:1.1,tx:'Las luces se van.',b:'b'},{p:'P03',t:2.6,f:[.5,.42],z:1.1},{p:'P03',t:6.2,f:[.5,.42],z:1.1,tx:'Una a una.',b:'b'},{p:'P03',t:8.4,f:[.5,.42],z:1.1,luz:1.15,n:.1},{p:'P04',t:2.1,f:[.5,.62],z:1.18,tx:'El Guardián se inclina.',l:'d',n:.1},{p:'P05',t:4.2,f:[.5,.5],z:1.05,tx:'Detrás de ti, el Arca se apaga.',b:'b',n:.08,luz:1.2}],
 [{2:[[1,[1]],[1.25,[1]]],3:[[1,[1]],[1.25,[.6,1.4]]]},{p:'E5 P01',t:4.9,f:[.36,.76],z:1.3,v:['0'],b:'a',l:'d',an:240,n:.1},{p:'E5 P01',t:14.7,f:[.6,.84],z:2,pluma:1,n:.1},{p:'E5 P01',t:15,papel:1,v:['1'],b:'b',l:'c'}],
 [[[1,[.8,1.2]]],{p:'E5 P02',t:1.9,f:[.5,.5],z:1.05,v:['0:0'],b:'b',luz:1.3,n:.1,li:60},{p:'E5 P02',t:13.1,f:[.5,.42],z:1.5,v:['1','2:1'],m:[.5,.42,.05],b:['a','b'],luz:1.4,n:.05,li:90}],
@@ -5317,16 +5317,17 @@ x.putImageData(b,0,0);return{...F,im:c}};
 const HOLO_HASK=[[96,40,0],[255,240,170]],haskLuz=k=>holoFig(figura(HASK(0),FIG2[0],FIG2[1],k,FIG2[2]),...HOLO_HASK);
 
 const GUARD_W=100,GUARD_H=64,GUARD_X=16,GUARD_CAD=[28,45],GUARD_CUE=[31,17];
-const GUARD_POSE=[{},{tr:13,dx:2,dy:3.6,cab:22,cy:3,rod:1},{tr:4,dx:1,dy:3.6,cab:-2,rod:1},{tr:21,dx:-1,dy:1.4,cab:26,cy:3,rev:1}];
+const GUARD_POSE=[{},{tr:13,dx:2,dy:3.6,cab:22,cy:3,rod:1},{tr:4,dx:1,dy:3.6,cab:-2,rod:1},{tr:21,dx:-1,dy:1.4,cab:26,cy:3,rev:1},{tr:21,dx:0,dy:1.6,cab:-1,cy:3.4,an:.72,emp:1}];
 const giro=(a,[cx,cy],dx=0,dy=0)=>{const c=Math.cos(a*Math.PI/180),q=Math.sin(a*Math.PI/180);return(x,y)=>[cx+(x-cx)*c-(y-cy)*q+dx,cy+(x-cx)*q+(y-cy)*c+dy]};
 const girPz=(P,F)=>P.map(p=>{const q=[...p],t=p[0];if(t==='p'){q[1]=[];for(let i=0;i<p[1].length;i+=2)q[1].push(...F(p[1][i],p[1][i+1]))}else if(t==='l'){[q[1],q[2]]=F(p[1],p[2]);[q[3],q[4]]=F(p[3],p[4])}else if(t==='e')[q[1],q[2]]=F(p[1],p[2]);
 else{const[x,y,w,h]=p.slice(1,5);return['p',[...F(x,y),...F(x+w,y),...F(x+w,y+h),...F(x,y+h)],...p.slice(5)]}return q});
-const guardTr=pose=>{const o=GUARD_POSE[pose];return giro(o.tr||0,GUARD_CAD,o.dx,o.dy)};
+const guardTr=pose=>{const o=GUARD_POSE[pose],F=giro(o.tr||0,GUARD_CAD,o.dx,o.dy),c=GUARD_CAD[0];return(x,y)=>F(c+(x-c)*(o.an||1),y)};
+const GUARD_MANO=(80-32)*3;
 const guardGema=(pose,i)=>{const[x,y]=guardTr(pose)(GEMAS_GUARD2[i],30);return[x+GUARD_X,y]};
 const GUARD=pose=>{const o=GUARD_POSE[pose],de=p=>{const q=p[p.length-1]||{},g=q.g||'';if(q.k==='sombra'||q.k==='piernas'||q.k==='cabeza')return q.k;if(/^(brazoB|manoB)/.test(g))return'bb';if(/^(brazoD|manoD)/.test(g))return'bd';
 if(p[0]==='l'&&(p[1]+p[3])/2<12&&(p[2]+p[4])/2>21)return'bd';return'tronco'};
 const G={sombra:[],piernas:[],cabeza:[],bb:[],bd:[],tronco:[]};for(const p of PER_GUARDIANP(0))if(!((p[p.length-1]||{}).k==='gemas'&&p[p.length-1].glow))G[de(p)].push(p);
-const tr=guardTr(pose),cu=giro(o.cab||0,GUARD_CUE,0,o.cy||0),cab=girPz(girPz(G.cabeza,cu),tr),tro=girPz(G.tronco,tr),hom=q=>/^homD/.test((q[q.length-1]||{}).g||'');let P;
+const tr=guardTr(pose),cu0=giro(o.cab||0,GUARD_CUE,0,o.cy||0),en=o.an?.86/o.an:1,cu=(x,y)=>cu0(GUARD_CUE[0]+(x-GUARD_CUE[0])*en,y),cab=girPz(girPz(G.cabeza,cu),tr),tro=girPz(G.tronco,tr),hom=q=>/^homD/.test((q[q.length-1]||{}).g||'');let P;
 if(o.rod){const alta=pose===2;
 const pB=[['p',[34,42,60,39.6,69,43,68,51,42,54],K2,{g:'musB',s:.8}],['p',[59.4,45,71,45,71.4,58,59,58],K2,{g:'espB'}],['r',57.8,56.6,19,2.8,K3,{g:'pieB',rr:.5}],['p',[59,40.8,64.6,38.4,71.4,41,71.6,47,59,47],K3,{g:'rodB2',s:.4}],['p',[58.6,46.8,72,46.8,71.8,50.4,65.4,51.8,58.8,50.4],KO2,{m:'metal',g:'rodB',s:.6}],pxl(59.2,47.2,71.4,47.2,KL,.9),pxl(60.4,52.4,60.2,57.4,K4,.7)];
 const pD=[['p',[20,50.4,4,51.4,-7,53,-7.6,58.8,22,59.4],K3,{g:'espD'}],['p',[-12.6,48.4,-6.8,47,-4,49.6,-3.6,59,-10.4,59.4,-13.2,54],K4,{g:'pieD',s:.4}],pxl(-11.6,49.4,-7,48.2,KO3,.8),pxl(-3,53.6,17,51.6,K4,.95),
@@ -5339,6 +5340,12 @@ P=[...pB,...bB,...pD,...tro.filter(q=>!hom(q)),...bD,...tro.filter(hom),...cab]}
 else if(o.rev){
 const br=girPz([['p',[2.6,21.6,12,19,15.6,22.6,14.6,36,6.4,39.6,2.4,36],K3,{g:'brazoD',s:1}],pxl(3.4,22.6,3.6,35,K4,.95),['p',[4.6,33.6,12.4,30.6,27,25.6,29.6,31.4,14.6,38.4,7,40],KO,{m:'metal',g:'antD',s:.8}],['p',[25.4,23.6,32.6,22.6,34.6,28.6,31.6,33,26,32.6],KO,{m:'metal',g:'manoD',s:.6}],pxl(12.4,31.2,26.6,26.2,KL,1),...[0,1,2].map(i=>pxl(31.4,24.6+i*2.4,34,24.8+i*2.4,KO2,.2))],tr),
 bb=girPz(girPz(G.bb,giro(-26,[55,21])),tr);P=[...G.piernas,...bb,...tro.filter(q=>!hom(q)),...br,...tro.filter(hom),...cab]}
+else if(o.emp){
+const pD=[['p',[14.6,42.6,30.4,46.6,8.6,58.8,-3.4,54.4],K3,{g:'piernaD',s:.8}],['p',[-9.4,55,1.6,52.2,9.4,59.4,-10.4,59.4],K4,{g:'pieD',s:.4}],['p',[10.8,44.6,17.6,55.4,15.2,56.8,8.4,46],KO,{m:'metal',g:'rodD',s:.4}],pxl(12.6,43.8,-1.6,53.6,K4,.95),pxl(-8.4,55.6,1.2,53.2,KO3,.8)],
+pB=[['p',[30,44,46,42.4,58.6,47.4,56,55,38,55.4],K3,{g:'musB',s:.8}],['p',[46.4,49,58.4,48.4,57.8,58,45.4,58],K3,{g:'espB'}],['r',44.2,56.2,18,3.2,K4,{g:'pieB',rr:.5}],pxl(47,52.4,46.4,56,K4,.95),pxl(45,56.6,61.6,56.6,KO3,.7),['p',[46,48.4,58.8,47.8,58.6,51,46,51.6],KO2,{m:'metal',g:'rodB',s:.4}],pxl(46.6,48.8,58.2,48.2,KL,.9)],
+bB=[['p',[49,23.6,57.4,22.6,66.4,31.6,61.4,39,50,35.6],K2,{g:'brazoB'}],['p',[59.6,30.6,63.4,38.4,75.4,36.6,74.6,28.4],KO2,{m:'metal',g:'antB',s:.5}],['p',[73.6,23.4,79.2,22.6,80.4,38.6,74.8,39.6],KO2,{m:'metal',g:'manoB',s:.5}],...[0,1,2].map(i=>pxl(75.2,26.6+i*3.4,79.6,26+i*3.4,K2,.2))],
+bD=[['p',[17.6,17.4,27.4,12.6,46,25,41,35.6,23,28.4],K3,{g:'brazoD',s:1}],pxl(19,17.6,27,13.8,K4,.95),pxl(27.6,13.8,45,25.6,K4,.95),['p',[38,26.2,43.4,35.8,62.6,27.8,60.6,17.8],KO,{m:'metal',g:'antD',s:.8}],['p',[59.8,12.4,66.4,11.2,68.2,28.6,61.6,30],KO,{m:'metal',g:'manoD',s:.6}],pxl(38.8,26.6,60.4,18.4,KL,1),pxl(60.6,13,66,12,KL,1),...[0,1,2].map(i=>pxl(62.2,16.4+i*3.6,67,15.6+i*3.6,KO2,.2))];
+P=[...pB,...bB,...pD,...tro.filter(q=>!hom(q)),...bD,...tro.filter(hom),...cab]}
 else P=[...G.sombra,...G.piernas,...G.bb,...tro,...G.bd,...cab];
 return T(P,GUARD_X,0)};
 const GUARD_GX=140;
@@ -5369,7 +5376,7 @@ if(g>0){f.fillStyle='#ffffff';f.fillRect(320-g,py,g*2,ph)}f.drawImage(H,sn(px-g)
 if(g>0&&luzS>0)suma(()=>{halo(320,py+ph*.5,(70+g*3.4)*luzS,`rgba(255,255,255,${(.34+.4*ab)*luzS})`);const e=(FH-d.yS)*(1.1+ab*2.4);
 f.fillStyle=`rgba(255,255,255,${(.14+.26*ab)*luzS})`;f.beginPath();f.moveTo(320-g,d.yS);f.lineTo(320+g,d.yS);f.lineTo(320+g+e,FH);f.lineTo(320-g-e,FH);f.fill()})};
 const enciende=(lista,fn)=>suma(()=>lista.forEach(([x,y,w,h],i)=>{const a=fn(i);if(a<=0)return;f.fillStyle=`rgba(${ORO},${.8*a})`;f.fillRect(x,y,w,h);halo(x+w/2,y+h/2,14,`rgba(${ORO},${.4*a})`)}));
-const kG=3,guard=pose=>nec('guard'+pose,()=>figura(SOB(GUARD(pose),.9),GUARD_W,GUARD_H,kG,{ax:32+GUARD_X,ay:60.4,an:pose===1||pose===2?40:27}));
+const kG=3,guard=pose=>nec('guard'+pose,()=>figura(SOB(GUARD(pose),.9),GUARD_W,GUARD_H,kG,{ax:32+GUARD_X,ay:60.4,an:pose===1||pose===2||pose===4?40:27}));
 const guardian=(x,y,pose,gem=[1,1,1],o2={})=>{const F=guard(pose);pisa(f,F,x,y,{so:o2.so??.5,sy:.16,fl:o2.fl,al:o2.al});
 suma(()=>GEMAS.forEach(([c],i)=>{const a=gem[i]*(o2.al??1);if(a<=0)return;const[qx,qy]=guardGema(pose,i),X=x-F.ax+1+(o2.fl?GUARD_W-qx:qx)*kG,Y=y-F.ay+1+qy*kG;halo(X,Y,7.4*kG,`rgba(${c},${.8*a})`);f.fillStyle=`rgba(${c},${a})`;f.fillRect(sn(X-1.5*kG),sn(Y-1.5*kG),3*kG,3*kG);f.fillStyle=`rgba(255,255,255,${a})`;f.fillRect(sn(X-.6*kG),sn(Y-1*kG),.8*kG,.8*kG)}))};
 const capMano=(brazo=0)=>nec('capMano'+brazo,()=>figura(poseaT(ARTE.cap(0),{sinArma:1,...(brazo?{hom:-64}:{})}),DIM.cap[0],DIM.cap[1],1.5,DIM.cap[2]));
@@ -5531,13 +5538,13 @@ e2_narrV:'Los glifos del marco se encienden todos a la vez al ver a Varo. De la 
 e2_zhe:'La carta se ha callado. Por una vez, soy yo la que habla primero.',e2_arc:'Rompiste lo que guardábamos para llegar hasta aquí. Ahora veremos qué haces tú con lo que guarda ella.',
 e2_trip_m:'¿Y ahora qué, capitán?',e2_trip_f:'¿Y ahora qué, capitana?'});
 const QU={hask:['Almirante Hask · holograma','#c9a227'],guar:['El Guardián','#e0b84a'],arch:['El Archivero','#b8a8e8'],com:['El Comprador','#c8a04a']};
-CINE.E={comunesE,GUARD_GX,GUARD_W,GUARD_H,haskLuz,arcaDec,salaDec,hojaDec,camarote,GUARD,HASK,CAR3,CARO,CARG,PU,ORO,VER,AZU,CIA,TRES,TEX,QU};
+CINE.E={comunesE,GUARD_GX,GUARD_W,GUARD_H,GUARD_MANO,haskLuz,arcaDec,salaDec,hojaDec,camarote,GUARD,HASK,CAR3,CARO,CARG,PU,ORO,VER,AZU,CIA,TRES,TEX,QU};
 Object.assign(CINE.PELIS,{e1:K=>({planos:planosE1(K),textos:TEX(K.fem),quien:QU,amb:null,ambC:'amb_puente',mus:'arca'}),e2:K=>({planos:planosE2(K),textos:TEX(K.fem),quien:QU,amb:null,ambC:'amb_arca'})});
 if(typeof CAMP_DATOS!=='undefined'&&CAMP_DATOS.arca)Object.assign(CAMP_DATOS.arca,{cineInicio:'e1',cineFinal:'e2'});
 })();
 ;
 (()=>{
-const{FW,FH,cl,lerp,ease,h2,ruido,fbm,figura,tinte,figTinte,sn,pisa}=CINE,{puente,comunes}=CINE.X,{comunesE,arcaDec,salaDec,hojaDec,camarote,CAR3,CARO,CARG,PU,ORO,VER,AZU,CIA,TRES,GUARD_GX:GX}=CINE.E;
+const{FW,FH,cl,lerp,ease,h2,ruido,fbm,figura,tinte,figTinte,sn,pisa}=CINE,{puente,comunes}=CINE.X,{comunesE,arcaDec,salaDec,hojaDec,camarote,CAR3,CARO,CARG,PU,ORO,VER,AZU,CIA,TRES,GUARD_GX:GX,GUARD_MANO}=CINE.E;
 const BLA='255,255,255';
 function piezasFin(K){const{f,A,nec,fg,suma,halo}=K;
 const sala=()=>{nec('hoja',hojaDec);return nec('sala',salaDec)};
@@ -5594,10 +5601,10 @@ pisa(f,C,X,266,{so:.4,fl:1});if(anda)pasos(t,.5,.3);
 llave(gx,gy,3.4,en>=1?3.84:t*.5,.5+.3*la);if(en>0&&en<1)suma(()=>halo(HU[0],HU[1],60*en,'rgba(255,246,208,.9)'));
 f.fillStyle='rgba(255,255,255,.18)';f.fillRect(0,0,FW,FH);luz(.24,[{x:320,y:128,r:460,f:.95}])}});
 PL.push({n:'E4 P02 · Las hojas se cierran',dur:12.4,musica:0,mudo:[0,13],son:[[1,'puertaLejos'],[6.1,'fx_puerta'],[9.6,'golpeMetal']],ton:[[1,()=>{nota(41,0,8.6,.12,'sawtooth');nota(55,0,8.6,.07,'triangle')}],[9.6,()=>{campana(0,.16);golpe(.4)}]],
-pre(){sala();guard(0);guard(2);capPuerta(1)},
-dib(t){const d=sala(),ab=1-ease((t-1)/8.6),ce=t>9.6,gxG=lerp(GX,214,ease((t-.6)/2.6)),os=ease((t-9.6)/2.2);if(t>9.6&&t<10.2)sacudir(.16);
+pre(){sala();guard(0);guard(4);capPuerta(1)},
+dib(t){const d=sala(),ab=1-ease((t-1)/8.6),ce=t>9.6,emp=t>1.2&&t<11,xE=320-PU[2]/2*ab-5-GUARD_MANO,gxG=t<1.2?lerp(GX,xE,ease((t-.6)/.6)):lerp(xE,214,ease((t-11)/1.2)),os=ease((t-9.6)/2.2);if(t>9.6&&t<10.2)sacudir(.16);
 f.drawImage(d.im,0,0);puertaD(d,ab);enciende(d.glifos,i=>ce?.4*(1-os):.3+.5*Math.max(0,Math.sin(t*(2+t*.9)+i)));enciende(d.marco,i=>ce?0:.4*Math.max(0,Math.sin(t*(2+t*.9)+i*.5)));
-guardian(gxG,d.suelo-4,t<.6?2:0,[0,0,0]);
+guardian(gxG,d.suelo-4,t<.6?2:emp?4:0,[0,0,0]);
 f.fillStyle='#050408';f.fillRect(400,219,8,16);llave(404,226,3.4,3.84,.6);
 if(!ce)suma(()=>{f.fillStyle=`rgba(255,246,220,${.16+.12*(1-ab)})`;f.beginPath();f.moveTo(316,d.yS);f.lineTo(324,d.yS);f.lineTo(470,272);f.lineTo(392,272);f.fill()});
 pisa(f,capPuerta(1),428,266,{so:.4,fl:1});
