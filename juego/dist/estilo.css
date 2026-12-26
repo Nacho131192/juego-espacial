@@ -902,7 +902,7 @@ body{background:#000}
 .k,#ui{line-height:1.32}
 .k .lbl,#ui .tag,#ui .lbl,.lbl{font-family:"IBM Plex Sans Condensed",system-ui,sans-serif;font-weight:600;font-size:max(1.02cqw,9.5px);letter-spacing:0;text-transform:none;line-height:1.25;color:var(--tenue)}
 #ui .tag{font-size:max(1.02cqw,9.5px);letter-spacing:.01em}
-#ui .tag:not(.et){display:inline-block;text-transform:lowercase}#ui .tag:not(.et)::first-letter{text-transform:uppercase}#ui .tag.et{text-transform:lowercase}
+#ui .tag:not(.et){display:inline-block}#ui .tag:not(.et):not(.tx){text-transform:lowercase}#ui .tag:not(.et):not(.tx)::first-letter{text-transform:uppercase}#ui .tag.et{text-transform:lowercase}
 .k .fo,#ui .fo{color:#fff;text-shadow:none}
 .k .lbl.fo,#ui .lbl.fo{color:var(--a);filter:brightness(1.35) saturate(.9)}
 #ui h2,#ui h1.jt,#ui h2.jt{color:#fff;letter-spacing:0;text-shadow:.22cqw .22cqw 0 #000}
@@ -1098,7 +1098,6 @@ body.calma .hud .peligro .yo{animation:none}
 #ui .consola-mapa .diario{flex:1;min-width:0;text-align:left;padding:0 .8cqw}#ui .consola-mapa .diario .crt{background:none;display:flex;gap:1cqw;align-items:baseline;overflow:hidden;padding:0}#ui .consola-mapa .diario .ult{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:max(1.2cqw,10.5px);color:#c3bdd4}#ui .consola-mapa .diario .lbl{font:400 max(1.75cqw,12.5px)/1 "Jersey 10",sans-serif;color:var(--a)}#ui .consola-mapa .diario:hover .ult,#ui .consola-mapa .diario:focus-visible .ult{color:#fff;text-decoration:underline}
 @container (max-width:900px){.lado-mapa{gap:.6cqw}.lado-mapa .costes .tenue{display:none}.lado-mapa .acciones{position:sticky;bottom:-1.3cqw;padding:.5cqw 0 .2cqw;background:var(--n);flex-direction:row;margin-left:-2cqw}.lado-mapa .acciones .tecla{flex:1}#ui .lado-mapa .acciones .tecla{padding:0 .6cqw;font-size:13px;min-height:34px}#ui .lado-mapa .acciones .tecla.on{font-size:14.5px;min-height:34px}
 .lado-mapa.con-sel .losa{min-height:12cqw}.lado-mapa.con-cond .losa{min-height:0;padding-bottom:2.2cqw}.lado-mapa.con-cond .losa .ico{height:6.5cqw}.lado-mapa.con-cond .losa .ico canvas{min-height:0}.lado-mapa.con-cond .col>p:not(.vi):not(.oro){display:none}}
-.hud #hobj,.hud #hola{text-transform:lowercase}.hud #hobj::first-letter,.hud #hola::first-letter{text-transform:uppercase}
 #ui .vista{--l1:9.9cqw;--l2:11.9cqw}#ui .vista[style*="padding-top"]{--l1:6cqw;--l2:7.8cqw}
 #ui .vista::before{clip-path:polygon(0 0,58cqw 0,43cqw var(--l1),0 var(--l2))}
 #ui .vista>.cab{align-items:flex-start}#ui .vista>.cab .tag{line-height:1}
@@ -1113,7 +1112,7 @@ body.calma .hud .peligro .yo{animation:none}
 .evento .ev-txt{padding:2.4cqw 3cqw 2.6cqw .6cqw;gap:1.1cqw;max-height:92cqh}#ui .evento .ev-txt h3{font-size:max(4.3cqw,21px);line-height:.86;margin:0;transform:rotate(-1.6deg);transform-origin:0 100%;text-wrap:balance}
 #ui .evento .ev-txt p{font-size:max(1.45cqw,12px);line-height:1.38;color:#e3deee}#ui .evento .ev-txt .col{gap:.7cqw}#ui .evento .ev-txt button{text-align:left;font-size:max(1.9cqw,14px)!important;padding:.55cqw 1.8cqw .7cqw!important}
 @container (max-width:900px){#ui .modal.panel.evento{width:min(94cqw,100%);grid-template-columns:36cqw minmax(0,1fr)}.ev-lam{min-height:40cqw}.ev-lam figcaption{flex-direction:row;align-items:flex-end;gap:0}.ev-lam figcaption canvas{height:13cqw}.evento .ev-txt{padding:1.6cqw 2.2cqw 1.6cqw .2cqw;gap:.8cqw}#ui .evento .ev-txt button{padding:.5cqw 1.4cqw!important}}
-#ui .modal.subida{width:min(84cqw,100%);background:none;box-shadow:none;clip-path:none;padding:0;display:flex;flex-direction:column;gap:1.4cqw}
+#ui .modal.subida{width:min(84cqw,100%);background:none;box-shadow:none;clip-path:none;padding:1.3cqw 0 0;display:flex;flex-direction:column;gap:1.4cqw}
 .subida .niv-cab{margin:0;gap:.3cqw;text-align:center}#ui .subida .niv-cab .lbl{font:400 max(2cqw,14px)/1 "Jersey 10",sans-serif;color:#fff}#ui .subida .niv-cab h3{font-size:max(6.4cqw,30px);line-height:.8;color:#fff;transform:rotate(-2deg);text-shadow:.42cqw .42cqw 0 var(--a)}
 #ui .mano-cartas{gap:1.4cqw;justify-content:center;padding:0 .6cqw}
 #ui .carta-niv{--e:1.5cqw;gap:.8cqw;min-height:27cqw;padding:0 2.2cqw 1.8cqw;border:0;background:var(--n1);clip-path:polygon(var(--e) 0,100% 0,calc(100% - var(--e)) 100%,0 100%);transition:transform .1s,background .08s,color .08s}
@@ -1183,6 +1182,7 @@ body.calma .hud .peligro .yo{animation:none}
 .ayuda .ay-pantalla{background:var(--n1);padding:0}.ayuda .ay-pantalla .crt{background:none}#ui .ayuda .ay-tit h2{color:#fff}.ayuda .ay-ficha b{font:400 max(1.75cqw,13px)/1 "Jersey 10",sans-serif;color:#fff}.ayuda .ay-num{color:var(--a)}
 #ui .ayuda .ay-indice button{font-size:max(2cqw,14px)}#ui .ayuda .ay-indice button.ay-ok{background:var(--y)!important;color:#000!important;border:0!important;clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%)!important;padding:0 1.6cqw}#ui .ayuda .ay-indice button.ay-ok:hover,#ui .ayuda .ay-indice button.ay-ok:focus-visible{background:#fff!important}
 #ui .modal.opciones{background:var(--n);box-shadow:none;isolation:isolate}#ui .modal.opciones::before{content:"";position:absolute;z-index:-1;inset:0;width:auto;height:auto;border-radius:0;animation:none;background:var(--trama),var(--a);clip-path:polygon(0 0,52cqw 0,38cqw 6.6cqw,0 8.4cqw)}
+#ui .opciones{position:relative}#ui .opciones .idi{position:absolute;right:2.2cqw;top:2cqw;display:flex;gap:.5cqw}#ui .opciones .idi .btnf{min-width:8cqw}
 #ui .opciones .cab-opc h3{font-size:max(6cqw,26px);line-height:.78;margin:0 0 1.6cqw;transform:rotate(-2deg);transform-origin:0 100%;text-shadow:.38cqw .38cqw 0 #000}
 .opciones .mezcla,.opciones .switches,.ctl-lista,.ctl-mando{background:none!important;padding:0 .4cqw!important}#ui .opciones .chapa>.lbl:first-child{font:400 max(2cqw,14px)/1 "Jersey 10",sans-serif;color:var(--a);filter:brightness(1.2);margin-bottom:.3cqw}
 .opciones .lect .crt{background:none}.opciones .lect .jt{font-size:max(2.8cqw,17px)}.opciones .canal label{color:#fff;font-size:max(1.25cqw,11px)}#ui .opciones .interruptor b{font:400 max(1.65cqw,13px)/1.05 "Jersey 10",sans-serif}
@@ -1347,6 +1347,7 @@ body.senala .banda :is([data-b],.bn-palanca):not(.senalado):not(.senalado *){opa
 #guia.pelea .gu-cinta{max-width:56cqw}}
 @media (pointer:coarse){#guia .gu-pasos button,#guia .gu-cinta button{min-height:32px}#guia .gu-cinta button{min-width:84px}}
 body.calma #guia *{animation:none!important;transition:none!important}
+@media (pointer:coarse){#ui .tabs button{min-width:34px;justify-content:center}#ui #inicio button.ini-idi{min-width:44px;min-height:33px}}
 body.txt-grande #ui{--g1:1.22;--g2:1.12}
 body.txt-grande #ui .expediente.cap{--g1:1.12;--g2:1.05}
 body.txt-grande #ui :is(.barra-rec,.persec,.cap-equipo,.casilla.nav,.posturas,.ini-pie,.est-lado .tabs){--g1:1.05;--g2:1.03}

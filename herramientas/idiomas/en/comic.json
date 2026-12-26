@@ -1,0 +1,18 @@
+{
+ "textos": {
+  "Carta del Vacío": "Void Chart",
+  "Diario de a bordo": "Ship’s log",
+  "Pasa la página": "Turn the page",
+  "Seguir": "Next"
+ },
+ "parches": [
+  [
+   "const CMC_NP=/\\b(leviatán|enjambre|velo|arca|almirante|anciano|archivo|carta del vacío|ecos|i{1,3}|iv|comprador|frontera|colonias caídas|bancos de niebla|antesala)\\b/gi;",
+   "const CMC_NP=/(?<![’'])\\b(?!(?:of|the|in|into|and|to|a|by|on)\\b)[a-z]\\w*/gi;"
+  ],
+  [
+   "peq.map(cmcFrase)",
+   "peq.map(t=>t===t.toUpperCase()?t.split(' · ').map(q=>aFrase(q.trim())).join(' · '):t)"
+  ]
+ ]
+}

@@ -12,6 +12,7 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 - Pausa: Esc.
 - Cuatro recursos: **créditos** (abordajes; para comprar, contratar y pagar los sueldos), **repuestos** (duelos de naves; para la nave, los cazas y el casco), **artefactos** (uno en cada planeta y otro por lugarteniente; suben de rango el arma que elijas, en las estaciones) y **combustible** (se compra; cada salto gasta). Al tocar la barra de arriba se explica cada uno.
 - La primera partida ofrece un prólogo guiado. La primera vez que se llega a la carta, a una estación o a la nave, una guía enseña qué hacer paso a paso; a quien se salta el prólogo, también en su primer combate a pie, duelo, planeta y jefe. Se puede saltar, repetir o desactivar en Opciones.
+- En español y en inglés: sale el idioma del navegador y se cambia en Opciones o en la portada. `index.html?idioma=en` lo abre en inglés.
 - La partida se guarda sola en el navegador (localStorage).
 - Con una cuenta (botón «Entrar o crear cuenta» en el título) también se guarda en Supabase y se sincroniza entre dispositivos. Ver `../supabase/README.md`.
 
@@ -62,7 +63,8 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/tinta.js` | Los colores de cada campaña (`ACENTOS`) y cuál toca en cada pantalla |
 | `js/tenderos.js` | Los tenderos de cuerpo entero |
 | `js/controles.js` | Teclas configurables, mando, foco en los menús y controles táctiles en las bandas |
-| `js/instalar.js`, `sw.js`, `manifest.webmanifest`, `iconos/` | El juego como aplicación: instalarlo y jugar sin conexión |
+| `js/instalar.js`, `sw.js`, `manifest.webmanifest`, `iconos/` | El juego como aplicación: instalarlo y jugar sin conexión. También, cambiar de idioma |
+| `dist/en/`, `manifest.en.webmanifest` | La versión en inglés, que genera `herramientas/juntar.js` (ver [docs/idiomas.md](../docs/idiomas.md)) |
 | `css/texto-grande.css` | Opción «Texto grande». Generado: `node herramientas/texto-grande.js` |
 | `css/tinta.css` | La piel del juego: «tinta negra». Va encima de `juego.css` y `consola.css` |
 | `js/pantallas.js` | Menús e interfaz |

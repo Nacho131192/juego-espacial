@@ -20,7 +20,7 @@ const hoy=()=>{if(diaSrv&&Date.now()<diaSrv.hasta)return diaSrv.d;const o=partes
 const queda=()=>{if(diaSrv&&Date.now()<diaSrv.hasta)return(diaSrv.hasta-Date.now())/1000;const o=partes(Date.now());return 86400-(+o.hour*3600+ +o.minute*60+ +o.second)};
 const numero=d=>Math.round((Date.parse(d)-Date.parse(DIA1))/864e5)+1;
 const diaAntes=d=>new Date(Date.parse(d)-864e5).toISOString().slice(0,10);
-const fecha=d=>new Date(d+'T12:00:00Z').toLocaleDateString('es-ES',{day:'numeric',month:'long',timeZone:'UTC'});
+const fecha=d=>new Date(d+'T12:00:00Z').toLocaleDateString(LOCAL,{day:'numeric',month:'long',timeZone:'UTC'});
 
 /* ---------- el azar con semilla ---------- */
 const AZAR=Math.random;

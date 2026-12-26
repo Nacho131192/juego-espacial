@@ -1,0 +1,58 @@
+{
+ "textos": {
+  "La huida de Puerto Garfio": "Escape from Port Grapple",
+  "Prólogo": "Prologue",
+  "¡Clic!": "Click!",
+  "¡Uuuh!": "Wooo!",
+  "¡Bang!": "Bang!",
+  "¡Pum!": "Pow!",
+  "¡Crac!": "Crack!",
+  "Tres cazas salen detrás. El salto los deja lejos.": "Three fighters give chase. The jump leaves them far behind.",
+  "¡Ratatá!": "Ratatat!",
+  "¡Bruuum!": "Vrooom!",
+  "El almirante Hask escapa entre los restos.": "Admiral Hask escapes through the wreckage.",
+  "La Frontera. Más allá no hay boyas, ni rutas, ni mapas.": "The Frontier. Beyond it there are no buoys, no routes, no maps.",
+  "Capitana Ámbar": "Captain Amber",
+  "Tobías": "Tobias",
+  "¡Tchac!": "Thunk!",
+  "El arpón de oro, clavado en el corazón del Anciano.": "The golden harpoon, driven into the Elder’s heart.",
+  "Silencio. Y el corazón vuelve a latir.": "Silence. And the heart beats again.",
+  "Lo oyen los Cantores.": "The Cantors hear it.",
+  "Madre Salmodia": "Mother Psalm",
+  "Lo oyen los balleneros.": "The whalers hear it.",
+  "Y la manada contesta.": "And the pod answers.",
+  "¡Zzzzz!": "Bzzzz!",
+  "¡Cras!": "Crash!",
+  "Una colonia de la Frontera, una tarde cualquiera.": "A colony on the Frontier, on an ordinary afternoon.",
+  "Sin su corazón, la Colmena Madre se cierra.": "Without its heart, the Mother Hive closes.",
+  "La Armada también busca. Y no pregunta.": "The Armada is searching too. And it doesn’t ask.",
+  "¡Craaac!": "Craaack!",
+  "Capitán Venn, de la Armada": "Captain Venn, of the Armada",
+  "Fuera, la niebla no se aparta.": "Outside, the fog doesn’t part.",
+  "Almirante Hask": "Admiral Hask",
+  "Ojo Rojo": "Red Eye",
+  "El que duerme en la Frontera": "The one who sleeps at the Frontier",
+  "El Comprador": "The Buyer",
+  "Donde no había ni estrellas, el Arca.": "Where there weren’t even stars, the Ark.",
+  "Dejas el diario de a bordo en una baliza, por si alguien pregunta.": "You leave the ship’s log in a beacon, in case anyone asks.",
+  "Encajas la llave en el marco. Y la puerta obedece.": "You fit the key into the frame. And the door obeys.",
+  "¡Dooong!": "Dooong!",
+  "Las luces se van.": "The lights go out.",
+  "Una a una.": "One by one.",
+  "El Guardián se inclina.": "The Guardian bows.",
+  "Detrás de ti, el Arca se apaga.": "Behind you, the Ark goes dark.",
+  "Algo nuevo despierta": "Something new awakens",
+  "La carta tiene ya sus tres luces": "The chart now has all three of its lights"
+ },
+ "deja": [
+  "(Varo)",
+  "(Zhe)",
+  "El Archivero"
+ ],
+ "parches": [
+  [
+   "{p:'P06',t:4.3,tp:[.5,.3]}",
+   "{p:'P06',t:4.3,tp:[.5,.3],th:88}"
+  ]
+ ]
+}

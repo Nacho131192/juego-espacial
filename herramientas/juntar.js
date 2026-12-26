@@ -2,12 +2,13 @@
      juego/dist/juego.js    lo que hace falta para abrir, enseñar la intro y la portada
      juego/dist/luego.js    lo demás (películas, decorados de las campañas, prólogo jugable…): se pide en cuanto sale la puerta de entrada
      juego/dist/estilo.css  las hojas de estilo, seguidas
+     juego/dist/en/…        juego.js y luego.js en inglés: el mismo código con los textos de herramientas/idiomas/en (ver docs/idiomas.md)
    Al juntar se quitan los comentarios y la sangría; el código no se toca. Se edita siempre en juego/js y juego/css, nunca en dist.
    Uso: node herramientas/juntar.js           (lo llaman también herramientas/version.js y las pruebas)
         node herramientas/juntar.js --mira    (solo dice si dist está al día)
    ARCHIVO NUEVO: se añade a ORDEN en el sitio donde deba cargarse. Va a LUEGO solo si nada de lo que se carga antes lo usa al cargarse
    ni en la portada; que el juego queda igual lo comprueba la prueba «código junto». */
-const fs=require('fs'),path=require('path'),J=path.join(__dirname,'..','juego');
+const fs=require('fs'),path=require('path'),TR=require('./idiomas/traduce.js'),J=path.join(__dirname,'..','juego');
 const ORDEN=`version gfx arte mejoras cazas fondos tinta-fondos escenarios datos estado campanas nube registro sonido efectos-nivel efectos musica carta-campanas
  carta condiciones mapa tinta-combate poses tinta-momentos balas-arte combate cartas terreno nave-combate enemigos objetivos transicion laminas tinta pantallas campana
  leviatan enjambre velo arca escenarios-campanas escenarios-jefes legado arcos cosmeticos logros cofre destinos armas2 capitanes2 capitanes-arte tripulantes-arte
@@ -15,6 +16,8 @@ const ORDEN=`version gfx arte mejoras cazas fondos tinta-fondos escenarios datos
  cine-b cine-c cine-d cine-e cine-e2 cine-f prologo-j intro titulo revision-cine controles impacto gesto guia reto-dia reto-pantallas instalar principal`.split(/\s+/);
 const LUEGO=new Set('carta-campanas escenarios-campanas escenarios-jefes tenderos comic-guion comic cine-base cine-decorados cine-a1 cine-a2a3 cine-b cine-c cine-d cine-e cine-e2 cine-f prologo-j revision-cine'.split(' '));
 const HOJAS=['juego','consola','tinta','texto-grande'];
+/* además del español, que es en lo que está escrito el juego */
+const IDIOMAS=['en'];
 
 /* quita comentarios, sangría y líneas vacías. Entiende textos, plantillas (con código dentro) y expresiones regulares */
 function aligera(s){let o='',i=0;const n=s.length,pila=[];/* pila: llaves abiertas dentro de una plantilla */
@@ -41,15 +44,18 @@ const AVISO='/* Generado por herramientas/juntar.js a partir de juego/js y juego
 /* en Windows, git puede dejar los finales de línea como CRLF: lo que se genera tiene que ser igual en todas partes */
 const lee=a=>fs.readFileSync(a,'utf8').replace(/\r\n/g,'\n');
 /* cada archivo se cierra con punto y coma: así no se pega con el siguiente */
-const junta=L=>AVISO+L.map(f=>aligera(lee(path.join(J,'js',f+'.js'))).replace(/\n$/,'')+'\n;').join('\n')+'\n';
+const dicDe=(f,l)=>{try{return JSON.parse(lee(path.join(__dirname,'idiomas',l,f+'.json')))}catch(e){if(e.code==='ENOENT')return null;throw new Error('idiomas/'+l+'/'+f+'.json: '+e.message)}};
+const fuente=(f,l)=>{const s=lee(path.join(J,'js',f+'.js')),d=l&&dicDe(f,l);if(!d)return s;try{return TR.traduce(s,d)}catch(e){throw new Error('idiomas/'+l+'/'+f+'.json: '+e.message)}};
+const junta=(L,l)=>AVISO+L.map(f=>aligera(fuente(f,l)).replace(/\n$/,'')+'\n;').join('\n')+'\n';
 function genera(){const hay=fs.readdirSync(path.join(J,'js')).filter(f=>f.endsWith('.js')).map(f=>f.slice(0,-3)),faltan=hay.filter(f=>!ORDEN.includes(f)),sobran=ORDEN.filter(f=>!hay.includes(f));
  if(faltan.length||sobran.length)throw new Error('ORDEN no cuadra con juego/js. Faltan: '+(faltan.join(', ')||'ninguno')+'. Sobran: '+(sobran.join(', ')||'ninguno'));
- return{'juego.js':junta(ORDEN.filter(f=>!LUEGO.has(f))),'luego.js':junta(ORDEN.filter(f=>LUEGO.has(f))),'estilo.css':AVISO+HOJAS.map(f=>aligeraCss(lee(path.join(J,'css',f+'.css')))).join('')}}
+ return{'juego.js':junta(ORDEN.filter(f=>!LUEGO.has(f))),'luego.js':junta(ORDEN.filter(f=>LUEGO.has(f))),'estilo.css':AVISO+HOJAS.map(f=>aligeraCss(lee(path.join(J,'css',f+'.css')))).join(''),
+  ...Object.fromEntries(IDIOMAS.flatMap(l=>[[l+'/juego.js',junta(ORDEN.filter(f=>!LUEGO.has(f)),l)],[l+'/luego.js',junta(ORDEN.filter(f=>LUEGO.has(f)),l)]]))}}
 const DIST=path.join(J,'dist');
 const alDia=()=>{const G=genera();return Object.keys(G).every(f=>{try{return lee(path.join(DIST,f))===G[f]}catch(e){return false}})};
-function escribe(){const G=genera();fs.mkdirSync(DIST,{recursive:true});
+function escribe(){const G=genera();for(const l of['',...IDIOMAS])fs.mkdirSync(path.join(DIST,l),{recursive:true});
  /* solo lo que cambia y de un golpe: las pruebas pueden ir en varias ventanas a la vez */
  for(const f in G){const a=path.join(DIST,f);let ya='';try{ya=lee(a)}catch(e){}if(ya===G[f])continue;const t=a+'.'+process.pid+'.tmp';fs.writeFileSync(t,G[f]);fs.renameSync(t,a)}
  return Object.keys(G).map(f=>f+' '+(G[f].length/1024|0)+' KB').join(' · ')}
-module.exports={genera,escribe,alDia,aligera,junta,ORDEN,LUEGO};
+module.exports={genera,escribe,alDia,aligera,junta,dicDe,ORDEN,LUEGO,IDIOMAS};
 if(require.main===module){if(process.argv.includes('--mira')){const s=alDia();console.log(s?'dist está al día':'dist NO está al día: node herramientas/juntar.js');process.exit(s?0:1)}console.log(escribe())}

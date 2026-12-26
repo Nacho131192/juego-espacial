@@ -1,0 +1,50 @@
+{
+ "textos": {
+  "Muelle 3": "Dock 3",
+  "CAMINA HASTA": "WALK TO",
+  "¡No te quedes ahí, {0}! ¡Muévete!": "Don’t just stand there, {0}! Move!",
+  "¡Tus armas disparan solas! ¡Tú acércate y apunta con las botas!": "Your weapons fire by themselves! Just get close and aim with your boots!",
+  "¡Coge eso! ¡Nos hará falta!": "Grab that! We’ll need it!",
+  "PASA POR ENCIMA": "WALK OVER IT",
+  "¡Eso es! Elige bien: te lo quedas para todo el viaje.": "That’s it! Choose well: you keep it for the whole voyage.",
+  "¡Sala despejada! ¡Por la compuerta!": "Room clear! Through the hatch!",
+  "{0}LA COMPUERTA": "{0}THE HATCH",
+  "¡Está cerrada por dentro! ¡Dame medio minuto!": "It’s locked from the inside! Give me half a minute!",
+  "¡Ese es demasiado grande! ¡Usa lo tuyo, {0}!": "That one’s too big! Use your special, {0}!",
+  "¡Dentro! ¡Dentro!": "Inside! Inside!",
+  "{0}LA ESCOTILLA": "{0}THE HATCHWAY",
+  "¡Te tengo, {0}!": "I’ve got you, {0}!",
+  "¡Los mandos son tuyos, {0}! ¡Sácanos de su mira!": "The controls are yours, {0}! Get us out of his sights!",
+  "¡Las torretas disparan solas! ¡Ponlos a tiro!": "The turrets fire by themselves! Get them in range!",
+  "¡El escudo ha parado ese! Tarda un poco en volver: ¡no te fíes!": "The shield stopped that one! It takes a while to come back: don’t count on it!",
+  "¡Recoge esa chatarra! En el taller vale su peso en oro.": "Pick up that scrap! At the workshop it’s worth its weight in gold.",
+  "¡Motor de salto cargando! ¡Aguanta veinte segundos!": "Jump drive charging! Hold on for twenty seconds!",
+  "¡Desvío energía al casco!": "Diverting power to the hull!",
+  "¡Cien créditos al que me traiga su cabeza! ¡Doscientos si viene con el resto!": "A hundred credits to whoever brings me that head! Two hundred if the rest comes with it!",
+  "¡Cerrad el hangar! ¡Y que alguien me diga por qué mi carguero tiene los motores encendidos!": "Close the hangar! And somebody tell me why my freighter has its engines running!",
+  "Abrirse paso": "Fight your way through",
+  "Puerto Garfio": "Port Grapple",
+  "Bodega de carga": "Cargo hold",
+  "Muelle 3 · tu carguero": "Dock 3 · your freighter",
+  "¡ESCOTILLA BLOQUEADA!": "HATCH LOCKED!",
+  "FORZANDO LA ESCOTILLA": "FORCING THE HATCH",
+  "Los cazas de Ojo Rojo": "Red Eye’s fighters",
+  "Cinturón de Kessa": "Kessa Belt",
+  "Frente a Puerto Garfio": "Off Port Grapple",
+  "MOTOR DE SALTO": "JUMP DRIVE",
+  "Arrastra el círculo de la {0}": "Drag the circle on the {0}",
+  "Arrastra el dedo por la pantalla": "Drag your finger across the screen",
+  "Mueve la palanca": "Move the stick",
+  "o flechas": "or arrows",
+  "Toca el botón amarillo": "Tap the yellow button",
+  "Ojo Rojo, por megafonía": "Red Eye, over the loudspeaker",
+  "capitán": "Captain",
+  "capitana": "Captain"
+ },
+ "parches": [
+  [
+   "OPC.zurdo?'derecha':'izquierda'",
+   "OPC.zurdo?'right':'left'"
+  ]
+ ]
+}

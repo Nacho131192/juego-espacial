@@ -6,6 +6,7 @@
          node pruebas/pantallas.js se,pc               (solo esos tamaños)
          node pruebas/pantallas.js - mapa,capitan      (todos los tamaños, solo esas pantallas)
          FOTOS=carpeta node pruebas/pantallas.js se    (además, guarda una captura de cada pantalla)
+         IDIOMA=en node pruebas/pantallas.js pc        (en inglés; además, apunta el español que se haya colado)
    pruebas/ejecutar.js usa lo mismo, con tres tamaños. */
 const fs=require('fs'),path=require('path');
 /* tamaño: [ancho, alto, táctil, texto grande] */
@@ -56,17 +57,27 @@ const mira=tactil=>{const J=document.getElementById('juego').getBoundingClientRe
 /* lo que se sabe y se da por bueno: textos recortados a propósito con puntos suspensivos, y lo que hay debajo de la ficha de un
    enemigo nuevo, que congela el combate hasta que se cierra */
 const leve=([c,n],k)=>c==='recorte'||c==='letra'&&/nv-ico|leg-ico/.test(n)||k==='ficha'&&c==='TAPADO';
+/* ---------- ¿queda algo en español en la versión de otro idioma? ----------
+   Una palabra sobra si sale en los textos españoles del juego y en ninguna de sus traducciones. Mira lo escrito en la página
+   (también los letreros que salen al señalar) y lo que se escribe en los lienzos */
+const palabras=t=>String(t).replace(/<[^>]*>|\{\d+\}|&\w+;/g,' ').toLowerCase().match(/[a-záéíóúüñ]{2,}/g)||[];
+function soloEspanol(l){const D=path.join(__dirname,'../herramientas/idiomas',l),ES=new Set(),NO=new Set();for(const f of fs.readdirSync(D)){const d=JSON.parse(fs.readFileSync(path.join(D,f),'utf8'));for(const k in d.textos||{}){palabras(k).forEach(w=>ES.add(w));palabras(d.textos[k]).forEach(w=>NO.add(w))}for(const k of d.deja||[])palabras(k).forEach(w=>NO.add(w))}for(const w of NO)ES.delete(w);return ES}
+const escucha=()=>{window.__TX=new Set();for(const C of[window.CanvasRenderingContext2D,window.OffscreenCanvasRenderingContext2D])if(C)for(const k of['fillText','strokeText']){const o=C.prototype[k];C.prototype[k]=function(t,...a){window.__TX.add(String(t));return o.call(this,t,...a)}}};
+const recoge=()=>{const L=new Set(window.__TX);window.__TX.clear();const w=document.createTreeWalker(document.body,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.nodeType===3){const e=n.parentElement;if(e&&!/^(SCRIPT|STYLE)$/.test(e.tagName)&&!e.closest('[lang="es"]:not(html),#girar'))L.add(n.textContent.trim())}else for(const a of['title','aria-label','placeholder','alt'])if(n.hasAttribute(a))L.add(n.getAttribute(a))}return[...L].filter(Boolean)};
+/* no se traduce lo que escriben los jugadores, ni los datos inventados de aquí arriba, ni el modo de pruebas */
+const DE_JUGADOR=/capitan_escorbuto|lucia_del_mar|Modo de pruebas|sin tripulación|Bodega llena|sube a nivel 4|Marca III|^¡Una nodriza!/;
+const enEspanol=(L,ES)=>L.filter(t=>!DE_JUGADOR.test(t)&&(/[¿¡«»]/.test(t)||palabras(t).some(w=>ES.has(w)))).map(t=>['ESPAÑOL',t.slice(0,110),palabras(t).filter(w=>ES.has(w)).slice(0,5).join(' ')]);
 /* abre un tamaño y devuelve {pantalla: [[fallo, elemento, detalle]…]} */
-async function revisa(b,url,t,pantallas,fotos){const[w,h,tac,gr]=T[t],ctx=await b.newContext({viewport:{width:w,height:h},hasTouch:!!tac,isMobile:!!tac,deviceScaleFactor:1}),p=await ctx.newPage(),err=[],res={};p.on('pageerror',e=>err.push(e.message));
+async function revisa(b,url,t,pantallas,fotos){const l=(/[?&]idioma=(\w+)/.exec(url)||[])[1],ES=l&&l!=='es'?soloEspanol(l):null,[w,h,tac,gr]=T[t],ctx=await b.newContext({viewport:{width:w,height:h},hasTouch:!!tac,isMobile:!!tac,deviceScaleFactor:1}),p=await ctx.newPage(),err=[],res={};p.on('pageerror',e=>err.push(e.message));if(ES)await p.addInitScript(escucha);
  await p.goto(url);await p.waitForFunction(()=>typeof irTitulo==='function'&&window.RESTO_LISTO&&document.querySelector('[data-a="nueva"]'),null,{timeout:60000});await p.evaluate(prepara);await p.evaluate(g=>{OPC.grande=!!g;aplicaOpc();girarVisto=true;revisaOrientacion()},gr);
- for(const k of pantallas||Object.keys(PANT)){try{await p.evaluate(PANT[k]);await p.waitForTimeout(/victoria|derrota|cofre/.test(k)?900:260);res[k]=await p.evaluate(mira,!!tac);if(fotos)await p.screenshot({path:path.join(fotos,k+'_'+t+'.png')})}catch(e){res[k]=[['ERROR',k,e.message.split('\n')[0].slice(0,140)]]}}
+ for(const k of pantallas||Object.keys(PANT)){/* la página de revisar cinemáticas es de trabajo: solo está en español */if(ES&&k==='rev')continue;try{await p.evaluate(PANT[k]);await p.waitForTimeout(/victoria|derrota|cofre/.test(k)?900:260);res[k]=await p.evaluate(mira,!!tac);if(ES)res[k].push(...enEspanol(await p.evaluate(recoge),ES));if(fotos)await p.screenshot({path:path.join(fotos,k+'_'+t+'.png')})}catch(e){res[k]=[['ERROR',k,e.message.split('\n')[0].slice(0,140)]]}}
  if(err.length)res.pagina=[['ERROR','página',[...new Set(err)].slice(0,3).join(' / ')]];await ctx.close();return res}
-module.exports={T,PANT,revisa,leve};
+module.exports={T,PANT,revisa,leve,soloEspanol,escucha,recoge,enEspanol};
 
 if(require.main===module)(async()=>{let chromium;try{({chromium}=require('playwright'))}catch(e){console.error('Falta Playwright: npm install  y  npx playwright install chromium');process.exit(2)}
- require('../herramientas/juntar.js').escribe();const URL_J='file://'+path.resolve(__dirname,'../juego/index.html').replace(/\\/g,'/')+'?pruebas=1',[a1,a2]=process.argv.slice(2),cola=a1&&a1!=='-'?a1.split(','):Object.keys(T),sel=a2?a2.split(','):null,fotos=process.env.FOTOS;if(fotos)fs.mkdirSync(fotos,{recursive:true});
+ require('../herramientas/juntar.js').escribe();const URL_J='file://'+path.resolve(__dirname,'../juego/index.html').replace(/\\/g,'/')+'?pruebas=1'+(process.env.IDIOMA?'&idioma='+process.env.IDIOMA:''),[a1,a2]=process.argv.slice(2),cola=a1&&a1!=='-'?a1.split(','):Object.keys(T),sel=a2?a2.split(','):null,fotos=process.env.FOTOS;if(fotos)fs.mkdirSync(fotos,{recursive:true});
  const b=await chromium.launch(),G={};let n=0;
  await Promise.all([0,1,2,3].map(async()=>{while(cola.length){const t=cola.shift(),r=await revisa(b,URL_J,t,sel,fotos);
   /* se agrupa por elemento, sin su texto: qué falla, dónde y en qué tamaños */
-  for(const k in r)for(const f of r[k]){if(leve(f,k))continue;n++;const m=f[1].replace(/ «.*/,'').replace(/:[^\]]*\]/,']'),q=f[0]+' · '+m,g=G[q]=G[q]||{ej:f[1].replace(/.*«|».*/g,''),d:f[2],k:new Set(),t:new Set()};g.k.add(k);g.t.add(t)}}}));await b.close();
+  for(const k in r)for(const f of r[k]){if(leve(f,k))continue;n++;const m=f[0]==='ESPAÑOL'?f[1]:f[1].replace(/ «.*/,'').replace(/:[^\]]*\]/,']'),q=f[0]+' · '+m,g=G[q]=G[q]||{ej:f[1].replace(/.*«|».*/g,''),d:f[2],k:new Set(),t:new Set()};g.k.add(k);g.t.add(t)}}}));await b.close();
  for(const q of Object.keys(G).sort())console.log(`${q} «${G[q].ej}» · ${[...G[q].k].slice(0,6).join(',')} · ${[...G[q].t].join(',')} · ${G[q].d}`);console.log(n?n+' fallos':'Todo cabe.');process.exit(n?1:0)})();

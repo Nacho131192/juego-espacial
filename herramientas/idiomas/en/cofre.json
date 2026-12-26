@@ -1,0 +1,25 @@
+{
+ "textos": {
+  "Cofre de madera": "Wooden chest",
+  "Cofre de hierro": "Iron chest",
+  "Cofre de oro": "Golden chest",
+  "Sello del tesorero": "Treasurer’s seal",
+  "Empiezas la próxima partida con {0} créditos más.": "You start your next run with {0} more credits.",
+  "Sello del chatarrero": "Scrapper’s seal",
+  "Empiezas la próxima partida con {0} repuestos más.": "You start your next run with {0} more parts.",
+  "Sello del cirujano": "Surgeon’s seal",
+  "Tu capitán empieza la próxima partida con {0} de vida máxima más.": "Your captain starts the next run with {0} more max health.",
+  "Sello del reclutador": "Recruiter’s seal",
+  "La próxima partida se te une un tripulante de nivel {0}.": "On your next run, a level {0} crew member joins you.",
+  "{0} de renombre": "{0} renown",
+  "Para gastar en el legado.": "To spend in Legacy.",
+  "Legendario: {0}": "Legend: {0}",
+  "{0}. {1} Se queda en tu legado: embárcalo en los preparativos.": "{0}. {1} They stay in your legacy: bring them aboard in the preparations.",
+  "Planos: {0}": "Blueprints: {0}",
+  "El arma aparece en las tiendas desde ya, sin esperar al renombre.": "The weapon shows up in shops from now on, no renown needed.",
+  "Uniforme.": "Uniform.",
+  "Pintura de nave.": "Ship paint job.",
+  "Toca para abrirlo": "Tap to open it",
+  "Elige un premio": "Choose a prize"
+ }
+}

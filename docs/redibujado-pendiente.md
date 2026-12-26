@@ -7,7 +7,7 @@ Apuntado el 21 de diciembre de 2026 y puesto al día con el juego en la versión
 En orden de prioridad. El detalle de cada punto está más abajo, en «Otras cosas pendientes».
 
 1. **Ver los jefes en combate.** El bruto, el escudero, el granadero, Ojo Rojo y todos los jefes y lugartenientes de campaña solo se han visto como sprites sueltos y en los iconos, nunca peleando. Es lo siguiente que el usuario tenía en la lista.
-2. **Que el usuario revise la tanda 0.53.0.** ~~Primera ronda de correcciones~~ (aplicada en la 0.53.2). Quedan por enseñarle sobre todo las decisiones que se tomaron sin preguntar: Venn sin barba, la comandante como mujer con gorra, Hask con la cara a la vista tras el visor y la máscara del Guardián más grande. Él va dictando correcciones por nombre de personaje.
+2. **Que el usuario revise la tanda 0.53.0.** ~~Primera ronda de correcciones~~ (aplicada en la 0.53.2). ~~Las decisiones que se tomaron sin preguntar~~: Venn sin barba, la comandante como mujer con gorra, Hask con la cara a la vista tras el visor y la máscara del Guardián más grande **se quedan como están** (Nacho, 26-12-2026).
 3. ~~**Planos de película sin mirar:** E3 P01 y P03 y E4 P01 y P02 y los dos del holograma de Hask en E1 P06.~~ Vistos el 21-12-2026: se dibujan sin errores. Notas para el usuario: el holograma de Hask se ve casi sólido, el Guardián arrodillado parece un busto sin piernas y en E4 P02 el capitán casi no se ve en la oscuridad del final.
 4. ~~**Sombreros de la taquilla.**~~ Definitivos en la 0.72.0: tres para todos y uno a medida de cada capitán.
 5. **Limpieza de código:** que el tirador de la tripulación (`TRIP_TIR2`) salga del pirata base (`PIR2`), y borrar los dibujos antiguos cuando nada los use.

@@ -1,0 +1,17 @@
+{
+ "textos": {
+  "Cinturón de Kessa": "Kessa Belt",
+  "¿Ojo Rojo?": "Red Eye?",
+  "¿Jefe del sector?": "Sector boss?",
+  "El Ojo Rojo": "The Red Eye",
+  "La Forja": "The Forge",
+  "La ruta por la tormenta castiga el casco: −{0}.": "The storm route batters the hull: −{0}.",
+  "Sin combustible: avanzas a la deriva. −{0} casco y −moral.": "Out of fuel: you’re drifting. −{0} hull and −morale.",
+  "No puedes pagar los sueldos ni la comida: −moral.": "You can’t pay for wages and food: −morale.",
+  "Doc Marrow cura la herida de {0}.": "Doc Marrow treats {0}’s wound.",
+  "El quirófano de la Samaritana cura a {0}.": "The Samaritan’s operating room heals {0}.",
+  "{0} deserta en una cápsula de escape.": "{0} deserts in an escape pod.",
+  "Piratas atraídos por el carguero que escoltas.": "Pirates drawn by the freighter you’re escorting.",
+  "Una patrulla de la Armada te intercepta.": "An Armada patrol intercepts you."
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "textos": {
+  "Combate": "Combat",
+  "Tienda": "Shop",
+  "Suceso": "Event",
+  "Lugarteniente": "Lieutenant",
+  "Sin luz: solo ves lo que alumbra tu farol.": "No light: you only see what your lantern reveals.",
+  "+50% botín": "+50% loot",
+  "Bodega llena": "Full hold",
+  "Un 30% más de enemigos.": "30% more enemies.",
+  "+60% botín": "+60% loot",
+  "Guardia de élite": "Elite guard",
+  "Muchos más enemigos con corona.": "Many more crowned enemies.",
+  "Los enemigos corren y pegan un 15% más.": "Enemies move and hit 15% harder.",
+  "+50 créditos": "+50 credits",
+  "Tormenta iónica": "Ion storm",
+  "Tu escudo no carga en todo el combate.": "Your shield won’t charge for the whole fight.",
+  "+70% botín": "+70% loot",
+  "Campo minado": "Minefield",
+  "Hay minas a la deriva en cada oleada.": "Mines drift around in every wave.",
+  "Polvorín": "Powder keg",
+  "Bidones por todas partes. Para bien y para mal.": "Barrels everywhere. For better and for worse.",
+  "+30% botín": "+30% loot",
+  "Premio: {0}": "Reward: {0}",
+  "A oscuras": "In the dark",
+  "+24 repuestos": "+24 parts",
+  "En alerta": "On alert",
+  "+21 repuestos": "+21 parts"
+ },
+ "parches": [
+  [
+   "{cr:'créditos',repuestos:'repuestos'}",
+   "{cr:'credits',repuestos:'parts'}"
+  ]
+ ]
+}

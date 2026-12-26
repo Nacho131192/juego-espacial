@@ -24,7 +24,7 @@ const ponMarca=m=>{try{localStorage.setItem(K_MARCA,String(m))}catch(e){}};
 const hayProgresoLocal=()=>hayPartida()||LEG.total>0||LEG.rec.partidas>0;
 function estadoNube(e){NUBE_EST=e;if(e==='ok')NUBE_HORA=new Date();const el=document.getElementById('nubeEst');if(el)el.innerHTML=textoNube()}
 function textoNube(){if(!SES)return'Sin sesión: se guarda solo en este dispositivo.';
- return'Nube ('+SES.usuario+'): '+({pendiente:'conectando…',subiendo:'guardando…',ok:'guardado'+(NUBE_HORA?' a las '+NUBE_HORA.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):''),error:'sin conexión, se guarda en local'}[NUBE_EST]||'')}
+ return'Nube ('+SES.usuario+'): '+({pendiente:'conectando…',subiendo:'guardando…',ok:'guardado'+(NUBE_HORA?' a las '+NUBE_HORA.toLocaleTimeString(LOCAL,{hour:'2-digit',minute:'2-digit'}):''),error:'sin conexión, se guarda en local'}[NUBE_EST]||'')}
 
 /* llamada desde estado.js en cada guardado local */
 function nubeCambio(){ponMarca(Date.now());if(!SES)return;clearTimeout(_subirT);_subirT=setTimeout(()=>nubeSubir(),1200)}

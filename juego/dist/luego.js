@@ -3190,7 +3190,7 @@ function cmcRejilla(G,n){const P=[],suma=L=>L.reduce((a,b)=>a+b,0),ta=suma(G.map
 G.forEach(([al,W2],i)=>{y+=AL*al/ta;const fin=i===G.length-1,s=(n+i)%2?9:-9,yb=fin?[CMC_Y1,CMC_Y1]:[y+s-CMC_G/2,y-s-CMC_G/2],en=(q,X)=>q[0]+(q[1]-q[0])*(X-CMC_X0)/AN,ta2=suma(W2),in0=G.length===1?24:11;let x=CMC_X0,xa=[CMC_X0,CMC_X0];
 W2.forEach((w,j)=>{x+=AN*w/ta2;const ult=j===W2.length-1,c=(n+i+j)%2?in0:-in0,xb=ult?[CMC_X1,CMC_X1]:[x+c-CMC_G/2,x-c-CMC_G/2];P.push([xa[0],en(ya,xa[0]),xb[0],en(ya,xb[0]),xb[1],en(yb,xb[1]),xa[1],en(yb,xa[1])]);xa=[xb[0]+CMC_G,xb[1]+CMC_G]});ya=[yb[0]+CMC_G,yb[1]+CMC_G]});return P}
 const cmcId=(peli,p)=>{const m=p.n.match(/^([A-F]\d) (P\d+\w?)/);return m?m[1]+' '+m[2]:peli+' '+((p.n.match(/P\d+/)||[''])[0])};
-const cmcFrases=t=>t.split(/(?<=[.!?…»])\s+(?=[A-ZÁÉÍÓÚÑ¿¡«])/);
+const cmcFrases=t=>t.split(/(?<=[.!?…»”])\s+(?=[A-ZÁÉÍÓÚÑ¿¡«“])/);
 const cmcMuda=K=>K.cap==='zhe'&&!(K.opc&&K.opc.voz)&&!((typeof LEG!=='undefined'&&LEG.arcos||{}).zhe||{}).voz;
 function cmcPaginas(K){const POR=new Map(),ID=new Map();for(const p of K.LISTA){let k=cmcId(K.peli,p);while(POR.has(k))k+='+';POR.set(k,p);ID.set(p,k)}
 const TXT=new Map([...POR].map(([k,p])=>[k,p.voces.filter(v=>!(v[3]&&v[3].sub===0)).map(v=>({q:v[2],F:cmcFrases(K.textoDe(v[0])||''),t:v[1]})).filter(l=>l.F[0])])),HECHO=new Set(CMC_OMITE),PG=[],muda=cmcMuda(K),HABLA=/^(D2 P04|E2 P03|E5)/;

@@ -26,7 +26,7 @@ const DIF_K=Object.keys(DIFICULTADES),dif=()=>DIFICULTADES[P&&P.dif]||DIFICULTAD
 /* la última que se usó; quien no ha jugado nunca empieza en Marinero */
 const difElegida=()=>DIFICULTADES[LEG.dif]?LEG.dif:LEG.rec&&LEG.rec.partidas>0?'capitan':'marinero';
 /* «en el Cinturón…», «en la Nebulosa…» */
-const enSector=(s,camp)=>{const n=campDe(camp).sectores[s-1].n;return(/^[^ ]*a$/i.test(n.split(' ')[0])?'en la ':'en el ')+n}
+const enSector=(s,camp)=>conPrep('en',campDe(camp).sectores[s-1].n);
 const multMarca=m=>1+.25*m;
 /* modificadores que leen el combate, el mapa y las tiendas */
 const marcaVida=()=>(marca()>=1?1.2:1)*dif().vida;
@@ -201,7 +201,7 @@ function irPreparativos(){escena='titulo';const mm=difElegida()==='capitan'?LEG.
    atras:()=>irNueva(2),zarpar:()=>zarparCon(PREP)},()=>irNueva(2))}
 /* la campaña es la cara de la carta elegida al empezar (si está encendida); si no, la de Ojo Rojo */
 const campanaElegida=()=>{const c=cartaAbierta()&&CAMPANAS[selCamp];return c&&estadoCara(c).ok&&CAMP_DATOS[c.id]?c.id:CAMPANA};
-function zarparCon(prep){if(!naveLibre(selNave))selNave='mula';nuevaPartida(selCap,selNave,{...prep,dif:difElegida(),campana:campanaElegida()});prepararPartida();nota('Zarpas desde la estación libre del '+secDe(1).n+'.');if(secDe(1).aviso)nota(secDe(1).aviso);
+function zarparCon(prep){if(!naveLibre(selNave))selNave='mula';nuevaPartida(selCap,selNave,{...prep,dif:difElegida(),campana:campanaElegida()});prepararPartida();nota('Zarpas desde la estación libre '+conPrep('de',secDe(1).n)+'.');if(secDe(1).aviso)nota(secDe(1).aviso);
  if(P.marca)nota(MARCAS[P.marca].n+' '+pers().de+': la travesía será más dura.');if(P.reto)nota('Condición: '+RETOS[P.reto].n.toLowerCase()+'.');if(P.caido)nota('Corre el rumor de que los restos de tu nave anterior siguen a la deriva '+enSector(P.caido.sector)+'.');
  sfx('salto');/* si la campaña tiene cinemática de apertura (cineInicio), sustituye a su escena de diálogo de inicio */
  const empezar=()=>{irMapa();const sigue=()=>verCapitulo(()=>toast('Partida guardada automáticamente en cada salto.')),ci=campActual().cineInicio,dial=()=>charla(escId('inicio'),sigue);ci?cinematica(ci,sigue,dial):dial()};if(!LEG.prologo){escena='mapa';pintarMapa();ofrecerPrologo(empezar)}else empezar()}
@@ -223,10 +223,12 @@ function aplicarLegado(P,prep={}){const n=nivelMaes(P.cap.id),st=P.cap.st;
 /* al generar un sector, si tu nave anterior se hundió en él, sus restos aparecen en mitad del mapa */
 function colocarCaido(M,s){if(!P||!P.caido||P.caido.sector!==s)return;
  const cand=M.nodos.filter(q=>q.col>=2&&q.col<=5&&['mercante','pecio','planeta','evento','tormenta'].includes(q.tipo));if(cand.length)pick(cand).tipo='caido'}
+/* quién se hundió. El nombre guardado puede estar en otro idioma: si se sabe qué capitán era, se escribe en el de ahora */
+const nomCaido=c=>(CAPITANES[c.id]||{}).n||c.cap;
 function llegadaCaido(n,av){const k=P.caido;
  if(!k){nodoOpciones(n,av,'RESTOS','#9aa6b2','Restos saqueados','Alguien ha llegado antes: solo quedan placas sueltas.',[{t:'Seguir el viaje',ef:()=>'Sigues tu rumbo.'}],ICONOS_MAPA&&ICONOS_MAPA.caido);return}
  const cosa=k.cosa?(k.cosa.k==='arma'?ARMAS[k.cosa.id]:OBJETOS[k.cosa.id]):null;
- nodoOpciones(n,av,'TU NAVE HUNDIDA','#c8a860','Restos de '+k.cap,'Reconoces el casco: es la nave de '+k.cap+', hundida en tu viaje anterior. Las bodegas siguen selladas.'+(cosa?' Dentro se adivina: '+cosa.n.toLowerCase()+'.':''),[
+ nodoOpciones(n,av,'TU NAVE HUNDIDA','#c8a860','Restos de '+nomCaido(k),'Reconoces el casco: es la nave de '+nomCaido(k)+', hundida en tu viaje anterior. Las bodegas siguen selladas.'+(cosa?' Dentro se adivina: '+cosa.n.toLowerCase()+'.':''),[
   {t:'Recuperar el botín',ef:()=>{dar(P,{cr:k.cr,repuestos:k.repuestos});let extra='';
     if(k.cosa&&k.cosa.k==='arma'&&ARMAS[k.cosa.id]){const ya=P.cap.armas.find(a=>a.id===k.cosa.id);if(ya){ya.t=Math.min(3,ya.t+1);extra=' El arma se fusiona con la tuya.'}else if(P.cap.armas.length<capArmas(P)){P.cap.armas.push({id:k.cosa.id,t:k.cosa.t||1});extra=' Recuperas '+ARMAS[k.cosa.id].n.toLowerCase()+'.'}else{const v=Math.round(ARMAS[k.cosa.id].precio/2);dar(P,{cr:v});extra=' No tienes hueco para el arma y la vendes por '+v+' CR.'}}
     else if(k.cosa&&OBJETOS[k.cosa.id]){if(!P.cap.objetos.includes(k.cosa.id)){P.cap.objetos.push(k.cosa.id);extra=' Recuperas '+OBJETOS[k.cosa.id].n.toLowerCase()+'.'}}
@@ -241,7 +243,7 @@ function legadoFin(victoria,ren){
  let nueva=null;if(P.dif===undefined||P.dif==='capitan')if((victoria||ultimoSector())&&(P.marca||0)>=(LEG.marcaMax||0)&&(LEG.marcaMax||0)<5){LEG.marcaMax=(LEG.marcaMax||0)+1;nueva=MARCAS[LEG.marcaMax].n}
  if(victoria)LEG.caido=null;
  else{const r=P.rec,eq=[...P.cap.armas.map(a=>({k:'arma',id:a.id,t:a.t})),...P.cap.objetos.map(id=>({k:'obj',id}))];
-  LEG.caido={sector:P.sector,campana:P.campana||CAMPANA,cap:CAPITANES[P.cap.id].n,cr:Math.round(r.cr*.5),repuestos:Math.round(r.repuestos*.5),cosa:eq.length?pick(eq):null}}
+  LEG.caido={sector:P.sector,campana:P.campana||CAMPANA,id:P.cap.id,cap:CAPITANES[P.cap.id].n,cr:Math.round(r.cr*.5),repuestos:Math.round(r.repuestos*.5),cosa:eq.length?pick(eq):null}}
  return nueva}
 
 /* ---------- pantalla de la bitácora ---------- */

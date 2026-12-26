@@ -12,7 +12,7 @@ function cmcRejilla(G,n){const P=[],suma=L=>L.reduce((a,b)=>a+b,0),ta=suma(G.map
   W2.forEach((w,j)=>{x+=AN*w/ta2;const ult=j===W2.length-1,c=(n+i+j)%2?in0:-in0,xb=ult?[CMC_X1,CMC_X1]:[x+c-CMC_G/2,x-c-CMC_G/2];P.push([xa[0],en(ya,xa[0]),xb[0],en(ya,xb[0]),xb[1],en(yb,xb[1]),xa[1],en(yb,xa[1])]);xa=[xb[0]+CMC_G,xb[1]+CMC_G]});ya=[yb[0]+CMC_G,yb[1]+CMC_G]});return P}
 const cmcId=(peli,p)=>{const m=p.n.match(/^([A-F]\d) (P\d+\w?)/);return m?m[1]+' '+m[2]:peli+' '+((p.n.match(/P\d+/)||[''])[0])};
 /* una frase larga se puede repartir entre viñetas: se corta en punto, interrogación, exclamación o puntos suspensivos seguidos de mayúscula */
-const cmcFrases=t=>t.split(/(?<=[.!?…»])\s+(?=[A-ZÁÉÍÓÚÑ¿¡«])/);
+const cmcFrases=t=>t.split(/(?<=[.!?…»”])\s+(?=[A-ZÁÉÍÓÚÑ¿¡«“])/);
 /* Zhe no habla hasta que recupera la voz en el Velo: mientras, lo suyo va escrito en su pizarra */
 const cmcMuda=K=>K.cap==='zhe'&&!(K.opc&&K.opc.voz)&&!((typeof LEG!=='undefined'&&LEG.arcos||{}).zhe||{}).voz;
 /* reparte la película en páginas según su guion. Lo que el guion no nombra y lleva texto entra detrás de lo suyo: nada se queda sin contar */

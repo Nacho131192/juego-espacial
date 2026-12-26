@@ -2,10 +2,11 @@
    Uso:  node herramientas/trailer/rodar.js carpeta              todas, a 1920 × 1080 y 60 cuadros por segundo
          node herramientas/trailer/rodar.js carpeta --solo id,id
          node herramientas/trailer/rodar.js carpeta --prueba     pequeñas y a 6 por segundo, para elegir
+   Con --idioma en, las tomas llevan los textos del juego en inglés (la mano de cartas, las onomatopeyas); la pelea es la misma
    Cada toma deja sus cuadros (id/00000.jpg…) y id.json: los efectos que sonaron, con su instante, y dónde estaban el jugador y el jefe */
 const path=require('path'),fs=require('fs'),os=require('os');let chromium;try{({chromium}=require('playwright'))}catch(e){console.error('Falta Playwright: npm install  y  npx playwright install chromium');process.exit(2)}
 const A=process.argv.slice(2),SAL=path.resolve(A[0]||'tomas'),PRUEBA=A.includes('--prueba'),SOLO=A.includes('--solo')?A[A.indexOf('--solo')+1].split(','):null,TOMAS=require(path.resolve(A.includes('--lista')?A[A.indexOf('--lista')+1]:__dirname+'/tomas.js')),camara=require('./camara.js');
-const vistos=new Set(),URL='file://'+path.resolve(__dirname,'../../juego/index.html').replace(/\\/g,'/')+'?pruebas=1';
+const vistos=new Set(),URL=require('./idioma.js').url('file://'+path.resolve(__dirname,'../../juego/index.html').replace(/\\/g,'/')+'?pruebas=1');
 /* las cinemáticas: el plano se dibuja en su segundo, se encuadra y se pasa a tinta como en el lector de cómic. A 15 cuadros por segundo: así se mueve un cómic */
 const enCine=async([T,o])=>{const c=T.cine;OPC.dialogos=true;CMC_LISTO=0;nuevaPartida(c.k||'nera','mula',{campana:c.camp});prepararPartida();P.trip=[nuevoTrip(P,'brask'),nuevoTrip(P,'ixa'),nuevoTrip(P,'rook')];UI.innerHTML='';escena='mapa';cmcVineta=async(K,v)=>{v.lista=1;v.caja=[0,0,9,9];v.E={x:0,y:0,vw:9,vh:9};v.son=[];v.ton=[]};c.peli==='a1'?cinematicaA1(()=>{}):cinematicaPeli(c.peli,()=>{});
  const K=CMC.K,p=K.LISTA.find(q=>q.n.includes(c.plano+' ')||q.n.endsWith(c.plano));if(!p)throw Error('no está el plano '+c.plano);try{p.pre&&!p._pre&&await p.pre();p._pre=1}catch(e){}const AN=c.asp<1?540:o.L[0]/2,AL=Math.round(AN/c.asp),E=cmcEncuadre(K.FW,K.FH,AN,AL,{f:c.f,z:c.z}),n=Math.round(T.dur*15);let i=0;K.callado(1);window.requestAnimationFrame=()=>0;/* que el juego no pinte por detrás */

@@ -1,0 +1,20 @@
+{
+ "textos": {
+  "La Carta del Vacío": "The Void Chart",
+  "El Almirante ha caído": "The Admiral has fallen",
+  "Eres la leyenda más temida de los tres sectores. Las cantinas cantarán tu nombre.": "You’re the most feared legend of the three sectors. The cantinas will sing your name.",
+  "La banda de Ojo Rojo": "Red Eye’s gang",
+  "Ojo Rojo": "Red Eye",
+  "de Ojo Rojo": "Red Eye’s",
+  "Ojo Rojo te persigue": "Red Eye is after you",
+  "¡La banda de Ojo Rojo te ha alcanzado!": "Red Eye’s gang has caught up with you!",
+  "Campaña superada": "Campaign complete",
+  "La carta guarda una luz más.": "The chart holds one more light."
+ },
+ "parches": [
+  [
+   "const conPrep=(p,n)=>{const m=/^(El|La|Los|Las) (.+)$/.exec(n),a=m?m[1].toLowerCase():/^\\S*a\\b/.test(n)?'la':'el',r=m?m[2]:n;return(a==='el'&&p!=='en'?(p==='a'?'al ':'del '):p+' '+a+' ')+r};",
+   "const conPrep=(p,n)=>({en:'in',de:'of',a:'at'}[p])+' the '+n.replace(/^The /,'');"
+  ]
+ ]
+}

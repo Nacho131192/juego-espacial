@@ -1,0 +1,20 @@
+{
+ "textos": {
+  "Combates ganados": "Fights won",
+  "Enemigos": "Enemies",
+  "Objetivos cumplidos": "Objectives completed",
+  "Lugarteniente": "Lieutenant",
+  "Jefe": "Boss",
+  "Casco y vida al ganar": "Hull and health when you win",
+  "Rapidez": "Speed",
+  "Combates repetidos": "Repeated fights",
+  "Reto del día n.º {0}: {1}.": "Daily challenge no. {0}: {1}.",
+  "Condición: {0}.": "Condition: {0}.",
+  "Dejaste un combate a medias: repetirlo resta {0} puntos.": "You left a fight halfway: repeating it takes away {0} points.",
+  "vencido": "beaten",
+  "{0} % y {1} %": "{0}% and {1}%"
+ },
+ "deja": [
+  "Europe/Madrid"
+ ]
+}

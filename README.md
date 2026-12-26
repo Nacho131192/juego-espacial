@@ -6,6 +6,10 @@ Juego de un capitán que viaja por el espacio abordando naves, planetas y bases 
 
 La ambientación, las campañas previstas y los ganchos abiertos están en [docs/historia.md](docs/historia.md). El plan de la campaña del Leviatán (la principal, en preparación) está en [docs/campana-leviatan.md](docs/campana-leviatan.md). Antes de escribir diálogos, eventos o campañas nuevas, hay que revisarla. Lo que queda pendiente (cinemáticas, resolución de los píxeles, abordajes nuevos, revisión y equilibrio) está en [docs/pendientes.md](docs/pendientes.md).
 
+## Idiomas
+
+El juego se escribe en español y se publica también en inglés. Al añadir o cambiar un texto hay que poner su traducción en `herramientas/idiomas/en/`: `node herramientas/idiomas/revisa.js` dice qué falta. Está todo explicado en [docs/idiomas.md](docs/idiomas.md).
+
 ## Maquetas
 
 `maquetas/index.html`: se abre directamente en el navegador. Incluye tres variantes jugables del combate, el mapa de sector y la pantalla de taller y tripulación.
@@ -72,6 +76,7 @@ Se monta con el propio juego: una cámara que controla el reloj rueda peleas de 
 ```
 bash herramientas/trailer/todo.sh carpeta                 todo: tomas, sonido, los 12 vídeos, subtítulos y revisión (unos 9 GB y media hora)
 bash herramientas/trailer/todo.sh carpeta vertical        solo una pieza
+IDIOMA=en bash herramientas/trailer/todo.sh carpeta master    en inglés y sin voces: master.en.mp4
 node herramientas/trailer/rodar.js carpeta --prueba       las tomas en pequeño, para elegir
 node herramientas/trailer/montar.js master tomas hoja.jpg --cada .5     hoja de contactos
 ```

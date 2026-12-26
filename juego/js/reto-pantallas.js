@@ -1,6 +1,6 @@
 /* La Sombra del Leviatán: las pantallas del reto del día (js/reto-dia.js): el cartel de «Se busca» con la tabla, y el final con las cuentas */
 let retoVer='hoy';
-const milR=n=>Math.round(n).toLocaleString('es-ES').replace('-','−'),nomJefeR=Q=>{const s=CAMP_DATOS[Q.campana].sectores[0];return s.combJefe(1,s).titulo};
+const milR=n=>Math.round(n).toLocaleString(LOCAL).replace('-','−'),nomJefeR=Q=>{const s=CAMP_DATOS[Q.campana].sectores[0];return s.combJefe(1,s).titulo};
 /* «contra la capitana Ámbar» */
 const conArt=t=>/^(La|El|Las|Los) /.test(t)?t.charAt(0).toLowerCase()+t.slice(1):t;
 /* un dibujo sin el aire de alrededor, para que todos los jefes salgan igual de grandes */
@@ -40,7 +40,7 @@ function irReto(){CAMP_FIJA=null;RETO.sale();escena='titulo';C=null;const d=RETO
   :A.otro?'Gastaste el intento de hoy en otro aparato. Aquí puedes practicar.':A.visto?`Has jugado el de hoy sin cuenta${A.mejor?`: <b>${milR(A.mejor)} puntos</b>`:''}. Mañana puedes entrar en la tabla.`:SES?`Un intento y a la tabla, como <b>${SES.usuario}</b>. Después puedes practicar.`:'Un intento y a la tabla. Para salir en ella hace falta una cuenta.';
  const pie=`<div class="rd-pie"><button class="tecla" data-a="volver">Volver<span class="k2">Esc</span></button><p class="rd-nota">${nota}</p>${hecho?'<button class="tecla" data-a="copia">Copiar resultado</button>':''}<button class="tecla on" data-a="${acc}">${txt}<span class="k2">Intro</span></button></div>`;
  /* el jefe del día, en busca y captura; la tabla son los cazadores */
- render(`<div class="reto k"><div class="rd-cartel"><span class="rd-num">Reto del día n.º ${Q.n} · ${RETO.fecha(d)}</span><h2>Se busca</h2><div class="rd-foto">${fJefe}</div><h3>${jefe}</h3><p>La última vez se dejó ver en ${/^(La|El|Las|Los) /.test(sec.n)?conArt(sec.n):'el '+sec.n}. Solo tienes un intento.</p><div class="rd-recomp" id="rdr">${htmlMarcaR(d)}</div></div>
+ render(`<div class="reto k"><div class="rd-cartel"><span class="rd-num">Reto del día n.º ${Q.n} · ${RETO.fecha(d)}</span><h2>Se busca</h2><div class="rd-foto">${fJefe}</div><h3>${jefe}</h3><p>La última vez se dejó ver ${conPrep('en',sec.n)}. Solo tienes un intento.</p><div class="rd-recomp" id="rdr">${htmlMarcaR(d)}</div></div>
   <div class="rd-lado"><div class="rd-quien"><div class="rd-mini">${fCap}</div><div><span class="lbl">${cap.fem?'Cazadora':'Cazador'} del día</span><b>${cap.n}</b><span class="tenue"><em>Nave:</em> ${nave.n}.${nave.rasgo?` <i>${nave.rasgo.v}</i>`:''}</span>${cond?`<span class="tenue"><em>Condición:</em> ${cond.n.toLowerCase()}. ${cond.d}</span>`:''}</div></div>
    <div class="rd-tit"><h3>Cazadores</h3><span class="rd-queda">Cambia en <b id="rdq">${faltaR()}</b></span></div>${bloqueTablaR()}</div>${pie}</div>`,{volver:irTitulo,dia:v=>{retoVer=v;pintaTablaR();traeTablaR()},reintenta:()=>{delete retoDatos[d];pintaTablaR();traeTablaR()},copia:()=>copiaReto(d),
   seguir:()=>RETO.sigue(),practicar:()=>RETO.zarpa(d,0),jugar:(v,b)=>juegaReto(d,b)},irTitulo);

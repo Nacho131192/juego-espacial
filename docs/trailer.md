@@ -51,7 +51,7 @@ bash herramientas/trailer/todo.sh carpeta
 | Estudio | Meteor Wake Studio |
 | Género | Roguelite de acción: combate en tierra y abordajes por oleadas, combate de naves y mapa de rutas |
 | Plataforma | Navegador, en ordenador y móvil. Gratis |
-| Idioma | Español. `[PENDIENTE DE CONFIRMAR]` versión en inglés del juego |
+| Idioma | Español. En inglés desde la 0.73.0: el juego y el tráiler (`--idioma en`), este sin voces |
 | Fecha | `[PENDIENTE DE CONFIRMAR]`. Hipótesis: se publica como «ya se puede jugar» |
 | Cifras que se citan | 8 capitanes, 19 naves, 28 armas con 28 evoluciones, 34 jefes, 5 campañas. Contadas en el código de la 0.66.0 |
 
@@ -207,7 +207,9 @@ Todo se sintetiza con el motor del juego (`banda.js`). 120 pulsos por minuto; la
 
 ### Localización
 
-El máster sin textos, las pistas separadas y los `.srt` permiten hacer otro idioma sin tocar la imagen. Los rótulos se cambian en `partitura.js`. Orden propuesto: inglés, portugués de Brasil, francés, alemán. No conviene anunciar en un idioma en el que el juego todavía no está.
+El inglés está hecho. Los textos van en `herramientas/trailer/en.json`; la imagen, los cortes y la música son los mismos. No lleva voces: las frases se leen en los bocadillos, así que no depende de ninguna licencia. Se monta con `IDIOMA=en bash herramientas/trailer/todo.sh carpeta master` y sale como `master.en.mp4`.
+
+Siguiente orden propuesto: portugués de Brasil, francés, alemán. No conviene anunciar en un idioma en el que el juego todavía no está.
 
 | Español | Inglés |
 |---|---|
@@ -239,17 +241,38 @@ El máster sin textos, las pistas separadas y los `.srt` permiten hacer otro idi
 
 ### Legal
 
-- **Voces.** Son sintéticas (ElevenLabs v4 a través de Pollinations). ElevenLabs solo permite el uso comercial de lo generado con un plan de pago. `[PENDIENTE DE CONFIRMAR]` qué licencia da Pollinations antes de pagar anuncios. Si no la hay: regrabar con personas o usar el máster sin voz, que se entiende por los bocadillos.
+- **Voces.** Son sintéticas (ElevenLabs a través de Pollinations) y **no se puede demostrar que se puedan usar para ganar dinero**. Mirado el 26-12-2026:
+  - Pollinations no concede ningún derecho comercial sobre lo que se genera: remite a la licencia de cada modelo y a los términos de su proveedor ([términos](https://enter.pollinations.ai/terms)).
+  - ElevenLabs solo permite el uso comercial de lo que se genera durante una suscripción de pago, y no a posteriori: lo hecho antes de pagar sigue siendo no comercial y con atribución. Lo generado mientras se paga se puede usar siempre, aunque luego se cancele ([términos](https://elevenlabs.io/terms-of-use), [ayuda](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform)). No dice nada de lo generado a través de terceros.
+  - Afecta a las trece voces del tráiler y a las del prólogo del juego. Para enseñarlo gratis el riesgo es bajo; para pagar anuncios, vender o entrar en Steam, no.
+  - **Salida recomendada:** un mes del plan Starter de ElevenLabs (unos 5 $; confirmar el precio al pagar) y regenerar todas, en español y en inglés, desde su página. Alternativas gratuitas: la versión inglesa del tráiler ya va sin voces y la española se puede montar igual; grabar a personas; o un motor de voz de licencia abierta en el ordenador, con peor interpretación.
 - **Música y efectos.** Sintetizados por el juego: sin licencias de terceros.
 - **Letras.** Jersey 10 e IBM Plex Sans Condensed, las dos con licencia abierta OFL.
-- **Edad.** `[PENDIENTE DE CONFIRMAR]`. Hipótesis: PEGI 12 (violencia de fantasía sin sangre). En la web no es obligatorio; en una tienda, sí.
+- **Edad.** Hipótesis: PEGI 12 (violencia de fantasía sin sangre). En la web propia y en itch.io no hace falta certificado. En Steam se rellena un cuestionario gratuito. No se enseña ninguna etiqueta de PEGI en el tráiler: solo se puede usar si te la han dado.
+- **Contenido hecho con IA.** Las dos tiendas preguntan por él. Steam pide declarar lo que ve u oye quien juega, voces incluidas, y deja fuera las herramientas de trabajo ([PC Gamer](https://www.pcgamer.com/software/ai/valve-updates-its-steam-ai-disclosure-form/)). Las voces sintéticas hay que declararlas.
 - **Estudio y desarrollo.** «Meteor Wake Studio · Juego en desarrollo» sale en el título del máster.
-- **Nombre del estudio.** Mirado el 25-12-2026: nadie lo usa en Steam, YouTube, GitHub ni buscadores, y `meteorwakestudio.com` está libre. `meteorwake.com`, a secas, es de otra persona desde 2004. `[PENDIENTE DE CONFIRMAR]` a mano en el buscador de marcas (tmdn.org/tmview) y en itch.io, que no admiten consultas automáticas.
+- **Nombre del estudio.** Mirado el 25-12-2026: nadie lo usa en Steam, YouTube, GitHub ni buscadores, y `meteorwakestudio.com` está libre. `meteorwake.com`, a secas, es de otra persona desde 2004. Queda por mirar a mano en el buscador de marcas (tmdn.org/tmview) y en itch.io, que no admiten consultas automáticas.
+
+### Tiendas
+
+| | itch.io | Steam |
+|---|---|---|
+| Coste | Gratis | 100 $ por juego, que se devuelven al llegar a 1.000 $ de ingresos |
+| Espera | Ninguna | Al menos tres semanas desde el pago (confirmar al pagar) y dos con la página de «próximamente» a la vista |
+| Qué se sube | El mismo juego de navegador en un zip: hasta 1.000 archivos, 500 MB en total, `index.html` en la raíz | Un programa para Windows: habría que empaquetarlo |
+| Qué pide de más | Declarar si hay contenido hecho con IA | Lo mismo, cuestionario de edad y un tráiler con más partida y el marcador a la vista |
+
+Fuentes: [itch.io, juegos HTML5](https://itch.io/docs/creators/html5) y [Steam, tasa de entrada](https://partner.steamgames.com/doc/gettingstarted/appfee), miradas el 26-12-2026. **Recomendación:** itch.io ya, para que lo jueguen desconocidos sin gastar nada; Steam cuando el juego se acerque a la 1.0.
+
+### Nombre en inglés y dominios
+
+- **The Leviathan’s Shadow** es el que lleva la versión inglesa. No sale ningún juego con ese nombre en Steam. «Shadow of the Leviathan» suena más natural, pero es el nombre de una [serie de novelas](https://www.penguinrandomhouse.com/series/LVI/shadow-of-the-leviathan/) muy conocida (Robert Jackson Bennett): quedaría sepultado en los buscadores y podría traer problemas.
+- Libres el 26-12-2026: `meteorwakestudio.com`, `lasombradelleviatan.com`, `theleviathansshadow.com`, `leviathansshadow.com`. Registrar uno cuesta dinero (unos 10 a 15 € al año). Con uno basta: el del estudio, que sirve para los dos idiomas y para los juegos que vengan.
 
 ## Preguntas por cerrar
 
-1. ¿Qué dirección se enseña en la llamada? Hoy no sale ninguna, porque la actual lleva tu nombre de usuario. Lo ideal es un dominio corto.
-2. ¿Se confirma la licencia comercial de las voces, o se regraban?
-3. ¿Habrá versión en inglés del juego? De eso depende que merezca la pena el tráiler en inglés.
-4. ¿Se lanza como «ya se puede jugar» o se espera a la 1.0?
-5. ¿Se quiere entrar en Steam o itch.io? Valve recomienda que el primer vídeo sea casi todo partida y que se vea el marcador; en el máster la partida ocupa algo más de un tercio y el marcador está oculto. Haría falta una variante.
+1. **Dirección.** El tráiler no enseña ninguna, porque la actual lleva tu nombre de usuario. Con `meteorwakestudio.com` se podría poner en el cierre.
+2. **Voces.** ¿Se paga un mes y se regeneran, o se quitan? Ver «Legal».
+3. ~~¿Habrá versión en inglés del juego?~~ Sí, desde la 0.73.0.
+4. **Fecha.** El tráiler dice «Juega gratis» y «En desarrollo»: sirve para lanzarlo hoy sin prometer nada. Lo razonable es itch.io ahora y otro empujón con la 1.0.
+5. **Steam.** Si se entra, hace falta una variante con más partida y el marcador a la vista: Valve lo recomienda y en el máster la partida ocupa algo más de un tercio.

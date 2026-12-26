@@ -1,0 +1,26 @@
+{
+ "textos": {
+  "OBJETIVO: {0}": "OBJECTIVE: {0}",
+  "· OLEADA {0}": "· WAVE {0}",
+  "¡BUM!": "BOOM!",
+  "¡TODAVÍA NO!": "NOT YET!",
+  "¡ÚLTIMA VOLUNTAD!": "LAST WILL!",
+  "OLEADA {0}": "WAVE {0}",
+  "¡SIN TIEMPO! ACABA CON ELLOS": "OUT OF TIME! FINISH THEM OFF",
+  "¡BRECHA EN EL CASCO!": "HULL BREACH!",
+  "CONSOLA HACKEADA: +24 REPUESTOS": "CONSOLE HACKED: +24 PARTS",
+  "¡CRAC!": "CRACK!",
+  "SE ACABÓ EL TIEMPO: ¡A LA PUERTA!": "TIME’S UP: GET TO THE DOOR!",
+  "SALA DESPEJADA: CRUZA LA PUERTA": "ROOM CLEAR: GO THROUGH THE DOOR",
+  "SIN CUOTA: LOS QUE QUEDAN NO SE VAN": "QUOTA MISSED: THE REST WON’T LEAVE",
+  "¡CUOTA CUMPLIDA!": "QUOTA MET!",
+  "OLEADA SUPERADA": "WAVE CLEARED",
+  "¡VICTORIA!": "VICTORY!",
+  "CAZA PERDIDO · {0}": "FIGHTER LOST · {0}",
+  "Fuego cruzado": "Crossfire",
+  "Fuego sostenido": "Sustained fire",
+  "Carnicero y cirujana": "Butcher and surgeon",
+  "{0} sube a nivel {1}": "{0} reaches level {1}",
+  "{0} CAE": "{0} IS DOWN"
+ }
+}

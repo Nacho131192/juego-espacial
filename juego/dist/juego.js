@@ -1,5 +1,6 @@
 /* Generado por herramientas/juntar.js a partir de juego/js y juego/css. No se edita a mano. */
-const VERSION='0.72.2';
+const VERSION='0.73.0';
+const IDIOMA='es',LOCAL='es-ES';
 ;
 const OUT='#0f0e16';
 const hex=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
@@ -1611,6 +1612,7 @@ if(victoria){P.trofeosFin=ganaTrofeos(5);P.cartaNueva=!cartaAbierta();const cg=c
 LEG.rec.kills=(LEG.rec.kills||0)+P.stats.kills;LEG.rec.naves=LEG.rec.naves||[];if(!LEG.rec.naves.includes(P.nave.id))LEG.rec.naves.push(P.nave.id);
 P.fin=1;comprobarLogros(true);guardarLegado();borrarPartida();return ren}
 ;
+const conPrep=(p,n)=>{const m=/^(El|La|Los|Las) (.+)$/.exec(n),a=m?m[1].toLowerCase():/^\S*a\b/.test(n)?'la':'el',r=m?m[2]:n;return(a==='el'&&p!=='en'?(p==='a'?'al ':'del '):p+' '+a+' ')+r};
 const CAMP_DATOS={
 ojorojo:{n:'La Carta del Vacío',sectores:SECTORES,escala:[1,1.5,1.85],escEsp:[.95,1.15,1.75],escPie:[1,1.1,1.35],esc:'',victoria:'acorazado',
 fin:{t:'El Almirante ha caído',d:'Eres la leyenda más temida de los tres sectores. Las cantinas cantarán tu nombre.'},
@@ -1655,7 +1657,7 @@ const ponMarca=m=>{try{localStorage.setItem(K_MARCA,String(m))}catch(e){}};
 const hayProgresoLocal=()=>hayPartida()||LEG.total>0||LEG.rec.partidas>0;
 function estadoNube(e){NUBE_EST=e;if(e==='ok')NUBE_HORA=new Date();const el=document.getElementById('nubeEst');if(el)el.innerHTML=textoNube()}
 function textoNube(){if(!SES)return'Sin sesión: se guarda solo en este dispositivo.';
-return'Nube ('+SES.usuario+'): '+({pendiente:'conectando…',subiendo:'guardando…',ok:'guardado'+(NUBE_HORA?' a las '+NUBE_HORA.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):''),error:'sin conexión, se guarda en local'}[NUBE_EST]||'')}
+return'Nube ('+SES.usuario+'): '+({pendiente:'conectando…',subiendo:'guardando…',ok:'guardado'+(NUBE_HORA?' a las '+NUBE_HORA.toLocaleTimeString(LOCAL,{hour:'2-digit',minute:'2-digit'}):''),error:'sin conexión, se guarda en local'}[NUBE_EST]||'')}
 function nubeCambio(){ponMarca(Date.now());if(!SES)return;clearTimeout(_subirT);_subirT=setTimeout(()=>nubeSubir(),1200)}
 async function nubeSubir(keepalive){if(!SES)return false;clearTimeout(_subirT);_subirT=null;estadoNube('subiendo');
 try{await rpc('cv_guardar',{p_token:SES.token,p_partida:leer(K_PARTIDA,null),p_legado:legadoReal(),p_opciones:OPC,p_marca:marcaLocal()},keepalive);estadoNube('ok');return true}
@@ -4298,12 +4300,16 @@ let CAMP_FIJA=null;
 function campTinta(){let c=null;if(CAMP_FIJA)return CAMP_FIJA;if(typeof P!=='undefined'&&P&&P.campana&&escena!=='titulo')c=P.campana;else if(typeof CAMPANAS!=='undefined'&&typeof selCamp!=='undefined'&&CAMPANAS[selCamp])c=CAMPANAS[selCamp].id;return CAMPS_TINTA.includes(c)?c:'ojorojo'}
 const acentoDe=c=>ACENTOS[c||campTinta()]||ACENTOS.ojorojo;
 function acento(){const j=document.getElementById('juego'),c=campTinta();if(j&&j.dataset.camp!==c)j.dataset.camp=c}
-const aFrase=t=>t?t[0].toUpperCase()+t.slice(1).toLowerCase():'';
+const NOMBRES_P=/(?<![a-záéíóúñ])(?:ojo rojo|madre brasa|madre salmodia|viuda roja|cinturón de kessa|kessa|nebulosa del velo|velo|enjambre|armada|arca|hask|venn|ámbar|cantores|carta del vacío|comprador|cazador del comprador|archivero|guardián del arca|heraldo|tobías espina|cr|ii|iii|iv|vi)(?![a-záéíóúñ])/gi;
+const nombraP=t=>t.replace(NOMBRES_P,m=>/^(?:cr|[iv]+)$/i.test(m)?m.toUpperCase():m.toLowerCase().replace(/(^| )(?!de |del |of |the )([a-záéíóúñ])/g,(q,a,b)=>a+b.toUpperCase()));
+const aFrase=t=>t?nombraP(t[0].toUpperCase()+t.slice(1).toLowerCase()):'';
+const deCaja=t=>nombraP(t.replace(/(\d) S(?![\wáéíóúñ])/g,'$1 s').replace(/(?<![\wáéíóúñ’'])[A-ZÁÉÍÓÚÑ]{2,}(?:[’'][A-Z]+)?(?![\wáéíóúñ])/g,m=>m.toLowerCase())).replace(/^([^\wáéíóúñ]*)([a-záéíóúñ])/,(q,a,b)=>a+b.toUpperCase());
 ;
 const UI=document.getElementById('ui');
 let escena='titulo',ACC={},alEsc=null,IMGS=[];
 const im=(c,w)=>{if(w)c.style.width=w+'cqw';IMGS.push(c);return`<i data-im="${IMGS.length-1}"></i>`};
-const ponerImgs=el=>{el.querySelectorAll('[data-im]').forEach(n=>n.replaceWith(IMGS[+n.dataset.im]))};
+const ponerImgs=el=>{el.querySelectorAll('[data-im]').forEach(n=>n.replaceWith(IMGS[+n.dataset.im]));ponerTags(el)};
+function ponerTags(el){for(const e of el.querySelectorAll('.tag:not(.et):not(.tx)')){e.classList.add('tx');const w=document.createTreeWalker(e,4);let n,pri=1;while(n=w.nextNode())if(n.data.trim()){const t=deCaja(n.data);n.data=pri||!/^[A-ZÁÉÍÓÚÑ]{2}/.test(n.data.trim())?t:t.replace(/^(\s*)(.)/,(q,a,b)=>a+b.toLowerCase());pri=0}}}
 function render(html,acc={},esc=null){if(typeof CONSJ!=='undefined'&&CONSJ&&CONSJ.esc!==escena)cerrarConsejo();acento();UI.innerHTML=html;ponerImgs(UI);IMGS=[];ACC=acc;alEsc=esc}
 function modal(html,acc={},clase='modal panel'){if(typeof CONSJ!=='undefined'&&CONSJ&&!CONSJ.guia)cerrarConsejo();const d=document.createElement('div');d.className='capa';d.innerHTML=`<div class="${clase}">${html}</div>`;ponerImgs(d);IMGS=[];UI.appendChild(d);if(!/subida|pausa/.test(clase))sfx('abre');Object.assign(ACC,acc);const f=d.querySelector('button:not([disabled])');f&&f.focus();return d}
 const cerrarModales=()=>UI.querySelectorAll('.capa').forEach(c=>c.remove());
@@ -4330,9 +4336,9 @@ render(`<div id="inicio" class="k"><h1 class="jt"><small>La sombra del</small><b
   <nav class="ini-menu">${hp?op('cont','Continuar',1,sec?`Sector ${ROMANOS[gp.sector]} · ${sec.n}`:''):''}${op('nueva','Nueva partida',!hp)}${typeof irReto==='function'?op('reto','Reto del día',0,retoLema()):''}${op('legado','Legado')}${op('bitacora','Bitácora')}${op('ayuda','Cómo se juega')}${op('opc','Opciones')}</nav>
   <div class="ini-pie"><span class="ini-caras" title="Campañas ganadas">${CAMPS_TINTA.map(c=>`<i${G[c]?` style="background:${ACENTOS[c][0]}"`:''}></i>`).join('')}</span>${G.arca?`<span class="carta-dorada">La llave entera, ${(LEG.finales||{}).arca==='cruzar'?'cruzaste la puerta':'sellaste la puerta'}</span>`:''}${cif(LEG.renombre,'renombre')}${cif(LEG.rec.partidas,LEG.rec.partidas===1?'partida':'partidas')}${cif(LEG.rec.victorias,LEG.rec.victorias===1?'victoria':'victorias')}<span class="ini-rango">${RANGOS[rangoAct()].n}</span>
    <span class="ini-nube"><span class="estado-cuenta">${SES?SES.usuario:'Sin sesión'}</span><span class="cuenta-txt" id="nubeEst">${textoNube()}</span></span><button class="ini-cuenta solo-tactil" data-a="full">Pantalla completa</button><button class="ini-cuenta" data-a="cuenta">${SES?'Cuenta':'Entrar o registrarse'}</button></div>
-  <span class="ini-ver">Versión ${VERSION}${typeof abrirRevisionCine==='function'?'<button class="ini-rev" data-a="revcine">Revisar cinemáticas</button>':''}</span></div>`,
+  <span class="ini-ver">Versión ${VERSION}${typeof abrirRevisionCine==='function'&&IDIOMA==='es'?'<button class="ini-rev" data-a="revcine">Revisar cinemáticas</button>':''}<button class="ini-rev ini-idi" data-a="idi" data-v="${OTRO_IDIOMA}" lang="${OTRO_IDIOMA}">${IDIOMAS_J[OTRO_IDIOMA]}</button></span></div>`,
 {cont:()=>{cargar();cambiaHabGen();prepararPartida();continuarPartida()},nueva:()=>{if(hayPartida()){modal(`<h3>¿Empezar de cero?</h3><p class="dim">Hay una partida en curso. Si empiezas otra, se pierde.</p><div class="fila"><button class="mal" data-a="si">Sí, empezar otra</button><button class="sec" data-a="no">Cancelar</button></div>`,{si:()=>{borrarPartida();irNueva()},no:cerrarModales})}else irNueva()},
-reto:()=>irReto(),legado:irLegado,bitacora:()=>irBitacora(),ayuda:irAyuda,opc:()=>irOpciones(irTitulo),full:pantallaCompleta,cuenta:irCuenta,revcine:()=>abrirRevisionCine()})}
+reto:()=>irReto(),legado:irLegado,bitacora:()=>irBitacora(),ayuda:irAyuda,opc:()=>irOpciones(irTitulo),full:pantallaCompleta,cuenta:irCuenta,revcine:()=>abrirRevisionCine(),idi:v=>ponIdioma(v)})}
 let selCap='varo',selNave='mula';
 function cabNueva(paso,dcha){const pr=hayPreparativos(),ru=cartaAbierta()?1:0,ps=[...(ru?['Ruta']:[]),'Capitán','Carguero',...(pr?['Preparativos']:[])],pa=paso+ru;
 return`<div class="cab chapa"><span class="lbl">Nueva partida</span><div class="pasos">${ps.map((n,i)=>`${i?'<i></i>':''}<span class="led ${i+1<pa?'v':i+1===pa?'on':''}"></span><span class="lbl${i+1===pa?' fo':''}">${i+1} · ${n}</span>`).join('')}</div>
@@ -4488,7 +4494,7 @@ const hb=el('hhab');if(hb){const c=Math.max(0,Math.min(1,1-p.hab/p.habMax));hb.s
 const ay=C.cfg.guion?'':C.puerta?(TACTIL?'Camina hasta la puerta de arriba':'Cruza la puerta de arriba para seguir'):'',he=el('hayu');if(he){he.style.display=ay?'block':'none';pon(he,ay)}
 const vl=el('hvl');pon(vl.firstChild,String(Math.max(0,Math.ceil(p.hp))));pon(vl.lastChild,'/ '+Math.round(p.max));w('hhp',p.hp/p.max);vl.parentElement.parentElement.classList.toggle('peligro',p.hp/p.max<.34);
 if(nave){w('hsh',p.shield||0);const nn=P.nave.nivel||1;w('hxp',(P.nave.xp||0)/xpNaveCap(nn));set('hniv','Nivel '+nn);pintaPosturas()}else{w('hxp',P.cap.xp/xpCap(P.cap.nivel));set('hniv','Nivel '+P.cap.nivel)}
-set('hola',C.cfg.guion?(C.rotulo||''):C.cfg.jefe?'':C.extra?'Bodega':'Oleada '+C.ola+' de '+C.cfg.oleadas);set('htim',C.cfg.guion?(C.cuenta||''):C.cfg.jefe||C.cfg.dur>=999?'':C.inter>0||C.extra?'':String(Math.max(0,Math.ceil(C.timer))));el('htim').classList.toggle('fin',C.timer<6);
+set('hola',C.cfg.guion?deCaja(C.rotulo||''):C.cfg.jefe?'':C.extra?'Bodega':'Oleada '+C.ola+' de '+C.cfg.oleadas);set('htim',C.cfg.guion?(C.cuenta||''):C.cfg.jefe||C.cfg.dur>=999?'':C.inter>0||C.extra?'':String(Math.max(0,Math.ceil(C.timer))));el('htim').classList.toggle('fin',C.timer<6);
 const cu=el('hcuo'),hc=C.cuota>0&&C.inter<=0&&!C.puerta;cu.style.display=hc?'':'none';if(hc){cu.firstChild.style.width=Math.min(100,C.bajasOla/C.cuota*100)+'%';pon(cu.lastChild,'Bajas '+Math.min(C.cuota,C.bajasOla)+' de '+C.cuota)}
 set('hobj',C.obj?(C.obj.done?'Consola hackeada':'Opcional: hackea la consola, '+Math.round(C.obj.p*100)+' %'):textoMision());
 const b=C.botin,kb=el('hbot'),K=Object.keys(b).filter(k=>b[k]);if(kb.dataset.k!==K.join()){kb.dataset.k=K.join();kb.innerHTML=K.map(k=>`<div title="${RNOM[k]}" style="--k:${RCOL[k]}"><b></b></div>`).join('');K.forEach((k,i)=>kb.children[i].append(copiaT(artRec(k))))}K.forEach((k,i)=>pon(kb.children[i].firstChild,String(b[k])));
@@ -4695,7 +4701,7 @@ render(`<div class="capa fin superado k"><div class="res-cab"><span class="lbl">
    <div class="fin-notas"><p>Siguiente: <b>${s.n}</b>. ${s.d}</p><p class="nota">Reparas el 40% del casco y cargas 2 de combustible en el salto largo. Los enemigos serán más duros.</p></div></div>
   <button data-a="ok" class="tecla on continuar">Saltar al sector ${v+1}<span class="k2">Intro</span></button></div>`,
 {ok:()=>{fallanContratos();P.sector++;P.mapa=generarSector(P.sector);P.nodo=P.mapa.inicio;P.mapa.nodos[P.nodo].visto=1;cartasSector();P.amenaza=amenazaIni();P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.4));P.rec.combustible+=2;P.pendiente=null;ICONOS_MAPA=null;
-P.statsSec={...P.stats};nota('Llegas al '+secDe(P.sector).n+'.');if(secDe(P.sector).aviso){nota(secDe(P.sector).aviso);setTimeout(()=>toast(secDe(P.sector).aviso),4200)}guardar();UI.innerHTML='';transicionSector(P.sector-1,P.sector,irMapa)}});
+P.statsSec={...P.stats};nota('Llegas '+conPrep('a',secDe(P.sector).n)+'.');if(secDe(P.sector).aviso){nota(secDe(P.sector).aviso);setTimeout(()=>toast(secDe(P.sector).aviso),4200)}guardar();UI.innerHTML='';transicionSector(P.sector-1,P.sector,irMapa)}});
 animarCuentas()}
 function animarCuentas(){const t0=performance.now(),els=[...UI.querySelectorAll('.cuenta')];if(!els.length)return;const pasoN=()=>{const t=(performance.now()-t0)/1000;let sigue=0;
 for(const e of els){const k=Math.max(0,Math.min(1,(t-.3-e.dataset.i*.35)/.9)),n=+e.dataset.n;e.textContent=(e.dataset.pre||'')+Math.round(n*(1-Math.pow(1-k,3)))+(e.dataset.suf||'');if(k<1)sigue=1;else if(!e.dataset.fin){e.dataset.fin=1;sfx('estrella')}}
@@ -4721,7 +4727,7 @@ body=`<span class="nota">Las ventajas se aplican al empezar una partida nueva.</
 if(tab==='cap')body=`<span class="nota">La maestría sube con el renombre que gana cada capitán.</span><div class="grid g3">${Object.entries(CAPITANES).map(([id,c])=>{const t=LEG.caps.includes(id);return`<div class="carta${t?'':' bloq'}">${im(retratoCap(id,72),7)}<b>${c.n}</b>${t?`<span class="tag au">${textoMaes(id)}</span><span class="nota">${MAES_BONUS.slice(0,nivelMaes(id)).join(' · ')||'Gana renombre con este capitán para subir su maestría.'}</span>`:c.coste?`<button data-a="cap" data-v="${id}" ${LEG.renombre<c.coste?'disabled':''}>${c.coste} renombre</button>`:`<span class="tag">${c.de||''}</span>`}</div>`}).join('')}</div>`;
 if(tab==='des')body=`${H('Marcas de Ojo Rojo')}<span class="nota">${LEG.marcaMax?`Tienes desbloqueadas hasta la ${MARCAS[LEG.marcaMax].n.replace('Marca','marca')}. Elígela en los preparativos antes de zarpar: cada marca suma un 25% de renombre.`:'Llega al último sector para desbloquear la marca I: una travesía más dura que da más renombre.'} Cada vez que llegas al último sector con tu marca más alta, se desbloquea la siguiente.</span>
   ${H('Cadena del Leviatán')}<span class="nota">${textoLev()}</span>
-  ${LEG.caido?`${H('Pecio del caído')}<span class="nota au">Los restos de ${LEG.caido.cap} siguen a la deriva ${enSector(LEG.caido.sector,LEG.caido.campana)}. Búscalos en tu próxima partida.</span>`:''}
+  ${LEG.caido?`${H('Pecio del caído')}<span class="nota au">Los restos de ${nomCaido(LEG.caido)} siguen a la deriva ${enSector(LEG.caido.sector,LEG.caido.campana)}. Búscalos en tu próxima partida.</span>`:''}
   ${H('Reserva del mercado')}<div class="grid g2">${Object.keys(ARMAS).filter(k=>ARMAS[k].res).map(k=>{const A=ARMAS[k],ok=LEG.total>=A.res||(LEG.planos||[]).includes(k);return`<div class="item">${im(big(icono(A.icono),36),3.6)}<div class="col" style="gap:.1cqw"><b>${A.n}</b>${etiq(k)}<span class="nota">${ok?'Ya aparece en las tiendas.':'Se desbloquea con '+A.res+' de renombre total.'}</span></div><span class="tag ${ok?'vd':''}">${ok?'EN VENTA':LEG.total+'/'+A.res}</span></div>`}).join('')}</div>
   ${H('Tripulantes legendarios')}<div class="grid g4">${LEGENDARIOS.map(id=>{const T2=TRIPS[id],t=legTiene(id);return`<div class="carta${t?'':' bloq'}">${im(retratoTripId(id,76),6)}<b class="${t?'au':'dim'}">${T2.n}</b><span class="tag" style="color:${ROLES[T2.rol].col}">${ROLES[T2.rol].n.toUpperCase()}</span><span class="nota">${t?T2.d:'Sale en los cofres de botín de hierro y de oro.'}</span></div>`}).join('')}</div>
   ${H('Veteranos')}${(LEG.vet||[]).length?`<div class="grid g2">${LEG.vet.map(v=>`<div class="item"><div class="col" style="gap:.1cqw"><b>${v.n||'Tripulante'}</b><span class="nota">Nivel ${v.nv}. Sirvió con ${v.cap||'otro capitán'}. Puede aparecer en las estaciones para volver a contratarlo.</span></div></div>`).join('')}</div>`:'<span class="nota">Los tripulantes de nivel 2 o más que lleguen al segundo sector contigo podrán volver en otras partidas.</span>'}`;
@@ -4742,19 +4748,19 @@ function irOpciones(volver){const esc0=escena;
 const canal=(id,n,v)=>`<div class="canal"><label class="lbl" for="${id}">${n}</label><span class="bisel lect"><span class="crt"><span class="jt fo" id="${id}n">${Math.round(v*100)}</span></span></span><input type="range" min="0" max="1" step=".1" value="${v}" id="${id}"></div>`;
 const sw=(k,n,d,on)=>`<div class="interruptor"><div class="col" style="gap:.1cqw"><b>${n}</b><span class="nota">${d}</span></div><button class="btnf sw${on?' on':''}" role="switch" aria-checked="${on}" aria-label="${n}" data-a="t" data-v="${k}"><span class="led${on?' on':''}"></span>${on?'Sí':'No'}</button></div>`;
 const html=`<div class="cab-opc"><h3>Opciones</h3></div>
-  <div class="opc-cuerpo"><div class="mezcla chapa"><span class="lbl">Sonido</span>${canal('vol','Efectos',OPC.sonido)}${canal('volm','Música',OPC.musica??.5)}${canal('vola','Ambiente',OPC.ambiente??.5)}${canal('volz','Voces',volVoz())}<div class="canal sale"><label class="lbl">Suena por</label><button class="btnf" data-a="salida" title="En un altavoz pequeño se quitan los graves que no puede dar y se realza lo demás">${SALIDAS[OPC.salida||'auto']}</button></div></div>
+  <div class="opc-cuerpo"><div class="mezcla chapa"><span class="lbl">Sonido</span>${canal('vol','Efectos',OPC.sonido)}${canal('volm','Música',OPC.musica??.5)}${canal('vola','Ambiente',OPC.ambiente??.5)}${VOZ_DIR?canal('volz','Voces',volVoz()):''}<div class="canal sale"><label class="lbl">Suena por</label><button class="btnf" data-a="salida" title="En un altavoz pequeño se quitan los graves que no puede dar y se realza lo demás">${SALIDAS[OPC.salida||'auto']}</button></div></div>
    <div class="switches chapa"><span class="lbl">Pantalla y ayudas</span>
     ${sw('sacudida','Fuerza de los golpes','La imagen tiembla y se para un instante.',!!OPC.sacudida)}${sw('numeros','Números de daño','Cifras flotantes al golpear.',!!OPC.numeros)}
     ${sw('consejos','Consejos del tutorial','Avisos la primera vez que ves algo.',OPC.consejos!==false)}
     ${sw('dialogos','Escenas de historia','Diálogos y viñetas durante el viaje.',OPC.dialogos!==false)}
     ${sw('grande','Texto grande','Letra mayor en menús, avisos y combate.',!!OPC.grande)}${sw('calma','Menos destellos','Sin fogonazos blancos ni parpadeos.',!!OPC.calma)}
     ${TACTIL?sw('bandas','Controles en los lados','En las franjas negras, si el móvil es alargado.',OPC.bandas!==false)+sw('zurdo','Para zurdos','La palanca a la derecha y los botones a la izquierda.',!!OPC.zurdo):''}${IMPACTO.puedeVibrar()?sw('vibra','Vibración','Al recibir daño, en explosiones y con la habilidad.',OPC.vibra!==false):''}</div></div>
-  <div class="opc-pie"><button class="btnf on" data-a="ctl">Controles</button>${typeof INSTALA!=='undefined'&&INSTALA.puede()?'<button class="btnf" data-a="inst">Instalar el juego</button>':''}<button class="sec" data-a="rep">Repetir el tutorial</button><button class="sec" data-a="full">Pantalla completa</button><button class="mal" data-a="borrar">Borrar todo el progreso</button><button class="tecla on" data-a="ok" style="margin-left:auto"><span class="led on"></span>Listo<span class="k2">Esc</span></button></div>`;
-const acc={salida:(v,b)=>{const K=Object.keys(SALIDAS);OPC.salida=K[(K.indexOf(OPC.salida||'auto')+1)%K.length];guardarOpc();b.textContent=SALIDAS[OPC.salida];audio();perfilSalida();sfx('explosion')},t:(v,b)=>{OPC[v]=b.getAttribute('aria-checked')!=='true';guardarOpc();const on=!!OPC[v];b.classList.toggle('on',on);b.setAttribute('aria-checked',on);b.innerHTML=`<span class="led${on?' on':''}"></span>${on?'Sí':'No'}`;aplicaOpc()},ctl:()=>irControles(),inst:(v,b)=>INSTALA.pide(b),full:pantallaCompleta,
+  <div class="opc-pie"><button class="btnf on" data-a="ctl">Controles</button>${typeof INSTALA!=='undefined'&&INSTALA.puede()?'<button class="btnf" data-a="inst">Instalar el juego</button>':''}<button class="sec" data-a="rep">Repetir el tutorial</button><button class="sec" data-a="full">Pantalla completa</button><button class="mal" data-a="borrar">Borrar todo el progreso</button><button class="tecla on" data-a="ok" style="margin-left:auto"><span class="led on"></span>Listo<span class="k2">Esc</span></button></div>${esc0==='combate'?'':htmlIdioma()}`;
+const acc={salida:(v,b)=>{const K=Object.keys(SALIDAS);OPC.salida=K[(K.indexOf(OPC.salida||'auto')+1)%K.length];guardarOpc();b.textContent=SALIDAS[OPC.salida];audio();perfilSalida();sfx('explosion')},t:(v,b)=>{OPC[v]=b.getAttribute('aria-checked')!=='true';guardarOpc();const on=!!OPC[v];b.classList.toggle('on',on);b.setAttribute('aria-checked',on);b.innerHTML=`<span class="led${on?' on':''}"></span>${on?'Sí':'No'}`;aplicaOpc()},ctl:()=>irControles(),inst:(v,b)=>INSTALA.pide(b),idi:v=>ponIdioma(v),full:pantallaCompleta,
 rep:(v,b)=>{LEG.consejos=[];LEG.repite=1;LEG.prologo=0;LEG.huida=0;LEG.dedo=0;LEG.toque=0;OPC.consejos=true;guardarOpc();guardarLegado();b.textContent='Hecho: verás de nuevo las explicaciones y el prólogo';b.disabled=true},
 borrar:()=>{modal(`<h3>¿Borrar todo?</h3><p class="dim">Se pierden en este dispositivo la partida en curso, el renombre y los desbloqueos, y se cierra la sesión. La copia de la nube no se borra.</p><div class="fila"><button class="mal" data-a="si">Borrar</button><button class="sec" data-a="no2">Cancelar</button></div>`,{si:()=>{[K_PARTIDA,K_LEGADO,K_MARCA,K_SES].forEach(k=>localStorage.removeItem(k));location.reload()},no2:()=>{UI.querySelector('.capa:last-child').remove()}})},
 ok:()=>{cerrarModales();if(volver===irTitulo)irTitulo();else if(esc0==='mapa')irMapa();else volver&&volver()}};
-const d=modal(html,acc,'modal panel k opciones');for(const id of['vol','volm','vola','volz']){const r=d.querySelector('#'+id);r.addEventListener('input',()=>{d.querySelector('#'+id+'n').textContent=Math.round(r.value*100)})}d.querySelector('#vol').addEventListener('input',e=>{OPC.sonido=+e.target.value;guardarOpc();audio();volumenes();sfx('compra')});d.querySelector('#volm').addEventListener('input',e=>{OPC.musica=+e.target.value;guardarOpc();audio();volumenes()});d.querySelector('#vola').addEventListener('input',e=>{OPC.ambiente=+e.target.value;guardarOpc();audio();volAmbiente()});d.querySelector('#volz').addEventListener('input',e=>{OPC.voces=+e.target.value;guardarOpc();audio();clearTimeout(tVoz);tVoz=setTimeout(pruebaVoz,250)});alEsc=acc.ok}
+const d=modal(html,acc,'modal panel k opciones');for(const id of['vol','volm','vola',...(VOZ_DIR?['volz']:[])]){const r=d.querySelector('#'+id);r.addEventListener('input',()=>{d.querySelector('#'+id+'n').textContent=Math.round(r.value*100)})}d.querySelector('#vol').addEventListener('input',e=>{OPC.sonido=+e.target.value;guardarOpc();audio();volumenes();sfx('compra')});d.querySelector('#volm').addEventListener('input',e=>{OPC.musica=+e.target.value;guardarOpc();audio();volumenes()});d.querySelector('#vola').addEventListener('input',e=>{OPC.ambiente=+e.target.value;guardarOpc();audio();volAmbiente()});VOZ_DIR&&d.querySelector('#volz').addEventListener('input',e=>{OPC.voces=+e.target.value;guardarOpc();audio();clearTimeout(tVoz);tVoz=setTimeout(pruebaVoz,250)});alEsc=acc.ok}
 function aplicaOpc(){const b=document.body.classList;b.toggle('txt-grande',!!OPC.grande);b.toggle('calma',!!OPC.calma);mideBandas()}
 let tVoz=0,vozPrueba=null;
 function pruebaVoz(){if(!volVoz()||typeof cargarVoz!=='function')return;(vozPrueba?Promise.resolve(vozPrueba):cargarVoz('j_ojo_meg1')).then(v=>{vozPrueba=v;if(pruebaVoz.para)pruebaVoz.para();pruebaVoz.para=v.play()}).catch(()=>{})}
@@ -4843,7 +4849,7 @@ try{const r=await nubeEntrar(f.usuario.value,f.clave.value,crear);cerrarModales(
 if(r.conflicto){elegirCopia(r.nube);return}
 toast(crear?'Cuenta creada. Tu progreso ya está en la nube.':r.cargada?'Progreso cargado de la nube.':'Sesión iniciada.');irTitulo()}
 catch(x){err.className='nota rd';err.textContent=textoError(x);bts.forEach(b=>b.disabled=false)}})}
-function elegirCopia(d){const fch=new Date(d.marca).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),loc=marcaLocal()?new Date(marcaLocal()).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+function elegirCopia(d){const fch=new Date(d.marca).toLocaleString(LOCAL,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),loc=marcaLocal()?new Date(marcaLocal()).toLocaleString(LOCAL,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
 const res=(p,l)=>`${p?'Partida en curso: sector '+p.sector+', nivel '+p.cap.nivel:'Sin partida en curso'} · Renombre ${(l&&l.renombre)||0}`;
 modal(`<span class="tag au">DOS COPIAS DISTINTAS</span><h3>¿Con qué progreso te quedas?</h3><p class="dim">Este dispositivo y tu cuenta tienen progreso diferente. La copia que no elijas se sustituye.</p>
   <div class="grid g2"><div class="carta"><b class="cy">En la nube</b><span class="nota">${res(d.partida,d.legado)}</span><span class="tag">GUARDADA ${fch.toUpperCase()}</span><button data-a="nube">Usar la de la nube</button></div>
@@ -7511,7 +7517,7 @@ marinero:{n:'Marinero',d:'Un respiro: pegan menos y aguantan menos.',vida:.85,da
 capitan:{n:'Capitán',d:'El juego como está pensado. Aquí se ganan las marcas.',vida:1,dano:1,cuota:1,pers:1}};
 const DIF_K=Object.keys(DIFICULTADES),dif=()=>DIFICULTADES[P&&P.dif]||DIFICULTADES.capitan;
 const difElegida=()=>DIFICULTADES[LEG.dif]?LEG.dif:LEG.rec&&LEG.rec.partidas>0?'capitan':'marinero';
-const enSector=(s,camp)=>{const n=campDe(camp).sectores[s-1].n;return(/^[^ ]*a$/i.test(n.split(' ')[0])?'en la ':'en el ')+n}
+const enSector=(s,camp)=>conPrep('en',campDe(camp).sectores[s-1].n);
 const multMarca=m=>1+.25*m;
 const marcaVida=()=>(marca()>=1?1.2:1)*dif().vida;
 const marcaDano=()=>(marca()>=3?1.2:1)*dif().dano;
@@ -7664,7 +7670,7 @@ render(`<div class="np prep k">${cabNueva(3,C2.n+' · '+SHIPS.find(s=>s.id===sel
 rel:v=>{const x=pool[+v];if(sel(x))PREP.reliq=PREP.reliq.filter(r=>!(r.k===x.k&&r.id===x.id));else if(PREP.reliq.length<hr)PREP.reliq.push(x);irPreparativos()},
 atras:()=>irNueva(2),zarpar:()=>zarparCon(PREP)},()=>irNueva(2))}
 const campanaElegida=()=>{const c=cartaAbierta()&&CAMPANAS[selCamp];return c&&estadoCara(c).ok&&CAMP_DATOS[c.id]?c.id:CAMPANA};
-function zarparCon(prep){if(!naveLibre(selNave))selNave='mula';nuevaPartida(selCap,selNave,{...prep,dif:difElegida(),campana:campanaElegida()});prepararPartida();nota('Zarpas desde la estación libre del '+secDe(1).n+'.');if(secDe(1).aviso)nota(secDe(1).aviso);
+function zarparCon(prep){if(!naveLibre(selNave))selNave='mula';nuevaPartida(selCap,selNave,{...prep,dif:difElegida(),campana:campanaElegida()});prepararPartida();nota('Zarpas desde la estación libre '+conPrep('de',secDe(1).n)+'.');if(secDe(1).aviso)nota(secDe(1).aviso);
 if(P.marca)nota(MARCAS[P.marca].n+' '+pers().de+': la travesía será más dura.');if(P.reto)nota('Condición: '+RETOS[P.reto].n.toLowerCase()+'.');if(P.caido)nota('Corre el rumor de que los restos de tu nave anterior siguen a la deriva '+enSector(P.caido.sector)+'.');
 sfx('salto');
 const empezar=()=>{irMapa();const sigue=()=>verCapitulo(()=>toast('Partida guardada automáticamente en cada salto.')),ci=campActual().cineInicio,dial=()=>charla(escId('inicio'),sigue);ci?cinematica(ci,sigue,dial):dial()};if(!LEG.prologo){escena='mapa';pintarMapa();ofrecerPrologo(empezar)}else empezar()}
@@ -7680,10 +7686,11 @@ if(prep.hab&&HAB[prep.hab]&&HAB[prep.hab].cap===P.cap.id&&habAltLibre(P.cap.id))
 if(LEG.caido&&(LEG.caido.campana||CAMPANA)===(P.campana||CAMPANA)){P.caido=LEG.caido;LEG.caido=null}else P.caido=null;guardarLegado()}
 function colocarCaido(M,s){if(!P||!P.caido||P.caido.sector!==s)return;
 const cand=M.nodos.filter(q=>q.col>=2&&q.col<=5&&['mercante','pecio','planeta','evento','tormenta'].includes(q.tipo));if(cand.length)pick(cand).tipo='caido'}
+const nomCaido=c=>(CAPITANES[c.id]||{}).n||c.cap;
 function llegadaCaido(n,av){const k=P.caido;
 if(!k){nodoOpciones(n,av,'RESTOS','#9aa6b2','Restos saqueados','Alguien ha llegado antes: solo quedan placas sueltas.',[{t:'Seguir el viaje',ef:()=>'Sigues tu rumbo.'}],ICONOS_MAPA&&ICONOS_MAPA.caido);return}
 const cosa=k.cosa?(k.cosa.k==='arma'?ARMAS[k.cosa.id]:OBJETOS[k.cosa.id]):null;
-nodoOpciones(n,av,'TU NAVE HUNDIDA','#c8a860','Restos de '+k.cap,'Reconoces el casco: es la nave de '+k.cap+', hundida en tu viaje anterior. Las bodegas siguen selladas.'+(cosa?' Dentro se adivina: '+cosa.n.toLowerCase()+'.':''),[
+nodoOpciones(n,av,'TU NAVE HUNDIDA','#c8a860','Restos de '+nomCaido(k),'Reconoces el casco: es la nave de '+nomCaido(k)+', hundida en tu viaje anterior. Las bodegas siguen selladas.'+(cosa?' Dentro se adivina: '+cosa.n.toLowerCase()+'.':''),[
 {t:'Recuperar el botín',ef:()=>{dar(P,{cr:k.cr,repuestos:k.repuestos});let extra='';
 if(k.cosa&&k.cosa.k==='arma'&&ARMAS[k.cosa.id]){const ya=P.cap.armas.find(a=>a.id===k.cosa.id);if(ya){ya.t=Math.min(3,ya.t+1);extra=' El arma se fusiona con la tuya.'}else if(P.cap.armas.length<capArmas(P)){P.cap.armas.push({id:k.cosa.id,t:k.cosa.t||1});extra=' Recuperas '+ARMAS[k.cosa.id].n.toLowerCase()+'.'}else{const v=Math.round(ARMAS[k.cosa.id].precio/2);dar(P,{cr:v});extra=' No tienes hueco para el arma y la vendes por '+v+' CR.'}}
 else if(k.cosa&&OBJETOS[k.cosa.id]){if(!P.cap.objetos.includes(k.cosa.id)){P.cap.objetos.push(k.cosa.id);extra=' Recuperas '+OBJETOS[k.cosa.id].n.toLowerCase()+'.'}}
@@ -7695,7 +7702,7 @@ LEG.maes=LEG.maes||{};const m0=nivelMaes(P.cap.id);LEG.maes[P.cap.id]=(LEG.maes[
 let nueva=null;if(P.dif===undefined||P.dif==='capitan')if((victoria||ultimoSector())&&(P.marca||0)>=(LEG.marcaMax||0)&&(LEG.marcaMax||0)<5){LEG.marcaMax=(LEG.marcaMax||0)+1;nueva=MARCAS[LEG.marcaMax].n}
 if(victoria)LEG.caido=null;
 else{const r=P.rec,eq=[...P.cap.armas.map(a=>({k:'arma',id:a.id,t:a.t})),...P.cap.objetos.map(id=>({k:'obj',id}))];
-LEG.caido={sector:P.sector,campana:P.campana||CAMPANA,cap:CAPITANES[P.cap.id].n,cr:Math.round(r.cr*.5),repuestos:Math.round(r.repuestos*.5),cosa:eq.length?pick(eq):null}}
+LEG.caido={sector:P.sector,campana:P.campana||CAMPANA,id:P.cap.id,cap:CAPITANES[P.cap.id].n,cr:Math.round(r.cr*.5),repuestos:Math.round(r.repuestos*.5),cosa:eq.length?pick(eq):null}}
 return nueva}
 function irBitacora(tab='en'){escena='titulo';const b=bit();
 const caja=(c,ok)=>ok?im(big(c,40),4):`<div style="width:4cqw;height:4cqw;display:grid;place-items:center;background:#06080b;border:.15cqw solid #030405" class="dim">?</div>`;
@@ -9501,8 +9508,8 @@ if(MODO_PRUEBAS)addEventListener('load',()=>{const b=document.createElement('but
 b.style.cssText='position:fixed;left:6px;bottom:6px;z-index:999;width:28px;height:28px;padding:0;font-size:13px;opacity:.55;background:#3a0d12;color:#ffb0b0;border:1px solid #ff4d6d;box-shadow:none';
 b.addEventListener('click',e=>{e.stopPropagation();if(!UI.querySelector('.capa'))panelPruebas()});document.body.appendChild(b)});
 ;
-const VOZ_DIR='audio/voces/prologo/';
-function cargarVoz(nombre){const url=VOZ_DIR+nombre+'.mp3',vol=volVoz;
+const VOZ_DIR={es:'audio/voces/prologo/'}[IDIOMA]||'';
+function cargarVoz(nombre){if(!VOZ_DIR)return Promise.resolve({dur:0,play:()=>()=>{}});const url=VOZ_DIR+nombre+'.mp3',vol=volVoz;
 const porElemento=()=>new Promise(res=>{const a=new Audio(url);a.preload='auto';let hecho=0;const fin=d=>{if(hecho)return;hecho=1;res({dur:d,play:(v=1)=>{a.currentTime=0;a.volume=Math.min(1,vol()*v);a.play().catch(()=>{});return()=>a.pause()}})};
 a.addEventListener('loadedmetadata',()=>fin(isFinite(a.duration)?a.duration:2.5));a.addEventListener('error',()=>fin(0));setTimeout(()=>fin(isFinite(a.duration)&&a.duration?a.duration:2.5),3500)});
 if(!AC||!BUS||location.protocol==='file:')return porElemento();
@@ -9935,7 +9942,7 @@ const hoy=()=>{if(diaSrv&&Date.now()<diaSrv.hasta)return diaSrv.d;const o=partes
 const queda=()=>{if(diaSrv&&Date.now()<diaSrv.hasta)return(diaSrv.hasta-Date.now())/1000;const o=partes(Date.now());return 86400-(+o.hour*3600+ +o.minute*60+ +o.second)};
 const numero=d=>Math.round((Date.parse(d)-Date.parse(DIA1))/864e5)+1;
 const diaAntes=d=>new Date(Date.parse(d)-864e5).toISOString().slice(0,10);
-const fecha=d=>new Date(d+'T12:00:00Z').toLocaleDateString('es-ES',{day:'numeric',month:'long',timeZone:'UTC'});
+const fecha=d=>new Date(d+'T12:00:00Z').toLocaleDateString(LOCAL,{day:'numeric',month:'long',timeZone:'UTC'});
 const AZAR=Math.random;
 const mezcla=s=>{let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^h>>>16)>>>0};
 const azarDe=s=>{let a=mezcla(s);return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
@@ -10014,7 +10021,7 @@ for(const k of['comprobarLogros','darLogro','comprobarRango','avanzaLev'])envuel
 return{hoy,queda,numero,diaAntes,fecha,retoDe,puntosReto,PUNTOS,reloj,zarpa,sigue,aMedias,jugado,tabla,pideIntento,pendientes,manda,conSemilla,azarDe,DIA1,entra,sale,cuentas,pantallaFinal:()=>{},alCambiar:()=>{},olvida(){TABLAS={}},visto:d=>apunta(d,{visto:1}),alEntrar:0}})();
 ;
 let retoVer='hoy';
-const milR=n=>Math.round(n).toLocaleString('es-ES').replace('-','−'),nomJefeR=Q=>{const s=CAMP_DATOS[Q.campana].sectores[0];return s.combJefe(1,s).titulo};
+const milR=n=>Math.round(n).toLocaleString(LOCAL).replace('-','−'),nomJefeR=Q=>{const s=CAMP_DATOS[Q.campana].sectores[0];return s.combJefe(1,s).titulo};
 const conArt=t=>/^(La|El|Las|Los) /.test(t)?t.charAt(0).toLowerCase()+t.slice(1):t;
 function recortaR(c){const r=c._r||1,w=c.width*r,h=c.height*r,d=c.getContext('2d').getImageData(0,0,w,h).data;let a=w,b=h,e=0,f=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){if(x<a)a=x;if(x>e)e=x;if(y<b)b=y;if(y>f)f=y}
 const[o,g]=cv2(Math.ceil((e-a+1)/r)+2,Math.ceil((f-b+1)/r)+2);g.imageSmoothingEnabled=false;g.drawImage(c,1-a/r,1-b/r);return o}
@@ -10042,7 +10049,7 @@ const nota=M?(M.dia.puntua?'Tienes el intento a medias.':'Tienes una práctica a
 :hecho&&A.env?`Tu intento: <b>${milR(A.p)} puntos</b>. No ha entrado en la tabla: ${A.env==='tarde'?'llegó después de las seis de la mañana':'el servidor no dio por buenas las cuentas'}.`
 :A.otro?'Gastaste el intento de hoy en otro aparato. Aquí puedes practicar.':A.visto?`Has jugado el de hoy sin cuenta${A.mejor?`: <b>${milR(A.mejor)} puntos</b>`:''}. Mañana puedes entrar en la tabla.`:SES?`Un intento y a la tabla, como <b>${SES.usuario}</b>. Después puedes practicar.`:'Un intento y a la tabla. Para salir en ella hace falta una cuenta.';
 const pie=`<div class="rd-pie"><button class="tecla" data-a="volver">Volver<span class="k2">Esc</span></button><p class="rd-nota">${nota}</p>${hecho?'<button class="tecla" data-a="copia">Copiar resultado</button>':''}<button class="tecla on" data-a="${acc}">${txt}<span class="k2">Intro</span></button></div>`;
-render(`<div class="reto k"><div class="rd-cartel"><span class="rd-num">Reto del día n.º ${Q.n} · ${RETO.fecha(d)}</span><h2>Se busca</h2><div class="rd-foto">${fJefe}</div><h3>${jefe}</h3><p>La última vez se dejó ver en ${/^(La|El|Las|Los) /.test(sec.n)?conArt(sec.n):'el '+sec.n}. Solo tienes un intento.</p><div class="rd-recomp" id="rdr">${htmlMarcaR(d)}</div></div>
+render(`<div class="reto k"><div class="rd-cartel"><span class="rd-num">Reto del día n.º ${Q.n} · ${RETO.fecha(d)}</span><h2>Se busca</h2><div class="rd-foto">${fJefe}</div><h3>${jefe}</h3><p>La última vez se dejó ver ${conPrep('en',sec.n)}. Solo tienes un intento.</p><div class="rd-recomp" id="rdr">${htmlMarcaR(d)}</div></div>
   <div class="rd-lado"><div class="rd-quien"><div class="rd-mini">${fCap}</div><div><span class="lbl">${cap.fem?'Cazadora':'Cazador'} del día</span><b>${cap.n}</b><span class="tenue"><em>Nave:</em> ${nave.n}.${nave.rasgo?` <i>${nave.rasgo.v}</i>`:''}</span>${cond?`<span class="tenue"><em>Condición:</em> ${cond.n.toLowerCase()}. ${cond.d}</span>`:''}</div></div>
    <div class="rd-tit"><h3>Cazadores</h3><span class="rd-queda">Cambia en <b id="rdq">${faltaR()}</b></span></div>${bloqueTablaR()}</div>${pie}</div>`,{volver:irTitulo,dia:v=>{retoVer=v;pintaTablaR();traeTablaR()},reintenta:()=>{delete retoDatos[d];pintaTablaR();traeTablaR()},copia:()=>copiaReto(d),
 seguir:()=>RETO.sigue(),practicar:()=>RETO.zarpa(d,0),jugar:(v,b)=>juegaReto(d,b)},irTitulo);
@@ -10073,7 +10080,13 @@ puede:()=>!INSTALA.esApp()&&(!!INSTALA.ev||INSTALA.esIos()),
 pide(b){if(INSTALA.ev){INSTALA.ev.prompt();INSTALA.ev.userChoice.then(r=>{if(r.outcome==='accepted'&&b){b.textContent='Instalado';b.disabled=true}});INSTALA.ev=null;return}
 toast('En Safari: botón Compartir y «Añadir a pantalla de inicio».')}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALA.ev=e});
-if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)&&!window.SIN_INTRO&&!/[?&]sinApp/.test(location.search))addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)&&!window.SIN_INTRO&&!/[?&]sinApp/.test(location.search))addEventListener('load',()=>navigator.serviceWorker.register('sw.js?l='+IDIOMA,{updateViaCache:'none'}).catch(()=>{}));
+
+const IDIOMAS_J={es:'Español',en:'English'},OTRO_IDIOMA=IDIOMA==='es'?'en':'es';
+const htmlIdioma=()=>`<div class="idi" role="group" aria-label="Idioma">${Object.entries(IDIOMAS_J).map(([k,n])=>`<button class="btnf${k===IDIOMA?' on':''}" data-a="idi" data-v="${k}" lang="${k}" aria-pressed="${k===IDIOMA}">${n}</button>`).join('')}</div>`;
+async function ponIdioma(l){if(l===IDIOMA||!IDIOMAS_J[l])return;
+if(location.protocol!=='file:')try{const r=await fetch((l==='es'?'dist/':'dist/'+l+'/')+'juego.js?v='+VERSION);if(!r.ok)throw 0}catch(e){toast('Sin conexión no se puede cambiar de idioma.');return}
+if(P&&escena!=='combate')guardar();try{localStorage.setItem('cv_idioma',l)}catch(e){}location.reload()}
 ;
 const LZ=document.getElementById('lienzo');LZ.width=W;LZ.height=H;const G=hiCanvas(LZ);
 const TECLAS={};let PUNT=null;

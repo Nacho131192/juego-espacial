@@ -8,5 +8,9 @@ let CAMP_FIJA=null;
 function campTinta(){let c=null;if(CAMP_FIJA)return CAMP_FIJA;if(typeof P!=='undefined'&&P&&P.campana&&escena!=='titulo')c=P.campana;else if(typeof CAMPANAS!=='undefined'&&typeof selCamp!=='undefined'&&CAMPANAS[selCamp])c=CAMPANAS[selCamp].id;return CAMPS_TINTA.includes(c)?c:'ojorojo'}
 const acentoDe=c=>ACENTOS[c||campTinta()]||ACENTOS.ojorojo;
 function acento(){const j=document.getElementById('juego'),c=campTinta();if(j&&j.dataset.camp!==c)j.dataset.camp=c}
-/* rótulo de consola en mayúsculas, escrito como frase */
-const aFrase=t=>t?t[0].toUpperCase()+t.slice(1).toLowerCase():'';
+/* rótulo de consola en mayúsculas, escrito como frase. Los nombres propios conservan su mayúscula */
+const NOMBRES_P=/(?<![a-záéíóúñ])(?:ojo rojo|madre brasa|madre salmodia|viuda roja|cinturón de kessa|kessa|nebulosa del velo|velo|enjambre|armada|arca|hask|venn|ámbar|cantores|carta del vacío|comprador|cazador del comprador|archivero|guardián del arca|heraldo|tobías espina|cr|ii|iii|iv|vi)(?![a-záéíóúñ])/gi;
+const nombraP=t=>t.replace(NOMBRES_P,m=>/^(?:cr|[iv]+)$/i.test(m)?m.toUpperCase():m.toLowerCase().replace(/(^| )(?!de |del |of |the )([a-záéíóúñ])/g,(q,a,b)=>a+b.toUpperCase()));
+const aFrase=t=>t?nombraP(t[0].toUpperCase()+t.slice(1).toLowerCase()):'';
+/* lo mismo, palabra a palabra: solo cambia las que vienen enteras en mayúsculas («RECARGA 5 S · Espacio» → «Recarga 5 s · Espacio») */
+const deCaja=t=>nombraP(t.replace(/(\d) S(?![\wáéíóúñ])/g,'$1 s').replace(/(?<![\wáéíóúñ’'])[A-ZÁÉÍÓÚÑ]{2,}(?:[’'][A-Z]+)?(?![\wáéíóúñ])/g,m=>m.toLowerCase())).replace(/^([^\wáéíóúñ]*)([a-záéíóúñ])/,(q,a,b)=>a+b.toUpperCase());

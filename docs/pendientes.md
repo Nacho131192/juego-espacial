@@ -21,9 +21,16 @@ Al añadir algo que sortee (un suceso, una tienda, un objetivo), usar `pick`, `r
 - **Arranque**: cada dibujo se pinta la primera vez que se mira (`js/registro.js`). Era el 74 % de la espera.
 - **Queda**: que Nacho lo juegue en su móvil y diga si la parada y la vibración se notan lo justo. ~~Juntar el código y pedir las películas solo cuando hagan falta~~: hecho en la 0.72.0.
 
+## Hecho: la versión en inglés (0.73.0)
+El juego entero, unas 4.500 frases, y el tráiler. Sale al juntar el código, con un diccionario por archivo: cómo funciona y qué hacer al añadir un texto, en [idiomas.md](idiomas.md). Elige solo según el navegador y se cambia en Opciones o en la portada. **Queda**:
+- que lo lea alguien que tenga el inglés como lengua materna, sobre todo los diálogos y los chistes;
+- confirmar el título, «The Leviathan’s Shadow»;
+- las voces del prólogo: en inglés se juega con los bocadillos, sin voz, hasta que se decida lo de la licencia.
+
 ## Hecho: el tráiler
 Doce vídeos (máster de 1:25, teaser, vertical, bucle, seis anuncios, sin textos y fondo limpio) y su documento, [trailer.md](trailer.md). **Queda**:
-- que alguien lo escuche, sobre todo las trece voces nuevas ([voces/trailer-voces.md](voces/trailer-voces.md); hay una toma de reserva de cada una), y las cinco preguntas del final del documento (dirección que se enseña, licencia de las voces, inglés, fecha y tienda);
+- que alguien lo escuche, sobre todo las trece voces nuevas ([voces/trailer-voces.md](voces/trailer-voces.md); hay una toma de reserva de cada una);
+- decidir qué se hace con las voces: no se puede demostrar que su licencia valga para ganar dinero (apartado «Legal» del documento). Afecta también a las del prólogo del juego;
 - registrar `meteorwakestudio.com` y los perfiles del estudio, y buscar «Meteor Wake» en el registro de marcas;
 - si se entra en Steam, una variante con más partida y el marcador a la vista.
 
@@ -33,7 +40,7 @@ Las cinco fases de [plan-sonido.md](plan-sonido.md): mezcla, avisos y armas, mú
 - las 149 voces de las películas (`audio/voces/cine2`, 13 MB) se borraron en la 0.68.0: el juego no las usaba. Siguen en el historial de git (última versión con ellas: 0.67.0).
 
 ## Hecho: el juego entero en cómic (0.63.0)
-Todas las fases de [plan-comic.md](plan-comic.md), con el estilo «tinta negra» que eligió Nacho. **Queda** que lo juegue, sobre todo en su móvil, y diga si las cinemáticas se quedan en viñetas sin voces o vuelven a ser películas.
+Todas las fases de [plan-comic.md](plan-comic.md), con el estilo «tinta negra» que eligió Nacho. Las cinemáticas **se quedan en viñetas, sin voces** (decidido el 26-12-2026). **Queda** que lo juegue en su móvil.
 
 Las ramas y evoluciones están en las 28 armas desde la 0.61.0, y las 16 habilidades de capitán tienen sus dos mejoras propias desde la 0.62.0.
 
@@ -81,7 +88,7 @@ Las ramas y evoluciones están en las 28 armas desde la 0.61.0, y las 16 habilid
 ## Redibujado de personajes: lo que queda
 Detalle en [redibujado-pendiente.md](redibujado-pendiente.md).
 - Ver los jefes en combate (el bruto, el escudero, el granadero, Ojo Rojo y los jefes y lugartenientes de campaña solo se han visto como sprites sueltos).
-- Que el usuario revise las decisiones de la tanda 0.53.0 que se tomaron sin preguntar: Venn sin barba, la comandante como mujer con gorra, Hask con la cara a la vista y la máscara del Guardián más grande.
+- ~~Que el usuario revise las decisiones de la tanda 0.53.0 que se tomaron sin preguntar~~: se quedan como están (26-12-2026).
 - ~~Sombreros de la taquilla~~: hechos en la 0.72.0. Tres para todos y uno a medida de cada capitán (`SOMBREROS`, `js/cosmeticos.js`).
 - Limpieza de código: que el tirador de la tripulación (`TRIP_TIR2`) salga del pirata base (`PIR2`) y borrar los dibujos antiguos cuando nada los use.
 - Fuera del plan por decisión del usuario: drones, naves y estructuras de jefe.

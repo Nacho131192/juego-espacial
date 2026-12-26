@@ -8,6 +8,8 @@
    Campos de la campaña:
      sectores · escala: vida de los enemigos por sector · perseguidor: n, corto, de, barra, alcanza, emboscada (opcional)
      esc: prefijo de sus escenas en ESCENAS (vacío = las de siempre) · victoria: cinemática final (opcional) */
+/* un sitio con su preposición y su artículo: «en la Nebulosa del Velo», «del Cinturón de Kessa», «a las Salas de Cristal» */
+const conPrep=(p,n)=>{const m=/^(El|La|Los|Las) (.+)$/.exec(n),a=m?m[1].toLowerCase():/^\S*a\b/.test(n)?'la':'el',r=m?m[2]:n;return(a==='el'&&p!=='en'?(p==='a'?'al ':'del '):p+' '+a+' ')+r};
 const CAMP_DATOS={
  ojorojo:{n:'La Carta del Vacío',sectores:SECTORES,escala:[1,1.5,1.85],escEsp:[.95,1.15,1.75],escPie:[1,1.1,1.35],esc:'',victoria:'acorazado',
   fin:{t:'El Almirante ha caído',d:'Eres la leyenda más temida de los tres sectores. Las cantinas cantarán tu nombre.'},

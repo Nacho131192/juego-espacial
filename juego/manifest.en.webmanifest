@@ -1,0 +1,20 @@
+{
+ "name": "The Leviathan’s Shadow",
+ "short_name": "Leviathan",
+ "description": "Space pirates, a stolen crystal and something enormous waking up beneath the stars.",
+ "lang": "en",
+ "start_url": "./",
+ "scope": "./",
+ "id": "./",
+ "display": "fullscreen",
+ "display_override": ["fullscreen", "standalone"],
+ "orientation": "landscape",
+ "background_color": "#05070a",
+ "theme_color": "#05070a",
+ "categories": ["games"],
+ "icons": [
+  { "src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+  { "src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "iconos/icono-adaptable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+ ]
+}

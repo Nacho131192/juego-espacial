@@ -1,0 +1,20 @@
+{
+ "textos": {
+  "El usuario debe tener de 3 a 20 caracteres: letras sin tilde, números o «_».": "The username must be 3 to 20 characters long: unaccented letters, numbers or “_”.",
+  "La contraseña debe tener entre 6 y 72 caracteres.": "The password must be 6 to 72 characters long.",
+  "Ese usuario ya existe. Elige otro o entra con él.": "That username already exists. Pick another one, or log in with it.",
+  "Usuario o contraseña incorrectos.": "Wrong username or password.",
+  "Demasiados intentos fallidos. Espera 15 minutos.": "Too many failed attempts. Wait 15 minutes.",
+  "La sesión ha caducado. Vuelve a entrar.": "Your session has expired. Log in again.",
+  "No hay conexión con el servidor. Se sigue guardando en este dispositivo.": "Can’t reach the server. Your progress is still saved on this device.",
+  "La partida es demasiado grande para la nube.": "The save is too big for the cloud.",
+  "Error del servidor ({0}).": "Server error ({0}).",
+  "Sin sesión: se guarda solo en este dispositivo.": "Not logged in: saving on this device only.",
+  "Nube ({0}): {1}": "Cloud ({0}): {1}",
+  "a las {0}": "at {0}",
+  "sin conexión, se guarda en local": "offline, saving locally",
+  "conectando…": "connecting…",
+  "guardando…": "saving…",
+  "guardado{0}": "saved{0}"
+ }
+}
