@@ -1,5 +1,5 @@
 /* Generado por herramientas/juntar.js a partir de juego/js y juego/css. No se edita a mano. */
-const VERSION='0.72.0';
+const VERSION='0.72.1';
 ;
 const OUT='#0f0e16';
 const hex=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};

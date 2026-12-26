@@ -1888,6 +1888,16 @@ const PRUEBAS={
   await p.reload();await p.waitForSelector('[data-a="nueva"]');afirmar(await lleva()==='bicornio,tricornio,gele','al recargar se pierden: '+await lleva());
   await p.evaluate(()=>irLegado('taq'));await pulsa('quitar','bicornio');afirmar(await lleva()==='tricornio,tricornio,gele','no se quita: '+await lleva());return p},
 
+ 'películas del Arca: el Guardián cabe en su lienzo en cada pose, Hask es de luz y al capitán se le ve cerrar la puerta':async b=>{const p=await abrir(b);
+  const r=await p.evaluate(async()=>{const e=[],E=CINE.E;for(let q=0;q<4;q++){const[x0,y0,x1,y1]=cajaPiezas(E.GUARD(q));if(x0<0||y0<0||x1>E.GUARD_W||y1>E.GUARD_H)e.push('la pose '+q+' se sale: '+[x0,y0,x1,y1].map(v=>v.toFixed(1)))}
+   /* de rodillas: la cabeza baja respecto a estar de pie */const alto=q=>Math.min(...E.GUARD(q).filter(p=>(p[p.length-1]||{}).k==='cabeza').map(p=>cajaPiezas([p])[1]));if(!(alto(1)>alto(0)+6))e.push('de rodillas no baja la cabeza');
+   /* Hask: ni una línea negra, y se ve a través */const H=E.haskLuz(3),L=H.w*R,D=H.im.getContext('2d').getImageData(0,0,L,H.h*R).data;let negro=0,claro=0,n=0;for(let i=0;i<D.length;i+=4)if(D[i+3]>20){n++;if(D[i]<60)negro++;if(D[i+3]<120)claro++}if(!n||negro>n*.01||claro<n*.15)e.push('Hask no es un holograma: '+[n,negro,claro]);
+   /* las viñetas del portazo: se compara la zona del capitán con la pared de al lado */
+   CALLADO_CMC=1;OPC.dialogos=true;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'arca'});prepararPartida();cerrarModales();UI.innerHTML='';cinematicaPeli('e4',()=>{},{});for(let i=0;i<400&&!window.CMC;i++)await new Promise(k=>setTimeout(k,50));
+   const v=CMC.PG[0].find(q=>q.k==='E4 P02'&&q.t>8);for(let i=0;i<400&&!v.lista;i++)await new Promise(k=>setTimeout(k,50));const W2=v.im.width,A2=v.im.height,x=v.im.getContext('2d'),en=(a,b)=>[(a-v.E.x)/v.E.vw,(b-v.E.y)/v.E.vh],[ax,ay]=en(414,208),[bx,by]=en(442,264);if(ax<0||bx>1||ay<0||by>1)e.push('el capitán se sale de la viñeta');
+   const rojos=(u,z,w,h)=>{const d=x.getImageData(u*W2|0,z*A2|0,Math.max(1,w*W2|0),Math.max(1,h*A2|0)).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]>150)n++;return n/(d.length/4)};const c=rojos(ax,ay,bx-ax,by-ay);if(c<.3)e.push('al capitán no se le ve: '+c.toFixed(2));return e});
+  afirmar(!r.length,r.join(' · '));return p},
+
  'sin escenas de historia se llega igual al jefe':async b=>{const p=await abrir(b);const r=await p.evaluate(()=>{OPC.dialogos=false;OPC.consejos=false;LEG.prologo=1;const mal=[];for(const c of Object.keys(CAMP_DATOS)){nuevaPartida('varo','mula',{campana:c});prepararPartida();P.nodo=P.mapa.jefe;P.pendiente={nodo:P.nodo};try{llegarNodo();if(!UI.querySelector('.capa button'))mal.push(c+': no sale nada')}catch(e){mal.push(c+': '+e.message)}cerrarModales()}return mal});afirmar(!r.length,r.join(' · '));return p},
 
  'prólogo: se juega con cualquier capitán y carguero, y en el móvil':async b=>{let p=await abrir(b);

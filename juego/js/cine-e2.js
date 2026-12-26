@@ -6,19 +6,19 @@
    por capitán y una común para quien no la terminó). Zhe, si no recuperó la voz, la escribe con tiza en su pizarra.
    En la página de pruebas se fuerzan con ?final=cruzar|sellar&fin=0|1|2&voz=1. */
 (()=>{
-const{FW,FH,cl,lerp,ease,h2,ruido,fbm,figura,tinte,figTinte,sn,pisa}=CINE,{puente,comunes}=CINE.X,{comunesE,arcaDec,salaDec,hojaDec,camarote,CAR3,CARO,CARG,PU,ORO,VER,AZU,CIA,TRES}=CINE.E;
-const GX=150,BLA='255,255,255';
+const{FW,FH,cl,lerp,ease,h2,ruido,fbm,figura,tinte,figTinte,sn,pisa}=CINE,{puente,comunes}=CINE.X,{comunesE,arcaDec,salaDec,hojaDec,camarote,CAR3,CARO,CARG,PU,ORO,VER,AZU,CIA,TRES,GUARD_GX:GX}=CINE.E;
+const BLA='255,255,255';
 
 /* lo común a los finales: la sala, el capitán pequeño ante la puerta y la baliza */
 function piezasFin(K){const{f,A,nec,fg,suma,halo}=K;
- const sala=()=>{nec('hoja',hojaDec);return nec('sala',salaDec)},capS=()=>nec('capS',()=>fg('cap',1.5)),capEsp=()=>nec('capEsp2',()=>figTinte(fg('cap',1.5)[0],'#040308',.8));
+ const sala=()=>{nec('hoja',hojaDec);return nec('sala',salaDec)};
  /* la baliza de emergencia: un cilindro de acero con una ventanilla (dentro va el diario), antena y una luz que parpadea */
  const baliza=(x,y,s,t,o={})=>{const R=(dx,dy,w,h,c)=>{f.fillStyle=c;f.fillRect(sn(x+dx*s),sn(y+dy*s),w*s,h*s)},on=o.luz??(((t*1.1)%1)<.22?1:0);
   R(-9,-14,18,29,'#0b0a10');R(-8,-13,16,27,'#5a6470');R(-8,-13,4,27,'#7c8794');R(4,-13,4,27,'#3e4650');R(-8,-13,16,2,'#8a96a6');R(-8,-3,16,1.4,'#2a3038');R(-8,8,16,1.4,'#2a3038');
   R(-5,-1,10,7,'#0b0a10');R(-4,0,8,5,'#3a2c18');R(-3,1,2.6,3,'#d8ccb0');R(.4,1,2.6,3,'#d8ccb0');R(-.2,1,.5,3,'#6b4a30');
   R(-10,14,5,4,'#2a3038');R(5,14,5,4,'#2a3038');R(-.7,-22,1.4,8,'#0b0a10');R(-2,-25,4,4,'#0b0a10');R(-1.2,-24.2,2.4,2.4,on?'#ffd86a':'#6a4a14');
   if(on)suma(()=>halo(x,y-23*s,16*s,`rgba(255,200,90,.8)`))};
- return{sala,capS,capEsp,baliza}}
+ return{sala,baliza}}
 
 /* ================= E3 · Cruzar ================= */
 function planosE3(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,gema,motivo,golpe,nota,sacudir}=K,{nave,tobArr,ventanal,dotacion,tinta}=comunes(K),{blanco,puertaD,enciende,guardian,guard,llave}=comunesE(K),{sala,baliza}=piezasFin(K),PL=[];
@@ -73,14 +73,14 @@ function planosE3(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,ge
  return PL}
 
 /* ================= E4 · Sellar ================= */
-function planosE4(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,pasos,gema,motivo,golpe,nota,sacudir}=K,{nave,tobera,cielo}=comunes(K),{tim,campana,blanco,arca,flota,puertaD,enciende,guardian,guard,llave}=comunesE(K),{sala,capS,capEsp}=piezasFin(K),PL=[];
+function planosE4(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,pasos,gema,motivo,golpe,nota,sacudir}=K,{nave,tobera,cielo}=comunes(K),{tim,campana,blanco,arca,flota,puertaD,enciende,guardian,guard,capMano,capPuerta,llave}=comunesE(K),{sala}=piezasFin(K),PL=[];
  const HU=[404,226];/* el hueco del marco, con la forma exacta de la carta */
  const hueco=(a=0)=>{f.fillStyle='#050408';f.beginPath();f.moveTo(HU[0],HU[1]-7);f.lineTo(HU[0]+4,HU[1]);f.lineTo(HU[0],HU[1]+8);f.lineTo(HU[0]-4,HU[1]);f.fill();f.strokeStyle=`rgba(${ORO},${.5+.5*a})`;f.lineWidth=.67;f.stroke()};
 
  /* P01 · la llave: el capitán camina hasta el marco, contra la luz. Levanta la carta. Duda un segundo. La encaja */
  PL.push({n:'E4 P01 · La llave',dur:8.4,musica:0,mudo:[0,9],son:[[6.3,'fx_llave',.9],[6.5,'golpeMetal']],ton:[[0,()=>blanco(0,6.6)],[6.5,()=>{nota(62,0,2,.2,'sine');nota(1760,0,.5,.04,'sine')}]],
-  pre(){sala();guard(2);capEsp()},
-  dib(t){const d=sala(),C=capEsp(),anda=t<3.2,X=lerp(470,416,ease(t/3.2)),su=ease((t-3.4)/1.1),en=ease((t-6.3)/.25),gx=lerp(X-9,lerp(HU[0]+6,HU[0],en),su),gy=lerp(246,HU[1],su),la=.5+.5*Math.sin(t*3);
+  pre(){sala();guard(2);capPuerta(0);capPuerta(1)},
+  dib(t){const d=sala(),anda=t<3.2,X=lerp(470,428,ease(t/3.2)),su=ease((t-3.4)/1.1),C=capPuerta(su>.3?1:0),en=ease((t-6.3)/.25),gx=lerp(X-16,lerp(HU[0]+4,HU[0],en),su),gy=lerp(245,HU[1],su),la=.5+.5*Math.sin(t*3);
    f.drawImage(d.im,0,0);puertaD(d,1);enciende(d.glifos,i=>.3+.2*Math.sin(t*1.4+i));guardian(GX,d.suelo-4,2,[0,0,0]);hueco(su);
    pisa(f,C,X,266,{so:.4,fl:1});if(anda)pasos(t,.5,.3);
    llave(gx,gy,3.4,en>=1?3.84:t*.5,.5+.3*la);if(en>0&&en<1)suma(()=>halo(HU[0],HU[1],60*en,'rgba(255,246,208,.9)'));
@@ -88,12 +88,15 @@ function planosE4(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,pa
 
  /* P02 · las hojas se cierran: los glifos laten más deprisa, como si protestaran. El Guardián empuja una hoja con las dos manos */
  PL.push({n:'E4 P02 · Las hojas se cierran',dur:12.4,musica:0,mudo:[0,13],son:[[1,'puertaLejos'],[6.1,'fx_puerta'],[9.6,'golpeMetal']],ton:[[1,()=>{nota(41,0,8.6,.12,'sawtooth');nota(55,0,8.6,.07,'triangle')}],[9.6,()=>{campana(0,.16);golpe(.4)}]],
-  pre(){sala();guard(0);guard(2);capEsp()},
+  pre(){sala();guard(0);guard(2);capPuerta(1)},
   dib(t){const d=sala(),ab=1-ease((t-1)/8.6),ce=t>9.6,gxG=lerp(GX,214,ease((t-.6)/2.6)),os=ease((t-9.6)/2.2);if(t>9.6&&t<10.2)sacudir(.16);
    f.drawImage(d.im,0,0);puertaD(d,ab);enciende(d.glifos,i=>ce?.4*(1-os):.3+.5*Math.max(0,Math.sin(t*(2+t*.9)+i)));enciende(d.marco,i=>ce?0:.4*Math.max(0,Math.sin(t*(2+t*.9)+i*.5)));
    guardian(gxG,d.suelo-4,t<.6?2:0,[0,0,0]);
-   f.fillStyle='#050408';f.fillRect(400,219,8,16);llave(404,226,3.4,3.84,.6);pisa(f,capEsp(),424,266,{so:.4,fl:1});
-   f.fillStyle=`rgba(255,255,255,${.18*ab})`;f.fillRect(0,0,FW,FH);luz(.24+.2*(1-ab)+.26*os,[{x:320,y:128,r:460-(1-ab)*160,f:.95}])}});
+   f.fillStyle='#050408';f.fillRect(400,219,8,16);llave(404,226,3.4,3.84,.6);
+   /* la última raya de luz cruza las losas hasta sus pies: con la sala a oscuras, a quien se ve es a quien cierra */
+   if(!ce)suma(()=>{f.fillStyle=`rgba(255,246,220,${.16+.12*(1-ab)})`;f.beginPath();f.moveTo(316,d.yS);f.lineTo(324,d.yS);f.lineTo(470,272);f.lineTo(392,272);f.fill()});
+   pisa(f,capPuerta(1),428,266,{so:.4,fl:1});
+   f.fillStyle=`rgba(255,255,255,${.18*ab})`;f.fillRect(0,0,FW,FH);luz(.24+.2*(1-ab)+.26*os,[{x:320,y:128,r:460-(1-ab)*160,f:.95},{x:424,y:238,r:92,f:.96*(1-os*.5),col:'rgba(255,240,200,.5)',a:.2}])}});
 
  /* P03 · las tres gemas: la luz dorada se separa otra vez en tres y se apagan una a una. El cristal queda gris */
  PL.push({n:'E4 P03 · Las tres gemas',dur:10.6,musica:0,mudo:[0,11],son:[[3.4,'click'],[3.4,'fx_gema_apaga',.8],[5,'click'],[5,'fx_gema_apaga',.8],[6.6,'click'],[6.6,'fx_gema_apaga',.9]],ton:[[1.5,()=>motivo(.05)],[3.4,()=>tim[0](293.66,0,.07,1.6)],[5,()=>tim[1](369.99,0,.07,1.6)],[6.6,()=>tim[2](440,0,.07,2)]],
@@ -109,10 +112,10 @@ function planosE4(K){const{f,A,nec,fg,luz,cono,suma,halo,estrellas,motas,paso,pa
 
  /* P04 · el Guardián: inclina la máscara de oro, despacio. Se sienta ante la puerta cerrada y las vetas de la sala se apagan */
  PL.push({n:'E4 P04 · El Guardián',dur:8.6,musica:0,mudo:[0,9],son:[[5.9,'fx_guardian',.9],[6,'golpeMetal']],ton:[[0,()=>campana(0,.03)],[6,()=>golpe(.3)]],
-  pre(){sala();guard(0);guard(3);guard(2);capS()},
+  pre(){sala();guard(0);guard(3);guard(2);capMano()},
   dib(t){const d=sala(),rev=t>1.6&&t<4,sen=t>6,X=lerp(214,320,ease((t-4.2)/1.7)),ap=ease((t-5)/3.2);if(t>6&&t<6.4)sacudir(.08);
    f.drawImage(d.im,0,0);puertaD(d,0);enciende(d.glifos,i=>.4*cl(1-ap*1.6+(i%7)/7*.6));
-   guardian(X,d.suelo-4,sen?2:rev?3:0,[0,0,0]);pisa(f,capS()[0],430,266,{so:.4,fl:1});gema(f,422,244,3.4,3.84,{grietas:.6,rojaOn:0,caras:CARG});
+   guardian(X,d.suelo-4,sen?2:rev?3:0,[0,0,0]);pisa(f,capMano(),430,266,{so:.4,fl:1});gema(f,414,244,3.4,3.84,{grietas:.6,rojaOn:0,caras:CARG});
    luz(.46+.34*ap,[{x:320,y:120,r:300,f:.8*(1-ap*.6)},{x:430,y:244,r:60,f:.4}])}});
 
  /* P05 · negro: fuera. Los anillos se detienen, las vetas se apagan y el Arca vuelve a ser una zona sin estrellas */
