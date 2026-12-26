@@ -229,10 +229,10 @@ const PRUEBAS={
   const antes=await p.evaluate(()=>JSON.stringify([LEG.renombre,LEG.sellos,LEG.planos,LEG.cosm,LEG.legend,LEG.pintura,LEG.uniforme]));await p.click('.cofre-premio >> nth=0');await esperar(1400);
   afirmar(await p.evaluate(a=>JSON.stringify([LEG.renombre,LEG.sellos,LEG.planos,LEG.cosm,LEG.legend,LEG.pintura,LEG.uniforme])!==a,antes),'el premio del cofre no se guarda');
   afirmar(await p.evaluate(()=>!!document.querySelector('.victoria')&&!document.querySelector('.cine-trans')),'la victoria no llega a su pantalla');
-  /* prólogo: la cinemática sale al empezar la primera partida y «Saltar» lleva al mapa */
-  await p.evaluate(()=>{cerrarModales();OPC.dialogos=true;LEG.prologo=0;nuevaPartida('varo','mula',{});prepararPartida();ofrecerPrologo(()=>irMapa())});await esperar(300);await p.click('[data-a="sin"]');await esperar(600);
+  /* prólogo: la cinemática sale al empezar la primera partida, sin preguntar, y «Saltar» lleva a jugar la huida, no a la carta */
+  await p.evaluate(()=>{cerrarModales();OPC.dialogos=true;LEG.prologo=0;nuevaPartida('varo','mula',{});prepararPartida();empezarPrologo()});await p.waitForSelector('.saltar-cine',{timeout:20000});
   afirmar(await p.evaluate(()=>!!document.querySelector('.cine-trans')&&!!document.querySelector('.saltar-cine')),'no sale la cinemática del prólogo');
-  await p.click('.saltar-cine');await esperar(500);afirmar(await p.evaluate(()=>escena==='mapa'&&!document.querySelector('.cine-trans')),'«Saltar» no termina la cinemática del prólogo');
+  await p.click('.saltar-cine');await esperar(500);afirmar(await p.evaluate(()=>escena==='combate'&&C.cfg.guion==='j1'&&!document.querySelector('.cine-trans')),'«Saltar» no lleva de la cinemática a la huida');await p.evaluate(()=>{C=null;MUS.forzado=null;LEG.prologo=1;irMapa()});
   /* derrota: morir en combate lleva a la cinemática y a la pantalla oscura */
   await p.evaluate(()=>{cerrarModales();OPC.consejos=false;nuevaPartida('varo','mula',{});prepararPartida();combatir(combateDe('mercante',1),()=>{})});await esperar(800);
   await p.evaluate(()=>{C.pl.inv=0;herirJugador(9999,C.pl.x,C.pl.y)});await esperar(5200);
@@ -1613,23 +1613,39 @@ const PRUEBAS={
   /* el texto grande que se publica es el que sale de los estilos de ahora */
   afirmar(fs.readFileSync(path.join(RAIZJ,'css','texto-grande.css'),'utf8')===require('../herramientas/texto-grande.js')(),'css/texto-grande.css no está al día: node herramientas/texto-grande.js');return p},
 
+ 'prólogo: la primera partida entra directa, y el botón de saltar sale ya jugando':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.dialogos=false;OPC.consejos=false;guardarOpc();LEG.prologo=0});await p.click('[data-a="nueva"]');await p.click('[data-a="sig"]');await p.click('.pie [data-a="sig"],.pie [data-a="zarpar"]');await p.waitForFunction(()=>C&&C.pj);
+  afirmar(await p.evaluate(()=>C.cfg.guion==='j1'&&!UI.querySelector('.capa')&&hayPartida()),'la primera partida no empieza en la huida, o pregunta antes');
+  const ve=()=>p.evaluate(()=>{hudCombate(false);const q=document.getElementById('hsalta');return q&&q.getClientRects().length?q.textContent:''}),salta=()=>p.click('#hsalta');
+  await p.evaluate(()=>{window.__paso=pasoCombate;pasoCombate=()=>{}});afirmar(await ve()==='','el botón de saltar sale antes de saber andar');
+  await p.evaluate(()=>{C.pj.paso=2});afirmar(await ve()==='Saltar tutorial','al saber andar no sale el botón de saltar');
+  /* un roce no lo salta: hay que pedirlo dos veces, y la barra espaciadora no cuenta */
+  await salta();afirmar(/Seguro/.test(await ve()),'no pide confirmación');await p.keyboard.press(' ');await esperar(150);afirmar(await p.evaluate(()=>!!C&&!C.cfg.saltado),'con la barra espaciadora se salta');await esperar(3600);afirmar(await ve()==='Saltar tutorial','la confirmación no caduca');
+  /* quien cierra el juego a medias lo encuentra otra vez al volver, no en la carta */
+  await p.reload();await p.waitForSelector('[data-a="cont"]');await p.click('[data-a="cont"]');await p.waitForFunction(()=>C&&C.pj&&C.cfg.guion==='j1',null,{timeout:5000});
+  await p.evaluate(()=>{C.pj.paso=2;hudCombate(false)});await salta();await salta();await p.waitForFunction(()=>escena==='mapa'&&!C,null,{timeout:8000});
+  afirmar(await p.evaluate(()=>LEG.prologo===1&&!LEG.huida),'al saltarlo, la guía cree que ya se sabe jugar');
+  /* quien juega la parte a pie y se salta la nave ya sabe moverse: la guía no se lo repite */
+  await p.evaluate(()=>{LEG.prologo=0;nuevaPartida('varo','mula',{});prepararPartida();empezarPrologo()});await p.waitForFunction(()=>C&&C.pj);await p.evaluate(()=>terminar(true));await p.waitForFunction(()=>C&&C.pj&&C.cfg.guion==='j2',null,{timeout:8000});
+  afirmar(await ve()==='Saltar tutorial','en la parte de la nave no se puede saltar');await salta();await salta();await p.waitForFunction(()=>escena==='mapa'&&!C,null,{timeout:8000});afirmar(await p.evaluate(()=>LEG.huida===1&&LEG.prologo===1),'a quien jugó la parte a pie se le vuelve a explicar');
+  /* en otra campaña, detrás del prólogo va su propia cinemática */
+  const o=await p.evaluate(()=>{const L=[];LEG.prologo=0;nuevaPartida('varo','mula',{campana:'leviatan'});prepararPartida();empezarPrologo(()=>L.push('la suya'));return new Promise(k=>{const t=setInterval(()=>{if(C&&C.pj&&!C.cfg.saltado&&C.estado==='jugando'){C.cfg.saltado=1;terminar(true)}if(LEG.prologo){clearInterval(t);k(L.join())}},60)})});afirmar(o==='la suya','en otra campaña se pierde su cinemática de apertura');return p},
+
  'prólogo: la huida entera encadena cinemáticas y tramos, y se puede saltar desde la pausa':async b=>{const p=await abrir(b);
   const sim=`window.sim=(cond,s)=>{let n=0;while(C&&!cond()&&n++<s*30)pasoCombate(1/30);return!!(C&&cond())}`;
-  /* con diálogos: A1 → J1 → (Saltar el prólogo, en la pausa) → A2 entera → mapa */
-  await p.evaluate(()=>{cerrarModales();OPC.consejos=false;OPC.dialogos=true;LEG.prologo=0;LEG.consejos=[];nuevaPartida('varo','mula',{});prepararPartida();ofrecerPrologo(()=>irMapa())});await esperar(300);
-  await p.click('[data-a="pro"]');await p.waitForSelector('.saltar-cine',{timeout:20000/* con la máquina cargada, preparar la película pasa de los 5 s */});await p.click('.saltar-cine');await esperar(500);
+  /* con diálogos: A1 → J1 → (Saltar tutorial, en la pausa) → A2 entera → mapa */
+  await p.evaluate(()=>{cerrarModales();OPC.consejos=false;OPC.dialogos=true;LEG.prologo=0;LEG.consejos=[];nuevaPartida('varo','mula',{});prepararPartida();empezarPrologo()});await p.waitForSelector('.saltar-cine',{timeout:20000/* con la máquina cargada, preparar la película pasa de los 5 s */});await p.click('.saltar-cine');await esperar(500);
   afirmar(await p.evaluate(()=>escena==='combate'&&C&&C.cfg.guion==='j1'&&!document.querySelector('.cine-trans')),'tras la cinemática A1 no empieza J1');
   afirmar(await p.evaluate(()=>!document.getElementById('consejo')&&!GUIA.activa&&!C.guia),'en el prólogo salen pantallas de instrucciones');
   await p.evaluate(()=>pausaCombate());await esperar(200);
-  afirmar(await p.evaluate(()=>{const b=document.querySelector('[data-a="rendir"]');return b&&/Saltar el prólogo/.test(b.textContent)}),'la pausa del prólogo no ofrece saltarlo');
+  afirmar(await p.evaluate(()=>{const b=document.querySelector('[data-a="rendir"]');return b&&/Saltar tutorial/.test(b.textContent)}),'la pausa del prólogo no ofrece saltarlo');
   await p.click('[data-a="rendir"]');await p.waitForSelector('.saltar-cine',{timeout:20000});
   afirmar(await p.evaluate(()=>!document.querySelector('.resultados')&&!!document.querySelector('.cine-trans')),'al saltar el prólogo no sale la cinemática A2');
   await p.click('.saltar-cine');await esperar(600);
   afirmar(await p.evaluate(()=>escena==='mapa'&&!C&&LEG.prologo===1&&P.cap.vida===statsCap(P).vidaMax&&P.nave.casco===cascoMax(P)&&!MUS.forzado),'saltar el prólogo no lleva al mapa con la nave entera');
   afirmar(await p.evaluate(()=>!(LEG.consejos||[]).includes('combate')),'quien salta el prólogo se queda sin los consejos de combate');
   /* sin diálogos: no hay cinemáticas y los dos tramos van seguidos, sin pantalla de resultados */
-  await p.evaluate(s=>{eval(s);cerrarModales();OPC.dialogos=false;LEG.prologo=0;LEG.consejos=[];nuevaPartida('nera','mula',{});prepararPartida();ofrecerPrologo(()=>irMapa())},sim);await esperar(300);
-  await p.click('[data-a="pro"]');await esperar(400);
+  await p.evaluate(s=>{eval(s);cerrarModales();OPC.dialogos=false;LEG.prologo=0;LEG.consejos=[];nuevaPartida('nera','mula',{});prepararPartida();empezarPrologo()},sim);await esperar(700);
   afirmar(await p.evaluate(()=>C&&C.cfg.guion==='j1'),'sin diálogos, el prólogo no empieza por J1');
   await p.evaluate(()=>{window.__auto=true;sim(()=>C.estado==='fin',260)});await esperar(900);
   afirmar(await p.evaluate(()=>escena==='combate'&&C&&C.cfg.guion==='j2'&&!document.querySelector('.resultados')),'al acabar J1 no empieza J2 (o sale la pantalla de resultados)');
@@ -1750,9 +1766,9 @@ const PRUEBAS={
   /* el servidor rechaza la sesión caducada sin gastar nada, y el título ofrece el reto */
   await p.click('[data-a="tit"]');await esperar(200);afirmar(/puntos/.test(await p.textContent('[data-a="reto"]')),'el título no enseña tu marca');return p},
 
- 'quien se salta el prólogo ve la guía de la carta nada más llegar, aunque haya una cinemática por medio':async b=>{const p=await abrir(b);await p.click('[data-a="nueva"]');await p.click('[data-a="sig"]');await p.click('[data-a="zarpar"]');await p.click('[data-a="sin"]');await esperar(900);
-  /* salta todo lo que salga: la película del prólogo, la de la campaña y el capítulo del capitán */
-  const t0=Date.now();let v='';while(Date.now()-t0<20000&&!v){v=await p.evaluate(()=>{if(GUIA.activa==='mapa'&&GUIA.el.style.display!=='none')return GUIA.cinta.textContent;const s=[...document.querySelectorAll('.charla [data-c=saltar],button')].find(b=>/^Saltar/.test(b.textContent.trim())&&b.getClientRects().length);if(s)s.click();return''});await esperar(250)}
+ 'quien se salta el prólogo ve la guía de la carta nada más llegar, aunque haya una cinemática por medio':async b=>{const p=await abrir(b);await p.click('[data-a="nueva"]');await p.click('[data-a="sig"]');await p.click('[data-a="zarpar"]');await esperar(900);
+  /* salta todo lo que salga: la película del prólogo, la huida (en cuanto deja: tras andar un poco), la segunda película y el capítulo del capitán */
+  const t0=Date.now();let v='';while(Date.now()-t0<30000&&!v){v=await p.evaluate(()=>{if(C&&C.pj)C.pj.dist=99;if(GUIA.activa==='mapa'&&GUIA.el.style.display!=='none')return GUIA.cinta.textContent;const s=document.querySelector('.saltar-cine')||[...document.querySelectorAll('.charla [data-c=saltar],button')].find(b=>/^(Saltar|¿Seguro)/.test(b.textContent.trim())&&b.getClientRects().length);if(s)s.click();return''});await esperar(250)}
   afirmar(/jefe del sector/.test(v),'en la carta no se explica nada');return p},
 
  /* ---------- los cuatro recursos ---------- */

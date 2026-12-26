@@ -465,12 +465,12 @@ GANCHOS.push({
    La huida entera
    ===================================================================================== */
 function jugar(cfg,cb){cerrarModales();escena='combate';iniciarCombate({...cfg},cb)}
-/* prologoJugable(fin): J1 → A2 (primera parte) → J2 → A2 (segunda parte) → fin(). «Saltar el prólogo» (en la pausa) lleva a lo que quede de A2 */
+/* prologoJugable(fin): J1 → A2 (primera parte) → J2 → A2 (segunda parte) → fin(). «Saltar tutorial» (en la imagen y en la pausa) lleva a lo que quede de A2 */
 window.prologoJugable=function(fin){cargaVocesJ();let entero=1;
  const cierra=()=>{MUS.forzado=null;if(P){P.cap.vida=statsCap(P).vidaMax;P.nave.casco=cascoMax(P);P.trip.forEach(c=>c.ko=0)}
-  /* quien ha jugado la huida entera ya sabe moverse, coger el botín y usar la habilidad: los consejos de combate solo le cuentan lo demás (campana.js) */
+  /* quien ha jugado la huida, o al menos su parte a pie, ya sabe moverse, coger el botín y usar la habilidad: la guía solo le cuenta lo demás (guia.js) */
   if(entero){LEG.huida=1;guardarLegado()}fin()};
- const j2=()=>jugar(J2,r=>{if(r.cfg.saltado)entero=0;cinematica('a2b',cierra,cierra)});
+ const j2=()=>jugar(J2,()=>cinematica('a2b',cierra,cierra));
  MUS.forzado='prologo';MUS.intForzado=3;
  jugar(J1,r=>{MUS.forzado=null;if(r.cfg.saltado){entero=0;cinematica('a2',cierra,cierra);return}cinematica('a2a',j2,j2)})};
 /* para la página de pruebas y las pruebas automáticas */

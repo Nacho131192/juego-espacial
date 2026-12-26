@@ -204,7 +204,7 @@ const campanaElegida=()=>{const c=cartaAbierta()&&CAMPANAS[selCamp];return c&&es
 function zarparCon(prep){if(!naveLibre(selNave))selNave='mula';nuevaPartida(selCap,selNave,{...prep,dif:difElegida(),campana:campanaElegida()});prepararPartida();nota('Zarpas desde la estación libre '+conPrep('de',secDe(1).n)+'.');if(secDe(1).aviso)nota(secDe(1).aviso);
  if(P.marca)nota(MARCAS[P.marca].n+' '+pers().de+': la travesía será más dura.');if(P.reto)nota('Condición: '+RETOS[P.reto].n.toLowerCase()+'.');if(P.caido)nota('Corre el rumor de que los restos de tu nave anterior siguen a la deriva '+enSector(P.caido.sector)+'.');
  sfx('salto');/* si la campaña tiene cinemática de apertura (cineInicio), sustituye a su escena de diálogo de inicio */
- const empezar=()=>{irMapa();const sigue=()=>verCapitulo(()=>toast('Partida guardada automáticamente en cada salto.')),ci=campActual().cineInicio,dial=()=>charla(escId('inicio'),sigue);ci?cinematica(ci,sigue,dial):dial()};if(!LEG.prologo){escena='mapa';pintarMapa();ofrecerPrologo(empezar)}else empezar()}
+ const empezar=()=>{irMapa();const sigue=()=>verCapitulo(()=>toast('Partida guardada automáticamente en cada salto.')),ci=campActual().cineInicio,dial=()=>charla(escId('inicio'),sigue);ci?cinematica(ci,sigue,dial):dial()};if(!LEG.prologo){escena='mapa';pintarMapa();empezarPrologo(empezar)}else empezar()}
 
 /* se llama al final de nuevaPartida: aplica maestría, marca, módulo, reliquias y pecio pendiente */
 function aplicarLegado(P,prep={}){const n=nivelMaes(P.cap.id),st=P.cap.st;

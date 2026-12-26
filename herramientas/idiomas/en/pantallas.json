@@ -192,7 +192,6 @@
   "Sonido: {0}": "Sound: {0}",
   "Estado": "Status",
   "Huir · −1 combustible, sin botín": "Flee · −1 fuel, no loot",
-  "Saltar el prólogo": "Skip the prologue",
   "Rendirse · fin de la partida": "Surrender · end the run",
   "Combate": "Combat",
   "Oleada": "Wave",
@@ -481,7 +480,6 @@
   "Tu primera travesía": "Your first voyage",
   "Objetivo": "Goal",
   "Cruza los sectores de la ruta y vence a sus jefes. La primera ruta, la de Ojo Rojo, tiene tres: el Cinturón de Kessa, la Nebulosa del Velo y la Frontera de la Armada.": "Cross the sectors of the route and beat their bosses. The first route, Red Eye’s, has three: the Kessa Belt, the Veil Nebula and the Armada Frontier.",
-  "En tu primera partida puedes jugar la huida de Puerto Garfio: aprendes a luchar a pie y a pilotar el carguero. Dura unos tres minutos y no puedes morir.": "In your first run you can play the escape from Port Grapple: you learn to fight on foot and to fly the freighter. It takes about three minutes and you can’t die.",
   "Mapa": "Map",
   "Elige el siguiente destino entre los conectados. Cada salto gasta combustible y créditos para pagar a la tripulación. Alguien te persigue: si su barra llega al 100%, te embosca.": "Choose your next destination among the connected ones. Every jump burns fuel, and credits to pay the crew. Someone is after you: if their bar reaches 100%, they ambush you.",
   "Recursos": "Resources",
@@ -622,7 +620,11 @@
   "rebajados": "discounted",
   "inflados": "inflated",
   "normales": "normal",
-  "/^MAESTR[IÍ]A\\s*/i": "/^MASTERY\\s*/i"
+  "/^MAESTR[IÍ]A\\s*/i": "/^MASTERY\\s*/i",
+  "Saltar tutorial": "Skip tutorial",
+  "¿Seguro? Toca otra vez": "Sure? Tap again",
+  "¿Seguro? Pulsa otra vez": "Sure? Press again",
+  "La primera partida empieza con la huida de Puerto Garfio: aprendes a luchar a pie y a pilotar el carguero. Dura unos tres minutos, no puedes morir y, una vez dentro, se puede saltar. Para repetirla: Opciones, «Repetir el tutorial».": "Your first run starts with the escape from Port Grapple: you learn to fight on foot and to fly the freighter. It takes about three minutes, you can’t die and, once you’re in, you can skip it. To play it again: Options, “Replay the tutorial”."
  },
  "parches": [
   [

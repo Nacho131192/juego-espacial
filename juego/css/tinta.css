@@ -560,3 +560,8 @@ body.senala .banda :is([data-b],.bn-palanca):not(.senalado):not(.senalado *){opa
 body.calma #guia *{animation:none!important;transition:none!important}
 /* pestañas de palabra corta («Hire»): con el dedo, nunca más estrechas que esto */
 @media (pointer:coarse){#ui .tabs button{min-width:34px;justify-content:center}#ui #inicio button.ini-idi{min-width:44px;min-height:33px}}
+/* saltar el tutorial: arriba a la derecha, debajo del botín. Al pedir confirmación se pone amarillo */
+#ui .hud .salta-pj{position:absolute;right:1.3cqw;top:max(7.2cqw,46px);pointer-events:auto;min-height:max(2.7cqw,24px);padding:0 1.5cqw .2cqw;border:0;border-radius:0;box-shadow:none;background:#000c;color:#fff;font:400 max(1.7cqw,12.5px)/1 "Jersey 10",sans-serif;clip-path:polygon(.7cqw 0,100% 0,calc(100% - .7cqw) 100%,0 100%);animation:entra-pj .3s}
+#ui .hud .salta-pj:hover{background:#fff;color:#000}#ui .hud .salta-pj.on{background:var(--y);color:#000}
+@keyframes entra-pj{from{opacity:0;transform:translateY(-.8cqw)}}
+body.tactil #ui .hud .salta-pj{min-height:34px;padding:0 2cqw .2cqw}

@@ -1,5 +1,5 @@
 /* Generado por herramientas/juntar.js a partir de juego/js y juego/css. No se edita a mano. */
-const VERSION='0.73.0';
+const VERSION='0.74.0';
 const IDIOMA='en',LOCAL='en-US';
 ;
 const OUT='#0f0e16';
@@ -4398,7 +4398,7 @@ render(`<div class="np k">${cabNueva(2,CAPITANES[selCap].n)}
 {nave:v=>{selNave=v;irNueva(2)},atras:()=>irNueva(1),comprar:()=>{if(comprarNave(d.id)){sfx('logro');charla('nave_'+d.id,()=>{toast(d.n+' unlocked.');irNueva(2)})}else irNueva(2)},
 zarpar:()=>{if(!naveLibre(selNave))return;pr?irPreparativos():zarparCon({})}},()=>irNueva(1))}
 function prepararPartida(){registrarCap(P.cap.id);registrarNave();P.trip.forEach(registrarTrip);ICONOS_MAPA=null}
-function continuarPartida(){if(P.pendiente)llegarNodo();else irMapa()}
+function continuarPartida(){if(!LEG.prologo&&!P.stats.saltos&&!P.pendiente&&!P.dia)empezarPrologo();else if(P.pendiente)llegarNodo();else irMapa()}
 function irMapa(){if(escena!=='mapa')sfx('mapa');escena='mapa';mapaSel=null;pintarMapa();pideLamina(estacionDe().img);setTimeout(consejosMapa,400);setTimeout(subidaInicial,300);setTimeout(ramasPendientes,900)}
 function subidaInicial(){if(!P||!P.subidaIni||escena!=='mapa')return;if(UI.querySelector('.capa')||(typeof CONSJ!=='undefined'&&CONSJ)){setTimeout(subidaInicial,700);return}
 P.subidaIni=0;sfx('nivel');
@@ -4487,7 +4487,7 @@ render(`<div class="hud${conPosturas()?' con-post':''}${nave?' en-nave':''}">
   <div class="bl" id="hgrupo"></div>${C.sin.length?`<div class="sin">${C.sin.map(q=>`<span style="--ce:${ETIQ[q.et].col}"><b>${ETIQ[q.et].n} ${q.n}</b> ${q.d}</span>`).join('')}</div>`:''}
   <button class="hab" data-a="hab" id="hhab"><span class="rel">${im(icono(icoHab(C.pl.habK)))}</span><b>${etiquetaCtl('hab')}</b><span>${HAB[C.pl.habK].n}</span></button>${typeof hayPulso==='function'&&hayPulso()?'<button class="hab pulso" data-a="pulso" id="hpul"><span class="rel"></span><b>'+etiquetaCtl('pulso')+'</b><span>Pulse</span></button>':''}${conPosturas()?htmlPosturas():''}
   <div class="br">${guia?`<span class="solo-pc">${PAD.on?'Stick: move':(['arr','izq','aba','der'].map(a=>nomTecla(teclaDe(a))).join('').toUpperCase().slice(0,12)+' or arrow keys: move')}${conPosturas()?' · '+etiquetaCtl('post')+': stance':''} · ${PAD.on?'Start':'Esc'}: pause</span>`:''}${LEG.dedo||C.cfg.guion||OPC.consejos!==false?'':`<span class="solo-tactil">${enBandas()?`Drag the circle on the ${OPC.zurdo?'right':'left'} to move`:'Drag your finger across the screen to move'}</span>`}</div><div class="banner" id="hban" style="display:none"></div>
-  <div class="ayuda fosforo" id="hayu" style="display:none"></div><button class="pausa sec" data-a="pausa">Paused</button></div>`,{pausa:pausaCombate,hab:pedirHabilidad,post:v=>ponPostura(v),pulso:()=>typeof lanzarPulso==='function'&&lanzarPulso()},pausaCombate);setTimeout(()=>typeof GUIA!=='undefined'&&GUIA.enCombate(),450)}
+  <div class="ayuda fosforo" id="hayu" style="display:none"></div><button class="pausa sec" data-a="pausa">Paused</button>${C.cfg.guion?'<button class="salta-pj" id="hsalta" data-a="saltapj" style="display:none">Skip tutorial</button>':''}</div>`,{saltapj:saltaPrologo,pausa:pausaCombate,hab:pedirHabilidad,post:v=>ponPostura(v),pulso:()=>typeof lanzarPulso==='function'&&lanzarPulso()},pausaCombate);setTimeout(()=>typeof GUIA!=='undefined'&&GUIA.enCombate(),450)}
 if(!document.getElementById('hbot'))return;
 const el=id=>document.getElementById(id),pon=(e,v)=>{if(e&&e.textContent!==v)e.textContent=v},set=(id,v)=>pon(el(id),v),w=(id,v)=>{const e=el(id);if(e)e.style.width=Math.max(0,Math.min(100,v*100))+'%'};
 const hb=el('hhab');if(hb){const c=Math.max(0,Math.min(1,1-p.hab/p.habMax));hb.style.setProperty('--c',c);hb.classList.toggle('lista',c>=1)}pintaBandas();
@@ -4496,6 +4496,7 @@ const vl=el('hvl');pon(vl.firstChild,String(Math.max(0,Math.ceil(p.hp))));pon(vl
 if(nave){w('hsh',p.shield||0);const nn=P.nave.nivel||1;w('hxp',(P.nave.xp||0)/xpNaveCap(nn));set('hniv','Level '+nn);pintaPosturas()}else{w('hxp',P.cap.xp/xpCap(P.cap.nivel));set('hniv','Level '+P.cap.nivel)}
 set('hola',C.cfg.guion?deCaja(C.rotulo||''):C.cfg.jefe?'':C.extra?'Hold':'Wave '+C.ola+' of '+C.cfg.oleadas);set('htim',C.cfg.guion?(C.cuenta||''):C.cfg.jefe||C.cfg.dur>=999?'':C.inter>0||C.extra?'':String(Math.max(0,Math.ceil(C.timer))));el('htim').classList.toggle('fin',C.timer<6);
 const cu=el('hcuo'),hc=C.cuota>0&&C.inter<=0&&!C.puerta;cu.style.display=hc?'':'none';if(hc){cu.firstChild.style.width=Math.min(100,C.bajasOla/C.cuota*100)+'%';pon(cu.lastChild,'Kills '+Math.min(C.cuota,C.bajasOla)+' of '+C.cuota)}
+const sp=el('hsalta');if(sp)sp.style.display=C.pj&&!C.pj.fin&&(C.cfg.guion!=='j1'||C.pj.paso>=2||C.pj.T>12)?'':'none';
 set('hobj',C.obj?(C.obj.done?'Console hacked':'Optional: hack the console, '+Math.round(C.obj.p*100)+'%'):textoMision());
 const b=C.botin,kb=el('hbot'),K=Object.keys(b).filter(k=>b[k]);if(kb.dataset.k!==K.join()){kb.dataset.k=K.join();kb.innerHTML=K.map(k=>`<div title="${RNOM[k]}" style="--k:${RCOL[k]}"><b></b></div>`).join('');K.forEach((k,i)=>kb.children[i].append(copiaT(artRec(k))))}K.forEach((k,i)=>pon(kb.children[i].firstChild,String(b[k])));
 const hj=el('hjefe');hj.parentElement.classList.toggle('con-jefe',!!C.jefe);if(C.jefe){hj.style.display='block';set('hjn',C.jefe.E.n);w('hjb',C.jefe.hp/C.jefe.max)}else hj.style.display='none';
@@ -4509,6 +4510,8 @@ function copiaT(c){const r=c._r||1,w=Math.ceil(c.width*r),h=Math.ceil(c.height*r
 const CARAS_T={};const caraTrip=id=>CARAS_T[id]||(CARAS_T[id]=RETR.trip(id));
 function hayDebajo(x0,y0,x1,y1){const hay=(o,r)=>{const x=o.x*ZM,y=o.y*ZM;r*=ZM;return x+r>x0&&x-r<x1&&y+r>y0&&y-r<y1};
 return hay(C.pl,C.ship?26:16)||C.al.some(a=>hay(a,14))||C.en.some(e=>e.hp>0&&!e.bajo&&hay(e,e.E.r))}
+function saltaPrologo(v,b){if(!C||!C.cfg.guion||C.estado!=='jugando')return;b.blur();if(b.classList.contains('on')){sfx('compra');C.cfg.saltado=1;terminar(true);return}
+b.classList.add('on');b.textContent=TACTIL?'Sure? Tap again':'Sure? Press again';setTimeout(()=>{b.classList.remove('on');b.textContent='Skip tutorial'},3500)}
 function pausaCombate(){if(!C||C.estado!=='jugando')return;C.estado='pausa';sfx('pausaOn');
 const p=C.pl,b=C.botin,bot=Object.keys(b).filter(k=>b[k]).map(k=>`<span class="lbl">${nomRec(k,b[k])} <b style="color:${RCOL[k]}">+${b[k]}</b></span>`).join('')||'<span class="lbl">Loot · nothing yet</span>';
 const grupo=C.ship?C.ft.map(a=>`<span class="miembro">${im(big(spr[spCaza(a.f.t,a.f.nv)][0],32),2.2)}${nomCaza(a.f.t)} <span class="tenue">${Math.ceil(a.f.hp)}/${fmax(a.f)}</span></span>`).join('')||'<span class="tenue">No fighters</span>'
@@ -4517,7 +4520,7 @@ modal(`<div class="pausa-izq"><span class="lbl">Combat paused · ${C.cfg.titulo}
    <button class="tecla on" data-a="seguir"><span class="led on"></span>Resume<span class="k2">Esc</span></button>
    <button class="tecla" data-a="opc2"><span class="led${OPC.sonido?' on':''}"></span>Sound: ${OPC.sonido?'on':'off'}</button>
    ${C.ship&&!C.cfg.jefe?`<button class="tecla huir" data-a="huir" ${P.rec.combustible<1?'disabled':''}><span class="led r"></span>Flee · −1 fuel, no loot</button>`:''}
-   <button class="tecla rendir" data-a="rendir"><span class="led"></span>${C.cfg.guion?'Skip the prologue':'Surrender · end the run'}</button></div>
+   <button class="tecla rendir" data-a="rendir"><span class="led"></span>${C.cfg.guion?'Skip tutorial':'Surrender · end the run'}</button></div>
   <div class="bisel"><div class="crt"><span class="lbl">Status</span>
    <div class="dato"><span class="lbl">${C.cfg.jefe||C.cfg.guion?'Combat':'Wave'}</span><span class="jt fo">${C.cfg.guion?'Prologue':C.cfg.jefe?'Boss':C.ola+' / '+C.cfg.oleadas}</span></div>
    ${C.cfg.jefe||C.cfg.guion?'':`<div class="dato"><span class="lbl">Time left</span><span class="jt fo">${Math.max(0,Math.ceil(C.timer))}</span></div>`}
@@ -4767,7 +4770,7 @@ function pruebaVoz(){if(!volVoz()||typeof cargarVoz!=='function')return;(vozPrue
 const AYUDA={
 bas:['The basics','Your first voyage',[
 ['Goal','Cross the sectors of the route and beat their bosses. The first route, Red Eye’s, has three: the Kessa Belt, the Veil Nebula and the Armada Frontier.'],
-['Prologue','In your first run you can play the escape from Port Grapple: you learn to fight on foot and to fly the freighter. It takes about three minutes and you can’t die.'],
+['Prologue','Your first run starts with the escape from Port Grapple: you learn to fight on foot and to fly the freighter. It takes about three minutes, you can’t die and, once you’re in, you can skip it. To play it again: Options, “Replay the tutorial”.'],
 ['Map','Choose your next destination among the connected ones. Every jump burns fuel, and credits to pay the crew. Someone is after you: if their bar reaches 100%, they ambush you.'],
 ['Resources','There are four. Credits: they come from boardings and are for buying, hiring and paying wages. Parts: they come from ship duels and are for upgrading the ship, the fighters and the hull. Artifacts: there’s one on every planet, and they raise the rank of a weapon of your choice. Fuel: bought at stations, and every jump burns one. Tap the bar at the top to check them anytime.'],
 ['Difficulty','Chosen along with the captain: Cabin Hand, Sailor or Captain. Renown and trophies are the same; marks, only on Captain. During a run you can lower it from the menu, but not raise it.'],
@@ -5108,11 +5111,9 @@ caja.innerHTML=`<span class="cj-tit">Tip</span><p>${CONSEJOS[id]()}</p><div clas
 const J=JUEGO.getBoundingClientRect();Object.assign(res.style,{left:'-40px',top:'-40px',width:0,height:0});caja.style.left=(J.width-caja.offsetWidth)/2+'px';caja.style.top=(J.height-caja.offsetHeight)/2+'px';caja.querySelector('[data-k=ok]').focus();
 caja.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;sfx(b.dataset.k==='no'?'cierra':'pagina');fin();if(b.dataset.k==='no'){OPC.consejos=false;guardarOpc();toast('Tips turned off. You can turn them back on in Options.')}});
 CONSJ={fin,esc:escena,id};alEsc=fin}
-function ofrecerPrologo(seguir){
-modal(`<span class="tag au">PROLOGUE</span><h3>Learn to play?</h3><p class="dim">A short guided prologue: escape from Port Grapple, Red Eye’s lair. You learn to fight on foot and to fly your freighter as you flee. It takes about three minutes and you can’t die.</p>
-  <div class="fila"><button data-a="pro">Play the prologue</button><button class="sec" data-a="sin">Skip it</button></div>`,
-{pro:()=>{cerrarModales();PROLOGO_J.cargaVocesJ();cinematicaPrologo(()=>prologoJugable(()=>{LEG.prologo=1;guardarLegado();guardar();irMapa();toast('The game saves automatically on every jump.')}))},
-sin:()=>{LEG.prologo=1;guardarLegado();cerrarModales();cinematicaPrologo(salt=>salt?seguir():cinematica('a2',()=>{irMapa();verCapitulo(()=>toast('The game saves automatically on every jump.'))},seguir))}})}
+
+function empezarPrologo(seguir){cerrarModales();PROLOGO_J.cargaVocesJ();
+cinematicaPrologo(()=>prologoJugable(()=>{LEG.prologo=1;guardarLegado();guardar();const ci=campActual().cineInicio;if(seguir&&ci&&ci!=='a2'){seguir();return}irMapa();toast('The game saves automatically on every jump.')}))}
 {const _e=irEstacion,_n=irNave;
 irEstacion=function(...a){_e(...a);setTimeout(()=>{if(escena!=='estacion'||!UI.querySelector('[data-v=ctr]'))return;const V=LEG.consejos||[];if(!V.includes('estacion'))consejos('estacion');else if(P.rec.artefactos)consejos('artefactos')},350)};
 irNave=function(...a){_n(...a);setTimeout(()=>escena==='nave'&&consejos('nave2'),350)}}
@@ -7673,7 +7674,7 @@ const campanaElegida=()=>{const c=cartaAbierta()&&CAMPANAS[selCamp];return c&&es
 function zarparCon(prep){if(!naveLibre(selNave))selNave='mula';nuevaPartida(selCap,selNave,{...prep,dif:difElegida(),campana:campanaElegida()});prepararPartida();nota('You set sail from the free station '+conPrep('de',secDe(1).n)+'.');if(secDe(1).aviso)nota(secDe(1).aviso);
 if(P.marca)nota(MARCAS[P.marca].n+' '+pers().de+': the voyage will be harder.');if(P.reto)nota('Condition: '+RETOS[P.reto].n.toLowerCase()+'.');if(P.caido)nota('Rumor has it that the wreck of your previous ship is still adrift '+enSector(P.caido.sector)+'.');
 sfx('salto');
-const empezar=()=>{irMapa();const sigue=()=>verCapitulo(()=>toast('The game saves automatically on every jump.')),ci=campActual().cineInicio,dial=()=>charla(escId('inicio'),sigue);ci?cinematica(ci,sigue,dial):dial()};if(!LEG.prologo){escena='mapa';pintarMapa();ofrecerPrologo(empezar)}else empezar()}
+const empezar=()=>{irMapa();const sigue=()=>verCapitulo(()=>toast('The game saves automatically on every jump.')),ci=campActual().cineInicio,dial=()=>charla(escId('inicio'),sigue);ci?cinematica(ci,sigue,dial):dial()};if(!LEG.prologo){escena='mapa';pintarMapa();empezarPrologo(empezar)}else empezar()}
 function aplicarLegado(P,prep={}){const n=nivelMaes(P.cap.id),st=P.cap.st;
 if(n>=1){P.cap.vidaMax+=3;P.cap.vida=P.cap.vidaMax}if(n>=2)P.rec.cr+=40;if(n>=3)st.dano+=.05;if(n>=4)st.crit+=.05;if(n>=5)st.velP+=.08;
 P.dif=DIFICULTADES[prep.dif]?prep.dif:'capitan';P.marca=P.dif==='capitan'?Math.min(prep.marca||0,LEG.marcaMax||0):0;if(P.marca>=4)P.rec.combustible=Math.max(2,P.rec.combustible-3);

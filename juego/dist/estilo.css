@@ -1348,6 +1348,10 @@ body.senala .banda :is([data-b],.bn-palanca):not(.senalado):not(.senalado *){opa
 @media (pointer:coarse){#guia .gu-pasos button,#guia .gu-cinta button{min-height:32px}#guia .gu-cinta button{min-width:84px}}
 body.calma #guia *{animation:none!important;transition:none!important}
 @media (pointer:coarse){#ui .tabs button{min-width:34px;justify-content:center}#ui #inicio button.ini-idi{min-width:44px;min-height:33px}}
+#ui .hud .salta-pj{position:absolute;right:1.3cqw;top:max(7.2cqw,46px);pointer-events:auto;min-height:max(2.7cqw,24px);padding:0 1.5cqw .2cqw;border:0;border-radius:0;box-shadow:none;background:#000c;color:#fff;font:400 max(1.7cqw,12.5px)/1 "Jersey 10",sans-serif;clip-path:polygon(.7cqw 0,100% 0,calc(100% - .7cqw) 100%,0 100%);animation:entra-pj .3s}
+#ui .hud .salta-pj:hover{background:#fff;color:#000}#ui .hud .salta-pj.on{background:var(--y);color:#000}
+@keyframes entra-pj{from{opacity:0;transform:translateY(-.8cqw)}}
+body.tactil #ui .hud .salta-pj{min-height:34px;padding:0 2cqw .2cqw}
 body.txt-grande #ui{--g1:1.22;--g2:1.12}
 body.txt-grande #ui .expediente.cap{--g1:1.12;--g2:1.05}
 body.txt-grande #ui :is(.barra-rec,.persec,.cap-equipo,.casilla.nav,.posturas,.ini-pie,.est-lado .tabs){--g1:1.05;--g2:1.03}
@@ -1728,3 +1732,4 @@ body.txt-grande .gu-pasos li{font-size:calc(max(2cqw,14px)*var(--g2,1.12))}
 body.txt-grande .gu-pasos i{font-size:calc(max(1.9cqw,14px)*var(--g2,1.12))}
 body.txt-grande .gu-pasos .ya i{font-size:calc(max(1.4cqw,11px)*var(--g1,1.22))}
 body.txt-grande #guia .gu-pasos button{font-size:calc(max(1.25cqw,11.5px)*var(--g1,1.22))}
+body.txt-grande #ui .hud .salta-pj{font-size:calc(max(1.7cqw,12.5px)*var(--g2,1.12))}

@@ -113,7 +113,8 @@ function irNueva(paso=cartaAbierta()?0:1){CAMP_FIJA=null;escena='titulo';
    zarpar:()=>{if(!naveLibre(selNave))return;pr?irPreparativos():zarparCon({})}},()=>irNueva(1))}
 
 function prepararPartida(){registrarCap(P.cap.id);registrarNave();P.trip.forEach(registrarTrip);ICONOS_MAPA=null}
-function continuarPartida(){if(P.pendiente)llegarNodo();else irMapa()}
+/* quien cerró el juego a mitad del prólogo, sin haber dado ni un salto, lo encuentra otra vez donde empieza */
+function continuarPartida(){if(!LEG.prologo&&!P.stats.saltos&&!P.pendiente&&!P.dia)empezarPrologo();else if(P.pendiente)llegarNodo();else irMapa()}
 
 /* ================= MAPA ================= */
 function irMapa(){if(escena!=='mapa')sfx('mapa');escena='mapa';mapaSel=null;pintarMapa();pideLamina(estacionDe().img);setTimeout(consejosMapa,400);setTimeout(subidaInicial,300);setTimeout(ramasPendientes,900)}
@@ -220,7 +221,7 @@ function hudCombate(init){if(!C)return;const p=C.pl,nave=C.ship;
   <div class="bl" id="hgrupo"></div>${C.sin.length?`<div class="sin">${C.sin.map(q=>`<span style="--ce:${ETIQ[q.et].col}"><b>${ETIQ[q.et].n} ${q.n}</b> ${q.d}</span>`).join('')}</div>`:''}
   <button class="hab" data-a="hab" id="hhab"><span class="rel">${im(icono(icoHab(C.pl.habK)))}</span><b>${etiquetaCtl('hab')}</b><span>${HAB[C.pl.habK].n}</span></button>${typeof hayPulso==='function'&&hayPulso()?'<button class="hab pulso" data-a="pulso" id="hpul"><span class="rel"></span><b>'+etiquetaCtl('pulso')+'</b><span>Pulso</span></button>':''}${conPosturas()?htmlPosturas():''}
   <div class="br">${guia?`<span class="solo-pc">${PAD.on?'Palanca: mover':(['arr','izq','aba','der'].map(a=>nomTecla(teclaDe(a))).join('').toUpperCase().slice(0,12)+' o flechas: mover')}${conPosturas()?' · '+etiquetaCtl('post')+': postura':''} · ${PAD.on?'Start':'Esc'}: pausa</span>`:''}${/* hasta que el jugador arrastra el dedo por primera vez (LEG.dedo) y solo con los consejos apagados: si no, lo enseña el guante (gesto.js) */LEG.dedo||C.cfg.guion||OPC.consejos!==false?'':`<span class="solo-tactil">${enBandas()?`Arrastra el círculo de la ${OPC.zurdo?'derecha':'izquierda'} para moverte`:'Arrastra el dedo por la pantalla para moverte'}</span>`}</div><div class="banner" id="hban" style="display:none"></div>
-  <div class="ayuda fosforo" id="hayu" style="display:none"></div><button class="pausa sec" data-a="pausa">Pausa</button></div>`,{pausa:pausaCombate,hab:pedirHabilidad,post:v=>ponPostura(v),pulso:()=>typeof lanzarPulso==='function'&&lanzarPulso()},pausaCombate);setTimeout(()=>typeof GUIA!=='undefined'&&GUIA.enCombate(),450)}
+  <div class="ayuda fosforo" id="hayu" style="display:none"></div><button class="pausa sec" data-a="pausa">Pausa</button>${C.cfg.guion?'<button class="salta-pj" id="hsalta" data-a="saltapj" style="display:none">Saltar tutorial</button>':''}</div>`,{saltapj:saltaPrologo,pausa:pausaCombate,hab:pedirHabilidad,post:v=>ponPostura(v),pulso:()=>typeof lanzarPulso==='function'&&lanzarPulso()},pausaCombate);setTimeout(()=>typeof GUIA!=='undefined'&&GUIA.enCombate(),450)}
  if(!document.getElementById('hbot'))return;
  const el=id=>document.getElementById(id),pon=(e,v)=>{if(e&&e.textContent!==v)e.textContent=v},set=(id,v)=>pon(el(id),v),w=(id,v)=>{const e=el(id);if(e)e.style.width=Math.max(0,Math.min(100,v*100))+'%'};
  const hb=el('hhab');if(hb){const c=Math.max(0,Math.min(1,1-p.hab/p.habMax));hb.style.setProperty('--c',c);hb.classList.toggle('lista',c>=1)}pintaBandas();
@@ -229,6 +230,7 @@ function hudCombate(init){if(!C)return;const p=C.pl,nave=C.ship;
  if(nave){w('hsh',p.shield||0);const nn=P.nave.nivel||1;w('hxp',(P.nave.xp||0)/xpNaveCap(nn));set('hniv','Nivel '+nn);pintaPosturas()}else{w('hxp',P.cap.xp/xpCap(P.cap.nivel));set('hniv','Nivel '+P.cap.nivel)}
  set('hola',C.cfg.guion?deCaja(C.rotulo||''):C.cfg.jefe?'':C.extra?'Bodega':'Oleada '+C.ola+' de '+C.cfg.oleadas);set('htim',C.cfg.guion?(C.cuenta||''):C.cfg.jefe||C.cfg.dur>=999?'':C.inter>0||C.extra?'':String(Math.max(0,Math.ceil(C.timer))));el('htim').classList.toggle('fin',C.timer<6);
  const cu=el('hcuo'),hc=C.cuota>0&&C.inter<=0&&!C.puerta;cu.style.display=hc?'':'none';if(hc){cu.firstChild.style.width=Math.min(100,C.bajasOla/C.cuota*100)+'%';pon(cu.lastChild,'Bajas '+Math.min(C.cuota,C.bajasOla)+' de '+C.cuota)}
+ const sp=el('hsalta');if(sp)sp.style.display=C.pj&&!C.pj.fin&&(C.cfg.guion!=='j1'||C.pj.paso>=2||C.pj.T>12)?'':'none';
  set('hobj',C.obj?(C.obj.done?'Consola hackeada':'Opcional: hackea la consola, '+Math.round(C.obj.p*100)+' %'):textoMision());
  /* botín: el mismo dibujo que se recoge del suelo */
  const b=C.botin,kb=el('hbot'),K=Object.keys(b).filter(k=>b[k]);if(kb.dataset.k!==K.join()){kb.dataset.k=K.join();kb.innerHTML=K.map(k=>`<div title="${RNOM[k]}" style="--k:${RCOL[k]}"><b></b></div>`).join('');K.forEach((k,i)=>kb.children[i].append(copiaT(artRec(k))))}K.forEach((k,i)=>pon(kb.children[i].firstChild,String(b[k])));
@@ -247,6 +249,9 @@ const CARAS_T={};const caraTrip=id=>CARAS_T[id]||(CARAS_T[id]=RETR.trip(id));
 /* ¿hay alguien del combate en este rectángulo de la pantalla? (coordenadas de 640 × 360) */
 function hayDebajo(x0,y0,x1,y1){const hay=(o,r)=>{const x=o.x*ZM,y=o.y*ZM;r*=ZM;return x+r>x0&&x-r<x1&&y+r>y0&&y-r<y1};
  return hay(C.pl,C.ship?26:16)||C.al.some(a=>hay(a,14))||C.en.some(e=>e.hp>0&&!e.bajo&&hay(e,e.E.r))}
+/* saltar el prólogo desde dentro: el botón sale cuando ya se sabe andar (o a los 12 segundos). Se pide dos veces: en el móvil está donde se arrastra el dedo */
+function saltaPrologo(v,b){if(!C||!C.cfg.guion||C.estado!=='jugando')return;b.blur();if(b.classList.contains('on')){sfx('compra');C.cfg.saltado=1;terminar(true);return}
+ b.classList.add('on');b.textContent=TACTIL?'¿Seguro? Toca otra vez':'¿Seguro? Pulsa otra vez';setTimeout(()=>{b.classList.remove('on');b.textContent='Saltar tutorial'},3500)}
 function pausaCombate(){if(!C||C.estado!=='jugando')return;C.estado='pausa';sfx('pausaOn');
  const p=C.pl,b=C.botin,bot=Object.keys(b).filter(k=>b[k]).map(k=>`<span class="lbl">${nomRec(k,b[k])} <b style="color:${RCOL[k]}">+${b[k]}</b></span>`).join('')||'<span class="lbl">Botín · nada aún</span>';
  const grupo=C.ship?C.ft.map(a=>`<span class="miembro">${im(big(spr[spCaza(a.f.t,a.f.nv)][0],32),2.2)}${nomCaza(a.f.t)} <span class="tenue">${Math.ceil(a.f.hp)}/${fmax(a.f)}</span></span>`).join('')||'<span class="tenue">Sin cazas</span>'
@@ -255,7 +260,7 @@ function pausaCombate(){if(!C||C.estado!=='jugando')return;C.estado='pausa';sfx(
    <button class="tecla on" data-a="seguir"><span class="led on"></span>Seguir<span class="k2">Esc</span></button>
    <button class="tecla" data-a="opc2"><span class="led${OPC.sonido?' on':''}"></span>Sonido: ${OPC.sonido?'sí':'no'}</button>
    ${C.ship&&!C.cfg.jefe?`<button class="tecla huir" data-a="huir" ${P.rec.combustible<1?'disabled':''}><span class="led r"></span>Huir · −1 combustible, sin botín</button>`:''}
-   <button class="tecla rendir" data-a="rendir"><span class="led"></span>${C.cfg.guion?'Saltar el prólogo':'Rendirse · fin de la partida'}</button></div>
+   <button class="tecla rendir" data-a="rendir"><span class="led"></span>${C.cfg.guion?'Saltar tutorial':'Rendirse · fin de la partida'}</button></div>
   <div class="bisel"><div class="crt"><span class="lbl">Estado</span>
    <div class="dato"><span class="lbl">${C.cfg.jefe||C.cfg.guion?'Combate':'Oleada'}</span><span class="jt fo">${C.cfg.guion?'Prólogo':C.cfg.jefe?'Jefe':C.ola+' / '+C.cfg.oleadas}</span></div>
    ${C.cfg.jefe||C.cfg.guion?'':`<div class="dato"><span class="lbl">Tiempo restante</span><span class="jt fo">${Math.max(0,Math.ceil(C.timer))}</span></div>`}
@@ -537,7 +542,7 @@ function pruebaVoz(){if(!volVoz()||typeof cargarVoz!=='function')return;(vozPrue
 const AYUDA={
  bas:['Lo básico','Tu primera travesía',[
   ['Objetivo','Cruza los sectores de la ruta y vence a sus jefes. La primera ruta, la de Ojo Rojo, tiene tres: el Cinturón de Kessa, la Nebulosa del Velo y la Frontera de la Armada.'],
-  ['Prólogo','En tu primera partida puedes jugar la huida de Puerto Garfio: aprendes a luchar a pie y a pilotar el carguero. Dura unos tres minutos y no puedes morir.'],
+  ['Prólogo','La primera partida empieza con la huida de Puerto Garfio: aprendes a luchar a pie y a pilotar el carguero. Dura unos tres minutos, no puedes morir y, una vez dentro, se puede saltar. Para repetirla: Opciones, «Repetir el tutorial».'],
   ['Mapa','Elige el siguiente destino entre los conectados. Cada salto gasta combustible y créditos para pagar a la tripulación. Alguien te persigue: si su barra llega al 100%, te embosca.'],
   ['Recursos','Son cuatro. Créditos: salen de los abordajes y sirven para comprar, contratar y pagar los sueldos. Repuestos: salen de los duelos de naves y sirven para mejorar la nave, los cazas y el casco. Artefactos: hay uno en cada planeta, y suben de rango el arma que elijas. Combustible: se compra en las estaciones, y cada salto gasta uno. Toca la barra de arriba para verlo cuando quieras.'],
   ['Dificultad','Se elige con el capitán: Grumete, Marinero o Capitán. El renombre y los trofeos son los mismos; las marcas, solo en Capitán. Con la partida empezada se puede bajar desde el menú, pero no subir.'],

@@ -281,12 +281,12 @@ function consejos(id,intento=0){if(OPC.consejos===false||!P)return;LEG.consejos=
  caja.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;sfx(b.dataset.k==='no'?'cierra':'pagina');fin();if(b.dataset.k==='no'){OPC.consejos=false;guardarOpc();toast('Consejos desactivados. Puedes reactivarlos en Opciones.')}});
  CONSJ={fin,esc:escena,id};alEsc=fin}
 
-/* ---------- prólogo: la cinemática A1 y, si se quiere, la huida jugable (js/prologo-j.js) ---------- */
-function ofrecerPrologo(seguir){
- modal(`<span class="tag au">PRÓLOGO</span><h3>¿Aprender a jugar?</h3><p class="dim">Un prólogo corto y guiado: escapa de Puerto Garfio, la guarida de Ojo Rojo. Aprendes a luchar a pie y a pilotar tu carguero mientras huyes. Dura unos tres minutos y no puedes morir.</p>
-  <div class="fila"><button data-a="pro">Jugar el prólogo</button><button class="sec" data-a="sin">Saltarlo</button></div>`,
-  {pro:()=>{cerrarModales();/* las voces de los avisos se van cargando mientras se ve la cinemática */PROLOGO_J.cargaVocesJ();cinematicaPrologo(()=>prologoJugable(()=>{LEG.prologo=1;guardarLegado();guardar();irMapa();toast('Partida guardada automáticamente en cada salto.')}))},
-   sin:()=>{LEG.prologo=1;guardarLegado();cerrarModales();cinematicaPrologo(salt=>salt?seguir():cinematica('a2',()=>{irMapa();verCapitulo(()=>toast('Partida guardada automáticamente en cada salto.'))},seguir))}})}
+/* ---------- prólogo: la cinemática A1 y la huida jugable (js/prologo-j.js) ----------
+   La primera partida empieza siempre por aquí y no se pregunta: quien decía que no era justo quien aún no sabía jugar. Se salta desde dentro,
+   cuando ya se está jugando (saltaPrologo, en pantallas.js). «seguir» es el arranque normal de la partida: solo hace falta si su campaña tiene
+   otra cinemática de apertura; la de siempre (A2) ya va dentro del prólogo */
+function empezarPrologo(seguir){cerrarModales();/* las voces de los avisos se van cargando mientras se ve la cinemática */PROLOGO_J.cargaVocesJ();
+ cinematicaPrologo(()=>prologoJugable(()=>{LEG.prologo=1;guardarLegado();guardar();const ci=campActual().cineInicio;if(seguir&&ci&&ci!=='a2'){seguir();return}irMapa();toast('Partida guardada automáticamente en cada salto.')}))}
 /* consejos al entrar por primera vez en la estación y en la nave */
 {const _e=irEstacion,_n=irNave;
  irEstacion=function(...a){_e(...a);setTimeout(()=>{if(escena!=='estacion'||!UI.querySelector('[data-v=ctr]'))return;const V=LEG.consejos||[];if(!V.includes('estacion'))consejos('estacion');else if(P.rec.artefactos)consejos('artefactos')},350)};

@@ -6069,7 +6069,7 @@ function jugar(cfg,cb){cerrarModales();escena='combate';iniciarCombate({...cfg},
 window.prologoJugable=function(fin){cargaVocesJ();let entero=1;
 const cierra=()=>{MUS.forzado=null;if(P){P.cap.vida=statsCap(P).vidaMax;P.nave.casco=cascoMax(P);P.trip.forEach(c=>c.ko=0)}
 if(entero){LEG.huida=1;guardarLegado()}fin()};
-const j2=()=>jugar(J2,r=>{if(r.cfg.saltado)entero=0;cinematica('a2b',cierra,cierra)});
+const j2=()=>jugar(J2,()=>cinematica('a2b',cierra,cierra));
 MUS.forzado='prologo';MUS.intForzado=3;
 jugar(J1,r=>{MUS.forzado=null;if(r.cfg.saltado){entero=0;cinematica('a2',cierra,cierra);return}cinematica('a2a',j2,j2)})};
 window.PROLOGO_J={J1,J2,jugar,LIN,MEG,PJG,archVoz,dosTripulantes,cargaVocesJ};

@@ -11,7 +11,7 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 - Habilidad especial: Espacio (o el botón redondo en móvil).
 - Pausa: Esc.
 - Cuatro recursos: **créditos** (abordajes; para comprar, contratar y pagar los sueldos), **repuestos** (duelos de naves; para la nave, los cazas y el casco), **artefactos** (uno en cada planeta y otro por lugarteniente; suben de rango el arma que elijas, en las estaciones) y **combustible** (se compra; cada salto gasta). Al tocar la barra de arriba se explica cada uno.
-- La primera partida ofrece un prólogo guiado. La primera vez que se llega a la carta, a una estación o a la nave, una guía enseña qué hacer paso a paso; a quien se salta el prólogo, también en su primer combate a pie, duelo, planeta y jefe. Se puede saltar, repetir o desactivar en Opciones.
+- La primera partida empieza siempre con un prólogo guiado, sin preguntar; una vez dentro, en cuanto se sabe andar, sale el botón «Saltar tutorial». La primera vez que se llega a la carta, a una estación o a la nave, una guía enseña qué hacer paso a paso; a quien se salta el prólogo, también en su primer combate a pie, duelo, planeta y jefe. Se puede saltar, repetir o desactivar en Opciones.
 - En español y en inglés: sale el idioma del navegador y se cambia en Opciones o en la portada. `index.html?idioma=en` lo abre en inglés.
 - La partida se guarda sola en el navegador (localStorage).
 - Con una cuenta (botón «Entrar o crear cuenta» en el título) también se guarda en Supabase y se sincroniza entre dispositivos. Ver `../supabase/README.md`.

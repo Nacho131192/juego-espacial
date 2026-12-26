@@ -379,3 +379,4 @@ body.txt-grande .gu-pasos li{font-size:calc(max(2cqw,14px)*var(--g2,1.12))}
 body.txt-grande .gu-pasos i{font-size:calc(max(1.9cqw,14px)*var(--g2,1.12))}
 body.txt-grande .gu-pasos .ya i{font-size:calc(max(1.4cqw,11px)*var(--g1,1.22))}
 body.txt-grande #guia .gu-pasos button{font-size:calc(max(1.25cqw,11.5px)*var(--g1,1.22))}
+body.txt-grande #ui .hud .salta-pj{font-size:calc(max(1.7cqw,12.5px)*var(--g2,1.12))}
