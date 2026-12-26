@@ -286,7 +286,7 @@ function actJ1(dt){const pj=C.pj,p=C.pl,[T1,T2]=C.al;comun(dt);
 /* =====================================================================================
    J2 · Los cazas de Ojo Rojo
    ===================================================================================== */
-const J2={modo:'B',guion:'j2',fondoPJ:'espacio',oleadas:1,dur:999,en:{},botin:'chatarra',titulo:'Los cazas de Ojo Rojo',sector:1,tipo:'prologo',seguro:1,sinCazas:1};
+const J2={modo:'B',guion:'j2',fondoPJ:'espacio',oleadas:1,dur:999,en:{},botin:'repuestos',titulo:'Los cazas de Ojo Rojo',sector:1,tipo:'prologo',seguro:1,sinCazas:1};
 /* el caza que te persigue al principio: se queda a popa, fuera del alcance de tus cañones, apunta (se ve la línea) y suelta una ráfaga */
 IA_NUEVAS.pjcaza=(e,dt,tg,dT,ang,vel)=>{const pj=C.pj,p=C.pl;if(!pj)return[ang,vel];
  const ox=p.x+Math.sin(C.t*.7)*70,oy=Math.min(CH-14,p.y+214),dx=ox-e.x,dy=oy-e.y,d=Math.hypot(dx,dy);
@@ -331,11 +331,11 @@ function actJ2(dt){const pj=C.pj,p=C.pl;comun(dt);
     if(p.shield<1){pj.escF=3;decir('escudo',{fija:1})}}
    else if(pj.escF===3){p.shield=Math.min(1,p.shield+dt/5.5);if(p.shield>=1){sfx('escudo');pasa(4)}}break;
   /* 4 · la chatarra */
-  case 4:if(pj.ini){pj.ini=0;for(const d of C.dr)d.espera=0;const n=C.dr.filter(d=>d.tipo==='chatarra').length;
-    for(let i=n;i<3;i++){const a=Math.random()*6.28,r=120+Math.random()*60;C.dr.push({x:Math.max(40,Math.min(CW-40,p.x+Math.cos(a)*r)),y:Math.max(40,Math.min(CH-40,p.y+Math.sin(a)*r)),tipo:'chatarra',v:1})}
-    pj.b0=C.botin.chatarra;pj.sp3=2;decir('chatarra',{fija:1})}
+  case 4:if(pj.ini){pj.ini=0;for(const d of C.dr)d.espera=0;const n=C.dr.filter(d=>d.tipo==='repuestos').length;
+    for(let i=n;i<3;i++){const a=Math.random()*6.28,r=120+Math.random()*60;C.dr.push({x:Math.max(40,Math.min(CW-40,p.x+Math.cos(a)*r)),y:Math.max(40,Math.min(CH-40,p.y+Math.sin(a)*r)),tipo:'repuestos',v:1})}
+    pj.b0=C.botin.repuestos;pj.sp3=2;decir('chatarra',{fija:1})}
    pj.sp3-=dt;if(pj.sp3<=0&&C.en.length<3){cazaJ2(hay('caza2')?'caza':'caza2');pj.sp3=2.2}
-   if(C.botin.chatarra>pj.b0&&pj.t>.5)pasa(5);break;
+   if(C.botin.repuestos>pj.b0&&pj.t>.5)pasa(5);break;
   /* 5 · el salto: veinte segundos, con cazas que llegan de dos en dos */
   case 5:if(pj.ini){pj.ini=0;pj.cuenta=20;pj.osp=1.2;decir('salto');sfx('cargaSalto')}
    pj.cuenta-=dt;C.cuenta=String(Math.max(0,Math.ceil(pj.cuenta)));C.rotulo='MOTOR DE SALTO';pj.osp-=dt;
@@ -435,7 +435,7 @@ function sueloJ2(g){const pj=C.pj,p=C.pl;pant(g,()=>{
  /* el alcance de tus cañones, mientras se enseña */
  if(pj.paso===2){g.fillStyle='#ffd34d';g.globalAlpha=.6;const n=150,o=C.t*.2;for(let a=0;a<n;a++){if(a%3===2)continue;const an=a/n*6.283+o;g.fillRect(p.x+Math.cos(an)*260-1,p.y+Math.sin(an)*260-1,2,2)}g.globalAlpha=1}
  /* chatarra que espera a que te lo digan: brilla */
- if(pj.paso===4)for(const d of C.dr)if(d.tipo==='chatarra'&&(C.t*5|0)%2){g.fillStyle='#fff';g.fillRect(d.x-7,d.y-.5,14,1);g.fillRect(d.x-.5,d.y-7,1,14)}}
+ if(pj.paso===4)for(const d of C.dr)if(d.tipo==='repuestos'&&(C.t*5|0)%2){g.fillStyle='#fff';g.fillRect(d.x-7,d.y-.5,14,1);g.fillRect(d.x-.5,d.y-7,1,14)}}
 function aireJ2(g){const pj=C.pj,p=C.pl,e=pj.S;g.save();g.globalCompositeOperation='source-over';g.globalAlpha=1;
  /* la línea de mira del que te persigue */
  if(e&&e.hp>0&&e.fase===1&&(C.t*14|0)%2){g.fillStyle='#ff4d6d';const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;for(let r=22;r<d-10;r+=5)g.fillRect(e.x+dx/d*r-.75,e.y+dy/d*r-.75,1.5,1.5)}

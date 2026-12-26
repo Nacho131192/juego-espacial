@@ -36,7 +36,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&_subirT)nu
 
 function aplicarNube(d){LEG_REAL=null;
  if(d.partida)escribir(K_PARTIDA,d.partida);else borrarPartidaSinAviso();
- LEG=Object.assign(LEG_NUEVO(),d.legado||{});escribir(K_LEGADO,LEG);
+ LEG=migraLegado(Object.assign(LEG_NUEVO(),d.legado||{}));escribir(K_LEGADO,LEG);
  if(d.opciones){OPC=Object.assign(OPC,d.opciones);escribir(K_OPC,OPC)}
  ponMarca(d.marca||Date.now());P=null}
 function borrarPartidaSinAviso(){try{localStorage.removeItem(K_PARTIDA)}catch(e){}}

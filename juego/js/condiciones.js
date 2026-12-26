@@ -39,13 +39,13 @@ const mulBot=(c,v)=>{c.mult=(c.mult||1)*v};
 const CONDICIONES={
  oscuras:{n:'A oscuras',col:'#8ab4ff',modos:'AC',d:'Sin luz: solo ves lo que alumbra tu farol.',p:'+50% botín',ap:c=>{c.oscuridad=1;mulBot(c,1.5)}},
  llena:{n:'Bodega llena',col:'#f2c14e',modos:'ABC',d:'Un 30% más de enemigos.',p:'+60% botín',ap:c=>{c.mas=(c.mas||1)*1.3;c.cuota=(c.cuota||1)*.85;mulBot(c,1.6)}},
- guardia:{n:'Guardia de élite',col:'#ff9a5c',modos:'ABC',d:'Muchos más enemigos con corona.',p:'+8 piezas',ap:(c,s)=>{c.elites=.13;c.premio={piezas:6+2*s}}},
+ guardia:{n:'Guardia de élite',col:'#ff9a5c',modos:'ABC',d:'Muchos más enemigos con corona.',p:'+24 repuestos',ap:(c,s)=>{c.elites=.13;c.premio={repuestos:18+6*s}}},
  alerta:{n:'En alerta',col:'#ff6464',modos:'ABC',d:'Los enemigos corren y pegan un 15% más.',p:'+50 créditos',ap:(c,s)=>{c.prisa=1.15;c.premio={cr:35+15*s}}},
  iones:{n:'Tormenta iónica',col:'#7fe3ff',modos:'B',d:'Tu escudo no carga en todo el combate.',p:'+70% botín',ap:c=>{c.sinEscudo=1;mulBot(c,1.7)}},
- minado:{n:'Campo minado',col:'#ff8a7a',modos:'B',d:'Hay minas a la deriva en cada oleada.',p:'+7 piezas',ap:(c,s)=>{c.minado=5+s;c.premio={piezas:5+2*s}}},
+ minado:{n:'Campo minado',col:'#ff8a7a',modos:'B',d:'Hay minas a la deriva en cada oleada.',p:'+21 repuestos',ap:(c,s)=>{c.minado=5+s;c.premio={repuestos:15+6*s}}},
  polvorin:{n:'Polvorín',col:'#ffb35a',modos:'AC',d:'Bidones por todas partes. Para bien y para mal.',p:'+30% botín',ap:c=>{c.polvorin=5;mulBot(c,1.3)}}};
 /* el premio, con las cifras de este sector */
-const premioCond=k=>{const c={};CONDICIONES[k].ap(c,P.sector);return c.premio?'+'+Object.entries(c.premio).map(([q,v])=>v+' '+({cr:'créditos',piezas:'piezas'}[q])).join(', '):CONDICIONES[k].p};
+const premioCond=k=>{const c={};CONDICIONES[k].ap(c,P.sector);return c.premio?'+'+Object.entries(c.premio).map(([q,v])=>v+' '+({cr:'créditos',repuestos:'repuestos'}[q])).join(', '):CONDICIONES[k].p};
 const COND_TIPOS={mercante:'A',base:'A',pecio:'B',planeta:'C'};
 function ponCondiciones(nodos,s){for(const n of nodos){const m=COND_TIPOS[n.tipo];if(!m||n.col<(s===1?2:1)||Math.random()>=.36)continue;const L=Object.keys(CONDICIONES).filter(k=>CONDICIONES[k].modos.includes(m)&&(k!=='iones'||P&&P.nave.up.escudo>0/* sin escudo sería un premio regalado */));n.cond=pick(L)}}
 function aplicaCondicion(cfg,k){const c=CONDICIONES[k];if(!c||!c.modos.includes(cfg.modo)||cfg.jefe)return cfg;c.ap(cfg,cfg.sector);cfg.cond=k;return cfg}

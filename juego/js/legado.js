@@ -227,10 +227,10 @@ function llegadaCaido(n,av){const k=P.caido;
  if(!k){nodoOpciones(n,av,'RESTOS','#9aa6b2','Restos saqueados','Alguien ha llegado antes: solo quedan placas sueltas.',[{t:'Seguir el viaje',ef:()=>'Sigues tu rumbo.'}],ICONOS_MAPA&&ICONOS_MAPA.caido);return}
  const cosa=k.cosa?(k.cosa.k==='arma'?ARMAS[k.cosa.id]:OBJETOS[k.cosa.id]):null;
  nodoOpciones(n,av,'TU NAVE HUNDIDA','#c8a860','Restos de '+k.cap,'Reconoces el casco: es la nave de '+k.cap+', hundida en tu viaje anterior. Las bodegas siguen selladas.'+(cosa?' Dentro se adivina: '+cosa.n.toLowerCase()+'.':''),[
-  {t:'Recuperar el botín',ef:()=>{dar(P,{cr:k.cr,chatarra:k.chatarra,piezas:k.piezas});let extra='';
+  {t:'Recuperar el botín',ef:()=>{dar(P,{cr:k.cr,repuestos:k.repuestos});let extra='';
     if(k.cosa&&k.cosa.k==='arma'&&ARMAS[k.cosa.id]){const ya=P.cap.armas.find(a=>a.id===k.cosa.id);if(ya){ya.t=Math.min(3,ya.t+1);extra=' El arma se fusiona con la tuya.'}else if(P.cap.armas.length<capArmas(P)){P.cap.armas.push({id:k.cosa.id,t:k.cosa.t||1});extra=' Recuperas '+ARMAS[k.cosa.id].n.toLowerCase()+'.'}else{const v=Math.round(ARMAS[k.cosa.id].precio/2);dar(P,{cr:v});extra=' No tienes hueco para el arma y la vendes por '+v+' CR.'}}
     else if(k.cosa&&OBJETOS[k.cosa.id]){if(!P.cap.objetos.includes(k.cosa.id)){P.cap.objetos.push(k.cosa.id);extra=' Recuperas '+OBJETOS[k.cosa.id].n.toLowerCase()+'.'}}
-    P.caido=null;moral(P,5);return'Rescatas '+k.cr+' CR, '+k.chatarra+' chatarra y '+k.piezas+' piezas.'+extra}},
+    P.caido=null;moral(P,5);return'Rescatas '+k.cr+' CR y '+k.repuestos+' repuestos.'+extra}},
   {t:'Dejar que descanse (+15 moral)',ef:()=>{P.caido=null;moral(P,15);return'Guardáis un minuto de silencio. La tripulación lo agradece.'}}],ICONOS_MAPA&&ICONOS_MAPA.caido)}
 
 /* ---------- al terminar una partida ---------- */
@@ -241,7 +241,7 @@ function legadoFin(victoria,ren){
  let nueva=null;if(P.dif===undefined||P.dif==='capitan')if((victoria||ultimoSector())&&(P.marca||0)>=(LEG.marcaMax||0)&&(LEG.marcaMax||0)<5){LEG.marcaMax=(LEG.marcaMax||0)+1;nueva=MARCAS[LEG.marcaMax].n}
  if(victoria)LEG.caido=null;
  else{const r=P.rec,eq=[...P.cap.armas.map(a=>({k:'arma',id:a.id,t:a.t})),...P.cap.objetos.map(id=>({k:'obj',id}))];
-  LEG.caido={sector:P.sector,campana:P.campana||CAMPANA,cap:CAPITANES[P.cap.id].n,cr:Math.round(r.cr*.5),chatarra:Math.round(r.chatarra*.5),piezas:Math.round(r.piezas*.5),cosa:eq.length?pick(eq):null}}
+  LEG.caido={sector:P.sector,campana:P.campana||CAMPANA,cap:CAPITANES[P.cap.id].n,cr:Math.round(r.cr*.5),repuestos:Math.round(r.repuestos*.5),cosa:eq.length?pick(eq):null}}
  return nueva}
 
 /* ---------- pantalla de la bitácora ---------- */
@@ -283,14 +283,14 @@ const RETOS={
  acero:{n:'Solo acero',d:'Zarpas con el sable y las tiendas solo venden armas de filo.'},
  sinmercado:{n:'Sin mercado',d:'Las estaciones no venden armas ni objetos: solo tienes lo que saques del botín.'},
  solitario:{n:'Lobo solitario',d:'Zarpas sin tripulación y no puedes contratar a nadie.'},
- sinblanca:{n:'Sin blanca',d:'Zarpas sin créditos, sin chatarra y sin piezas.'}};
+ sinblanca:{n:'Sin blanca',d:'Zarpas sin créditos y sin repuestos.'}};
 const PREMIO_RETO=80;
 const reto=()=>(P&&P.reto)||null;
 const retosDisponibles=()=>(LEG.rec.partidas||0)>=1;
 function aplicarReto(P,id){if(!RETOS[id])return;P.reto=id;
  if(id==='acero')P.cap.armas=[{id:'sable',t:1}];
  if(id==='solitario')P.trip=[];
- if(id==='sinblanca'){P.rec.cr=0;P.rec.chatarra=0;P.rec.piezas=0}}
+ if(id==='sinblanca'){P.rec.cr=0;P.rec.repuestos=0}}
 /* filtra el surtido de una estación según el reto */
 function surtidoReto(s){if(reto()==='sinmercado')return[];if(reto()==='acero')s=s.filter(it=>it.k!=='arma'||(ARMAS[it.id].et||[]).includes('filo'));return s.filter((it,i)=>s.findIndex(o=>o.k===it.k&&o.id===it.id)===i)}
 function retoFin(victoria){const id=P.reto;if(!id||!(victoria||ultimoSector()))return null;LEG.retos=LEG.retos||[];if(LEG.retos.includes(id))return null;

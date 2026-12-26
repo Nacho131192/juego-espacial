@@ -15,7 +15,7 @@ const ESTACIONES={
  leviatan:{img:'est_leviatan',n:'Puesto de los Cantores',quien:'Hermana Salma',que:'guarda de las ofrendas',
   mer:['Son ofrendas. Las cambio por otras ofrendas, de las que cuentan.','Nada de esto se arrancó. Todo se encontró.','Escoge despacio. Él también iba despacio.'],
   sum:['Come y descansa. La mandíbula no se cierra desde hace mil años.','Tu casco suena hueco. Déjame escucharlo.'],con:['Han oído el canto y quieren acercarse. Llévalos.','Vienen a rezar o a luchar. Los dos sirven.'],
-  ctr:['Los fieles necesitan manos.','Un encargo es una promesa. Aquí se cumplen.'],ven:['El mineral que suelta un leviatán no pesa igual. Lo notarás.','Si es hueso de ballenero, no lo quiero.'],
+  ctr:['Los fieles necesitan manos.','Un encargo es una promesa. Aquí se cumplen.'],ven:['Los artefactos cantan si sabes escuchar. Yo escucho y pago.','Si es hueso de ballenero, no lo quiero.'],
   compra:['Que te acompañe el canto.','Úsalo contra los arpones, no contra ellos.'],caro:'Dicen que hundes a quien te da de comer. Eso se paga.',barato:'Has sido bueno con los que comercian. Se nota en el precio.'},
  enjambre:{img:'est_enjambre',n:'Refugio de la cuarentena',quien:'Sargento Dovo',que:'desertor de la Armada',
   mer:['Material de la Armada. Oficialmente, incinerado.','Las manos donde las vea. Si zumban, disparo.','Lo del tarro no se vende. Todavía.'],

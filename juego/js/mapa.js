@@ -125,7 +125,7 @@ function nodoEn(x,y){const M=P.mapa;let b=null,bd=24;for(const n of M.nodos){if(
 /* rasgos de nave: el Almirante gasta el doble; la Golondrina cruza las tormentas sin gastar de más; Bandera Negra paga más sueldos y la Peregrina la mitad */
 function costeSalto(dest){const n=P.trip.length+1,atajo=dest!=null&&esAtajo(P.nodo,dest),id=P.nave.id,ks=id==='bandera'?1.25:id==='peregrina'?.5:1;
  const corriente=dest!=null&&esCorriente(P.nodo,dest);
- return{combustible:corriente||naveEs('ballenavacio')?0:(id==='almirante'?2:1)+(atajo&&id!=='golondrina'?1:0),atajo,corriente,raciones:Math.ceil(n/2),sueldos:CAPITANES[P.cap.id].bonus.mecenas?0:Math.round(P.trip.reduce((a,c)=>a+c.sueldo,0)*ks)}}
+ return{combustible:corriente||naveEs('ballenavacio')?0:(id==='almirante'?2:1)+(atajo&&id!=='golondrina'?1:0),atajo,corriente,/* los sueldos, con la comida: tres créditos por cada dos bocas */sueldos:CAPITANES[P.cap.id].bonus.mecenas||!P.trip.length?0:Math.round((P.trip.reduce((a,c)=>a+c.sueldo,0)+3*Math.ceil(n/2))*ks)}}
 /* daño de las tormentas: la Golondrina, tan ligera, recibe el doble */
 const danoTormenta=()=>naveEs('golondrina')?2:1;
 function avancePersecucion(){let v=16-stNave(P).Velocidad*1.6-P.nave.up.motor*1.2;v*=[1,1,.75,.5][P.nave.salas.puente];if(P.nave.up.garfio)v*=.85;if(P.trip.some(c=>c.rama==='navegante'))v*=.75;if(P.rep.piratas>30)v*=.6;if(ventaja('fama'))v*=.85;v*=marcaPersecucion();if(naveEs('morsa'))v*=1.15;if(naveEs('sombra'))v*=.5;return Math.max(3,Math.round(v))}
@@ -133,8 +133,7 @@ function saltar(id){const c=costeSalto(id),msgs=[];
  if(c.atajo&&Math.random()<.3){const d=Math.round(cascoMax(P)*.08*danoTormenta());P.nave.casco=Math.max(1,P.nave.casco-d);msgs.push('La ruta por la tormenta castiga el casco: −'+d+'.')}
  for(let i=1;i<c.combustible;i++)if(P.rec.combustible>=1)P.rec.combustible--;
  if(c.corriente||!c.combustible){}else if(P.rec.combustible>=1)P.rec.combustible--;else{const d=Math.round(cascoMax(P)*.15);P.nave.casco=Math.max(1,P.nave.casco-d);moral(P,-10);msgs.push('Sin combustible: avanzas a la deriva. −'+d+' casco y −moral.')}
- if(P.rec.raciones>=c.raciones)P.rec.raciones-=c.raciones;else{P.rec.raciones=0;moral(P,-15);P.cap.vida=Math.max(1,P.cap.vida-4);msgs.push('No hay raciones para todos: −moral y −4 vida.')}
- if(c.sueldos){if(P.rec.cr>=c.sueldos)P.rec.cr-=c.sueldos;else{P.rec.cr=0;moral(P,-10);msgs.push('No puedes pagar los sueldos: −moral.')}}
+ if(c.sueldos){if(P.rec.cr>=c.sueldos)P.rec.cr-=c.sueldos;else{P.rec.cr=0;moral(P,-15);msgs.push('No puedes pagar los sueldos ni la comida: −moral.')}}
  if(CAPITANES[P.cap.id].bonus.curaSalto)P.trip.forEach(x=>{if(x.herida&&Math.random()<.3){x.herida=0;msgs.push('Doc Marrow cura la herida de '+x.n+'.')}});
  if(naveEs('samaritana'))P.trip.forEach(x=>{if(x.herida){x.herida=0;msgs.push('El quirófano de la Samaritana cura a '+x.n+'.')}});
  if(P.trip.some(x=>x.rol==='mecanico'&&!x.herida))P.nave.casco=Math.min(cascoMax(P),P.nave.casco+3);

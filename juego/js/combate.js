@@ -14,7 +14,7 @@ function iniciarCombate(cfg,fin){
  const d={...SHIPS.find(q=>q.id===P.nave.id),st:stNave(P)};
  ZM=ship?ZM_ESPACIO:1;CW=Math.round(W/ZM);CH=Math.round(H/ZM);
  C={cfg,fin,ship,t:0,ola:1,timer:cfg.dur,estado:'jugando',pausa:0,inter:0,en:[],bl:[],eb:[],dr:[],fx:[],nums:[],rocks:[],al:[],ft:[],marcas:[],sol:[],memb:[],
-  botin:{cr:0,chatarra:0,piezas:0,mineral:0,artefactos:0},kills:0,spawn:1,shake:0,ban:0,banTxt:'',haz:0,brecha:null,gey:null,jefe:null,nivPend:0,
+  botin:{cr:0,repuestos:0,artefactos:0},kills:0,spawn:1,shake:0,ban:0,banTxt:'',haz:0,brecha:null,gey:null,jefe:null,nivPend:0,
   mult:(cfg.mult||1)*[1,1,1.2,1.4][P.nave.salas.bodega]*(1+(d.st.Bodega-3)*.06)*(1+cs.suerte),cs,d,
   obj:cfg.obj?{x:CW/2+170,y:CH/2-92,p:0,done:0}:null,
   pl:{x:CW/2,y:CH/2+20,inv:1,cd:0,tc:0,face:1,mv:0,vx:0,vy:-1}};
@@ -140,7 +140,7 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);d
   if(D.fuego&&(D.tf=(D.tf||0)-dt)<=0){D.tf=.04;brasa(p.x,p.y+8,15,3,D.fuego*.5)}
   if(D.t<=0){p.dash=null;if(D.fin)D.fin()}}
  else{p.x=Math.max(hw+12,Math.min(CW-hw-12,p.x+mx/l*sp*dt));p.y=Math.max(hh+14,Math.min(CH-hh-14,p.y+my/l*sp*dt))}if(C.limite)C.limite(p);if(C.sol.length){const q=chocaSol(p,6);if(q&&window.__auto)rodea(p,p.x+mx*60,p.y+my*60,q,sp*.8,dt)}if(mx)p.face=mx>0?1:-1;p.mv=!!(mx||my)||!!p.dash;
- if(C.obj&&!C.obj.done&&Math.hypot(C.obj.x-p.x,C.obj.y+20-p.y)<40){C.obj.p+=dt/3;if(C.obj.p>=1){C.obj.done=1;C.botin.piezas+=8;banner('CONSOLA HACKEADA: +8 PIEZAS');boom(C.obj.x,C.obj.y,10);sfx('logro')}}
+ if(C.obj&&!C.obj.done&&Math.hypot(C.obj.x-p.x,C.obj.y+20-p.y)<40){C.obj.p+=dt/3;if(C.obj.p>=1){C.obj.done=1;C.botin.repuestos+=24;banner('CONSOLA HACKEADA: +24 REPUESTOS');boom(C.obj.x,C.obj.y,10);sfx('logro')}}
  p.inv-=dt;if(C.oculta>0)C.oculta-=dt;
  if(!ship&&cs.regen>0&&p.hp<p.max)p.hp=Math.min(p.max,p.hp+cs.regen*dt);
  /* armas */
@@ -173,7 +173,7 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);d
    if((b.tira||b.empuja)&&!e.E.jefe&&!e.E.fija){const p2=C.pl,dx=p2.x-e.x,dy=p2.y-e.y,dd=Math.hypot(dx,dy)||1;if(b.tira){const k=Math.min(70,Math.max(0,dd-26))/dd;e.x+=dx*k;e.y+=dy*k}else{const f=14*b.empuja;e.x-=dx/dd*f;e.y-=dy/dd*f}}if(b.ancla)anclazo(e,b);if(b.area)explosion(b.x,b.y,b.area,b.dmg*.5,e,b.fuego);
    if(b.reb&&b.hit.length>=b.perf){const o=near(b.x,b.y,C.en,120,q=>q!==e&&q.hp>0);if(o){b.reb--;b.perf++;const v=Math.hypot(b.vx,b.vy),a=Math.atan2(o.y-b.y,o.x-b.x);b.vx=Math.cos(a)*v;b.vy=Math.sin(a)*v;b.life=Math.max(b.life,.6)}}
    if(!b.llama)C.fx.push({x:b.x,y:b.y,vx:0,vy:0,life:.08,col:'#fff',big:1});if(b.hit.length>=b.perf){b.life=0;break}}}
-  for(const r of C.rocks)if(b.life>0&&Math.hypot(r.x-b.x,r.y-b.y)<r.r.width/2){r.hp-=3;b.life=0;C.fx.push({x:b.x,y:b.y,vx:0,vy:0,life:.1,col:'#ad9a86',big:1});if(r.hp<=0){boom(r.x,r.y,24);sfx('explosion');for(let q=0;q<3;q++)soltar(r.x+(Math.random()-.5)*20,r.y+(Math.random()-.5)*20,'chatarra');r.x=-25;r.y=Math.random()*CH;r.hp=14}}}
+  for(const r of C.rocks)if(b.life>0&&Math.hypot(r.x-b.x,r.y-b.y)<r.r.width/2){r.hp-=3;b.life=0;C.fx.push({x:b.x,y:b.y,vx:0,vy:0,life:.1,col:'#ad9a86',big:1});if(r.hp<=0){boom(r.x,r.y,24);sfx('explosion');for(let q=0;q<3;q++)soltar(r.x+(Math.random()-.5)*20,r.y+(Math.random()-.5)*20,'repuestos');r.x=-25;r.y=Math.random()*CH;r.hp=14}}}
  C.bl=C.bl.filter(b=>b.life>0&&b.x>-20&&b.x<CW+20&&b.y>-20&&b.y<CH+20);
  /* balas enemigas */
  for(const b of C.eb){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(C.sol.length&&balaSol(b,0)){b.life=0;continue}
@@ -190,7 +190,7 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);d
   if(!e.sucked&&!e.E.jefe&&e.k!=='mina'){const pe=(S('ex3')?.25:0)+.2*C.esp.estalla;if(pe&&Math.random()<pe)setTimeout(()=>C&&explosion(e.x,e.y,30*areaMul(),5*cs.dano),60);
    const v=(S('fi3')?1:0)+C.esp.vamp;if(v&&!ship&&p.hp<p.max){p.hp=Math.min(p.max,p.hp+v);C.nums.push({x:p.x,y:p.y-30,v,life:.5,col:'#9fffb0'})}}
   if(!e.sucked&&e.k!=='mina'&&e.k!=='larva'&&(e.E.jefe||!cfg.jefe||Math.random()<.35)){const n=e.E.jefe?(e.E.lug?25:40):(e.elite?5:(e.k==='bruto'||e.k==='fragata'||e.k==='nodriza'?4:1));for(let i=0;i<n;i++)soltar(e.x+(Math.random()-.5)*(n>1?40:0),e.y+(Math.random()-.5)*(n>1?40:0),cfg.botin)}
-  if(e===C.jefe){C.jefe=null;C.en.forEach(o=>{if(o!==e){o.hp=0;o.sucked=1}});C.botin.piezas+=e.E.lug?15:25;if(e.E.lug)C.botin.artefactos++;empezarCaida(e)}}
+  if(e===C.jefe){C.jefe=null;C.en.forEach(o=>{if(o!==e){o.hp=0;o.sucked=1}});C.botin.repuestos+=e.E.lug?45:75;if(e.E.lug)C.botin.artefactos++;empezarCaida(e)}}
  C.en=C.en.filter(e=>e.hp>0);
  /* botín */
  const im=ship?90+nst('iman'):cs.iman,rc=ship?Math.min(s0.width,s0.height)*.3:12;
@@ -203,8 +203,9 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);d
  else if(C.finJefe&&C.t>=C.finJefe&&C.estado==='jugando')terminar(true)}
 
 function explosion(x,y,r,d,ex,fuego){for(const s of C.sol)if(s.tipo==='bidon'&&!s.fin&&Math.hypot(s.x-x,s.y-y)<r+8)prendeBidon(s,.14);evT('expl',{x,y,r,v:(x*3+y|0)&7,rot:r>=30&&C.t-(C.rotT??-9)>.7?(C.rotT=C.t,(x+y|0)%2?'¡BUM!':'¡CRAC!'):0});calcoT(x,y,r);boom(x,y,16,1);sfx('explosion',x);if(r>=20&&Math.hypot(C.pl.x-x,C.pl.y-y)<r+190)IMPACTO.da('explosion',Math.atan2(C.pl.y-y,C.pl.x-x),Math.min(1.4,r/34));for(const o of C.en)if(o!==ex&&Math.hypot(o.x-x,o.y-y)<r)golpe(o,d,'#ff9a3c',0,fuego)}
-function soltar(x,y,tipo){if(tipo!=='cr'&&Math.random()<.3)return;const v=tipo==='cr'?1+rnd(3):1;C.dr.push(sacaDe({x,y,tipo,v}));if(Math.random()<.1)C.dr.push({x:x+4,y:y+3,tipo:'piezas',v:1})}
-function recoger(d){const v=Math.max(1,Math.round(d.v*C.mult));C.botin[d.tipo]+=v;sfx({chatarra:'chatarra',piezas:'piezas',mineral:'mineral',artefactos:'artefacto'}[d.tipo]||'moneda',d.x);
+/* tipo: cr, repuestos o cristal (vale créditos). art: el dibujo, si no es el del tipo; un engranaje vale por tres planchas */
+function soltar(x,y,tipo){if(tipo!=='cr'&&Math.random()<.3)return;const v=tipo==='cr'?1+rnd(3):1;C.dr.push(sacaDe({x,y,tipo,v}));if(Math.random()<.1)C.dr.push({x:x+4,y:y+3,tipo:'repuestos',art:'engranaje',v:3})}
+function recoger(d){const v=Math.max(1,Math.round(d.v*C.mult));C.botin[d.tipo==='cristal'?'cr':d.tipo]+=v;sfx({repuestos:'chatarra',engranaje:'piezas',cristal:'mineral',artefactos:'artefacto'}[d.art||d.tipo]||'moneda',d.x);
  /* C.topeXp (el prólogo, tras su subida de nivel): la barra se llena, pero el siguiente nivel espera al próximo combate */
  if(C.ship)xpNave();else{P.cap.xp++;if(P.cap.xp>=xpCap(P.cap.nivel)){if(C.topeXp)P.cap.xp=xpCap(P.cap.nivel)-1;else{P.cap.xp=0;P.cap.nivel++;C.nivPend++}}}}
 
@@ -393,17 +394,17 @@ function abrirSubidaNivel(){C.estado='nivel';C.nivPend--;sfx('nivel');if(C.ship)
 function terminar(victoria){if(!C||C.estado==='fin')return;C.estado='fin';
  if(victoria&&C.cfg.premio)for(const k in C.cfg.premio)C.botin[k]=(C.botin[k]||0)+C.cfg.premio[k];
  const r={victoria,botin:C.botin,kills:C.kills,cfg:C.cfg,heridos:[],subidas:[],cazasPerdidos:0,mision:C.mis&&C.mis.est==='hecha'?{n:OBJETIVOS[C.mis.k].n,premio:C.mis.premio}:null,cuotas:C.cuotas||0};
- if(victoria){for(const d of C.dr)recoger(d);C.dr=[]}
+ if(victoria){for(const d of C.dr)recoger(d);C.dr=[];/* en los planetas siempre hay un artefacto */if(C.cfg.botin==='cristal'&&!C.cfg.jefe&&!C.cfg.guion)C.botin.artefactos++}
  if(C.ship){P.nave.casco=Math.max(0,Math.round(C.pl.hp))}else{P.cap.vida=Math.max(0,Math.round(C.pl.hp))}
  if(victoria){if(C.d.id==='fortuna')r.botin.cr=Math.round(r.botin.cr*.85);
   if(C.cfg.jefe&&ENEM[C.cfg.jefe])r.trofeos=ganaTrofeos(ENEM[C.cfg.jefe].lug?1:3);
-  dar(P,{cr:r.botin.cr,chatarra:r.botin.chatarra,piezas:r.botin.piezas,mineral:r.botin.mineral,artefactos:r.botin.artefactos});
+  dar(P,{cr:r.botin.cr,repuestos:r.botin.repuestos,artefactos:r.botin.artefactos});
   P.stats.combates++;P.stats.kills+=C.kills;if(C.cfg.jefe)P.stats.jefes++;
   const enf=P.nave.salas.enfermeria,cura=[.2,.3,1][enf]+(CAPITANES[P.cap.id].bonus.curaSalto?.2:0);P.cap.vida=Math.min(statsCap(P).vidaMax,P.cap.vida+Math.round(statsCap(P).vidaMax*cura));
   const medica=C.al.some(a=>a.rol==='medica'&&!a.ko);
   for(const a of C.al){if(a.ko&&!a.c.invitado){if(!(medica||enf>=2)&&Math.random()<.5&&!a.c.herida){a.c.herida=1;r.heridos.push(a.c.n)}}}
   for(const c of P.trip){c.xp+=C.al.some(a=>a.c===c)?2:1;if(c.xp>=xpNivel(c.nv)&&c.nv<5){c.xp=0;c.nv++;r.subidas.push(c.n+' sube a nivel '+c.nv)}if(medica||enf>=2)c.herida=0;c.moral=Math.min(100,c.moral+4)}
-  if(C.cfg.tipo==='mercante'){cambiaRep(P,'mercantes',-6);cambiaRep(P,'armada',-3);if(P.nave.up.garfio)dar(P,{piezas:5})}
+  if(C.cfg.tipo==='mercante'){cambiaRep(P,'mercantes',-6);cambiaRep(P,'armada',-3);if(P.nave.up.garfio)dar(P,{repuestos:15})}
   if(C.cfg.tipo==='base'){cambiaRep(P,'piratas',-10);cambiaRep(P,'armada',5);cambiaRep(P,'mercantes',4)}}
  logrosCombate(victoria,C.cfg.jefe,C.pl.hp/C.pl.max);anotarEquipo();guardarLegado();
  if(!C.cfg.guion&&(victoria||!C.muerte))sfx(victoria?(C.cfg.jefe?'victoriaJ':'victoria'):'derrota');

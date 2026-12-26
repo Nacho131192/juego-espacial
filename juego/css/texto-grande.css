@@ -122,9 +122,6 @@ body.txt-grande .np .ficha p,body.txt-grande .np .tecnica p{font-size:calc(max(1
 body.txt-grande .np .rasgo{font-size:calc(max(1cqw,8px)*var(--g1,1.22))}
 body.txt-grande #ui .np button.casilla.nav b{font-size:calc(max(1cqw,8px)*var(--g1,1.22))}
 }
-body.txt-grande .barra-rec .sector{font-size:calc(max(.86cqw,8px)*var(--g1,1.22))}
-body.txt-grande .barra-rec .etq b{font-size:calc(max(1.5cqw,12px)*var(--g1,1.22))}
-body.txt-grande .barra-rec .vitales b{font-size:calc(max(1.5cqw,12px)*var(--g1,1.22))}
 body.txt-grande .diario .ult{font-size:calc(max(1.02cqw,10px)*var(--g1,1.22))}
 body.txt-grande #ui{font-size:calc(max(1.3cqw,12px)*var(--g1,1.22))}
 body.txt-grande #ui h3{font-size:calc(2.3cqw*var(--g2,1.12))}
@@ -230,9 +227,9 @@ body.txt-grande #ui button.btnf{font-size:calc(max(1.5cqw,12px)*var(--g1,1.22))}
 body.txt-grande #ui :where(.vista,.capa,.lado-mapa,#consejo,#ficha-aviso) button:where(:not(.tecla,.btnf,.casilla,.diario,.mej,.cofre-premio,.opcion,.placa,.nv-hot,.nv-ext,.tabs button)){font-size:calc(max(1.55cqw,12.5px)*var(--g1,1.22))}
 body.txt-grande #ui button.tecla .k2{font-size:calc(max(1cqw,9.5px)*var(--g1,1.22))}
 body.txt-grande #ui .tabs button,body.txt-grande #ui .tabs button.on{font-size:calc(max(2.05cqw,14px)*var(--g2,1.12))}
-body.txt-grande .barra-rec .etq b,body.txt-grande .barra-rec .vitales b{font-size:calc(max(1.85cqw,13px)*var(--g2,1.12))}
-body.txt-grande .barra-rec .lbl{font-size:calc(max(.95cqw,8.5px)*var(--g1,1.22))}
-body.txt-grande .barra-rec .sector{font-size:calc(max(1.6cqw,12px)*var(--g1,1.22))}
+body.txt-grande .barra-rec .lbl{font-size:calc(max(1.05cqw,10px)*var(--g1,1.22))}
+body.txt-grande .barra-rec .vitales .rcu b{font-size:calc(max(2.1cqw,15px)*var(--g2,1.12))}
+body.txt-grande #ui .lleva-l b{font-size:calc(max(2.2cqw,16px)*var(--g2,1.12))}
 body.txt-grande #ui .nv-titnave,body.txt-grande #ui .nv-capi b.au{font-size:calc(max(2.3cqw,16px)*var(--g2,1.12))}
 body.txt-grande #ui .nv-caps b{font-size:calc(max(1.75cqw,13px)*var(--g2,1.12))}
 body.txt-grande #ui .nv-combate b{font-size:calc(max(1.75cqw,13px)*var(--g2,1.12))}

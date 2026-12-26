@@ -40,19 +40,19 @@ Object.assign(LLEGADAS,{
   {t:'Pelear en la arena (premio: '+premio+' CR)',ef:()=>({combate:combateDe('base',P.sector,{titulo:'Arena de duelos',oleadas:2,prisioneros:0}),txt:'¡A la arena!',txtFin:'La grada corea tu nombre. Cobras '+premio+' CR.',trasGanar:()=>dar(P,{cr:premio})})},
   {t:'Apostar 40 CR por un luchador',ok:P.rec.cr>=40,ef:()=>{dar(P,{cr:-40});if(Math.random()<.5){dar(P,{cr:90});return'Tu luchador gana por los pelos. Cobras 90 CR.'}return'Tu luchador muerde el polvo. Pierdes la apuesta.'}},
   {t:'Seguir el viaje',ef:()=>'Te marchas antes de que alguien te desafíe.'}],rICN(ICN.arena))},
- faro:(n,av)=>nodoOpciones(n,av,'RUINA','#6cc8dc','Faro abandonado','La lámpara sigue girando, aunque nadie la vigila desde hace años. En la sala de control hay un diario y piezas de sobra.',[
-  {t:'Desviar la señal del faro (−8 piezas): '+minus(pers().n)+' pierde tu rastro',ok:P.rec.piezas>=8,ef:()=>{dar(P,{piezas:-8});P.amenaza=Math.max(0,P.amenaza-30);return'El faro emite tu firma en dirección contraria. La persecución baja un 30%.'}},
-  {t:'Desmontar el faro',ef:()=>{dar(P,{piezas:10+rnd(8),chatarra:15+rnd(10)});return'Te llevas todo lo que se puede desatornillar.'}},
+ faro:(n,av)=>nodoOpciones(n,av,'RUINA','#6cc8dc','Faro abandonado','La lámpara sigue girando, aunque nadie la vigila desde hace años. En la sala de control hay un diario y repuestos de sobra.',[
+  {t:'Desviar la señal del faro (−24 repuestos): '+minus(pers().n)+' pierde tu rastro',ok:P.rec.repuestos>=24,ef:()=>{dar(P,{repuestos:-24});P.amenaza=Math.max(0,P.amenaza-30);return'El faro emite tu firma en dirección contraria. La persecución baja un 30%.'}},
+  {t:'Desmontar el faro',ef:()=>{const v=45+rnd(30);dar(P,{repuestos:v});return'Te llevas todo lo que se puede desatornillar: +'+v+' repuestos.'}},
   {t:'Leer el diario del farero',ef:()=>{if(Math.random()<.5){dar(P,{artefactos:1});return'Entre las páginas hay un mapa de restos antiguos. Encuentras un artefacto.'}return'«El canto vuelve cada noche. Viene de más allá de la Frontera.» Nada más.'}}],rICN(ICN.faro)),
- contrab:(n,av)=>{const objs=Object.keys(OBJETOS).filter(k=>!P.cap.objetos.includes(k)),o=objs.length?pick(objs):null,pr=Math.round(95*precioMod(P)),min=P.rec.mineral;
+ contrab:(n,av)=>{const objs=Object.keys(OBJETOS).filter(k=>!P.cap.objetos.includes(k)),o=objs.length?pick(objs):null,pr=Math.round(95*precioMod(P));
   nodoOpciones(n,av,'COMERCIO','#b07bff','Puerto de contrabandistas','Un hangar escondido en un asteroide. Nadie pregunta de dónde sale la mercancía.',[
-   {t:`Vender todo el mineral (${min} × 9 CR)`,ok:min>0,ef:()=>{dar(P,{mineral:-min,cr:min*9});return'Vendes '+min+' de mineral por '+(min*9)+' CR.'}},
+   {t:'Vender un artefacto (85 CR)',ok:P.rec.artefactos>0,ef:()=>{P.rec.artefactos--;P.rec.cr+=85;return'Vendes un artefacto por 85 CR. No preguntas quién lo quiere.'}},
    ...(o?[{t:`Comprar ${OBJETOS[o].n.toLowerCase()} (${pr} CR)`,ok:P.rec.cr>=pr,ef:()=>{P.rec.cr-=pr;P.cap.objetos.push(o);return'Te llevas '+OBJETOS[o].n.toLowerCase()+'. '+OBJETOS[o].d}}]:[]),
    {t:'Llenar los depósitos: +3 combustible (45 CR)',ok:P.rec.cr>=45,ef:()=>{dar(P,{cr:-45,combustible:3});return'Combustible de origen dudoso, pero arde.'}},
    {t:'Seguir el viaje',ef:()=>'Te marchas sin hacer negocios.'}],rICN(ICN.contrab))},
  nebciega:(n,av)=>nodoOpciones(n,av,'PELIGRO','#5cd48a','Nebulosa ciega','Los sensores solo muestran ruido. Si tú no ves nada, tus perseguidores tampoco.',[
-  {t:'Esconderse dentro (−2 raciones)',ok:P.rec.raciones>=2,ef:()=>{dar(P,{raciones:-2});P.amenaza=Math.max(0,P.amenaza-35);return'Esperáis a oscuras. '+pers().n+' pasa de largo: −35% persecución.'}},
-  {t:'Buscar restos a ciegas',ef:()=>Math.random()<.6?(dar(P,{mineral:8+rnd(8),chatarra:10+rnd(10)}),'Tanteando en la niebla encuentras un pecio lleno de mineral.'):{combate:combateDe('emboscada',P.sector,{titulo:'Algo se mueve en la niebla'}),txt:'¡No estabas solo!',txtFin:'Los atacantes se pierden en la niebla.'}},
+  {t:'Esconderse dentro unos días (15 créditos en comida)',ok:P.rec.cr>=15,ef:()=>{dar(P,{cr:-15});P.amenaza=Math.max(0,P.amenaza-35);return'Esperáis a oscuras. '+pers().n+' pasa de largo: −35% persecución.'}},
+  {t:'Buscar restos a ciegas',ef:()=>Math.random()<.6?(dar(P,{cr:25+rnd(20),repuestos:12+rnd(12)}),'Tanteando en la niebla encuentras un pecio con cristales y repuestos.'):{combate:combateDe('emboscada',P.sector,{titulo:'Algo se mueve en la niebla'}),txt:'¡No estabas solo!',txtFin:'Los atacantes se pierden en la niebla.'}},
   {t:'Atravesarla sin parar',ef:()=>'Sales al otro lado sin novedad.'}],rICN(ICN.nebciega)),
  leviatan:(n,av)=>llegadaLeviatan(n,av)});
 
@@ -72,7 +72,7 @@ function llegadaLeviatan(n,av){const k=LEG.lev||0,img=rICN(ICN.leviatan);
   {t:'Grabar el canto con la Carta',ef:()=>{dar(P,{artefactos:1});return avanzaLev('La Carta guarda el canto y se enciende un punto nuevo en ella, en la Nebulosa del Velo. Te llevas un artefacto incrustado en el hueso.')}},
   {t:'Arrancar trozos de hueso para venderlos',ef:()=>{dar(P,{cr:50});return'Sacas 50 CR. El canto se apaga a tu espalda.'}}],img);
  else if(k===1)nodoOpciones(n,av,'LEYENDA · PARTE 2 DE 4','#c8a860','Los Cantores','Una capilla flotante de los Cantores, como todos llaman a la Orden Peregrina: una secta que adora al Leviatán. Han oído que tu Carta guarda su canto y quieren escucharlo.',[
-  {t:'Compartir el canto (−1 artefacto)',ok:P.rec.artefactos>=1,ef:()=>{dar(P,{artefactos:-1,mineral:15});return avanzaLev('Los Cantores te enseñan a leer la Carta: el Leviatán duerme tras un muro de escamas, en la Frontera. Te regalan mineral para el viaje.')}},
+  {t:'Compartir el canto (−1 artefacto)',ok:P.rec.artefactos>=1,ef:()=>{dar(P,{artefactos:-1,cr:45});return avanzaLev('Los Cantores te enseñan a leer la Carta: el Leviatán duerme tras un muro de escamas, en la Frontera. Te regalan cristales para el viaje: +45 créditos.')}},
   {t:'Tomar la capilla por la fuerza',ef:()=>({combate:combateDe('base',P.sector,{titulo:'Capilla de los Cantores',oleadas:2,prisioneros:0}),txt:'¡Al asalto!',txtFin:'Entre los restos de la capilla encuentras sus cartas de navegación: el Leviatán duerme en la Frontera.',trasGanar:()=>avanzaLev('')})},
   {t:'Marcharse',ef:()=>'Los Cantores te ven partir en silencio.'}],img);
  else if(k===2)nodoOpciones(n,av,'LEYENDA · PARTE 3 DE 4','#c8a860','El muro de escamas','Escamas del tamaño de una fragata forman un muro a la deriva. Una patrulla de la Armada lo vigila: alguien más sabe lo que hay detrás.',[

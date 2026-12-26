@@ -44,7 +44,7 @@ CAMP_DATOS.velo={n:'El corazón del Velo',escala:[1.1],escEsp:[.55,.9,1.6],escPi
   {n:'Los Bancos de niebla',d:'Las afueras del Velo: niebla iónica, hielo y luces que se mueven dentro de la bruma.',planeta:'niebla',pc:['#8ab4c8','#6a94a8','#b8d4e0'],jefe:'escarcha',esp:11,mus:11,niebla:1,
    aviso:'La niebla no deja ver qué hay en cada destino hasta que estás al lado. Las salas de prueba suben la resonancia con los cristales; si la expedición llega antes, las saquea.',
    elite:()=>({modo:'C',fondo:'niebla',oleadas:1,dur:999,en:{tir:1,pir:1},jefe:'brasa',botin:'cr',titulo:'La expedición en la niebla',geiser:0}),
-   combJefe:()=>({modo:'C',fondo:'niebla',oleadas:1,dur:999,en:{larva:1},jefe:'escarcha',botin:'mineral',titulo:'El fondo de la niebla',geiser:0})}]};
+   combJefe:()=>({modo:'C',fondo:'niebla',oleadas:1,dur:999,en:{larva:1},jefe:'escarcha',botin:'cristal',titulo:'El fondo de la niebla',geiser:0})}]};
 CAMP_DATOS.velo.sectores.forEach(enganchesVel);
 
 /* ---------- la sala de prueba ---------- */
@@ -381,8 +381,8 @@ GANCHOS.push({
   g.restore();g.globalCompositeOperation=modo}});
 /* ---------- el sector 1 del Velo, con su lugarteniente y su jefe ---------- */
 Object.assign(CAMP_DATOS.velo.sectores[0],{jefe:'faro',
- elite:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:1,espina:.6},jefe:'corbetavenn',botin:'chatarra',titulo:'La corbeta del capitán Venn',rocas:4,armada:1}),
- combJefe:()=>({modo:'C',fondo:'niebla',oleadas:1,dur:999,en:{astilla:1},jefe:'faro',botin:'mineral',titulo:'El Faro',geiser:0})});
+ elite:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:1,espina:.6},jefe:'corbetavenn',botin:'repuestos',titulo:'La corbeta del capitán Venn',rocas:4,armada:1}),
+ combJefe:()=>({modo:'C',fondo:'niebla',oleadas:1,dur:999,en:{astilla:1},jefe:'faro',botin:'cristal',titulo:'El Faro',geiser:0})});
 /* al zarpar, los cristales comentan los fragmentos que ya lleva la carta */
 const NOM_FRAG={eco:'el Eco de los leviatanes',zumbido:'el Zumbido del Enjambre'};
 delete ESCENAS.vel_inicio;
@@ -544,7 +544,7 @@ CAMP_DATOS.velo.fin={t:'El Coro calla',d:'Las Salas de Cristal guardan silencio.
 CAMP_DATOS.velo.sectores.push({n:'Las Salas de Cristal',d:'Salas talladas en cristal vivo, con reflejos por todas partes. Aquí las pruebas son más frecuentes.',planeta:'cristal',pc:['#4a98c0','#3a7aa8','#a8e0f4'],jefe:'coro',esp:12,mus:12,
  aviso:'En las Salas de Cristal hay más salas de prueba. Los ecos repiten lo que haces: no vuelvas por donde has venido.',
  elite:()=>({modo:'C',fondo:'cristal',oleadas:1,dur:999,en:{astilla:1,eco:.6},jefe:'espejo',botin:'cr',titulo:'El Espejo',geiser:0}),
- combJefe:()=>({modo:'C',fondo:'cristal',oleadas:1,dur:999,en:{astilla:1},jefe:'coro',botin:'mineral',titulo:'El Coro',geiser:0})});
+ combJefe:()=>({modo:'C',fondo:'cristal',oleadas:1,dur:999,en:{astilla:1},jefe:'coro',botin:'cristal',titulo:'El Coro',geiser:0})});
 enganchesVel(CAMP_DATOS.velo.sectores[1],1);
 delete ESCENAS.vel_final;
 Object.assign(ESCENAS,{
@@ -620,7 +620,7 @@ CAMP_DATOS.velo.escala=[1.1,1.5,1.85];
 CAMP_DATOS.velo.sectores.push({n:'El Archivo',d:'Una biblioteca de cristal del tamaño de una estación: glifos que se encienden y memorias proyectadas en el aire.',planeta:'archivo',pc:['#6a5ad0','#4a3a98','#c79bff'],jefe:'coro',esp:13,mus:13,
  aviso:'En el Archivo hay memorias de otros que llevaron la carta. Mirarlas sube la resonancia; arrancarlas da dinero y la baja.',
  elite:()=>({modo:'C',fondo:'archivo',oleadas:1,dur:999,en:{crio:1,astilla:.6},jefe:'vennarmadura',botin:'cr',titulo:'Venn, en armadura de cristal',geiser:0}),
- combJefe:()=>({modo:'C',fondo:'archivo',oleadas:1,dur:999,en:{astilla:1},jefe:'coro',botin:'mineral',titulo:'El corazón del Archivo',geiser:0})});
+ combJefe:()=>({modo:'C',fondo:'archivo',oleadas:1,dur:999,en:{astilla:1},jefe:'coro',botin:'cristal',titulo:'El corazón del Archivo',geiser:0})});
 enganchesVel(CAMP_DATOS.velo.sectores[2],2);
 {const d0=CAMP_DATOS.velo.sectores[2].destinos;CAMP_DATOS.velo.sectores[2].destinos=n=>{d0(n);memoriasArchivo(n)}}
 Object.assign(ESCENAS,{
@@ -683,7 +683,7 @@ CAMP_DATOS.velo.sectores[2].llegaJefe=(n,av)=>{if(resV()<60)return false;const i
   {t:'Aceptar el examen',ef:()=>{cerrarModales();examenFinal(n);return undefined}},
   {t:'Preferir luchar',ef:()=>{cerrarModales();toast('¡Que sea a la fuerza!');combatir(combateDe('jefe',P.sector),r=>{P.finalVelo='frio';tras(n,r)});return undefined}}],img);return true};
 Object.assign(CAMP_DATOS.velo.sectores[2],{jefe:'archivero',
- combJefe:()=>({modo:'C',fondo:'archivo',oleadas:1,dur:999,en:{astilla:1},jefe:'archivero',botin:'mineral',titulo:'El Archivero',geiser:0})});
+ combJefe:()=>({modo:'C',fondo:'archivo',oleadas:1,dur:999,en:{astilla:1},jefe:'archivero',botin:'cristal',titulo:'El Archivero',geiser:0})});
 /* sin examen (o eligiendo luchar), el final es el frío; al ganar se cierra la campaña */
 const trasGanarVel=CAMP_DATOS.velo.sectores[2].trasGanar;
 CAMP_DATOS.velo.sectores[2].trasGanar=(n,r)=>{if(n.tipo==='jefe'&&!P.finalVelo)P.finalVelo='frio';if(trasGanarVel)trasGanarVel(n,r)};

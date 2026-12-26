@@ -101,12 +101,12 @@ let k0=0,b0=0,post0='';const botin=()=>Object.values(C.botin).reduce((a,b)=>a+b,
 const PELEA={
  mueve:{n:'Muévete',t:'Muévete',s:()=>mueve()+' No hay prisa: nadie ataca todavía.',d:yo(92),sinAro:1,arriba:1,velo:.62,teclas:1,gesto:'mov',...anda()},
  ataca:{n:'Ataca',t:'Tus armas disparan solas',s:'Atacan al que tengas más cerca. Tú acércate y no te quedes quieto.',arriba:1,ini(){k0=C.kills;saca(2,130)},fin:()=>C.kills>k0},
- botin:{n:'Coge el botín',t:'Recoge lo que sueltan',s:'Pasa por encima. Da dinero y experiencia: al subir de nivel eliges una carta.',arriba:1,d:()=>C.dr.slice(-3).map(q=>({x:q.x*ZM,y:q.y*ZM,r:13})),
+ botin:{n:'Coge el botín',t:'Recoge lo que sueltan',s:()=>'Pasa por encima. '+({cr:'Son créditos: el dinero para comprar y pagar a tu gente.',repuestos:'Son repuestos: con ellos mejoras la nave y los cazas.',cristal:'Son cristales y valen créditos. Si ganas, te llevas además un artefacto.'}[C.cfg.botin]||'')+' También dan experiencia: al subir de nivel eliges una carta.',arriba:1,d:()=>C.dr.slice(-3).map(q=>({x:q.x*ZM,y:q.y*ZM,r:13})),
   ini(){b0=botin();const a0=Math.atan2(CH/2-C.pl.y,CW/2-C.pl.x);for(let i=0;i<3;i++){const a=a0+(i-1)*.5;C.dr.push({x:Math.max(40,Math.min(CW-40,C.pl.x+Math.cos(a)*120)),y:/* por debajo de la cinta */Math.max(168/ZM,Math.min(CH-50,C.pl.y+Math.sin(a)*105)),tipo:C.cfg.botin||'cr',v:2})}},fin:()=>botin()>b0||!C.dr.length},
  hab:{n:'Usa la habilidad',t:()=>`Usa «${HAB[C.pl.habK].n}»`,s:()=>'Es tu habilidad especial. '+usaHab(),d:'#hhab',gesto:'hab',ini(){C.guia.hab=1;C.habUsada=0;if(C.en.filter(e=>e.hp>0).length<3)saca(3,C.ship?120:82)},fin:()=>!!C.habUsada},
  cuota:{n:'Gana la oleada',t:()=>`Vence a ${C.cuota} para acabar`,s:'Arriba ves cuántos llevas y el tiempo. Si llegas a esa cifra antes, cobras un premio.',d:'.hud .tc',quieto:1,b:'¡A luchar!',si:()=>C.cuota>0},
  grietas:{n:'Las grietas',t:'Cuidado con las grietas',s:'Cuando brillan y tiemblan, revientan. Hacen daño a los enemigos y a ti también.',d:()=>CRACKS.map(([x,y])=>({x,y,r:26})),quieto:1,b:'Entendido',si:()=>!!C.cfg.geiser},
- cazas:{n:'Tus cazas',t:'Tus cazas luchan contigo',s:'Si los derriban, repáralos con chatarra en el hangar de tu nave.',d:'#hgrupo',quieto:1,b:'Sigue',si:()=>C.ft.length>0},
+ cazas:{n:'Tus cazas',t:'Tus cazas luchan contigo',s:'Si los derriban, repáralos con repuestos en el hangar de tu nave.',d:'#hgrupo',quieto:1,b:'Sigue',si:()=>C.ft.length>0},
  postura:{n:'Cambia de postura',t:'Cambia de postura',s:()=>'Fuego dispara más, Defensa carga el escudo y Huida corre. '+(TACTIL?'Toca otra.':`Pulsa ${dichoCtl('post')}${PAD.on?'':' o toca otra'}.`),d:'#hpos',gesto:'pos',ini(){post0=posturaK()},fin:()=>posturaK()!==post0,si:()=>conPosturas()},
  jefe:{n:'Su vida',t:'Este aguanta mucho',s:'Abajo ves la vida que le queda. No tengas prisa.',d:'#hjefe',quieto:1,b:'Sigue'},
  avisa:{n:'Sus avisos',t:'Antes de pegar fuerte, avisa',s:'Una línea, un círculo en el suelo o un destello: sal de ahí y ataca después.',d:()=>({x:C.jefe.x*ZM,y:C.jefe.y*ZM,r:Math.min(70,C.jefe.E.r*ZM+18)}),quieto:1,b:'¡A por él!'}};
@@ -115,23 +115,33 @@ const PELEA={
 const nodoXY=n=>{const[x,y]=mapaPos(n);return{x,y,r:27}},nuevo=()=>!LEG.huida;
 /* quien ya había jugado antes de que existiera la guía no necesita que le expliquen un planeta (salvo que pida repetir el tutorial, en Opciones) */
 const novato=()=>nuevo()&&((LEG.rec.combates||0)<4||LEG.repite);
+const QUE_DA='Un abordaje da créditos; un duelo de naves, repuestos, y un planeta, un artefacto.';
+const RECURSOS_G={n:'Lo que llevas',t:'Esto es lo que llevas',s:()=>'Créditos, repuestos para la nave, artefactos para las armas y combustible para saltar. '+(TACTIL?'Toca':'Pulsa')+' la barra cuando quieras y te dice para qué sirve cada cosa.',d:'.rec-lista',b:'Sigue'};
+const ARTEFACTOS_G={n:'Artefactos',t:'Gasta aquí los artefactos',s:'Suben de rango el arma que tú elijas. También puedes vender lo que te sobre.',d:'.tabs [data-v=ven]',b:'Sigue'};
+/* al ver una guía se dan por vistas las que cuentan lo mismo */
+const TAMBIEN={mapa:['recursos'],estacion:['artefactos']};
 const GUIAS={
  mapa:()=>{const n0=P.nodo;return[
   {n:'Tu meta',t:'Tu meta está al fondo',s:()=>`El jefe del sector. Cruza la carta salto a salto, hazte más fuerte por el camino y véncelo.`,d:()=>nodoXY(P.mapa.nodos[P.mapa.jefe]),b:'Sigue'},
-  {n:'Elige destino',t:'Toca uno de estos destinos',s:'Los círculos blancos están a un solo salto.',d:()=>vecinos(P.nodo).map(i=>nodoXY(P.mapa.nodos[i])),fin:()=>mapaSel!=null},
-  {n:'Lo que cuesta',t:'Esto gasta el salto',s:'Combustible, raciones y el sueldo de tu gente. Si se acaban, lo pagan la nave y la moral.',d:'.lado-mapa .costes',b:'Sigue',ini(){const e=UI.querySelector('.lado-mapa .costes');e&&e.scrollIntoView({block:'nearest'})},vuelve:()=>mapaSel==null},
+  RECURSOS_G,
+  {n:'Elige destino',t:'Toca uno de estos destinos',s:'Los círculos blancos están a un salto. '+QUE_DA,d:()=>vecinos(P.nodo).map(i=>nodoXY(P.mapa.nodos[i])),fin:()=>mapaSel!=null},
+  {n:'Lo que cuesta',t:'Esto gasta el salto',s:'Combustible y el sueldo de tu gente, con la comida. Si se acaban, lo pagan la nave y la moral.',d:'.lado-mapa .costes',b:'Sigue',ini(){const e=UI.querySelector('.lado-mapa .costes');e&&e.scrollIntoView({block:'nearest'})},vuelve:()=>mapaSel==null},
   {n:'Te persiguen',t:()=>pers().barra,s:'Cada salto sube esta cifra. Si llega al 100 %, te embosca.',d:'#persec',b:'Sigue'},
   {n:'Salta',t:'¡Salta!',s:'Allí habrá combate, tienda o suceso, según lo que hayas elegido.',d:'[data-a=saltar]',fin:()=>!P||P.nodo!==n0,vuelve:()=>mapaSel==null}]},
  botonNave:()=>[{n:'Tu nave',t:'Mejora tu nave',s:'Con lo que vas ganando. El número dice cuántas cosas puedes hacer ya.',d:'#btn-nave',fin:()=>escena==='nave'}],
  nave2:()=>{const p0=selPieza;return[
   {n:'Pestañas',t:'Todo lo tuyo está aquí',s:'La nave, los cazas del hangar, tu tripulación y las armas del capitán.',d:'.tabs',b:'Sigue'},
   {n:'Elige una sala',t:'Toca otra sala',s:'O una pieza de las de abajo. La flecha marca las que ya puedes pagar.',an:23,d:()=>['.nv-exts','.nv-plano'],fin:()=>selPieza!==p0},
-  {n:'Mejórala',t:'Aquí se mejora',s:'Ves lo que hace ahora, lo que ganará y lo que cuesta. Si el botón está apagado, aún no te llega.',d:'.nv-det',b:'Entendido'}]},
+  {n:'Mejórala',t:'Aquí se mejora',s:'Cuesta créditos y repuestos, que salen de los duelos de naves. Si el botón está apagado, aún no te llega.',d:'.nv-det',b:'Entendido'}]},
  estacion:()=>[
-  {n:'La estación',t:'Aquí estás a salvo',s:'Compra armas y objetos, repara, contrata gente y vende lo que te sobre. Cada pestaña es una cosa.',d:'.tabs',b:'Sigue'},
-  {n:'Suministros',t:'Abre los suministros',s:'Combustible y raciones: sin ellos no se llega lejos.',d:'.tabs [data-v=sum]',fin:()=>tabEst==='sum'},
+  {n:'La estación',t:'Aquí estás a salvo',s:'Compra armas y objetos, repara, contrata gente y mejora tus armas. Cada pestaña es una cosa.',d:'.tabs',b:'Sigue'},
+  {n:'Suministros',t:'Abre los suministros',s:'Aquí se compra combustible, se arregla el casco y se cura al capitán.',d:'.tabs [data-v=sum]',fin:()=>tabEst==='sum'},
   {n:'Contratos',t:'Los contratos pagan bien',s:'El objetivo aparece en la carta con una bandera.',d:'.tabs [data-v=ctr]',b:'Sigue'},
+  ARTEFACTOS_G,
   {n:'Zarpar',t:'Cuando acabes, zarpa',s:'Vuelves a la carta y eliges el siguiente salto.',d:'[data-a=zarpar]',b:'Entendido'}],
+ /* quien ya conocía la carta y la estación cuando había siete recursos: solo lo que ha cambiado */
+ recursos:()=>[{...RECURSOS_G,t:'Ahora hay cuatro recursos',s:P.recNuevos?'Chatarra y piezas son ahora repuestos. El mineral y las raciones se han cambiado por créditos.':RECURSOS_G.s},{n:'De dónde salen',t:'Cada combate da una cosa',s:QUE_DA,d:()=>vecinos(P.nodo).map(i=>nodoXY(P.mapa.nodos[i])),b:'Entendido'}],
+ artefactos:()=>[{...ARTEFACTOS_G,b:'Entendido'}],
  combate:()=>[...(nuevo()?[PELEA.mueve,PELEA.ataca,PELEA.botin,PELEA.hab]:[]),PELEA.cuota],
  planeta:()=>[...(LEG.consejos.includes('combate')?[]:nuevo()?[PELEA.mueve,PELEA.ataca,PELEA.botin,PELEA.hab]:[]),...(novato()?[PELEA.grietas]:[]),...(LEG.consejos.includes('combate')?[]:[PELEA.cuota])],
  duelo:()=>[...(nuevo()?[...(LEG.consejos.includes('combate')?[]:[PELEA.mueve]),{...PELEA.ataca,t:'Tus cañones disparan solos',s:'Mantén a los enemigos a tiro y no te quedes quieto.'}]:[]),PELEA.postura,PELEA.hab,PELEA.cazas,...(LEG.consejos.includes('combate')?[]:[PELEA.cuota])],
@@ -141,7 +151,7 @@ function deCombate(cfg){if(OPC.consejos===false||!P||!cfg||cfg.guion)return null
  if(cfg.jefe)return!V.includes('jefe')&&novato()?'jefe':null;if(cfg.modo==='B')return V.includes('duelo')?null:'duelo';
  if(cfg.modo==='C'&&(!V.includes('combate')||novato()&&cfg.geiser&&!V.includes('planeta')))return'planeta';return V.includes('combate')?null:'combate'}
 /* pone una en marcha. Devuelve false si no hay nada que contar */
-function empieza(id){if(G||!GUIAS[id])return false;const V=LEG.consejos=LEG.consejos||[];const ids=id==='planeta'?['planeta','combate'].filter(x=>!V.includes(x)):id==='mapa'?['mapa']:[id];
+function empieza(id){if(G||!GUIAS[id])return false;const V=LEG.consejos=LEG.consejos||[];const ids=(id==='planeta'?['planeta','combate']:[id,...(TAMBIEN[id]||[])]).filter(x=>!V.includes(x));
  const L=GUIAS[id]().filter(s=>!s.si||s.si());V.push(...ids);guardarLegado();if(!L.length)return false;
  const pelea=enPelea();if(pelea){C.guia={timer:C.timer,hab:0};C.ban=0}
  G={id,ids,L,i:0,ini:0,t:0,esc:escena,/* en estas pantallas lo de abajo hace falta: la tira de pasos va arriba */alto:id==='nave2'||id==='estacion'};CONSJ={fin:corta,esc:escena,id,guia:1,gesto:null};paso(0);return true}

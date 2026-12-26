@@ -52,11 +52,11 @@ function montaMision(){const M=C.mis;if(!M||M.est!=='espera')return;if(C.salas?C
 /* ¿retiene este objetivo el final de la oleada? (la cuota ya está, pero queda algo por hacer aquí) */
 const misionPendiente=()=>!!(C.mis&&C.mis.est==='activa'&&(C.mis.k==='sabotear'||C.mis.k==='rescatar'||C.mis.k==='proteger'));
 function ganaMision(){const M=C.mis,s=C.cfg.sector,b=C.botin,da=o=>Object.entries(o).map(([k,v])=>{v=Math.round(v*C.mult);b[k]+=v;return'+'+v+' '+RNOM[k]});let t=[];M.est='hecha';
- if(M.k==='sabotear'){t=da({piezas:4+2*s});P.amenaza=Math.max(0,P.amenaza-6);t.push('−6% PERSECUCIÓN')}
+ if(M.k==='sabotear'){t=da({repuestos:12+6*s});P.amenaza=Math.max(0,P.amenaza-6);t.push('−6% PERSECUCIÓN')}
  else if(M.k==='rescatar'){t=da({cr:18+8*s});for(const c of P.trip)c.moral=Math.min(100,c.moral+4);if(!C.cfg.prisioneros)C.cfg.prisioneros=1}
- else if(M.k==='cazar')t=da({cr:22+10*s,...(Math.random()<.35?{artefactos:1}:{piezas:3})});
- else if(M.k==='proteger')t=da({cr:16+8*s,piezas:2+s});
- else t=da({[C.cfg.botin]:C.cfg.botin==='cr'?18+8*s:7+3*s,piezas:2+s});
+ else if(M.k==='cazar')t=da({cr:22+10*s,...(Math.random()<.35?{artefactos:1}:{repuestos:9})});
+ else if(M.k==='proteger')t=da({cr:16+8*s,repuestos:6+3*s});
+ else t=da(C.cfg.botin==='repuestos'?{repuestos:14+6*s}:{cr:C.cfg.botin==='cr'?18+8*s:12+5*s,repuestos:6+3*s});
  M.premio=t.join(' · ');banner('OBJETIVO CUMPLIDO · '+M.premio,3);sfx('logro')}
 /* al acabar la última oleada (o al dejar una sala), lo que esté a medias se pierde; el carguero que siga entero cuenta como salvado */
 function cierraMision(ult){const M=C.mis;if(!M||M.k==='bodega'||M.est!=='activa'||!(ult||(C.salas&&M.k!=='cazar')))return;if(M.k==='proteger'&&C.prot&&(M.p||0)>.35)ganaMision();else M.est='perdida';C.prot=null}

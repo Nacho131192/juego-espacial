@@ -266,7 +266,7 @@ GANCHOS.push({dibujaAire(g){const e=C.en.find(o=>o.k==='insigniaH'&&o.hp>0);if(!
 /* ---------- los combates de la Antesala ---------- */
 Object.assign(CAMP_DATOS.arca.sectores[0],{
  elite:()=>({modo:'C',fondo:'antesala',oleadas:1,dur:999,en:{vigia:.4},jefe:'heraldo',botin:'cr',titulo:'El Heraldo',geiser:0}),
- combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:1,heraldom:.5},jefe:'insigniaH',botin:'chatarra',titulo:'La nave insignia de Hask',armada:1,rocas:2})});
+ combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:1,heraldom:.5},jefe:'insigniaH',botin:'repuestos',titulo:'La nave insignia de Hask',armada:1,rocas:2})});
 Object.assign(CAMP_DATOS.arca.combates,{
  mercante:()=>({en:{tir:1.4,escudero:.8,granaderoP:1,bruto:.3},titulo:'Abordaje a un carguero de la Armada'}),
  base:()=>({en:{tir:1.2,escudero:.7,granaderoP:.35,vigia:.3},titulo:'Asalto al puesto de la Armada en las ruinas',prisioneros:0}),
@@ -274,8 +274,8 @@ Object.assign(CAMP_DATOS.arca.combates,{
  pecio:()=>({en:{heraldom:1,orbe:.7,caza:.8},titulo:'Restos de leviatán ante el Arca'}),
  defensa:()=>({en:{tir:1.6,granaderoP:1},titulo:'La Armada te aborda'})});
 /* ---------- continuidad: los colonos que salvaste en el Enjambre ---------- */
-function colonosArca(msgs){if(P.sector===1&&!P.colArca&&(LEG.colonosMax||0)>0){P.colArca=1;dar(P,{combustible:2,raciones:4});P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.2));
- msgs.push('Una nave de colonos de las Colonias Caídas te espera en la Antesala: son los que salvaste del Enjambre. Te dan combustible, raciones y repuestos (+20% casco).')}}
+function colonosArca(msgs){if(P.sector===1&&!P.colArca&&(LEG.colonosMax||0)>0){P.colArca=1;dar(P,{combustible:3});P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.2));
+ msgs.push('Una nave de colonos de las Colonias Caídas te espera en la Antesala: son los que salvaste del Enjambre. Te dan 3 de combustible y te arreglan el casco (+20%).')}}
 const tsArc=CAMP_DATOS.arca.sectores[0].trasSalto;CAMP_DATOS.arca.sectores[0].trasSalto=(msgs,n)=>{tsArc(msgs,n);colonosArca(msgs)};
 /* ---------- escenas ---------- */
 Object.defineProperty(ESCENAS,'arc_inicio',{enumerable:true,configurable:true,get:()=>[
@@ -466,7 +466,7 @@ CAMP_DATOS.arca.sectores.push({n:'Los Anillos',d:'Anillos gigantes giran alreded
  mapaListo:ponPuertas,rutaVisible:rutaVisibleArc,dibujaRuta:dibujaPuerta,dibujaMapaExtra:(g,t)=>{barraLlave(g,t);dibujaGiro(g,t)},clickBloqueado:clickPuerta,
  trasSalto:(msgs,n)=>{premioPuerta(msgs,n);giroAnillos(msgs);cantoresArca(msgs)},trasGanar:trasGanarArc,
  elite:()=>({modo:'C',fondo:'anillos',oleadas:1,dur:999,en:{pir:.8,cazadorC:.3},jefe:'ojorec2',botin:'cr',titulo:'Ojo Rojo, otra vez',geiser:0}),
- combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{navecaz:.6},jefe:'cazadorJ',botin:'chatarra',titulo:'El Cazador del Comprador',rocas:2})});
+ combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{navecaz:.6},jefe:'cazadorJ',botin:'repuestos',titulo:'El Cazador del Comprador',rocas:2})});
 CAMP_DATOS.arca.escala=[1.15,1.45,1.8];
 /* los combates de cada tipo de destino, según el sector */
 Object.assign(CAMP_DATOS.arca.combates,{
@@ -538,8 +538,8 @@ function dibujaCorazon(g,l,t){if(l[4]&&l[4].puerta){dibujaPuerta(g,l,t);return}c
 function barraCorazon(g,t){barraLlave(g,t);marcasT(g,300,78,'Cerraduras · '+cerrAbiertas()+' de 3',0,3,FRAGS.map(f=>P.cerr&&P.cerr[f]?COL_FRAG[f]:0))}
 /* ---------- los combates de las cerraduras: cada uno con el eco de su campaña ---------- */
 function cfgCerr(f){const s=3;
- if(f==='zumbido')return combateDe('planeta',s,{modo:'C',fondo:'corazon',oleadas:3,dur:22,en:{bug:1.6,zangano:1,larva:.6,ariete:.4,tejedora:.3},botin:'mineral',titulo:'La cerradura del Zumbido',geiser:0,cerradura:f});
- if(f==='eco')return combateDe('pecio',s,{modo:'B',oleadas:3,dur:20,en:{pez:2.2,polipo:.6,heraldom:.4},botin:'chatarra',titulo:'La cerradura del Eco',rocas:2,cerradura:f});
+ if(f==='zumbido')return combateDe('planeta',s,{modo:'C',fondo:'corazon',oleadas:3,dur:22,en:{bug:1.6,zangano:1,larva:.6,ariete:.4,tejedora:.3},botin:'cristal',titulo:'La cerradura del Zumbido',geiser:0,cerradura:f});
+ if(f==='eco')return combateDe('pecio',s,{modo:'B',oleadas:3,dur:20,en:{pez:2.2,polipo:.6,heraldom:.4},botin:'repuestos',titulo:'La cerradura del Eco',rocas:2,cerradura:f});
  if(reflejoMedio())return combateDe('planeta',s,{modo:'C',fondo:'corazon',oleadas:1,dur:20,en:{astilla:1,prismatico:.5},botin:'cr',titulo:'La cerradura del Reflejo, medio abierta',geiser:0,cerradura:f});
  const regla=pick(Object.keys(REGLAS));
  return combateDe('planeta',s,{modo:'C',fondo:'corazon',oleadas:1,dur:regla==='sinDisparar'?30:999,regla,prueba:1,sinArmas:regla==='sinDisparar',en:{astilla:1,prismatico:.5,lente:.4},botin:'cr',mult:.6,geiser:0,
@@ -736,8 +736,8 @@ GANCHOS.push({
 /* ---------- los combates del Corazón ---------- */
 Object.assign(CAMP_DATOS.arca.sectores[2],{jefe:'guardianF',
  elite:()=>({modo:'C',fondo:'corazon',oleadas:1,dur:999,en:{granaderoP:.3,tir:.3},jefe:'haskarm',vidaJefe:1.25,botin:'cr',titulo:'Hask, con armadura precursora',geiser:0}),
- combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{heraldom:.4},jefe:'guardianF',botin:'chatarra',titulo:'El Guardián del Arca'}),
- jefe2:()=>({modo:'C',fondo:'corazon',oleadas:1,dur:999,en:{bug:.2},jefe:'guardianP',botin:'mineral',titulo:'El Guardián, ante la puerta',geiser:0})});
+ combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{heraldom:.4},jefe:'guardianF',botin:'repuestos',titulo:'El Guardián del Arca'}),
+ jefe2:()=>({modo:'C',fondo:'corazon',oleadas:1,dur:999,en:{bug:.2},jefe:'guardianP',botin:'cristal',titulo:'El Guardián, ante la puerta',geiser:0})});
 /* al vencer a Hask, se retira (y la llave gana su carga) */
 const tgCor=CAMP_DATOS.arca.sectores[2].trasGanar;CAMP_DATOS.arca.sectores[2].trasGanar=(n,r)=>{tgCor(n,r);if(n&&n.tipo==='elite')nota('Hask se retira, herido, arrastrando la armadura: «Esto no ha terminado, capitán».')};
 /* ---------- escenas ---------- */

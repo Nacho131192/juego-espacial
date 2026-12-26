@@ -102,11 +102,16 @@ body{background:#000}
 
 /* ================= BARRA DE RECURSOS ================= */
 .barra-rec{background:var(--n);border:0}
-.barra-rec .etq{padding:0 .1cqw 0 .9cqw}.barra-rec .etq::before{background:var(--ce);width:.42cqw;top:8%;bottom:8%}
-.barra-rec .etq b,.barra-rec .vitales b{font-size:max(1.85cqw,13px);line-height:1;color:#fff!important}
-.barra-rec .lbl{font-size:max(.95cqw,8.5px)}
-.barra-rec .sector{font:400 max(1.6cqw,12px)/1 "Jersey 10",sans-serif!important;color:#fff!important;filter:none!important}
-.barra-rec .vitales .lbl{display:flex;align-items:baseline;gap:.4cqw}
+.barra-rec .lbl{font-size:max(1.05cqw,10px)}
+/* lo que llevas: dibujo y cifra; el combustible, como un depósito. Toda la tira es un botón que explica cada recurso */
+#ui button.rec-lista{all:unset;box-sizing:border-box;height:100%;display:flex;align-items:center;gap:2.7cqw;cursor:pointer;padding:0 .6cqw}#ui button.rec-lista:is(:hover,:focus-visible){background:#1b1626}#ui button.rec-lista:focus-visible{box-shadow:inset 0 0 0 .2cqw var(--y)}
+.barra-rec .rcu{display:flex;align-items:center;gap:.7cqw;white-space:nowrap}.barra-rec .rcu canvas{height:max(2.7cqw,19px);width:auto;image-rendering:pixelated;display:block}
+.barra-rec .rcu b{font:400 max(2.7cqw,18px)/1 "Jersey 10",sans-serif;color:#fff}.barra-rec .rcu.cero{opacity:.5}.barra-rec .rcu.poco b,.barra-rec .rcu.poco .lbl{color:#ff8a5c!important}
+.barra-rec .rayas{display:flex;gap:max(.3cqw,2px)}.barra-rec .rayas i{width:max(1cqw,7px);height:max(2.2cqw,16px);background:var(--n3);transform:skewX(-14deg)}.barra-rec .rayas i.on{background:#ff9a3c}.barra-rec .poco .rayas i.on{background:#ff5a1f}
+.barra-rec .vitales{gap:2cqw}.barra-rec .vitales .rcu b{font-size:max(2.1cqw,15px)}
+/* el panel que se abre al tocarla */
+#ui .modal.lleva{width:min(60cqw,94%)}#ui .lleva-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8cqw 1.6cqw}#ui .lleva-l .item{align-items:start}#ui .lleva-l b{font:400 max(2.2cqw,16px)/1 "Jersey 10",sans-serif}
+#ui .lleva-l .nota{display:grid;grid-template-columns:4.9em minmax(0,1fr);gap:.4em}#ui .lleva-l .nota i{font-style:normal;color:var(--y);font-weight:600}
 
 /* ================= NAVE, HANGAR, TRIPULACIÓN Y CAPITÁN ================= */
 #ui .nv-lado,#ui .leg-lado{background:var(--n1);border:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 1.6cqw),calc(100% - 1.6cqw) 100%,0 100%)}
@@ -205,7 +210,7 @@ body.calma .hud .peligro .yo{animation:none}
 .est-dice.globo::before{content:"";position:absolute;left:46%;bottom:calc(100% - .1cqw);border:solid transparent;border-width:0 .4cqw 1.7cqw 1.7cqw;border-bottom-color:#fff;filter:drop-shadow(0 max(-.32cqw,-2px) 0 #000)}
 #ui .globo p{color:#000;font:400 max(1.85cqw,13px)/1.05 "Jersey 10",sans-serif;margin:0;text-shadow:none}#ui .globo .lbl{display:block;margin-top:.45cqw;color:#5a5268;font-size:max(1cqw,9px)}
 #ui .est-lado{padding:6cqw 0 0;margin-left:-3.4cqw;position:relative;z-index:1}
-#ui .est-lado .est-fila{padding:0 1.8cqw 0 3cqw}#ui .est-lado .tabs{padding:0 1.8cqw 0 1.6cqw}#ui .est-lado .cuerpo{padding-right:1.8cqw}
+#ui .est-lado .est-fila{padding:0 1.8cqw 0 3cqw}#ui .est-lado .tabs{padding:0 1.8cqw 0 1.6cqw}#ui .vista.est .tabs{gap:0;flex-wrap:nowrap;justify-content:space-between}#ui .vista.est .tabs button{white-space:nowrap}#ui .est-lado .cuerpo{padding-right:1.8cqw}
 #ui .est-lado .est-fila .lbl{font-size:max(1.1cqw,10px)}
 /* dos botones: debajo, a lo ancho, y el texto respira */
 #ui .item.dos{grid-template-columns:auto minmax(0,1fr)}#ui .item.dos>.fila{grid-column:1/3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6cqw}#ui .item.dos>.fila button{white-space:nowrap;padding-left:.8cqw;padding-right:.8cqw}
@@ -511,6 +516,12 @@ body.senala .banda :is([data-b],.bn-palanca):not(.senalado):not(.senalado *){opa
  .rd-lado{bottom:8cqw}.rd-cartel{height:45cqw}
  .rt-lista .rt-j{display:none}.rt-lista li{grid-template-columns:24px minmax(0,1fr) 34px 48px}
  .rd-quien .tenue i{display:none}}
+
+/* en móviles pequeños la barra es más baja que un dedo: el botón sobresale por debajo */
+@container (max-width:727px){#ui button.rec-lista{align-self:flex-start;align-items:flex-start;height:32px;padding-top:calc(2.2cqw - 9.5px)}}
+@container (max-width:900px){.barra-rec .rec-lista{gap:2.4cqw}#ui .modal.lleva{width:min(92cqw,96%)}#ui .lleva-l{gap:.5cqw 1.2cqw}#ui .lleva-l .item{padding-top:.3cqw;padding-bottom:.3cqw}}
+#ui .arma-r .nota b{color:#6ce39a}#ui .item.arma-r>.fila{grid-template-columns:repeat(2,minmax(0,1fr))}#ui .item.arma-r>.fila>:only-child{grid-column:1/3}
+@container (max-width:900px){#ui .item.arma-r>.fila{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}#ui .item.arma-r>.fila button{padding-left:.3cqw;padding-right:.3cqw}}#ui .arma-r button canvas{height:1.15em;width:auto;vertical-align:-.2em;image-rendering:pixelated}
 
 /* ================= LA GUÍA PASO A PASO (js/guia.js) =================
    Una cinta amarilla dice qué hacer, un aro lo señala y una tira abajo cuenta los pasos. Fuera del combate, lo demás se oscurece. */

@@ -149,21 +149,14 @@ body.txt-grande .np .pie .tecla .k2{display:none}
 .mapa{position:absolute;inset:0;pointer-events:none}
 .mapa>*{pointer-events:auto}
 .barra-rec{position:absolute;left:0;right:0;top:0;height:4.4cqw;padding:0 1.9cqw;display:flex;align-items:center;gap:.78cqw;border-width:0 0 1px;z-index:2}
-.barra-rec .sector{font-size:max(.86cqw,8px);margin-right:.94cqw}.barra-rec .lbl{white-space:nowrap}.barra-rec>*{flex:none}.barra-rec .sector{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.barra-rec .corto{display:none}.barra-rec i{font-style:normal}
-@container (max-width:1100px){.barra-rec .sector{display:none}}
-/* móviles pequeños: los recursos, abreviados */
-@container (max-width:640px){.barra-rec .largo{display:none}.barra-rec .corto{display:inline}}
-@container (max-width:720px){body.txt-grande .barra-rec .largo{display:none}body.txt-grande .barra-rec .corto{display:inline}}
-.barra-rec .etq b{font-family:"Jersey 10",sans-serif;font-weight:400;font-size:max(1.5cqw,12px);letter-spacing:0}
+.barra-rec .lbl{white-space:nowrap}.barra-rec>*{flex:none}
 .barra-rec .vitales{margin-left:auto;display:flex;gap:1.4cqw}
-.barra-rec .vitales b{font-family:"Jersey 10",sans-serif;font-weight:400;font-size:max(1.5cqw,12px);letter-spacing:0}
 /* el marco deja ver la carta (lienzo) y tapa el resto de la pantalla */
 #ui button.diario{flex:1;min-width:0;height:max(3.6cqw,32px);min-height:0;padding:.4cqw;cursor:pointer;color:inherit;font:inherit;text-align:left}
 #ui button.diario .crt{display:flex;align-items:center;gap:.8cqw;padding:0 .94cqw}
 .diario .ult{font-size:max(1.02cqw,10px);color:#c9c3b7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @container (max-width:900px){
- .barra-rec{gap:.5cqw;padding:0 1cqw}.barra-rec .sector{display:none}
+ .barra-rec{gap:.5cqw;padding:0 1cqw}
  .consola-mapa{gap:.6cqw;padding:0 1cqw}
 }
 #ui>.mapa{pointer-events:none}

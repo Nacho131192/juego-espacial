@@ -10,6 +10,7 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 - En móvil: juega en horizontal; pon el dedo en cualquier parte y arrástralo (mando virtual). La pausa está arriba a la derecha y el botón de la habilidad, abajo a la derecha (en los móviles alargados, en las bandas de los lados). En el título hay «Pantalla completa».
 - Habilidad especial: Espacio (o el botón redondo en móvil).
 - Pausa: Esc.
+- Cuatro recursos: **créditos** (abordajes; para comprar, contratar y pagar los sueldos), **repuestos** (duelos de naves; para la nave, los cazas y el casco), **artefactos** (uno en cada planeta y otro por lugarteniente; suben de rango el arma que elijas, en las estaciones) y **combustible** (se compra; cada salto gasta). Al tocar la barra de arriba se explica cada uno.
 - La primera partida ofrece un prólogo guiado. La primera vez que se llega a la carta, a una estación o a la nave, una guía enseña qué hacer paso a paso; a quien se salta el prólogo, también en su primer combate a pie, duelo, planeta y jefe. Se puede saltar, repetir o desactivar en Opciones.
 - La partida se guarda sola en el navegador (localStorage).
 - Con una cuenta (botón «Entrar o crear cuenta» en el título) también se guarda en Supabase y se sincroniza entre dispositivos. Ver `../supabase/README.md`.

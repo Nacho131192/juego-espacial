@@ -123,20 +123,20 @@ const COMBOS=[
 
 /* ---------- nave ---------- */
 const RANURAS=[
- {k:'canon',n:'Cañón de proa',ef:['','Láser simple','Láser pesado: +2 daño','Triple cañón'],cost:[0,0,[150,15],[210,23]]},
- {k:'torretas',n:'Torretas laterales',ef:['Sin torretas','1 torreta automática','2 torretas automáticas'],cost:[[130,12],[150,18]]},
- {k:'motor',n:'Motor',ef:['','Motor estándar','Postquemador: más velocidad','Motor de fusión: mucha más velocidad'],cost:[0,0,[120,10],[180,19]]},
- {k:'escudo',n:'Escudo deflector',ef:['Sin escudo','Bloquea un golpe, recarga en 8 s','Recarga en 6 s','Recarga en 4 s'],cost:[[120,12],[220,22],[240,26]]},
- {k:'blindaje',n:'Blindaje de casco',ef:['Casco básico','Placas laterales: +15 casco','Placas con ribete dorado: +30 casco'],cost:[[110,15],[175,23]]},
- {k:'garfio',n:'Garfio de abordaje',ef:['Sin garfio','La persecución avanza menos y ganas piezas extra en los abordajes'],cost:[[160,20]]}
+ {k:'canon',n:'Cañón de proa',ef:['','Láser simple','Láser pesado: +2 daño','Triple cañón'],cost:[0,0,[150,45],[210,69]]},
+ {k:'torretas',n:'Torretas laterales',ef:['Sin torretas','1 torreta automática','2 torretas automáticas'],cost:[[130,36],[150,54]]},
+ {k:'motor',n:'Motor',ef:['','Motor estándar','Postquemador: más velocidad','Motor de fusión: mucha más velocidad'],cost:[0,0,[120,30],[180,57]]},
+ {k:'escudo',n:'Escudo deflector',ef:['Sin escudo','Bloquea un golpe, recarga en 8 s','Recarga en 6 s','Recarga en 4 s'],cost:[[120,36],[220,66],[240,78]]},
+ {k:'blindaje',n:'Blindaje de casco',ef:['Casco básico','Placas laterales: +15 casco','Placas con ribete dorado: +30 casco'],cost:[[110,45],[175,69]]},
+ {k:'garfio',n:'Garfio de abordaje',ef:['Sin garfio','La persecución avanza menos y ganas repuestos extra en los abordajes'],cost:[[160,60]]}
 ];
 const SALAS=[
- {k:'camarotes',n:'Camarotes',ef:['','3 tripulantes','5 tripulantes','7 tripulantes'],cost:[0,0,[100,10],[150,17]]},
- {k:'esclusa',n:'Esclusa de abordaje',ef:['','1 tripulante te acompaña','2 tripulantes te acompañan','3 tripulantes te acompañan'],cost:[0,0,[140,14],[195,21]]},
- {k:'armeria',n:'Armería',ef:['','2 armas a la vez','3 armas a la vez','4 armas a la vez'],cost:[0,0,[150,16],[195,23]]},
- {k:'bodega',n:'Bodega',ef:['','Botín normal','Botín +20%','Botín +40%'],cost:[0,0,[90,10],[135,15]]},
- {k:'enfermeria',n:'Enfermería',ef:['Sin enfermería','Curas 30% de vida tras cada combate','Curas toda la vida y las heridas'],cost:[[80,8],[120,14]]},
- {k:'puente',n:'Puente',ef:['','Persecución normal','Persecución −25%','Persecución −50%'],cost:[0,0,[110,10],[165,17]]}
+ {k:'camarotes',n:'Camarotes',ef:['','3 tripulantes','5 tripulantes','7 tripulantes'],cost:[0,0,[100,30],[150,51]]},
+ {k:'esclusa',n:'Esclusa de abordaje',ef:['','1 tripulante te acompaña','2 tripulantes te acompañan','3 tripulantes te acompañan'],cost:[0,0,[140,42],[195,63]]},
+ {k:'armeria',n:'Armería',ef:['','2 armas a la vez','3 armas a la vez','4 armas a la vez'],cost:[0,0,[150,48],[195,69]]},
+ {k:'bodega',n:'Bodega',ef:['','Botín normal','Botín +20%','Botín +40%'],cost:[0,0,[90,30],[135,45]]},
+ {k:'enfermeria',n:'Enfermería',ef:['Sin enfermería','Curas 30% de vida tras cada combate','Curas toda la vida y las heridas'],cost:[[80,24],[120,42]]},
+ {k:'puente',n:'Puente',ef:['','Persecución normal','Persecución −25%','Persecución −50%'],cost:[0,0,[110,30],[165,51]]}
 ];
 const cascoMax=P=>40+stNave(P).Casco*15+P.nave.up.blindaje*15+((P.nave.cst||{}).casco||0);
 const capTrip=P=>P.reto==='solitario'?0:[0,3,5,7][P.nave.salas.camarotes];
@@ -180,18 +180,18 @@ const SECTORES=[
   elite:()=>({modo:'A',fondo:'base',oleadas:1,dur:999,en:{pir:3},jefe:'brasa',botin:'cr',titulo:'Madre Brasa'}),
   combJefe:()=>({modo:'A',fondo:'base',oleadas:1,dur:999,en:{pir:3,tir:1},jefe:'ojo',botin:'cr',titulo:'Ojo Rojo'})},
  {n:'Nebulosa del Velo',d:'Hielo, niebla iónica y algo que anida en los planetas.',planeta:'hielo',pc:['#6a9ac8','#4a7aa8','#9ac8e8'],jefe:'reina',esp:2,
-  elite:(s,sec)=>({modo:'C',fondo:sec.planeta,oleadas:1,dur:999,en:{larva:2,bug:1},jefe:'escarcha',botin:'mineral',titulo:'Escarcha',geiser:1}),
-  combJefe:(s,sec)=>({modo:'C',fondo:sec.planeta,oleadas:1,dur:999,en:{bug:1},jefe:'reina',botin:'mineral',titulo:'La Reina del Enjambre',geiser:1})},
+  elite:(s,sec)=>({modo:'C',fondo:sec.planeta,oleadas:1,dur:999,en:{larva:2,bug:1},jefe:'escarcha',botin:'cristal',titulo:'Escarcha',geiser:1}),
+  combJefe:(s,sec)=>({modo:'C',fondo:sec.planeta,oleadas:1,dur:999,en:{bug:1},jefe:'reina',botin:'cristal',titulo:'La Reina del Enjambre',geiser:1})},
  {n:'Frontera de la Armada',d:'Patrullas, minas y el Acorazado del Almirante.',planeta:'selva',pc:['#5a9a5a','#3a7a4a','#8ac87a'],jefe:'acorazado',esp:3,
-  elite:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:2,kami:1},jefe:'centinela',botin:'chatarra',titulo:'Corbeta Centinela',rocas:3}),
-  combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:2,caza2:1},jefe:'acorazado',botin:'chatarra',titulo:'El Acorazado del Almirante',rocas:2})}
+  elite:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:2,kami:1},jefe:'centinela',botin:'repuestos',titulo:'Corbeta Centinela',rocas:3}),
+  combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:2,caza2:1},jefe:'acorazado',botin:'repuestos',titulo:'El Acorazado del Almirante',rocas:2})}
 ];
 const TIPOS={
  estacion:{n:'Estación libre',t:'TIENDA',col:'#5ce1ff',d:'Comercio, reparaciones, contratar tripulación y curar heridas.'},
- mercante:{n:'Carguero mercante',t:'ABORDAJE',col:'#ffd34d',d:'Abordaje a pie. Créditos y piezas. Pocos guardias.'},
- pecio:{n:'Pecio a la deriva',t:'LIMPIEZA',col:'#9aa3d4',d:'Duelo de naves entre restos. Chatarra y piezas.'},
+ mercante:{n:'Carguero mercante',t:'ABORDAJE',col:'#ffd34d',d:'Abordaje a pie. Da créditos. Pocos guardias.'},
+ pecio:{n:'Pecio a la deriva',t:'LIMPIEZA',col:'#9aa3d4',d:'Duelo de naves entre restos. Da repuestos.'},
  caido:{n:'Tu nave hundida',t:'TU PECIO',col:'#c8a860',d:'Los restos de tu nave anterior. Parte de su botín sigue a bordo.'},
- planeta:{n:'Planeta',t:'DESEMBARCO',col:'#ff9a3c',d:'Desembarco. Mineral y artefactos. Fauna hostil.'},
+ planeta:{n:'Planeta',t:'DESEMBARCO',col:'#ff9a3c',d:'Desembarco. Da un artefacto y algunos créditos. Fauna hostil.'},
  base:{n:'Base pirata',t:'ASALTO',col:'#ff4d6d',d:'Asalto difícil. Mucho botín y prisioneros.'},
  evento:{n:'Señal desconocida',t:'EVENTO',col:'#b07bff',d:'Algo pasa ahí. No se sabe qué.'},
  jefe:{n:'Jefe del sector',t:'JEFE',col:'#ff4d6d',d:'El final del sector. Si ganas, saltas al siguiente.'},
@@ -208,11 +208,11 @@ function combateDe(tipo,s,extra={}){
  const C={
   mercante:{modo:'A',fondo:'cubierta',oleadas:3,dur:20,en:{pir:3,dron:1,tir:s>1?1:.4,escudero:s>1?.8:.3,kami:s>2?.6:0,granadero:s>1?.6:.35,franco:s>1?.5:0},botin:'cr',titulo:'Abordaje al carguero',obj:1,salas:['bodega','maquinas','puente']},
   base:{modo:'A',fondo:'base',oleadas:4,dur:22,en:{pir:3,tir:2,bruto:s>1?1:.5,dron:1,escudero:1,cura:.5,kami:s>1?.6:0,granadero:.6,franco:s>1?.6:0},botin:'cr',titulo:'Asalto a la base pirata',cuota:.85,mult:1.6,prisioneros:1,salas:['hangar','pasillo','maquinas','puente']},
-  pecio:{modo:'B',fondo:'espacio',oleadas:3,dur:20,en:{caza:2,caza2:1,minador:s>1?.6:.2,kami:.4,fragata:s>2?.3:0,bombardero:s>1?.3:0},botin:'chatarra',titulo:'Limpieza del pecio',rocas:5},
-  planeta:{modo:'C',fondo:sec.planeta,oleadas:3,dur:20,en:{bug:4,dron:s>1?1:0,nodriza:s>1?.7:.3,larva:s>1?.9:.5,escupidor:s>1?.8:.5,excavador:s>1?.6:0},botin:'mineral',titulo:'Desembarco planetario',geiser:1},
-  emboscada:{modo:'B',fondo:'nebulosa',oleadas:2,dur:20,en:{caza:2,caza2:2,minador:.5,kami:s>1?.6:.2,fragata:s>1?.5:0,bombardero:s>1?.35:0},botin:'chatarra',titulo:'¡Emboscada!',rocas:3,...(em?em(s,sec):{})},
+  pecio:{modo:'B',fondo:'espacio',oleadas:3,dur:20,en:{caza:2,caza2:1,minador:s>1?.6:.2,kami:.4,fragata:s>2?.3:0,bombardero:s>1?.3:0},botin:'repuestos',titulo:'Limpieza del pecio',rocas:5},
+  planeta:{modo:'C',fondo:sec.planeta,oleadas:3,dur:20,en:{bug:4,dron:s>1?1:0,nodriza:s>1?.7:.3,larva:s>1?.9:.5,escupidor:s>1?.8:.5,excavador:s>1?.6:0},botin:'cristal',titulo:'Desembarco planetario',geiser:1},
+  emboscada:{modo:'B',fondo:'nebulosa',oleadas:2,dur:20,en:{caza:2,caza2:2,minador:.5,kami:s>1?.6:.2,fragata:s>1?.5:0,bombardero:s>1?.35:0},botin:'repuestos',titulo:'¡Emboscada!',rocas:3,...(em?em(s,sec):{})},
   elite:sec.elite(s,sec),
-  patrulla:{modo:'B',fondo:'nebulosa',oleadas:2,dur:20,en:{caza:2,caza2:2,kami:s>1?.4:0,fragata:s>1?.4:0,reparador:s>1?.6:.3},botin:'chatarra',titulo:'Patrulla de la Armada',rocas:2},
+  patrulla:{modo:'B',fondo:'nebulosa',oleadas:2,dur:20,en:{caza:2,caza2:2,kami:s>1?.4:0,fragata:s>1?.4:0,reparador:s>1?.6:.3},botin:'repuestos',titulo:'Patrulla de la Armada',rocas:2},
   defensa:{modo:'A',fondo:'propia',oleadas:2,dur:18,en:{pir:3,tir:1},botin:'cr',titulo:'Defiende tu nave'},
   jefe:sec.combJefe(s,sec),
   jefe2:sec.jefe2?sec.jefe2(s,sec):null
@@ -229,12 +229,12 @@ const EVENTOS=[
   {t:'Acercarse a ayudar',ef:P=>Math.random()<.55?(dar(P,{cr:40+rnd(40)}),cambiaRep(P,'mercantes',5),'Eran comerciantes. Te pagan con lo que llevan.'):{combate:'emboscada',txt:'¡Era una trampa pirata!'}},
   {t:'Seguir de largo',ef:()=>'Te alejas. La señal se apaga al rato.'}]},
  {id:'mercader',t:'Mercader ambulante',d:'Un viejo carguero ofrece trueques.',op:[
-  {t:'Cambiar 10 mineral por 3 combustible',si:P=>P.rec.mineral>=10,ef:P=>(dar(P,{mineral:-10,combustible:3}),'Trato hecho.')},
-  {t:'Comprar 6 raciones por 20 créditos',si:P=>P.rec.cr>=20,ef:P=>(dar(P,{cr:-20,raciones:6}),'La comida huele raro, pero alimenta.')},
+  {t:'Cambiar 25 repuestos por 3 combustible',si:P=>P.rec.repuestos>=25,ef:P=>(dar(P,{repuestos:-25,combustible:3}),'Trato hecho.')},
+  {t:'Invitar a cenar a la tripulación (20 créditos)',si:P=>P.rec.cr>=20,ef:P=>(dar(P,{cr:-20}),moral(P,8),'La comida huele raro, pero nadie deja nada. La tripulación lo agradece.')},
   {t:'Despedirse',ef:()=>'El mercader se encoge de hombros.'}]},
  {id:'patrulla',t:'Patrulla de la Armada',d:'Una corbeta de la Armada te ordena detenerte para una inspección.',op:[
   {t:'Pagar la "tasa" (50 créditos)',si:P=>P.rec.cr>=50,ef:P=>(dar(P,{cr:-50}),cambiaRep(P,'armada',5),'Te dejan pasar con una sonrisa.')},
-  {t:'Dejarse inspeccionar',si:P=>P.rep.armada>=0,ef:P=>Math.random()<.6?(cambiaRep(P,'armada',5),dar(P,{combustible:1}),'Todo en orden. Hasta te regalan combustible.'):(dar(P,{piezas:-Math.min(P.rec.piezas,8)}),'Requisan parte de tus piezas.')},
+  {t:'Dejarse inspeccionar',si:P=>P.rep.armada>=0,ef:P=>Math.random()<.6?(cambiaRep(P,'armada',5),dar(P,{combustible:1}),'Todo en orden. Hasta te regalan combustible.'):(dar(P,{repuestos:-Math.min(P.rec.repuestos,24)}),'Requisan parte de tus repuestos.')},
   {t:'Huir a toda máquina',ef:P=>{cambiaRep(P,'armada',-10);return{combate:'emboscada',txt:'La corbeta abre fuego.'}}}]},
  {id:'capsula',t:'Cápsula de prisioneros',d:'Una cápsula de escape con prisioneros de los piratas, medio congelados.',op:[
   {t:'Reclutar a uno',si:P=>P.trip.length<capTrip(P),ef:P=>{const c=nuevoTrip(P,null,25);return c.n+' se une a la tripulación, aunque no confía en ti.'}},
@@ -244,7 +244,7 @@ const EVENTOS=[
   {t:'Atravesarla',ef:P=>{const d=(8+rnd(10))*danoTormenta();P.nave.casco=Math.max(1,P.nave.casco-d);return'El casco cruje: −'+d+' casco.'}},
   {t:'Rodearla (−1 combustible)',si:P=>P.rec.combustible>=1,ef:P=>(dar(P,{combustible:-1}),'Rodeas la tormenta sin daños.')}]},
  {id:'cofre',t:'Contenedor a la deriva',d:'Un contenedor sellado flota entre restos.',op:[
-  {t:'Abrirlo',ef:P=>{if(Math.random()<.65){const c=40+rnd(50),p=4+rnd(8);dar(P,{cr:c,piezas:p});return'Dentro hay '+c+' créditos y '+p+' piezas.'}const d=10;P.nave.casco=Math.max(1,P.nave.casco-d);return'¡Estaba minado! −'+d+' casco.'}},
+  {t:'Abrirlo',ef:P=>{if(Math.random()<.65){const c=40+rnd(50),p=12+rnd(24);dar(P,{cr:c,repuestos:p});return'Dentro hay '+c+' créditos y '+p+' repuestos.'}const d=10;P.nave.casco=Math.max(1,P.nave.casco-d);return'¡Estaba minado! −'+d+' casco.'}},
   {t:'Remolcarlo y venderlo',ef:P=>(dar(P,{cr:25}),'Lo vendes sin abrir por 25 créditos.')}]},
  {id:'taberna',t:'Taberna del asteroide',d:'Un antro excavado en la roca. Música, humo y apuestas.',op:[
   {t:'Apostar 30 créditos',si:P=>P.rec.cr>=30,ef:P=>Math.random()<.48?(dar(P,{cr:40}),'¡Ganas! +40 créditos.'):(dar(P,{cr:-30}),'Pierdes. La casa siempre gana.')},
@@ -254,17 +254,17 @@ const EVENTOS=[
   {t:'Pagarles un extra (40 créditos)',si:P=>P.rec.cr>=40,ef:P=>(dar(P,{cr:-40}),moral(P,20),'El dinero calma los ánimos.')},
   {t:'Arenga del capitán',ef:P=>Math.random()<.5?(moral(P,15),'Tu discurso les convence. +moral.'):(moral(P,-10),'Nadie se lo cree. −moral.')},
   {t:'Mano dura',ef:P=>{const c=[...P.trip].sort((a,b)=>a.moral-b.moral)[0];P.trip=P.trip.filter(x=>x!==c);moral(P,5);return c.n+' acaba en una cápsula de escape. El resto obedece.'}}]},
- {id:'contrab',t:'Contrabandistas',d:'Una nave sin bandera ofrece piezas a buen precio.',op:[
-  {t:'Comprar 10 piezas por 35 créditos',si:P=>P.rec.cr>=35,ef:P=>(dar(P,{cr:-35,piezas:10}),'Piezas de dudosa procedencia, pero funcionan.')},
+ {id:'contrab',t:'Contrabandistas',d:'Una nave sin bandera ofrece repuestos a buen precio.',op:[
+  {t:'Comprar 40 repuestos por 35 créditos',si:P=>P.rec.cr>=35,ef:P=>(dar(P,{cr:-35,repuestos:40}),'De dudosa procedencia, pero funcionan.')},
   {t:'Robarles la carga',ef:P=>{cambiaRep(P,'piratas',-5);return{combate:'mercante',txt:'¡Al abordaje!'}}},
   {t:'Ignorarlos',ef:()=>'Cada uno a lo suyo.'}]},
  {id:'anomalia',t:'Anomalía gravitatoria',d:'Los sensores detectan una lectura imposible.',op:[
-  {t:'Investigar',ef:P=>Math.random()<.6?(dar(P,{mineral:8+rnd(8),artefactos:1}),'Encuentras un artefacto antiguo y mineral.'):(dar(P,{combustible:-Math.min(P.rec.combustible,2)}),'La anomalía te escupe lejos: −2 combustible.')},
+  {t:'Investigar',ef:P=>Math.random()<.6?(dar(P,{cr:25+rnd(20),artefactos:1}),'Encuentras un artefacto antiguo y cristales que valen dinero.'):(dar(P,{combustible:-Math.min(P.rec.combustible,2)}),'La anomalía te escupe lejos: −2 combustible.')},
   {t:'Mantener la distancia',ef:()=>'Mejor no tentar a la suerte.'}]},
  {id:'taller',t:'Taller abandonado',d:'Una estación de reparaciones sin nadie dentro. Las máquinas aún funcionan.',op:[
   {t:'Reparar el casco',ef:P=>{const m=cascoMax(P),c=Math.round(m*.35);P.nave.casco=Math.min(m,P.nave.casco+c);return'+'+c+' casco.'}},
   {t:'Reparar los cazas',ef:P=>{P.flota.forEach(f=>f.hp=fmax(f));return'Todos tus cazas quedan como nuevos.'}},
-  {t:'Desmontar piezas',ef:P=>(dar(P,{piezas:10,chatarra:20}),'+10 piezas y +20 chatarra.')}]},
+  {t:'Desmontar piezas',ef:P=>(dar(P,{repuestos:50}),'+50 repuestos.')}]},
  {id:'abordado',camp:'ojorojo',t:'¡Te abordan!',d:'Piratas de Ojo Rojo se han enganchado a tu casco y entran por la esclusa.',op:[
   {t:'Defender la nave',ef:()=>({combate:'defensa',txt:'¡Todos a sus puestos!'})},
   {t:'Sellar la bodega y entregar parte del botín',ef:P=>{const c=Math.round(P.rec.cr*.25);dar(P,{cr:-c});return'Se llevan '+c+' créditos y se marchan.'}}]},
@@ -273,7 +273,7 @@ const EVENTOS=[
     gana: lo que pasa si se vence el combate del evento */
  {id:'nv_morsa',nave:'morsa',u:1,t:'Mina helada abandonada',d:'Un rompehielos minero sigue amarrado a un asteroide de hielo. La mina se abandonó con prisa, y algo rasca las paredes por dentro.',op:[
   {t:'Entrar a por los planos del rompehielos',ef:()=>({combate:'mercante',txt:'Algo vive en la mina.',gana:()=>rebajaNave('morsa')})},
-  {t:'Desguazar el exterior (+20 chatarra)',ef:P=>(dar(P,{chatarra:20}),'Arrancas lo que puedes sin entrar.')},
+  {t:'Desguazar el exterior (+20 repuestos)',ef:P=>(dar(P,{repuestos:20}),'Arrancas lo que puedes sin entrar.')},
   {t:'Seguir rumbo',ef:()=>'Hay cosas que mejor no despertar.'}]},
  {id:'nv_bandera',nave:'bandera',u:1,t:'La insignia de la Hermandad',d:'Un emisario de la Hermandad de la Bandera Negra te reconoce: el traidor de Ojo Rojo. Su nave insignia está atracada cerca, con media tripulación de permiso.',op:[
   {t:'Asaltar la insignia y robar sus cartas',ef:P=>(cambiaRep(P,'piratas',-10),{combate:'base',txt:'¡A por la Bandera Negra!',gana:()=>rebajaNave('bandera')})},
@@ -281,7 +281,7 @@ const EVENTOS=[
   {t:'Negarlo todo y marcharse',ef:()=>'El emisario apunta tu nombre en una libreta negra.'}]},
  {id:'nv_samaritana',nave:'samaritana',u:1,t:'Nave hospital perseguida',d:'Una nave hospital blanca pide auxilio. Su capitana desertó de la Orden Peregrina para curar a cualquiera, y los Cantores la quieren de vuelta.',op:[
   {t:'Defenderla de los Cantores',ef:()=>({combate:'emboscada',txt:'Las naves de la Orden abren fuego.',gana:P=>(moral(P,10),rebajaNave('samaritana'))})},
-  {t:'Darle 3 raciones y seguir',si:P=>P.rec.raciones>=3,ef:P=>(dar(P,{raciones:-3}),moral(P,8),'La capitana os bendice a todos, aunque ya no crea en nada.')},
+  {t:'Darle comida y seguir (10 créditos)',si:P=>P.rec.cr>=10,ef:P=>(dar(P,{cr:-10}),moral(P,8),'La capitana os bendice a todos, aunque ya no crea en nada.')},
   {t:'No meterse en asuntos de la Orden',ef:()=>'Su señal de auxilio se apaga a tu espalda.'}]},
  {id:'nv_sombra',nave:'sombra',u:1,t:'Eco fantasma',d:'El radar marca una nave que no está. Una baliza de la Armada repite: «Prototipo furtivo perdido en maniobras. Recompensa a quien lo devuelva».',op:[
   {t:'Rastrear su estela (−2 combustible)',si:P=>P.rec.combustible>=2,ef:P=>(dar(P,{combustible:-2}),'Encuentras el prototipo a la deriva y copias sus planos antes de soltarlo. '+rebajaNave('sombra'))},
@@ -289,10 +289,10 @@ const EVENTOS=[
   {t:'Ignorar el eco',ef:()=>'Lo que no se ve, no existe.'}]},
  {id:'nv_colmena',nave:'colmena',u:1,t:'Subasta de chatarra militar',d:'La Armada subasta por piezas un portacazas dado de baja. Los planos de su cubierta de vuelo valen oro para cualquier hangar.',op:[
   {t:'Pujar por los planos (80 créditos)',si:P=>P.rec.cr>=80,ef:P=>(dar(P,{cr:-80}),'Nadie más puja: los militares no saben lo que venden. '+rebajaNave('colmena'))},
-  {t:'Comprar piezas sueltas (30 créditos, +10 piezas)',si:P=>P.rec.cr>=30,ef:P=>(dar(P,{cr:-30,piezas:10}),'Te llevas una caja de repuestos de hangar.')},
+  {t:'Comprar piezas sueltas (30 créditos, +35 repuestos)',si:P=>P.rec.cr>=30,ef:P=>(dar(P,{cr:-30,repuestos:35}),'Te llevas una caja de repuestos de hangar.')},
   {t:'Marcharse',ef:()=>'El subastador ya vende la siguiente pieza.'}]},
  {id:'nv_remiendo',nave:'remiendo',u:1,t:'Cascos soldados',d:'Tres naves soldadas a medias flotan juntas. En una de las placas hay una marca grabada que nadie sabe leer.',op:[
-  {t:'Estudiar las soldaduras (−15 chatarra)',si:P=>P.rec.chatarra>=15,ef:P=>(dar(P,{chatarra:-15}),'Entiendes cómo las unieron. '+rebajaNave('remiendo'))},
+  {t:'Estudiar las soldaduras (−15 repuestos)',si:P=>P.rec.repuestos>=15,ef:P=>(dar(P,{repuestos:-15}),'Entiendes cómo las unieron. '+rebajaNave('remiendo'))},
   {t:'Arrancar la placa de la marca (+1 artefacto)',ef:P=>(dar(P,{artefactos:1}),'La placa está fría al tacto. La Carta del Vacío vibra un instante.')},
   {t:'Seguir rumbo',ef:()=>'Los tres cascos siguen girando, juntos.'}]},
  {id:'nv_almirante',nave:'almirante',u:1,t:'El viejo crucero',d:'Un crucero de la Armada espera el desguace en un astillero militar. Dicen que Hask mandó retirarlo porque le trae malos recuerdos.',op:[
@@ -305,7 +305,7 @@ const EVENTOS=[
   {t:'Dejarla seguir su rumbo',ef:()=>'Quizá llegue algún día.'}]},
  {id:'nv_peregrina',nave:'peregrina',u:1,t:'Rito de los Cantores',d:'Una nave templo de vidrieras canta hacia el vacío. Los Cantores te ofrecen un sitio en su rito si les dejas escuchar la Carta del Vacío.',op:[
   {t:'Dejarles escuchar la carta',ef:P=>(moral(P,5),cambiaRep(P,'mercantes',3),'Lloran al oírla. Te regalan los planos de su templo. '+rebajaNave('peregrina'))},
-  {t:'Comprarles comida (15 créditos, +6 raciones)',si:P=>P.rec.cr>=15,ef:P=>(dar(P,{cr:-15,raciones:6}),'Pan de los Cantores. Sabe a incienso.')},
+  {t:'Comprarles comida para todos (15 créditos)',si:P=>P.rec.cr>=15,ef:P=>(dar(P,{cr:-15}),moral(P,6),'Pan de los Cantores. Sabe a incienso, pero a la tripulación le gusta.')},
   {t:'Seguir de largo',ef:()=>'Su canto te acompaña un buen rato.'}]},
  {id:'nv_fortuna',nave:'fortuna',u:1,t:'La mesa de la Fortuna',d:'Un casino flotante con forma de ruleta te abre sus puertas. La dueña apuesta los planos de su nave contra tus créditos… y hace trampas.',op:[
   {t:'Apostar 50 créditos',si:P=>P.rec.cr>=50,ef:P=>{dar(P,{cr:-50});return Math.random()<.5?'¡La bola cae en tu número! '+rebajaNave('fortuna'):'La casa gana. Siempre gana.'}},

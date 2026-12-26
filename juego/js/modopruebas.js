@@ -4,7 +4,7 @@
 const MODO_PRUEBAS=/[?&]pruebas=1\b/.test(location.search);
 function accionesPruebas(){const hay=()=>!!P&&!P.fin,enMapa=()=>hay()&&escena==='mapa';
  return[
-  ['Recursos +1000','Créditos, chatarra, piezas y mineral; combustible y raciones +10.',hay,()=>{const r=P.rec;r.cr+=1000;r.chatarra+=1000;r.piezas+=1000;r.mineral+=1000;r.combustible+=10;r.raciones+=10}],
+  ['Recursos +1000','Créditos y repuestos; combustible y artefactos +10.',hay,()=>{const r=P.rec;r.cr+=1000;r.repuestos+=1000;r.combustible+=10;r.artefactos+=10}],
   ['Curar todo','Vida del capitán, casco y cazas al máximo.',hay,()=>{P.cap.vida=P.cap.vidaMax;P.nave.casco=cascoMax(P);P.flota.forEach(f=>f.hp=fmax(f))}],
   ['Subir de nivel','El capitán sube un nivel al recoger el próximo botín en un combate a pie.',hay,()=>{P.cap.xp=9999}],
   ['Nave al máximo','Todas las mejoras y salas al tope, y los cazas a nivel 3.',hay,()=>{for(const R of RANURAS)P.nave.up[R.k]=R.ef.length-1;for(const S of SALAS)P.nave.salas[S.k]=S.ef.length-1;P.flota.forEach(f=>{f.nv=3;f.hp=fmax(f)});P.nave.casco=cascoMax(P);registrarNave()}],

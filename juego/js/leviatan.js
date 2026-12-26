@@ -197,15 +197,15 @@ Object.assign(ESCENAS,{
 /* ---------- eventos del sector ---------- */
 EVENTOS.push(
  {id:'lev_cria',camp:'leviatan',sec:1,u:1,t:'Una cría herida',d:'Una cría de leviatán flota sola, con un arpón ballenero clavado en el costado. Su canto suena como un llanto.',op:[
-  {t:'Arrancarle el arpón (−6 piezas)',si:P=>P.rec.piezas>=6,ef:P=>(dar(P,{piezas:-6}),moral(P,12),cambiaOrden(10),P.amenaza=Math.max(0,P.amenaza-10),'La cría se aleja hacia la corriente. La tripulación sonríe, y los balleneros pierden una pista.')},
+  {t:'Arrancarle el arpón (−18 repuestos)',si:P=>P.rec.repuestos>=18,ef:P=>(dar(P,{repuestos:-18}),moral(P,12),cambiaOrden(10),P.amenaza=Math.max(0,P.amenaza-10),'La cría se aleja hacia la corriente. La tripulación sonríe, y los balleneros pierden una pista.')},
   {t:'Seguirla de lejos',ef:P=>(dar(P,{combustible:2}),'Nadando tras ella encuentras un remolino de la corriente: +2 combustible.')},
   {t:'Dejarla',ef:P=>(moral(P,-5),'Nadie dice nada. Nadie mira por la ventana.')}]},
  {id:'lev_eco',camp:'leviatan',sec:1,u:1,t:'Un eco en la carta',d:'La Carta del Vacío vibra y un canto grave atraviesa el casco. Algo enorme responde muy lejos.',op:[
   {t:'Escuchar el canto',ef:P=>(moral(P,8),'Durante un minuto nadie habla. Luego todos trabajan con más ganas.')},
-  {t:'Seguir el eco',ef:P=>(dar(P,{mineral:12}),P.amenaza+=6,'El eco te lleva a un banco de mineral entre huesos viejos: +12 mineral. Te has desviado un poco.')}]},
+  {t:'Seguir el eco',ef:P=>(dar(P,{cr:36}),P.amenaza+=6,'El eco te lleva a un banco de cristales entre huesos viejos: +36 créditos. Te has desviado un poco.')}]},
  {id:'lev_despiece',camp:'leviatan',sec:1,u:1,t:'Balleneros despiezando',d:'Una ballenera tiene amarrado un leviatán muerto y lo corta a trozos con sierras del tamaño de una grúa.',op:[
   {t:'Atacarlos',ef:()=>({combate:'mercante',txt:'¡Al abordaje de la ballenera!',gana:P=>(dar(P,{cr:40}),'Liberas el cadáver y te quedas con su paga: +40 créditos.')})},
-  {t:'Comprarles mineral (30 CR, +14 mineral)',si:P=>P.rec.cr>=30,ef:P=>(dar(P,{cr:-30,mineral:14}),'Te venden mineral de hueso. Huele a mar viejo.')},
+  {t:'Comprarles repuestos (30 CR, +40 repuestos)',si:P=>P.rec.cr>=30,ef:P=>(dar(P,{cr:-30,repuestos:40}),'Te venden aparejos de ballenero. Huelen a mar viejo.')},
   {t:'Pasar de largo',ef:()=>'Los dejas trabajar. El ruido de las sierras te sigue un buen rato.'}]});
 
 /* =====================================================================================
@@ -266,7 +266,7 @@ Object.assign(LLEGADAS,{
    {t:`Un cantor viene contigo: lucha y te cura en los próximos ${al} combates`,ef:()=>{P.cantor=Math.max(P.cantor||0,al);cambiaOrden(3);return'Un cantor sube a bordo con su incensario de luz. Dice que no sabe pelear, pero que sabe cantar muy fuerte.'}}],img)},
  manada:(n,av)=>{const img=ICONOS_MAPA&&ICONOS_MAPA.manada;
   nodoOpciones(n,av,'MANADA','#7fe3ff','Leviatán de la manada','Un leviatán vivo nada a tu lado, enorme y tranquilo. Sobre su lomo se mueven cosas pequeñas y hambrientas.',[
-   {t:'Desembarcar en su lomo (fauna, mucho mineral)',ef:()=>({combate:combateDe('planeta',P.sector,{titulo:'Sobre el lomo del leviatán',mult:1.5}),txt:'¡Al lomo del leviatán!',txtFin:'Limpias el lomo de parásitos. El leviatán canta, y la Orden se entera.',trasGanar:()=>cambiaOrden(8)})},
+   {t:'Desembarcar en su lomo (fauna; un artefacto y muchos cristales)',ef:()=>({combate:combateDe('planeta',P.sector,{titulo:'Sobre el lomo del leviatán',mult:1.5}),txt:'¡Al lomo del leviatán!',txtFin:'Limpias el lomo de parásitos. El leviatán canta, y la Orden se entera.',trasGanar:()=>cambiaOrden(8)})},
    {t:'Descansar a su sombra (casco +20%, −10% de persecución)',ef:()=>{P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.2));P.amenaza=Math.max(0,P.amenaza-10);return'A la sombra del leviatán, la flota ballenera no te ve. Reparas con calma.'}},
    {t:'Seguir el viaje',ef:()=>'Lo ves alejarse con la manada.'}],img)}});
 const LCAR1='#c9c1aa',LCAR2='#b5ad95',LCAR3='#a89e86',LCAR4='#d8d0ba';
@@ -384,12 +384,12 @@ Object.assign(CAMP_DATOS.leviatan.sectores[0],{aviso:'Las rutas azules son la co
 CAMP_DATOS.leviatan.sectores.push(
  {n:'El Santuario de los Cantores',d:'Templos sobre lomos de leviatanes dormidos. Los Cantores rezan; los balleneros afilan los arpones.',planeta:'selva',pc:['#8a6aa8','#6a4a88','#b89ad8'],jefe:'contramaestre',esp:5,mus:5,
   aviso:'Los templos de los Cantores te ayudan: cuanto más confíen en ti, mejor es su ayuda.',
-  elite:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:2,ballenera:1},jefe:'insignia',botin:'chatarra',titulo:'La insignia de Ámbar',rocas:2}),
+  elite:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:2,ballenera:1},jefe:'insignia',botin:'repuestos',titulo:'La insignia de Ámbar',rocas:2}),
   combJefe:(s,sec)=>({modo:'C',fondo:sec.planeta,oleadas:1,dur:999,en:{arponero:2,despiezador:2,gasero:1},jefe:'contramaestre',botin:'cr',titulo:'El asalto al santuario'})},
  {n:'La Migración',d:'Leviatanes vivos nadan por todas partes. Donde va la manada, van los balleneros… y su factoría.',planeta:'hielo',pc:['#5a7a98','#3a5a78','#8aaac8'],jefe:'fauces',esp:6,mus:6,
   aviso:'Los leviatanes de la manada se mueven a cada salto: sus rutas cambian.',
   elite:()=>({modo:'A',fondo:'cubierta',oleadas:1,dur:999,en:{arponero:2,despiezador:2},jefe:'ambar',vidaJefe:2.4,botin:'cr',titulo:'La capitana Ámbar, otra vez'}),
-  combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{ballenera:1,caza:1},jefe:'fauces',vidaJefe:1.8,botin:'chatarra',titulo:'La factoría ballenera',rocas:1})});
+  combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{ballenera:1,caza:1},jefe:'fauces',vidaJefe:1.8,botin:'repuestos',titulo:'La factoría ballenera',rocas:1})});
 /* en la Migración los desembarcos son sobre leviatanes: fauna en lugar de bichos */
 CAMP_DATOS.leviatan.combates.planeta=s=>s===3?{en:{remora:1.6,cria:.5,polipo:1.2,pez:1.4},titulo:'Desembarco en un leviatán'}:{};
 CAMP_DATOS.leviatan.sectores.forEach((sec,i)=>{sec.destinos=n=>destinosLev(i+1,n)});
@@ -418,7 +418,7 @@ EVENTOS.push(
   {t:'Defender a los Cantores',ef:()=>({combate:'base',txt:'¡A defender la capilla!',gana:P=>(cambiaOrden(15),dar(P,{cr:30}),'Los Cantores te bendicen y te dan su ofrenda: +30 créditos y mucha más confianza.')})},
   {t:'Seguir de largo',ef:P=>(cambiaOrden(-5),'El canto se apaga detrás de ti. La Orden lo recordará.')}]},
  {id:'lev_peregrino',camp:'leviatan',sec:2,u:1,t:'Un peregrino',d:'Un cantor viejo pide que lo lleves al siguiente templo. No tiene con qué pagar.',op:[
-  {t:'Llevarlo (−2 raciones)',si:P=>P.rec.raciones>=2,ef:P=>(dar(P,{raciones:-2}),cambiaOrden(10),moral(P,5),'Canta todo el viaje. Al bajar, deja un buen recuerdo y más confianza de la Orden.')},
+  {t:'Llevarlo (10 créditos en comida)',si:P=>P.rec.cr>=10,ef:P=>(dar(P,{cr:-10}),cambiaOrden(10),moral(P,5),'Canta todo el viaje. Al bajar, deja un buen recuerdo y más confianza de la Orden.')},
   {t:'No hay sitio',ef:()=>'El viejo sonríe igual y sigue esperando.'}]},
  {id:'lev_cria_perdida',camp:'leviatan',sec:3,u:1,t:'Una cría perdida',d:'Una cría se ha separado de la manada y nada en círculos, asustada.',op:[
   {t:'Guiarla de vuelta (−2 combustible)',si:P=>P.rec.combustible>=2,ef:P=>(dar(P,{combustible:-2}),cambiaOrden(12),P.amenaza=Math.max(0,P.amenaza-10),'La cría vuelve con los suyos. La manada te abre paso y la flota ballenera te pierde de vista.')},
@@ -467,7 +467,7 @@ const BALLENA_VACIO=()=>[
   ['l',20,24,18,48,.6,'#f0ead8',.95],['l',30,6,22,14,.6,'#f0ead8',.9]])];
 SHIPS.push({id:'ballenavacio',n:'Ballena del vacío',cls:'Leviatán domesticado',d:'Una cría de leviatán que nadie reclamó. Los Cantores la criaron; ahora te lleva a ti.',w:70,h:92,hull:'#c9c1aa',
  st:{Casco:4,Bodega:3,Hangar:2,Velocidad:2,Armas:2},eng:[[30,88],[40,88]],tur:[[20,40],[50,40]],nose:[35,4],hook:[35,80],
- rasgo:{v:'No gasta combustible al saltar, y en los pecios se cura y saca mineral.',c:'Su casco vivo no admite blindaje.'},precio:{ren:300,tro:15,camp:'leviatan',req:'leviatan'},P:BALLENA_VACIO});
+ rasgo:{v:'No gasta combustible al saltar, y en los pecios se cura y saca repuestos.',c:'Su casco vivo no admite blindaje.'},precio:{ren:300,tro:15,camp:'leviatan',req:'leviatan'},P:BALLENA_VACIO});
 Object.assign(ESTILO_NAVE,{ballenavacio:'leviatan'});
 /* dónde se ven sus mejoras (ver js/mejoras.js) */
 Object.assign(VIS,{ballenavacio:{aux:[[24,80],[46,80]],esc:[[22,22],[48,22],[35,6]],bl:[[18,30,18,58],[52,30,52,58]],pods:[[12,48],[58,48],[14,60],[56,60]],
@@ -532,11 +532,11 @@ function dibujaAireLev3(g){for(const o of C.ondas||[]){g.save();g.globalAlpha=.6
   g.globalAlpha=.25;g.lineWidth=8;g.stroke();g.restore()}}
 
 /* restos de leviatán: destinos del sector 4, se entra a buscar dentro del cadáver */
-Object.assign(TIPOS,{restos:{n:'Restos de leviatán',t:'CADÁVER',col:'#d8d0ba',d:'Un leviatán muerto, grande como una estación. Dentro hay mineral, artefactos… y cosas que comen.'}});
+Object.assign(TIPOS,{restos:{n:'Restos de leviatán',t:'CADÁVER',col:'#d8d0ba',d:'Un leviatán muerto, grande como una estación. Dentro hay cristales, un artefacto… y cosas que comen.'}});
 Object.assign(LLEGADAS,{restos:(n,av)=>{const img=ICONOS_MAPA&&ICONOS_MAPA.restos;
  nodoOpciones(n,av,'CADÁVER','#d8d0ba','Restos de leviatán','Un leviatán muerto flota entre los huesos de otros. Su boca está abierta, y dentro brilla algo azul.',[
-  {t:'Entrar en el cadáver (fauna y bolsas de gas; mineral y un artefacto)',ef:()=>({combate:combateDe('planeta',P.sector,{titulo:'Dentro del leviatán muerto'}),txt:'¡Adentro!',txtFin:'Sales del cadáver cubierto de algo que prefieres no saber qué es, pero con un artefacto en la bodega.',trasGanar:()=>dar(P,{artefactos:1})})},
-  {t:'Rebuscar entre los huesos de fuera (+6 mineral, +4 chatarra)',ef:()=>(dar(P,{mineral:6,chatarra:4}),'Arrancas lo que puedes de las costillas sin entrar.')},
+  {t:'Entrar en el cadáver (fauna y bolsas de gas; un artefacto y cristales)',ef:()=>({combate:combateDe('planeta',P.sector,{titulo:'Dentro del leviatán muerto'}),txt:'¡Adentro!',txtFin:'Sales del cadáver cubierto de algo que prefieres no saber qué es, pero con un artefacto en la bodega.'})},
+  {t:'Rebuscar entre los huesos de fuera (+20 repuestos)',ef:()=>(dar(P,{repuestos:20}),'Arrancas lo que puedes de las costillas sin entrar.')},
   {t:'Seguir el viaje',ef:()=>'El cadáver se queda atrás, girando despacio.'}],img)}});
 const iconosLev3=ICONOS_LEV;
 ICONOS_LEV=()=>({...iconosLev3(),restos:raster(40,28,[['e',20,16,17,8,'#3a3430'],...[0,1,2,3,4].map(i=>['l',9+i*5,10,8+i*5,22,1.4,LCAR1]),['l',4,16,36,16,1.6,LCAR4],['e',34,14,5,4,LCAR4],['e',35,13,1.2,1.2,LOJO,{glow:1}],['e',18,16,2,2,'#7fe3ff',{glow:1}]])});
@@ -554,9 +554,9 @@ CAMP_DATOS.leviatan.sectores.push(
   perseguidor:{n:'Ojo Rojo y la flota de Ámbar',corto:'Ojo Rojo',de:'de Ojo Rojo',barra:'Ojo Rojo y Ámbar te persiguen',alcanza:'¡Ojo Rojo y las balleneras de Ámbar te han alcanzado!',
    emboscada:()=>({en:{caza:2,caza2:1,ballenera:.4,minador:.4},titulo:'¡Ojo Rojo y Ámbar!'})},
   elite:()=>({modo:'A',fondo:'base',oleadas:1,dur:999,en:{pir:2,arponero:1},jefe:'ojorec',vidaJefe:2.2,botin:'cr',titulo:'Ojo Rojo, reconstruido'}),
-  combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{pez:1},jefe:'anciano',botin:'mineral',titulo:'El Leviatán Anciano'}),
+  combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{pez:1},jefe:'anciano',botin:'cristal',titulo:'El Leviatán Anciano'}),
   /* al derrumbarse, el Anciano te traga: segundo combate en su corazón */
-  jefe2:()=>({modo:'C',fondo:'hueso',oleadas:1,dur:999,en:{remora:1,polipo:.8,pez:1},jefe:'arponcomp',botin:'mineral',titulo:'El corazón del Anciano'})});
+  jefe2:()=>({modo:'C',fondo:'hueso',oleadas:1,dur:999,en:{remora:1,polipo:.8,pez:1},jefe:'arponcomp',botin:'cristal',titulo:'El corazón del Anciano'})});
 CAMP_DATOS.leviatan.sectores[3].destinos=n=>destinosLev(4,n);
 /* en el Cementerio, los desembarcos son dentro de leviatanes muertos */
 const planetaLev3=CAMP_DATOS.leviatan.combates.planeta;
@@ -584,8 +584,8 @@ Object.assign(ESCENAS,{
 /* eventos del sector 4 */
 EVENTOS.push(
  {id:'lev_osario',camp:'leviatan',sec:4,u:1,t:'Mineros de hueso',d:'Unos balleneros arrancan marfil de un cráneo del tamaño de una luna. Trabajan para el Comprador.',op:[
-  {t:'Echarlos de ahí',ef:()=>({combate:'mercante',txt:'¡Fuera del cementerio!',gana:P=>(dar(P,{cr:50,mineral:8}),cambiaOrden(6),'Se marchan dejando su paga y su marfil: +50 créditos y +8 mineral.')})},
-  {t:'Comprarles marfil (40 CR, +18 mineral)',si:P=>P.rec.cr>=40,ef:P=>(dar(P,{cr:-40,mineral:18}),cambiaOrden(-6),'Te venden hueso de leviatán. Los Cantores no lo verían con buenos ojos.')},
+  {t:'Echarlos de ahí',ef:()=>({combate:'mercante',txt:'¡Fuera del cementerio!',gana:P=>(dar(P,{cr:75}),cambiaOrden(6),'Se marchan dejando su paga y su marfil: +75 créditos.')})},
+  {t:'Comprarles un diente tallado (40 CR, +1 artefacto)',si:P=>P.rec.cr>=40,ef:P=>(dar(P,{cr:-40,artefactos:1}),cambiaOrden(-6),'Te venden hueso de leviatán. Los Cantores no lo verían con buenos ojos.')},
   {t:'Seguir de largo',ef:()=>'El ruido de los taladros se pierde entre los huesos.'}]},
  {id:'lev_silencio',camp:'leviatan',sec:4,u:1,t:'El silencio del cementerio',d:'Por un momento, la carta deja de sonar. No se oye nada: ni los motores, ni la tripulación, ni el vacío.',op:[
   {t:'Apagar los motores y escuchar',ef:P=>(moral(P,8),P.amenaza=Math.max(0,P.amenaza-15),'En el silencio, Ojo Rojo y Ámbar pierden tu rastro. Y la tripulación respira hondo.')},

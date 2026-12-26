@@ -42,8 +42,8 @@ CAMP_DATOS.enjambre={n:'El canto del Enjambre',escala:[1.1],escEsp:[.87,1.3,2.1]
  sectores:[
   {n:'Las Colonias Caídas',d:'Colonias humanas infestadas: cúpulas rotas, cultivos cubiertos de membrana y una luz ámbar y enferma.',planeta:'colonia',pc:['#c8903a','#a8702a','#e8b860'],jefe:'reina',esp:8,mus:8,
    aviso:'La marea del Enjambre infesta los destinos del mapa. Gana en uno infestado para limpiarlo y hacerla retroceder.',
-   elite:()=>({modo:'C',fondo:'colonia',oleadas:1,dur:999,en:{bug:2,larva:1},jefe:'escarcha',botin:'mineral',titulo:'Algo grande entre las cúpulas'}),
-   combJefe:()=>({modo:'C',fondo:'colonia',oleadas:1,dur:999,en:{bug:1},jefe:'reina',botin:'mineral',titulo:'El nido de la colonia'})}]};
+   elite:()=>({modo:'C',fondo:'colonia',oleadas:1,dur:999,en:{bug:2,larva:1},jefe:'escarcha',botin:'cristal',titulo:'Algo grande entre las cúpulas'}),
+   combJefe:()=>({modo:'C',fondo:'colonia',oleadas:1,dur:999,en:{bug:1},jefe:'reina',botin:'cristal',titulo:'El nido de la colonia'})}]};
 /* enganches comunes de los sectores del Enjambre: la marea infesta y se limpia en todos */
 function enganchesEnj(sec){Object.assign(sec,{trasSalto:(msgs,n)=>{mareaTrasSalto(msgs);if(sec.trasSalto2)sec.trasSalto2(msgs,n)},marcaNodo:n=>(sec.marca2&&sec.marca2(n))||marcaEnj(n),
  ajustaCombate:combateInfestado,trasGanar:n=>limpiaInfestado(n)})}
@@ -375,7 +375,7 @@ CAMP_DATOS.enjambre.stock=s=>{const ks=Object.keys(ARMAS).filter(k=>(ARMAS[k].et
 /* ---------- el sector 1, con su lugarteniente y su jefa ---------- */
 Object.assign(CAMP_DATOS.enjambre.sectores[0],{jefe:'hiladora',
  elite:()=>({modo:'C',fondo:'colonia',oleadas:1,dur:999,en:{zangano:1,larva:1},jefe:'pastor',botin:'cr',titulo:'El Pastor',geiser:0}),
- combJefe:()=>({modo:'C',fondo:'colonia',oleadas:1,dur:999,en:{zangano:1,tejedora:.6},jefe:'hiladora',botin:'mineral',titulo:'La Reina Hiladora',geiser:0})});
+ combJefe:()=>({modo:'C',fondo:'colonia',oleadas:1,dur:999,en:{zangano:1,tejedora:.6},jefe:'hiladora',botin:'cristal',titulo:'La Reina Hiladora',geiser:0})});
 Object.assign(ESCENAS,{
  enj_lug1:[{q:'colona',t:'¡Capitán! El Pastor viene hacia la cúpula. Era nuestro guarda… ahora lleva a los demás como a un rebaño.'},
   {q:'pastor',t:'Todos… al redil. La madre canta. Todos… a casa.'},{q:'cap',t:'Esta gente no va a ninguna parte contigo.'}],
@@ -423,8 +423,8 @@ CAMP_DATOS.enjambre.escala=[1.1,1.5];
 CAMP_DATOS.enjambre.sectores.push({n:'Las Galerías',d:'Asteroides huecos convertidos en nidos: túneles, raíces de colmena y ojos que brillan en la oscuridad.',planeta:'galeria',pc:['#5a4a6a','#3a2e4a','#7a6a8a'],jefe:'reina',esp:9,mus:9,oscuridad:1,
  aviso:'En las Galerías, los combates en tierra son a oscuras. Y hay túneles que no se ven en el mapa hasta que estás a su lado.',
  mapaListo:ocultaRutas,rutaVisible:rutaVisibleEnj,trasSalto2:()=>descubreRuta(),
- elite:()=>({modo:'C',fondo:'galeria',oleadas:1,dur:999,en:{zangano:1,larva:1},jefe:'escarcha',botin:'mineral',titulo:'Algo vuela en la oscuridad',geiser:0}),
- combJefe:()=>({modo:'C',fondo:'galeria',oleadas:1,dur:999,en:{bug:1},jefe:'reina',botin:'mineral',titulo:'El fondo de las Galerías',geiser:0})});
+ elite:()=>({modo:'C',fondo:'galeria',oleadas:1,dur:999,en:{zangano:1,larva:1},jefe:'escarcha',botin:'cristal',titulo:'Algo vuela en la oscuridad',geiser:0}),
+ combJefe:()=>({modo:'C',fondo:'galeria',oleadas:1,dur:999,en:{bug:1},jefe:'reina',botin:'cristal',titulo:'El fondo de las Galerías',geiser:0})});
 enganchesEnj(CAMP_DATOS.enjambre.sectores[1]);
 
 /* =====================================================================================
@@ -563,8 +563,8 @@ REG_ENJ.push(()=>{if(envenenar.co2)return;const envenenar0=envenenar;envenenar=f
 /* ---------- el sector 2, con su lugarteniente y su jefe ---------- */
 CAMP_DATOS.enjambre.fin={t:'El Gusano ha caído',d:'Las Galerías quedan en silencio. Pero el zumbido de la carta apunta más adentro: a la Colmena Madre.'};
 Object.assign(CAMP_DATOS.enjambre.sectores[1],{jefe:'gusano',
- elite:()=>({modo:'C',fondo:'galeria',oleadas:1,dur:999,en:{zangano:1.5,larva:.6},jefe:'zumbadora',botin:'mineral',titulo:'La Reina Zumbadora',geiser:0}),
- combJefe:()=>({modo:'C',fondo:'galeria',oleadas:1,dur:999,en:{larva:1,zangano:.6},jefe:'gusano',botin:'mineral',titulo:'El Gusano de las Galerías',geiser:0})});
+ elite:()=>({modo:'C',fondo:'galeria',oleadas:1,dur:999,en:{zangano:1.5,larva:.6},jefe:'zumbadora',botin:'cristal',titulo:'La Reina Zumbadora',geiser:0}),
+ combJefe:()=>({modo:'C',fondo:'galeria',oleadas:1,dur:999,en:{larva:1,zangano:.6},jefe:'gusano',botin:'cristal',titulo:'El Gusano de las Galerías',geiser:0})});
 Object.assign(ESCENAS,{
  enj_lug2:[{q:'voz',t:'En la oscuridad de la galería se abren dos alas enormes, con ojos pintados que brillan. El zumbido llena el túnel.'},
   {q:'zumbadora',t:'Zzzz… la pequeña luz cálida. Mi hermana tejía. Yo canto. Y todas mis hijas cantan conmigo.'},{q:'cap',t:'Pues vamos a apagar el coro.'}],
@@ -619,8 +619,8 @@ CAMP_DATOS.enjambre.escala=[1.1,1.5,1.85];
 CAMP_DATOS.enjambre.sectores.push({n:'La Colmena Madre',d:'Una colmena viva del tamaño de una luna: paredes que laten, membranas y luz verde.',planeta:'colmena',pc:['#6a3a6a','#4a2a52','#9a5a8a'],jefe:'reina',esp:10,mus:10,latido:1,
  aviso:'La Colmena Madre late: cada tres saltos, unas membranas cierran rutas y otras se abren. El camino al centro siempre queda.',
  mapaListo:M=>{M.seguro=caminoSeguro(M);M.pulso=0},rutaVisible:rutaVisibleColmena,dibujaRuta:dibujaMembrana,trasSalto2:msgs=>latidoTrasSalto(msgs),
- elite:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{langosta:1,caza:1},jefe:'centinela',botin:'chatarra',titulo:'La Armada en la órbita',rocas:2}),
- combJefe:()=>({modo:'C',fondo:'colmena',oleadas:1,dur:999,en:{bug:1},jefe:'reina',botin:'mineral',titulo:'El corazón de la colmena',geiser:0})});
+ elite:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{langosta:1,caza:1},jefe:'centinela',botin:'repuestos',titulo:'La Armada en la órbita',rocas:2}),
+ combJefe:()=>({modo:'C',fondo:'colmena',oleadas:1,dur:999,en:{bug:1},jefe:'reina',botin:'cristal',titulo:'El corazón de la colmena',geiser:0})});
 enganchesEnj(CAMP_DATOS.enjambre.sectores[2]);
 CAMP_DATOS.enjambre.combates.planeta=s=>({en:enTierraEnj(s),titulo:['Desembarco en la colonia','Desembarco en las Galerías','Dentro de la colmena'][s-1]||'Desembarco'});
 
@@ -663,7 +663,7 @@ GANCHOS.push({
   f.vert?g.fillRect(f.pos-f.ancho/2,0,f.ancho,CH):g.fillRect(0,f.pos-f.ancho/2,CW,f.ancho);
   if(f.arm<=0){g.globalAlpha=.5*a;g.fillStyle='#ffd34d';f.vert?g.fillRect(f.pos-f.ancho/6,0,f.ancho/3,CH):g.fillRect(0,f.pos-f.ancho/6,CW,f.ancho/3)}g.restore()}}});
 Object.assign(CAMP_DATOS.enjambre.sectores[2],{
- elite:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:1,caza2:.6},jefe:'incineradora',vidaJefe:1.4,botin:'chatarra',titulo:'La incineradora de la cuarentena',rocas:2,armada:1})});
+ elite:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{caza:1,caza2:.6},jefe:'incineradora',vidaJefe:1.4,botin:'repuestos',titulo:'La incineradora de la cuarentena',rocas:2,armada:1})});
 Object.assign(ESCENAS,{
  enj_lug3:[{q:'comandante',t:'Aquí la comandante Vasko, de la cuarentena. Su nave ha estado en contacto con el Enjambre. Será esterilizada.'},
   {q:'cap',t:'Llevo colonos a bordo. Gente sana.'},{q:'comandante',t:'Las órdenes vienen de arriba, capitán, y no distinguen. Nadie sale de esta órbita. Fuego.'}]});
@@ -742,9 +742,9 @@ CAMP_DATOS.enjambre.fin={t:'La Colmena Madre calla',d:'Has arrancado el fragment
 CAMP_DATOS.enjambre.alGanar=()=>{LEG.fragmentos=LEG.fragmentos||[];if(!LEG.fragmentos.includes('zumbido')){LEG.fragmentos.push('zumbido');P.fragNuevo='zumbido'}
  const extra=Math.min(3,Math.floor(colonos()/10));if(extra)ganaTrofeos(extra,'enjambre');LEG.colonosMax=Math.max(LEG.colonosMax||0,colonos())};
 Object.assign(CAMP_DATOS.enjambre.sectores[2],{jefe:'colmenamadre',
- combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{langosta:1},jefe:'colmenamadre',botin:'mineral',titulo:'La Colmena Madre',rocas:1}),
+ combJefe:()=>({modo:'B',fondo:'nebulosa',oleadas:1,dur:999,en:{langosta:1},jefe:'colmenamadre',botin:'cristal',titulo:'La Colmena Madre',rocas:1}),
  /* al abrirse, la colmena te traga: segundo combate en su corazón */
- jefe2:()=>({modo:'C',fondo:'colmena',oleadas:1,dur:999,en:{larva:1,zangano:.6},jefe:'corazoncolmena',botin:'mineral',titulo:'El corazón de la colmena',geiser:0})});
+ jefe2:()=>({modo:'C',fondo:'colmena',oleadas:1,dur:999,en:{larva:1,zangano:.6},jefe:'corazoncolmena',botin:'cristal',titulo:'El corazón de la colmena',geiser:0})});
 delete ESCENAS.enj_final;
 Object.assign(ESCENAS,{
  enj_vence2:[{q:'voz',t:'El Gusano se hunde por última vez y no vuelve a salir. Las Galerías quedan en silencio.'},

@@ -4,7 +4,20 @@ let P=null;
 const leer=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??def}catch(e){return def}};
 const escribir=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const LEG_NUEVO=()=>({renombre:0,total:0,caps:['varo','nera'],mej:[],rec:{partidas:0,victorias:0,sector:0,combates:0},marcaMax:0,maes:{},bit:{en:{},armas:[],objetos:[]},caido:null,cosm:[],pintura:'base',uniforme:'base',sombrero:'base',naves:[],trofeos:{},ganadas:{},fragmentos:[],rebajas:{}});
-let LEG=Object.assign(LEG_NUEVO(),leer(K_LEGADO,null)||{});
+/* ---------- recursos ----------
+   Cuatro: créditos (cr), repuestos, combustible y artefactos. Los abordajes dan créditos; los duelos, repuestos; los planetas, un artefacto.
+   Hasta la 0.70 había siete. Lo guardado entonces se convierte al leerlo: cada pieza son tres repuestos (lo que valía al venderla) y la chatarra, uno;
+   el mineral y las raciones se pagan en créditos, a tres cada uno. */
+const deAntes=(q,cr=0)=>({repuestos:(q.chatarra||0)+(q.piezas||0)*3,cr:(q.cr||0)+((q.mineral||0)+(q.raciones||0))*3+cr});
+function migraPartida(q){const r=q&&q.rec;if(!r||r.repuestos!==undefined||r.chatarra===undefined&&r.piezas===undefined)return q;
+ q.rec={...deAntes(r),combustible:r.combustible||0,artefactos:r.artefactos||0};q.recNuevos=1;
+ /* encargos ya aceptados o en el tablón: el pago en piezas pasa a repuestos, y la entrega de mineral, a entrega de repuestos */
+ const c=k=>{if(k.piezas!==undefined){k.repuestos=k.piezas*3;delete k.piezas}if(k.tipo==='entrega'){k.n='Entrega de repuestos';k.d='Trae repuestos a cualquier estación de este sector.';k.cant=20+10*(q.sector||1);k.cr=60+35*(q.sector||1);k.repuestos=0}};
+ (q.contratos||[]).forEach(c);((q.mapa&&q.mapa.nodos)||[]).forEach(n=>(n.ofertas||[]).forEach(c));
+ q.diario=['Ahora hay cuatro recursos: chatarra y piezas son repuestos; el mineral y las raciones, créditos. Toca la barra de arriba para ver para qué sirve cada uno.',...(q.diario||[])];return q}
+function migraLegado(l){if(!l)return l;const k=l.caido;if(k&&k.repuestos===undefined){Object.assign(k,deAntes(k));delete k.chatarra;delete k.piezas}
+ if(l.sellos&&l.sellos.piezas){l.sellos.repuestos=(l.sellos.repuestos||0)+l.sellos.piezas*3;delete l.sellos.piezas}return l}
+let LEG=migraLegado(Object.assign(LEG_NUEVO(),leer(K_LEGADO,null)||{}));
 /* campaña por defecto (la de Ojo Rojo); cada partida guarda la suya en P.campana y sus datos están en js/campanas.js */
 const CAMPANA='ojorojo';
 /* campañas de la Carta del Vacío (docs/historia.md): cada una cuelga de una cara del cristal.
@@ -57,7 +70,7 @@ const guardarOpc=()=>{escribir(K_OPC,OPC);avisaNube()};
 /* la partida del reto va en su propio hueco: no pisa la que tengas a medias ni sube a la nube */
 const guardar=()=>{if(P&&P.dia){if(!P.fin)escribir(K_DIA,P);return}if(P&&!P.fin){escribir(K_PARTIDA,P);avisaNube();if(typeof comprobarLogros==='function')comprobarLogros()}};
 const hayPartida=()=>!!leer(K_PARTIDA,null);
-const cargar=()=>{P=leer(K_PARTIDA,null);return P};
+const cargar=()=>{P=migraPartida(leer(K_PARTIDA,null));return P};
 const borrarPartida=()=>{try{localStorage.removeItem(K_PARTIDA)}catch(e){}avisaNube()};
 
 /* mejoras de legado: se compran con renombre y se aplican al empezar */
@@ -66,8 +79,8 @@ const borrarPartida=()=>{try{localStorage.removeItem(K_PARTIDA)}catch(e){}avisaN
 const RAMAS_LEG={prov:['Provisiones','#f2c14e'],comb:['Combate','#ff7a6a'],flota:['Nave y tripulación','#7cc4ff'],rel:['Reliquias','#c79bff']};
 const LEGADO_MEJ=[
  {id:'contactos',r:'prov',i:'dobl',n:'Contactos',d:'Empiezas con +60 créditos.',coste:40},
- {id:'despensa',r:'prov',i:'polv',n:'Despensa llena',d:'Empiezas con +6 raciones y +2 combustible.',coste:40},
- {id:'chatarrero',r:'prov',i:'n_motor',n:'Chatarrero',d:'Empiezas con +30 chatarra y +10 piezas.',coste:50},
+ {id:'despensa',r:'prov',i:'polv',n:'Despensa llena',d:'Empiezas con +4 combustible.',coste:40},
+ {id:'chatarrero',r:'prov',i:'n_motor',n:'Chatarrero',d:'Empiezas con +60 repuestos.',coste:50},
  {id:'puerto',r:'prov',i:'n_garfio',n:'Amigos en el puerto',d:'Empiezas con +15 de reputación con los mercantes: las tiendas te cobran un 6% menos.',coste:90},
  {id:'botin',r:'prov',i:'h_oro',n:'Botín de la casa',d:'El cofre de botín del final de la partida es, como mínimo, de hierro.',coste:130},
  {id:'veterano',r:'comb',i:'esti',n:'Veterano',d:'El capitán empieza con +6 vida máxima y +10% daño.',coste:100},
@@ -97,7 +110,7 @@ function nuevaPartida(capId,naveId,prep={}){
    armas:[{id:C.arma,t:1}],objetos:[]},
   nave:{id:naveId,casco:0,up:{canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},salas:{camarotes:1,esclusa:1,armeria:1,bodega:1,enfermeria:0,puente:1}},
   flota:[{t:'avispa',nv:1,hp:6}],trip:[],
-  rec:{cr:120+(C.bonus.cr||0)+(has('contactos')?60:0),chatarra:40+(has('chatarrero')?30:0),piezas:15+(has('chatarrero')?10:0),mineral:0,combustible:8+(has('despensa')?2:0),raciones:12+(has('despensa')?6:0),artefactos:0},
+  rec:{cr:150+(C.bonus.cr||0)+(has('contactos')?60:0),repuestos:85+(has('chatarrero')?60:0),combustible:8+(has('despensa')?4:0),artefactos:0},
   rep:{piratas:0,mercantes:0,armada:0},amenaza:10,mapa:null,nodo:0,pendiente:null,
   stats:{combates:0,kills:0,saltos:0,jefes:0},totalIni:LEG.total,fragIni:(LEG.fragmentos||[]).length,campana:prep.campana&&CAMP_DATOS[prep.campana]?prep.campana:CAMPANA,diario:[],flags:{},contratos:[]};
  if(naveId==='remiendo')P.nave.st=statsAzar();

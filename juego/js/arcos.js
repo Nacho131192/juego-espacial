@@ -16,7 +16,7 @@ const ARCOS={
   {nv:3,t:'Bandera falsa',lin:[{q:'voz',t:'Entre la chatarra de un pecio, Nera encuentra una placa del casco de la Viuda Roja.'},{q:'cap',t:'Impactos de cañón de la Armada… pero la pintura de encima es pirata. Nos atacaron con bandera falsa.'}]},
   {nv:5,t:'Un encargo pagado',lin:[{q:'voz',t:'Un viejo artillero de la Hermandad, borracho, lo confiesa por fin: fue un encargo pagado, y pagado muy bien.'},{q:'cap',t:'¿Por quién?'},{q:'voz',t:'«Nadie le vio la cara. Lo llamábamos el Comprador».'}]}],
   ev:{t:'El pecio de la Viuda Roja',d:'Por fin la encuentras: la Viuda Roja flota partida en dos, con el mascarón de proa intacto.',op:[
-   {t:'Recuperar el mascarón',r:'Lo cuelgas en el puente. Nera no dice nada en todo el día. (+15 piezas)',ef:P=>dar(P,{piezas:15})},
+   {t:'Recuperar el mascarón',r:'Lo cuelgas en el puente. Nera no dice nada en todo el día. (+45 repuestos)',ef:P=>dar(P,{repuestos:45})},
    {t:'Hundirla del todo y pasar página',r:'La Viuda Roja desaparece en el vacío. «Ya no me debéis nada», susurra Nera. La tripulación brinda por los caídos.',ef:P=>moral(P,15)}]}},
  ilse:{n:'La deuda',cap:[
   {nv:1,t:'La factura',lin:[{q:'voz',t:'Llega un mensaje cifrado del Gremio: «Deuda pendiente de Ilse: diez mil créditos. Intereses al día».'},{q:'cap',t:'Diez mil… El mes pasado eran ocho. Esta gente cobra intereses por respirar.'}]},

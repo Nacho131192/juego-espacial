@@ -119,14 +119,14 @@ const PRUEBAS={
   await p.evaluate(()=>{P.sector=3;P.stats.combates=30;P.rec.cr=300;P.cap.objetos.push('reloj');P.trip.forEach(c=>c.nv=3);irFin(false)});
   const L=await p.evaluate(()=>({caido:!!LEG.caido,maes:LEG.maes.varo,marca:LEG.marcaMax,vet:(LEG.vet||[]).length}));
   afirmar(L.caido&&L.maes>0&&L.marca===1&&L.vet>0,'el legado no se actualizó: '+JSON.stringify(L));
-  await p.evaluate(()=>{LEG.renombre=999;LEG.mej.push('astillero','reliquia');LEG.sellos={recluta:3,piezas:20};guardarLegado();selCap='varo';selNave='mula';irPreparativos()});
+  await p.evaluate(()=>{LEG.renombre=999;LEG.mej.push('astillero','reliquia');LEG.sellos={recluta:3,repuestos:60};guardarLegado();selCap='varo';selNave='mula';irPreparativos()});
   /* cada bloque de la lista de despegue muestra sus opciones a la derecha */
   for(const[sec,a,v]of[['marca','marca','1'],['mod','mod','escudo'],['reliq','rel','0']]){await p.click(`[data-a="sec"][data-v="${sec}"]`);await p.click(`[data-a="${a}"][data-v="${v}"]`)}await p.click('[data-a="zarpar"]');await esperar(600);
   const N=await p.evaluate(()=>({marca:P.marca,escudo:P.nave.up.escudo,caido:!!P.caido&&P.caido.sector===3,sellos:P.trip.some(c=>c.nv===3)&&!Object.keys(LEG.sellos).length}));afirmar(N.marca===1&&N.escudo===1&&N.caido&&N.sellos,'los preparativos no se aplicaron: '+JSON.stringify(N));return p},
  'destinos: cada destino especial abre sus opciones':async b=>{const p=await abrir(b);await partida(p);
   for(const t of['arena','faro','contrab','nebciega','leviatan','tormenta','refugio','negro','astillero']){await p.evaluate(t=>{cerrarModales();irMapa();const n=P.mapa.nodos[3];n.tipo=t;n.hecho=0;P.nodo=3;P.rec.cr=500;llegarNodo([])},t);await esperar(300);
    afirmar(await p.evaluate(()=>document.querySelectorAll('[data-a]').length>2),'el destino '+t+' no muestra nada')}return p},
- 'nave: mejoras, salas, plano y cazas por nivel':async b=>{const p=await abrir(b);await partida(p);await p.evaluate(()=>{P.rec.cr=9999;P.rec.piezas=999;irNave('salas')});await esperar(300);
+ 'nave: mejoras, salas, plano y cazas por nivel':async b=>{const p=await abrir(b);await partida(p);await p.evaluate(()=>{P.rec.cr=9999;P.rec.repuestos=2999;irNave('salas')});await esperar(300);
   const antes=await p.evaluate(()=>spr.ship[0].toDataURL().length);await p.click('[data-a="selN"][data-v="s:bodega"]');await esperar(200);await p.click('[data-a="sala"][data-v="bodega"]');await esperar(300);
   afirmar(await p.evaluate(()=>spr.ship[0].toDataURL().length)!==antes,'comprar una sala no cambia el dibujo de la nave');
   await p.evaluate(()=>irNave('mej'));await p.click('[data-a="selN"][data-v="r:motor"]');await esperar(200);await p.click('[data-a="ran"][data-v="motor"]');await esperar(300);afirmar(await p.evaluate(()=>P.nave.up.motor===2),'no se compró el motor');
@@ -187,10 +187,10 @@ const PRUEBAS={
    planificar_=planificar;for(const id of['combate2','jefe5','final9','combate12','final15','cine_b1','titulo','mapa1','mapa5','mapa9','mapa12','mapa15']){AC=new OfflineAudioContext(2,22050*3,22050);BUS=null;MUS.id=null;MUS.canal=null;montarBuses(AC);MUS.err=null;ponMusica(id,true);for(const I of[0,1,2,3]){MUS.intObj=I;if(I===3)MUS.salto=1;for(let i=0;i<64;i++){try{tocar(MUS.tema,MUS.paso,.05+i*.01,MUS.canal)}catch(x){e.push(id+' int '+I+': '+x.message);break}MUS.paso++}}if(MUS.tema.pieza&&!MUS.tema.viaje&&MUS.paso%MUS.tema.L<MUS.tema.clim)e.push(id+' no salta a la parte final al subir la tensión: '+MUS.paso);const d=(await AC.startRendering()).getChannelData(0);let m=0;for(const v of d)m=Math.max(m,Math.abs(v));if(!(m>.02&&m<=1))e.push(id+' suena a '+m.toFixed(3))}return e});
   afirmar(!r.length,r.slice(0,6).join(' | '));return p},
  'sonido de menús y cómic: comprar, vender, reparar, error, pausa, mapa, cartas, página y bocadillo':async b=>{const p=await abrir(b);await partida(p);
-  await p.evaluate(()=>{window.L=[];const v=sfx;sfx=(k,x,o)=>{L.push(k);v(k,x,o)};P.rec.cr=900;P.rec.mineral=9;P.rec.chatarra=0;P.nave.casco=10;const n=P.mapa.nodos.find(n=>n.tipo==='estacion')||P.mapa.nodos[0];irEstacion(n,'sum')});await esperar(250);
+  await p.evaluate(()=>{window.L=[];const v=sfx;sfx=(k,x,o)=>{L.push(k);v(k,x,o)};P.rec.cr=900;P.rec.repuestos=9;P.rec.artefactos=1;P.nave.casco=10;const n=P.mapa.nodos.find(n=>n.tipo==='estacion')||P.mapa.nodos[0];irEstacion(n,'sum')});await esperar(250);
   const tras=async(sel,q,msg)=>{await p.evaluate(()=>{L.length=0});await p.locator(sel).first().click({force:true});await esperar(160);const l=await p.evaluate(()=>L);afirmar(l.includes(q),msg+': suena '+l.join(', '))};
-  await tras('[data-a="rac"]','compra','comprar raciones');await tras('[data-a="rep"]','repara','reparar el casco');await tras('[data-a="tab"][data-v="ven"]','pestana','cambiar de pestaña');await tras('[data-a="vender"]','vende','vender mineral');
-  await p.evaluate(()=>{P.rec.cr=0;irEstacion(P.mapa.nodos.find(n=>n.tipo==='estacion')||P.mapa.nodos[0],'sum')});await esperar(150);await p.evaluate(()=>{L.length=0});const c=await p.locator('button[data-a="rac"]:disabled').first().boundingBox();afirmar(c,'no hay ningún botón apagado que probar');await p.mouse.click(c.x+c.width/2,c.y+c.height/2);await esperar(80);afirmar(await p.evaluate(()=>L.includes('error')),'no poder pagar no suena a nada');
+  await tras('[data-a="comb"]','compra','comprar combustible');await tras('[data-a="rep"]','repara','reparar el casco');await tras('[data-a="tab"][data-v="ven"]','pestana','cambiar de pestaña');await tras('[data-a="vender"]','vende','vender repuestos');
+  await p.evaluate(()=>{P.rec.cr=0;irEstacion(P.mapa.nodos.find(n=>n.tipo==='estacion')||P.mapa.nodos[0],'sum')});await esperar(150);await p.evaluate(()=>{L.length=0});const c=await p.locator('button[data-a="comb"]:disabled').first().boundingBox();afirmar(c,'no hay ningún botón apagado que probar');await p.mouse.click(c.x+c.width/2,c.y+c.height/2);await esperar(80);afirmar(await p.evaluate(()=>L.includes('error')),'no poder pagar no suena a nada');
   await p.evaluate(()=>{L.length=0;irMapa()});afirmar(await p.evaluate(()=>L.includes('mapa')),'abrir el mapa no suena');
   await combatir(p,"combateDe('mercante',1)");await p.evaluate(()=>{L.length=0;pausaCombate()});await esperar(100);await p.click('[data-a="seguir"]');afirmar(await p.evaluate(()=>L.includes('pausaOn')&&L.includes('pausaOff')),'la pausa no suena al entrar o al salir');
   await p.evaluate(()=>{L.length=0;C=null;cerrarModales();mostrarSubida(cartasNivel(),()=>{})});await esperar(700);await p.locator('[data-a="m"]').first().click();const cl=await p.evaluate(()=>L);afirmar(cl.includes('baraja')&&cl.filter(k=>k==='carta').length>=2&&cl.includes('cartaElige'),'las cartas no suenan a cartas: '+cl.join(', '));
@@ -270,7 +270,7 @@ const PRUEBAS={
   for(let s=1;s<4;s++){await p.evaluate(()=>{OPC.dialogos=false;irSectorSuperado()});await esperar(400);await p.click('[data-a="ok"]');await esperar(300);
    await p.click('.cine-trans');await esperar(200);await p.click('.cine-trans');await esperar(500);await sinConsejos(p);
    afirmar(await p.evaluate(n=>escena==='mapa'&&P.sector===n&&!document.querySelector('.cine-trans'),s+1),'no se llega al sector '+(s+1))}
-  r=await p.evaluate(()=>({ult:ultimoSector(),txt:document.getElementById('ui').textContent}));afirmar(r.ult&&r.txt.includes('Sector IV')&&r.txt.includes('Sector 4 de 4'),'el cuarto sector no se muestra bien');
+  r=await p.evaluate(()=>({ult:ultimoSector(),txt:document.getElementById('ui').textContent}));afirmar(r.ult&&r.txt.includes('Sector 4 de 4'),'el cuarto sector no se muestra bien');
   /* un combate del cuarto sector, con su escala de vida */
   await combatir(p,'combateDe("mercante",4)');afirmar(await p.evaluate(()=>escala().v>=1.9),'el cuarto sector no usa su escala');const est=await ganar(p);afirmar(est==='resultado','el combate del cuarto sector se quedó '+est);
   /* los trofeos van a su campaña y la victoria se apunta a ella */
@@ -279,7 +279,7 @@ const PRUEBAS={
   await p.evaluate(()=>irFin(true));await esperar(800);r=await p.evaluate(()=>({g:LEG.ganadas,pr:trofeos('prueba')}));
   afirmar(r.g&&r.g.prueba===1&&r.pr===8,'la victoria no se apunta a su campaña: '+JSON.stringify(r));
   /* el pecio del caído espera en su campaña, y una cara dormida (el Arca) no se puede elegir todavía */
-  r=await p.evaluate(()=>{cerrarModales();LEG.caido={sector:2,campana:'prueba',cap:'Varo',cr:10,chatarra:1,piezas:1};nuevaPartida('varo','mula',{});const otra=!P.caido&&!!LEG.caido;
+  r=await p.evaluate(()=>{cerrarModales();LEG.caido={sector:2,campana:'prueba',cap:'Varo',cr:10,repuestos:4};nuevaPartida('varo','mula',{});const otra=!P.caido&&!!LEG.caido;
    nuevaPartida('varo','mula',{campana:'prueba'});const suya=!!P.caido&&!LEG.caido;LEG.ganadas={ojorojo:1};selCamp=CAMPANAS.findIndex(c=>c.id==='arca');return{otra,suya,elegida:campanaElegida()}});
   afirmar(r.otra&&r.suya&&r.elegida==='ojorojo','el pecio o la carta no respetan la campaña: '+JSON.stringify(r));return p},
  'ruta del Leviatán: la cara del Eco se elige como ruta principal, la corriente no gasta combustible y el sector 1 se juega entero':async b=>{const p=await abrir(b);
@@ -1304,7 +1304,7 @@ const PRUEBAS={
    LEG.fichas=new Proxy({},{get:()=>1});for(const[cons,n]of[[[],1],[['combate'],0]]){LEG.consejos=cons;LEG.gritos={};C=null;iniciarCombate({...combateDe('pecio',1),mision:null},()=>{});C.pl.hp=C.pl.max=9999;for(let i=0;i<150;i++){C.estado='jugando';pasoCombate(1/30)}if((LEG.gritos.cuota||0)!==n)e.push('cuota: '+LEG.gritos.cuota+' avisos en vez de '+n)}C=null;return e});
   afirmar(!r.length,r.join(' | '));
   /* al elegir rama sale el consejo de la evolución, con su objeto, y una sola vez */
-  await p.evaluate(()=>{OPC.consejos=true;LEG.consejos=['combate','mapa','botonNave'];P.cap.objetos=[];P.cap.armas=[{id:'sable',t:3},{id:'escopeta',t:2}];irMapa();elegirRama(P.cap.armas[0],()=>{})});await esperar(200);await p.click('.carta-niv');await p.waitForSelector('#consejo',{timeout:4000});
+  await p.evaluate(()=>{OPC.consejos=true;LEG.consejos=['combate','mapa','recursos','botonNave'];P.cap.objetos=[];P.cap.armas=[{id:'sable',t:3},{id:'escopeta',t:2}];irMapa();elegirRama(P.cap.armas[0],()=>{})});await esperar(200);await p.click('.carta-niv');await p.waitForSelector('#consejo',{timeout:4000});
   const t=await p.evaluate(()=>document.querySelector('#consejo p').textContent);afirmar(t.includes('Sable')&&t.includes('Colmillo'),'el consejo no nombra el arma y su objeto: '+t);await p.click('#consejo [data-k=ok]');
   await p.evaluate(()=>{P.cap.armas[1].t=3;elegirRama(P.cap.armas[1],()=>{})});await esperar(200);await p.click('.carta-niv');await esperar(1200);afirmar(await p.evaluate(()=>!document.querySelector('#consejo')),'el consejo de la evolución sale dos veces');return p},
  'habilidades alternativas: dos mejoras propias cada una, y lo que hace cada una':async b=>{const p=await abrir(b);await partida(p);
@@ -1450,7 +1450,7 @@ const PRUEBAS={
      const dano=L.reduce((a,v)=>a+v.max-v.hp,0);if(!(dano>8))e.push(id+' · '+q.habK+(mej?' mejorada':'')+': sin efecto')}}
    if(vistas.size!==9)e.push('hay estilos con la misma habilidad: '+[...vistas]);
    /* experiencia y cartas */
-   monta('mula');const n0=P.nave.nivel||1;for(let i=0;i<xpNaveCap(1);i++)recoger({tipo:'chatarra',v:1,x:0,y:0});if(P.nave.nivel!==n0+1||C.nivPend!==1)e.push('el botín no sube de nivel la nave');C.nivPend=0;
+   monta('mula');const n0=P.nave.nivel||1;for(let i=0;i<xpNaveCap(1);i++)recoger({tipo:'repuestos',v:1,x:0,y:0});if(P.nave.nivel!==n0+1||C.nivPend!==1)e.push('el botín no sube de nivel la nave');C.nivPend=0;
    for(const c of[...CARTAS_NAVE,...NAVE_HAB_GEN.map(q=>({...q,una:1})),{...MEJ_NAVE.andanada,una:1}])aplicarCartaNave(c);if(cascoMax(P)!==40+45+12)e.push('los mamparos no suman casco: '+cascoMax(P));for(let i=0;i<40;i++)if(cartasNave().some(c=>c.una))e.push('repite una carta única');
    for(let i=0;i<200;i++){if(i%40===0)spawnEn('caza',CW/2+60,CH/2);C.timer=9;pasoCombate(1/30)}const m=resumenCartasNave();if(!m.includes('Cañón calibrado'))e.push('la nave no enseña sus cartas');
    C=null;return e});afirmar(!r.length,[...new Set(r)].join(' | '));return p},
@@ -1465,7 +1465,7 @@ const PRUEBAS={
     if(k==='iones'){P.nave.up.escudo=3;C.pl.shield=0;for(let i=0;i<200;i++){C.pl.hp=9e3;pasoCombate(1/30)}if(C.pl.shield>0)e.push('el escudo carga en la tormenta')}
     if(k==='alerta'){const a=spawnEn('pir',50,50).sp;C.cfg.prisa=0;const z=spawnEn('pir',50,50).sp;if(!(a>z*1.1))e.push('en alerta no corren más')}
     if(k==='guardia'&&!(cfg.elites>.1))e.push('sin guardia de élite');if(['oscuras','llena','iones','polvorin'].includes(k)?!(cfg.mult>1.2):!cfg.premio)e.push(k+' no paga más');
-    if(cfg.premio){const q=Object.keys(cfg.premio)[0],a=P.rec[q];C.estado='jugando';C.dr=[];C.botin={cr:0,chatarra:0,piezas:0,mineral:0,artefactos:0};C.fin=()=>{};terminar(true);if(!(P.rec[q]>=a+cfg.premio[q]*.8))e.push(k+': no se cobra el premio')}}
+    if(cfg.premio){const q=Object.keys(cfg.premio)[0],a=P.rec[q];C.estado='jugando';C.dr=[];C.botin={cr:0,repuestos:0,artefactos:0};C.fin=()=>{};terminar(true);if(!(P.rec[q]>=a+cfg.premio[q]*.8))e.push(k+': no se cobra el premio')}}
    /* moral */
    if(moralDano({moral:80})!==1.1||moralDano({moral:50})!==1||moralDano({moral:20})!==.9)e.push('la moral no mueve el daño');C=null;return e});
   afirmar(!r.length,[...new Set(r)].join(' | '));await p.evaluate(()=>{window.__sinTerreno=1;C=null;cerrarModales();irMapa();const w=P.mapa.nodos[vecinos(P.nodo)[0]];w.tipo='mercante';w.cond='llena';mapaSel=w.id;pintarMapa()});await esperar(200);
@@ -1507,11 +1507,11 @@ const PRUEBAS={
   afirmar(await p.evaluate(()=>sim(()=>C.pj.escF===2,6)&&C.pl.shield>=1),'el escudo no se enciende');
   afirmar(await p.evaluate(()=>{const hp=C.pl.hp;return sim(()=>C.pj.escF===3,30)&&C.pl.shield<1&&C.pl.hp>=hp-.01}),'ningún disparo apaga el escudo, o el escudo no para el golpe');
   afirmar(await p.evaluate(()=>sim(()=>C.pj.paso>=4,20)&&C.pl.shield>=1),'el escudo no vuelve a cargarse');
-  afirmar(await p.evaluate(()=>C.dr.some(d=>d.tipo==='chatarra')&&sim(()=>C.pj.paso>=5,40)&&C.botin.chatarra>0),'no se recoge la chatarra');
+  afirmar(await p.evaluate(()=>C.dr.some(d=>d.tipo==='repuestos')&&sim(()=>C.pj.paso>=5,40)&&C.botin.repuestos>0),'no se recoge la chatarra');
   /* no se puede perder */
   afirmar(await p.evaluate(()=>{C.pl.inv=0;C.pl.shield=0;C.pj.resc=0;herirJugador(9999,C.pl.x,C.pl.y);const v=C.pl.hp;sim(()=>C.pl.hp>1,1);return v===1&&C.pl.hp>1&&!C.muerte}),'el casco baja de 1 o nadie lo repara');
   await p.evaluate(()=>sim(()=>C.estado==='fin',40));await esperar(700);
-  const r=await p.evaluate(()=>({r:__r&&{v:__r.victoria,ch:__r.botin.chatarra},pasos:__pasos.join(','),C:!!C}));
+  const r=await p.evaluate(()=>({r:__r&&{v:__r.victoria,ch:__r.botin.repuestos},pasos:__pasos.join(','),C:!!C}));
   afirmar(r.r&&r.r.v&&!r.C&&r.r.ch>0,'J2 no termina con el salto: '+JSON.stringify(r));afirmar(r.pasos==='0,1,2,3,4,5,6','los pasos de J2 no salen en orden: '+r.pasos);
   await p.evaluate(()=>{window.__auto=false});return p},
 
@@ -1630,7 +1630,7 @@ const PRUEBAS={
   const cr=await p.evaluate(()=>P.rec.cr);
   await p.evaluate(()=>sim(()=>C.estado==='fin',200));await esperar(900);
   afirmar(await p.evaluate(()=>escena==='mapa'&&!C&&LEG.prologo===1&&!document.querySelector('.resultados')),'al acabar J2 no se llega al mapa');
-  afirmar(await p.evaluate(c=>P.rec.cr>=c&&c>120&&P.rec.chatarra>40&&P.cap.nivel===2&&P.cap.vida===statsCap(P).vidaMax&&P.nave.casco===cascoMax(P),cr),'el botín y el nivel del prólogo no se conservan');
+  afirmar(await p.evaluate(c=>P.rec.cr>=c&&c>150&&P.rec.repuestos>85&&P.cap.nivel===2&&P.cap.vida===statsCap(P).vidaMax&&P.nave.casco===cascoMax(P),cr),'el botín y el nivel del prólogo no se conservan');
   /* quien ha jugado la huida ya sabe moverse y usar la habilidad: solo se le cuenta lo que allí no sale */
   const h=await p.evaluate(()=>{LEG.consejos=[];OPC.consejos=true;C=null;const L={};for(const[id,t]of[['combate','mercante'],['duelo','pecio']]){escena='combate';iniciarCombate({...combateDe(t,1),mision:null},()=>{});GUIA.empieza(id);L[id]=GUIA.pasos.join();GUIA.acaba()}C=null;escena='mapa';OPC.consejos=false;return[LEG.huida,L.combate,L.duelo].join(' · ')});
   afirmar(h==='1 · Gana la oleada · Cambia de postura,Usa la habilidad,Tus cazas','tras el prólogo entero no se explica lo que no enseña, o se repite lo que sí: '+h);
@@ -1749,19 +1749,49 @@ const PRUEBAS={
   const t0=Date.now();let v='';while(Date.now()-t0<20000&&!v){v=await p.evaluate(()=>{if(GUIA.activa==='mapa'&&GUIA.el.style.display!=='none')return GUIA.cinta.textContent;const s=[...document.querySelectorAll('.charla [data-c=saltar],button')].find(b=>/^Saltar/.test(b.textContent.trim())&&b.getClientRects().length);if(s)s.click();return''});await esperar(250)}
   afirmar(/jefe del sector/.test(v),'en la carta no se explica nada');return p},
 
+ /* ---------- los cuatro recursos ---------- */
+ 'recursos: una partida y un legado de cuando había siete se convierten sin perder nada, y se avisa':async b=>{const p=await abrir(b);await partida(p);
+  await p.evaluate(()=>{guardar();const q=JSON.parse(localStorage.cv_partida_v1);q.rec={cr:100,chatarra:40,piezas:10,mineral:20,combustible:5,raciones:7,artefactos:2};q.contratos=[{tipo:'escolta',n:'Escolta',cr:105,piezas:5,fac:'mercantes',uid:1},{tipo:'entrega',n:'Entrega de mineral',d:'Trae mineral',cant:12,cr:70,piezas:4,fac:'mercantes',uid:2}];localStorage.cv_partida_v1=JSON.stringify(q);
+   const l=JSON.parse(localStorage.cv_legado_v1);l.caido={sector:2,cap:'Varo',cr:50,chatarra:10,piezas:4};l.sellos={piezas:20,cr:80};l.consejos=['mapa','estacion'];l.fichas={};localStorage.cv_legado_v1=JSON.stringify(l);const o=JSON.parse(localStorage.cv_opciones_v1||'{}');o.consejos=true;o.dialogos=false;localStorage.cv_opciones_v1=JSON.stringify(o)});
+  await p.reload();await p.waitForFunction(()=>typeof irTitulo==='function'&&document.querySelector('[data-a="cont"]'));
+  const r=await p.evaluate(()=>{const l=[LEG.caido.repuestos,LEG.caido.cr,'piezas'in LEG.caido,LEG.sellos.repuestos,LEG.sellos.piezas,LEG.sellos.cr];cargar();const a=JSON.stringify(P.rec);guardar();cargar();return{l:l.join(),rec:P.rec,igual:JSON.stringify(P.rec)===a,con:P.contratos.map(c=>[c.repuestos,c.cant||0,c.cr].join()).join(' '),dia:P.diario[0]}});
+  afirmar(JSON.stringify(r.rec)==='{"repuestos":70,"cr":181,"combustible":5,"artefactos":2}'&&r.igual,'la partida no se convierte bien: '+JSON.stringify(r.rec));afirmar(r.l==='22,50,false,60,,80','el legado no se convierte bien: '+r.l);afirmar(r.con==='15,0,105 0,30,95'&&/cuatro recursos/.test(r.dia),'contratos o diario: '+r.con+' · '+r.dia);
+  await p.click('[data-a="cont"]');await p.waitForFunction(()=>GUIA.activa==='recursos',null,{timeout:9000}).catch(async()=>{throw new Error('a quien ya jugaba no se le explica el cambio: '+await p.evaluate(()=>[escena,GUIA.activa,LEG.consejos].join()))});
+  afirmar(await p.evaluate(()=>/cuatro recursos/.test(GUIA.cinta.textContent)&&/repuestos/.test(GUIA.cinta.textContent)&&GUIA.pasos.length===2),'la guía de recursos no cuenta el cambio');for(let i=0;i<2;i++){await esperar(350);await p.click('#guia [data-g=ok]')}
+  afirmar(await p.evaluate(()=>!GUIA.activa&&LEG.consejos.includes('recursos')),'la guía de recursos no acaba');return p},
+
+ 'recursos: cada combate da lo suyo, los artefactos suben de rango el arma que elijas y la barra lo explica':async b=>{const p=await abrir(b);await partida(p);
+  const r=await p.evaluate(()=>{const e=[],gana=(t,o={})=>{C=null;const a={...P.rec};combatir({...combateDe(t,1),mision:null,...o},()=>{});if(PRES_J)PRES_J();const k=C.cfg.botin;C.dr=[];for(let i=0;i<10;i++)C.dr.push({x:0,y:0,tipo:k,v:1});C.fin=()=>{};terminar(true);return Object.keys(P.rec).filter(q=>P.rec[q]>a[q]).join()+' '+(P.rec.artefactos-a.artefactos)};
+   const q=[gana('mercante'),gana('pecio'),gana('planeta')].join(' | ');if(q!=='cr 0 | repuestos 0 | cr,artefactos 1')e.push('lo que da cada combate: '+q);C=null;
+   /* de rango: uno para el II, dos para el III y, al llegar, la rama */
+   P.rec.artefactos=2;P.cap.armas=[{id:'sable',t:1},{id:'pistola',t:1}];const n=P.mapa.nodos[0];irEstacion(n,'ven');const bt=i=>document.querySelectorAll('[data-a="rango"]')[i];if(bt(0).disabled||!/\(!\)/.test(document.querySelector('[data-v="ven"]').textContent))e.push('no se ofrece subir de rango');bt(1).click();
+   if(P.cap.armas[1].t!==2||P.rec.artefactos!==1||P.cap.armas[0].t!==1)e.push('no sube el arma elegida: '+JSON.stringify([P.cap.armas,P.rec.artefactos]));if(!bt(1).disabled)e.push('a rango III con un solo artefacto');P.rec.artefactos=2;irNegro({id:3,tipo:'negro'});bt(1).click();return e});
+  afirmar(!r.length,r.join(' | '));await p.waitForSelector('.carta-niv');await esperar(300);await p.click('.carta-niv');await esperar(400);afirmar(await p.evaluate(()=>P.cap.armas[1].t===3&&!!P.cap.armas[1].r&&P.rec.artefactos===0),'al llegar a rango III no se elige rama');
+  /* la barra: rayas y saltos, y el panel desde cualquier pantalla */
+  for(const f of['irMapa()',"irEstacion(P.mapa.nodos[0],'mer')","irNave('nave')"]){await p.evaluate(f=>{cerrarModales();P.rec.combustible=5;eval(f)},f);await esperar(200);const t=await p.evaluate(()=>[document.querySelectorAll('.rayas .on').length,document.querySelector('.rec-lista .lbl').textContent].join());afirmar(t==='5,5 saltos',f+': el depósito dice '+t);await p.click('.rec-lista');const m=await p.evaluate(()=>document.querySelectorAll('.lleva-l .item').length);afirmar(m===4,f+': la barra no explica los recursos');await p.click('[data-a="cierraLleva"]');afirmar(await p.evaluate(()=>!document.querySelector('.lleva')),f+': el panel no se cierra')}
+  afirmar(await p.evaluate(()=>{P.nave.id='almirante';P.rec.combustible=3;irMapa();return document.querySelector('.rec-lista .lbl').textContent==='1 salto'&&document.querySelector('.dep').classList.contains('poco')}),'con el Almirante no cuenta el doble de gasto');return p},
+
+ 'recursos: ningún suceso, contrato ni destino usa los que ya no existen':async b=>{const p=await abrir(b);await partida(p);
+  const r=await p.evaluate(()=>{let hechos=0;const e=[],viejo=/\braciones|\bmineral\b|\d+ piezas|\d+ (de )?chatarra/i,K='artefactos,combustible,cr,repuestos',mira=q=>{const k=Object.keys(P.rec).sort().join();if(k!==K||Object.values(P.rec).some(v=>!(v>=0)))e.push(q+': '+JSON.stringify(P.rec));P.rec={cr:500,repuestos:500,combustible:20,artefactos:9}},txt=(q,t)=>{if(viejo.test(t))e.push(q+' dice «'+t+'»')};mira('al empezar');
+   nuevoTrip(P,'ondo');nuevoTrip(P,'brask');for(const E of EVENTOS){try{txt(E.id,typeof E.d==='function'?E.d(P):E.d)}catch(x){}for(const o of E.op){txt(E.id,o.t);for(let i=0;i<4;i++){try{const t=o.ef(P);if(typeof t==='string')txt(E.id,t);if(t&&t.gana)txt(E.id,String(t.gana(P)))}catch(x){if(!/null|undefined/.test(x.message))e.push(E.id+' '+x.message)}mira(E.id)}}}
+   for(const c of Object.keys(CAMP_DATOS)){P.campana=c;for(let s=1;s<=numSectores();s++){P.sector=s;P.mapa=generarSector(s);P.nodo=P.mapa.inicio;for(const t in LLEGADAS){if(['estacion','jefe','elite'].includes(t))continue;for(let i=0;i<9;i++){const n={...P.mapa.nodos[1],tipo:t};try{cerrarModales();LLEGADAS[t](n,'');const L=[...document.querySelectorAll('.capa button:not([disabled])')];txt(c+'/'+t,(UI.querySelector('.capa')||UI).textContent);const q=L[i];if(!q)break;q.click();hechos++;txt(c+'/'+t,(UI.querySelector('.capa')||UI).textContent)}catch(x){}C=null;escena='mapa';mira(c+'/'+t)}}
+     P.mapa=generarSector(s);P.nodo=P.mapa.inicio;delete P.mapa.nodos[P.nodo].ofertas;for(const o of ofertasContrato(P.mapa.nodos[P.nodo]))txt('contrato',o.n+' '+o.d)}}
+   for(const k in TIPOS)txt(k,TIPOS[k].d);for(const s of Object.values(AYUDA))for(const[a,t]of s[2])txt('ayuda '+a,t);for(const m of LEGADO_MEJ)txt(m.id,m.d);for(const d of SHIPS)if(d.rasgo)txt(d.id,d.rasgo.v+' '+d.rasgo.c);if(hechos<150)e.push('solo se han probado '+hechos+' decisiones');return[...new Set(e)].slice(0,12)});
+  afirmar(!r.length,r.join(' | '));return p},
+
  /* ---------- la guía paso a paso (js/guia.js) ---------- */
  'guía de la carta: se avanza haciéndolo, lo demás no responde, se puede saltar y sale una sola vez':async b=>{const p=await abrir(b);
   await p.evaluate(()=>{OPC.consejos=true;OPC.dialogos=false;LEG.prologo=1;LEG.consejos=[];LEG.fichas=new Proxy({},{get:()=>1});nuevaPartida('varo','mula',{});prepararPartida();irMapa()});
   const va=()=>p.evaluate(()=>[GUIA.activa,GUIA.paso_,mapaSel,escena].join()),espera=v=>p.waitForFunction(v=>GUIA.activa+GUIA.paso_===v,v,{timeout:6000}).catch(async()=>{throw new Error('no llega a '+v+': '+await va())});
   const nodo=q=>p.evaluate(q=>{const J=JUEGO.getBoundingClientRect(),[x,y]=mapaPos(P.mapa.nodos[q==='jefe'?P.mapa.jefe:vecinos(P.nodo)[0]]);return[J.left+x*J.width/W,J.top+y*J.height/H]},q),centro=s=>p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},s);
   await espera('mapa0');await p.mouse.click(...await nodo());await p.mouse.click(...await centro('#btn-nave'));await esperar(150);afirmar(await va()==='mapa,0,,mapa','mientras se explica la meta se puede tocar lo demás: '+await va());
-  await p.click('#guia [data-g=ok]');await espera('mapa1');await p.mouse.click(...await nodo('jefe'));await p.mouse.click(...await centro('#btn-nave'));await esperar(150);afirmar(await va()==='mapa,1,,mapa','se puede tocar algo que no es un destino: '+await va());
-  await p.mouse.click(...await nodo());await espera('mapa2');await esperar(300);await p.click('#guia [data-g=ok]');await espera('mapa3');await esperar(300);/* con el teclado también */await p.keyboard.press('Enter');await espera('mapa4');
-  await p.mouse.click(...await centro('[data-a=desel]'));await esperar(150);afirmar(/^mapa,4,\d+,mapa$/.test(await va()),'se puede cancelar el destino en el último paso: '+await va());
+  await p.click('#guia [data-g=ok]');await espera('mapa1');await p.click('.rec-lista',{force:true}).catch(()=>{});afirmar(await p.evaluate(()=>/repuestos/.test(GUIA.cinta.textContent)&&!UI.querySelector('.lleva')),'no se explica lo que llevas');await esperar(300);await p.click('#guia [data-g=ok]');await espera('mapa2');await p.mouse.click(...await nodo('jefe'));await p.mouse.click(...await centro('#btn-nave'));await esperar(150);afirmar(await va()==='mapa,2,,mapa','se puede tocar algo que no es un destino: '+await va());
+  await p.mouse.click(...await nodo());await espera('mapa3');await esperar(300);await p.click('#guia [data-g=ok]');await espera('mapa4');await esperar(300);/* con el teclado también */await p.keyboard.press('Enter');await espera('mapa5');
+  await p.mouse.click(...await centro('[data-a=desel]'));await esperar(150);afirmar(/^mapa,5,\d+,mapa$/.test(await va()),'se puede cancelar el destino en el último paso: '+await va());
   await p.click('[data-a=saltar]');await p.waitForFunction(()=>!GUIA.activa&&P.stats.saltos===1,null,{timeout:5000});
-  await p.evaluate(()=>{C=null;P.pendiente=null;P.rec.cr=P.rec.chatarra=P.rec.piezas=0;cerrarModales();irMapa()});await esperar(700);afirmar(await p.evaluate(()=>GUIA.activa!=='mapa'&&LEG.consejos.includes('mapa')),'la guía de la carta sale dos veces');
+  await p.evaluate(()=>{C=null;P.pendiente=null;P.rec.cr=P.rec.repuestos=0;cerrarModales();irMapa()});await esperar(700);afirmar(await p.evaluate(()=>GUIA.activa!=='mapa'&&LEG.consejos.includes('mapa')),'la guía de la carta sale dos veces');
   /* después del primer salto, si hay algo que mejorar, el botón de la nave; y al entrar, la nave */
-  await p.evaluate(()=>{GUIA.activa&&GUIA.acaba();LEG.consejos=['mapa'];P.rec.cr=P.rec.chatarra=P.rec.piezas=999;irMapa()});await espera('botonNave0');await p.click('#btn-nave');await espera('nave20');
+  await p.evaluate(()=>{GUIA.activa&&GUIA.acaba();LEG.consejos=['mapa','recursos'];P.rec.cr=P.rec.repuestos=999;irMapa()});await espera('botonNave0');await p.click('#btn-nave');await espera('nave20');
   /* saltarla: se cierra y no vuelve */
   await p.click('#guia [data-g=no]');afirmar(await p.evaluate(()=>!GUIA.activa&&!CONSJ&&LEG.consejos.includes('nave2')&&LEG.consejos.includes('botonNave')),'saltar la explicación no la cierra del todo');
   /* con los consejos apagados no sale; «Repetir el tutorial» la trae de vuelta */
@@ -1793,11 +1823,11 @@ const PRUEBAS={
 
  'la guía en cada pantalla: la cinta cabe, no tapa lo que señala y la tira de pasos se ve entera':async b=>{
   const una=async(nom,d,zurdo,ultima)=>{const p=await abrir(b,d);const r=await p.evaluate(async z=>{const mal=[];OPC.consejos=false;OPC.dialogos=false;OPC.zurdo=z;LEG.prologo=1;LEG.huida=0;LEG.rec={...LEG.rec,combates:0};LEG.fichas=new Proxy({},{get:()=>1});
-    nuevaPartida('varo','mula',{});prepararPartida();P.rec.cr=P.rec.chatarra=P.rec.piezas=999;P.stats.saltos=1;const cruza=(a,b,m=1)=>a.left<b.right-m&&a.right>b.left+m&&a.top<b.bottom-m&&a.bottom>b.top+m,pelea=t=>()=>{C=null;OPC.consejos=true;combatir({...combateDe(t,1),mision:null,...(t==='planeta'?{geiser:1}:{})},()=>{});OPC.consejos=false};
-    const M={mapa:irMapa,botonNave:irMapa,nave2:()=>irNave('mej'),estacion:()=>irEstacion(P.mapa.nodos.find(n=>n.tipo==='estacion')||P.mapa.nodos[0],'mer'),combate:pelea('mercante'),planeta:pelea('planeta'),duelo:pelea('pecio'),
+    nuevaPartida('varo','mula',{});prepararPartida();P.rec.cr=P.rec.repuestos=999;P.stats.saltos=1;const cruza=(a,b,m=1)=>a.left<b.right-m&&a.right>b.left+m&&a.top<b.bottom-m&&a.bottom>b.top+m,pelea=t=>()=>{C=null;OPC.consejos=true;combatir({...combateDe(t,1),mision:null,...(t==='planeta'?{geiser:1}:{})},()=>{});OPC.consejos=false};
+    const M={mapa:irMapa,recursos:irMapa,botonNave:irMapa,nave2:()=>irNave('mej'),estacion:()=>irEstacion(P.mapa.nodos.find(n=>n.tipo==='estacion')||P.mapa.nodos[0],'mer'),combate:pelea('mercante'),planeta:pelea('planeta'),duelo:pelea('pecio'),
      jefe:()=>{C=null;combatir({...SECTORES[0].elite(),sector:1},()=>{});if(PRES_J)PRES_J();C.jefe.y=60;C.jefe.entra=0;hudCombate(true)}};
     for(const id in M){LEG.consejos=[];mapaSel=null;M[id]();mideBandas();if(C)C.guiaId=null;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));GUIA.empieza(id);let n=0;
-     while(GUIA.activa===id&&n++<9){const i=GUIA.paso_,q=id+' «'+GUIA.pasos[i]+'»';if(id==='mapa'&&i===1){mapaSel=null}for(let k=0;k<3;k++){GUIA.paso(.01);await new Promise(r=>requestAnimationFrame(r))}
+     while(GUIA.activa===id&&n++<9){const i=GUIA.paso_,q=id+' «'+GUIA.pasos[i]+'»';if(id==='mapa'&&i===2){mapaSel=null}for(let k=0;k<3;k++){GUIA.paso(.01);await new Promise(r=>requestAnimationFrame(r))}
       if(GUIA.activa!==id||GUIA.paso_!==i)continue;const J=JUEGO.getBoundingClientRect(),c=GUIA.cinta.getBoundingClientRect(),t=document.querySelector('.gu-pasos').getBoundingClientRect(),dentro=(a,m=1)=>a.left>=J.left-m&&a.right<=J.right+m&&a.top>=J.top-m&&a.bottom<=J.bottom+m;
       if(!c.width||!dentro(c))mal.push(q+': la cinta se sale');if(cruza(c,t))mal.push(q+': la cinta pisa la tira de pasos');if(!dentro(t))mal.push(q+': la tira se sale');
       for(const e of document.querySelectorAll('.gu-pasos li,.gu-pasos button')){const r=e.getBoundingClientRect();if(r.width&&(r.left<t.left-1||r.right>t.right+1))mal.push(q+': la tira corta «'+e.textContent+'»')}
@@ -1807,7 +1837,7 @@ const PRUEBAS={
       for(const e of document.querySelectorAll('#guia button'))if(e.getClientRects().length){const r=e.getBoundingClientRect();if(TACTIL&&r.height<30)mal.push(q+': botón bajo ('+Math.round(r.height)+')');}
       /* las teclas de moverse, a la vista: en la imagen y sin nada encima */
       if(!TACTIL&&C&&GUIA.pasos[i]==='Muévete')for(const e of document.querySelectorAll('.gu-teclas i')){const r=e.getBoundingClientRect();if(!dentro(r)||cruza(r,t)||cruza(r,c))mal.push(q+': la tecla '+e.textContent+' no se ve entera')}
-      /* hacerlo, o pasar */if(id==='mapa'&&i===1){mapaSel=vecinos(P.nodo)[0];pintarMapa()}else if(id==='mapa'&&i===4)GUIA.acaba();else GUIA.avanza()}
+      /* hacerlo, o pasar */if(id==='mapa'&&i===2){mapaSel=vecinos(P.nodo)[0];pintarMapa()}else if(id==='mapa'&&i===5)GUIA.acaba();else GUIA.avanza()}
      if(!n)mal.push(id+': no sale');GUIA.acaba()}return mal},!!zurdo);
    afirmar(!r.length,nom+': '+r.join(' | '));afirmar(!p.errores.length,nom+': '+p.errores.slice(0,2).join(' | '));if(!ultima)await p.cerrar();return p};
   const D=[['ordenador',{},0,1],['alargado',devices['iPhone 14 landscape']],['zurdo',devices['iPhone 14 landscape'],1],['sin franjas',devices['iPhone SE landscape']],['tableta',devices['iPad (gen 7) landscape']],['ancho',{viewport:{width:1920,height:800}}]];

@@ -59,7 +59,7 @@ const cuentas=()=>{const D=P.dia,pc=(a,b)=>Math.max(0,Math.min(100,Math.round(a/
 const K_RETOS='cv_retos_v1';let R=leer(K_RETOS,{});
 const apunta=(d,o)=>{R[d]={...(R[d]||{}),...o};for(const k of Object.keys(R).sort().slice(0,-30))delete R[k];escribir(K_RETOS,R);return R[d]};
 const jugado=d=>R[d]||{};
-const aMedias=()=>{const q=leer(K_DIA,null);return q&&q.dia&&!q.fin?q:null};
+const aMedias=()=>{const q=migraPartida(leer(K_DIA,null));return q&&q.dia&&!q.fin?q:null};
 
 /* ---------- entrar y salir: el legado neutro ---------- */
 /* lo que se aprende jugando (consejos vistos, fichas, bitácora) y el aspecto sí son los del jugador */

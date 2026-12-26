@@ -77,7 +77,7 @@ Este documento es la referencia de la campaña. La historia general (precursores
 
 ## Recompensas
 - **Trofeos propios** de la campaña. El legado ya los separa por campaña: `LEG.trofeos[campaña]`.
-- La nave **Ballena del vacío**, que se compra con estos trofeos. Su diseño está en `herramientas/naves/disenos.js`. Su rasgo: no gasta combustible y en los pecios se cura y saca mineral.
+- La nave **Ballena del vacío**, que se compra con estos trofeos. Su diseño está en `herramientas/naves/disenos.js`. Su rasgo: no gasta combustible y en los pecios se cura y saca repuestos.
 - Los **cazas del Leviatán**: Raya, Galápago, Erizo y Rémora, ya en `js/cazas.js`.
 - El **fragmento del Eco**, que se guarda en `LEG.fragmentos`. Cuenta para encender el Arca.
 - **Dificultad:** sube con los fragmentos que ya llevas (historia.md §3.2).
@@ -169,7 +169,7 @@ Todo está en `juego/js/leviatan.js`.
   - **Jefe:** el Contramaestre, en tierra. Su escudo para las balas de frente; lanza el ancla y tira de ti, barre en círculo y, herido, pide refuerzos.
   - **Madre Salmodia:** retrato y escenas.
 - **Sector 3, la Migración:**
-  - **Leviatanes de la manada:** destinos que se mueven a cada salto y cambian sus rutas. Puedes desembarcar en su lomo (fauna y mucho mineral) o descansar a su sombra.
+  - **Leviatanes de la manada:** destinos que se mueven a cada salto y cambian sus rutas. Puedes desembarcar en su lomo (fauna, un artefacto y muchos cristales) o descansar a su sombra.
   - **Fauna en los desembarcos:**
     - rémora: se pega y chupa vida hasta que corres o embistes;
     - cría acorazada: tranquila hasta que la hieres; si muere, sube la persecución y baja la confianza de la Orden;
@@ -198,7 +198,7 @@ Todo está en `juego/js/leviatan.js`.
 - **Recompensas:**
   - El fragmento del Eco va a `LEG.fragmentos` (`alGanar` de la campaña).
   - La cara del Eco ya no está en construcción.
-  - **La Ballena del vacío** en el astillero: 300 de renombre y 15 trofeos del Leviatán, solo después de ganar la campaña. No gasta combustible y en los pecios se cura (+15 % de casco) y saca mineral (+6). No admite blindaje. Lleva los cazas del Leviatán.
+  - **La Ballena del vacío** en el astillero: 300 de renombre y 15 trofeos del Leviatán, solo después de ganar la campaña. No gasta combustible y en los pecios se cura (+15 % de casco) y saca repuestos (+6). No admite blindaje. Lleva los cazas del Leviatán.
 - **Dificultad por fragmentos:** cada fragmento que llevas al empezar sube un 15 % la vida de los enemigos en las campañas que no son la primera (`P.fragIni`).
 - Avisos gritados para todo lo nuevo, y escenas y eventos propios (mineros de hueso y el silencio del cementerio).
 

@@ -6,7 +6,7 @@ const COFRES=[
 /* sellos: ventajas que se gastan en la próxima partida y se acumulan */
 const SELLOS={
  cr:{n:'Sello del tesorero',d:v=>`Empiezas la próxima partida con ${v} créditos más.`,v:[80,140,220]},
- piezas:{n:'Sello del chatarrero',d:v=>`Empiezas la próxima partida con ${v} piezas más.`,v:[12,20,32]},
+ repuestos:{n:'Sello del chatarrero',d:v=>`Empiezas la próxima partida con ${v} repuestos más.`,v:[36,60,96]},
  vida:{n:'Sello del cirujano',d:v=>`Tu capitán empieza la próxima partida con ${v} de vida máxima más.`,v:[4,6,10]},
  recluta:{n:'Sello del reclutador',d:v=>`La próxima partida se te une un tripulante de nivel ${v}.`,v:[2,3,4],min:1}};
 const nivelCofre=(victoria,P)=>{let t=victoria?2:P.sector>=2?1:0;if(rangoAct()>=6||ventaja('botin'))t=Math.max(1,t);return t};
@@ -36,10 +36,10 @@ function imgPremio(o){
  if(o.k==='plano')return big(icono(ARMAS[o.id].icono),48);
  if(o.k==='cosm'){const[t,id]=o.id.split(':');if(t==='u')return retratoCap(P&&P.cap?P.cap.id:'varo',72,id);
   const d=SHIPS.find(s=>s.id===(P&&P.nave?P.nave.id:'ballena'))||SHIPS[0],c=raster(...tamNave(d),shipP({canon:1,torretas:0,motor:1,escudo:0,blindaje:0,garfio:0},d,undefined,id)),k=Math.max(c.width,c.height);return big(c,k,k)}
- const[c,x]=cv2(24,24),col=o.k==='ren'?['#ffd34d','#a8781e','#fff0b0']:o.id==='piezas'?['#9aa8b8','#3a4452','#e8f0f8']:o.id==='vida'?['#ff6d7a','#8a1a2a','#ffd0d4']:o.id==='recluta'?['#6cc8dc','#1f5a6a','#d8f4ff']:['#e0a040','#7a4a18','#ffe9a8'];
+ const[c,x]=cv2(24,24),col=o.k==='ren'?['#ffd34d','#a8781e','#fff0b0']:o.id==='repuestos'?['#9aa8b8','#3a4452','#e8f0f8']:o.id==='vida'?['#ff6d7a','#8a1a2a','#ffd0d4']:o.id==='recluta'?['#6cc8dc','#1f5a6a','#d8f4ff']:['#e0a040','#7a4a18','#ffe9a8'];
  x.fillStyle=col[1];x.beginPath();x.arc(12,12,10,0,7);x.fill();x.fillStyle=col[0];x.beginPath();x.arc(12,12,8,0,7);x.fill();x.fillStyle=col[1];x.beginPath();x.arc(12,12,5.5,0,7);x.fill();
  x.fillStyle=col[2];if(o.id==='cr'){x.fillRect(9,7,6,2);x.fillRect(8,9,2,2);x.fillRect(9,11,6,2);x.fillRect(14,13,2,2);x.fillRect(9,15,6,2);x.fillRect(11,5,2,14)}
- else if(o.id==='piezas'){for(let i=0;i<8;i++){const a=i*Math.PI/4;x.fillRect(12+Math.cos(a)*5-1.2,12+Math.sin(a)*5-1.2,2.4,2.4)}x.beginPath();x.arc(12,12,4,0,7);x.fill();x.fillStyle=col[1];x.beginPath();x.arc(12,12,1.6,0,7);x.fill()}
+ else if(o.id==='repuestos'){for(let i=0;i<8;i++){const a=i*Math.PI/4;x.fillRect(12+Math.cos(a)*5-1.2,12+Math.sin(a)*5-1.2,2.4,2.4)}x.beginPath();x.arc(12,12,4,0,7);x.fill();x.fillStyle=col[1];x.beginPath();x.arc(12,12,1.6,0,7);x.fill()}
  else if(o.k==='ren'){x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?2.2:5;x.lineTo(12+Math.cos(a)*r,12+Math.sin(a)*r)}x.fill()}
  else if(o.id==='vida'){x.fillRect(11,8,2,8);x.fillRect(8,11,8,2)}else if(o.id==='recluta'){x.beginPath();x.arc(12,10,2.2,0,7);x.fill();x.fillRect(9,13,6,3)}else{x.fillRect(10,8,4,8);x.fillRect(8,10,8,4)}
  x.fillStyle='#fff8';x.fillRect(7,6,3,1.4);return big(c,48)}
@@ -52,7 +52,7 @@ function darPremioCofre(o){
  comprobarRango();guardarLegado()}
 /* los sellos se gastan al zarpar (lo llama aplicarLegado) */
 function aplicarSellos(P){const S=LEG.sellos;if(!S)return;
- if(S.cr)P.rec.cr+=S.cr;if(S.piezas)P.rec.piezas+=S.piezas;if(S.vida){P.cap.vidaMax+=S.vida;P.cap.vida=P.cap.vidaMax}
+ if(S.cr)P.rec.cr+=S.cr;if(S.repuestos)P.rec.repuestos+=S.repuestos;if(S.vida){P.cap.vidaMax+=S.vida;P.cap.vida=P.cap.vidaMax}
  if(S.recluta&&P.reto!=='solitario'){const c=nuevoTrip(P);c.nv=S.recluta;c.moral=90}
  LEG.sellos={};guardarLegado()}
 const textoSellos=()=>{const S=LEG.sellos||{};return Object.keys(S).filter(k=>S[k]&&SELLOS[k]).map(k=>SELLOS[k].d(S[k])).join(' ')};
