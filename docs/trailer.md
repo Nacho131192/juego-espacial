@@ -245,7 +245,8 @@ Siguiente orden propuesto: portugués de Brasil, francés, alemán. No conviene 
   - Pollinations no concede ningún derecho comercial sobre lo que se genera: remite a la licencia de cada modelo y a los términos de su proveedor ([términos](https://enter.pollinations.ai/terms)).
   - ElevenLabs solo permite el uso comercial de lo que se genera durante una suscripción de pago, y no a posteriori: lo hecho antes de pagar sigue siendo no comercial y con atribución. Lo generado mientras se paga se puede usar siempre, aunque luego se cancele ([términos](https://elevenlabs.io/terms-of-use), [ayuda](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform)). No dice nada de lo generado a través de terceros.
   - Afecta a las trece voces del tráiler y a las del prólogo del juego. Para enseñarlo gratis el riesgo es bajo; para pagar anuncios, vender o entrar en Steam, no.
-  - **Salida recomendada:** un mes del plan Starter de ElevenLabs (unos 5 $; confirmar el precio al pagar) y regenerar todas, en español y en inglés, desde su página. Alternativas gratuitas: la versión inglesa del tráiler ya va sin voces y la española se puede montar igual; grabar a personas; o un motor de voz de licencia abierta en el ordenador, con peor interpretación.
+  - **Decidido el 26-12-2026:** se quedan como están, porque de momento todo es gratis.
+  - **Si algún día se quiere ganar dinero:** un mes del plan Starter de ElevenLabs (unos 5 $; confirmar el precio al pagar) y regenerar todas, en español y en inglés, desde su página. Alternativas gratuitas: la versión inglesa del tráiler ya va sin voces y la española se puede montar igual; grabar a personas; o un motor de voz de licencia abierta en el ordenador, con peor interpretación.
 - **Música y efectos.** Sintetizados por el juego: sin licencias de terceros.
 - **Letras.** Jersey 10 e IBM Plex Sans Condensed, las dos con licencia abierta OFL.
 - **Edad.** Hipótesis: PEGI 12 (violencia de fantasía sin sangre). En la web propia y en itch.io no hace falta certificado. En Steam se rellena un cuestionario gratuito. No se enseña ninguna etiqueta de PEGI en el tráiler: solo se puede usar si te la han dado.
@@ -272,7 +273,7 @@ Fuentes: [itch.io, juegos HTML5](https://itch.io/docs/creators/html5) y [Steam, 
 ## Preguntas por cerrar
 
 1. **Dirección.** El tráiler no enseña ninguna, porque la actual lleva tu nombre de usuario. Con `meteorwakestudio.com` se podría poner en el cierre.
-2. **Voces.** ¿Se paga un mes y se regeneran, o se quitan? Ver «Legal».
+2. ~~**Voces.**~~ Se quedan como están (Nacho, 26-12-2026). Vale mientras el juego y el tráiler se enseñen gratis. **Antes de vender, pagar anuncios o entrar en Steam hay que volver a esto** y rehacerlas o quitarlas: ver «Legal».
 3. ~~¿Habrá versión en inglés del juego?~~ Sí, desde la 0.73.0.
 4. **Fecha.** El tráiler dice «Juega gratis» y «En desarrollo»: sirve para lanzarlo hoy sin prometer nada. Lo razonable es itch.io ahora y otro empujón con la 1.0.
 5. **Steam.** Si se entra, hace falta una variante con más partida y el marcador a la vista: Valve lo recomienda y en el máster la partida ocupa algo más de un tercio.

@@ -25,12 +25,12 @@ Al añadir algo que sortee (un suceso, una tienda, un objetivo), usar `pick`, `r
 El juego entero, unas 4.500 frases, y el tráiler. Sale al juntar el código, con un diccionario por archivo: cómo funciona y qué hacer al añadir un texto, en [idiomas.md](idiomas.md). Elige solo según el navegador y se cambia en Opciones o en la portada. **Queda**:
 - que lo lea alguien que tenga el inglés como lengua materna, sobre todo los diálogos y los chistes;
 - confirmar el título, «The Leviathan’s Shadow»;
-- las voces del prólogo: en inglés se juega con los bocadillos, sin voz, hasta que se decida lo de la licencia.
+- nada con las voces: el prólogo en inglés se queda con los bocadillos, sin voz (26-12-2026).
 
 ## Hecho: el tráiler
 Doce vídeos (máster de 1:25, teaser, vertical, bucle, seis anuncios, sin textos y fondo limpio) y su documento, [trailer.md](trailer.md). **Queda**:
 - que alguien lo escuche, sobre todo las trece voces nuevas ([voces/trailer-voces.md](voces/trailer-voces.md); hay una toma de reserva de cada una);
-- decidir qué se hace con las voces: no se puede demostrar que su licencia valga para ganar dinero (apartado «Legal» del documento). Afecta también a las del prólogo del juego;
+- las voces **se quedan como están** (decidido el 26-12-2026). Antes de vender, pagar anuncios o entrar en Steam hay que rehacerlas o quitarlas, también las del prólogo del juego: no se puede demostrar que su licencia valga para ganar dinero (apartado «Legal» del documento);
 - registrar `meteorwakestudio.com` y los perfiles del estudio, y buscar «Meteor Wake» en el registro de marcas;
 - si se entra en Steam, una variante con más partida y el marcador a la vista.
 
