@@ -97,7 +97,7 @@ function ultimaVoluntad(txt='¡ÚLTIMA VOLUNTAD!',k=.4){const p=C.pl;p.hp=Math.m
  for(let i=0;i<36;i++){const a=Math.random()*Math.PI*2,s=50+Math.random()*120;C.fx.push({x:p.x,y:p.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.5+Math.random()*.4,col:Math.random()<.5?'#ffd34d':'#ffffff'})}}
 
 function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);dt=tiempoMuerte(dt);dt=tiempoGrito(dt);fichaAviso();if(C.estado!=='jugando')return;
- const p=C.pl,cfg=C.cfg,ship=C.ship,cs=C.cs;C.t+=dt;
+ const p=C.pl,cfg=C.cfg,ship=C.ship,cs=C.cs;C.t+=dt;if(C.guia)/* la guía paso a paso (guia.js) sujeta la oleada */GUIA.frena();
  if(C.ban>0)C.ban-=dt;
  /* oleadas */
  if(C.trans>0){C.trans-=dt;if(C.trans<=.3&&!C.transOk){C.transOk=1;C.sala++;entraSala()}if(C.trans<=0)C.transOk=0}
@@ -198,7 +198,7 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);d
  C.dr=C.dr.filter(d=>!d.got);
  for(const f of C.fx){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.9;f.vy*=.9;f.life-=dt}C.fx=C.fx.filter(f=>f.life>0);
  for(const n of C.nums){n.y-=dt*20;n.life-=dt}C.nums=C.nums.filter(n=>n.life>0);C.shake-=dt;
- if(C.nivPend>0&&C.estado==='jugando')abrirSubidaNivel();
+ if(C.nivPend>0&&C.estado==='jugando'&&!C.guia)abrirSubidaNivel();
  /* tras caer el jefe se espera un momento y se cierra el combate; si hay una subida de nivel o una pausa abiertas, se espera a que se cierren */
  else if(C.finJefe&&C.t>=C.finJefe&&C.estado==='jugando')terminar(true)}
 

@@ -1219,9 +1219,9 @@ const PRUEBAS={
    /* en el móvil cada botón debe poder pulsarse con el dedo (al menos 30 px) */
    const peq=await p.evaluate(()=>[...document.querySelectorAll('#ui button,#ui [data-a]')].filter(e=>e.offsetParent&&getComputedStyle(e).visibility!=='hidden').map(e=>[e.dataset.a||'botón',e.getBoundingClientRect()]).filter(([,r])=>r.width&&Math.min(r.width,r.height)<30).map(([a,r])=>a+' '+Math.round(r.width)+'x'+Math.round(r.height)));
    afirmar(!peq.length,`${d}, ${n}: botones demasiado pequeños para el dedo: ${peq.join(', ')}`)}
-  /* el consejo del tutorial se cierra al cambiar de pantalla y vuelve a salir más tarde */
-  const cons=await p.evaluate(()=>{OPC.consejos=true;LEG.consejos=[];irMapa();consejos('mapa');const antes=!!document.getElementById('consejo');irNave('mej');return antes&&!document.getElementById('consejo')&&!LEG.consejos.includes('mapa')});
-  afirmar(cons,d+': el consejo del tutorial se queda al cambiar de pantalla');if(p.errores.length)break;await p.cerrar()}return p},
+  /* la guía se cierra al cambiar de pantalla y vuelve a salir más tarde */
+  const cons=await p.evaluate(()=>{OPC.consejos=true;LEG.consejos=[];irMapa();consejos('mapa');const antes=GUIA.activa==='mapa';irNave('mej');return antes&&!GUIA.activa&&!CONSJ&&!LEG.consejos.includes('mapa')});
+  afirmar(cons,d+': la guía se queda al cambiar de pantalla');if(p.errores.length)break;await p.cerrar()}return p},
 
  /* ---------- prólogo jugable (js/prologo-j.js) ---------- */
  'fondos de jefe, botín y contador: cada jefe del espacio tiene el suyo y nada tapa a quien está debajo':async b=>{const p=await abrir(b);await partida(p);
@@ -1296,8 +1296,8 @@ const PRUEBAS={
   afirmar(!r.length,r.join(' | '));return p},
  'avisos al jugador: la tecla de verdad, la maestría ganada, la cuota en los duelos y las evoluciones':async b=>{const p=await abrir(b);await partida(p);
   /* la tecla: de serie, cambiada y con mando */
-  const r=await p.evaluate(()=>{const e=[],t=()=>CONSEJOS.combate.find(q=>q[0]==='#hhab')[1](),dice=(x,...L)=>{const v=t();for(const q of L)if(!v.includes(q))e.push(x+': «'+v+'»')};
-   dice('de serie','con Espacio');OPC.teclas={hab:'f',pulso:'g'};dice('cambiada','con la F');if(!dichoPulso().startsWith('la G'))e.push('pulso: '+dichoPulso());PAD.on=1;dice('mando','el botón A');if(dichoPulso()!=='el botón X')e.push('pulso con mando: '+dichoPulso());PAD.on=0;delete OPC.teclas;
+  const r=await p.evaluate(()=>{const e=[],t=()=>GUIA.guion('combate').find(q=>q.d==='#hhab').s(),dice=(x,...L)=>{const v=t();for(const q of L)if(!v.includes(q))e.push(x+': «'+v+'»')};
+   dice('de serie','Pulsa Espacio');OPC.teclas={hab:'f',pulso:'g'};dice('cambiada','Pulsa la F');if(!dichoPulso().startsWith('la G'))e.push('pulso: '+dichoPulso());PAD.on=1;dice('mando','el botón A');if(dichoPulso()!=='el botón X')e.push('pulso con mando: '+dichoPulso());PAD.on=0;delete OPC.teclas;
    /* maestría: del nivel 1 al 2 enseña la habilidad alternativa; sin subir, nada */
    for(const c in CAPITANES){P.cap.id=c;LEG.maes[c]=60;legadoFin(false,40);const h=htmlMaesNueva(c,P.maesNueva);if(!h.includes(HAB[habAlt(c)].n)||!h.includes('maestría 2'))e.push('maestría de '+c+': '+h)}legadoFin(false,5);if(P.maesNueva||htmlMaesNueva('varo',P.maesNueva))e.push('avisa sin haber subido');LEG.maes.varo=85;P.cap.id='varo';legadoFin(false,80);if(!P.maesNueva||htmlMaesNueva('varo',P.maesNueva).includes('hab-nueva'))e.push('el nivel 3 vuelve a enseñar la habilidad');
    /* la cuota: solo en quien no ha visto el consejo de los combates a pie */
@@ -1613,7 +1613,7 @@ const PRUEBAS={
   await p.evaluate(()=>{cerrarModales();OPC.consejos=false;OPC.dialogos=true;LEG.prologo=0;LEG.consejos=[];nuevaPartida('varo','mula',{});prepararPartida();ofrecerPrologo(()=>irMapa())});await esperar(300);
   await p.click('[data-a="pro"]');await p.waitForSelector('.saltar-cine',{timeout:20000/* con la máquina cargada, preparar la película pasa de los 5 s */});await p.click('.saltar-cine');await esperar(500);
   afirmar(await p.evaluate(()=>escena==='combate'&&C&&C.cfg.guion==='j1'&&!document.querySelector('.cine-trans')),'tras la cinemática A1 no empieza J1');
-  afirmar(await p.evaluate(()=>!document.getElementById('consejo')&&document.querySelector('.hud .tc').style.display==='none'||!document.getElementById('consejo')),'en el prólogo salen pantallas de instrucciones');
+  afirmar(await p.evaluate(()=>!document.getElementById('consejo')&&!GUIA.activa&&!C.guia),'en el prólogo salen pantallas de instrucciones');
   await p.evaluate(()=>pausaCombate());await esperar(200);
   afirmar(await p.evaluate(()=>{const b=document.querySelector('[data-a="rendir"]');return b&&/Saltar el prólogo/.test(b.textContent)}),'la pausa del prólogo no ofrece saltarlo');
   await p.click('[data-a="rendir"]');await p.waitForSelector('.saltar-cine',{timeout:20000});
@@ -1632,22 +1632,20 @@ const PRUEBAS={
   afirmar(await p.evaluate(()=>escena==='mapa'&&!C&&LEG.prologo===1&&!document.querySelector('.resultados')),'al acabar J2 no se llega al mapa');
   afirmar(await p.evaluate(c=>P.rec.cr>=c&&c>120&&P.rec.chatarra>40&&P.cap.nivel===2&&P.cap.vida===statsCap(P).vidaMax&&P.nave.casco===cascoMax(P),cr),'el botín y el nivel del prólogo no se conservan');
   /* quien ha jugado la huida ya sabe moverse y usar la habilidad: solo se le cuenta lo que allí no sale */
-  afirmar(await p.evaluate(()=>{LEG.consejos=[];OPC.consejos=true;C=null;const L={};for(const[id,t]of[['combate','mercante'],['duelo','pecio']]){escena='combate';iniciarCombate({...combateDe(t,1),mision:null},()=>{});consejos(id);L[id]=[];while(CONSJ&&L[id].length<9){L[id].push(document.querySelector('#consejo p').textContent);document.querySelector('#consejo [data-k=ok]').click()}}C=null;escena='mapa';OPC.consejos=false;
-   return LEG.huida===1&&L.combate.length===1&&/bajas que pide/.test(L.combate[0])&&L.duelo.length===3&&/cazas/.test(L.duelo[0])&&/posturas/.test(L.duelo[1])||JSON.stringify(L)})===true,'tras el prólogo entero no salen los consejos de lo que no enseña, o se repiten los que sí');
+  const h=await p.evaluate(()=>{LEG.consejos=[];OPC.consejos=true;C=null;const L={};for(const[id,t]of[['combate','mercante'],['duelo','pecio']]){escena='combate';iniciarCombate({...combateDe(t,1),mision:null},()=>{});GUIA.empieza(id);L[id]=GUIA.pasos.join();GUIA.acaba()}C=null;escena='mapa';OPC.consejos=false;return[LEG.huida,L.combate,L.duelo].join(' · ')});
+  afirmar(h==='1 · Gana la oleada · Cambia de postura,Usa la habilidad,Tus cazas','tras el prólogo entero no se explica lo que no enseña, o se repite lo que sí: '+h);
   await p.evaluate(()=>{window.__auto=false;OPC.dialogos=true});return p},
 
- 'tutorial en el móvil: cada consejo señala un control que se ve, dice cómo moverse, y la ayuda se va al arrastrar':async b=>{let p;
+ 'tutorial en el móvil: dice cómo se juega con el dedo, y la ayuda se va al arrastrar':async b=>{let p;
   for(const[nom,d,ban]of[['alargado',{...devices['iPhone 14 landscape']},1],['sin franjas',{...devices['iPhone SE landscape']},0],['tableta',{...devices['iPad (gen 7) landscape']},0]]){if(p)await p.cerrar();p=await abrir(b,d);
    const r=await p.evaluate(()=>{const mal=[],J=JUEGO.getBoundingClientRect(),dichos={};OPC.consejos=false;LEG.prologo=1;LEG.consejos=[];LEG.huida=0;LEG.dedo=0;nuevaPartida('varo','mula',{});prepararPartida();
      const cruza=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
      for(const[id,t]of[['combate','mercante'],['duelo','pecio']]){LEG.consejos=[];C=null;escena='combate';iniciarCombate({...combateDe(t,1),mision:null},()=>{});document.body.dataset.esc='combate';mideBandas();hudCombate(true);
       /* la ayuda de abajo: entera, dentro y sin pisar ningún botón */
       const ay=document.querySelector('.hud .br .solo-tactil'),q=ay&&ay.getBoundingClientRect();if(!q||!q.width)mal.push(id+': falta la ayuda de moverse');else{if(q.left<J.left||q.right>J.right||q.bottom>J.bottom+1)mal.push(id+': la ayuda se sale');for(const s of['#hhab','#hpos'])for(const e of document.querySelectorAll(s))if(e.getClientRects().length&&cruza(q,e.getBoundingClientRect()))mal.push(id+': la ayuda pisa '+s)}
-      OPC.consejos=true;consejos(id);OPC.consejos=false;dichos[id]=[];let n=0;while(CONSJ&&n++<9){const c=document.getElementById('consejo'),k=c.getBoundingClientRect(),txt=c.querySelector('p').textContent,sen=document.querySelector('.senalado')||document.getElementById('resalte'),z=sen.getBoundingClientRect();dichos[id].push(txt);
-       if(k.left<J.left-1||k.right>J.right+1||k.top<J.top-1||k.bottom>J.bottom+1)mal.push(id+' '+n+': el consejo se sale');if(!(z.width>20&&z.height>20&&z.left>=-8&&z.right<=innerWidth+8&&z.top>=-8&&z.bottom<=innerHeight+8))mal.push(id+' '+n+': no señala nada («'+txt.slice(0,30)+'»)');else if(cruza(k,z))mal.push(id+' '+n+': el consejo tapa lo que señala');
-       c.querySelector('[data-k=ok]').click()}
+      LEG.consejos=[];GUIA.empieza(id);dichos[id]=GUIA.pasos.map((_,i)=>{const q=GUIA.guion(id)[i];return[q.t,q.s].map(v=>typeof v==='function'?v():v).join(' ')});GUIA.acaba();
       if(document.querySelector('.senalado')||document.body.classList.contains('senala'))mal.push(id+': el control se queda marcado')}
-     if(!/arrástralo/.test(dichos.combate[0]))mal.push('no dice cómo moverse: '+dichos.combate[0]);if(dichos.combate.length!==4||dichos.duelo.length!==4)mal.push('faltan consejos: '+dichos.combate.length+' y '+dichos.duelo.length);if(/ratón|flechas|Espacio/.test(JSON.stringify(dichos)))mal.push('habla del teclado');return{mal,bandas:document.body.classList.contains('bandas')}});
+     if(!/arrástralo|Arrastra/.test(dichos.combate[0]))mal.push('no dice cómo moverse: '+dichos.combate[0]);if(dichos.combate.length!==5||dichos.duelo.length!==6)mal.push('faltan pasos: '+dichos.combate.length+' y '+dichos.duelo.length);if(/ratón|flechas|Espacio/.test(JSON.stringify(dichos)))mal.push('habla del teclado');return{mal,bandas:document.body.classList.contains('bandas')}});
    afirmar(!r.mal.length&&r.bandas===!!ban,nom+': '+JSON.stringify(r));
    /* al arrastrar el dedo por primera vez, la ayuda desaparece y no vuelve */
    const f=await p.evaluate(()=>{const ev=(t,x,y)=>LZ.dispatchEvent(new PointerEvent(t,{pointerId:5,pointerType:'touch',clientX:x,clientY:y,bubbles:true}));LZ.setPointerCapture=()=>{};C.estado='jugando';const antes=!!document.querySelector('.hud .br .solo-tactil');ev('pointerdown',200,200);ev('pointermove',290,200);ev('pointerup',290,200);const luego=!!document.querySelector('.hud .br .solo-tactil');hudCombate(true);return antes&&!luego&&!document.querySelector('.hud .br .solo-tactil')&&LEG.dedo===1});afirmar(f,nom+': la ayuda no se va al arrastrar');
@@ -1667,9 +1665,10 @@ const PRUEBAS={
    await p.evaluate(()=>{window.__auto=true;let n=0;while(!(C.pj.paso===7&&C.pj.avB)&&n++<9000){if(C.estado==='nivel'){const q=document.querySelector('.carta-niv');if(q)q.click();C.estado='jugando';cerrarModales()}if(C.pj.paso===7)window.__auto=false;pasoCombate(1/30)}window.__auto=false;cerrarModales();hudCombate(true)});
    await que('hab');await esperar(500);r=await mira(ban?'.bn-hab .rel':'#hhab .rel');afirmar(r.ve&&r.d<.08&&r.cinta,nom+': el guante no está en la habilidad: '+JSON.stringify(r));
    await p.evaluate(()=>pausaCombate());await p.waitForFunction(()=>GESTO.activo===null,null,{timeout:4000});await p.evaluate(()=>{cerrarModales();C.estado='jugando';C.pl.hab=0;pedirHabilidad()});await p.waitForFunction(()=>LEG.toque===1&&GESTO.activo===null,null,{timeout:4000});
-   /* en los consejos no tapa sus botones */
-   await p.evaluate(()=>{C=null;LEG.consejos=[];combatir({...combateDe('pecio',1),mision:null},()=>{});C.pl.hp=C.pl.max=9999});await p.waitForSelector('#consejo',{timeout:9000});
-   for(let i=0;i<4;i++){await esperar(500);const m=await p.evaluate(()=>{if(!GESTO.activo)return'';const m=GESTO.mano.firstChild.getBoundingClientRect(),b=document.querySelector('#consejo [data-k=ok]').getBoundingClientRect();return m.left<b.right&&m.right>b.left&&m.top<b.bottom&&m.bottom>b.top?document.querySelector('#consejo p').textContent:''});afirmar(!m,nom+': el guante tapa el botón del consejo «'+m+'»');await p.click('#consejo [data-k=ok]')}
+   /* en la guía hace el gesto de cada paso y no tapa la cinta */
+   await p.evaluate(()=>{C=null;LEG.consejos=[];combatir({...combateDe('pecio',1),mision:null},()=>{});C.pl.hp=C.pl.max=9999});await p.waitForFunction(()=>GUIA.activa==='duelo',null,{timeout:9000});
+   for(const g of['mov','','pos','hab','','']){if(g){await que(g);await esperar(450);const m=await p.evaluate(()=>{const m=GESTO.mano.firstChild.getBoundingClientRect(),b=GUIA.cinta.getBoundingClientRect();return m.left<b.right&&m.right>b.left&&m.top<b.bottom&&m.bottom>b.top});afirmar(!m,nom+': el guante tapa la cinta en «'+g+'»')}await p.evaluate(()=>GUIA.avanza());await esperar(120)}
+   afirmar(await p.evaluate(()=>!GUIA.activa&&!CONSJ&&!C.guia),nom+': la guía no acaba');
    /* ya aprendido, no vuelve; con los consejos apagados o con el mando, tampoco sale */
    const no=await p.evaluate(()=>{const v=[];C.t=9;C.pl.hab=0;const prueba=()=>{for(let i=0;i<40;i++)GESTO.paso(1/30);return GESTO.activo};if(prueba())v.push('aprendido');LEG.dedo=0;OPC.consejos=false;if(prueba())v.push('sin consejos');OPC.consejos=true;PAD.on=1;if(prueba())v.push('con mando');PAD.on=0;C.estado='jugando';JOY=null;if(prueba()!=='mov')v.push('no sale cuando sí toca');return v});afirmar(!no.length,nom+': el guante falla: '+no.join(', '));
    afirmar(!p.errores.length,nom+': '+p.errores.slice(0,2).join(' | '));if(!ultima)await p.cerrar();return p};
@@ -1745,10 +1744,74 @@ const PRUEBAS={
   /* el servidor rechaza la sesión caducada sin gastar nada, y el título ofrece el reto */
   await p.click('[data-a="tit"]');await esperar(200);afirmar(/puntos/.test(await p.textContent('[data-a="reto"]')),'el título no enseña tu marca');return p},
 
- 'quien se salta el prólogo ve los consejos de la carta nada más llegar, aunque haya una cinemática por medio':async b=>{const p=await abrir(b);await p.click('[data-a="nueva"]');await p.click('[data-a="sig"]');await p.click('[data-a="zarpar"]');await p.click('[data-a="sin"]');await esperar(900);
+ 'quien se salta el prólogo ve la guía de la carta nada más llegar, aunque haya una cinemática por medio':async b=>{const p=await abrir(b);await p.click('[data-a="nueva"]');await p.click('[data-a="sig"]');await p.click('[data-a="zarpar"]');await p.click('[data-a="sin"]');await esperar(900);
   /* salta todo lo que salga: la película del prólogo, la de la campaña y el capítulo del capitán */
-  const t0=Date.now();let v='';while(Date.now()-t0<20000&&!v){v=await p.evaluate(()=>{const c=document.querySelector('#consejo p');if(c)return c.textContent;const s=[...document.querySelectorAll('.charla [data-c=saltar],button')].find(b=>/^Saltar/.test(b.textContent.trim())&&b.getClientRects().length);if(s)s.click();return''});await esperar(250)}
-  afirmar(/mapa del sector/.test(v),'en la carta no sale ningún consejo');return p},
+  const t0=Date.now();let v='';while(Date.now()-t0<20000&&!v){v=await p.evaluate(()=>{if(GUIA.activa==='mapa'&&GUIA.el.style.display!=='none')return GUIA.cinta.textContent;const s=[...document.querySelectorAll('.charla [data-c=saltar],button')].find(b=>/^Saltar/.test(b.textContent.trim())&&b.getClientRects().length);if(s)s.click();return''});await esperar(250)}
+  afirmar(/jefe del sector/.test(v),'en la carta no se explica nada');return p},
+
+ /* ---------- la guía paso a paso (js/guia.js) ---------- */
+ 'guía de la carta: se avanza haciéndolo, lo demás no responde, se puede saltar y sale una sola vez':async b=>{const p=await abrir(b);
+  await p.evaluate(()=>{OPC.consejos=true;OPC.dialogos=false;LEG.prologo=1;LEG.consejos=[];LEG.fichas=new Proxy({},{get:()=>1});nuevaPartida('varo','mula',{});prepararPartida();irMapa()});
+  const va=()=>p.evaluate(()=>[GUIA.activa,GUIA.paso_,mapaSel,escena].join()),espera=v=>p.waitForFunction(v=>GUIA.activa+GUIA.paso_===v,v,{timeout:6000}).catch(async()=>{throw new Error('no llega a '+v+': '+await va())});
+  const nodo=q=>p.evaluate(q=>{const J=JUEGO.getBoundingClientRect(),[x,y]=mapaPos(P.mapa.nodos[q==='jefe'?P.mapa.jefe:vecinos(P.nodo)[0]]);return[J.left+x*J.width/W,J.top+y*J.height/H]},q),centro=s=>p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},s);
+  await espera('mapa0');await p.mouse.click(...await nodo());await p.mouse.click(...await centro('#btn-nave'));await esperar(150);afirmar(await va()==='mapa,0,,mapa','mientras se explica la meta se puede tocar lo demás: '+await va());
+  await p.click('#guia [data-g=ok]');await espera('mapa1');await p.mouse.click(...await nodo('jefe'));await p.mouse.click(...await centro('#btn-nave'));await esperar(150);afirmar(await va()==='mapa,1,,mapa','se puede tocar algo que no es un destino: '+await va());
+  await p.mouse.click(...await nodo());await espera('mapa2');await esperar(300);await p.click('#guia [data-g=ok]');await espera('mapa3');await esperar(300);/* con el teclado también */await p.keyboard.press('Enter');await espera('mapa4');
+  await p.mouse.click(...await centro('[data-a=desel]'));await esperar(150);afirmar(/^mapa,4,\d+,mapa$/.test(await va()),'se puede cancelar el destino en el último paso: '+await va());
+  await p.click('[data-a=saltar]');await p.waitForFunction(()=>!GUIA.activa&&P.stats.saltos===1,null,{timeout:5000});
+  await p.evaluate(()=>{C=null;P.pendiente=null;P.rec.cr=P.rec.chatarra=P.rec.piezas=0;cerrarModales();irMapa()});await esperar(700);afirmar(await p.evaluate(()=>GUIA.activa!=='mapa'&&LEG.consejos.includes('mapa')),'la guía de la carta sale dos veces');
+  /* después del primer salto, si hay algo que mejorar, el botón de la nave; y al entrar, la nave */
+  await p.evaluate(()=>{GUIA.activa&&GUIA.acaba();LEG.consejos=['mapa'];P.rec.cr=P.rec.chatarra=P.rec.piezas=999;irMapa()});await espera('botonNave0');await p.click('#btn-nave');await espera('nave20');
+  /* saltarla: se cierra y no vuelve */
+  await p.click('#guia [data-g=no]');afirmar(await p.evaluate(()=>!GUIA.activa&&!CONSJ&&LEG.consejos.includes('nave2')&&LEG.consejos.includes('botonNave')),'saltar la explicación no la cierra del todo');
+  /* con los consejos apagados no sale; «Repetir el tutorial» la trae de vuelta */
+  await p.evaluate(()=>{OPC.consejos=false;LEG.consejos=[];irMapa()});await esperar(700);afirmar(await p.evaluate(()=>!GUIA.activa),'sale con los consejos apagados');
+  await p.evaluate(()=>irOpciones(irTitulo));await p.click('[data-a=rep]');afirmar(await p.evaluate(()=>LEG.repite===1&&!LEG.consejos.length),'«Repetir el tutorial» no trae la guía de vuelta');return p},
+
+ 'guía de los combates: la oleada espera, cada paso se da al hacerlo y luego se pelea de verdad':async b=>{const p=await abrir(b);
+  const monta=(t,o={})=>p.evaluate(([t,o])=>{cerrarModales();if(GUIA.activa)GUIA.acaba();C=null;OPC.consejos=true;OPC.dialogos=false;LEG.prologo=1;LEG.huida=o.huida||0;LEG.rec={...LEG.rec,combates:o.n||0};LEG.repite=0;LEG.consejos=o.vistos||[];LEG.fichas=new Proxy({},{get:()=>1});nuevaPartida('varo','mula',{});prepararPartida();combatir({...combateDe(t,1),mision:null,...o.cfg},()=>{})},[t,o]);
+  const espera=v=>p.waitForFunction(v=>GUIA.activa+GUIA.paso_===v,v,{timeout:9000}).catch(async()=>{throw new Error('no llega a '+v+': '+await p.evaluate(()=>[GUIA.activa,GUIA.paso_,C&&C.estado].join()))});
+  await monta('mercante');await espera('combate0');
+  let r=await p.evaluate(()=>{const t=C.timer;C.pl.hp=1;for(let i=0;i<240;i++)pasoCombate(1/30);return{t:Math.abs(C.timer-t)<.1,en:C.en.length,vida:C.pl.hp>=C.pl.max*.6,obj:!C.obj,paso:GUIA.paso_,pasos:GUIA.pasos.length}});
+  afirmar(r.t&&!r.en&&r.vida&&r.obj&&r.paso===0&&r.pasos===5,'la oleada no espera: '+JSON.stringify(r));
+  await p.keyboard.down('d');await p.waitForFunction(()=>GUIA.paso_>0,null,{timeout:6000});await p.keyboard.up('d');r=await p.evaluate(()=>C.en.length);afirmar(r===2,'para atacar salen '+r+' enemigos, no 2');
+  await p.evaluate(()=>golpe(C.en[0],9999,'#fff'));await espera('combate2');await esperar(250);await p.evaluate(()=>{const d=C.dr[C.dr.length-1];C.pl.x=d.x;C.pl.y=d.y});await espera('combate3');
+  await p.waitForFunction(()=>C.pl.hab<=0&&C.en.length>=3,null,{timeout:4000}).catch(()=>{throw new Error('la habilidad no está lista o no hay contra quién usarla')});await p.keyboard.press('Space');await espera('combate4');await esperar(400);
+  r=await p.evaluate(()=>{const n=C.t;pasoCombate(1/30);return{est:C.estado,quieto:C.t===n}});afirmar(r.est==='tutorial'&&r.quieto,'el combate no se para mientras se lee: '+JSON.stringify(r));
+  await p.click('#guia [data-g=ok]');r=await p.evaluate(()=>{const t=C.timer;C.pl.hp=C.pl.max=9999;for(let i=0;i<120;i++){if(C.estado==='nivel'){cerrarModales();C.estado='jugando'}pasoCombate(1/30)}return{est:C.estado,g:C.guia,act:GUIA.activa,baja:C.timer<t-2,en:C.en.length}});
+  afirmar(!r.g&&!r.act&&r.baja&&r.en>0,'al acabar la guía no empieza la oleada: '+JSON.stringify(r));
+  /* la segunda vez, nada */
+  await monta('mercante',{vistos:['combate']});await esperar(900);afirmar(await p.evaluate(()=>!GUIA.activa&&!C.guia&&!C.guiaId),'la guía del combate sale dos veces');
+  /* duelo de naves: la postura hay que cambiarla */
+  await monta('pecio',{vistos:['combate']});await espera('duelo0');afirmar(await p.evaluate(()=>GUIA.pasos.join())==='Ataca,Cambia de postura,Usa la habilidad,Tus cazas','duelo: '+await p.evaluate(()=>GUIA.pasos.join()));
+  await p.evaluate(()=>golpe(C.en[0],9999,'#fff'));await espera('duelo1');await esperar(500);afirmar(await p.evaluate(()=>GUIA.paso_)===1,'la postura se da por hecha sola');await p.keyboard.press('e');await espera('duelo2');
+  /* planeta: quien ya sabe pelear a pie solo ve las grietas */
+  await monta('planeta',{vistos:['combate'],cfg:{geiser:1}});await espera('planeta0');afirmar(await p.evaluate(()=>GUIA.pasos.join())==='Las grietas','planeta: '+await p.evaluate(()=>GUIA.pasos.join()));
+  /* jefe: solo a quien empieza; ni al que jugó el prólogo ni al que ya lleva combates */
+  const jefe=q=>p.evaluate(q=>{LEG.huida=q.h;LEG.rec.combates=q.n;LEG.consejos=[];C=null;iniciarCombate({...SECTORES[0].elite(),sector:1},()=>{});return C.guiaId||''},q);
+  r=[await jefe({h:0,n:2}),await jefe({h:1,n:2}),await jefe({h:0,n:9})].join('|');afirmar(r==='jefe||','la guía del jefe sale a quien no debe: '+r);return p},
+
+ 'la guía en cada pantalla: la cinta cabe, no tapa lo que señala y la tira de pasos se ve entera':async b=>{
+  const una=async(nom,d,zurdo,ultima)=>{const p=await abrir(b,d);const r=await p.evaluate(async z=>{const mal=[];OPC.consejos=false;OPC.dialogos=false;OPC.zurdo=z;LEG.prologo=1;LEG.huida=0;LEG.rec={...LEG.rec,combates:0};LEG.fichas=new Proxy({},{get:()=>1});
+    nuevaPartida('varo','mula',{});prepararPartida();P.rec.cr=P.rec.chatarra=P.rec.piezas=999;P.stats.saltos=1;const cruza=(a,b,m=1)=>a.left<b.right-m&&a.right>b.left+m&&a.top<b.bottom-m&&a.bottom>b.top+m,pelea=t=>()=>{C=null;OPC.consejos=true;combatir({...combateDe(t,1),mision:null,...(t==='planeta'?{geiser:1}:{})},()=>{});OPC.consejos=false};
+    const M={mapa:irMapa,botonNave:irMapa,nave2:()=>irNave('mej'),estacion:()=>irEstacion(P.mapa.nodos.find(n=>n.tipo==='estacion')||P.mapa.nodos[0],'mer'),combate:pelea('mercante'),planeta:pelea('planeta'),duelo:pelea('pecio'),
+     jefe:()=>{C=null;combatir({...SECTORES[0].elite(),sector:1},()=>{});if(PRES_J)PRES_J();C.jefe.y=60;C.jefe.entra=0;hudCombate(true)}};
+    for(const id in M){LEG.consejos=[];mapaSel=null;M[id]();mideBandas();if(C)C.guiaId=null;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));GUIA.empieza(id);let n=0;
+     while(GUIA.activa===id&&n++<9){const i=GUIA.paso_,q=id+' «'+GUIA.pasos[i]+'»';if(id==='mapa'&&i===1){mapaSel=null}for(let k=0;k<3;k++){GUIA.paso(.01);await new Promise(r=>requestAnimationFrame(r))}
+      if(GUIA.activa!==id||GUIA.paso_!==i)continue;const J=JUEGO.getBoundingClientRect(),c=GUIA.cinta.getBoundingClientRect(),t=document.querySelector('.gu-pasos').getBoundingClientRect(),dentro=(a,m=1)=>a.left>=J.left-m&&a.right<=J.right+m&&a.top>=J.top-m&&a.bottom<=J.bottom+m;
+      if(!c.width||!dentro(c))mal.push(q+': la cinta se sale');if(cruza(c,t))mal.push(q+': la cinta pisa la tira de pasos');if(!dentro(t))mal.push(q+': la tira se sale');
+      for(const e of document.querySelectorAll('.gu-pasos li,.gu-pasos button')){const r=e.getBoundingClientRect();if(r.width&&(r.left<t.left-1||r.right>t.right+1))mal.push(q+': la tira corta «'+e.textContent+'»')}
+      const L=[...document.querySelectorAll('.gu-aros .a1')].map(e=>e.getBoundingClientRect()),s=document.querySelector('.senalado');if(s)L.push(s.getBoundingClientRect());
+      if(!L.length&&!/Muévete|Ataca/.test(GUIA.pasos[i]))mal.push(q+': no señala nada');for(const a of L){if(cruza(a,c,2))mal.push(q+': la cinta tapa lo que señala');if(a.width<14||a.height<14)mal.push(q+': el aro no se ve')}
+      if(C&&!s)for(const x of['#hhab','#hpos','#hgrupo','#hjefe']){const e=document.querySelector(x);if(e&&e.getClientRects().length&&cruza(t,e.getBoundingClientRect(),2)&&e.textContent.trim())mal.push(q+': la tira pisa '+x)}
+      for(const e of document.querySelectorAll('#guia button'))if(e.getClientRects().length){const r=e.getBoundingClientRect();if(TACTIL&&r.height<30)mal.push(q+': botón bajo ('+Math.round(r.height)+')');}
+      /* las teclas de moverse, a la vista: en la imagen y sin nada encima */
+      if(!TACTIL&&C&&GUIA.pasos[i]==='Muévete')for(const e of document.querySelectorAll('.gu-teclas i')){const r=e.getBoundingClientRect();if(!dentro(r)||cruza(r,t)||cruza(r,c))mal.push(q+': la tecla '+e.textContent+' no se ve entera')}
+      /* hacerlo, o pasar */if(id==='mapa'&&i===1){mapaSel=vecinos(P.nodo)[0];pintarMapa()}else if(id==='mapa'&&i===4)GUIA.acaba();else GUIA.avanza()}
+     if(!n)mal.push(id+': no sale');GUIA.acaba()}return mal},!!zurdo);
+   afirmar(!r.length,nom+': '+r.join(' | '));afirmar(!p.errores.length,nom+': '+p.errores.slice(0,2).join(' | '));if(!ultima)await p.cerrar();return p};
+  const D=[['ordenador',{},0,1],['alargado',devices['iPhone 14 landscape']],['zurdo',devices['iPhone 14 landscape'],1],['sin franjas',devices['iPhone SE landscape']],['tableta',devices['iPad (gen 7) landscape']],['ancho',{viewport:{width:1920,height:800}}]];
+  const R=[];for(let i=0;i<D.length;i+=3)R.push(...await Promise.all(D.slice(i,i+3).map(q=>una(...q))));return R[0]},
 
  'sin escenas de historia se llega igual al jefe':async b=>{const p=await abrir(b);const r=await p.evaluate(()=>{OPC.dialogos=false;OPC.consejos=false;LEG.prologo=1;const mal=[];for(const c of Object.keys(CAMP_DATOS)){nuevaPartida('varo','mula',{campana:c});prepararPartida();P.nodo=P.mapa.jefe;P.pendiente={nodo:P.nodo};try{llegarNodo();if(!UI.querySelector('.capa button'))mal.push(c+': no sale nada')}catch(e){mal.push(c+': '+e.message)}cerrarModales()}return mal});afirmar(!r.length,r.join(' · '));return p},
 

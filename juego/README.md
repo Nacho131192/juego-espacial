@@ -10,7 +10,7 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 - En móvil: juega en horizontal; pon el dedo en cualquier parte y arrástralo (mando virtual). La pausa está arriba a la derecha y el botón de la habilidad, abajo a la derecha (en los móviles alargados, en las bandas de los lados). En el título hay «Pantalla completa».
 - Habilidad especial: Espacio (o el botón redondo en móvil).
 - Pausa: Esc.
-- La primera partida ofrece un prólogo guiado; cada pantalla muestra consejos la primera vez (se pueden repetir o desactivar en Opciones).
+- La primera partida ofrece un prólogo guiado. La primera vez que se llega a la carta, a una estación o a la nave, una guía enseña qué hacer paso a paso; a quien se salta el prólogo, también en su primer combate a pie, duelo, planeta y jefe. Se puede saltar, repetir o desactivar en Opciones.
 - La partida se guarda sola en el navegador (localStorage).
 - Con una cuenta (botón «Entrar o crear cuenta» en el título) también se guarda en Supabase y se sincroniza entre dispositivos. Ver `../supabase/README.md`.
 
@@ -66,6 +66,7 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `css/tinta.css` | La piel del juego: «tinta negra». Va encima de `juego.css` y `consola.css` |
 | `js/pantallas.js` | Menús e interfaz |
 | `js/campana.js` | Historia y diálogos, contratos, nodos especiales, eventos encadenados, prólogo y consejos |
+| `js/guia.js` | La guía paso a paso: qué se explica en cada sitio la primera vez, el velo con la cinta y los pasos, y la oleada que espera mientras se aprende |
 | `js/titulo.js` | La portada: el ojo del Leviatán |
 | `js/intro.js` | La intro de doce segundos |
 | `js/transicion.js` | Cambio de sector, victoria y derrota |

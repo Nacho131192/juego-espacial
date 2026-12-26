@@ -376,3 +376,9 @@ body.txt-grande .rf-total p{font-size:calc(max(2.4cqw,16px)*var(--g2,1.12))}
 @container (max-width:900px){
 body.txt-grande .rd-pie .rd-nota{font-size:calc(10.5px*var(--g1,1.22))}
 }
+body.txt-grande .gu-cinta span{font-size:calc(max(1.4cqw,12px)*var(--g1,1.22))}
+body.txt-grande #guia .gu-cinta button{font-size:calc(max(1.9cqw,14px)*var(--g2,1.12))}
+body.txt-grande .gu-pasos li{font-size:calc(max(2cqw,14px)*var(--g2,1.12))}
+body.txt-grande .gu-pasos i{font-size:calc(max(1.9cqw,14px)*var(--g2,1.12))}
+body.txt-grande .gu-pasos .ya i{font-size:calc(max(1.4cqw,11px)*var(--g1,1.22))}
+body.txt-grande #guia .gu-pasos button{font-size:calc(max(1.25cqw,11.5px)*var(--g1,1.22))}

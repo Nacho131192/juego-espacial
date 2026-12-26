@@ -65,6 +65,7 @@ function bucle(ahora){const ms=ahora-tPrev,dt=Math.min(.05,ms/1000);tPrev=ahora;
   else if((escena==='mapa'||escena==='estacion'||escena==='nave'||escena==='resultado')&&P&&P.mapa)dibujaMapa(G,tGlob);
   else if(escena!=='intro')dibujaTitulo(G,tGlob);
   if(escena!=='intro')musicaSegunEscena();
+  if(typeof GUIA!=='undefined')GUIA.paso(dt);
   if(typeof GESTO!=='undefined'&&(TACTIL||GESTO.activo))GESTO.paso(dt);
  }catch(e){console.error(e)}
  requestAnimationFrame(bucle)}

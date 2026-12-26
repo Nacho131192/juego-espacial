@@ -63,7 +63,7 @@ const aMedias=()=>{const q=leer(K_DIA,null);return q&&q.dia&&!q.fin?q:null};
 
 /* ---------- entrar y salir: el legado neutro ---------- */
 /* lo que se aprende jugando (consejos vistos, fichas, bitácora) y el aspecto sí son los del jugador */
-const PROPIO=['consejos','gritos','fichas','prologo','huida','dedo','toque','bit','cosm','pintura','uniforme','sombrero'];
+const PROPIO=['consejos','gritos','fichas','prologo','huida','dedo','toque','repite','saltaGuia','bit','cosm','pintura','uniforme','sombrero'];
 function entra(){if(LEG_REAL)return;const A=LEG,N=Object.assign(LEG_NUEVO(),{total:1e6,caps:Object.keys(CAPITANES),naves:SHIPS.map(s=>s.id),lev:9,rango:99,rec:{partidas:9,victorias:9,sector:1,combates:0},logros:Object.keys(LOGROS)});for(const k of PROPIO)if(A[k]!==undefined)N[k]=A[k];LEG_REAL=A;LEG=N}
 function sale(){if(!LEG_REAL)return;const A=LEG_REAL;for(const k of PROPIO)if(LEG[k]!==undefined)A[k]=LEG[k];LEG_REAL=null;LEG=A;if(P&&P.dia)P=null;guardarLegado()}
 
@@ -119,7 +119,7 @@ envuelve('soltar',(o,...a)=>suerte('suelta|'+aqui()+'|'+(C.nSuelta=(C.nSuelta||0
 /* cada botón fuera del combate: la misma decisión, en el mismo sitio y por la misma vez, sale igual */
 {const o=accionMenu;accionMenu=(f,b)=>{if(!(P&&P.dia)||C)return o(f,b);const D=P.dia,k=aqui()+'|'+b.dataset.a+'|'+(b.dataset.v??'');const n=D.ac[k]=(D.ac[k]||0)+1;return suerte('accion|'+k+'|'+n,()=>o(f,b))}}
 envuelve('iniciarCombate',(o,...a)=>{P.dia.en=1;guardar();return suerte('combate|'+aqui(),()=>o(...a))});
-envuelve('terminar',(o,v)=>{if(!C||C.estado==='fin')return o(v);const D=P.dia,q=C,J=q.cfg.jefe&&ENEM[q.cfg.jefe];D.s+=q.t;D.en=0;if(!v){D.caido=1;guardar()}if(v&&!q.cfg.guion){/* sesenta por combate como mucho: que no compense quedarse con un jefe matando a los que trae */D.k+=Math.min(60,q.kills);if(q.mis&&q.mis.est==='hecha')D.o++;if(J){if(J.lug)D.l=1;else D.j=1}}return suerte('botin|'+aqui(),()=>o(v))});
+envuelve('terminar',(o,v)=>{if(!C||C.estado==='fin')return o(v);const D=P.dia,q=C,J=q.cfg.jefe&&ENEM[q.cfg.jefe];D.s+=Math.max(0,q.t-(q.tGuia||0));/* lo que se tarda en aprender no cuenta */D.en=0;if(!v){D.caido=1;guardar()}if(v&&!q.cfg.guion){/* sesenta por combate como mucho: que no compense quedarse con un jefe matando a los que trae */D.k+=Math.min(60,q.kills);if(q.mis&&q.mis.est==='hecha')D.o++;if(J){if(J.lug)D.l=1;else D.j=1}}return suerte('botin|'+aqui(),()=>o(v))});
 /* al caer: queda apuntado desde el primer instante */
 envuelve('empezarMuerte',(o,...a)=>{P.dia.caido=1;guardar();return o(...a)});
 envuelve('resultados',(o,...a)=>{P.dia.en=0;return o(...a)});

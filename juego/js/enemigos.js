@@ -54,7 +54,7 @@ const SOLO_BOCADILLO=['cuota','ordenMal','coroMal','criaMuerta','puerta','cerrRm
 /* gritos cuyo enemigo tiene otro nombre en la bitácora */
 const GRITO_EN={sello:'selloP',minas:'minador',peces:'pez',colmenaFlot:'colmenaflot',saco:'sacoesp',langostas:'langosta',crias:'cria'};
 const durGrito=tx=>Math.max(3.5,Math.min(7,2+tx.length*.07));
-function grito(k,txt){if(!C||!C.pl||C.cfg.guion)return;C.gritosVistos=C.gritosVistos||{};if(C.gritosVistos[k])return;C.gritosVistos[k]=1;
+function grito(k,txt){if(!C||!C.pl||C.cfg.guion||C.guia)return;C.gritosVistos=C.gritosVistos||{};if(C.gritosVistos[k])return;C.gritosVistos[k]=1;
  LEG.gritos=LEG.gritos||{};LEG.fichas=LEG.fichas||{};const q=C.ship?null:C.al.find(a=>!a.ko),quien=q?q.c.n:(C.ship?'Puente':'Tripulación');
  if(!LEG.fichas[k]&&!SOLO_BOCADILLO.includes(k)){C.fichas=C.fichas||[];C.fichas.push({k,txt,quien});LEG.gritos[k]=(LEG.gritos[k]||0)+1;guardarLegado();return}
  if((LEG.gritos[k]||0)>=GRITO_VECES)return;LEG.gritos[k]=(LEG.gritos[k]||0)+1;guardarLegado();

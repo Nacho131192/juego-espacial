@@ -42,7 +42,7 @@ function irControles(volver){let sel=null,teclas=!TACTIL;
 /* ================= FOCO EN LOS MENÚS ================= */
 const enCombate=()=>escena==='combate'&&C&&C.estado==='jugando';
 /* la capa de más arriba, que es la única con la que se puede hablar */
-function capaFoco(){const c=[...UI.querySelectorAll('.capa,#ficha-aviso,#consejo')].filter(e=>e.offsetParent||e.getClientRects().length);return c[c.length-1]||(enCombate()?null:UI)}
+function capaFoco(){if(typeof GUIA!=='undefined'&&GUIA.lee)return GUIA.el;const c=[...UI.querySelectorAll('.capa,#ficha-aviso,#consejo')].filter(e=>e.offsetParent||e.getClientRects().length);return c[c.length-1]||(enCombate()?null:UI)}
 const enfocables=raiz=>[...raiz.querySelectorAll('button:not([disabled]),input:not([disabled])')].filter(b=>{const r=b.getBoundingClientRect();return r.width>2&&r.height>2&&getComputedStyle(b).visibility!=='hidden'});
 /* el botón al que va el foco si no hay ninguno: el principal de la pantalla */
 const principal=raiz=>{const L=enfocables(raiz);return L.find(b=>b.matches('.tecla.on,.continuar'))||L.find(b=>!b.closest('.tabs'))||L[0]};
@@ -56,7 +56,7 @@ function mueveFoco(dx,dy){const raiz=capaFoco();if(!raiz)return false;const L=en
   if(c<mc){mc=c;mejor=b}}
  if(mejor){mejor.focus({preventScroll:true});mejor.scrollIntoView({block:'nearest',inline:'nearest'});sfx('click')}return !!mejor}
 /* en la carta, arriba y abajo recorren los destinos a los que se puede saltar */
-const enMapa=()=>escena==='mapa'&&P&&P.mapa&&!UI.querySelector('.capa,#consejo');
+const enMapa=()=>escena==='mapa'&&P&&P.mapa&&!(typeof GUIA!=='undefined'&&GUIA.lee)&&!UI.querySelector('.capa');
 function mueveMapa(d){const v=vecinos(P.nodo).map(i=>P.mapa.nodos[i]).filter(Boolean).sort((a,b)=>a.y-b.y);if(!v.length)return;const i=v.findIndex(n=>n.id===mapaSel);mapaSel=v[i<0?(d>0?0:v.length-1):(i+d+v.length)%v.length].id;sfx('mapaNodo');pintarMapa();const b=UI.querySelector('[data-a="saltar"]');b&&b.focus({preventScroll:true})}
 function navega(dx,dy){if(enMapa()&&dy){mueveMapa(dy);return true}return mueveFoco(dx,dy)}
 function cambiaPest(d){const raiz=capaFoco();if(!raiz)return;const L=[...raiz.querySelectorAll('.tabs button')];if(L.length<2)return;const i=L.findIndex(b=>b.classList.contains('on')),q=L[(i+d+L.length)%L.length],v=q.dataset.v;q.click();const n=[...UI.querySelectorAll('.tabs button')].find(b=>b.dataset.v===v);n&&n.focus({preventScroll:true})}
@@ -86,7 +86,7 @@ function leeMando(dt){const L=navigator.getGamepads?navigator.getGamepads():[];l
  const sy=ax[3]||0;if(Math.abs(sy)>.3){const r=capaFoco(),c=r&&[...r.querySelectorAll('.cuerpo,.modal,.scroll,.ev-txt')].find(e=>e.scrollHeight>e.clientHeight+4);if(c)c.scrollTop+=sy*900*dt}
  /* tras cambiar de pantalla el foco se pierde: vuelve al botón principal */
  const r=capaFoco();if(r&&!r.contains(document.activeElement)&&!document.querySelector('.cine-trans')&&!enMapa()){const b=principal(r);b&&b.focus({preventScroll:true})}}
-addEventListener('pointerdown',()=>usaPad(0));
+addEventListener('pointerdown',()=>usaPad(0),true);
 
 /* ================= BANDAS TÁCTILES ================= */
 const BANDA_MIN=62;/* px: con menos no cabe un botón cómodo y los controles se quedan dentro de la imagen */
