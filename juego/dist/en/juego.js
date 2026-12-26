@@ -1,5 +1,5 @@
 /* Generado por herramientas/juntar.js a partir de juego/js y juego/css. No se edita a mano. */
-const VERSION='0.74.0';
+const VERSION='0.74.1';
 const IDIOMA='en',LOCAL='en-US';
 ;
 const OUT='#0f0e16';
@@ -4333,12 +4333,12 @@ function barraSup(){return barraRec()}
 function irTitulo(){CAMP_FIJA=null;escena='titulo';C=null;const hp=hayPartida(),gp=hp?leer(K_PARTIDA,null):null,sec=gp&&gp.sector&&secDe(gp.sector,gp),G=LEG.ganadas||{};
 const op=(a,t,on,em='',cls='')=>`<button class="ini-op${on?' on':''}${cls?' '+cls:''}" data-a="${a}">${t}${em?`<em>${em}</em>`:''}</button>`,cif=(v,t)=>`<span><b>${v}</b> ${t}</span>`;
 render(`<div id="inicio" class="k"><h1 class="jt"><small>The Leviathan’s</small><b>Shadow</b></h1>
-  <nav class="ini-menu">${hp?op('cont','Continue',1,sec?`Sector ${ROMANOS[gp.sector]} · ${sec.n}`:''):''}${op('nueva','New game',!hp)}${typeof irReto==='function'?op('reto','Daily challenge',0,retoLema()):''}${op('legado','Legacy')}${op('bitacora','Logbook')}${op('ayuda','How to play')}${op('opc','Options')}</nav>
+  <nav class="ini-menu">${hp?op('cont','Continue',1,sec?`Sector ${ROMANOS[gp.sector]} · ${sec.n}`:''):''}${op('nueva','New game',!hp)}${typeof irReto==='function'?op('reto','Daily challenge',0,retoLema(),retoCerrado()?'cerr':''):''}${op('legado','Legacy')}${op('bitacora','Logbook')}${op('ayuda','How to play')}${op('opc','Options')}</nav>
   <div class="ini-pie"><span class="ini-caras" title="Campaigns won">${CAMPS_TINTA.map(c=>`<i${G[c]?` style="background:${ACENTOS[c][0]}"`:''}></i>`).join('')}</span>${G.arca?`<span class="carta-dorada">The whole key, ${(LEG.finales||{}).arca==='cruzar'?'you went through the door':'you sealed the door'}</span>`:''}${cif(LEG.renombre,'renown')}${cif(LEG.rec.partidas,LEG.rec.partidas===1?'run':'runs')}${cif(LEG.rec.victorias,LEG.rec.victorias===1?'win':'wins')}<span class="ini-rango">${RANGOS[rangoAct()].n}</span>
    <span class="ini-nube"><span class="estado-cuenta">${SES?SES.usuario:'Not logged in'}</span><span class="cuenta-txt" id="nubeEst">${textoNube()}</span></span><button class="ini-cuenta solo-tactil" data-a="full">Full screen</button><button class="ini-cuenta" data-a="cuenta">${SES?'Account':'Log in or sign up'}</button></div>
   <span class="ini-ver">Version ${VERSION}${typeof abrirRevisionCine==='function'&&IDIOMA==='es'?'<button class="ini-rev" data-a="revcine">Review cutscenes</button>':''}<button class="ini-rev ini-idi" data-a="idi" data-v="${OTRO_IDIOMA}" lang="${OTRO_IDIOMA}">${IDIOMAS_J[OTRO_IDIOMA]}</button></span></div>`,
 {cont:()=>{cargar();cambiaHabGen();prepararPartida();continuarPartida()},nueva:()=>{if(hayPartida()){modal(`<h3>Start from scratch?</h3><p class="dim">You have a run in progress. If you start another one, it will be lost.</p><div class="fila"><button class="mal" data-a="si">Yes, start another</button><button class="sec" data-a="no">Cancel</button></div>`,{si:()=>{borrarPartida();irNueva()},no:cerrarModales})}else irNueva()},
-reto:()=>irReto(),legado:irLegado,bitacora:()=>irBitacora(),ayuda:irAyuda,opc:()=>irOpciones(irTitulo),full:pantallaCompleta,cuenta:irCuenta,revcine:()=>abrirRevisionCine(),idi:v=>ponIdioma(v)})}
+reto:()=>retoCerrado()?avisaRetoCerrado():irReto(),legado:irLegado,bitacora:()=>irBitacora(),ayuda:irAyuda,opc:()=>irOpciones(irTitulo),full:pantallaCompleta,cuenta:irCuenta,revcine:()=>abrirRevisionCine(),idi:v=>ponIdioma(v)})}
 let selCap='varo',selNave='mula';
 function cabNueva(paso,dcha){const pr=hayPreparativos(),ru=cartaAbierta()?1:0,ps=[...(ru?['Route']:[]),'Captain','Freighter',...(pr?['Preparations']:[])],pa=paso+ru;
 return`<div class="cab chapa"><span class="lbl">New game</span><div class="pasos">${ps.map((n,i)=>`${i?'<i></i>':''}<span class="led ${i+1<pa?'v':i+1===pa?'on':''}"></span><span class="lbl${i+1===pa?' fo':''}">${i+1} · ${n}</span>`).join('')}</div>
@@ -10028,7 +10028,11 @@ function recortaR(c){const r=c._r||1,w=c.width*r,h=c.height*r,d=c.getContext('2d
 const[o,g]=cv2(Math.ceil((e-a+1)/r)+2,Math.ceil((f-b+1)/r)+2);g.imageSmoothingEnabled=false;g.drawImage(c,1-a/r,1-b/r);return o}
 const faltaR=()=>{const s=RETO.queda(),h=s/3600|0,m=s%3600/60|0;return h?`${h} h ${m} min`:`${Math.max(1,m)} min`};
 function retoAMedias(){const q=RETO.aMedias();if(!q)return null;const h=RETO.hoy(),d=q.dia.d;if(d===h||d===RETO.diaAntes(h)&&86400-RETO.queda()<6*3600)return q;try{localStorage.removeItem(K_DIA)}catch(e){}return null}
-function retoLema(){const d=RETO.hoy(),A=RETO.jugado(d),Q=RETO.retoDe(d);return retoAMedias()?'Halfway':A.p!=null?milR(A.p)+' points'+(A.n?' · rank '+A.n:''):`No. ${Q.n} · ${CAPITANES[Q.cap].n}`}
+
+const retoCerrado=()=>!LEG.prologo&&!LEG.repite&&!(LEG.rec&&LEG.rec.partidas)&&!retoAMedias();
+function avisaRetoCerrado(){const hp=hayPartida();modal(`<span class="tag au">DAILY CHALLENGE</span><h3>First, the tutorial</h3><p class="dim">Only one attempt a day counts for the leaderboard, so you’d better know how to play first. The tutorial comes up when you start your first run: it takes about three minutes and, once you’re in, you can skip it.</p>
+  <div class="fila"><button data-a="tuto">${hp?'Continue my run':'Start a run'}</button><button class="sec" data-a="luego">Not now</button></div>`,{tuto:()=>{cerrarModales();if(hp&&ACC.cont)ACC.cont();else irNueva()},luego:cerrarModales})}
+function retoLema(){if(retoCerrado())return'Tutorial first';const d=RETO.hoy(),A=RETO.jugado(d),Q=RETO.retoDe(d);return retoAMedias()?'Halfway':A.p!=null?milR(A.p)+' points'+(A.n?' · rank '+A.n:''):`No. ${Q.n} · ${CAPITANES[Q.cap].n}`}
 let retoDatos={};
 function htmlTablaR(d){const D=retoDatos[d],yo=SES&&SES.usuario;if(!D)return'<p class="rt-vacia">Loading the leaderboard…</p>';if(D.error)return`<p class="rt-vacia">Can’t connect to the leaderboard.</p><button class="btnf" data-a="reintenta">Try again</button>`;
 if(!D.tabla.length)return`<p class="rt-vacia">${d===RETO.hoy()?'Nobody has finished today’s yet.<br>First place is up for grabs.':'Nobody finished that day.'}</p>`;

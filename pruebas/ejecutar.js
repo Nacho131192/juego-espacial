@@ -1614,7 +1614,10 @@ const PRUEBAS={
   afirmar(fs.readFileSync(path.join(RAIZJ,'css','texto-grande.css'),'utf8')===require('../herramientas/texto-grande.js')(),'css/texto-grande.css no está al día: node herramientas/texto-grande.js');return p},
 
  'prólogo: la primera partida entra directa, y el botón de saltar sale ya jugando':async b=>{const p=await abrir(b);
-  await p.evaluate(()=>{OPC.dialogos=false;OPC.consejos=false;guardarOpc();LEG.prologo=0});await p.click('[data-a="nueva"]');await p.click('[data-a="sig"]');await p.click('.pie [data-a="sig"],.pie [data-a="zarpar"]');await p.waitForFunction(()=>C&&C.pj);
+  /* el reto del día, cerrado hasta pasar por aquí: no lleva a la tabla, dice por qué y ofrece empezar */
+  const cerr=()=>p.evaluate(()=>{const q=document.querySelector('#inicio [data-a="reto"]');return q.classList.contains('cerr')+' '+q.textContent});afirmar(await cerr()==='true Reto del díaAntes, el tutorial','a quien no ha jugado se le ofrece el reto: '+await cerr());
+  await p.click('[data-a="reto"]');afirmar(await p.isVisible('.capa [data-a="tuto"]')&&!await p.$('.reto'),'el reto cerrado no explica por qué');await p.click('[data-a="luego"]');afirmar(!await p.$('.capa'),'«Ahora no» no cierra el aviso');
+  await p.evaluate(()=>{OPC.dialogos=false;OPC.consejos=false;guardarOpc();LEG.prologo=0});await p.click('[data-a="reto"]');await p.click('[data-a="tuto"]');await p.click('[data-a="sig"]');await p.click('.pie [data-a="sig"],.pie [data-a="zarpar"]');await p.waitForFunction(()=>C&&C.pj);
   afirmar(await p.evaluate(()=>C.cfg.guion==='j1'&&!UI.querySelector('.capa')&&hayPartida()),'la primera partida no empieza en la huida, o pregunta antes');
   const ve=()=>p.evaluate(()=>{hudCombate(false);const q=document.getElementById('hsalta');return q&&q.getClientRects().length?q.textContent:''}),salta=()=>p.click('#hsalta');
   await p.evaluate(()=>{window.__paso=pasoCombate;pasoCombate=()=>{}});afirmar(await ve()==='','el botón de saltar sale antes de saber andar');
@@ -1625,6 +1628,9 @@ const PRUEBAS={
   await p.reload();await p.waitForSelector('[data-a="cont"]');await p.click('[data-a="cont"]');await p.waitForFunction(()=>C&&C.pj&&C.cfg.guion==='j1',null,{timeout:5000});
   await p.evaluate(()=>{C.pj.paso=2;hudCombate(false)});await salta();await salta();await p.waitForFunction(()=>escena==='mapa'&&!C,null,{timeout:8000});
   afirmar(await p.evaluate(()=>LEG.prologo===1&&!LEG.huida),'al saltarlo, la guía cree que ya se sabe jugar');
+  await p.evaluate(()=>irTitulo());afirmar(/^false /.test(await cerr()),'tras saltar el tutorial, el reto sigue cerrado');
+  /* quien repite el tutorial desde Opciones, o ya había jugado, no se queda sin él */
+  afirmar((await p.evaluate(()=>{const v=[];LEG.prologo=0;v.push(retoCerrado());LEG.repite=1;v.push(retoCerrado());LEG.repite=0;LEG.rec.partidas=3;v.push(retoCerrado());LEG.rec.partidas=0;LEG.prologo=1;return v})).join()==='true,false,false','el reto se cierra a quien no debe');
   /* quien juega la parte a pie y se salta la nave ya sabe moverse: la guía no se lo repite */
   await p.evaluate(()=>{LEG.prologo=0;nuevaPartida('varo','mula',{});prepararPartida();empezarPrologo()});await p.waitForFunction(()=>C&&C.pj);await p.evaluate(()=>terminar(true));await p.waitForFunction(()=>C&&C.pj&&C.cfg.guion==='j2',null,{timeout:8000});
   afirmar(await ve()==='Saltar tutorial','en la parte de la nave no se puede saltar');await salta();await salta();await p.waitForFunction(()=>escena==='mapa'&&!C,null,{timeout:8000});afirmar(await p.evaluate(()=>LEG.huida===1&&LEG.prologo===1),'a quien jugó la parte a pie se le vuelve a explicar');
@@ -1748,7 +1754,7 @@ const PRUEBAS={
 
  'reto del día: un intento a la tabla, práctica después, sin cuenta, sin conexión y con el combate a medias':async b=>{const p=await abrir(b);
   await p.evaluate(()=>{window.SRV={red:1,yo:null,hechas:[]};window.rpc=async(f,a)=>{if(!SRV.red)throw new Error('red');SRV.hechas.push([f,a]);if(f==='cv_reto_tabla')return{dia:a.p_dia,hoy:RETO.hoy(),queda:9999,total:SRV.yo?2:1,tabla:[{n:1,u:'otra_persona',p:3999,s:300,j:true},...(SRV.yo?[{n:2,u:'tuerto',p:SRV.yo,s:400,j:true}]:[])],yo:null};if(f==='cv_reto_empezar')return{nuevo:true};if(f==='cv_reto_acabar'){SRV.yo=RETO.puntosReto(a.p_datos);return{puntos:SRV.yo,puesto:2,total:2}}};OPC.consejos=false;LEG.renombre=5;irTitulo()});
-  /* sin cuenta: avisa antes de gastar nada */
+  /* sin cuenta: avisa antes de gastar nada */await p.evaluate(()=>{LEG.prologo=1});
   await p.click('[data-a="reto"]');await p.waitForSelector('.rt-lista');await p.click('[data-a="jugar"]');await esperar(200);afirmar(await p.isVisible('[data-a="cta"]')&&await p.isVisible('[data-a="solo"]')&&await p.evaluate(()=>!P),'sin cuenta no avisa');await p.click('.capa [data-a="no"]');
   /* con cuenta: gasta el intento y zarpa con el capitán del día */
   await p.evaluate(()=>{SES={usuario:'tuerto',token:'abc'};irReto()});await p.click('[data-a="jugar"]');await p.waitForFunction(()=>P&&P.dia&&P.dia.puntua===1);

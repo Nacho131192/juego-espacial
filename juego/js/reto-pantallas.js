@@ -9,8 +9,13 @@ function recortaR(c){const r=c._r||1,w=c.width*r,h=c.height*r,d=c.getContext('2d
 const faltaR=()=>{const s=RETO.queda(),h=s/3600|0,m=s%3600/60|0;return h?`${h} h ${m} min`:`${Math.max(1,m)} min`};
 /* la partida a medias, si todavía cuenta (la de ayer, hasta las seis) */
 function retoAMedias(){const q=RETO.aMedias();if(!q)return null;const h=RETO.hoy(),d=q.dia.d;if(d===h||d===RETO.diaAntes(h)&&86400-RETO.queda()<6*3600)return q;try{localStorage.removeItem(K_DIA)}catch(e){}return null}
+/* del reto solo cuenta un intento al día: no es sitio para aprender. Está cerrado hasta pasar por el tutorial, aunque sea para saltarlo.
+   Quien ya había jugado, está repitiendo el tutorial o tiene un reto a medias entra igual */
+const retoCerrado=()=>!LEG.prologo&&!LEG.repite&&!(LEG.rec&&LEG.rec.partidas)&&!retoAMedias();
+function avisaRetoCerrado(){const hp=hayPartida();modal(`<span class="tag au">RETO DEL DÍA</span><h3>Primero, el tutorial</h3><p class="dim">En la tabla solo cuenta un intento al día, así que mejor llegar sabiendo jugar. El tutorial sale al empezar tu primera partida: dura unos tres minutos y, una vez dentro, se puede saltar.</p>
+  <div class="fila"><button data-a="tuto">${hp?'Seguir mi partida':'Empezar una partida'}</button><button class="sec" data-a="luego">Ahora no</button></div>`,{tuto:()=>{cerrarModales();if(hp&&ACC.cont)ACC.cont();else irNueva()},luego:cerrarModales})}
 /* lo que pone en el menú del título */
-function retoLema(){const d=RETO.hoy(),A=RETO.jugado(d),Q=RETO.retoDe(d);return retoAMedias()?'A medias':A.p!=null?milR(A.p)+' puntos'+(A.n?' · puesto '+A.n:''):`N.º ${Q.n} · ${CAPITANES[Q.cap].n}`}
+function retoLema(){if(retoCerrado())return'Antes, el tutorial';const d=RETO.hoy(),A=RETO.jugado(d),Q=RETO.retoDe(d);return retoAMedias()?'A medias':A.p!=null?milR(A.p)+' puntos'+(A.n?' · puesto '+A.n:''):`N.º ${Q.n} · ${CAPITANES[Q.cap].n}`}
 
 /* ---------- la tabla ---------- */
 let retoDatos={};

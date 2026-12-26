@@ -78,7 +78,14 @@
   "has llegado": "this far",
   "/Comb.*ganados|Jefe/": "/Fights won|Boss/",
   "N.º {0} · {1}": "No. {0} · {1}",
-  ", {0}.º de {1}": ", rank {0} of {1}"
+  ", {0}.º de {1}": ", rank {0} of {1}",
+  "RETO DEL DÍA": "DAILY CHALLENGE",
+  "Primero, el tutorial": "First, the tutorial",
+  "En la tabla solo cuenta un intento al día, así que mejor llegar sabiendo jugar. El tutorial sale al empezar tu primera partida: dura unos tres minutos y, una vez dentro, se puede saltar.": "Only one attempt a day counts for the leaderboard, so you’d better know how to play first. The tutorial comes up when you start your first run: it takes about three minutes and, once you’re in, you can skip it.",
+  "Seguir mi partida": "Continue my run",
+  "Empezar una partida": "Start a run",
+  "Ahora no": "Not now",
+  "Antes, el tutorial": "Tutorial first"
  },
  "parches": [
   [

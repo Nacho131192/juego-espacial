@@ -223,6 +223,8 @@ body.calma .hud .peligro .yo{animation:none}
 #ui #inicio button.ini-op{background:none;border:0;border-radius:0;color:#fff;font:400 max(3.1cqw,17px)/1 "Jersey 10",sans-serif;text-transform:none;letter-spacing:0;text-align:left;padding:.3cqw 2.4cqw .5cqw 4cqw;clip-path:polygon(0 0,100% 0,calc(100% - 1.4cqw) 100%,0 100%);transition:padding .1s,background .08s,color .08s;box-shadow:none;text-shadow:none}
 #ui #inicio button.ini-op:hover,#ui #inicio button.ini-op:focus-visible{background:#fff;color:#000;padding-left:5.6cqw}
 #ui #inicio button.ini-op.on{background:var(--y);color:#000;font-size:max(5.2cqw,26px);padding:.5cqw 3.6cqw .85cqw 4cqw;margin-bottom:.7cqw}#ui #inicio button.ini-op.on:hover,#ui #inicio button.ini-op.on:focus-visible{background:#fff;padding-left:5.6cqw}
+/* cerrado (el reto del día, hasta pasar por el tutorial): apagado, pero se puede tocar y dice por qué */
+#ui #inicio button.ini-op.cerr:not(:hover):not(:focus-visible){color:#857d9c}#ui #inicio button.ini-op.cerr:not(:hover):not(:focus-visible) em{color:#fff}
 #inicio .ini-op em{font:600 max(1.35cqw,10px)/1 "IBM Plex Sans Condensed",sans-serif;margin-left:1.4cqw}
 .ini-pie{position:absolute;left:4cqw;right:3cqw;bottom:2.5cqw;display:flex;gap:2.2cqw;align-items:baseline;color:#b3acc6;font-size:max(1.2cqw,10px);white-space:nowrap;text-shadow:0 0 .4cqw #000,0 0 .4cqw #000}
 .ini-pie b{font:400 max(2.3cqw,15px)/1 "Jersey 10",sans-serif;color:#fff}.ini-rango{color:var(--y)}
