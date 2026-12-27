@@ -85,15 +85,15 @@ const enteraT=(F,n)=>()=>dibujaPoseT(F.w,F.h,F.fn(0),POSES[n]);
 /* para atacar sin dejar de andar: las piernas llevan su paso y el cuerpo, la pose. Lo que va por detrás de las piernas (abrigo, mochila) es otra capa */
 const esPierna=p=>{const o=p[p.length-1];return!!(o&&o.k==='piernas')};
 const capaT=(F,n,atras)=>()=>{const Q=T(poseaT(F.fn(0),POSES[n],1),17*Math.ceil(F.e),17*Math.ceil(F.e)),i=Q.findIndex(esPierna),L=(atras?Q.slice(0,i):Q.slice(i)).filter(p=>!esPierna(p));L.esc=F.esc;if(!L.length)return{nada:1};const m=Math.ceil(F.e)*17,c=raster(F.w+2*m,F.h+m+5,L);c._m=[m,m,5];return c};
-const piernasT=(F,i)=>()=>{const L=posaT(F.fn(.5),{fi:i/6*6.2832,e:F.e}).filter(esPierna);L.esc=F.esc;return raster(F.w,F.h,L)};
+const piernasT=(F,i)=>()=>dibujaPasoT(F,i,1);
 /* las capas de una pose en el paso i, de atrás adelante: [dibujo, cuánto baja]. null si falta alguna */
-function capasT(F,n,i){const a=pideT(F,'b'+n,capaT(F,n,1)),p=pideT(F,'l'+i,piernasT(F,i)),b=pideT(F,'c'+n,capaT(F,n,0));if(!a||!p||!b)return null;const bo=-Math.abs(Math.sin(i/6*6.2832))*1.2*F.e;return[[a,bo],[p,0],[b,bo]].filter(q=>!q[0].nada)}
+function capasT(F,n,i){const a=pideT(F,'b'+n,capaT(F,n,1)),p=pideT(F,'l'+i,piernasT(F,i)),b=pideT(F,'c'+n,capaT(F,n,0));if(!a||!p||!b)return null;const bo=boteT(maneraT(i),momentoT(i))*F.e;return[[a,bo],[p,0],[b,bo]].filter(q=>!q[0].nada)}
 /* el arma suelta, para que salga volando: solo el trozo que ocupa */
 const armaT=F=>()=>{let L=poseaT(F.fn(0),{solo:'arma'});if(!L.length)L=poseaT(F.fn(0),{solo:'escudo'});if(!L.length)return{nada:1};let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of L){const v=p[0]==='p'?p[1]:p[0]==='l'?p.slice(1,5):p[0]==='r'?[p[1],p[2],p[1]+p[3],p[2]+p[4]]:[p[1]-p[3],p[2]-p[4],p[1]+p[3],p[2]+p[4]];v.forEach((n,i)=>{if(i%2){b=Math.min(b,n);d=Math.max(d,n)}else{a=Math.min(a,n);c=Math.max(c,n)}})}const Q=T(L,1-a,1-b);Q.esc=F.esc;return raster(Math.ceil(c-a+2),Math.ceil(d-b+2),Q)};
 /* lo que conviene tener hecho antes de que haga falta, en orden: atacar, encajar y morir */
 function preparaPosesT(k,quien){const F=figuraT(k);if(!F.hum)return[];const L=[],mete=(id,g)=>L.push(()=>{F.M[id]=F.M[id]||g()}),[cerca,lejos]=manerasT(F),K=quien==='en'?[...new Set([cerca,lejos])]:[lejos==='tiro'?'tiro':'tajo'];
  for(const a of K)for(const n of POSES_DE[a]){if(quien!=='en'||a==='tiro'){mete('b'+n,capaT(F,n,1));mete('c'+n,capaT(F,n,0))}mete('f'+n,enteraT(F,n))}
- if(quien!=='en'||K.includes('tiro'))for(let i=0;i<6;i++)mete('l'+i,piernasT(F,i));mete('fgolpe',enteraT(F,'golpe'));if(quien!=='al')for(const n of['muere0','muere1','muere2'])mete('f'+n,enteraT(F,n));if(quien!=='al')mete('arma',armaT(F));return L}
+ if(quien!=='en'||K.includes('tiro'))for(let i=0;i<F.n*(quien==='en'?1:2);i++)mete('l'+i,piernasT(F,i));mete('fgolpe',enteraT(F,'golpe'));if(quien!=='al')for(const n of['muere0','muere1','muere2'])mete('f'+n,enteraT(F,n));if(quien!=='al')mete('arma',armaT(F));return L}
 /* qué se le ve hacer a uno en este instante: null, o {capas:[[dibujo, baja]], de: ancho de referencia} */
 function gestoDeT(F,o,it,mov,i){const T0=C.t,at=T0-(o._at??-9),A=ATAQUES[o._ak];if(!F.hum)return null;let n=null,anda=0;
  if(A&&A.en&&at>=0&&at<A.dur){n=A.en(at);anda=mov&&(it.pl||!!o.c||o._ak==='tiro')}

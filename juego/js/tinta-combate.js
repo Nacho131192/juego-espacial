@@ -27,30 +27,19 @@ function filoT(c,col,n=3){let m=FILOS.get(c);if(!m)FILOS.set(c,m={});const k=col
 function entintadoT(c,n=3){const[s,x]=lienzoT(c.width+4,c.height+4),q=siluetaT(c,TINTA_N);for(let a=0;a<20;a++){const an=a/20*6.2832;x.drawImage(q,2+Math.round(Math.cos(an)*n)/R,2+Math.round(Math.sin(an)*n)/R)}x.drawImage(c,2,2);return s}
 
 /* ================= FIGURAS ================= */
-/* los humanos llevan cada pieza con su nombre (o.k): el paso, el brazo que acompaña y el retroceso salen de mover las piezas.
-   fi: momento del paso · z: zancada · ret: retroceso · e: escala del dibujo (el bruto va ampliado) */
-function posaT(P,o){const e=o.e||1,z=3.7*e,al=3.1*e,fi=o.fi,an=fi!=null,bote=an?-Math.abs(Math.sin(fi))*1.2*e:0,ret=o.ret||0;
- const mueve=(p,f)=>{const q=[...p];if(q[0]==='p')q[1]=q[1].map((v,i,a)=>i%2?f(a[i-1],v)[1]:f(v,a[i+1])[0]);
-  else if(q[0]==='l'){[q[1],q[2]]=f(p[1],p[2]);[q[3],q[4]]=f(p[3],p[4])}
-  else if(q[0]==='r'){const cx=p[1]+p[3]/2,cy=p[2]+p[4]/2,[a,b]=f(cx,cy);q[1]+=a-cx;q[2]+=b-cy}
-  else{const[a,b]=f(p[1],p[2]);q[1]=a;q[2]=b}return q};
- const centro=p=>p[0]==='p'?p[1].reduce((s,v,i)=>s+(i%2?0:v),0)/(p[1].length/2):p[0]==='l'?(p[1]+p[3])/2:p[0]==='r'?p[1]+p[3]/2:p[1];
- const Q=P.map(p=>{const m=p[p.length-1],k=m&&typeof m==='object'&&!Array.isArray(m)?m.k:'',g=m&&m.g||'';
-  if(k==='piernas'){if(!an)return p;if(g==='forro')return mueve(p,(x,y)=>[x+Math.cos(fi)*limT((y-24*e)/(8*e))*z*.3,y+bote]);
-   const del=/^(pc|bc)/.test(g)||!/^(pl|bl)/.test(g)&&centro(p)<17.2*e,f=del?fi:fi+Math.PI,dx=Math.cos(f)*z,sube=Math.max(0,Math.sin(f))*al;
-   return mueve(p,(x,y)=>[x+dx*limT((y-23*e)/(9*e)),y-sube*limT((y-26*e)/(6*e))+(y<27*e?bote:0)])}
-  if(k==='brazoAtras'||k==='arma'||k==='pistola'||k==='manoAtras')return mueve(p,(x,y)=>[x-ret*(k==='brazoAtras'?.5:1),y+bote-ret*.35+(an?Math.sin(fi*2)*.25*e:0)]);
-  if(k==='brazoDelante')return mueve(p,(x,y)=>[x-(an?Math.cos(fi)*limT((y-14*e)/(9*e))*z*.34:0)-ret*.3,y+bote]);
-  return bote||ret?mueve(p,(x,y)=>[x-ret*.22,y+bote]):p});Q.esc=P.esc;return Q}
-/* {hum, paso:[6], quieto, ataque}: cada fotograma se dibuja la primera vez que se pide */
+/* los humanos llevan cada pieza con su nombre (o.k): el paso sale de mover las piezas (andar.js), y las demás poses también (poses.js).
+   El retroceso de quien ataca sin pose propia: ret, lo que retrocede; e, la escala del dibujo (el bruto va ampliado) */
+function retrocedeT(P,ret){const Q=P.map(p=>{const m=p[p.length-1],k=m&&typeof m==='object'&&!Array.isArray(m)?m.k:'';if(k==='piernas')return p;
+  const d=k==='brazoAtras'?.5:k==='arma'||k==='pistola'||k==='manoAtras'?1:k==='brazoDelante'?.3:.22,sube=/^(brazoAtras|arma|pistola|manoAtras)$/.test(k)?ret*.35:0;return piezaT(p,(x,y)=>[x-ret*d,y-sube])});Q.esc=P.esc;return Q}
+/* {hum, n, paso(i), quieto, ataque}: cada fotograma se dibuja la primera vez que se pide */
 function figuraT(k){const S=spr[k];if(S._fig)return S._fig;const A=REG_ARTE[k];let hum=false;if(A){try{hum=A[2](0).some(p=>{const o=p[p.length-1];return o&&o.k==='piernas'})}catch(e){}}
- if(!hum)return S._fig={hum,paso:i=>S[i<3?0:1],quieto:()=>S[0],ataque:()=>S[1]};
- const[w,h,fn]=A,e=h/CH2,M={},esc=fn(0).esc,dib=(id,o,f)=>M[id]||(M[id]=raster(w,h,posaT(fn(f),{...o,e})));
- return S._fig={hum,M,w,h,fn,e,esc,paso:i=>dib('p'+i,{fi:i/6*6.2832},.5),quieto:()=>dib('q',{},0),ataque:()=>dib('a',{ret:3},0)}}
+ if(!hum)return S._fig={hum,n:6,paso:i=>S[i<3?0:1],quieto:()=>S[0],ataque:()=>S[1]};
+ const[w,h,fn]=A,e=h/CH2,M={},esc=fn(0).esc,F={hum,M,w,h,fn,e,esc,n:N_PASO,paso:i=>M['p'+i]||(M['p'+i]=dibujaPasoT(F,i)),quieto:()=>M.q||(M.q=raster(w,h,fn(0))),ataque:()=>M.a||(M.a=raster(w,h,retrocedeT(fn(0),3)))};
+ return S._fig=F}
 
 /* ================= DIBUJAR POCO A POCO ================= */
 const COLA_T=[];
-function precargaT(){COLA_T.length=0;if(!C)return;const K=C.ship?[]:['cap',...C.al.map(a=>a.k),...Object.keys(C.cfg.en||{})];for(const k of new Set(K))if(spr[k]){const F=figuraT(k);if(F.hum){COLA_T.push(F.quieto,F.ataque);for(let i=0;i<6;i++)COLA_T.push(()=>F.paso(i))}}
+function precargaT(){COLA_T.length=0;if(!C)return;const K=C.ship?[]:['cap',...C.al.map(a=>a.k),...Object.keys(C.cfg.en||{})];for(const k of new Set(K))if(spr[k]){const F=figuraT(k);if(F.hum){COLA_T.push(F.quieto,F.ataque);/* los enemigos casi nunca corren: esos dibujos se hacen si llega el caso */for(let i=0;i<F.n*(k in(C.cfg.en||{})?1:2);i++)COLA_T.push(()=>F.paso(i))}}
  if(!C.ship){COLA_T.push(...preparaPosesT('cap','pl'));for(const a of C.al)COLA_T.push(...preparaPosesT(a.k,'al'));for(const k of Object.keys(C.cfg.en||{}))if(spr[k])COLA_T.push(...preparaPosesT(k,'en'))}
  for(const r of[14,24,34])for(const v of[0,1])for(let f=0;f<EX_N;f++)COLA_T.push(()=>explosionT(r,v,f))}
 const pasoColaT=()=>{const t=performance.now();while(COLA_T.length&&performance.now()-t<3)COLA_T.shift()()};
@@ -111,10 +100,10 @@ let VIN_T=null;function vinetaT(){if(VIN_T)return VIN_T;const T=[],n=9,al=TF_A/n
   for(const der of[0,1]){const x0=der?TF_L-an:0,c=document.createElement('canvas');c.width=an;c.height=al;const x=c.getContext('2d'),im=x.createImageData(an,al),d=im.data;for(let j=0;j<al;j++)for(let i=0;i<an;i++){const X=i+x0,Y=j+y0,q=Math.hypot((X/TF_L-.5)*2,(Y/TF_A-.5)*2),t=(q-1.02)*1.9;if(t>0&&t>punto(X,Y)*.9){const a=(j*an+i)*4;d[a]=6;d[a+1]=4;d[a+2]=9;d[a+3]=255}}x.putImageData(im,0,0);const[r,z]=cv2(an/k,al/k);z.imageSmoothingEnabled=false;_di.call(z,c,0,0,an,al,0,0,an/k,al/k);T.push([r,x0/k,y0/k])}}return VIN_T=T}
 function pintaVinetaT(g){if(!LIGERO)for(const[c,x,y]of vinetaT())g.drawImage(c,x,y)}
 
-/* una figura a pie: seis fotogramas, retroceso, golpe que la aplasta y zancada que la inclina */
-function figuraEnT(g,it){const o=it.o,F=figuraT(it.k),mov=it.pl?it.o.mv:(o.guion?o.mv:it.an),T=C.t,at=T-(o._at??-9),gp=T-(o._g??-9),i=((T*10.5+o.x*.082)%6+6)%6|0,G=gestoDeT(F,o,it,mov,i),s=mov?F.paso(i):F.quieto(),h=s.height,dir=miraT(o)<0&&(F.hum||it.fx)?-1:1,pies=o.y+h/2-2,vu=o.E&&o.E.vuela;
- if(!it.sinSombra)sombraT(g,o.x,pies+(vu?5:0),(s.width-10)*(vu?.7:.92));
- const q=gp<.16?1-gp/.16:0,/* los que no son personas atacan con todo el cuerpo: se encogen y se lanzan */mo=!F.hum&&o._ak==='mordisco'&&at<.3?(at<.1?-at/.1:at<.17?-1+(at-.1)/.07*2.2:1.2*(1-(at-.17)/.13)):0,suave=OPC.calma||o.E&&(o.E.jefe||o.E.r>=15||o.elite),gr=o.E&&o.E.jefe?.35:1,inc=(mov&&F.hum&&!(G&&G.length<2)?.07*dir:0)-q*(G?.08:.22)*dir*gr,sy=1+(mov&&F.hum&&!G?Math.cos(i/6*12.566)*.04:0)-q*.13*gr-mo*.12,sx=1/sy,salta=!F.hum&&mov&&!vu&&!o.E?.fija?-Math.abs(Math.sin(T*13+o.x*.1))*1.6*gr:0;
+/* una figura a pie: su paso (andar.js), el gesto que esté haciendo y el golpe que la aplasta */
+function figuraEnT(g,it){const o=it.o,F=figuraT(it.k),T=C.t,at=T-(o._at??-9),gp=T-(o._g??-9),dir=miraT(o)<0&&(F.hum||it.fx)?-1:1,mov=F.hum?pasoDe(o,dir,F.e)&&it.an!==0:it.an,fa=F.hum?o._fa:0,i=F.hum?(fa*F.n|0)+(o._fc?F.n:0):((T*10.5+o.x*.082)%6+6)%6|0,G=gestoDeT(F,o,it,mov,i),s=mov?F.paso(i):F.quieto(),an=F.w||s.width,h=F.h||s.height,pies=o.y+h/2-2,vu=o.E&&o.E.vuela;
+ if(!it.sinSombra)sombraT(g,o.x,pies+(vu?5:0),(an-10)*(vu?.7:.92));
+ const q=gp<.16?1-gp/.16:0,/* los que no son personas atacan con todo el cuerpo: se encogen y se lanzan */mo=!F.hum&&o._ak==='mordisco'&&at<.3?(at<.1?-at/.1:at<.17?-1+(at-.1)/.07*2.2:1.2*(1-(at-.17)/.13)):0,suave=OPC.calma||o.E&&(o.E.jefe||o.E.r>=15||o.elite),gr=o.E&&o.E.jefe?.35:1,inc=-q*(G?.08:.22)*dir*gr,/* al cargar el peso se aplasta un poco */sy=1-(mov&&F.hum&&!G?cargaT(o._fc?CORRE:ANDA,fa)*.022:0)-q*.13*gr-mo*.12,sx=1/sy,salta=!F.hum&&mov&&!vu&&!o.E?.fija?-Math.abs(Math.sin(T*13+o.x*.1))*1.6*gr:0;
  /* el impacto lo aparta un poco de quien le pega */const emp=it.pl?0:q*3.6*gr*(o.x<C.pl.x?-1:1),lan=mo*6*(C.pl.x<o.x?-1:1);
  g.save();g.translate(o.x+emp+lan,pies+salta);if(dir<0)g.scale(-1,1);g.rotate(inc*dir);g.scale(sx,sy);const L=G||[[s,0]],en=(c,m,[s,b])=>g.drawImage(c,-s.width/2-m,-(s.height-(s._m?s._m[2]:0))+2+b-m);
  if(it.pl)for(const l of L)en(filoT(l[0],'#ffffff'),M_FILO,l);if(!it.pl||L.length>1)for(const l of L)en(l[0],0,l);

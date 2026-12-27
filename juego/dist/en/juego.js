@@ -1,5 +1,5 @@
 /* Generado por herramientas/juntar.js a partir de juego/js y juego/css. No se edita a mano. */
-const VERSION='0.77.2';
+const VERSION='0.78.0';
 const IDIOMA='en',LOCAL='en-US';
 ;
 const OUT='#0f0e16';
@@ -2863,25 +2863,14 @@ const FILOS=new WeakMap(),M_FILO=2;
 function filoT(c,col,n=3){let m=FILOS.get(c);if(!m)FILOS.set(c,m={});const k=col+n;if(m[k])return m[k];const[s,x]=lienzoT(c.width+M_FILO*2,c.height+M_FILO*2),q=siluetaT(c,col);for(let a=0;a<20;a++){const an=a/20*6.2832;x.drawImage(q,M_FILO+Math.round(Math.cos(an)*n)/R,M_FILO+Math.round(Math.sin(an)*n)/R)}x.drawImage(c,M_FILO,M_FILO);return m[k]=s}
 function entintadoT(c,n=3){const[s,x]=lienzoT(c.width+4,c.height+4),q=siluetaT(c,TINTA_N);for(let a=0;a<20;a++){const an=a/20*6.2832;x.drawImage(q,2+Math.round(Math.cos(an)*n)/R,2+Math.round(Math.sin(an)*n)/R)}x.drawImage(c,2,2);return s}
 
-function posaT(P,o){const e=o.e||1,z=3.7*e,al=3.1*e,fi=o.fi,an=fi!=null,bote=an?-Math.abs(Math.sin(fi))*1.2*e:0,ret=o.ret||0;
-const mueve=(p,f)=>{const q=[...p];if(q[0]==='p')q[1]=q[1].map((v,i,a)=>i%2?f(a[i-1],v)[1]:f(v,a[i+1])[0]);
-else if(q[0]==='l'){[q[1],q[2]]=f(p[1],p[2]);[q[3],q[4]]=f(p[3],p[4])}
-else if(q[0]==='r'){const cx=p[1]+p[3]/2,cy=p[2]+p[4]/2,[a,b]=f(cx,cy);q[1]+=a-cx;q[2]+=b-cy}
-else{const[a,b]=f(p[1],p[2]);q[1]=a;q[2]=b}return q};
-const centro=p=>p[0]==='p'?p[1].reduce((s,v,i)=>s+(i%2?0:v),0)/(p[1].length/2):p[0]==='l'?(p[1]+p[3])/2:p[0]==='r'?p[1]+p[3]/2:p[1];
-const Q=P.map(p=>{const m=p[p.length-1],k=m&&typeof m==='object'&&!Array.isArray(m)?m.k:'',g=m&&m.g||'';
-if(k==='piernas'){if(!an)return p;if(g==='forro')return mueve(p,(x,y)=>[x+Math.cos(fi)*limT((y-24*e)/(8*e))*z*.3,y+bote]);
-const del=/^(pc|bc)/.test(g)||!/^(pl|bl)/.test(g)&&centro(p)<17.2*e,f=del?fi:fi+Math.PI,dx=Math.cos(f)*z,sube=Math.max(0,Math.sin(f))*al;
-return mueve(p,(x,y)=>[x+dx*limT((y-23*e)/(9*e)),y-sube*limT((y-26*e)/(6*e))+(y<27*e?bote:0)])}
-if(k==='brazoAtras'||k==='arma'||k==='pistola'||k==='manoAtras')return mueve(p,(x,y)=>[x-ret*(k==='brazoAtras'?.5:1),y+bote-ret*.35+(an?Math.sin(fi*2)*.25*e:0)]);
-if(k==='brazoDelante')return mueve(p,(x,y)=>[x-(an?Math.cos(fi)*limT((y-14*e)/(9*e))*z*.34:0)-ret*.3,y+bote]);
-return bote||ret?mueve(p,(x,y)=>[x-ret*.22,y+bote]):p});Q.esc=P.esc;return Q}
+function retrocedeT(P,ret){const Q=P.map(p=>{const m=p[p.length-1],k=m&&typeof m==='object'&&!Array.isArray(m)?m.k:'';if(k==='piernas')return p;
+const d=k==='brazoAtras'?.5:k==='arma'||k==='pistola'||k==='manoAtras'?1:k==='brazoDelante'?.3:.22,sube=/^(brazoAtras|arma|pistola|manoAtras)$/.test(k)?ret*.35:0;return piezaT(p,(x,y)=>[x-ret*d,y-sube])});Q.esc=P.esc;return Q}
 function figuraT(k){const S=spr[k];if(S._fig)return S._fig;const A=REG_ARTE[k];let hum=false;if(A){try{hum=A[2](0).some(p=>{const o=p[p.length-1];return o&&o.k==='piernas'})}catch(e){}}
-if(!hum)return S._fig={hum,paso:i=>S[i<3?0:1],quieto:()=>S[0],ataque:()=>S[1]};
-const[w,h,fn]=A,e=h/CH2,M={},esc=fn(0).esc,dib=(id,o,f)=>M[id]||(M[id]=raster(w,h,posaT(fn(f),{...o,e})));
-return S._fig={hum,M,w,h,fn,e,esc,paso:i=>dib('p'+i,{fi:i/6*6.2832},.5),quieto:()=>dib('q',{},0),ataque:()=>dib('a',{ret:3},0)}}
+if(!hum)return S._fig={hum,n:6,paso:i=>S[i<3?0:1],quieto:()=>S[0],ataque:()=>S[1]};
+const[w,h,fn]=A,e=h/CH2,M={},esc=fn(0).esc,F={hum,M,w,h,fn,e,esc,n:N_PASO,paso:i=>M['p'+i]||(M['p'+i]=dibujaPasoT(F,i)),quieto:()=>M.q||(M.q=raster(w,h,fn(0))),ataque:()=>M.a||(M.a=raster(w,h,retrocedeT(fn(0),3)))};
+return S._fig=F}
 const COLA_T=[];
-function precargaT(){COLA_T.length=0;if(!C)return;const K=C.ship?[]:['cap',...C.al.map(a=>a.k),...Object.keys(C.cfg.en||{})];for(const k of new Set(K))if(spr[k]){const F=figuraT(k);if(F.hum){COLA_T.push(F.quieto,F.ataque);for(let i=0;i<6;i++)COLA_T.push(()=>F.paso(i))}}
+function precargaT(){COLA_T.length=0;if(!C)return;const K=C.ship?[]:['cap',...C.al.map(a=>a.k),...Object.keys(C.cfg.en||{})];for(const k of new Set(K))if(spr[k]){const F=figuraT(k);if(F.hum){COLA_T.push(F.quieto,F.ataque);for(let i=0;i<F.n*(k in(C.cfg.en||{})?1:2);i++)COLA_T.push(()=>F.paso(i))}}
 if(!C.ship){COLA_T.push(...preparaPosesT('cap','pl'));for(const a of C.al)COLA_T.push(...preparaPosesT(a.k,'al'));for(const k of Object.keys(C.cfg.en||{}))if(spr[k])COLA_T.push(...preparaPosesT(k,'en'))}
 for(const r of[14,24,34])for(const v of[0,1])for(let f=0;f<EX_N;f++)COLA_T.push(()=>explosionT(r,v,f))}
 const pasoColaT=()=>{const t=performance.now();while(COLA_T.length&&performance.now()-t<3)COLA_T.shift()()};
@@ -2926,9 +2915,9 @@ function grietasT(g,viva){for(const[X,Y]of CRACKS){const P=[-17,-11,-6,0,5,11,17
 let VIN_T=null;function vinetaT(){if(VIN_T)return VIN_T;const T=[],n=9,al=TF_A/n,k=TF_L/W;for(let b=0;b<n;b++){const y0=b*al,lejos=Math.max(Math.abs(y0/TF_A-.5),Math.abs((y0+al)/TF_A-.5))*2,xe=1.02**2-lejos*lejos,an=Math.ceil(TF_L/6*(1-Math.sqrt(Math.max(0,xe))))*3;if(xe>=1||an<2)continue;
 for(const der of[0,1]){const x0=der?TF_L-an:0,c=document.createElement('canvas');c.width=an;c.height=al;const x=c.getContext('2d'),im=x.createImageData(an,al),d=im.data;for(let j=0;j<al;j++)for(let i=0;i<an;i++){const X=i+x0,Y=j+y0,q=Math.hypot((X/TF_L-.5)*2,(Y/TF_A-.5)*2),t=(q-1.02)*1.9;if(t>0&&t>punto(X,Y)*.9){const a=(j*an+i)*4;d[a]=6;d[a+1]=4;d[a+2]=9;d[a+3]=255}}x.putImageData(im,0,0);const[r,z]=cv2(an/k,al/k);z.imageSmoothingEnabled=false;_di.call(z,c,0,0,an,al,0,0,an/k,al/k);T.push([r,x0/k,y0/k])}}return VIN_T=T}
 function pintaVinetaT(g){if(!LIGERO)for(const[c,x,y]of vinetaT())g.drawImage(c,x,y)}
-function figuraEnT(g,it){const o=it.o,F=figuraT(it.k),mov=it.pl?it.o.mv:(o.guion?o.mv:it.an),T=C.t,at=T-(o._at??-9),gp=T-(o._g??-9),i=((T*10.5+o.x*.082)%6+6)%6|0,G=gestoDeT(F,o,it,mov,i),s=mov?F.paso(i):F.quieto(),h=s.height,dir=miraT(o)<0&&(F.hum||it.fx)?-1:1,pies=o.y+h/2-2,vu=o.E&&o.E.vuela;
-if(!it.sinSombra)sombraT(g,o.x,pies+(vu?5:0),(s.width-10)*(vu?.7:.92));
-const q=gp<.16?1-gp/.16:0,mo=!F.hum&&o._ak==='mordisco'&&at<.3?(at<.1?-at/.1:at<.17?-1+(at-.1)/.07*2.2:1.2*(1-(at-.17)/.13)):0,suave=OPC.calma||o.E&&(o.E.jefe||o.E.r>=15||o.elite),gr=o.E&&o.E.jefe?.35:1,inc=(mov&&F.hum&&!(G&&G.length<2)?.07*dir:0)-q*(G?.08:.22)*dir*gr,sy=1+(mov&&F.hum&&!G?Math.cos(i/6*12.566)*.04:0)-q*.13*gr-mo*.12,sx=1/sy,salta=!F.hum&&mov&&!vu&&!o.E?.fija?-Math.abs(Math.sin(T*13+o.x*.1))*1.6*gr:0;
+function figuraEnT(g,it){const o=it.o,F=figuraT(it.k),T=C.t,at=T-(o._at??-9),gp=T-(o._g??-9),dir=miraT(o)<0&&(F.hum||it.fx)?-1:1,mov=F.hum?pasoDe(o,dir,F.e)&&it.an!==0:it.an,fa=F.hum?o._fa:0,i=F.hum?(fa*F.n|0)+(o._fc?F.n:0):((T*10.5+o.x*.082)%6+6)%6|0,G=gestoDeT(F,o,it,mov,i),s=mov?F.paso(i):F.quieto(),an=F.w||s.width,h=F.h||s.height,pies=o.y+h/2-2,vu=o.E&&o.E.vuela;
+if(!it.sinSombra)sombraT(g,o.x,pies+(vu?5:0),(an-10)*(vu?.7:.92));
+const q=gp<.16?1-gp/.16:0,mo=!F.hum&&o._ak==='mordisco'&&at<.3?(at<.1?-at/.1:at<.17?-1+(at-.1)/.07*2.2:1.2*(1-(at-.17)/.13)):0,suave=OPC.calma||o.E&&(o.E.jefe||o.E.r>=15||o.elite),gr=o.E&&o.E.jefe?.35:1,inc=-q*(G?.08:.22)*dir*gr,sy=1-(mov&&F.hum&&!G?cargaT(o._fc?CORRE:ANDA,fa)*.022:0)-q*.13*gr-mo*.12,sx=1/sy,salta=!F.hum&&mov&&!vu&&!o.E?.fija?-Math.abs(Math.sin(T*13+o.x*.1))*1.6*gr:0;
 const emp=it.pl?0:q*3.6*gr*(o.x<C.pl.x?-1:1),lan=mo*6*(C.pl.x<o.x?-1:1);
 g.save();g.translate(o.x+emp+lan,pies+salta);if(dir<0)g.scale(-1,1);g.rotate(inc*dir);g.scale(sx,sy);const L=G||[[s,0]],en=(c,m,[s,b])=>g.drawImage(c,-s.width/2-m,-(s.height-(s._m?s._m[2]:0))+2+b-m);
 if(it.pl)for(const l of L)en(filoT(l[0],'#ffffff'),M_FILO,l);if(!it.pl||L.length>1)for(const l of L)en(l[0],0,l);
@@ -3009,12 +2998,12 @@ function pideT(F,id,gen){const M=F.M;if(M[id])return M[id];const Q=F.ped||(F.ped
 const enteraT=(F,n)=>()=>dibujaPoseT(F.w,F.h,F.fn(0),POSES[n]);
 const esPierna=p=>{const o=p[p.length-1];return!!(o&&o.k==='piernas')};
 const capaT=(F,n,atras)=>()=>{const Q=T(poseaT(F.fn(0),POSES[n],1),17*Math.ceil(F.e),17*Math.ceil(F.e)),i=Q.findIndex(esPierna),L=(atras?Q.slice(0,i):Q.slice(i)).filter(p=>!esPierna(p));L.esc=F.esc;if(!L.length)return{nada:1};const m=Math.ceil(F.e)*17,c=raster(F.w+2*m,F.h+m+5,L);c._m=[m,m,5];return c};
-const piernasT=(F,i)=>()=>{const L=posaT(F.fn(.5),{fi:i/6*6.2832,e:F.e}).filter(esPierna);L.esc=F.esc;return raster(F.w,F.h,L)};
-function capasT(F,n,i){const a=pideT(F,'b'+n,capaT(F,n,1)),p=pideT(F,'l'+i,piernasT(F,i)),b=pideT(F,'c'+n,capaT(F,n,0));if(!a||!p||!b)return null;const bo=-Math.abs(Math.sin(i/6*6.2832))*1.2*F.e;return[[a,bo],[p,0],[b,bo]].filter(q=>!q[0].nada)}
+const piernasT=(F,i)=>()=>dibujaPasoT(F,i,1);
+function capasT(F,n,i){const a=pideT(F,'b'+n,capaT(F,n,1)),p=pideT(F,'l'+i,piernasT(F,i)),b=pideT(F,'c'+n,capaT(F,n,0));if(!a||!p||!b)return null;const bo=boteT(maneraT(i),momentoT(i))*F.e;return[[a,bo],[p,0],[b,bo]].filter(q=>!q[0].nada)}
 const armaT=F=>()=>{let L=poseaT(F.fn(0),{solo:'arma'});if(!L.length)L=poseaT(F.fn(0),{solo:'escudo'});if(!L.length)return{nada:1};let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of L){const v=p[0]==='p'?p[1]:p[0]==='l'?p.slice(1,5):p[0]==='r'?[p[1],p[2],p[1]+p[3],p[2]+p[4]]:[p[1]-p[3],p[2]-p[4],p[1]+p[3],p[2]+p[4]];v.forEach((n,i)=>{if(i%2){b=Math.min(b,n);d=Math.max(d,n)}else{a=Math.min(a,n);c=Math.max(c,n)}})}const Q=T(L,1-a,1-b);Q.esc=F.esc;return raster(Math.ceil(c-a+2),Math.ceil(d-b+2),Q)};
 function preparaPosesT(k,quien){const F=figuraT(k);if(!F.hum)return[];const L=[],mete=(id,g)=>L.push(()=>{F.M[id]=F.M[id]||g()}),[cerca,lejos]=manerasT(F),K=quien==='en'?[...new Set([cerca,lejos])]:[lejos==='tiro'?'tiro':'tajo'];
 for(const a of K)for(const n of POSES_DE[a]){if(quien!=='en'||a==='tiro'){mete('b'+n,capaT(F,n,1));mete('c'+n,capaT(F,n,0))}mete('f'+n,enteraT(F,n))}
-if(quien!=='en'||K.includes('tiro'))for(let i=0;i<6;i++)mete('l'+i,piernasT(F,i));mete('fgolpe',enteraT(F,'golpe'));if(quien!=='al')for(const n of['muere0','muere1','muere2'])mete('f'+n,enteraT(F,n));if(quien!=='al')mete('arma',armaT(F));return L}
+if(quien!=='en'||K.includes('tiro'))for(let i=0;i<F.n*(quien==='en'?1:2);i++)mete('l'+i,piernasT(F,i));mete('fgolpe',enteraT(F,'golpe'));if(quien!=='al')for(const n of['muere0','muere1','muere2'])mete('f'+n,enteraT(F,n));if(quien!=='al')mete('arma',armaT(F));return L}
 function gestoDeT(F,o,it,mov,i){const T0=C.t,at=T0-(o._at??-9),A=ATAQUES[o._ak];if(!F.hum)return null;let n=null,anda=0;
 if(A&&A.en&&at>=0&&at<A.dur){n=A.en(at);anda=mov&&(it.pl||!!o.c||o._ak==='tiro')}
 else if(T0-(o._gp??-9)<(it.pl?.2:.17))n='golpe';
@@ -3026,6 +3015,31 @@ function dibujaCaidoT(g,q,t,F,capa){const h=F.h,cara=q.vx<0?1:-1,k=limT((t-.1)/.
 if(t<.95){if(capa!==2)sombraT(g,x,y,h*(.45+.3*k));if(capa===1)return true;const m=s._m;g.save();g.translate(x-cara*k*h*.3,y-sal-k*h*.13);g.scale(cara,1);g.rotate(-1.5*suavT(k));g.drawImage(t<.05?siluetaT(s,'#ffffff'):s,-s.width/2,-(s.height-m[2])+2+k*h*.1);g.restore();
 const w=F.M.arma||(F.M.arma=armaT(F)());if(!w.nada){const u=limT(t/.62),wx=q.x-cara*(6+u*h*.95),wy=y-6-Math.sin(u*3.1416)*h*.9-(1-u)*h*.4;g.save();g.translate(wx,wy);g.scale(cara,1);g.rotate(-u*7.6);g.drawImage(w,-w.width/2,-w.height/2);g.restore()}}
 return true}
+;
+const ANDA={por:36,z:5.5,al:4.3,apoyo:.54,talon:.62,punta:-.34,bote:1.8,tr:6,trV:1.4,cab:-3,del:32,delM:3,hom:5,cola:1.2,colaV:.8},
+CORRE={por:42,z:7,al:6.2,apoyo:.38,talon:1.1,punta:-.36,bote:2.4,tr:13,trV:1.5,cab:-9,del:48,delM:-10,hom:7,cola:2.6,colaV:1.3};
+const N_PASO=8,DOSPI=6.2832,maneraT=i=>i<N_PASO?ANDA:CORRE,momentoT=i=>i%N_PASO/N_PASO;
+function pieT(S,t){t=((t%1)+1)%1;if(t<S.apoyo){const s=t/S.apoyo,q=limT((s-.62)/.38);return[S.z*(1-2*s),0,s<.16?S.punta*(1-s/.16):S.talon*q*q]}
+const s=(t-S.apoyo)/(1-S.apoyo),q=s*s*(3-2*s);return[S.z*(2*q-1),S.al*Math.pow(Math.sin(s*3.1416),.85),S.talon+(S.punta-S.talon)*q]}
+const cargaT=(S,t)=>Math.cos(2*DOSPI*(t-(S.apoyo<.5?S.apoyo/2:0))),boteT=(S,t)=>-S.bote*(1-cargaT(S,t))/2;
+const claveT=p=>{const o=p[p.length-1];return o&&typeof o==='object'&&!Array.isArray(o)?[o.k||'',o.g||'']:['','']};
+const cajaT=p=>{const t=p[0];if(t==='p'){let a=1e9,b=1e9,c=-1e9,d=-1e9;p[1].forEach((v,i)=>{if(i%2){b=Math.min(b,v);d=Math.max(d,v)}else{a=Math.min(a,v);c=Math.max(c,v)}});return[a,b,c,d]}return t==='l'?[Math.min(p[1],p[3]),Math.min(p[2],p[4]),Math.max(p[1],p[3]),Math.max(p[2],p[4])]:t==='r'?[p[1],p[2],p[1]+p[3],p[2]+p[4]]:[p[1]-p[3],p[2]-p[4],p[1]+p[3],p[2]+p[4]]};
+function piezaT(p,f,gira){const q=[...p],t=q[0];if(t==='p'){const L=q[1],N=[];for(let i=0;i<L.length;i+=2)N.push(...f(L[i],L[i+1]));q[1]=N}else if(t==='l'){[q[1],q[2]]=f(p[1],p[2]);[q[3],q[4]]=f(p[3],p[4])}
+else if(t==='r'&&gira){const[x,y,w,h]=p.slice(1,5);return['p',[...f(x,y),...f(x+w,y),...f(x+w,y+h),...f(x,y+h)],...p.slice(5)]}else if(t==='r'){const cx=p[1]+p[3]/2,cy=p[2]+p[4]/2,[a,b]=f(cx,cy);q[1]+=a-cx;q[2]+=b-cy}else[q[1],q[2]]=f(p[1],p[2]);return q}
+function andaT(S,P,t,e,solo){const LP=P.filter(esPierna).filter(p=>!/^forro/.test(claveT(p)[1])),C0=LP.map(cajaT);if(!LP.length)return P;
+const y0=Math.min(...C0.map(c=>c[1]))+.4*e,y1=Math.max(...C0.map(c=>c[3])),med=p=>{const c=cajaT(p);return(c[0]+c[2])/2},todas=(Math.min(...C0.map(c=>c[0]))+Math.max(...C0.map(c=>c[2])))/2;
+const cerca=p=>{const g=claveT(p)[1];return/^(pc|bc)/.test(g)||!/^(pl|bl)/.test(g)&&med(p)<todas},cen=L=>{const c=L.map(cajaT);return c.length?(Math.min(...c.map(q=>q[0]))+Math.max(...c.map(q=>q[2])))/2:todas};
+const x1=cen(LP.filter(cerca)),x2=cen(LP.filter(p=>!cerca(p))),junta=limT((x2-x1)/2*.72,0,2.4*e),tob=y1-5.6*e,cana=y1-7.6*e,dy=boteT(S,t)*e;
+const pierna=p=>{const c=cerca(p),[dx,su,gi]=pieT(S,c?t:t+.5),X=c?x1:x2,b=cajaT(p),bota=/^b[cl]/.test(claveT(p)[1])||(b[1]+b[3])/2>cana,co=Math.cos(gi),si=Math.sin(gi),alza=(su+Math.max(0,5.6*co+(gi>0?4.4:4)*Math.abs(si)-5.6))*e,D=dx*e+(c?junta:-junta);
+return piezaT(p,(x,y)=>{if(bota){const u=x-X,v=y-tob;return[X+u*co-v*si+D,tob+u*si+v*co-alza]}const k=limT((y-y0)/(cana-y0));return[x+D*k+Math.sin(k*3.1416)*su*.32*e,y+dy*(1-k)-alza*k]},bota)};
+const ola=(S.cola+S.colaV*Math.sin(2*DOSPI*t+.7))*e,hem=(x,y)=>{const k=limT((y-y0-1.2*e)/(y1-y0-6*e));return[x-ola*k,y-S.cola*.3*k*e]};
+if(solo){const Q=P.filter(esPierna).map(p=>/^forro/.test(claveT(p)[1])?piezaT(p,(x,y)=>{const q=hem(x,y);return[q[0],q[1]+dy]}):pierna(p));Q.esc=P.esc;return Q}
+const c=Math.cos(t*DOSPI),B=huesosT(P),be=B?B.e:e,pose={tr:S.tr+S.trV*Math.cos(2*DOSPI*t),cab:S.cab-S.trV*.6*Math.cos(2*DOSPI*t),del:S.delM+S.del*c,hom:-S.hom*c,dy:dy/be},A=B?poseaT(P,pose,1):P.map(p=>piezaT(p,(x,y)=>[x,y+dy]));
+const Q=P.map((p,i)=>{const[k,g]=claveT(p);if(k==='piernas')return/^forro/.test(g)?piezaT(p,(x,y)=>{const q=hem(x,y);return[q[0],q[1]+dy]}):pierna(p);return k==='cabeza'||/^(brazo|mano)/.test(k)||EN_MANO.test(k)?A[i]:piezaT(A[i],hem)});Q.esc=P.esc;return Q}
+function dibujaPasoT(F,i,solo){const m=[Math.ceil(9*F.e),Math.ceil(5*F.e),Math.ceil(3*F.e)],Q=T(andaT(maneraT(i),F.fn(0),momentoT(i),F.e,solo),m[0],m[1]);Q.esc=F.esc;const c=raster(F.w+2*m[0],F.h+m[1]+m[2],Q);c._m=m;return c}
+function pasoDe(o,dir,e){const t=C.t,dt=t-(o._ft??t);if(o._ft===undefined||dt<0){o._ft=t;o._fx=o.x;o._fy=o.y;o._fv=0;o._fa=0;o._fc=false;return false}
+if(dt>0){const dx=o.x-o._fx,dy=o.y-o._fy,d=Math.min(Math.hypot(dx,dy),dt*150),quieto=o._fv<8;o._fv+=((d/dt)-o._fv)*Math.min(1,dt*16);if(quieto&&o._fv>=8)o._fa=.1;o._fc=o._fv/e>(o._fc?44:54);o._fa+=(dx*dir<-.3*Math.abs(d)?-1:1)*d/((o._fc?CORRE:ANDA).por*e);o._fa=((o._fa%1)+1)%1;o._ft=t;o._fx=o.x;o._fy=o.y}
+return o._fv>=8}
 ;
 const PATR_T={};function patronT(g,col,p=9,q=.3){const id=col+p+q;let c=PATR_T[id];if(!c){const L=Math.round(p*R);c=PATR_T[id]=document.createElement('canvas');c.width=c.height=L;const x=c.getContext('2d');x.fillStyle=col;for(const[a,b]of[[.25,.25],[.75,.75]]){x.beginPath();x.arc(L*a,L*b,L*q*.62,0,6.284);x.fill()}}
 const t=g.createPattern(c,'repeat');t.setTransform(new DOMMatrix().scale(1/R));return t}
@@ -3174,6 +3188,7 @@ if(p.hp<=0&&!C.ship&&!C.cfg.guion&&ventaja('voluntad')&&!P.voluntadUsada){P.volu
 if(p.hp<=0){p.hp=0;empezarMuerte()}}
 function ultimaVoluntad(txt='LAST WILL!',k=.4){const p=C.pl;p.hp=Math.max(1,Math.round(p.max*k));p.inv=2.5;C.eb=[];banner(txt,1.8);sfx('ultima');if(OPC.sacudida)C.shake=.4;
 for(let i=0;i<36;i++){const a=Math.random()*Math.PI*2,s=50+Math.random()*120;C.fx.push({x:p.x,y:p.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.5+Math.random()*.4,col:Math.random()<.5?'#ffd34d':'#ffffff'})}}
+function encara(p,x){p.face=x>p.x?1:-1;p._tm=C.t}
 function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);dt=tiempoMuerte(dt);dt=tiempoGrito(dt);fichaAviso();if(C.estado!=='jugando')return;
 const p=C.pl,cfg=C.cfg,ship=C.ship,cs=C.cs;C.t+=dt;if(C.guia)GUIA.frena();
 if(C.ban>0)C.ban-=dt;
@@ -3211,7 +3226,7 @@ C.fx.push({x:p.x+(Math.random()-.5)*8,y:p.y+(Math.random()-.5)*10,vx:-D.vx*.1,vy
 if(D.dmg)for(const e of C.en)if(e.hp>0&&!D.hit.includes(e)&&Math.hypot(e.x-p.x,e.y-p.y)<e.E.r+12){D.hit.push(e);golpe(e,D.dmg,'#ffd34d');if(D.caza&&e.hp<=0){p.hab=Math.min(p.hab,.15);p.repite=D.caza}if(!e.E.jefe){e.x+=D.vx*.08;e.y+=D.vy*.08}}
 if(D.fuego&&(D.tf=(D.tf||0)-dt)<=0){D.tf=.04;brasa(p.x,p.y+8,15,3,D.fuego*.5)}
 if(D.t<=0){p.dash=null;if(D.fin)D.fin()}}
-else{p.x=Math.max(hw+12,Math.min(CW-hw-12,p.x+mx/l*sp*dt));p.y=Math.max(hh+14,Math.min(CH-hh-14,p.y+my/l*sp*dt))}if(C.limite)C.limite(p);if(C.sol.length){const q=chocaSol(p,6);if(q&&window.__auto)rodea(p,p.x+mx*60,p.y+my*60,q,sp*.8,dt)}if(mx)p.face=mx>0?1:-1;p.mv=!!(mx||my)||!!p.dash;
+else{p.x=Math.max(hw+12,Math.min(CW-hw-12,p.x+mx/l*sp*dt));p.y=Math.max(hh+14,Math.min(CH-hh-14,p.y+my/l*sp*dt))}if(C.limite)C.limite(p);if(C.sol.length){const q=chocaSol(p,6);if(q&&window.__auto)rodea(p,p.x+mx*60,p.y+my*60,q,sp*.8,dt)}if(mx&&!(C.t-(p._tm??-9)<.7))p.face=mx>0?1:-1;p.mv=!!(mx||my)||!!p.dash;
 if(C.obj&&!C.obj.done&&Math.hypot(C.obj.x-p.x,C.obj.y+20-p.y)<40){C.obj.p+=dt/3;if(C.obj.p>=1){C.obj.done=1;C.botin.repuestos+=24;banner('CONSOLE HACKED: +24 PARTS');boom(C.obj.x,C.obj.y,10);sfx('logro')}}
 p.inv-=dt;if(C.oculta>0)C.oculta-=dt;
 if(!ship&&cs.regen>0&&p.hp<p.max)p.hp=Math.min(p.max,p.hp+cs.regen*dt);
@@ -3283,7 +3298,7 @@ if(A.corta)for(const b of C.eb)if(Math.hypot(b.x-bx,b.y-by)<9){b.life=0;C.fx.pus
 for(const e of C.en)if(e.hp>0&&(e['oc'+wi]||0)<=C.t&&Math.hypot(e.x-bx,e.y-by)<e.E.r+5){e['oc'+wi]=C.t+A.cd/cad;let d=dmg,cr=Math.random()<cs.crit;if(cr)d*=2;golpe(e,d,'#dfe4f3',cr);sfx('filo',bx);if(!e.E.jefe&&!e.E.fija){e.x+=(e.x-p.x)*.08;e.y+=(e.y-p.y)*.08}}}return}
 if(A.tipo==='mina'){if(w.cd<=0&&C.en.length&&C.minas.length<(A.tope||8)){w.cd=A.cd/cad;for(const s of A.deDos?[-12,12]:[0])C.minas.push({x:p.x+s,y:p.y+8,t:0,dmg,area:A.area*areaMul(),metralla:w.a.r==='metralla',imanta:A.imanta});sfx('minaPon',p.x,evo(w))}return}
 if(w.cd>0)return;const tg=(A.fuerte&&masFuerte(p,alc+10))||cercaVisto(p.x,p.y,alc+10);if(!tg)return;const n0=C.bl.length;
-w.cd=A.cd/cad;const ox=p.x+p.face*8,oy=p.y-4;p.face=tg.x>p.x?1:-1;
+w.cd=A.cd/cad;const ox=p.x+p.face*8,oy=p.y-4;encara(p,tg.x);
 if(A.tipo==='bala')disparo(ox,oy,tg.x,tg.y,{vel:A.vel,col:A.col,dmg,perf:(A.perf||1)+pb}),C.bl[C.bl.length-1].reb=en?1:0,sfx(w.a.id==='rifle'?'rifle':'pistola',ox,evo(w));
 else if(A.tipo==='arpon'){const n=A.n2||1;for(let i=0;i<n;i++){disparo(ox,oy,tg.x,tg.y,{vel:A.vel,col:A.col,dmg,perf:(A.perf||1)+pb,sp:(i-(n-1)/2)*.3});const b=C.bl[C.bl.length-1];b.tira=1;b.ox=p.x;b.oy=p.y;b.ancla=A.ancla;if(A.perf)b.gordo=1.7}sfx('arpon',ox,evo(w))}
 else if(A.tipo==='vapor'){for(let i=0;i<A.n2;i++)disparo(ox,oy,tg.x,tg.y,{vel:A.vel*(.8+Math.random()*.3),col:A.col,dmg,sp:(i-(A.n2-1)/2)*(A.junto||.16),life:alc/A.vel,perf:2+pb});const mias=C.bl.slice(-A.n2);
@@ -4476,7 +4491,7 @@ modal(`${avisos}<div class="fila" style="align-items:flex-start">${img}<div clas
 function costePasar(n,cfg){const cas=Math.max(1,Math.round(cascoMax(P)*.1));
 if(n.tipo==='elite')return{txt:'+20% pursuit, −10 morale',pagar:()=>{P.amenaza+=20;moral(P,-10)}};
 if(cfg.modo==='B')return{txt:'−'+cas+' hull',pagar:()=>{P.nave.casco=Math.max(1,P.nave.casco-cas)}};
-return{txt:'+12% pursuit',pagar:()=>{P.amenaza+=12}}}
+return{txt:'+15% pursuit',pagar:()=>{P.amenaza+=15}}}
 function tras(n,r){n.hecho=1;P.pendiente=null;ganchoSec('trasGanar',n,r);
 if(n.tipo==='jefe'&&secDe(P.sector).jefe2&&!n.jefe2){n.jefe2=1;guardar();charla(escId('jefe'+P.sector+'b'),()=>combatir(combateDe('jefe2',P.sector),r2=>tras(n,r2)));return}
 if(n.tipo==='pecio'&&naveEs('ballenavacio')){P.nave.casco=Math.min(cascoMax(P),P.nave.casco+Math.round(cascoMax(P)*.15));dar(P,{repuestos:15});toast('The Void Whale feeds on the wreck: +15% hull and +15 parts.')}
@@ -4489,11 +4504,11 @@ const enNum=(id,cl,n)=>`<div class="hb ${cl}" role="img" aria-label="${n}"><i id
 function hudCombate(init){if(!C)return;const p=C.pl,nave=C.ship;
 if(init){const guia=!nave&&(LEG.rec.combates||0)<4||nave&&(LEG.rec.combates||0)<6;
 render(`<div class="hud${conPosturas()?' con-post':''}${nave?' en-nave':''}">
-  <div class="tl"><div class="yo">${nave?im(big(spr.ship[0],64,96),0):im(RETR.cap())}</div><div class="cifras"><div class="vida" id="hvl"><b></b><span></span></div>${enNum('hhp','v',nave?'Hull':'Health')}
+  <div class="izq"><div class="tl"><div class="yo">${nave?im(big(spr.ship[0],64,96),0):im(RETR.cap())}</div><div class="cifras"><div class="vida" id="hvl"><b></b><span></span></div>${enNum('hhp','v',nave?'Hull':'Health')}
    ${nave?enNum('hsh','e','Shield'):''}${nave&&C.cfg.guion?'':`<div class="nivel">${enNum('hxp','x','Experience')}<span id="hniv"></span></div>`}</div></div>
+   <div class="bl" id="hgrupo"></div>${C.sin.length?`<div class="sin">${C.sin.map(q=>`<span style="--ce:${ETIQ[q.et].col}"><b>${ETIQ[q.et].n} ${q.n}</b> ${q.d}</span>`).join('')}</div>`:''}</div>
   <div class="tc" id="hcen"><div id="htim"></div><div id="hola"></div><div id="hcuo" class="cuota" style="display:none"><i></i><span></span></div><div id="hobj"></div></div>
   <div class="tr" id="hbot"></div><div class="jefe" id="hjefe" style="display:none"><span id="hjn"></span>${enNum('hjb','j','Boss health')}</div>
-  <div class="bl" id="hgrupo"></div>${C.sin.length?`<div class="sin">${C.sin.map(q=>`<span style="--ce:${ETIQ[q.et].col}"><b>${ETIQ[q.et].n} ${q.n}</b> ${q.d}</span>`).join('')}</div>`:''}
   <button class="hab" data-a="hab" id="hhab"><span class="rel">${im(icono(icoHab(C.pl.habK)))}</span><b>${etiquetaCtl('hab')}</b><span>${HAB[C.pl.habK].n}</span></button>${typeof hayPulso==='function'&&hayPulso()?'<button class="hab pulso" data-a="pulso" id="hpul"><span class="rel"></span><b>'+etiquetaCtl('pulso')+'</b><span>Pulse</span></button>':''}${conPosturas()?htmlPosturas():''}
   <div class="br">${guia?`<span class="solo-pc">${PAD.on?'Stick: move':(['arr','izq','aba','der'].map(a=>nomTecla(teclaDe(a))).join('').toUpperCase().slice(0,12)+' or arrow keys: move')}${conPosturas()?' · '+etiquetaCtl('post')+': stance':''} · ${PAD.on?'Start':'Esc'}: pause</span>`:''}${LEG.dedo||C.cfg.guion||OPC.consejos!==false?'':`<span class="solo-tactil">${enBandas()?`Drag the circle on the ${OPC.zurdo?'right':'left'} to move`:'Drag your finger across the screen to move'}</span>`}</div><div class="banner" id="hban" style="display:none"></div>
   <div class="ayuda fosforo" id="hayu" style="display:none"></div><button class="pausa sec" data-a="pausa">Paused</button>${C.cfg.guion?'<button class="salta-pj" id="hsalta" data-a="saltapj" style="display:none">Skip tutorial</button>':''}</div>`,{saltapj:saltaPrologo,pausa:pausaCombate,hab:pedirHabilidad,post:v=>ponPostura(v),pulso:()=>typeof lanzarPulso==='function'&&lanzarPulso()},pausaCombate);setTimeout(()=>typeof GUIA!=='undefined'&&GUIA.enCombate(),450)}
@@ -4510,11 +4525,11 @@ set('hobj',C.obj?(C.obj.done?'Console hacked':'Optional: hack the console, '+Mat
 const b=C.botin,kb=el('hbot'),K=Object.keys(b).filter(k=>b[k]);if(kb.dataset.k!==K.join()){kb.dataset.k=K.join();kb.innerHTML=K.map(k=>`<div title="${RNOM[k]}" style="--k:${RCOL[k]}"><b></b></div>`).join('');K.forEach((k,i)=>kb.children[i].append(copiaT(artRec(k))))}K.forEach((k,i)=>pon(kb.children[i].firstChild,String(b[k])));
 const hj=el('hjefe');hj.parentElement.classList.toggle('con-jefe',!!C.jefe);if(C.jefe){hj.style.display='block';set('hjn',C.jefe.E.n);w('hjb',C.jefe.hp/C.jefe.max)}else hj.style.display='none';
 const g2=el('hgrupo'),gente=nave?C.ft.map(a=>({c:spr[a.k][0],n:nomCaza(a.f.t),v:a.f.hp/fmax(a.f),col:FT[a.f.t].col})):C.al.map(a=>({c:RETR.trip&&TRIPS[a.c.id]?a.c.id:null,s:spr[a.k][0],n:a.c.n.split(' ')[0],v:a.hp/a.max,ko:a.ko,col:ROLES[a.rol]?ROLES[a.rol].col:'#fff',g:a.guion}));
-const firma=gente.map(a=>a.n+(a.ko?'x':'')).join()+C.combos.map(k=>k.n).join();if(g2.dataset.h!==firma){g2.dataset.h=firma;g2.innerHTML=gente.map(a=>`<div class="mio${a.ko?' ko':''}" style="--k:${a.col}" title="${a.n}"><span${!a.ko&&a.n.length>7?' class="lg"':''}>${a.ko?'K. O.':a.n}</span><u><i></i></u></div>`).join('')+C.combos.map(k=>`<span class="combo">${k.n}</span>`).join('');gente.forEach((a,i)=>g2.children[i].prepend(copiaT(nave?a.c:a.c?caraTrip(a.c):a.s)))}
+const firma=gente.map(a=>a.n+(a.ko?'x':'')).join()+C.combos.map(k=>k.n).join();if(g2.dataset.h!==firma){g2.dataset.h=firma;g2.innerHTML=gente.map(a=>`<div class="mio${a.ko?' ko':''}" style="--k:${a.col}" title="${a.n}"><span${!a.ko&&a.n.length>7?' class="lg"':''}>${a.ko?'K. O.':a.n}</span><u><i></i></u></div>`).join('')+(C.combos.length?'<span class="corte"></span>':'')+C.combos.map(k=>`<span class="combo">${k.n}</span>`).join('');gente.forEach((a,i)=>g2.children[i].prepend(copiaT(nave?a.c:a.c?caraTrip(a.c):a.s)))}
 gente.forEach((a,i)=>{const e=g2.children[i].querySelector('i');if(e)e.style.width=Math.max(0,Math.min(1,a.v))*100+'%'});
 const bn=el('hban');if(C.ban>0){bn.style.display='block';set('hban',C.banTxt);const hc2=el('hcen'),y=hc2.offsetTop+hc2.offsetHeight+JUEGO.clientWidth*.005;bn.style.top=Math.max(y,JUEGO.clientWidth*.062)+'px'}else bn.style.display='none';
 const tapa=(id,x0,y0,x1,y1)=>{const e=el(id);if(e)e.classList.toggle('tapa',hayDebajo(x0,y0,x1,y1))},wb=C.ban>0?Math.min(230,30+C.banTxt.length*5.6):0;
-tapa('hcen',W/2-50,0,W/2+50,46);if(wb)tapa('hban',W/2-wb,46,W/2+wb,72);tapa('hjefe',W*.25,H-34,W*.75,H);tapa('hgrupo',0,H-34,150,H)}
+tapa('hcen',W/2-50,0,W/2+50,46);if(wb)tapa('hban',W/2-wb,46,W/2+wb,72);tapa('hjefe',W*.25,H-34,W*.75,H);{const k=W/JUEGO.clientWidth,iz=g2.parentElement,y=(iz.offsetTop+g2.offsetTop)*k;tapa('hgrupo',0,y,(iz.offsetLeft+g2.offsetWidth)*k,y+g2.offsetHeight*k)}}
 function copiaT(c){const r=c._r||1,w=Math.ceil(c.width*r),h=Math.ceil(c.height*r),n=document.createElement('canvas');n.width=w;n.height=h;_di.call(n.getContext('2d'),c,0,0);return n}
 const CARAS_T={};const caraTrip=id=>CARAS_T[id]||(CARAS_T[id]=RETR.trip(id));
 function hayDebajo(x0,y0,x1,y1){const hay=(o,r)=>{const x=o.x*ZM,y=o.y*ZM;r*=ZM;return x+r>x0&&x-r<x1&&y+r>y0&&y-r<y1};
@@ -5021,10 +5036,10 @@ const peaje=30*s;nodoOpciones(n,av,'CHECKPOINT','#5ce1ff','Armada patrol','Two f
 {t:`Pay the toll (${peaje} CR)`,ok:P.rec.cr>=peaje,ef:()=>{dar(P,{cr:-peaje});cambiaRep(P,'armada',3);return'You pay and they let you through.'}},
 {t:'Show fake papers',ok:P.rep.armada>=-10,ef:()=>{if(Math.random()<.6){cambiaRep(P,'armada',2);return'The officer yawns and lets you through.'}cambiaRep(P,'armada',-8);return{combate:combateDe('patrulla',s),txt:'The papers don’t fool them!',txtFin:'The patrol retreats, damaged.'}}},
 {t:'Open fire',ef:()=>{cambiaRep(P,'armada',-10);return{combate:combateDe('patrulla',s),txt:'Fire at will!',txtFin:'The patrol flees.'}}}],img)},
-elite:(n,av)=>charlaUna(escId('lug'+P.sector),()=>{const cfg=combateDe('elite',P.sector),J=ENEM[cfg.jefe];
+elite:(n,av)=>charlaUna(escId('lug'+P.sector),()=>{const cfg=combateDe('elite',P.sector),J=ENEM[cfg.jefe],pasa=costePasar(n,cfg);
 modal(`${av}<div class="fila" style="align-items:flex-start">${im(big(spr[cfg.jefe][0],100,90),11)}<div class="col" style="flex:1"><span class="tag rd">LIEUTENANT</span><h3>${J.n.split(',')[0]}</h3><span class="nota">A mid-level boss. Tougher than a normal fight.</span><span class="nota vd">Reward: an artifact, and you pick an item for free.</span></div></div>
-   <div class="fila"><button data-a="ir">Fight</button><button class="sec" data-a="pasar">Pass by</button></div>`,
-{ir:()=>combatir(cfg,r=>{elegirPremio(()=>{n.hecho=1;P.pendiente=null;guardar();irMapa()})}),pasar:()=>{cerrarNodo(n,'You avoid the lieutenant.','You pass by')}})})};
+   <div class="fila"><button data-a="ir">Fight</button><button class="sec" data-a="pasar">Pass by (${pasa.txt})</button></div>`,
+{ir:()=>combatir(cfg,r=>{elegirPremio(()=>{n.hecho=1;P.pendiente=null;guardar();irMapa()})}),pasar:()=>{pasa.pagar();cerrarNodo(n,'You avoid the lieutenant ('+pasa.txt+').','You pass by')}})})};
 function elegirPremio(cb){const op=barajar(Object.keys(OBJETOS)).slice(0,3);escena='resultado';
 render(`<div class="capa"><div class="modal panel"><span class="tag au">THE LIEUTENANT’S LOOT</span><h3>Choose an item</h3><div class="grid g3">${op.map(o=>`<button class="mej" data-a="o" data-v="${o}">${im(big(icono(OBJETOS[o].icono),48),4.8)}<b>${OBJETOS[o].n}</b><span>${OBJETOS[o].d}</span></button>`).join('')}</div></div></div>`,
 {o:v=>{P.cap.objetos.push(v);sfx('mejora');toast(OBJETOS[v].n+' equipped');cb()}})}
@@ -5876,8 +5891,8 @@ aguijon:{obj:'brujula',n:'Cursed stinger',d:'Anyone who dies poisoned by it spre
 morteroesp:{obj:'estim',n:'Bloom',d:'Anyone who dies inside the cloud bursts and sprouts another one.',mod:A=>{A.dano*=2.2;A.flor=1}}});
 const LARVAS_MAX=18;
 function larvaAliada(x,y,dmg,o={}){const L=C.larvasAl||(C.larvasAl=[]);if(L.length<LARVAS_MAX)L.push({x,y,dmg,t:4,pegada:null,mt:0,mord:0,...o})}
-ARMA_TIPOS.larva=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;const n=A.larvas||1;for(let i=0;i<n;i++)larvaAliada(p.x+p.face*8,p.y-2+(i-(n-1)/2)*12,dmg,{voraz:A.voraz,jauria:A.jauria,i});sfx('larva',p.x,evo(w))};
-ARMA_TIPOS.estoque=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;atacaT(p,'empuje',1);
+ARMA_TIPOS.larva=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;encara(p,tg.x);const n=A.larvas||1;for(let i=0;i<n;i++)larvaAliada(p.x+p.face*8,p.y-2+(i-(n-1)/2)*12,dmg,{voraz:A.voraz,jauria:A.jauria,i});sfx('larva',p.x,evo(w))};
+ARMA_TIPOS.estoque=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;encara(p,tg.x);atacaT(p,'empuje',1);
 let d=dmg,cr=Math.random()<cs.crit;if(cr)d*=2;const v=A.ven*cs.dano*(1+.4*((w.a.t||1)-1)),pica=(e,q,u)=>{if(A.maldito)e.maldito=1;envenenar(e,u,A.topeVen);golpe(e,q,A.col,e===tg&&cr)},pts=[[p.x+p.face*6,p.y-4],[tg.x,tg.y]],hit=[tg];pica(tg,d,v);
 for(let i=0,de=tg;i<(A.saltos||1);i++){const o=near(de.x,de.y,C.en,A.saltos?84:60,q=>!hit.includes(q)&&q.hp>0);if(!o)break;hit.push(o);pica(o,d*.7,v*.7);pts.push([o.x,o.y]);C.saltoAgui=(C.saltoAgui||0)+1;de=o}
 (C.estocadas||(C.estocadas=[])).push({pts,t:.16,col:A.maldito?'#b8ff5a':A.col});sfx('aguijon',p.x,evo(w))};
@@ -6021,7 +6036,7 @@ g.globalAlpha=.25;g.fillStyle='#ffcf5a';g.beginPath();g.ellipse(e.x,e.y,30,21,0,
 dibujaLuz(g){for(const e of C.en)if(e.k==='gusano'&&e.st===1){g.strokeStyle=(C.t*12|0)%2?'#ff4d6d':'#ffcf5a';g.lineWidth=1.4;g.beginPath();g.ellipse(e.x,e.y,36,26,0,0,6.283);g.stroke();
 for(let i=0;i<8;i++){const a=i*.785+C.t*3;g.fillStyle='#ffcf5a';g.fillRect(e.x+Math.cos(a)*30-1,e.y+Math.sin(a)*21-1,2,2)}}}});
 Object.assign(ARMAS,{morteroesp:{n:'Spore mortar',d:'Throws a ball that bursts into a cloud: it slows and poisons whatever stays inside.',dano:3,cd:1.6,alc:220,col:'#b8e080',tipo:'esporas',precio:85,icono:'mesp',et:['colmena','explosivo'],camp:'enjambre'}});
-ARMA_TIPOS.esporas=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;
+ARMA_TIPOS.esporas=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;encara(p,tg.x);
 const L=[tg];if(A.bolas>1)L.push(near(tg.x,tg.y,C.en,170,q=>q!==tg&&q.hp>0)||{x:tg.x+(Math.random()<.5?-26:26),y:tg.y+10});
 for(const[i,q]of L.entries())(C.bolasEsp||(C.bolasEsp=[])).push({x0:p.x,y0:p.y-6,tx:q.x,ty:q.y,t:-i*.09,dur:.55,dmg,ven:dmg*.5*(1+.4*((w.a.t||1)-1))*(A.densa||1),tope:A.densa?14:7,r:34*(A.nube||1),nt:3.5+(A.nubeT||0),flor:A.flor});sfx('esporas',p.x,evo(w))};
 function nubeAliada(x,y,o){const L=C.nubesAl||(C.nubesAl=[]);if(L.length>=10&&o.brote)return;L.push({x,y,tk:0,...o});if(L.length>14)L.shift()}
@@ -6601,12 +6616,12 @@ lanzaesq:{obj:'polvora',n:'Broken stained glass',d:'Every shard that bursts thro
 espejorb:{obj:'espejo',n:'Hall of mirrors',d:'One more mirror, and every bullet they bounce back comes back threefold.',mod:A=>{A.dano*=1.8;A.orbes=(A.orbes||0)+1;A.triple=1}}});
 function cuentaCr3(e){if(C.sin.some(q=>q.id==='cr3')){C.cr3n=(C.cr3n||0)+1;if(C.cr3n%5===0&&!e.E.jefe&&e.hp>0){e.congelado=.6;C.congelados=(C.congelados||0)+1}}}
 function golpeCristal(e,d,col){golpe(e,d,col);cuentaCr3(e)}
-ARMA_TIPOS.prisma=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;
+ARMA_TIPOS.prisma=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;encara(p,tg.x);
 const lanza=t0=>{golpeCristal(t0,dmg,A.col);const R=[[[p.x+p.face*8,p.y-4],[t0.x,t0.y]]],n=A.parte??3,otros=C.en.filter(o=>o!==t0&&o.hp>0&&!o.bajo).sort((a,b)=>Math.hypot(a.x-t0.x,a.y-t0.y)-Math.hypot(b.x-t0.x,b.y-t0.y)).slice(0,n);
 for(const o of otros)if(Math.hypot(o.x-t0.x,o.y-t0.y)<130){golpeCristal(o,dmg*.5,A.col);R.push([[t0.x,t0.y],[o.x,o.y]]);C.prismaSplit=(C.prismaSplit||0)+1}
 (C.rayosV||(C.rayosV=[])).push({R,t:.15,ancho:n?1:1.9,color:n>3||A.doble})};
 lanza(tg);if(A.doble){const o=near(p.x,p.y,C.en,alc+10,q=>q!==tg&&q.hp>0)||(tg.hp>0?tg:null);if(o){lanza(o);C.dobleRayo=(C.dobleRayo||0)+1}}sfx('prisma',p.x,evo(w))};
-ARMA_TIPOS.esquirlas=(A,w,p,cs,cad,dmg,alc,pb)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;const ox=p.x+p.face*8,oy=p.y-4;
+ARMA_TIPOS.esquirlas=(A,w,p,cs,cad,dmg,alc,pb)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;encara(p,tg.x);const ox=p.x+p.face*8,oy=p.y-4;
 for(let i=0;i<A.n2;i++){disparo(ox,oy,tg.x,tg.y,{vel:A.vel,col:A.col,dmg,sp:(i-(A.n2-1)/2)*.13,life:alc/A.vel,perf:1+pb});const b=C.bl[C.bl.length-1];b.cristal=1;b.alGolpe=(e,b)=>{(C.esqs||(C.esqs=[])).push({e,t:1,dmg:b.dmg*.8*(A.estalla||1),r:20*(A.radio||1),vid:A.vidriera});cuentaCr3(e)}}sfx('esquirlas',ox,evo(w))};
 ARMA_TIPOS.espejo=()=>{};
 GANCHOS.push({
@@ -7115,7 +7130,7 @@ anilloglif:{obj:'placa',n:'Crown of glyphs',d:'The rings spin 20% farther out, h
 cetro:{obj:'iman',n:'Hungry door',d:'The portal drags enemies in and bursts when it closes: the more bullets it has swallowed, the harder it hits.',mod:A=>{A.dano*=1.6;A.hambre=1}}});
 SINERGIAS.push({et:'precursor',n:2,id:'pr2',d:'In the Ark, damage charges the key pulse 50% faster'},{et:'precursor',n:3,id:'pr3',d:'In the Ark, the key pulse lasts twice as long'});
 CAMP_DATOS.arca.stock=s=>{const ks=Object.keys(ARMAS).filter(k=>(ARMAS[k].et||[]).includes('precursor')&&!s.some(it=>it.id===k));if(ks.length)s.push({k:'arma',id:pick(ks),t:1})};
-ARMA_TIPOS.lanzaluz=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;
+ARMA_TIPOS.lanzaluz=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;encara(p,tg.x);
 const ox=p.x+p.face*8,oy=p.y-4,a=Math.atan2(tg.y-oy,tg.x-ox),h=A.haces||1;
 const L=Array.from({length:h},(_,i)=>[a+(i-(h-1)/2)*.24,alc]);if(A.cruz)for(const g of[Math.PI/2,Math.PI,-Math.PI/2])L.push([a+g,alc*.7]);
 for(const[an,lg]of L){const x0=A.cruz?p.x:ox,ex=x0+Math.cos(an)*lg,ey=oy+Math.sin(an)*lg,n=quemaLuz(x0,oy,ex,ey,dmg,A.col);C.atravesados=Math.max(C.atravesados||0,n);
@@ -8301,7 +8316,7 @@ const tg=near(p.x,p.y,C.en,alc+10);
 
 if(t==='haz'){const dth=Math.min(.1,C.t-(w.th??C.t));w.th=C.t;if(!tg){if(!A.perpetuo||C.t-(w.visto||0)>1.5){w.hz=null;w.rampa=1}return true}w.visto=C.t;
 const mx=A.rampa||2,toca=w.cd<=0;if(w.hz!==tg){w.hz=tg;if(!A.perpetuo||!w.rampa)w.rampa=1}else w.rampa=Math.min(mx,(w.rampa||1)+dth*(mx>2?1.6:4.8));if(toca)w.cd=A.cd/cad;
-const ox=p.x+p.face*8,oy=p.y-4;p.face=tg.x>p.x?1:-1;
+const ox=p.x+p.face*8,oy=p.y-4;encara(p,tg.x);
 const lanza=(q,k)=>{const a=Math.atan2(q.y-oy,q.x-ox);S2.haz.push({x1:ox,y1:oy,x2:ox+Math.cos(a)*alc,y2:oy+Math.sin(a)*alc,k:Math.min(3,k),col:A.perpetuo?'#ff4a9a':A.col,life:.05});if(!toca)return;
 for(const e of C.en){if(e.hp<=0||e.bajo)continue;const ex=e.x-ox,ey=e.y-oy,pr=ex*Math.cos(a)+ey*Math.sin(a);if(pr<0||pr>alc)continue;
 if(Math.abs(-ex*Math.sin(a)+ey*Math.cos(a))<e.E.r+3){let d=dmg*k,cr=Math.random()<cs.crit;if(cr)d*=2;golpe(e,d,A.col,cr);
@@ -8310,7 +8325,7 @@ lanza(tg,w.rampa);
 if(A.rayos===2){const a=Math.atan2(tg.y-oy,tg.x-ox),o=near(p.x,p.y,C.en,alc+10,q=>q!==tg&&q.hp>0&&Math.abs(-(q.x-ox)*Math.sin(a)+(q.y-oy)*Math.cos(a))>q.E.r+3);if(o)lanza(o,w.rampa)}
 if(toca)sfx('haz',ox,evo(w));return true}
 if(!tg||w.cd>0)return true;
-w.cd=A.cd/cad;const ox=p.x+p.face*8,oy=p.y-4;p.face=tg.x>p.x?1:-1;
+w.cd=A.cd/cad;const ox=p.x+p.face*8,oy=p.y-4;encara(p,tg.x);
 if(t==='latigo'){const ang=Math.atan2(tg.y-p.y,tg.x-p.x);sfx('latigo',p.x,evo(w));const da=(e,k)=>{let d=dmg*k,cr=Math.random()<cs.crit;if(cr)d*=2;golpe(e,d,A.col,cr);
 if(A.presa&&!e.E.jefe&&!e.E.fija){const dx=p.x-e.x,dy=p.y-e.y,l=Math.hypot(dx,dy)||1,q=Math.min(34,Math.max(0,l-28))/l;e.x+=dx*q;e.y+=dy*q;aturdir(e,.35)}};
 for(const g of A.atras?[ang,ang+Math.PI]:[ang]){S2.lat.push({x:p.x,y:p.y-4,ang:g,len:alc,life:.18,col:A.presa?'#ff8a3a':A.col,s:Math.random()<.5?1:-1});
@@ -9842,7 +9857,7 @@ const v=s.velo??(pelea&&!s.quieto?0:.76);osc.style.opacity=v;
 huecos.innerHTML=H.map(h=>h.r?`<circle cx="${h.cx}" cy="${h.cy}" r="${h.r}"/>`:`<rect x="${h.x-m}" y="${h.y-m}" width="${h.w+2*m}" height="${h.h+2*m}"/>`).join('');
 const forma=(h,q)=>h.r?`<circle cx="${h.cx}" cy="${h.cy}" r="${h.r}" ${q}/>`:`<rect x="${h.x-m}" y="${h.y-m}" width="${h.w+2*m}" height="${h.h+2*m}" ${q}/>`;
 aros.innerHTML=s.sinAro?'':H.map(h=>forma(h,`class="a0" stroke-width="${.95*u}"`)+forma(h,`class="a1" stroke-width="${.42*u}"`)).join('');
-pasos.style.left='';if(pelea&&G.id!=='jefe'){let a=u,z=J.width-u;for(const q of['hgrupo','hhab']){const e=document.getElementById(q);if(!e||!e.getClientRects().length||!e.childElementCount)continue;const r=e.getBoundingClientRect(),l=r.left-J.left,d=r.right-J.left;if(l+d<J.width)a=Math.max(a,d+u);else z=Math.min(z,l-u)}
+pasos.style.left='';if(pelea&&G.id!=='jefe'){let a=u,z=J.width-u;for(const q of['hhab']){const e=document.getElementById(q);if(!e||!e.getClientRects().length||!e.childElementCount)continue;const r=e.getBoundingClientRect(),l=r.left-J.left,d=r.right-J.left;if(l+d<J.width)a=Math.max(a,d+u);else z=Math.min(z,l-u)}
 pasos.classList.remove('corta','corta2');for(const k of['corta','corta2'])if(pasos.offsetWidth>z-a)pasos.classList.add(k);const w=pasos.offsetWidth;
 pasos.style.left=Math.max(a,Math.min(z-w,(J.width-w)/2))+w/2+'px'}
 const cw=cinta.offsetWidth,ch=cinta.offsetHeight,sube=G.alto?pasos.offsetHeight:0,abajo=G.alto?J.height:pasos.offsetTop,cajas=H.map(caja),b0=cajas[cajas.length-1],lib=(x,y)=>x>=u&&y>=sube+u&&x+cw<=J.width-u&&y+ch<=(pelea?J.height:abajo)-u&&!cajas.some(q=>x<q.x+q.w+m&&x+cw>q.x-m&&y<q.y+q.h+m&&y+ch>q.y-m);

@@ -58,7 +58,7 @@ function armaNueva(A,w,p,cs,cad,dmg,alc,pb){const t=A.tipo,S2=A2();
     Rayo perpetuo: no se pierde al cambiar de blanco, solo tras segundo y medio sin ninguno */
  if(t==='haz'){const dth=Math.min(.1,C.t-(w.th??C.t));w.th=C.t;if(!tg){if(!A.perpetuo||C.t-(w.visto||0)>1.5){w.hz=null;w.rampa=1}return true}w.visto=C.t;
   const mx=A.rampa||2,toca=w.cd<=0;if(w.hz!==tg){w.hz=tg;if(!A.perpetuo||!w.rampa)w.rampa=1}else w.rampa=Math.min(mx,(w.rampa||1)+dth*(mx>2?1.6:4.8));if(toca)w.cd=A.cd/cad;
-  const ox=p.x+p.face*8,oy=p.y-4;p.face=tg.x>p.x?1:-1;
+  const ox=p.x+p.face*8,oy=p.y-4;encara(p,tg.x);
   const lanza=(q,k)=>{const a=Math.atan2(q.y-oy,q.x-ox);S2.haz.push({x1:ox,y1:oy,x2:ox+Math.cos(a)*alc,y2:oy+Math.sin(a)*alc,k:Math.min(3,k),col:A.perpetuo?'#ff4a9a':A.col,life:.05});if(!toca)return;
    for(const e of C.en){if(e.hp<=0||e.bajo)continue;const ex=e.x-ox,ey=e.y-oy,pr=ex*Math.cos(a)+ey*Math.sin(a);if(pr<0||pr>alc)continue;
     if(Math.abs(-ex*Math.sin(a)+ey*Math.cos(a))<e.E.r+3){let d=dmg*k,cr=Math.random()<cs.crit;if(cr)d*=2;golpe(e,d,A.col,cr);
@@ -68,7 +68,7 @@ function armaNueva(A,w,p,cs,cad,dmg,alc,pb){const t=A.tipo,S2=A2();
   if(A.rayos===2){const a=Math.atan2(tg.y-oy,tg.x-ox),o=near(p.x,p.y,C.en,alc+10,q=>q!==tg&&q.hp>0&&Math.abs(-(q.x-ox)*Math.sin(a)+(q.y-oy)*Math.cos(a))>q.E.r+3);if(o)lanza(o,w.rampa)}
   if(toca)sfx('haz',ox,evo(w));return true}
  if(!tg||w.cd>0)return true;
- w.cd=A.cd/cad;const ox=p.x+p.face*8,oy=p.y-4;p.face=tg.x>p.x?1:-1;
+ w.cd=A.cd/cad;const ox=p.x+p.face*8,oy=p.y-4;encara(p,tg.x);
  if(t==='latigo'){const ang=Math.atan2(tg.y-p.y,tg.x-p.x);sfx('latigo',p.x,evo(w));const da=(e,k)=>{let d=dmg*k,cr=Math.random()<cs.crit;if(cr)d*=2;golpe(e,d,A.col,cr);
    /* Látigo de presa: tira del enemigo hasta dejarlo a mano */
    if(A.presa&&!e.E.jefe&&!e.E.fija){const dx=p.x-e.x,dy=p.y-e.y,l=Math.hypot(dx,dy)||1,q=Math.min(34,Math.max(0,l-28))/l;e.x+=dx*q;e.y+=dy*q;aturdir(e,.35)}};

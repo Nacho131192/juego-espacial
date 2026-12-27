@@ -1743,6 +1743,33 @@ const PRUEBAS={
    for(const k of Object.keys(spr)){const a=spr[k][0],c=flash[k][1];if(!(a&&a.width>0&&c&&c.width===a.width))mal.push(k);if(spr[k][0]!==a)mal.push(k+' se repinta')}return{total:K.length,n,m,mal}});
   afirmar(r.total>60&&r.n<r.total*.25&&r.m<r.total*.25,'al arrancar se pintan demasiados: '+JSON.stringify(r));afirmar(!r.mal.length,'dibujos que no salen: '+r.mal.join(', '));p.nota=r.n+' de '+r.total+' al arrancar';return p},
 
+ 'andar: igual hacia los cuatro lados, los pies no patinan, corre quien va deprisa y disparar a la espalda no lo marea':async b=>{const p=await abrir(b);await partida(p);
+  const r=await p.evaluate(()=>{const mal=[];window.__sinTerreno=1;window.__objetivo='no';
+   /* el pie que pisa va hacia atrás y pegado al suelo; el que vuela, hacia delante */
+   for(const[n,S]of[['andar',ANDA],['correr',CORRE]]){for(let t=0;t<1;t+=.02){const[x,y]=pieT(S,t),[x2]=pieT(S,t+.01);if(t+.01<S.apoyo?x2>=x||y:t>S.apoyo&&x2<=x)mal.push(n+': pie al revés en '+t.toFixed(2))}}
+   const tecla=(x,y)=>{const m={ArrowRight:x>0,ArrowLeft:x<0,ArrowDown:y>0,ArrowUp:y<0};for(const k in m)window.dispatchEvent(new KeyboardEvent(m[k]?'keydown':'keyup',{key:k,code:k}))};
+   const anda=(mx,my,detras)=>{cerrarModales();C=null;const cfg=combateDe('planeta',1);cfg.en={pir:1};combatir(cfg,()=>{});C.guia=0;C.sol=[];C.al=[];C.en=[];const pl=C.pl;let e=null,f=0,ant=null,vueltas=0,mira=null,corre=0;
+    for(let k=0;k<100;k++){if(k===10&&detras){e=spawnEn('pir',pl.x-mx*60,pl.y);e.entra=0}C.en=e?[e]:[];if(e){e.x=pl.x-mx*60;e.y=pl.y;e.hp=e.max=9999}C.eb=[];C.dr=[];C.timer=99;pl.hp=pl.max;if(k<10){pl.x=320-mx*100;pl.y=180-my*50}tecla(k<10?0:mx,k<10?0:my);pasoCombate(1/60);dibujaCombate(G);
+     if(k>25){let d=pl._fa-ant;d-=Math.round(d);f+=d;if(pl._fc)corre++;const q=miraT(pl);if(mira!==null&&q!==mira&&k>50)vueltas++;mira=q}ant=pl._fa}
+    tecla(0,0);for(let k=0;k<20;k++){C.en=[];C.eb=[];C.timer=99;pasoCombate(1/60);dibujaCombate(G)}const q=pl._fa;for(let k=0;k<10;k++){C.en=[];C.eb=[];C.timer=99;pasoCombate(1/60);dibujaCombate(G)}if(pl._fa!==q)mal.push('parado, sigue marcando el paso');return{f,vueltas,corre}};
+   const D=anda(1,0),I=anda(-1,0),A=anda(0,1),B=anda(0,-1),T1=anda(1,0,1),T2=anda(-1,0,1),v=[D,I,A,B].map(q=>q.f);
+   if(Math.min(...v)<1||Math.max(...v)-Math.min(...v)>.15)mal.push('no va igual a todos lados: '+v.map(q=>q.toFixed(2)));if([D,I,A,B].some(q=>q.corre<60))mal.push('el capitán no corre');
+   if(T1.vueltas||T2.vueltas)mal.push('se marea al disparar a la espalda: '+T1.vueltas+' y '+T2.vueltas);if(T1.f>-1||T2.f>-1)mal.push('de espaldas, los pies no van al revés: '+T1.f.toFixed(2)+' y '+T2.f.toFixed(2));
+   /* un pirata, que va despacio, anda; y los dos tienen sus ocho dibujos de cada manera */
+   const o={x:100,y:100,face:1};let t0=C.t;for(let k=0;k<30;k++){C.t+=1/30;o.x+=40/30;pasoDe(o,1,1)}if(o._fc||o._fv<20)mal.push('el pirata no anda: '+o._fv);C.t=t0;const F=figuraT('cap');for(let i=0;i<16;i++)if(!F.paso(i)._m)mal.push('falta el dibujo '+i);return mal});
+  afirmar(!r.length,r.slice(0,6).join(' · '));return p},
+
+ 'pasar de largo se paga: 15 % de persecución, y el lugarteniente más':async b=>{const p=await abrir(b);await partida(p);
+  const r=await p.evaluate(()=>{const mal=[];OPC.dialogos=false;const prueba=(tipo,gana,moral)=>{cerrarModales();P.amenaza=10;P.trip.forEach(t=>t.moral=60);const n=P.mapa.nodos.find(q=>q.id===P.nodo),v={...n};n.tipo=tipo;n.hecho=0;delete n.cond;llegarNodo([]);const b=UI.querySelector('[data-a="pasar"]');if(!b){mal.push(tipo+': sin botón');return}if(!b.textContent.includes('+'+gana+'%'))mal.push(tipo+': el botón no dice lo que cuesta: '+b.textContent);b.click();if(P.amenaza!==10+gana)mal.push(tipo+': la persecución sube '+(P.amenaza-10));if(moral&&P.trip.some(t=>t.moral!==60-moral))mal.push(tipo+': la moral no baja');Object.assign(n,v)};
+   prueba('abordaje' in TIPOS?'abordaje':Object.keys(TIPOS).find(t=>combateDe(t,1).modo==='A'),15);prueba('elite',20,10);return mal});
+  afirmar(!r.length,r.join(' · '));return p},
+
+ 'marcador: los aliados van arriba, debajo del capitán, lejos del dedo que mueve':async b=>{let p;for(const d of['iPhone SE landscape','Pixel 7 landscape',null]){if(p)await p.cerrar();p=await abrir(b,d?devices[d]:undefined);await partida(p);
+   const r=await p.evaluate(()=>{P.trip=[];for(let i=0;i<4;i++)nuevoTrip(P);cerrarModales();C=null;combatir(combateDe('planeta',1),()=>{});C.guia=0;while(C.al.length<4)C.al.push({...C.al[0],c:{...C.al[0].c,n:'Marlowe '+C.al.length}});C.combos.push({n:'Carnicero y cirujana'});C.banTxt='CONSOLA HACKEADA: +24 REPUESTOS';C.ban=9;hudCombate(1);hudCombate();
+    const J=JUEGO.getBoundingClientRect(),q=s=>document.querySelector(s).getBoundingClientRect(),g=q('#hgrupo'),y=q('.hud .yo'),pisa=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1,mal=[];
+    if(document.querySelectorAll('#hgrupo .mio').length!==4)mal.push('no salen los cuatro');if(g.bottom>J.top+J.height*.45)mal.push('bajan hasta el '+Math.round((g.bottom-J.top)/J.height*100)+' %');if(g.top<y.bottom-1)mal.push('pisan al capitán');for(const s of['#hban','#hcen'])if(pisa(g,q(s)))mal.push('pisan '+s);return mal});
+   afirmar(!r.length,(d||'ordenador')+': '+r.join(' · '))}return p},
+
  'poses: todo el que va a pie ataca, encaja y muere con su cuerpo':async b=>{const p=await abrir(b);await partida(p);
   const r=await p.evaluate(()=>{const mal=[],tinta=c=>{const r=c._r||1,d=c.getContext('2d').getImageData(0,0,c.width*r,c.height*r).data;let n=0;for(let i=3;i<d.length;i+=16)n+=d[i]>40;return n};let hum=0,bichos=0;
    for(const k of Object.keys(REG_ARTE)){if(/^(ship|ala|caza)/.test(k))continue;const F=figuraT(k);if(!F.hum){bichos++;if(manerasT(F)[0]!=='mordisco')mal.push(k+': un bicho con manera de humano');continue}hum++;const M=manerasT(F);if(!M.every(a=>POSES_DE[a]&&ATAQUES[a]))mal.push(k+': no sabe atacar ('+M+')');

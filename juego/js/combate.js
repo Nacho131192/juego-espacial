@@ -99,6 +99,8 @@ function herirJugador(d,x,y){const p=C.pl;if(p.inv>0)return;
 function ultimaVoluntad(txt='¡ÚLTIMA VOLUNTAD!',k=.4){const p=C.pl;p.hp=Math.max(1,Math.round(p.max*k));p.inv=2.5;C.eb=[];banner(txt,1.8);sfx('ultima');if(OPC.sacudida)C.shake=.4;
  for(let i=0;i<36;i++){const a=Math.random()*Math.PI*2,s=50+Math.random()*120;C.fx.push({x:p.x,y:p.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.5+Math.random()*.4,col:Math.random()<.5?'#ffd34d':'#ffffff'})}}
 
+/* un arma que dispara vuelve al capitán hacia su blanco: se queda mirándolo un momento, aunque ande de espaldas, en vez de girarse y volver en cada disparo */
+function encara(p,x){p.face=x>p.x?1:-1;p._tm=C.t}
 function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);dt=tiempoMuerte(dt);dt=tiempoGrito(dt);fichaAviso();if(C.estado!=='jugando')return;
  const p=C.pl,cfg=C.cfg,ship=C.ship,cs=C.cs;C.t+=dt;if(C.guia)/* la guía paso a paso (guia.js) sujeta la oleada */GUIA.frena();
  if(C.ban>0)C.ban-=dt;
@@ -142,7 +144,7 @@ function pasoCombate(dt){if(!C||C.estado!=='jugando')return;dt=tiempoCaida(dt);d
   if(D.dmg)for(const e of C.en)if(e.hp>0&&!D.hit.includes(e)&&Math.hypot(e.x-p.x,e.y-p.y)<e.E.r+12){D.hit.push(e);golpe(e,D.dmg,'#ffd34d');if(D.caza&&e.hp<=0){p.hab=Math.min(p.hab,.15);p.repite=D.caza}if(!e.E.jefe){e.x+=D.vx*.08;e.y+=D.vy*.08}}
   if(D.fuego&&(D.tf=(D.tf||0)-dt)<=0){D.tf=.04;brasa(p.x,p.y+8,15,3,D.fuego*.5)}
   if(D.t<=0){p.dash=null;if(D.fin)D.fin()}}
- else{p.x=Math.max(hw+12,Math.min(CW-hw-12,p.x+mx/l*sp*dt));p.y=Math.max(hh+14,Math.min(CH-hh-14,p.y+my/l*sp*dt))}if(C.limite)C.limite(p);if(C.sol.length){const q=chocaSol(p,6);if(q&&window.__auto)rodea(p,p.x+mx*60,p.y+my*60,q,sp*.8,dt)}if(mx)p.face=mx>0?1:-1;p.mv=!!(mx||my)||!!p.dash;
+ else{p.x=Math.max(hw+12,Math.min(CW-hw-12,p.x+mx/l*sp*dt));p.y=Math.max(hh+14,Math.min(CH-hh-14,p.y+my/l*sp*dt))}if(C.limite)C.limite(p);if(C.sol.length){const q=chocaSol(p,6);if(q&&window.__auto)rodea(p,p.x+mx*60,p.y+my*60,q,sp*.8,dt)}if(mx&&!(C.t-(p._tm??-9)<.7))p.face=mx>0?1:-1;p.mv=!!(mx||my)||!!p.dash;
  if(C.obj&&!C.obj.done&&Math.hypot(C.obj.x-p.x,C.obj.y+20-p.y)<40){C.obj.p+=dt/3;if(C.obj.p>=1){C.obj.done=1;C.botin.repuestos+=24;banner('CONSOLA HACKEADA: +24 REPUESTOS');boom(C.obj.x,C.obj.y,10);sfx('logro')}}
  p.inv-=dt;if(C.oculta>0)C.oculta-=dt;
  if(!ship&&cs.regen>0&&p.hp<p.max)p.hp=Math.min(p.max,p.hp+cs.regen*dt);
@@ -235,7 +237,7 @@ function armasCap(dt){if(C.cfg.sinArmas||C.cfg.sinDisparar)return;const p=C.pl,c
     for(const e of C.en)if(e.hp>0&&(e['oc'+wi]||0)<=C.t&&Math.hypot(e.x-bx,e.y-by)<e.E.r+5){e['oc'+wi]=C.t+A.cd/cad;let d=dmg,cr=Math.random()<cs.crit;if(cr)d*=2;golpe(e,d,'#dfe4f3',cr);sfx('filo',bx);if(!e.E.jefe&&!e.E.fija){e.x+=(e.x-p.x)*.08;e.y+=(e.y-p.y)*.08}}}return}
   if(A.tipo==='mina'){if(w.cd<=0&&C.en.length&&C.minas.length<(A.tope||8)){w.cd=A.cd/cad;for(const s of A.deDos?[-12,12]:[0])C.minas.push({x:p.x+s,y:p.y+8,t:0,dmg,area:A.area*areaMul(),metralla:w.a.r==='metralla',imanta:A.imanta});sfx('minaPon',p.x,evo(w))}return}
   if(w.cd>0)return;const tg=(A.fuerte&&masFuerte(p,alc+10))||cercaVisto(p.x,p.y,alc+10);if(!tg)return;const n0=C.bl.length;
-  w.cd=A.cd/cad;const ox=p.x+p.face*8,oy=p.y-4;p.face=tg.x>p.x?1:-1;
+  w.cd=A.cd/cad;const ox=p.x+p.face*8,oy=p.y-4;encara(p,tg.x);
   if(A.tipo==='bala')disparo(ox,oy,tg.x,tg.y,{vel:A.vel,col:A.col,dmg,perf:(A.perf||1)+pb}),C.bl[C.bl.length-1].reb=en?1:0,sfx(w.a.id==='rifle'?'rifle':'pistola',ox,evo(w));
   else if(A.tipo==='arpon'){const n=A.n2||1;for(let i=0;i<n;i++){disparo(ox,oy,tg.x,tg.y,{vel:A.vel,col:A.col,dmg,perf:(A.perf||1)+pb,sp:(i-(n-1)/2)*.3});const b=C.bl[C.bl.length-1];b.tira=1;b.ox=p.x;b.oy=p.y;b.ancla=A.ancla;if(A.perf)b.gordo=1.7}sfx('arpon',ox,evo(w))}
   else if(A.tipo==='vapor'){for(let i=0;i<A.n2;i++)disparo(ox,oy,tg.x,tg.y,{vel:A.vel*(.8+Math.random()*.3),col:A.col,dmg,sp:(i-(A.n2-1)/2)*(A.junto||.16),life:alc/A.vel,perf:2+pb});const mias=C.bl.slice(-A.n2);

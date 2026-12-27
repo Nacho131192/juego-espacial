@@ -352,9 +352,9 @@ Object.assign(EVOS,{
 /* las larvas aliadas: persiguen al más cercano, se le pegan y muerden durante tres segundos */
 const LARVAS_MAX=18;
 function larvaAliada(x,y,dmg,o={}){const L=C.larvasAl||(C.larvasAl=[]);if(L.length<LARVAS_MAX)L.push({x,y,dmg,t:4,pegada:null,mt:0,mord:0,...o})}
-ARMA_TIPOS.larva=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;const n=A.larvas||1;for(let i=0;i<n;i++)larvaAliada(p.x+p.face*8,p.y-2+(i-(n-1)/2)*12,dmg,{voraz:A.voraz,jauria:A.jauria,i});sfx('larva',p.x,evo(w))};
+ARMA_TIPOS.larva=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;encara(p,tg.x);const n=A.larvas||1;for(let i=0;i<n;i++)larvaAliada(p.x+p.face*8,p.y-2+(i-(n-1)/2)*12,dmg,{voraz:A.voraz,jauria:A.jauria,i});sfx('larva',p.x,evo(w))};
 /* el estoque: golpea en línea y salta a un segundo enemigo a menos de 60 */
-ARMA_TIPOS.estoque=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;atacaT(p,'empuje',1);
+ARMA_TIPOS.estoque=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;encara(p,tg.x);atacaT(p,'empuje',1);
  let d=dmg,cr=Math.random()<cs.crit;if(cr)d*=2;const v=A.ven*cs.dano*(1+.4*((w.a.t||1)-1)),pica=(e,q,u)=>{/* se marca antes del golpe: si muere de la estocada, también contagia */if(A.maldito)e.maldito=1;envenenar(e,u,A.topeVen);golpe(e,q,A.col,e===tg&&cr)},pts=[[p.x+p.face*6,p.y-4],[tg.x,tg.y]],hit=[tg];pica(tg,d,v);
  for(let i=0,de=tg;i<(A.saltos||1);i++){const o=near(de.x,de.y,C.en,A.saltos?84:60,q=>!hit.includes(q)&&q.hp>0);if(!o)break;hit.push(o);pica(o,d*.7,v*.7);pts.push([o.x,o.y]);C.saltoAgui=(C.saltoAgui||0)+1;de=o}
  (C.estocadas||(C.estocadas=[])).push({pts,t:.16,col:A.maldito?'#b8ff5a':A.col});sfx('aguijon',p.x,evo(w))};
@@ -536,7 +536,7 @@ GANCHOS.push({
 
 /* el mortero de esporas: una bola que revienta en una nube que frena y envenena */
 Object.assign(ARMAS,{morteroesp:{n:'Mortero de esporas',d:'Lanza una bola que revienta en una nube: frena y envenena a lo que queda dentro.',dano:3,cd:1.6,alc:220,col:'#b8e080',tipo:'esporas',precio:85,icono:'mesp',et:['colmena','explosivo'],camp:'enjambre'}});
-ARMA_TIPOS.esporas=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;
+ARMA_TIPOS.esporas=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;encara(p,tg.x);
  /* la segunda bola busca otro enemigo; si solo hay uno, cae a su lado */
  const L=[tg];if(A.bolas>1)L.push(near(tg.x,tg.y,C.en,170,q=>q!==tg&&q.hp>0)||{x:tg.x+(Math.random()<.5?-26:26),y:tg.y+10});
  for(const[i,q]of L.entries())(C.bolasEsp||(C.bolasEsp=[])).push({x0:p.x,y0:p.y-6,tx:q.x,ty:q.y,t:-i*.09,dur:.55,dmg,ven:dmg*.5*(1+.4*((w.a.t||1)-1))*(A.densa||1),tope:A.densa?14:7,r:34*(A.nube||1),nt:3.5+(A.nubeT||0),flor:A.flor});sfx('esporas',p.x,evo(w))};

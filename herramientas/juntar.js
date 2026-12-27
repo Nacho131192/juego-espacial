@@ -10,7 +10,7 @@
    ni en la portada; que el juego queda igual lo comprueba la prueba «código junto». */
 const fs=require('fs'),path=require('path'),TR=require('./idiomas/traduce.js'),J=path.join(__dirname,'..','juego');
 const ORDEN=`version gfx arte mejoras cazas fondos tinta-fondos escenarios datos estado campanas nube registro sonido efectos-nivel efectos musica carta-campanas
- carta condiciones mapa tinta-combate poses tinta-momentos balas-arte combate cartas terreno nave-combate enemigos objetivos transicion laminas tinta pantallas campana
+ carta condiciones mapa tinta-combate poses andar tinta-momentos balas-arte combate cartas terreno nave-combate enemigos objetivos transicion laminas tinta pantallas campana
  leviatan enjambre velo arca escenarios-campanas escenarios-jefes legado arcos cosmeticos logros cofre destinos armas2 capitanes2 capitanes-arte tripulantes-arte
  enemigos-arte cazas-enemigos personas-arte criaturas-arte tenderos legendarios modopruebas prologo comic-guion comic cine-musica cine-base cine-decorados cine-a1 cine-a2a3
  cine-b cine-c cine-d cine-e cine-e2 cine-f prologo-j intro titulo controles impacto gesto guia reto-dia reto-pantallas instalar principal`.split(/\s+/);

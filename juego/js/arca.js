@@ -423,7 +423,7 @@ Object.assign(EVOS,{
  cetro:{obj:'iman',n:'Puerta hambrienta',d:'El portal arrastra a los enemigos y, al cerrarse, estalla: más fuerte cuantas más balas se haya tragado.',mod:A=>{A.dano*=1.6;A.hambre=1}}});
 SINERGIAS.push({et:'precursor',n:2,id:'pr2',d:'En el Arca, el daño carga el pulso de la llave un 50 % más rápido'},{et:'precursor',n:3,id:'pr3',d:'En el Arca, el pulso de la llave dura el doble'});
 CAMP_DATOS.arca.stock=s=>{const ks=Object.keys(ARMAS).filter(k=>(ARMAS[k].et||[]).includes('precursor')&&!s.some(it=>it.id===k));if(ks.length)s.push({k:'arma',id:pick(ks),t:1})};
-ARMA_TIPOS.lanzaluz=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;
+ARMA_TIPOS.lanzaluz=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;encara(p,tg.x);
  const ox=p.x+p.face*8,oy=p.y-4,a=Math.atan2(tg.y-oy,tg.x-ox),h=A.haces||1;
  /* los ángulos de cada rayo: el abanico, y con Mediodía también atrás y a los lados (más cortos) */
  const L=Array.from({length:h},(_,i)=>[a+(i-(h-1)/2)*.24,alc]);if(A.cruz)for(const g of[Math.PI/2,Math.PI,-Math.PI/2])L.push([a+g,alc*.7]);

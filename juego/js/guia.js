@@ -39,8 +39,8 @@ function coloca(){const s=G.L[G.i],J=JUEGO.getBoundingClientRect(),u=J.width/100
  huecos.innerHTML=H.map(h=>h.r?`<circle cx="${h.cx}" cy="${h.cy}" r="${h.r}"/>`:`<rect x="${h.x-m}" y="${h.y-m}" width="${h.w+2*m}" height="${h.h+2*m}"/>`).join('');
  const forma=(h,q)=>h.r?`<circle cx="${h.cx}" cy="${h.cy}" r="${h.r}" ${q}/>`:`<rect x="${h.x-m}" y="${h.y-m}" width="${h.w+2*m}" height="${h.h+2*m}" ${q}/>`;
  aros.innerHTML=s.sinAro?'':H.map(h=>forma(h,`class="a0" stroke-width="${.95*u}"`)+forma(h,`class="a1" stroke-width="${.42*u}"`)).join('');
- /* en combate, la tira va en el hueco que dejan los aliados y la habilidad */
- pasos.style.left='';if(pelea&&G.id!=='jefe'){let a=u,z=J.width-u;for(const q of['hgrupo','hhab']){const e=document.getElementById(q);if(!e||!e.getClientRects().length||!e.childElementCount)continue;const r=e.getBoundingClientRect(),l=r.left-J.left,d=r.right-J.left;if(l+d<J.width)a=Math.max(a,d+u);else z=Math.min(z,l-u)}
+ /* en combate, la tira va abajo, en el hueco que deja la habilidad */
+ pasos.style.left='';if(pelea&&G.id!=='jefe'){let a=u,z=J.width-u;for(const q of['hhab']){const e=document.getElementById(q);if(!e||!e.getClientRects().length||!e.childElementCount)continue;const r=e.getBoundingClientRect(),l=r.left-J.left,d=r.right-J.left;if(l+d<J.width)a=Math.max(a,d+u);else z=Math.min(z,l-u)}
   /* si no cabe, fuera los pasos que quedan y, si hace falta, los hechos */pasos.classList.remove('corta','corta2');for(const k of['corta','corta2'])if(pasos.offsetWidth>z-a)pasos.classList.add(k);const w=pasos.offsetWidth;
   pasos.style.left=Math.max(a,Math.min(z-w,(J.width-w)/2))+w/2+'px'}
  /* la cinta: al lado de lo señalado, donde quepa sin taparlo ni pisar los pasos. En combate, arriba, debajo del marcador */

@@ -193,7 +193,7 @@ function llegarNodo(msgs=[]){escena='mapa';const n=P.mapa.nodos[P.nodo],pend=P.p
 function costePasar(n,cfg){const cas=Math.max(1,Math.round(cascoMax(P)*.1));
  if(n.tipo==='elite')return{txt:'+20% persecución, −10 moral',pagar:()=>{P.amenaza+=20;moral(P,-10)}};
  if(cfg.modo==='B')return{txt:'−'+cas+' casco',pagar:()=>{P.nave.casco=Math.max(1,P.nave.casco-cas)}};
- return{txt:'+12% persecución',pagar:()=>{P.amenaza+=12}}}
+ return{txt:'+15% persecución',pagar:()=>{P.amenaza+=15}}}
 
 function tras(n,r){n.hecho=1;P.pendiente=null;ganchoSec('trasGanar',n,r);
  /* algunos jefes tienen un segundo combate (el Anciano te traga y hay que liberar su corazón) */
@@ -208,17 +208,17 @@ function tras(n,r){n.hecho=1;P.pendiente=null;ganchoSec('trasGanar',n,r);
 function combatir(cfg,despues){cerrarModales();escena='combate';iniciarCombate(cfg,r=>{if(!r.victoria){cinematicaDerrota(()=>irFin(false,r));return}resultados(r,despues)})}
 let hudT=0;
 /* el marcador del combate: sin cajas, números grandes con tinta. Cada dato tiene su sitio fijo:
-   arriba a la izquierda tú, en el centro la oleada, a la derecha el botín, abajo a la izquierda los tuyos y a la derecha la habilidad.
+   arriba a la izquierda tú y debajo los tuyos (abajo los taparía el dedo que mueve), en el centro la oleada, a la derecha el botín y abajo a la derecha la habilidad.
    Se monta una vez (init) y después solo cambian los números y los anchos */
 const enNum=(id,cl,n)=>`<div class="hb ${cl}" role="img" aria-label="${n}"><i id="${id}"></i></div>`;
 function hudCombate(init){if(!C)return;const p=C.pl,nave=C.ship;
  if(init){const guia=!nave&&(LEG.rec.combates||0)<4||nave&&(LEG.rec.combates||0)<6;
   render(`<div class="hud${conPosturas()?' con-post':''}${nave?' en-nave':''}">
-  <div class="tl"><div class="yo">${nave?im(big(spr.ship[0],64,96),0):im(RETR.cap())}</div><div class="cifras"><div class="vida" id="hvl"><b></b><span></span></div>${enNum('hhp','v',nave?'Casco':'Vida')}
+  <div class="izq"><div class="tl"><div class="yo">${nave?im(big(spr.ship[0],64,96),0):im(RETR.cap())}</div><div class="cifras"><div class="vida" id="hvl"><b></b><span></span></div>${enNum('hhp','v',nave?'Casco':'Vida')}
    ${nave?enNum('hsh','e','Escudo'):''}${nave&&C.cfg.guion?'':`<div class="nivel">${enNum('hxp','x','Experiencia')}<span id="hniv"></span></div>`}</div></div>
+   <div class="bl" id="hgrupo"></div>${C.sin.length?`<div class="sin">${C.sin.map(q=>`<span style="--ce:${ETIQ[q.et].col}"><b>${ETIQ[q.et].n} ${q.n}</b> ${q.d}</span>`).join('')}</div>`:''}</div>
   <div class="tc" id="hcen"><div id="htim"></div><div id="hola"></div><div id="hcuo" class="cuota" style="display:none"><i></i><span></span></div><div id="hobj"></div></div>
   <div class="tr" id="hbot"></div><div class="jefe" id="hjefe" style="display:none"><span id="hjn"></span>${enNum('hjb','j','Vida del jefe')}</div>
-  <div class="bl" id="hgrupo"></div>${C.sin.length?`<div class="sin">${C.sin.map(q=>`<span style="--ce:${ETIQ[q.et].col}"><b>${ETIQ[q.et].n} ${q.n}</b> ${q.d}</span>`).join('')}</div>`:''}
   <button class="hab" data-a="hab" id="hhab"><span class="rel">${im(icono(icoHab(C.pl.habK)))}</span><b>${etiquetaCtl('hab')}</b><span>${HAB[C.pl.habK].n}</span></button>${typeof hayPulso==='function'&&hayPulso()?'<button class="hab pulso" data-a="pulso" id="hpul"><span class="rel"></span><b>'+etiquetaCtl('pulso')+'</b><span>Pulso</span></button>':''}${conPosturas()?htmlPosturas():''}
   <div class="br">${guia?`<span class="solo-pc">${PAD.on?'Palanca: mover':(['arr','izq','aba','der'].map(a=>nomTecla(teclaDe(a))).join('').toUpperCase().slice(0,12)+' o flechas: mover')}${conPosturas()?' · '+etiquetaCtl('post')+': postura':''} · ${PAD.on?'Start':'Esc'}: pausa</span>`:''}${/* hasta que el jugador arrastra el dedo por primera vez (LEG.dedo) y solo con los consejos apagados: si no, lo enseña el guante (gesto.js) */LEG.dedo||C.cfg.guion||OPC.consejos!==false?'':`<span class="solo-tactil">${enBandas()?`Arrastra el círculo de la ${OPC.zurdo?'derecha':'izquierda'} para moverte`:'Arrastra el dedo por la pantalla para moverte'}</span>`}</div><div class="banner" id="hban" style="display:none"></div>
   <div class="ayuda fosforo" id="hayu" style="display:none"></div><button class="pausa sec" data-a="pausa">Pausa</button>${C.cfg.guion?'<button class="salta-pj" id="hsalta" data-a="saltapj" style="display:none">Saltar tutorial</button>':''}</div>`,{saltapj:saltaPrologo,pausa:pausaCombate,hab:pedirHabilidad,post:v=>ponPostura(v),pulso:()=>typeof lanzarPulso==='function'&&lanzarPulso()},pausaCombate);setTimeout(()=>typeof GUIA!=='undefined'&&GUIA.enCombate(),450)}
@@ -237,12 +237,12 @@ function hudCombate(init){if(!C)return;const p=C.pl,nave=C.ship;
  const hj=el('hjefe');hj.parentElement.classList.toggle('con-jefe',!!C.jefe);if(C.jefe){hj.style.display='block';set('hjn',C.jefe.E.n);w('hjb',C.jefe.hp/C.jefe.max)}else hj.style.display='none';
  /* los tuyos: su cara y su barra; en el espacio, los cazas */
  const g2=el('hgrupo'),gente=nave?C.ft.map(a=>({c:spr[a.k][0],n:nomCaza(a.f.t),v:a.f.hp/fmax(a.f),col:FT[a.f.t].col})):C.al.map(a=>({c:RETR.trip&&TRIPS[a.c.id]?a.c.id:null,s:spr[a.k][0],n:a.c.n.split(' ')[0],v:a.hp/a.max,ko:a.ko,col:ROLES[a.rol]?ROLES[a.rol].col:'#fff',g:a.guion}));
- const firma=gente.map(a=>a.n+(a.ko?'x':'')).join()+C.combos.map(k=>k.n).join();if(g2.dataset.h!==firma){g2.dataset.h=firma;g2.innerHTML=gente.map(a=>`<div class="mio${a.ko?' ko':''}" style="--k:${a.col}" title="${a.n}"><span${!a.ko&&a.n.length>7?' class="lg"':''}>${a.ko?'K. O.':a.n}</span><u><i></i></u></div>`).join('')+C.combos.map(k=>`<span class="combo">${k.n}</span>`).join('');gente.forEach((a,i)=>g2.children[i].prepend(copiaT(nave?a.c:a.c?caraTrip(a.c):a.s)))}
+ const firma=gente.map(a=>a.n+(a.ko?'x':'')).join()+C.combos.map(k=>k.n).join();if(g2.dataset.h!==firma){g2.dataset.h=firma;g2.innerHTML=gente.map(a=>`<div class="mio${a.ko?' ko':''}" style="--k:${a.col}" title="${a.n}"><span${!a.ko&&a.n.length>7?' class="lg"':''}>${a.ko?'K. O.':a.n}</span><u><i></i></u></div>`).join('')+(C.combos.length?'<span class="corte"></span>':'')+C.combos.map(k=>`<span class="combo">${k.n}</span>`).join('');gente.forEach((a,i)=>g2.children[i].prepend(copiaT(nave?a.c:a.c?caraTrip(a.c):a.s)))}
  gente.forEach((a,i)=>{const e=g2.children[i].querySelector('i');if(e)e.style.width=Math.max(0,Math.min(1,a.v))*100+'%'});
  const bn=el('hban');if(C.ban>0){bn.style.display='block';set('hban',C.banTxt);/* debajo del contador, mida lo que mida */const hc2=el('hcen'),y=hc2.offsetTop+hc2.offsetHeight+JUEGO.clientWidth*.005;bn.style.top=Math.max(y,JUEGO.clientWidth*.062)+'px'}else bn.style.display='none';
  /* lo que haya debajo del contador, del aviso o de la barra del jefe se tiene que ver: se vuelven casi transparentes */
  const tapa=(id,x0,y0,x1,y1)=>{const e=el(id);if(e)e.classList.toggle('tapa',hayDebajo(x0,y0,x1,y1))},wb=C.ban>0?Math.min(230,30+C.banTxt.length*5.6):0;
- tapa('hcen',W/2-50,0,W/2+50,46);if(wb)tapa('hban',W/2-wb,46,W/2+wb,72);tapa('hjefe',W*.25,H-34,W*.75,H);tapa('hgrupo',0,H-34,150,H)}
+ tapa('hcen',W/2-50,0,W/2+50,46);if(wb)tapa('hban',W/2-wb,46,W/2+wb,72);tapa('hjefe',W*.25,H-34,W*.75,H);{/* los tuyos: donde estén, que depende de la letra y de lo que lleven encima */const k=W/JUEGO.clientWidth,iz=g2.parentElement,y=(iz.offsetTop+g2.offsetTop)*k;tapa('hgrupo',0,y,(iz.offsetLeft+g2.offsetWidth)*k,y+g2.offsetHeight*k)}}
 /* copia de un dibujo del juego para ponerla en la página (con sus píxeles reales) */
 function copiaT(c){const r=c._r||1,w=Math.ceil(c.width*r),h=Math.ceil(c.height*r),n=document.createElement('canvas');n.width=w;n.height=h;_di.call(n.getContext('2d'),c,0,0);return n}
 const CARAS_T={};const caraTrip=id=>CARAS_T[id]||(CARAS_T[id]=RETR.trip(id));

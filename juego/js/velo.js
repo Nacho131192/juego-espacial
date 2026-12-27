@@ -484,12 +484,12 @@ Object.assign(EVOS,{
 /* golpe de cristal: cuenta para la sinergia (cada quinto golpe congela) */
 function cuentaCr3(e){if(C.sin.some(q=>q.id==='cr3')){C.cr3n=(C.cr3n||0)+1;if(C.cr3n%5===0&&!e.E.jefe&&e.hp>0){e.congelado=.6;C.congelados=(C.congelados||0)+1}}}
 function golpeCristal(e,d,col){golpe(e,d,col);cuentaCr3(e)}
-ARMA_TIPOS.prisma=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;
+ARMA_TIPOS.prisma=(A,w,p,cs,cad,dmg,alc)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;encara(p,tg.x);
  const lanza=t0=>{golpeCristal(t0,dmg,A.col);const R=[[[p.x+p.face*8,p.y-4],[t0.x,t0.y]]],n=A.parte??3,otros=C.en.filter(o=>o!==t0&&o.hp>0&&!o.bajo).sort((a,b)=>Math.hypot(a.x-t0.x,a.y-t0.y)-Math.hypot(b.x-t0.x,b.y-t0.y)).slice(0,n);
   for(const o of otros)if(Math.hypot(o.x-t0.x,o.y-t0.y)<130){golpeCristal(o,dmg*.5,A.col);R.push([[t0.x,t0.y],[o.x,o.y]]);C.prismaSplit=(C.prismaSplit||0)+1}
   (C.rayosV||(C.rayosV=[])).push({R,t:.15,ancho:n?1:1.9,color:n>3||A.doble})};
  lanza(tg);if(A.doble){const o=near(p.x,p.y,C.en,alc+10,q=>q!==tg&&q.hp>0)||(tg.hp>0?tg:null);if(o){lanza(o);C.dobleRayo=(C.dobleRayo||0)+1}}sfx('prisma',p.x,evo(w))};
-ARMA_TIPOS.esquirlas=(A,w,p,cs,cad,dmg,alc,pb)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;p.face=tg.x>p.x?1:-1;const ox=p.x+p.face*8,oy=p.y-4;
+ARMA_TIPOS.esquirlas=(A,w,p,cs,cad,dmg,alc,pb)=>{const tg=near(p.x,p.y,C.en,alc+10);if(!tg||w.cd>0)return;w.cd=A.cd/cad;encara(p,tg.x);const ox=p.x+p.face*8,oy=p.y-4;
  for(let i=0;i<A.n2;i++){disparo(ox,oy,tg.x,tg.y,{vel:A.vel,col:A.col,dmg,sp:(i-(A.n2-1)/2)*.13,life:alc/A.vel,perf:1+pb});const b=C.bl[C.bl.length-1];b.cristal=1;b.alGolpe=(e,b)=>{(C.esqs||(C.esqs=[])).push({e,t:1,dmg:b.dmg*.8*(A.estalla||1),r:20*(A.radio||1),vid:A.vidriera});cuentaCr3(e)}}sfx('esquirlas',ox,evo(w))};
 ARMA_TIPOS.espejo=()=>{};
 GANCHOS.push({

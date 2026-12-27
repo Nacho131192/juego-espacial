@@ -170,10 +170,10 @@ const LLEGADAS={
    {t:`Pagar el peaje (${peaje} CR)`,ok:P.rec.cr>=peaje,ef:()=>{dar(P,{cr:-peaje});cambiaRep(P,'armada',3);return'Pagas y te dejan pasar.'}},
    {t:'Enseñar papeles falsos',ok:P.rep.armada>=-10,ef:()=>{if(Math.random()<.6){cambiaRep(P,'armada',2);return'El oficial bosteza y te deja pasar.'}cambiaRep(P,'armada',-8);return{combate:combateDe('patrulla',s),txt:'¡Los papeles no cuelan!',txtFin:'La patrulla se retira con daños.'}}},
    {t:'Abrir fuego',ef:()=>{cambiaRep(P,'armada',-10);return{combate:combateDe('patrulla',s),txt:'¡Fuego a discreción!',txtFin:'La patrulla huye.'}}}],img)},
- elite:(n,av)=>charlaUna(escId('lug'+P.sector),()=>{const cfg=combateDe('elite',P.sector),J=ENEM[cfg.jefe];
+ elite:(n,av)=>charlaUna(escId('lug'+P.sector),()=>{const cfg=combateDe('elite',P.sector),J=ENEM[cfg.jefe],pasa=costePasar(n,cfg);
   modal(`${av}<div class="fila" style="align-items:flex-start">${im(big(spr[cfg.jefe][0],100,90),11)}<div class="col" style="flex:1"><span class="tag rd">LUGARTENIENTE</span><h3>${J.n.split(',')[0]}</h3><span class="nota">Un jefe intermedio. Más duro que un combate normal.</span><span class="nota vd">Recompensa: un artefacto y eliges un objeto gratis.</span></div></div>
-   <div class="fila"><button data-a="ir">Luchar</button><button class="sec" data-a="pasar">Pasar de largo</button></div>`,
-   {ir:()=>combatir(cfg,r=>{elegirPremio(()=>{n.hecho=1;P.pendiente=null;guardar();irMapa()})}),pasar:()=>{cerrarNodo(n,'Evitas al lugarteniente.','Pasas de largo')}})})};
+   <div class="fila"><button data-a="ir">Luchar</button><button class="sec" data-a="pasar">Pasar de largo (${pasa.txt})</button></div>`,
+   {ir:()=>combatir(cfg,r=>{elegirPremio(()=>{n.hecho=1;P.pendiente=null;guardar();irMapa()})}),pasar:()=>{pasa.pagar();cerrarNodo(n,'Evitas al lugarteniente ('+pasa.txt+').','Pasas de largo')}})})};
 function elegirPremio(cb){const op=barajar(Object.keys(OBJETOS)).slice(0,3);escena='resultado';
  render(`<div class="capa"><div class="modal panel"><span class="tag au">BOTÍN DEL LUGARTENIENTE</span><h3>Elige un objeto</h3><div class="grid g3">${op.map(o=>`<button class="mej" data-a="o" data-v="${o}">${im(big(icono(OBJETOS[o].icono),48),4.8)}<b>${OBJETOS[o].n}</b><span>${OBJETOS[o].d}</span></button>`).join('')}</div></div></div>`,
   {o:v=>{P.cap.objetos.push(v);sfx('mejora');toast(OBJETOS[v].n+' equipado');cb()}})}
