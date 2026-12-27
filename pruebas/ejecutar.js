@@ -1003,7 +1003,7 @@ const PRUEBAS={
   let r=await p.evaluate(()=>{const v={lug:combateDe('elite',1).jefe,jefe:combateDe('jefe',1).jefe,escenas:['arc_inicio','arc_lug1','arc_jefe1','arc_vence1','arc_final'].every(k=>ESCENAS[k]&&ESCENAS[k].length),
    lineaColonos:ESCENAS.arc_inicio.some(l=>l.t.includes('colonos'))};
    /* la dificultad del Arca no suma el 15 % por fragmento */
-   C={cfg:{sector:1},ola:1};v.escala=escala().v/ajusteCamp();C=null;v.esperada=CAMP_DATOS.arca.escala[0]*marcaVida();
+   C={cfg:{sector:1},ola:1};v.escala=+(escala().v/ajusteCamp()/vidaDeMas()).toFixed(6);C=null;v.esperada=CAMP_DATOS.arca.escala[0]*marcaVida();
    /* los colonos que salvaste te esperan en la Antesala */
    const msgs=[],c0=P.rec.combustible;colonosArca(msgs);v.colonos=msgs.length===1&&P.rec.combustible>c0;colonosArca(msgs);v.colonosUnaVez=msgs.length===1;return v});
   /* el Heraldo: inmune mientras queden portales; expuesto al romperlos */
@@ -1216,6 +1216,10 @@ const PRUEBAS={
    while(P.cap.armas.length<capArmas(P))P.cap.armas.push({id:'pistola',t:1});const t0=colm()[0].t;limpiaInfestado(n());const sube=colm()[0].t===t0+1&&colm().length===1;
    colm()[0].t=3;limpiaInfestado(n());const nada=colm().length===1&&colm()[0].t===3;Math.random=rnd;return{sin,una,sube,nada}});
   afirmar(r.sin===0&&r.una===1,'el nido no suelta bien el arma: '+JSON.stringify(r));afirmar(r.sube&&r.nada,'sin hueco no se fusiona bien: '+JSON.stringify(r));return p},
+ 'vida de los enemigos: un 10 % más para todos, un 5 % en los jefes de las otras campañas, y el tutorial igual':async b=>{const p=await abrir(b);await partida(p);
+  const r=await p.evaluate(()=>{const o={},vida=(camp,cfg,k)=>{cerrarModales();C=null;nuevaPartida('varo','mula',{dif:'capitan',campana:camp});prepararPartida();P.fragIni=0;C={cfg:{sector:1,modo:'A',en:{},...cfg},ola:1,en:[]};const e=spawnEn(k,100,100),v=e.max/ENEM[k].vida/campActual().escala[0]/ajusteCamp();C=null;return+v.toFixed(3)};
+   o.brasa=vida('ojorojo',{jefe:'brasa'},'brasa');o.ojo=vida('ojorojo',{jefe:'ojo'},'ojo');o.pirata=vida('ojorojo',{},'pir');o.tutorial=vida('ojorojo',{guion:'j1'},'pir');for(const c of['leviatan','enjambre','velo','arca']){o[c]=vida(c,{},'pir');o[c+'Jefe']=vida(c,{jefe:secDe(1).jefe},secDe(1).jefe)}return o});
+  for(const[k,v]of Object.entries(r)){const q=k==='tutorial'?1:/Jefe$/.test(k)?1.05:1.1;afirmar(Math.abs(v-q)<.002,k+' lleva ×'+v+' de vida y no ×'+q+': '+JSON.stringify(r))}return p},
  'bitácora: todos los enemigos del juego salen, agrupados por campaña':async b=>{const p=await abrir(b);
   const r=await p.evaluate(()=>{const piezas=['mina','cristal','nidosup','cristalOrden','cantor','portalK','brote'],g=GRUPOS_EN.flatMap(x=>x[2]);
    return{sin:Object.keys(ENEM).filter(k=>!piezas.includes(k)&&!ENEM[k].deObj/* lo que se destruye en un objetivo */&&!ENOM[k]),fuera:Object.keys(ENOM).filter(k=>!g.includes(k)),rep:g.filter((k,i)=>g.indexOf(k)!==i)}});

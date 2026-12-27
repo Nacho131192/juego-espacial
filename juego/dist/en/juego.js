@@ -1,5 +1,5 @@
 /* Generado por herramientas/juntar.js a partir de juego/js y juego/css. No se edita a mano. */
-const VERSION='0.76.1';
+const VERSION='0.77.0';
 const IDIOMA='en',LOCAL='en-US';
 ;
 const OUT='#0f0e16';
@@ -3143,7 +3143,9 @@ banner(SALAN[k]+(prim?(C.cfg.cond?' · '+CONDICIONES[C.cfg.cond].n.toUpperCase()
 if(k==='puente')for(const X of[CW/2-130,CW/2+130]){const t=spawnEn('torreta',X,92);t.fija=1}}
 
 const ajusteCamp=()=>C.cfg.jefe?1:((C.cfg.modo==='B'?campActual().escEsp:campActual().escPie)||[])[C.cfg.sector-1]||1;
-function escala(){const s=C.cfg.sector,aj=ajusteCamp();return{v:campActual().escala[s-1]*aj*(P&&P.campana&&P.campana!==CAMPANA&&!campActual().sinFrag?1+.15*(P.fragIni||0):1)*(1+.1*(C.ola-1))*marcaVida(),d:(campActual().danoBase||1)*(C.cfg.modo==='B'?1:Math.sqrt(aj))*(1+.3*(s-1))*marcaDano()}}
+
+const vidaDeMas=()=>C.cfg.guion?1:C.cfg.jefe&&P&&P.campana&&P.campana!==CAMPANA?1.05:1.1;
+function escala(){const s=C.cfg.sector,aj=ajusteCamp();return{v:vidaDeMas()*campActual().escala[s-1]*aj*(P&&P.campana&&P.campana!==CAMPANA&&!campActual().sinFrag?1+.15*(P.fragIni||0):1)*(1+.1*(C.ola-1))*marcaVida(),d:(campActual().danoBase||1)*(C.cfg.modo==='B'?1:Math.sqrt(aj))*(1+.3*(s-1))*marcaDano()}}
 let tocaEnemigo=en=>pesoAl(en);
 function spawnEn(k,x,y,elite){const E=ENEM[k],sc=escala(),m=(elite?3:1)*(E.jefe?marcaJefe()*(C.cfg.vidaJefe||1):1);
 const e={k,E,x,y,hp:E.vida*sc.v*m,max:E.vida*sc.v*m,dano:E.dano*sc.d*(elite?1.3:1),sp:E.vel*(E.jefe?1:1+.03*C.ola)*(C.cfg.modo==='C'&&['bug','larva','nodriza'].includes(k)?1+.15*(C.cfg.sector-1):1),fl:0,wob:Math.random()*6,face:1,cd:E.cd?Math.random()*E.cd:0,hitcd:0,t:0,vx:0,vy:0,elite:!!elite,st:0,qt:0,quema:0};

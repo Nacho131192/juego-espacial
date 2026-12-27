@@ -56,7 +56,10 @@ function entraSala(prim){const k=C.cfg.salas[C.sala],p=C.pl;C.salas=1;C.fondoK=c
 /* ajuste de cada campaña por sector, para que ninguna sea un muro ni un paseo: escEsp en el espacio (se mide con «node pruebas/equilibrio.js --presion»)
    y escPie a pie (también mueve un poco el daño). No toca los combates de jefe */
 const ajusteCamp=()=>C.cfg.jefe?1:((C.cfg.modo==='B'?campActual().escEsp:campActual().escPie)||[])[C.cfg.sector-1]||1;
-function escala(){const s=C.cfg.sector,aj=ajusteCamp();return{v:campActual().escala[s-1]*aj*(P&&P.campana&&P.campana!==CAMPANA&&!campActual().sinFrag?1+.15*(P.fragIni||0):1)*(1+.1*(C.ola-1))*marcaVida(),d:(campActual().danoBase||1)*(C.cfg.modo==='B'?1:Math.sqrt(aj))*(1+.3*(s-1))*marcaDano()}}
+/* cuánta vida de más llevan todos los enemigos (0.77.0, a petición de Nacho: Madre Brasa caía demasiado pronto). Un 10 % en todas las campañas, menos los
+   combates de jefe y lugarteniente de las que no son la de Ojo Rojo: esos ya eran mucho más duros y llevan la mitad. El tutorial se queda como estaba */
+const vidaDeMas=()=>C.cfg.guion?1:C.cfg.jefe&&P&&P.campana&&P.campana!==CAMPANA?1.05:1.1;
+function escala(){const s=C.cfg.sector,aj=ajusteCamp();return{v:vidaDeMas()*campActual().escala[s-1]*aj*(P&&P.campana&&P.campana!==CAMPANA&&!campActual().sinFrag?1+.15*(P.fragIni||0):1)*(1+.1*(C.ola-1))*marcaVida(),d:(campActual().danoBase||1)*(C.cfg.modo==='B'?1:Math.sqrt(aj))*(1+.3*(s-1))*marcaDano()}}
 /* qué enemigo sale ahora. En el reto del día, los mismos y en el mismo orden para todos (js/reto-dia.js) */
 let tocaEnemigo=en=>pesoAl(en);
 function spawnEn(k,x,y,elite){const E=ENEM[k],sc=escala(),m=(elite?3:1)*(E.jefe?marcaJefe()*(C.cfg.vidaJefe||1):1);
