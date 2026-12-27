@@ -40,7 +40,7 @@ function gema(g,cx,cy,rad,ang,o={}){const N=7,V=[],V2=[],top=[0,-1.35*rad,0],bot
   g.globalAlpha=.75*o.mapa;g.strokeStyle='#eafcff';g.lineWidth=.5;g.beginPath();pts.slice(0,6).forEach(([X,Y],i)=>i?g.lineTo(X,Y):g.moveTo(X,Y));g.moveTo(pts[6][0],pts[6][1]);g.lineTo(pts[1][0],pts[1][1]);g.lineTo(pts[7][0],pts[7][1]);g.stroke();g.fillStyle='#ffffff';for(const[X,Y]of pts)g.fillRect(X-.67,Y-.67,1.34,1.34);g.globalAlpha=1}}
 
 function cinematicaA1(cb,opc={}){
- audio();const cap=P.cap.id,CAP=CAPITANES[cap],fem=!!CAP.fem,TR0=P.trip[0]||{id:'brask',n:TRIPS.brask.n},TR1=P.trip[1]||TR0,tA=TR0.id,tB=TR1.id,vozT=id=>['rook','ondo','ixa','brask'].includes(id)?id:'brask';
+ audio();/* preparar la película tarda: la música de antes se deja encargada para que no se corte */if(AC&&AC.state==='running')planificar(AC.currentTime+6.5);const cap=P.cap.id,CAP=CAPITANES[cap],fem=!!CAP.fem,TR0=P.trip[0]||{id:'brask',n:TRIPS.brask.n},TR1=P.trip[1]||TR0,tA=TR0.id,tB=TR1.id,vozT=id=>['rook','ondo','ixa','brask'].includes(id)?id:'brask';
  const[c,x]=cv2(W,H);c.className='cine-trans';JUEGO.appendChild(c);const escPrev=escena;escena='transicion';
  const[F,f]=cv2(FW,FH),[L,l]=cv2(FW,FH);
  const btn=document.createElement('button');btn.className='sec saltar-cine';btn.textContent='Saltar ▸';if(opc.barra)btn.style.top='calc(1.2cqw + 40px)';JUEGO.appendChild(btn);
@@ -390,7 +390,7 @@ function cinematicaA1(cb,opc={}){
  const volM=k=>{if(BUS)BUS.mus.gain.setTargetAtTime(volMus()*VM*k,AC.currentTime,.08)};
  const parar=()=>{for(const s of activas)try{s.parar()}catch(e){}activas=[];volM(1)};
  /* cb recibe true si el jugador la ha saltado (botón o Esc), para no encadenarle otra detrás */
- const cerrar=salt=>{if(!vivo)return;vivo=0;parar();ponAmb(null);callaFx();callaPartitura();MUS.forzado=MUS.corteForzado=null;AMB.forzado=null;if(BUS)volumenes();c.remove();btn.remove();removeEventListener('keydown',tecla);escena=escPrev;cb&&cb(salt===true)};
+ const cerrar=salt=>{if(!vivo)return;vivo=0;parar();ponAmb(null);callaFx();callaPartitura();MUS.forzado=null;AMB.forzado=null;if(BUS)volumenes();c.remove();btn.remove();removeEventListener('keydown',tecla);escena=escPrev;cb&&cb(salt===true)};
  /* cuánto se queda una frase: lo que se tarda en leerla */
  const dv=(n,o)=>(VOCES[n]&&VOCES[n].dur)||(o&&o.d)||Math.max(1.6,textoDe(n).length*.062);
  /* con las voces ya cargadas: si una frase dura más que su hueco, el plano va más despacio (p.k) desde que empieza la primera frase (p.a0),
@@ -409,11 +409,12 @@ function cinematicaA1(cb,opc={}){
  const tecla=e=>{if(e.key==='Escape'){e.preventDefault();cerrar(true)}else if([' ','Enter'].includes(e.key)){e.preventDefault();siguiente()}};
  /* en el juego, la película se lee como un cómic (comic.js). Las páginas de herramientas la siguen viendo en movimiento: ?video, un segundo fijo o un plano */
  if(!opc.video&&opc.t==null&&opc.plano==null&&typeof leeComic==='function'){let CM=null;const cierraC=salt=>cerrar(salt);btn.addEventListener('click',e=>{e.stopPropagation();window.CMC&&window.CMC.fin?window.CMC.fin(true):cerrar(true)});btn.textContent='Saltar';
-  const PELI=(opc.peli||'a1').toUpperCase();[...new Set([...sndNec,...LISTA.flatMap(p=>grabadosDe(cmcId(PELI,p)))])].forEach(cargaSnd);/* con partitura propia, mientras se dibuja la primera página no suena nada */MUS.forzado=PARTITURA[cmcId(PELI,LISTA[0])]?'cine_silencio':TEMA0;MUS.intForzado=0;
+  const PELI=(opc.peli||'a1').toUpperCase();[...new Set([...sndNec,...LISTA.flatMap(p=>grabadosDe(cmcId(PELI,p)))])].forEach(cargaSnd);AMB.forzado=DEF?DEF.amb||'nada':'pirata';if(BUS)volumenes();
   const efecto=(n,vo)=>{if(n==='ruidoTV'){for(let k=0;k<6;k++)nota(2000+Math.random()*4000,k*.05,.12,.03,'sawtooth')}else if(/^fx_/.test(n))fxSnd(n,vo);else sfx(n,null,vo?{v:vo}:undefined)};
-  AMB.forzado=DEF?DEF.amb||'nada':'pirata';if(BUS)volumenes();
-  return leeComic({c,x,F,f,FW,FH,LISTA,textoDe,cap,fem,opc,QUIEN,JU:JUEGO,alarma,peli:PELI,callado:v=>{MUDO=v},cerrar:cierraC,suena(v){const p=v.p,q=partituraDe(v);ponAmb(ambDe(p));if(q){tocaPartitura(q,v,{vivo:()=>vivo,efecto});return}
-   callaPartitura();MUS.corteForzado=null;MUS.intForzado=p.musica;if(p.tema!==undefined||TEMA0!==MUS.forzado)MUS.forzado=p.tema!==undefined?p.tema:TEMA0;v.son.slice(0,3).forEach(([,n,vo],i)=>setTimeout(()=>{if(vivo)efecto(n,vo)},i*260));v.ton.slice(0,2).forEach(([,fn],i)=>setTimeout(()=>{if(vivo)try{fn()}catch(e){}},120+i*500));if(v.alarma)sfx('alarma')}})}
+  /* los efectos del plano, si la partitura no pone los suyos: los tres primeros y dos notas propias, uno detrás de otro */
+  const deSerie=(v,en,conTon)=>{v.son.slice(0,3).forEach(([,n,vo],i)=>en(i*.26,()=>efecto(n,vo)));if(conTon)v.ton.slice(0,2).forEach(([,fn],i)=>en(.12+i*.5,fn));if(v.alarma)sfx('alarma')};
+  const lee=leeComic({c,x,F,f,FW,FH,LISTA,textoDe,cap,fem,opc,QUIEN,JU:JUEGO,alarma,peli:PELI,callado:v=>{MUDO=v},cerrar:cierraC,suena(v){ponAmb(ambDe(v.p));tocaPartitura(partituraDe(v)||{},v,{vivo:()=>vivo,efecto,deSerie})}});
+  abreMusicaCine(CMC.PG[0][0]);return lee}
  c.addEventListener('pointerdown',siguiente);btn.addEventListener('click',e=>{e.stopPropagation();cerrar(true)});addEventListener('keydown',tecla);
  window.A1cerrar=cerrar;window.A1snd=()=>({amb:ambA&&ambA.n,cargados:Object.keys(SND).length,nec:sndNec.length,faltan:sndNec.filter(n=>!SND[n]),fx:fxVivos.length});window.A1ir=(p,t)=>{parar();iP=Math.max(0,LISTA.indexOf(PLANOS[p]));pausaT=t;alarma.on=0;entra()};window.A1A=A;window.A1irL=(i,t)=>{parar();iP=i;pausaT=t;alarma.on=0;entra()};window.A1dur=LISTA.map(p=>[p.n,p.dur]);window.A1F=c;
  /* un solo cuadro pendiente cada vez (A1cuadro permite avanzar a mano con la página en segundo plano, para las comprobaciones) */

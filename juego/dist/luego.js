@@ -3219,7 +3219,7 @@ if(A.papel)v.im=cmcPapel(bw,bh,cmcMuda(K));
 else if(!A.losa){const s=document.createElement('canvas');s.width=Math.ceil(bw*R);s.height=Math.ceil(bh*R);const g=s.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';const r=F._r||R;_di.call(g,F,E.x*r,E.y*r,E.vw*r,E.vh*r,0,0,s.width,s.height);v.im=entintaVineta(s,{neg:A.n??.15,luz:A.luz,sat:A.sat,bor:1.2,b:A.li||20})}
 const suyo=q=>q[0]>=v.ini-.01&&(v.ult||q[0]<=v.t+.4);v.son=(p.son||[]).filter(suyo);v.ton=(p.ton||[]).filter(suyo);if(A.oye){const o=K.LISTA.find(q=>q.n.includes(A.oye));if(o){v.son=[...(o.son||[]),...v.son];v.ton=[...(o.ton||[]),...v.ton]}}v.lista=1}
 let CALLADO_CMC=0;
-function leeComic(K){const{c,x,JU}=K,PG=cmcPaginas(K),capa=document.createElement('div');capa.className='cmc';JU.appendChild(capa);
+function leeComic(K){window.CMC_LISTO=0;const{c,x,JU}=K,PG=cmcPaginas(K),capa=document.createElement('div');capa.className='cmc';JU.appendChild(capa);
 let pag=0,vin=-1,vivo=1,anim=null,tm=0,fase='carga',raf=0,puestos=[];const base=document.createElement('canvas');base.width=W*R;base.height=H*R;const b=base.getContext('2d');b.setTransform(R,0,0,R,0,0);
 const pie=document.createElement('div');pie.className='cmc-pie';capa.appendChild(pie);const zona=document.createElement('div');zona.className='cmc-txt';capa.appendChild(zona);
 const mar=document.createElement('div');mar.className='cmc-mar';capa.appendChild(mar);const marcas=()=>{mar.innerHTML=PG.map((_,i)=>`<i${i<=pag?' class="on"':''}></i>`).join('')};
@@ -3284,97 +3284,168 @@ cnEstruendo:{c:'cine',db:-14.5,d:2.8,s:.45,az:0,var:1,f:(D,t)=>{ruido(D,t,.03,.9
 cnCampana:{c:'cine',db:-14.5,d:6.4,s:.7,az:0,var:1,f:(D,t)=>{campanonI(D,t,146.8,.34,6.2);golpeK(D,t,'timbal',.9,.8);golpeK(D,t,'taiko',.9,.65);metalI(D,t,1.6,[26,38,45],.1,{brillo:1300});coroI(D,t+.02,2.4,[38,50,57],.14);ruido(D,t,1.6,.3,{f:900,f2:60})}},
 cnGolpe:{c:'cine',db:-16.5,d:3,s:.6,az:0,var:1,f:(D,t)=>{metalI(D,t,1.9,[38,45,50,53,57],.09,{brillo:2900});trompaI(D,t,2.2,38,.12);coroI(D,t,1.9,[50,53,57],.09);golpeK(D,t,'timbal',.9);golpeK(D,t,'bombo',.9,.8);golpeK(D,t,'choque',.4)}}});
 
+Object.assign(ESCALAS,{mixolidio:[0,2,4,5,7,9,10]});
 const leeEscena=(txt,cp)=>{const o={};let st=0;for(const c of(txt||'').split('|')){let b=0;for(const k of c.trim().split(/\s+/)){if(!k)continue;const[d,l]=k.split(':'),n=+l||1;if(d!=='.')o[st+b]=[+d,n];b+=n}st+=cp}return o};
 const SAL1=ch=>[ch.seco,ch.rev],SAL2=ch=>[ch.seco,ch.rev,ch.eco],MOTIVO_PELI='4:8 2:4 0:4|1:8 2:8|5:8 4:4 2:4|4:16|4:8 6:4 7:4|6:8 4:8|8:8 7:4 6:4|4:16';
+const enOctava=(n,lo)=>{while(n>=lo+12)n-=12;while(n<lo)n+=12;return n};
+const camaI=(D,t,dur,A,v,o)=>sostI(D,t,dur,[0,1,2].map(k=>enOctava(A[k],57)),v,{a:.1,r:.55,filt:1500,filt2:2000,...o});
+const duraAcorde=(M,b)=>{const P=M.prog;if(b&&P[b-1]===P[b])return 0;let k=1;while(b+k<P.length&&P[b+k]===P[b])k++;return k};
+const VOCES_PELI={
+trompa:(D,E,t,l,n,v)=>{trompaI(D,t,l*1.05,n,v);sostI(D,t,l,n,v*.22,{a:.05,r:.2,filt:1600})},metal:(D,E,t,l,n,v)=>metalI(D,t,l*.95,n,v*.66,{brillo:2600}),
+cristal:(D,E,t,l,n,v)=>{cristalI(E,t,l*1.3,n,v*.55);sostI(D,t,l,n,v*.26,{a:.08,r:.25,filt:2400})},coro:(D,E,t,l,n,v)=>{coroI(D,t,l,[n],v*1.1);sostI(D,t,l,n,v*.34,{a:.1,r:.3,filt:2200})},
+cuerda:(D,E,t,l,n,v)=>sostI(D,t,l,n,v*.62,{a:.06,r:.25,filt:2800}),acordeon:(D,E,t,l,n,v)=>acordeonI(D,t,l*.93,[n],v*.6),
+zumbido:(D,E,t,l,n,v)=>{osc(E,t,l,'pulso',mf(n),mf(n),v*.6,{a:.04,filt:1900,vib:13,vibP:.008,vibD:.1});sostI(D,t,l,n,v*.26,{a:.05,r:.15,onda:'pulso',filt:1500,trem:11,hondo:.4})}};
+const ARPEGIO_PELI={arpa:(D,E,t,d,n,v)=>arpaI(E,t,n,v,.9),cristal:(D,E,t,d,n,v)=>cristalI(E,t,.9,n,v*.6),pizz:(D,E,t,d,n,v)=>pizzI(D,t,n,v*1.4),cuerda:(D,E,t,d,n,v)=>cuerdaI(D,t,d*1.7,n,v*1.2)};
+function tocaSeccion(M,p,t,ch,d,I){const cp=M.cp,s=p%M.L,i=s%cp,b=s/cp|0,A=acorde(M,M.prog[b]),D=SAL1(ch),E=SAL2(ch);
+if(M.arp){const[k,q,cada,v,oc=12]=M.arp;if(i%cada===0){const z=q[(s/cada)%q.length|0];if(z!=null)ARPEGIO_PELI[k](D,E,t+humo(5),d*cada,A[z%4]+oc+12*(z>>2),v*(i%(cada*4)?.85:1))}}
+if(M.bajo&&I){const c=M.bajo[i];if(c&&c!=='.'){let l=1;while(i+l<cp&&M.bajo[i+l]==='.')l++;const r=enOctava(A[0],33),n=c==='q'?enOctava(A[2],33):c==='o'?r+12:r;if(l>3)sostI(D,t,l*d,[n,n+12],.045,{a:.04,r:.2,filt:800});else{cuerdaI(D,t+humo(4),d*l*.95,n,.075);cuerdaI(D,t+humo(4),d*l*.95,n+12,.045)}}}
+for(const[k,q,v,de=1,to=1]of M.perc||[])if(I>=de){const f=fuerzaG(q[s%q.length]);if(f)golpeK(D,t+humo(4),k,vari(v*f,.12),to)}
+if(M.coro&&I>=M.coro&&i===0){const k=duraAcorde(M,b);if(k)coroI(D,t,k*cp*d,[0,1,2].map(j=>enOctava(A[j],60)),.05)}
+if(I>=3&&s===0)golpeK(D,t,'choque',.2);
+const m=M.melo[s];if(m){const n=gradoMidi(M,m[0],M.oct),tt=t+humo(6),l=m[1]*d;VOCES_PELI[M.voz](D,E,tt,l,n,[.06,.075,.08,.085][I]);if(I>=2&&M.doble)VOCES_PELI[M.doble](D,E,tt,l,n-12,.055)}}
 Object.assign(ESCENAS_CINE,{
-cine_silencio:{bpm:60,L:16,f(){}},
-cine_hu_puerto:{n:'Puerto Garfio',db:-26.5,mide:1,bpm:78,raiz:38,modo:'eolico',L:128,prog:[0,5,2,6],m:MOTIVO_PELI,f(M,p,t,ch,d,I){const s=p%128,i=s%16,A=acorde(M,M.prog[s>>5]),D=SAL1(ch);
-if(s%32===0){sostI(D,t,32*d,[A[0]-12,A[2]-12],.055,{a:.5,r:.9,filt:620});golpeK(D,t,'timbal',I?.36:.2,.9);if(I)sostI(D,t,32*d,[A[0],A[1],A[2]],.02,{a:.9,r:.9,filt:1300,filt2:2300})}
-if(I&&i%2===0)arpaI(SAL2(ch),t+humo(6),A[[0,2,1,2,3,2,1,2][i/2]]+12,.026,.9);if(I&&(i===0||i===10))golpeK(D,t,'taiko',i?.16:.26,.85);
-const m=M.melo[s];if(m&&I){const n=gradoMidi(M,m[0],12);trompaI(D,t+humo(8),m[1]*d*1.05,n,.085);if(I>=2)sostI(D,t,m[1]*d,n+12,.03,{a:.1,filt:2400})}}},
-cine_hu_taberna:{n:'La canción de la taberna',db:-26.5,mide:2,bpm:168,cp:12,raiz:38,modo:'dorico',L:96,prog:[0,0,0,6,0,3,0,0],m:'4:2 4:2 2:2 0:2 1:2 2:2|3:2 2:2 1:2 0:6|4:2 4:2 2:2 0:2 1:2 2:2|1:2 -1:2 1:2 3:6|4:2 5:2 6:2 7:4 6:2|5:2 3:2 5:2 7:6|4:2 2:2 0:2 3:2 1:2 -1:2|0:6 0:6',
-f(M,p,t,ch,d,I){const s=p%96,i=s%12,bar=s/12|0,A=acorde(M,bar===6&&i>=6?6:M.prog[bar]),D=SAL1(ch);
-if(i===0||i===6){const n=(i&&bar!==6?A[2]-12:A[0])-12;osc(D,t,.3,'calida',mf(n),mf(n),.16,{a:.004,filt:900,filt2:300});golpeK(D,t,'bombo',i?.16:.34)}
-if(i===4||i===10)acordeonI(D,t,d*1.5,[A[0],A[1],A[2]],.016);if(i===6)golpeK(D,t+humo(5),I>=2?'palma':'aro',I>=2?.3:.12);if(I>=2&&(i===2||i===8))golpeK(D,t,'maraca',.12);
+cine_hu_puerto:{n:'Puerto Garfio',db:-26.5,bpm:78,modo:'eolico',prog:[0,0,5,5,2,2,6,6],m:MOTIVO_PELI,cama:.024,f(M,p,t,ch,d,I){const s=p%128,i=s%16,A=acorde(M,M.prog[s>>4]),D=SAL1(ch);
+if(s%32===0){sostI(D,t,32*d,[A[0]-12,A[2]-12],.05,{a:.1,r:.9,filt:700});golpeK(D,t,'timbal',.36,.9)}
+if(i%2===0)arpaI(SAL2(ch),t+humo(6),A[[0,2,1,2,3,2,1,2][i/2]]+12,.028,.9);if(I>=2&&(i===0||i===10))golpeK(D,t,'taiko',i?.16:.26,.85);
+const m=M.melo[s];if(m){const n=gradoMidi(M,m[0],12);trompaI(D,t+humo(8),m[1]*d*1.05,n,.085);if(I>=2)sostI(D,t,m[1]*d,n+12,.035,{a:.1,filt:2400})}}},
+cine_hu_taberna:{n:'La canción de la taberna',db:-27,bpm:168,cp:12,modo:'dorico',prog:[0,0,0,6,0,3,0,0, 3,3,0,0,6,6,0,0],cama:.012,m:'4:2 4:2 2:2 0:2 1:2 2:2|3:2 2:2 1:2 0:6|4:2 4:2 2:2 0:2 1:2 2:2|1:2 -1:2 1:2 3:6|4:2 5:2 6:2 7:4 6:2|5:2 3:2 5:2 7:6|4:2 2:2 0:2 3:2 1:2 -1:2|0:6 0:6|5:4 5:2 6:4 5:2|3:6 5:6|4:4 4:2 5:4 4:2|2:6 4:6|6:4 6:2 8:4 6:2|5:2 4:2 3:2 1:6|4:2 3:2 2:2 3:2 1:2 -1:2|0:6 0:6',
+f(M,p,t,ch,d,I){const s=p%M.L,i=s%12,bar=s/12|0,A=acorde(M,bar%8===6&&i>=6?6:M.prog[bar]),D=SAL1(ch);
+if(i===0||i===6){const n=(i&&bar%8!==6?A[2]-12:A[0])-12;osc(D,t,.3,'calida',mf(n),mf(n),.16,{a:.004,filt:900,filt2:300});golpeK(D,t,'bombo',i?.16:.34)}
+if(i===4||i===10)acordeonI(D,t,d*1.5,[A[0],A[1],A[2]],.02);if(i===6)golpeK(D,t+humo(5),I>=2?'palma':'aro',I>=2?.3:.12);if(I>=2&&(i===2||i===8))golpeK(D,t,'maraca',.12);
 const m=M.melo[s];if(m){const N=[gradoMidi(M,m[0],24)];if(I>=2)N.push(gradoMidi(M,m[0]-2,24));acordeonI(D,t+humo(6),m[1]*d*.9,N,.045);if(I>=2)osc(D,t,m[1]*d,'suave',mf(N[0]+12),mf(N[0]+12),.02,{a:.01,vib:5.5,vibP:.006,vibD:.1})}
 if(p%5===0)coroI([ch.rev],t+Math.random()*.1,.1+Math.random()*.16,[43+Math.random()*14],.035);if(Math.random()<.02)tin(D,t,.02,2500+Math.random()*900,.3)}},
-cine_hu_sigilo:{n:'De puntillas',db:-28,mide:2,bpm:100,raiz:38,modo:'armonica',L:64,prog:[0,0,5,4],m:'4:2 .:2 2:2 .:2 0:2 .:2 1:2 2:2|3:2 .:6 0:2 .:6|5:2 .:2 4:2 .:2 2:2 .:2 1:2 2:2|1:2 .:2 -1:2 .:10',f(M,p,t,ch,d,I){const s=p%64,i=s%16,A=acorde(M,M.prog[s>>4]),D=SAL1(ch);
-if(i===0||i===8)pizzI(D,t+humo(6),A[0]-12,.2);if(i===6)pizzI(D,t+humo(6),A[2]-24,.15);if(i===14)pizzI(D,t+humo(6),acorde(M,M.prog[((s>>4)+1)%4])[0]-13,.13);
+cine_hu_sigilo:{n:'De puntillas',db:-26.5,bpm:104,modo:'armonica',prog:[0,0,5,4,0,3,5,4],cama:.026,trem:7,m:'4:2 .:2 2:2 .:2 0:2 .:2 1:2 2:2|3:2 .:6 0:2 .:6|5:2 .:2 4:2 .:2 2:2 .:2 1:2 2:2|1:2 .:2 -1:2 .:10|4:2 .:2 7:2 .:2 4:2 .:2 2:2 0:2|3:2 .:2 5:2 .:2 7:2 .:6|5:2 .:2 4:2 .:2 2:2 .:2 0:2 2:2|1:2 .:2 4:2 .:2 6:2 .:6',f(M,p,t,ch,d,I){const s=p%128,i=s%16,b=s>>4,A=acorde(M,M.prog[b]),D=SAL1(ch);
+if(i===0||i===8)pizzI(D,t+humo(6),A[0]-12,.2);if(i===6)pizzI(D,t+humo(6),A[2]-24,.15);if(i===14)pizzI(D,t+humo(6),acorde(M,M.prog[(b+1)%8])[0]-13,.13);
+if(i%2===0)cuerdaI(D,t+humo(4),d*1.3,A[[0,2,1,2][(i>>1)%4]]+(I>=2?0:12),.026);
 if(i===4||i===12)golpeK(D,t+humo(4),'aro',.13);if(I>=2&&i%4===2)golpeK(D,t,'plato',.05);
-const m=M.melo[s];if(m)pizzI(SAL2(ch),t+humo(8),gradoMidi(M,m[0],24),.1);
-if(I>=2&&i===0){sostI(D,t,16*d,[38,39],.035,{a:.5,r:.6,filt:500,trem:6,hondo:.5});golpeK(D,t,'timbal',.2,.8)}}},
-cine_hu_carta:{n:'La Carta del Vacío',db:-26,mide:2,bpm:70,raiz:38,modo:'eolico',L:64,prog:[0,5,2,6],m:'4:4 2:2 0:2 1:4 2:4|5:6 4:2 2:8|4:4 6:4 9:8|8:4 7:4 6:8',f(M,p,t,ch,d,I){const s=p%64,i=s%16,A=acorde(M,M.prog[s>>4]),D=SAL1(ch),E=SAL2(ch);
-if(i===0){sostI(D,t,16*d,[A[0]+24,A[2]+24],.011,{a:1,r:.8,filt:4200,trem:5,hondo:.25});if(I)sostI(D,t,16*d,[A[0]-12,A[0]],.045,{a:.7,r:.8,filt:700});if(I>=2){coroI(D,t,16*d,[A[0],A[1],A[2]],.06);sostI(D,t,16*d,[A[0]+12,A[1]+12,A[2]+12],.016,{a:.6,r:.7,filt:1700,filt2:3000})}}
-if(i%(I>=2?2:4)===0)cristalI(E,t+humo(6),.9,A[[0,2,3,1,2,3,1,2][(i>>1)%8]]+24,I>=2?.013:.017);
-const m=M.melo[s];if(m){const n=gradoMidi(M,m[0],24);if(I===1)trompaI(D,t+humo(8),m[1]*d,n-12,.075);else cristalI(E,t+humo(8),m[1]*d*1.3,n,I>=2?.05:.034);if(I>=2)trompaI(D,t,m[1]*d,n-12,.07)}}},
-cine_hu_alarma:{n:'La alarma',db:-26.5,mide:2,bpm:138,raiz:38,modo:'frigio',L:32,f(M,p,t,ch,d,I){const s=p%32,i=s%16,D=SAL1(ch);
-if(i===0)sostI(D,t,16*d,[62,63,69],.024,{a:.04,r:.1,filt:3200,trem:13,hondo:.8});if(i%2===0){const n=38+[0,0,1,0,0,0,1,s>15?-2:3][i/2];cuerdaI(D,t,d*1.5,n+12,.07);cuerdaI(D,t,d*1.5,n,.07)}
-if('x..x..x.x..x..x.'[i]==='x')golpeK(D,t,'taiko',i%8?.32:.5,.9);if(I>=2&&(i===4||i===12))golpeK(D,t,'caja',.2);if(I>=2&&s>=28)golpeK(D,t,'tom',.2+.05*(s-28),1-.08*(s-28))}},
-cine_hu_ojorojo:{n:'La voz de Ojo Rojo',db:-26,mide:2,bpm:96,raiz:38,modo:'frigio',L:64,m:'0:4 .:2 0:2 1:6 .:2|0:4 .:2 -1:2 -3:6 .:2|0:4 .:2 0:2 3:6 .:2|1:8 0:8',f(M,p,t,ch,d,I){const s=p%64,i=s%16,D=SAL1(ch);
-if(s%32===0)sostI(D,t,32*d,[62,63],.016,{a:.3,r:.3,filt:2600,trem:12,hondo:.7});if(i===0||i===6||i===8)golpeK(D,t,'taiko',i===6?.3:.5,.8);if(i>=13)golpeK(D,t+humo(3),'caja',.07+.04*(i-13));if(i===8)golpeK(D,t,'yunque',.1,.7);
-const m=M.melo[s];if(m){const n=gradoMidi(M,m[0],12);metalI(D,t,m[1]*d*.85,[n-12,n-5,n],.075,{brillo:1900});osc(D,t,m[1]*d,'calida',mf(n-12),mf(n-12),.12,{a:.006,filt:600})}}},
-cine_hu_caza:{n:'¡Cogedlos!',db:-24.5,mide:3,bpm:196,cp:12,raiz:38,modo:'eolico',L:96,prog:[0,0,5,6,0,3,4,0],m:'4:2 4:2 2:2 0:2 1:2 2:2|3:2 2:2 1:2 0:6|5:2 5:2 4:2 2:2 4:2 5:2|6:6 8:6|7:4 6:2 4:2 2:2 0:2|3:2 5:2 7:2 5:6|4:2 5:2 4:2 1:6|0:12',f(M,p,t,ch,d,I){const s=p%96,i=s%12,bar=s/12|0,A=acorde(M,M.prog[bar]),D=SAL1(ch);
-if(i%2===0){const n=A[[0,0,2,0,0,1][i/2]]-12,a=i%6?.75:1;cuerdaI(D,t+humo(4),d*1.7,n,.085*a);cuerdaI(D,t+humo(4),d*1.7,n+12,.04*a)}
+const m=M.melo[s];if(m)pizzI(SAL2(ch),t+humo(8),gradoMidi(M,m[0],24),.12);if(I>=2&&i===0){sostI(D,t,16*d,[50,51],.02,{a:.1,r:.4,filt:900,trem:6,hondo:.5});golpeK(D,t,'timbal',.2,.8)}}},
+cine_hu_carta:{n:'La Carta del Vacío',db:-26,bpm:74,modo:'eolico',prog:[0,5,2,6,0,5,3,4],cama:.026,m:'4:4 2:2 0:2 1:4 2:4|5:6 4:2 2:8|4:4 6:4 9:8|8:4 7:4 6:8|7:4 6:2 4:2 2:4 4:4|5:6 7:2 9:8|7:4 5:4 3:4 5:4|4:8 8:8',f(M,p,t,ch,d,I){const s=p%128,i=s%16,A=acorde(M,M.prog[s>>4]),D=SAL1(ch),E=SAL2(ch);
+if(i===0){sostI(D,t,16*d,[A[0]+24,A[2]+24],.011,{a:.3,r:.8,filt:4200,trem:5,hondo:.25});sostI(D,t,16*d,[A[0]-12,A[0]],.045,{a:.1,r:.8,filt:800});if(I>=2)coroI(D,t,16*d,[A[0],A[1],A[2]],.06)}
+if(i%2===0)cristalI(E,t+humo(6),.9,A[[0,2,3,1,2,3,1,2][i>>1]]+24,.014);
+const m=M.melo[s];if(m){const n=gradoMidi(M,m[0],24);cristalI(E,t+humo(8),m[1]*d*1.3,n,.045);trompaI(D,t+humo(8),m[1]*d,n-12,I>=2?.08:.065)}}},
+cine_hu_alarma:{n:'La alarma',db:-27.5,bpm:138,modo:'frigio',prog:[0,0,1,1,0,0,6,1],cama:.018,trem:13,m:'0:8 1:4 0:4|2:12 1:4|1:8 3:4 1:4|4:16|0:8 1:4 0:4|4:12 2:4|3:8 1:8|1:8 3:8',f(M,p,t,ch,d,I){const s=p%128,i=s%16,b=s>>4,D=SAL1(ch),r=enOctava(acorde(M,M.prog[b])[0],38);
+if(i===0)sostI(D,t,16*d,[62,63,69],.02,{a:.04,r:.2,filt:3200,trem:13,hondo:.6});if(i%2===0){const n=r+[0,0,1,0,0,0,1,b%2?-2:3][i/2];cuerdaI(D,t,d*1.6,n+12,.075);cuerdaI(D,t,d*1.6,n,.06)}
+if('x..x..x.x..x..x.'[i]==='x')golpeK(D,t,'taiko',i%8?.32:.5,.9);if(I>=2&&(i===4||i===12))golpeK(D,t,'caja',.2);if(I>=2&&s>=124)golpeK(D,t,'tom',.2+.05*(s-124),1-.08*(s-124));
+const m=M.melo[s];if(m)metalI(D,t+humo(4),m[1]*d*.9,gradoMidi(M,m[0],12),I>=2?.05:.035,{brillo:2200})}},
+cine_hu_ojorojo:{n:'La voz de Ojo Rojo',db:-27,bpm:96,modo:'frigio',prog:[0,0,0,1,0,6,1,0],cama:.022,trem:12,m:'0:4 .:2 0:2 1:6 .:2|0:4 .:2 -1:2 -3:6 .:2|0:4 .:2 0:2 3:6 .:2|1:8 3:8|4:4 .:2 4:2 5:6 .:2|3:4 .:2 1:2 -1:6 .:2|1:4 3:4 5:4 3:4|1:8 0:8',f(M,p,t,ch,d,I){const s=p%128,i=s%16,D=SAL1(ch),A=acorde(M,M.prog[s>>4]);
+if(s%32===0)sostI(D,t,32*d,[62,63],.014,{a:.1,r:.4,filt:2600,trem:12,hondo:.6});if(i%2===0)cuerdaI(D,t+humo(4),d*1.6,A[0]+(i%8===6?1:0),.045);if(i===0||i===6||i===8)golpeK(D,t,'taiko',i===6?.3:.5,.8);if(i>=13)golpeK(D,t+humo(3),'caja',.07+.04*(i-13));if(i===8)golpeK(D,t,'yunque',.1,.7);
+const m=M.melo[s];if(m){const n=gradoMidi(M,m[0],12);metalI(D,t,m[1]*d*.9,[n-12,n-5,n],.075,{brillo:2100});osc(D,t,m[1]*d,'calida',mf(n-12),mf(n-12),.12,{a:.006,filt:600})}}},
+cine_hu_caza:{n:'¡Cogedlos!',db:-27,bpm:196,cp:12,modo:'eolico',prog:[0,0,5,6,0,3,4,0, 3,3,0,0,5,6,4,4],cama:.02,m:'4:2 4:2 2:2 0:2 1:2 2:2|3:2 2:2 1:2 0:6|5:2 5:2 4:2 2:2 4:2 5:2|6:6 8:6|7:4 6:2 4:2 2:2 0:2|3:2 5:2 7:2 5:6|4:2 5:2 4:2 1:6|0:12|3:2 3:2 5:2 7:4 5:2|3:2 2:2 3:2 5:6|4:2 4:2 7:2 9:4 7:2|4:6 2:6|5:2 5:2 7:2 9:4 7:2|6:2 8:2 10:2 8:6|4:2 5:2 4:2 8:4 4:2|1:6 4:6',f(M,p,t,ch,d,I){const s=p%M.L,i=s%12,bar=s/12|0,A=acorde(M,M.prog[bar]),D=SAL1(ch);
+if(i%2===0){const n=A[[0,0,2,0,0,1][i/2]]-12,a=i%6?.75:1;cuerdaI(D,t+humo(4),d*1.7,n,.085*a);cuerdaI(D,t+humo(4),d*1.7,n+12,.045*a)}
 if('x.....x.x...'[i]==='x')golpeK(D,t,'taiko',i===8?.26:.46,.9);if(i===0)golpeK(D,t,'bombo',.5);if(I>=2&&i===6)golpeK(D,t,'caja',.26);if(I>=2&&bar%4===3&&i>=8&&i%2===0)golpeK(D,t,'caja',.16);if(I>=2&&i%4===0)golpeK(D,t,'platoA',.05);if(I>=3&&s===0)golpeK(D,t,'choque',.24);
-if(I>=2&&i===0)sostI(D,t,12*d,[A[0],A[1],A[2]],.018,{a:.03,r:.08,filt:2200});
-const m=M.melo[s];if(m&&I>=2){const n=gradoMidi(M,m[0],24);metalI(D,t+humo(4),m[1]*d*.9,I>=3?[n,n-12]:n-12,.055,{brillo:3000});sostI(D,t,m[1]*d*.95,n,.03,{a:.015,r:.06,filt:3200})}}},
-cine_hu_contraluz:{n:'A contraluz',db:-25,mide:3,bpm:104,raiz:38,modo:'eolico',L:128,prog:[0,0,5,6,0,5,6,6],m:'4:8 2:4 0:4|1:8 2:8|2:4 4:4 5:8|6:6 4:2 6:8|7:8 4:4 2:4|5:8 7:8|8:6 7:2 6:8|8:16',f(M,p,t,ch,d,I){const s=p%128,i=s%16,A=acorde(M,M.prog[s>>4]),D=SAL1(ch),k=I?1:Math.min(1,.45+p/80);
-if(i%2===0){const n=A[0]-12;cuerdaI(D,t,d*1.6,n,.08*k*(i%8?.75:1));if(I)cuerdaI(D,t,d*1.6,n+(i%4?12:19),.035)}if(i===0||i===8)golpeK(D,t,'taiko',(i?.3:.46)*k,.85);if(i===14||i===15)golpeK(D,t,'taiko',.2*k,.95);
-if(I>=2){if(i===0){golpeK(D,t,'timbal',.4);sostI(D,t,16*d,[A[0],A[1],A[2]],.02,{a:.15,r:.3,filt:1800,filt2:2600});if(I>=3)coroI(D,t,16*d,[A[0]+12,A[1]+12,A[2]+12],.05)}if(i===4||i===12)golpeK(D,t,'caja',.16);if(s===0)golpeK(D,t,'choque',.22);
-const m=M.melo[s];if(m){const n=gradoMidi(M,m[0],12);metalI(D,t+humo(4),m[1]*d*.95,[n,n+12],.06,{brillo:2700});trompaI(D,t,m[1]*d,n,.07)}}}},
-cine_se_llave:{n:'La llave gira',db:-27.5,mide:1,bpm:72,raiz:38,modo:'dorico',L:64,prog:[0,3,0,6],m:'0:4 2:4 4:8|5:4 4:4 2:8|0:4 2:4 4:4 7:4|6:12 .:4',f(M,p,t,ch,d,I){const s=p%64,i=s%16,A=acorde(M,M.prog[s>>4]),D=SAL1(ch);
-if(i===0){sostI(D,t,16*d,[A[0]-12,A[2]-12,A[0]],.036,{a:.7,r:.8,filt:900});coroI([ch.rev],t,16*d,[A[0]+12,A[2]+12],.03);cristalI([ch.rev,ch.eco],t+.05,1.8,A[1]+24,.02)}const m=M.melo[s];if(m)trompaI(D,t+humo(8),m[1]*d*1.05,gradoMidi(M,m[0],12),.09)}},
-cine_se_hojas:{n:'Las hojas se cierran',db:-26.5,mide:1,bpm:76,L:64,f(M,p,t,ch,d){const D=SAL1(ch),k=Math.min(1,p/22),n=33+Math.min(4,p>>2);
-if(p%4===0){sostI(D,t,4*d,[n,n+7,n+12],.05+.03*k,{a:.05,r:.12,filt:500+1300*k,trem:p>=12?9:0,hondo:.55});if(p>=8)coroI(D,t,4*d,[n+24,n+25],.03+.03*k);golpeK(D,t,'taiko',.3+.35*k,.7);golpeK(D,t+d*.5,'taiko',.14+.16*k,.75)}if(p>=12&&p%2===0)golpeK(D,t,'timbal',.1+.2*k);if(p>=16)golpeK(D,t,'caja',.05+.09*k)}},
-cine_se_gemas:{n:'Una a una',db:-28.5,mide:3,bpm:72,L:64,f(M,p,t,ch,d,I){const D=SAL1(ch),s=p%8;
-if(s===0){if(I>=3)sostI(D,t,8*d,[62],.05,{a:.3,r:.6,filt:1500});if(I>=1)sostI(D,t,8*d,[45,57],.05,{a:.35,r:.7,onda:'suave',filt:900,trem:4.5,hondo:.2})}
-if(I>=2&&p%4===2)cristalI(SAL2(ch),t+humo(8),1.2,p%8===2?78:66,.032)}},
-cine_se_guardian:{n:'El Guardián se inclina',db:-26.5,mide:2,bpm:66,L:64,ac:[[43,50,59,62,67],[36,48,55,64,67],[38,50,57,66,69]],alto:[74,72,74],f(M,p,t,ch,d){const D=SAL1(ch),j=p<8?0:p<16?1:2;if(p<=16?p%8===0:p%32===16){const A=M.ac[j],L=(j<2?8:32)*d;coroI(D,t,L,A.slice(1),.075);sostI(D,t,L,A,.026,{a:.3,r:.9,filt:1300});trompaI(D,t,L*.9,A[0],.07);trompaI(D,t+.02,L*.9,M.alto[j]-12,.06);golpeK(D,t,'timbal',j<2?.22:.4,.8)}}},
-cine_se_negro:{n:'Negro',db:-29,mide:1,bpm:66,L:32,ac:[[38,50,57,65],[36,48,55,64],[34,46,53,62],[33,45,52]],f(M,p,t,ch,d){const D=SAL1(ch);if(p<32&&p%8===0){const j=p>>3,k=[1,.72,.5,.34][j];sostI(D,t,(j<3?8:14)*d,M.ac[j],.034*k,{a:.5,r:1.4,filt:1200-220*j});coroI([ch.rev],t,8*d,M.ac[j].slice(-2),.05*k)}if(p>=48&&p%48===0)campanonI([ch.rev],t,146.8,.03,5)}},
-cine_di_diario:{n:'Días después',db:-26,mide:2,bpm:80,raiz:41,modo:'jonico',L:128,prog:[0,4,5,3,0,2,3,4],m:'4:8 2:4 0:4|1:8 2:8|0:8 2:4 4:4|3:12 .:4|4:8 7:8|6:8 4:8|5:4 4:4 3:4 0:4|1:12 .:4',f(M,p,t,ch,d,I){const s=p%128,i=s%16,A=acorde(M,M.prog[s>>4]),D=SAL1(ch);
-if(i%2===0)arpaI(SAL2(ch),t+humo(8),A[[0,2,1,2][(i>>1)%4]]+(i>=8?12:0),i%8?.03:.045);if(i===0){osc(D,t,2.4,'suave',mf(A[0]-12),mf(A[0]-12),.09,{a:.01,filt:700});if(I)sostI(D,t,16*d,[A[0],A[1],A[2]],.017,{a:.6,r:.6,filt:1500})}
-const m=M.melo[s];if(m){const n=gradoMidi(M,m[0],24);cristalI(SAL2(ch),t+humo(8),m[1]*d*1.2,n,.04);if(I>=2)sostI(D,t,m[1]*d,n,.024,{a:.12,r:.25,filt:2300})}}},
-cine_di_comprador:{n:'El que espera',db:-30,mide:2,bpm:60,raiz:38,modo:'frigio',L:64,f(M,p,t,ch,d,I){const s=p%32,D=SAL1(ch);if(s===0){sostI(D,t,32*d,[26,38,44],.04,{a:1.6,r:1.4,filt:420,trem:.7,hondo:.4});sostI(D,t,32*d,[74,75],.006,{a:2,r:1.4,filt:3600,trem:6,hondo:.5})}
-if(I>=1&&s===8)cristalI(SAL2(ch),t,2.2,68,.04);if(I>=1&&s===12)cristalI(SAL2(ch),t,2.6,62,.04);if(I>=2&&(s%16===0||s%16===3))golpeK(D,t,'taiko',s%16?.22:.34,.62)}},
-cine_di_final:{n:'La sombra del Leviatán',db:-25.5,mide:3,bpm:86,raiz:38,modo:'eolico',L:128,prog:[0,5,2,6],m:MOTIVO_PELI,f(M,p,t,ch,d,I){const s=p%128,i=s%16,A=acorde(M,M.prog[s>>5]),D=SAL1(ch);
-if(i===0){sostI(D,t,16*d,[A[0]-12,A[0],A[1],A[2]],.026,{a:.12,r:.4,filt:1500,filt2:2300});golpeK(D,t,'timbal',.42,.9);if(I>=2)coroI(D,t,16*d,[A[0]+12,A[1]+12,A[2]+12],.055)}if(s%32===0)golpeK(D,t,'choque',.2);if(i===8||i===11)golpeK(D,t,'taiko',.3,.85);if(i%2===0)cuerdaI(D,t,d*1.6,A[i%4?2:0]-12,.05);
+const m=M.melo[s];if(m){const n=gradoMidi(M,m[0],24);metalI(D,t+humo(4),m[1]*d*.9,I>=3?[n,n-12]:n-12,.055,{brillo:3000});sostI(D,t,m[1]*d*.95,n,.03,{a:.015,r:.06,filt:3200})}}},
+cine_hu_contraluz:{n:'A contraluz',db:-27,bpm:104,modo:'eolico',prog:[0,0,5,6,0,5,6,6],cama:.024,m:'4:8 2:4 0:4|1:8 2:8|2:4 4:4 5:8|6:6 4:2 6:8|7:8 4:4 2:4|5:8 7:8|8:6 7:2 6:8|8:16',f(M,p,t,ch,d,I){const s=p%128,i=s%16,A=acorde(M,M.prog[s>>4]),D=SAL1(ch);
+if(i%2===0){const n=A[0]-12;cuerdaI(D,t,d*1.6,n,.08*(i%8?.75:1));cuerdaI(D,t,d*1.6,n+(i%4?12:19),.04)}if(i===0||i===8)golpeK(D,t,'taiko',i?.3:.46,.85);if(i===14||i===15)golpeK(D,t,'taiko',.2,.95);
+if(i===0)golpeK(D,t,'timbal',.4);if(I>=3&&i===0)coroI(D,t,16*d,[A[0]+12,A[1]+12,A[2]+12],.05);if(I>=2&&(i===4||i===12))golpeK(D,t,'caja',.16);if(I>=3&&s===0)golpeK(D,t,'choque',.22);
+const m=M.melo[s];if(m){const n=gradoMidi(M,m[0],12);metalI(D,t+humo(4),m[1]*d*.95,I>=2?[n,n+12]:n,.06,{brillo:2700});trompaI(D,t,m[1]*d,n,.07)}}},
+cine_sa_salida:{n:'La salida',db:-27.5,bpm:126,modo:'dorico',prog:[0,0,3,3,6,6,0,0],cama:.022,voz:'metal',oct:12,doble:'trompa',coro:3,m:'0:4 4:8 5:4|4:4 2:4 0:8|3:4 7:8 8:4|7:12 5:4|6:4 8:4 10:8|9:4 8:4 6:8|7:8 4:4 2:4|0:12 2:4',
+arp:['cuerda',[0,2,1,2,3,2,1,2],2,.03,0],bajo:'x.x.x.x.x.x.x.q.',perc:[['taiko','x..x..x.x..x..x.',.4,1,.9],['caja','....x.......x...',.24,2],['platoA','..x...x...x...x.',.05,2],['timbal','x...............',.3,3]]},
+cine_tr_triunfo:{n:'La victoria',db:-27,bpm:116,modo:'jonico',prog:[0,3,4,0,5,3,4,0],cama:.024,voz:'metal',oct:12,doble:'trompa',coro:3,m:'0:4 0:2 2:2 4:8|5:4 3:4 5:8|4:4 4:2 6:2 8:8|7:12 4:4|5:4 5:2 7:2 9:8|7:4 5:4 3:8|4:4 6:4 8:4 6:4|7:12 4:4',
+arp:['cuerda',[0,1,2,1],2,.03,12],bajo:'x...q...x...q...',perc:[['timbal','x.......x.......',.34],['caja','x.ggx.g.x.ggx.gg',.16,2],['platoA','....x.......x...',.06,2]]},
+cine_tr_frontera:{n:'Tres luces',db:-26,bpm:84,modo:'eolico',prog:[0,0,5,5,2,2,6,6],cama:.026,voz:'cristal',oct:24,doble:'trompa',coro:2,m:MOTIVO_PELI,arp:['arpa',[0,2,1,2,3,2,1,2],2,.03],bajo:'x.......q.......',perc:[['taiko','x..g............',.3,2,.8]]},
+cine_lv_eco:{n:'El que duerme',db:-26.5,bpm:80,modo:'eolico',prog:[0,0,5,5,3,3,4,4],cama:.028,voz:'trompa',oct:12,doble:'coro',coro:2,m:'0:12 2:4|4:12 2:4|5:8 7:8|4:12 2:4|3:8 5:8|7:12 5:4|8:6 7:2 4:8|1:12 4:4',arp:['arpa',[0,2,3,2,5,3,2,1],2,.03,0],bajo:'x...............',perc:[['timbal','x...............x.......g.......',.34,1,.85],['taiko','..........x.....',.2,3,.8]]},
+cine_lv_balleneros:{n:'La canción de los balleneros',db:-27,bpm:138,cp:12,modo:'eolico',prog:[0,0,6,0,0,3,4,0, 2,2,6,6,3,3,4,4],cama:.02,voz:'acordeon',oct:24,doble:'trompa',coro:3,m:'0:4 0:2 2:4 2:2|4:4 2:2 0:6|1:4 1:2 3:4 1:2|0:12|4:4 4:2 7:4 6:2|5:4 3:2 5:6|4:4 1:2 4:4 1:2|0:12|4:4 4:2 6:4 4:2|2:6 4:6|3:4 3:2 6:4 3:2|1:6 3:6|5:4 5:2 7:4 5:2|3:4 5:2 7:6|4:2 3:2 1:2 4:4 1:2|4:12',
+arp:['cuerda',[0,2,1],2,.03,0],bajo:'x.....q.....',perc:[['taiko','x...........',.46,1,.8],['bombo','x.....g.....',.4],['yunque','......x.....',.1,2,.8],['palma','......x.....',.22,3]]},
+cine_lv_corazon:{n:'El corazón del Anciano',db:-26,bpm:76,modo:'eolico',prog:[0,0,3,3,5,5,4,4],cama:.028,voz:'cuerda',oct:24,doble:'trompa',coro:2,m:'0:8 1:4 2:4|1:4 0:12|3:8 5:4 3:4|7:12 5:4|5:8 4:4 2:4|5:12 4:4|4:8 1:8|1:12 4:4',arp:['cuerda',[0,2,1,2],2,.028,0],bajo:'x.......x.......',perc:[['taiko','x..g....x..g....',.4,1,.72],['timbal','x...............',.24,2,.8]]},
+cine_lv_canto:{n:'Canta',db:-26.5,bpm:78,modo:'dorico',prog:[0,3,3,6,0,2,6,4],cama:.028,voz:'coro',oct:12,doble:'trompa',coro:2,m:'7:8 9:8|5:12 7:4|7:8 5:8|3:12 4:4|4:8 7:8|9:12 8:4|8:8 6:8|4:16',arp:['arpa',[0,2,3,5,3,2,1,2],2,.03],bajo:'x.......q.......',perc:[['timbal','x...............',.34,1,.9],['taiko','x.........x.....',.26,3,.85]]},
+cine_en_marea:{n:'La marea',db:-27,bpm:96,modo:'frigio',prog:[0,0,1,1,0,0,6,1],cama:.022,trem:11,voz:'zumbido',oct:24,doble:'metal',coro:3,m:'0:4 1:4 0:4 1:4|4:8 2:8|1:4 3:4 5:4 3:4|3:12 1:4|4:4 5:4 4:4 2:4|6:8 4:8|6:4 5:4 3:4 1:4|1:12 3:4',arp:['cuerda',[0,3,0,2,0,3,1,2],2,.034,0],bajo:'x..x..x..x..x.x.',perc:[['sonajero','x..x..x..x..x.x.',.13],['taiko','x.....x.........',.34],['caja','....g.......x...',.14,3]]},
+cine_en_colonia:{n:'Una tarde cualquiera',db:-26,bpm:96,raiz:41,modo:'jonico',prog:[0,5,3,4,0,5,1,4],cama:.024,voz:'cristal',oct:24,doble:'cuerda',m:'4:4 2:4 4:4 7:4|5:8 4:4 2:4|3:4 5:4 7:4 5:4|4:12 1:4|4:4 2:4 4:4 7:4|9:8 7:4 5:4|8:4 7:4 5:4 3:4|4:16',arp:['arpa',[0,2,1,2],2,.034,0],bajo:'x.......q.......',perc:[['maraca','..g...g...g...g.',.1,2]]},
+cine_en_cuarentena:{n:'La Armada',db:-27,bpm:112,modo:'armonica',prog:[0,0,3,4,0,5,4,0],cama:.02,voz:'metal',oct:12,doble:'trompa',m:'0:6 0:2 2:4 4:4|4:8 2:8|3:6 3:2 5:4 7:4|6:12 4:4|7:6 7:2 4:4 2:4|5:8 7:8|6:4 4:4 1:4 6:4|7:12 4:4',arp:['cuerda',[0,0,2,0,1,0,2,0],2,.03,0],bajo:'x...x...x...x.q.',perc:[['caja','x.ggx.ggx.ggxgxg',.2],['timbal','x.......x.......',.34],['bombo','x.......x.......',.3,2]]},
+cine_en_jaula:{n:'La jaula',db:-26,bpm:80,modo:'frigio',prog:[0,0,5,5,1,1,0,0],cama:.026,trem:9,voz:'coro',oct:12,doble:'zumbido',coro:3,m:'4:8 2:8|4:12 5:4|7:8 5:8|7:12 5:4|5:8 3:8|1:12 3:4|2:12 1:4|0:16',arp:['cuerda',[0,2,1,2,3,2,1,2],2,.03,0],bajo:'x.....x.........',perc:[['taiko','x.....g.........',.34,1,.8],['sonajero','x..x..x..x..x.x.',.1,2]]},
+cine_en_colonos:{n:'Los que quedaron',db:-26,bpm:76,modo:'eolico',prog:[0,5,2,6,3,0,4,4],cama:.028,voz:'cuerda',oct:24,doble:'trompa',coro:3,m:'2:6 1:2 0:8|5:6 4:2 2:8|4:6 5:2 4:4 2:4|1:12 3:4|3:6 4:2 5:8|4:6 2:2 0:8|1:8 4:8|4:16',arp:['arpa',[0,2,1,2,3,2,1,2],2,.032],bajo:'x.......q.......',perc:[['timbal','x...............',.24,2,.9]]},
+cine_ve_niebla:{n:'Pesa, ¿verdad?',db:-26,bpm:84,modo:'frigio',prog:[0,0,1,1,3,3,0,0],cama:.028,voz:'cristal',oct:24,doble:'trompa',coro:2,m:'7:6 8:2 7:8|4:12 7:4|5:6 8:2 5:8|3:12 5:4|7:6 10:2 7:8|5:12 3:4|4:6 3:2 2:8|0:16',arp:['cristal',[0,2,3,2,1,2,3,2],2,.03],bajo:'x.......x.......',perc:[['taiko','x..g............',.3,2,.8],['timbal','x...............',.3,3,.9]]},
+cine_ve_archivo:{n:'Los que la llevaron',db:-26,bpm:80,modo:'dorico',prog:[0,0,3,3,6,6,4,4],cama:.028,voz:'cristal',oct:24,doble:'cuerda',coro:2,m:'0:4 4:4 7:8|9:12 7:4|7:4 5:4 3:8|5:12 7:4|9:4 8:4 6:8|8:12 6:4|8:4 6:4 4:8|4:16',arp:['arpa',[0,2,1,2,3,2,1,2],2,.032,0],bajo:'x.......q.......',perc:[['timbal','x...............',.28,3,.9]]},
+cine_ve_roto:{n:'Las luces se apagan',db:-26,bpm:72,modo:'frigio',prog:[0,0,1,1,5,5,1,0],cama:.03,voz:'trompa',oct:12,doble:'cuerda',coro:2,m:'4:12 2:4|2:12 0:4|1:12 3:4|5:8 3:8|2:12 4:4|0:12 2:4|1:8 3:8|0:16',arp:['cuerda',[0,2,1,2],2,.03,0],bajo:'x.......x.......',perc:[['timbal','x...............',.3,1,.8],['taiko','..........g.....',.4,2,.7]]},
+cine_ar_luces:{n:'La llave entera',db:-26.5,bpm:84,modo:'dorico',prog:[0,0,3,3,0,0,4,4],cama:.028,voz:'trompa',oct:12,doble:'coro',coro:2,m:'0:8 2:8|4:12 7:4|5:8 4:8|3:12 2:4|0:8 2:8|4:8 7:8|6:8 4:8|4:16',arp:['cristal',[0,2,1,3,2,3,1,2],2,.032],bajo:'x.......q.......',perc:[['timbal','x...............',.34],['taiko','x.....x...x.....',.24,3,.85]]},
+cine_ar_rendija:{n:'La rendija',db:-26,bpm:76,modo:'dorico',prog:[0,0,6,6,3,3,0,0],cama:.03,voz:'coro',oct:12,doble:'cristal',coro:3,m:'4:8 6:8|7:12 6:4|8:8 6:8|3:12 6:4|5:8 7:8|10:12 7:4|9:8 7:8|4:16',arp:['arpa',[0,2,3,2,1,2,3,2],2,.03],bajo:'x...............',perc:[['timbal','x...............',.26,2,.85]]},
+cine_ar_cruzar:{n:'Hacia la luz',db:-25.5,bpm:88,raiz:41,modo:'lidio',prog:[0,0,1,1,4,4,0,0],cama:.028,voz:'coro',oct:12,doble:'trompa',coro:2,m:'4:8 7:8|9:12 7:4|8:8 10:8|12:12 10:4|11:8 8:8|6:8 8:8|9:8 7:8|7:16',arp:['arpa',[0,2,3,5,3,2,1,2],2,.032],bajo:'x.......q.......',perc:[['timbal','x...............',.34],['taiko','x.........x.....',.24,3,.9]]},
+cine_se_llave:{n:'La llave gira',db:-26,bpm:80,modo:'dorico',prog:[0,3,0,6,0,3,6,4],cama:.028,voz:'trompa',oct:12,doble:'coro',coro:2,m:'0:4 2:4 4:8|5:4 4:4 3:8|0:4 2:4 4:4 7:4|6:12 8:4|9:4 7:4 4:8|5:4 7:4 5:8|6:4 8:4 6:8|4:16',arp:['arpa',[0,2,1,2],2,.03],bajo:'x.......q.......',perc:[['timbal','x...............',.26,2,.9]]},
+cine_se_hojas:{n:'Las hojas se cierran',db:-26.5,bpm:76,L:64,f(M,p,t,ch,d){const D=SAL1(ch),k=Math.min(1,.35+p/26),n=33+Math.min(4,p>>2);
+if(p%4===0){sostI(D,t,4*d,[n,n+7,n+12],.06,{a:.04,r:.16,filt:700+1100*k,trem:p>=12?9:0,hondo:.4});sostI(D,t,4*d,[n+24,n+31],.03,{a:.04,r:.2,filt:1200+1200*k,trem:p>=12?9:0,hondo:.4});coroI(D,t,4*d,p>=8?[n+24,n+25]:[n+24],.03+.03*k);golpeK(D,t,'taiko',.3+.35*k,.7);golpeK(D,t+d*.5,'taiko',.14+.16*k,.75)}if(p%2===0)golpeK(D,t,'timbal',.1+.2*k);if(p>=16)golpeK(D,t,'caja',.05+.09*k)}},
+cine_se_sellada:{n:'La puerta, sellada',db:-26.5,bpm:76,modo:'eolico',prog:[0,0,5,5,3,3,4,4],cama:.03,voz:'trompa',oct:12,doble:'metal',coro:1,m:'0:8 4:8|7:12 4:4|5:8 7:8|9:12 7:4|7:8 5:8|3:12 5:4|4:8 1:8|4:16',arp:['cuerda',[0,2,1,2],2,.03,0],bajo:'x.......x.......',perc:[['timbal','x.......g.......',.4,1,.85],['taiko','x...............',.36,2,.7]]},
+cine_se_gemas:{n:'Una a una',db:-26,bpm:80,L:128,m:'4:8 2:4 0:4|1:8 2:8|5:8 4:4 2:4|4:16|4:8 2:4 0:4|1:8 2:8|3:8 1:8|0:16',modo:'jonico',f(M,p,t,ch,d,I){const D=SAL1(ch),E=SAL2(ch),s=p%128,i=s%16,b=s>>4,g=[0,0,3,3,0,0,4,0][b],A=I?acorde(M,g):[50,53,57,60].map(n=>n+[0,0,-2,-2,0,0,-5,0][b]);
+if(i===0){camaI(D,t,16*d,A,.03);sostI(D,t,16*d,[enOctava(A[0],38),enOctava(A[2],38)],.035,{a:.08,r:.4,filt:800})}if(i%2===0)arpaI(E,t+humo(6),A[[0,2,1,2][(i>>1)%4]]+12,I?.034:.026);if(I>=2&&i%4===2)cristalI(E,t+humo(8),1.2,A[[1,2,0,3][i>>2]]+24,.024);
+const m=M.melo[s];if(m&&I!==0){const n=gradoMidi(M,m[0],24);if(I>=3)cristalI(E,t,m[1]*d*1.2,n,.04);sostI(D,t,m[1]*d,I>=2?n:n-12,.032,{a:.07,r:.25,filt:2300})}else if(m)sostI(D,t,m[1]*d,A[2]+(m[1]>8?0:12),.03,{a:.1,r:.3,filt:1700})}},
+cine_se_guardian:{n:'El Guardián se inclina',db:-25.5,bpm:80,modo:'mixolidio',prog:[3,6,0,0,3,6,0,4],cama:.03,voz:'trompa',oct:12,doble:'coro',coro:1,m:'7:8 5:8|6:8 8:8|9:12 7:4|9:16|10:8 12:8|8:8 6:8|7:12 4:4|4:16',arp:['arpa',[0,2,1,2,3,2,1,2],2,.028],bajo:'x.......x.......',perc:[['timbal','x...............',.36,1,.85]]},
+cine_se_negro:{n:'Negro',db:-26,bpm:76,modo:'eolico',prog:[0,6,5,4,0,6,5,4],cama:.03,voz:'cuerda',oct:12,doble:'trompa',coro:2,m:'7:12 8:4|6:12 7:4|5:12 4:4|4:12 1:4|9:12 8:4|8:8 6:8|7:8 5:8|4:16',arp:['arpa',[0,2,1,2],2,.03],bajo:'x.......x.......',perc:[['timbal','x...............',.24,2,.8]]},
+cine_di_diario:{n:'Días después',db:-26,bpm:84,raiz:41,modo:'jonico',prog:[0,4,5,3,0,2,3,4],cama:.026,voz:'cristal',oct:24,doble:'cuerda',m:'4:8 2:4 0:4|1:8 2:8|0:8 2:4 4:4|3:12 5:4|4:8 7:8|6:8 4:8|5:4 4:4 3:4 0:4|1:12 4:4',arp:['arpa',[0,2,1,2,4,2,1,2],2,.036,0],bajo:'x.......q.......'},
+cine_di_comprador:{n:'El que espera',db:-26.5,bpm:88,modo:'frigio',prog:[0,0,1,1,0,0,6,1],cama:.026,trem:5,voz:'cristal',oct:24,doble:'trompa',m:'4:6 4:2 1:8|2:8 1:8|3:6 3:2 1:8|1:12 3:4|4:6 4:2 1:8|2:8 4:8|6:6 5:2 3:8|1:16',arp:['cuerda',[0,2,0,1],2,.034,0],bajo:'x.....x.........',perc:[['aro','x...x...x...x...',.1],['taiko','x..g............',.32,2,.7]]},
+cine_di_final:{n:'La sombra del Leviatán',db:-27,bpm:86,modo:'eolico',prog:[0,0,5,5,2,2,6,6],cama:.024,m:MOTIVO_PELI,f(M,p,t,ch,d,I){const s=p%128,i=s%16,A=acorde(M,M.prog[s>>4]),D=SAL1(ch);
+if(i===0){sostI(D,t,16*d,[A[0]-12,A[0]],.03,{a:.08,r:.4,filt:1500});golpeK(D,t,'timbal',.42,.9);if(I>=2)coroI(D,t,16*d,[A[0]+12,A[1]+12,A[2]+12],.055)}if(s%32===0)golpeK(D,t,'choque',.2);if(i===8||i===11)golpeK(D,t,'taiko',.3,.85);if(i%2===0)cuerdaI(D,t,d*1.6,A[i%4?2:0]-(i%8?0:12),.05);
 const m=M.melo[s];if(m){const n=gradoMidi(M,m[0],12);metalI(D,t+humo(4),m[1]*d*.95,[n,n+12],.055,{brillo:2500});trompaI(D,t,m[1]*d,n,.08)}}}});
-for(const k in ESCENAS_CINE){const q=ESCENAS_CINE[k];q.melo=leeEscena(q.m,q.cp||16);q.E=ESCALAS[q.modo||'eolico'];q.raiz=q.raiz||38}
+for(const k in ESCENAS_CINE){const q=ESCENAS_CINE[k];q.cp=q.cp||16;q.L=q.L||q.prog.length*q.cp;q.melo=leeEscena(q.m,q.cp);q.E=ESCALAS[q.modo||'eolico'];q.raiz=q.raiz||38;
+const f=q.f||tocaSeccion;q.f=(M,p,t,ch,d,I)=>{if(M.cama){const s=p%M.L;if(s%M.cp===0){const b=s/M.cp,k=duraAcorde(M,b);if(k)camaI(SAL1(ch),t,k*M.cp*d,acorde(M,M.prog[b]),M.cama,{filt:1400+200*I,filt2:1800+250*I,trem:M.trem||0,hondo:.35})}}f(M,p,t,ch,d,I)}}
 
 const PARTITURA={
-'A1 P01':[{m:'cine_hu_puerto',n:0,e:.5,fx:[[.12,'cnCartel']],dura:3500}],
-'A1 P02':[{m:'cine_hu_puerto',otra:1,n:1,s:.5,e:.1,fx:[[.9,'caza',.7],[1.15,'caza',.5]]}],
-'A1 P03':[{m:'cine_hu_taberna',n:1,s:.1,e:.02},{n:2,fx:[[.08,'cnBrindis'],[1.15,'golpeM',.6]]}],
-'A1 P04':[{n:1,c:420,v:.6,fx:[[.25,'puertaLejos'],[1.5,'golpeB',.5]]}],
-'A1 P05':[{m:'cine_hu_sigilo',n:1,s:.4,e:.15},{n:2,fx:[[.15,'golpeM',.4]]}],
-'A1 P06':[{m:'cine_silencio',s:.03,fx:[[.3,'click'],[.95,'click'],[1.35,'puerta']],y:[[1.75,{m:'cine_hu_carta',n:0,e:1.2}]],dura:3200}],
-'A1 P07':[{m:'cine_hu_carta',n:0,dura:3000}],
-'A1 P08':[{m:'cine_hu_carta',otra:1,n:2,s:.6,e:.05,fx:[[.05,'escudo',.6]]}],
-'A1 P09':[{n:1}],
-'A1 P10':[{m:'cine_silencio',s:.05,fx:[[.9,'click',.7]],dura:2300},{m:'cine_hu_alarma',n:2,e:.01,fx:[[0,'cnSobresalto'],[.45,'alarma'],[1.35,'alarma'],[2.25,'alarma',.8]],dura:3000}],
-'A1 P11':[{m:'cine_silencio',s:.03,fx:[[.02,'cnAcordeon'],[1.75,'alarma',.3]],dura:2700}],
-'A1 P12':[{m:'cine_hu_ojorojo',n:2,e:.02,fx:[[0,'megafono'],[.05,'ruidoTV'],[.1,'golpeM']]}],
-'A1 P13':[{m:'cine_hu_caza',n:1,s:.08,e:.02},{m:'cine_hu_caza',n:3,otra:1,s:.05,e:.01,fx:[[.12,'rifle',.8],[.5,'enBala'],[.8,'enBala']]}],
-'A1 P14':[{m:'cine_silencio',s:.02,fx:[[0,'cnEstruendo'],[1.3,'golpeB'],[1.75,'golpeB'],[2.1,'golpeB'],[2.5,'golpeB']],y:[[1.5,{m:'cine_hu_contraluz',n:0,e:1.2}]]}],
-'A1 P15':[{m:'cine_hu_contraluz',n:3,otra:1,s:.08,e:.01,fx:[[0,'cnGolpe',.8],[1.6,'click']]}],
-'E4 P01':[{m:'cine_se_llave',n:1,s:.5,e:.6,fx:[[2.1,'fx_llave',.9],[2.4,'golpeMetal']],ton:[[0,0],[2.4,1]],dura:4400}],
-'E4 P02':[{m:'cine_se_hojas',n:1,s:.35,e:.05,fx:[[.05,'puertaLejos'],[.3,'fx_puerta',.8]],dura:4600},{m:'cine_silencio',s:.02,fx:[[0,'cnCampana'],[.02,'golpeMetal']],dura:5200}],
-'E4 P03':[{m:'cine_se_gemas',n:3,s:.4,e:.8,dura:3600},{n:3,ton:[[.25,0]],dura:2800},
-{n:3,fx:[[.4,'click'],[.4,'fx_gema_apaga',.8],[1.9,'click'],[1.9,'fx_gema_apaga',.8]],ton:[[.4,0],[1.9,1]],y:[[.4,{n:2}],[1.9,{n:1}]],dura:3400},{n:1,fx:[[.7,'click'],[.7,'fx_gema_apaga',.9]],ton:[[.7,0]],y:[[.7,{m:'cine_silencio',s:.25}]],dura:3000}],
-'E4 P04':[{m:'cine_se_guardian',n:2,e:.3,fx:[[1.8,'fx_guardian',.9],[1.9,'golpeMetal']],ton:[[1.9,1]],dura:6600}],
-'E4 P05':[{m:'cine_se_negro',n:1,s:.6,e:.3,fx:[[.1,'fx_anillos_paran']],ton:[[.1,0]],dura:9000}],
-'E5 P01':[{m:'cine_di_diario',n:1,s:.6,e:.8,h:.15},{n:1,ton:[[.1,0]]},{n:2}],
-'E5 P02':[{m:'cine_di_comprador',n:0,s:.25,e:1.2,fx:[[.25,'click'],[.25,'fx_radio',.4]],ton:[[.8,0]]},{n:2,fx:[[8.2,'click'],[8.2,'fx_holo_off',.6]],y:[[8.2,{n:0}]]}],
-'E5 P03':[{m:'cine_di_final',n:3,s:.15,e:.01,fx:[[0,'cnGolpe'],[.02,'fx_golpe_titulo']]}]};
-const partituraDe=v=>{const L=PARTITURA[v.k];return L?L[Math.min(v.n0||0,L.length-1)]:null};
+'A1 P01':[{m:'cine_hu_puerto',n:1,fx:[[.12,'cnCartel']],dura:3500}],
+'A1 P02':[{m:'cine_hu_puerto',n:2,fx:[[.9,'caza',.7],[1.15,'caza',.5]]}],
+'A1 P03':[{m:'cine_hu_taberna',n:1,s:.25,e:.02},{m:'cine_hu_taberna',n:2,fx:[[.08,'cnBrindis'],[1.15,'golpeM',.6]]}],
+'A1 P04':[{m:'cine_hu_taberna',n:1,fx:[[.25,'puertaLejos'],[1.5,'golpeB',.5]]}],
+'A1 P05':[{m:'cine_hu_sigilo',n:1},{m:'cine_hu_sigilo',n:2,fx:[[.15,'golpeM',.4]]}],
+'A1 P06':[{m:'cine_hu_sigilo',n:2,fx:[[.3,'click'],[.95,'click'],[1.35,'puerta']],y:[[1.7,{m:'cine_hu_carta',n:1,s:.6}]],dura:3000}],
+'A1 P07':[{m:'cine_hu_carta',n:1,dura:2600}],
+'A1 P08':[{m:'cine_hu_carta',n:2,fx:[[.05,'escudo',.6]]}],
+'A1 P09':[{m:'cine_hu_carta',n:2}],
+'A1 P10':[{m:'cine_hu_carta',n:2,fx:[[.9,'click',.7]],dura:1900},{m:'cine_hu_alarma',n:2,s:.12,e:.01,fx:[[0,'cnSobresalto'],[.45,'alarma'],[1.35,'alarma'],[2.25,'alarma',.8]],dura:3000}],
+'A1 P11':[{m:'cine_hu_alarma',n:1,fx:[[.02,'cnAcordeon'],[1.6,'alarma',.4]],dura:2400}],
+'A1 P12':[{m:'cine_hu_ojorojo',n:2,s:.2,e:.02,fx:[[0,'megafono'],[.05,'ruidoTV'],[.1,'golpeM']]}],
+'A1 P13':[{m:'cine_hu_caza',n:2,s:.2,e:.02},{m:'cine_hu_caza',n:3,fx:[[.12,'rifle',.8],[.5,'enBala'],[.8,'enBala']]}],
+'A1 P14':[{m:'cine_hu_caza',n:3,fx:[[0,'cnEstruendo'],[1.3,'golpeB'],[1.75,'golpeB'],[2.1,'golpeB'],[2.5,'golpeB']]}],
+'A1 P15':[{m:'cine_hu_contraluz',n:3,s:.2,e:.01,fx:[[0,'cnGolpe',.8],[1.6,'click']]}],
+'A2 P01':[{m:'cine_sa_salida',n:2}],'A2 P02':[{m:'cine_sa_salida',n:3}],'A2 P03':[{m:'cine_sa_salida',n:3}],
+'A2 P04':[{m:'cine_hu_ojorojo',n:2,s:.25},{m:'cine_hu_contraluz',n:2,s:.3}],
+'A2 P05':[{m:'cine_hu_carta',n:2}],
+'A2 P06':[{m:'cine_di_final',n:3,s:.25,e:.01,fx:[[0,'cnGolpe'],[.02,'fx_golpe_titulo']]}],
+'A3 P01':[{m:'cine_sa_salida',n:3}],
+'A3 P02':[{m:'cine_tr_triunfo',n:2,s:.3}],'A3 P03':[{m:'cine_tr_triunfo',n:2}],'A3 P04':[{m:'cine_tr_triunfo',n:3,dura:2400}],
+'A3 P05':[{m:'cine_tr_frontera',n:1}],'A3 P06':[{m:'cine_tr_frontera',n:2}],'A3 P07':[{m:'cine_tr_frontera',n:3}],'A3 P08':[{m:'cine_tr_frontera',n:2}],'A3 P09':[{m:'cine_tr_frontera',n:3}],
+'A3 P10':[{m:'cine_tr_triunfo',n:3,s:.25,e:.01,fx:[[0,'victoria'],[.02,'fx_golpe_titulo',.8]]}],
+'A3 P11':[{m:'cine_di_comprador',n:2}],
+'B1 P01':[{m:'cine_lv_eco',n:1}],'B1 P02':[{m:'cine_lv_eco',n:2}],'B1 P03':[{m:'cine_lv_eco',n:2,dura:2400}],'B1 P04':[{m:'cine_lv_eco',n:3}],
+'B1 P05':[{m:'cine_lv_balleneros',n:2},{m:'cine_lv_balleneros',n:2,dura:2400}],'B1 P06':[{m:'cine_lv_balleneros',n:3,dura:2400}],
+'B1 P07':[{m:'cine_lv_eco',n:2}],'B1 P08':[{m:'cine_lv_eco',n:3,otra:1,s:.3,e:.01,fx:[[0,'cnGolpe'],[.02,'fx_golpe_titulo']]}],
+'B2 P01':[{m:'cine_lv_corazon',n:1}],'B2 P02':[{m:'cine_lv_corazon',n:2}],'B2 P03':[{m:'cine_lv_corazon',n:2}],
+'B2 P04':[{m:'cine_lv_canto',n:2,s:.4}],'B2 P05':[{m:'cine_lv_canto',n:2},{m:'cine_lv_canto',n:2},{m:'cine_lv_canto',n:3}],
+'B2 P06':[{m:'cine_lv_canto',n:2}],'B2 P07':[{m:'cine_lv_canto',n:3}],'B2 P08':[{m:'cine_lv_eco',n:1}],'B2 P09':[{m:'cine_lv_eco',n:2}],'B2 P10':[{m:'cine_lv_eco',n:2}],
+'B2 P11':[{m:'cine_lv_canto',n:3,s:.4}],
+'F4 P02':[{m:'cine_lv_canto',n:3}],'F4 P03':[{m:'cine_lv_canto',n:3}],
+'C1 P01':[{m:'cine_en_marea',n:1,dura:2200}],'C1 P02':[{m:'cine_en_marea',n:2}],'C1 P03':[{m:'cine_en_marea',n:2},{m:'cine_en_marea',n:3,dura:2200},{m:'cine_en_marea',n:3}],
+'C1 P04':[{m:'cine_en_colonia',n:2},{m:'cine_en_colonia',n:2,dura:2600},{m:'cine_en_marea',n:2,s:.25,e:.02}],
+'C1 P05':[{m:'cine_en_cuarentena',n:2,s:.3}],'C1 P06':[{m:'cine_en_marea',n:1},{m:'cine_en_marea',n:2}],
+'C1 P07':[{m:'cine_en_marea',n:3,otra:1,s:.25,e:.01,fx:[[0,'cnGolpe'],[.02,'fx_golpe_titulo'],[.3,'fx_enjambre',.6]]}],
+'C2 P01':[{m:'cine_en_marea',n:3}],'C2 P02':[{m:'cine_en_marea',n:2}],
+'C2 P03':[{m:'cine_en_jaula',n:2},{m:'cine_en_jaula',n:3}],'C2 P04':[{m:'cine_en_jaula',n:3}],'C2 P05':[{m:'cine_en_jaula',n:2},{m:'cine_en_jaula',n:1,dura:2400}],
+'C2 P06':[{m:'cine_en_colonos',n:2}],'C2 P07':[{m:'cine_en_jaula',n:1},{m:'cine_en_jaula',n:2}],'C2 P08':[{m:'cine_en_jaula',n:3}],
+'D1 P01':[{m:'cine_ve_niebla',n:1}],'D1 P02':[{m:'cine_ve_niebla',n:2}],'D1 P03':[{m:'cine_ve_niebla',n:2,dura:2400}],'D1 P04':[{m:'cine_ve_niebla',n:2},{m:'cine_ve_niebla',n:3}],'D1 P05':[{m:'cine_ve_niebla',n:2}],
+'D1 P06':[{m:'cine_en_cuarentena',n:2,s:.25,e:.02},{m:'cine_en_cuarentena',n:3,dura:2400}],'D1 P07':[{m:'cine_ve_niebla',n:2}],
+'D1 P08':[{m:'cine_ve_niebla',n:3,otra:1,s:.25,e:.01,fx:[[0,'cnGolpe'],[.02,'fx_golpe_titulo']]}],
+'D2 P01':[{m:'cine_ve_archivo',n:1}],'D2 P02':[{m:'cine_ve_archivo',n:1},{m:'cine_ve_archivo',n:2}],'D2 P03':[{m:'cine_ve_archivo',n:2},{m:'cine_ve_archivo',n:2},{m:'cine_ve_archivo',n:2,dura:2200},{m:'cine_ve_archivo',n:2}],
+'D2 P04':[{m:'cine_ve_archivo',n:1},{m:'cine_ve_archivo',n:2}],'D2 P05':[{m:'cine_ve_archivo',n:3}],'D2 P06':[{m:'cine_ve_archivo',n:2}],'D2 P07':[{m:'cine_ve_archivo',n:3}],
+'D3 P01':[{m:'cine_ve_roto',n:1}],'D3 P02':[{m:'cine_ve_roto',n:1},{m:'cine_ve_roto',n:2}],'D3 P03':[{m:'cine_ve_roto',n:2}],'D3 P04':[{m:'cine_ve_roto',n:3}],'D3 P05':[{m:'cine_ve_roto',n:2},{m:'cine_ve_roto',n:3}],
+'E1 P01':[{m:'cine_ar_luces',n:1}],'E1 P02':[{m:'cine_ar_luces',n:2},{m:'cine_ar_luces',n:2}],'E1 P03':[{m:'cine_ar_luces',n:3}],
+'E1 P04a':[{m:'cine_en_cuarentena',n:2,s:.3,dura:3200}],'E1 P04b':[{m:'cine_hu_ojorojo',n:2,s:.3,dura:3200}],'E1 P04c':[{m:'cine_lv_canto',n:2,s:.3,dura:3200}],'E1 P04d':[{m:'cine_di_comprador',n:2,s:.3}],
+'E1 P05':[{m:'cine_ar_luces',n:3}],'E1 P06a':[{m:'cine_ar_luces',n:2}],'E1 P06b':[{m:'cine_en_cuarentena',n:2,s:.3}],'E1 P06c':[{m:'cine_ve_archivo',n:2}],'E1 P07':[{m:'cine_hu_contraluz',n:3,s:.3}],
+'E1 P08':[{m:'cine_ar_luces',n:3,s:.3,e:.01,fx:[[0,'cnGolpe'],[.02,'fx_golpe_titulo']]}],
+'E2 P01':[{m:'cine_se_guardian',n:2}],'E2 P02':[{m:'cine_ar_rendija',n:1},{m:'cine_ar_rendija',n:2}],'E2 P03':[{m:'cine_ar_rendija',n:2},{m:'cine_ar_rendija',n:3},{m:'cine_ar_rendija',n:2}],'E2 P04':[{m:'cine_ar_rendija',n:2},{m:'cine_ar_rendija',n:3}],
+'E3 P01':[{m:'cine_ar_cruzar',n:1},{m:'cine_ar_cruzar',n:1,dura:2400}],'E3 P02':[{m:'cine_ar_cruzar',n:2,dura:2200}],'E3 P03':[{m:'cine_ar_cruzar',n:3}],'E3 P04':[{m:'cine_ar_cruzar',n:3,dura:3000}],'E3 P05':[{m:'cine_ar_cruzar',n:2}],
+'E4 P01':[{m:'cine_se_llave',n:2,fx:[[2.1,'fx_llave',.9],[2.4,'golpeMetal']],ton:[[0,0],[2.4,1]],dura:4400}],
+'E4 P02':[{m:'cine_se_hojas',n:1,s:.3,e:.02,fx:[[.05,'puertaLejos'],[.3,'fx_puerta',.8]],dura:4600},{m:'cine_se_sellada',n:3,s:.12,e:.01,fx:[[0,'cnCampana'],[.02,'golpeMetal']],dura:5200}],
+'E4 P03':[{m:'cine_se_gemas',n:3,dura:3600},{m:'cine_se_gemas',n:3,ton:[[.25,0]],dura:2800},
+{m:'cine_se_gemas',n:3,fx:[[.4,'click'],[.4,'fx_gema_apaga',.8],[1.9,'click'],[1.9,'fx_gema_apaga',.8]],ton:[[.4,0],[1.9,1]],y:[[.4,{n:2}],[1.9,{n:1}]],dura:3400},{m:'cine_se_gemas',n:1,fx:[[.7,'click'],[.7,'fx_gema_apaga',.9]],ton:[[.7,0]],y:[[.7,{n:0}]],dura:3000}],
+'E4 P04':[{m:'cine_se_guardian',n:3,fx:[[1.4,'fx_guardian',.9],[1.5,'golpeMetal']],ton:[[1.5,1]],dura:6000}],
+'E4 P05':[{m:'cine_se_negro',n:2,fx:[[.1,'fx_anillos_paran']],ton:[[.1,0]],dura:9000}],
+'E5 P01':[{m:'cine_di_diario',n:1},{m:'cine_di_diario',n:2,ton:[[.1,0]]},{m:'cine_di_diario',n:2}],
+'E5 P02':[{m:'cine_di_comprador',n:1,fx:[[.25,'click'],[.25,'fx_radio',.4]],ton:[[.8,0]]},{m:'cine_di_comprador',n:2,fx:[[8.2,'click'],[8.2,'fx_holo_off',.6]]}],
+'E5 P03':[{m:'cine_di_final',n:3,s:.25,e:.01,fx:[[0,'cnGolpe'],[.02,'fx_golpe_titulo']]}]};
+const partituraDe=v=>{const L=PARTITURA[v.k.replace('+','')];return L?L[Math.min(v.n0||0,L.length-1)]:null};
 const grabadosDe=k=>(PARTITURA[k]||[]).flatMap(q=>(q.fx||[]).map(f=>f[1])).filter(n=>/^fx_/.test(n));
 let RELOJ_CINE=[];
 function callaPartitura(){for(const r of RELOJ_CINE)clearTimeout(r);RELOJ_CINE=[]}
-function musicaCine(q){if(q.n!=null)MUS.intForzado=q.n;MUS.corteForzado=q.c||null;if(q.m&&(q.m!==MUS.forzado||q.otra)){MUS.fund={sale:q.s??.2,espera:q.h||0,entra:q.e??.05};MUS.forzado=q.m;if(q.otra&&MUS.id===q.m)ponMusica(q.m,true)}
-musicaSegunEscena();MUS.fund=null;const ch=MUS.canal;if(ch){const N=[ch.seco,ch.rev,ch.eco];ch.base=ch.base||N.map(n=>n.gain.value);N.forEach((n,i)=>n.gain.setTargetAtTime(ch.base[i]*(q.v??1),AC.currentTime,.12))}
-if(AC&&AC.state==='running')planificar(AC.currentTime+.3)}
+function musicaCine(q){const n0=MUS.intForzado;if(q.n!=null)MUS.intForzado=q.n;const otra=q.m&&(q.m!==MUS.forzado||q.otra);if(otra){MUS.fund={sale:q.s??.45,espera:0,entra:q.e??.12};MUS.forzado=q.m;if(q.otra&&MUS.id===q.m)ponMusica(q.m,true)}
+musicaSegunEscena();MUS.fund=null;if(!otra&&MUS.intForzado!==n0)replanea();if(AC&&AC.state==='running')planificar(AC.currentTime+adelanto())}
+function abreMusicaCine(v){const q=partituraDe(v);MUS.intForzado=q.n;MUS.forzado=null;musicaCine({m:q.m,n:q.n,e:.25})}
 function tocaPartitura(q,v,K){callaPartitura();const en=(s,f)=>{const r=setTimeout(()=>{if(K.vivo())try{f()}catch(e){console.error('partitura',v.k,e)}},s*1000);if(s>.15)RELOJ_CINE.push(r)};
-musicaCine(q);for(const[s,k]of q.y||[])en(s,()=>musicaCine({c:q.c,v:q.v,...k}));for(const[s,n,vo]of q.fx||[])en(s,()=>K.efecto(n,vo));for(const[s,i]of q.ton||[])en(s,()=>v.ton[i]&&v.ton[i][1]())}
+musicaCine(q);for(const[s,k]of q.y||[])en(s,()=>musicaCine(k));if(!q.fx)K.deSerie(v,en,!q.ton);for(const[s,n,vo]of q.fx||[])en(s,()=>K.efecto(n,vo));for(const[s,i]of q.ton||[])en(s,()=>v.ton[i]&&v.ton[i][1]())}
 ;
 (()=>{
 const FW=640,FH=278;
@@ -3935,7 +4006,7 @@ L2.forEach(([X,Y],i)=>{if(i>av+1)return;const u=i>av?av-(i-1):1,px=i?L2[i-1]:L2[
 if(o.mapa){const pts=[[-.3,-.5,.1],[.2,-.2,-.3],[-.1,.2,.3],[.35,.5,.1],[-.35,.7,-.2],[.05,.95,.2],[.3,-.6,.2],[-.2,-.1,-.3]].map(([X,Y,Z])=>{const c=Math.cos(ang*.6),s2=Math.sin(ang*.6);return[cx+(X*c-Z*s2)*rad,cy+Y*rad]});
 g.globalAlpha=.75*o.mapa;g.strokeStyle='#eafcff';g.lineWidth=.5;g.beginPath();pts.slice(0,6).forEach(([X,Y],i)=>i?g.lineTo(X,Y):g.moveTo(X,Y));g.moveTo(pts[6][0],pts[6][1]);g.lineTo(pts[1][0],pts[1][1]);g.lineTo(pts[7][0],pts[7][1]);g.stroke();g.fillStyle='#ffffff';for(const[X,Y]of pts)g.fillRect(X-.67,Y-.67,1.34,1.34);g.globalAlpha=1}}
 function cinematicaA1(cb,opc={}){
-audio();const cap=P.cap.id,CAP=CAPITANES[cap],fem=!!CAP.fem,TR0=P.trip[0]||{id:'brask',n:TRIPS.brask.n},TR1=P.trip[1]||TR0,tA=TR0.id,tB=TR1.id,vozT=id=>['rook','ondo','ixa','brask'].includes(id)?id:'brask';
+audio();if(AC&&AC.state==='running')planificar(AC.currentTime+6.5);const cap=P.cap.id,CAP=CAPITANES[cap],fem=!!CAP.fem,TR0=P.trip[0]||{id:'brask',n:TRIPS.brask.n},TR1=P.trip[1]||TR0,tA=TR0.id,tB=TR1.id,vozT=id=>['rook','ondo','ixa','brask'].includes(id)?id:'brask';
 const[c,x]=cv2(W,H);c.className='cine-trans';JUEGO.appendChild(c);const escPrev=escena;escena='transicion';
 const[F,f]=cv2(FW,FH),[L,l]=cv2(FW,FH);
 const btn=document.createElement('button');btn.className='sec saltar-cine';btn.textContent='Saltar ▸';if(opc.barra)btn.style.top='calc(1.2cqw + 40px)';JUEGO.appendChild(btn);
@@ -4190,7 +4261,7 @@ const TEMA0=DEF&&DEF.mus!==undefined?DEF.mus:DEF?temaPeli(opc.peli):'prologo';
 let vivo=1,iP=Math.max(0,LISTA.indexOf(PLANOS[opc.plano||0])),t0=0,activas=[],sonados={},pausaT=opc.t;
 const volM=k=>{if(BUS)BUS.mus.gain.setTargetAtTime(volMus()*VM*k,AC.currentTime,.08)};
 const parar=()=>{for(const s of activas)try{s.parar()}catch(e){}activas=[];volM(1)};
-const cerrar=salt=>{if(!vivo)return;vivo=0;parar();ponAmb(null);callaFx();callaPartitura();MUS.forzado=MUS.corteForzado=null;AMB.forzado=null;if(BUS)volumenes();c.remove();btn.remove();removeEventListener('keydown',tecla);escena=escPrev;cb&&cb(salt===true)};
+const cerrar=salt=>{if(!vivo)return;vivo=0;parar();ponAmb(null);callaFx();callaPartitura();MUS.forzado=null;AMB.forzado=null;if(BUS)volumenes();c.remove();btn.remove();removeEventListener('keydown',tecla);escena=escPrev;cb&&cb(salt===true)};
 const dv=(n,o)=>(VOCES[n]&&VOCES[n].dur)||(o&&o.d)||Math.max(1.6,textoDe(n).length*.062);
 
 const encadena=()=>{if(DEF)for(const p of LISTA){let k=1,ant=null;for(const v of p.voces){if(v[3]&&(v[3].cola||v[3].sub===0))continue;const d=dv(v[0],v[3]);
@@ -4205,11 +4276,11 @@ const tramaN=n=>TRAMAS[n]||(TRAMAS[n]=(()=>{const c2=document.createElement('can
 const siguiente=()=>{parar();if(transDe(LISTA[iP+1])==='tramado'){snap.drawImage(F,0,0);haySnap=1}else haySnap=0;iP++;if(iP>=LISTA.length){cerrar();return}entra()};
 const tecla=e=>{if(e.key==='Escape'){e.preventDefault();cerrar(true)}else if([' ','Enter'].includes(e.key)){e.preventDefault();siguiente()}};
 if(!opc.video&&opc.t==null&&opc.plano==null&&typeof leeComic==='function'){let CM=null;const cierraC=salt=>cerrar(salt);btn.addEventListener('click',e=>{e.stopPropagation();window.CMC&&window.CMC.fin?window.CMC.fin(true):cerrar(true)});btn.textContent='Saltar';
-const PELI=(opc.peli||'a1').toUpperCase();[...new Set([...sndNec,...LISTA.flatMap(p=>grabadosDe(cmcId(PELI,p)))])].forEach(cargaSnd);MUS.forzado=PARTITURA[cmcId(PELI,LISTA[0])]?'cine_silencio':TEMA0;MUS.intForzado=0;
+const PELI=(opc.peli||'a1').toUpperCase();[...new Set([...sndNec,...LISTA.flatMap(p=>grabadosDe(cmcId(PELI,p)))])].forEach(cargaSnd);AMB.forzado=DEF?DEF.amb||'nada':'pirata';if(BUS)volumenes();
 const efecto=(n,vo)=>{if(n==='ruidoTV'){for(let k=0;k<6;k++)nota(2000+Math.random()*4000,k*.05,.12,.03,'sawtooth')}else if(/^fx_/.test(n))fxSnd(n,vo);else sfx(n,null,vo?{v:vo}:undefined)};
-AMB.forzado=DEF?DEF.amb||'nada':'pirata';if(BUS)volumenes();
-return leeComic({c,x,F,f,FW,FH,LISTA,textoDe,cap,fem,opc,QUIEN,JU:JUEGO,alarma,peli:PELI,callado:v=>{MUDO=v},cerrar:cierraC,suena(v){const p=v.p,q=partituraDe(v);ponAmb(ambDe(p));if(q){tocaPartitura(q,v,{vivo:()=>vivo,efecto});return}
-callaPartitura();MUS.corteForzado=null;MUS.intForzado=p.musica;if(p.tema!==undefined||TEMA0!==MUS.forzado)MUS.forzado=p.tema!==undefined?p.tema:TEMA0;v.son.slice(0,3).forEach(([,n,vo],i)=>setTimeout(()=>{if(vivo)efecto(n,vo)},i*260));v.ton.slice(0,2).forEach(([,fn],i)=>setTimeout(()=>{if(vivo)try{fn()}catch(e){}},120+i*500));if(v.alarma)sfx('alarma')}})}
+const deSerie=(v,en,conTon)=>{v.son.slice(0,3).forEach(([,n,vo],i)=>en(i*.26,()=>efecto(n,vo)));if(conTon)v.ton.slice(0,2).forEach(([,fn],i)=>en(.12+i*.5,fn));if(v.alarma)sfx('alarma')};
+const lee=leeComic({c,x,F,f,FW,FH,LISTA,textoDe,cap,fem,opc,QUIEN,JU:JUEGO,alarma,peli:PELI,callado:v=>{MUDO=v},cerrar:cierraC,suena(v){ponAmb(ambDe(v.p));tocaPartitura(partituraDe(v)||{},v,{vivo:()=>vivo,efecto,deSerie})}});
+abreMusicaCine(CMC.PG[0][0]);return lee}
 c.addEventListener('pointerdown',siguiente);btn.addEventListener('click',e=>{e.stopPropagation();cerrar(true)});addEventListener('keydown',tecla);
 window.A1cerrar=cerrar;window.A1snd=()=>({amb:ambA&&ambA.n,cargados:Object.keys(SND).length,nec:sndNec.length,faltan:sndNec.filter(n=>!SND[n]),fx:fxVivos.length});window.A1ir=(p,t)=>{parar();iP=Math.max(0,LISTA.indexOf(PLANOS[p]));pausaT=t;alarma.on=0;entra()};window.A1A=A;window.A1irL=(i,t)=>{parar();iP=i;pausaT=t;alarma.on=0;entra()};window.A1dur=LISTA.map(p=>[p.n,p.dur]);window.A1F=c;
 let rafP=0;const pide=()=>{if(!rafP){rafP=1;requestAnimationFrame(()=>{rafP=0;cuadro()})}};window.A1cuadro=()=>cuadro();

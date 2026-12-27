@@ -83,7 +83,7 @@ function hayHueco(c){const t=AC.currentTime,K=CAT[c];for(let i=VOCES.length-1;i>
  if(VOCES.length>=maxVoces()){let peor=null;for(const q of VOCES)if(!peor||q.p<peor.p)peor=q;if(peor.p>K.p)return K.p>=INTOCABLE;callaVoz(peor);VOCES.splice(VOCES.indexOf(peor),1)}
  return true}
 /* cuánta pelea hay: con muchas voces a la vez la música cede hasta 3 dB (lo llama musicaSegunEscena en cada cuadro) */
-let cedida=0;function cedeMusica(){if(!BUS)return;const t=AC.currentTime;let n=0;for(const q of VOCES)if(q.fin>t&&q.p>=1)n++;const db=Math.min(3,Math.max(0,n-5)*.5);if(Math.abs(db-cedida)>=.5){cedida=db;BUS.musDen.gain.setTargetAtTime(Math.pow(10,-db/20),t,db?.12:.5)}}
+let cedida=0;function cedeMusica(){if(!BUS)return;const t=AC.currentTime;let n=0;for(const q of VOCES)if(q.fin>t&&q.p>=1)n++;const db=ESCENAS_CINE[MUS.id]?0:Math.min(3,Math.max(0,n-5)*.5);if(Math.abs(db-cedida)>=.5){cedida=db;BUS.musDen.gain.setTargetAtTime(Math.pow(10,-db/20),t,db?.12:.5)}}
 
 /* ---------- piezas ---------- */
 const var1=(k=.06)=>1+(Math.random()-.5)*k;
@@ -135,7 +135,7 @@ function tocaEf(k,x,o={},T=AC.currentTime+.006){const E=SFX[k],K=CAT[E.c],g=AC.c
  else{TONO=(1+(Math.random()-.5)*2*az)*(o.tono||1)*(ev?.84:1)*(E.c==='botin'?racha():1);BRILLO=1+(Math.random()-.5)*(az?.24:0);
  try{E.f(g,t,variante(k,E.var||4),o);if(ev)cuerpoEv(g,t)}finally{TONO=BRILLO=1}}
  const dur=E.d||.35;VOCES.push({k,c:E.c,p:K.p,fin:t+dur,g});
- if(K.baja&&!E.quieto){const[m,ac,am,s]=K.baja,mant=(E.mant??s)+(t-T);agacha(BUS.musD,m,mant);if(ac)agacha(BUS.accion,ac,mant);if(am&&BUS.ambD)agacha(BUS.ambD,am,mant)}
+ /* en las películas la música no se aparta: ahí manda ella */if(K.baja&&!E.quieto&&!ESCENAS_CINE[MUS.id]){const[m,ac,am,s]=K.baja,mant=(E.mant??s)+(t-T);agacha(BUS.musD,m,mant);if(ac)agacha(BUS.accion,ac,mant);if(am&&BUS.ambD)agacha(BUS.ambD,am,mant)}
  setTimeout(()=>{for(const q of nodos)try{q.disconnect()}catch(e){}},(t-AC.currentTime+dur+1.2)*1000)}
 /* familia de un enemigo para elegir cómo suena al golpearlo y al caer: B bicho o carne de monstruo, V cristal, M metal y H persona */
 const FAM_SON={};for(const[f,L]of[['B','bug larva nodriza reina escarcha escupidor excavador zangano ariete portaesporas brote tejedora nido langosta sacoesp colmenaflot nidosup hiladora zumbadora gusano colmenamadre corazoncolmena remora cria polipo pez anciano'],

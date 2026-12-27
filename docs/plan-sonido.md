@@ -195,21 +195,22 @@ Cada escenario dibujado tiene su lugar sonoro, y el papel suena a papel. La pág
 - Prueba: ningún escenario de ninguna campaña cae en el desierto por defecto, y los 15 escenarios especiales tienen el suyo.
 - Prueba: al leer una película suenan viñeta, texto y página, con su tema y sin el ambiente del juego debajo.
 
-### Partituras de película (0.75.0)
-Las películas se leen, no se ven: quien manda en el tiempo es el lector. Por eso una película con partitura no lleva un tema de fondo, sino que **cada viñeta dice qué suena al aparecer** (`js/cine-musica.js`):
-- **Secciones** (`ESCENAS_CINE`): trozos de música cortos que entran en el acto, sin esperar al compás, y se repiten mientras el lector no pase. Cada una trae su nivel buscado (`db`), que mide `nivelar.js`.
+### Partituras de película (0.75.0 y 0.76.0)
+Las películas se leen, no se ven: quien manda en el tiempo es el lector. Por eso ninguna lleva un tema de fondo, sino que **cada viñeta dice qué suena al aparecer** (`js/cine-musica.js`). Están las quince (y el epílogo):
+- **Secciones** (`ESCENAS_CINE`, 35): trozos de música de 14 a 27 segundos que dan vueltas sin fin. Entran en el acto, sin esperar al compás.
 - **Golpes musicales** (`cnCartel`, `cnCampana`…): son efectos y se nivelan con los demás.
 - **La tabla** (`PARTITURA`): plano → qué sección, con cuánta intensidad, qué efectos y en qué segundo, y cuánto se queda la viñeta antes de pasar sola.
 
-El hilo es el motivo del Leviatán. **La huida (A1):** los piratas lo cantan en la taberna, vuelve de puntillas en el pasillo y misterioso ante la carta, hace de persecución y acaba de frente en «A contraluz». Hay silencio antes de la cerradura, de la alarma y de la voz de Ojo Rojo. **Sellar (E4):** el bajo sube y se para un semitono antes, y lo que falta lo pone la campana; con cada gema se va una voz; el diario trae el motivo en mayor. El epílogo (E5) vale también para «Cruzar».
+**La música no se calla nunca** (decisión de Nacho, 27-12-2026: nada de silencios ni bajones, aunque sean a propósito). Cómo se consigue:
+- cada sección lleva un colchón de acordes en el registro medio, que da cualquier altavoz, y cada acorde pisa el final del anterior;
+- el nivel se mide una vez por intensidad (`NIVEL_ESC`): con menos instrumentos no suena más floja;
+- lo anterior tarda en irse más de lo que lo nuevo tarda en entrar, y ya suena mientras se dibuja la primera página;
+- los efectos no apartan la música;
+- **se encarga con 6,5 segundos de adelanto mientras se dibujan las viñetas** (`adelanto`). Antes eran 0,3, y dibujar una viñeta ocupa el navegador hasta un segundo en un ordenador y hasta cinco en un móvil: la música se cortaba. Si cambia la intensidad, lo encargado se retira y se rehace desde el siguiente pulso (`replanea`).
 
-| Volumen percibido (LUFS) | Antes | Ahora |
-|---|---|---|
-| Prólogo, todo / solo música | −19,5 / −20,5 | −18,9 / −21,2 |
-| Sellar, todo / solo música | −20,2 / −28,0 | −19,4 / −21,6 |
-| Un combate / un jefe | −18,3 / −16,1 | igual |
+El hilo es el motivo del Leviatán. En el prólogo los piratas lo cantan en la taberna, vuelve de puntillas en el pasillo y misterioso ante la carta, hace de persecución y acaba de frente. En «Sellar» el bajo sube y se para un semitono antes, y lo que falta lo pone la campana; con cada gema se va una voz. Las demás conservan la melodía que ya tenían, con orquesta nueva: la ballena, una canción de trabajo para los balleneros, el zumbido de la colmena, una caja de música para la colonia y el tambor de la Armada.
 
-En el prólogo el problema no era el volumen: de la viñeta 2 a la 12 sonaba lo mismo. Las otras catorce siguen con su tema de fondo, 3 dB más alto que antes. **Queda** que Nacho las oiga y decida si se hacen las demás.
+**Medido** con `musica-cine.js`, segundo a segundo y solo la música: en ninguna película baja más de unos 7 dB de su nivel, ni 5 por un altavoz pequeño. La mezcla entera queda entre −18,6 y −16,6 LUFS (un combate, −18,3; un jefe, −16,1).
 
 ---
 
@@ -255,7 +256,8 @@ La mesa del capitán: papel, sellos y monedas. Lo que se gana sube; lo que se pi
 ## Cómo se toca
 - Cambiar un efecto: su receta en `js/efectos.js` y luego `node herramientas/sonido/nivelar.js --solo efectos`.
 - Cambiar una melodía: `MELOS` (mapas y ganchos), `ESTRIB`, `JEFES_MUS` o `FINALES_MUS` en `js/musica.js`, y `--solo musica`.
-- Cambiar la música de una película: su sección o su fila en `js/cine-musica.js`, y `--solo musica` (o `efectos`, si es un golpe `cn…`).
+- Cambiar la música de una película: su sección o su fila en `js/cine-musica.js`, y `--solo escenas` (o `efectos`, si es un golpe `cn…`).
+- Saber si se calla en algún sitio: `node herramientas/sonido/musica-cine.js` (todas, un minuto) o `… b1,e4`.
 - Grabar una película con sus viñetas: `node herramientas/sonido/grabar-cine.js a1 salida.mp4`. Dice a qué nivel suena cada una.
 - Grabar una pelea para oírla: `node herramientas/sonido/grabar.js pelea.wav leviatan jefe 3 40`.
 

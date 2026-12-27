@@ -51,7 +51,7 @@ async function cmcVineta(K,v){const p=v.p,A=v.A;if(!p._pre){p._pre=1;try{p.pre&&
  const suyo=q=>q[0]>=v.ini-.01&&(v.ult||q[0]<=v.t+.4);v.son=(p.son||[]).filter(suyo);v.ton=(p.ton||[]).filter(suyo);if(A.oye){const o=K.LISTA.find(q=>q.n.includes(A.oye));if(o){v.son=[...(o.son||[]),...v.son];v.ton=[...(o.ton||[]),...v.ton]}}v.lista=1}
 /* el reproductor. K: piezas de la película · devuelve los nombres de los planos */
 let CALLADO_CMC=0;/* las comprobaciones automáticas lo ponen a 1 */
-function leeComic(K){const{c,x,JU}=K,PG=cmcPaginas(K),capa=document.createElement('div');capa.className='cmc';JU.appendChild(capa);
+function leeComic(K){window.CMC_LISTO=0;const{c,x,JU}=K,PG=cmcPaginas(K),capa=document.createElement('div');capa.className='cmc';JU.appendChild(capa);
  let pag=0,vin=-1,vivo=1,anim=null,tm=0,fase='carga',raf=0,puestos=[];const base=document.createElement('canvas');base.width=W*R;base.height=H*R;const b=base.getContext('2d');b.setTransform(R,0,0,R,0,0);
  const pie=document.createElement('div');pie.className='cmc-pie';capa.appendChild(pie);const zona=document.createElement('div');zona.className='cmc-txt';capa.appendChild(zona);
  const mar=document.createElement('div');mar.className='cmc-mar';capa.appendChild(mar);const marcas=()=>{mar.innerHTML=PG.map((_,i)=>`<i${i<=pag?' class="on"':''}></i>`).join('')};
