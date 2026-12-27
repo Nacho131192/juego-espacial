@@ -1,5 +1,5 @@
 /* Generado por herramientas/juntar.js a partir de juego/js y juego/css. No se edita a mano. */
-const VERSION='0.77.0';
+const VERSION='0.77.1';
 const IDIOMA='en',LOCAL='en-US';
 ;
 const OUT='#0f0e16';
@@ -1342,7 +1342,7 @@ franco:{k:'franco',vida:9,vel:30,dano:7,xp:2,ia:'franco',r:12,cd:3.4,dist:220},g
 bombardero:{k:'bombardero',vida:70,vel:26,dano:3,xp:5,ia:'bombardero',r:30,nave:1,cd:1.5},reparador:{k:'reparador',vida:18,vel:58,dano:0,xp:3,ia:'reparador',r:16,nave:1,cd:1.7,dist:70},
 escupidor:{k:'escupidor',vida:9,vel:34,dano:3,xp:2,ia:'escupidor',r:13,cd:2.5,dist:140},excavador:{k:'excavador',vida:18,vel:44,dano:6,xp:2,ia:'excavador',r:13},
 mina:{k:'mina',vida:3,vel:0,dano:7,xp:0,ia:'mina',r:6,fija:1},
-brasa:{k:'brasa',vida:370,vel:30,dano:8,xp:20,ia:'jefe_brasa',r:22,jefe:1,lug:1,n:'MOTHER EMBER, LIEUTENANT'},
+brasa:{k:'brasa',vida:409,vel:30,dano:8,xp:20,ia:'jefe_brasa',r:22,jefe:1,lug:1,n:'MOTHER EMBER, LIEUTENANT'},
 escarcha:{k:'escarcha',vida:820,vel:20,dano:6,xp:20,ia:'jefe_escarcha',r:26,jefe:1,lug:1,n:'RIME, THE MOTHER OF THE VEIL'},
 centinela:{k:'centinela',vida:620,vel:30,dano:11,xp:20,ia:'jefe_centinela',r:33,jefe:1,lug:1,nave:1,n:'SENTINEL CORVETTE'},
 ojo:{k:'ojo',vida:500,vel:38,dano:6,xp:30,ia:'jefe_ojo',r:26,jefe:1,n:'RED EYE, PIRATE KING'},

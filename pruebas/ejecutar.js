@@ -22,7 +22,7 @@ const esperar=ms=>new Promise(r=>setTimeout(r,ms));
 function afirmar(cond,msg){if(!cond)throw new Error(msg)}
 /* el juego servido como en la web, para lo que abriendo el archivo suelto no va igual (instalarse, recargar con la partida guardada) */
 async function servir(){const fs=require('fs'),RAIZJ=path.join(__dirname,'..','juego'),TIPO={html:'text/html',js:'text/javascript',css:'text/css',png:'image/png',webp:'image/webp',woff2:'font/woff2',mp3:'audio/mpeg',webmanifest:'application/manifest+json'};
- const sv=require('http').createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]);if(f==='/juego/')f='/juego/index.html';const a=path.join(RAIZJ,f.replace(/^\/juego\//,''));fs.readFile(a,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':TIPO[a.split('.').pop()]||'application/octet-stream'});r.end(d)})});await new Promise(k=>sv.listen(0,'127.0.0.1',k));
+ const sv=require('http').createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]);if(f==='/juego/')f='/juego/index.html';const a=path.join(RAIZJ,f.replace(/^\/juego\//,''));fs.readFile(a,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':TIPO[a.split('.').pop()]||'application/octet-stream'});r.end(d)})});await new Promise(k=>sv.listen(0,'127.0.0.1',k));sv.unref();
  return{url:`http://127.0.0.1:${sv.address().port}/juego/`,cierra:()=>sv.close()}}
 async function abrir(b,ctxOpc={viewport:{width:1280,height:720}},url=URL_JUEGO){const ctx=await b.newContext(ctxOpc),p=await ctx.newPage(),errores=[];
  p.on('pageerror',e=>errores.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::ERR|^Access to font at 'file:/.test(m.text()))errores.push(m.text())});
@@ -40,6 +40,9 @@ async function abrir(b,ctxOpc={viewport:{width:1280,height:720}},url=URL_JUEGO){
      como haría él y repite el paso, que se fue en abrir la ficha (si no, una prueba que cuenta con un solo paso lo pierde) */
   let r=paso0(dt);if(typeof FICHA!=='undefined'&&FICHA){FICHA.cerrar();r=paso0(dt)}return r}});
  p.errores=errores;p.cerrar=()=>ctx.close();ULTIMA=p;return p}
+/* para las pruebas que recargan y esperan encontrar lo guardado: abriendo el archivo suelto, con el equipo cargado, el navegador a veces recarga sin
+   leerlo (5 de cada 100; servido, como lo tienen los jugadores, 0 de 148) */
+async function abrirWeb(b){const sv=await servir(),p=await abrir(b,{viewport:{width:1280,height:720},serviceWorkers:'block'},sv.url),cie=p.cerrar;p.cerrar=async()=>{await cie();sv.cierra()};return p}
 const sinConsejos=p=>p.evaluate(()=>{OPC.consejos=false;document.querySelectorAll('[data-k="no"]').forEach(e=>e.click())});
 async function partida(p,cap='varo',nave='mula'){await p.evaluate(([c,n])=>{OPC.consejos=false;LEG.prologo=1;nuevaPartida(c,n,{});prepararPartida();irMapa()},[cap,nave]);await sinConsejos(p)}
 /* gana el combate en curso: acaba con los enemigos y el tiempo de cada oleada hasta que salen los resultados */
@@ -113,7 +116,7 @@ const PRUEBAS={
   await p.click('[data-a="op"][data-v="1"]');await esperar(300);afirmar(await p.evaluate(()=>LEG.arcos.nera.fin===2&&!eventoArcoOk({cap:'nera'})),'la decisión del arco no se guarda');
   await p.evaluate(()=>{cerrarModales();P=null;irBitacora('hist')});await esperar(300);await p.click('[data-a="arco"][data-v="nera:2"]');await esperar(400);
   afirmar(await p.$('.charla'),'el repaso del capítulo no se abre');await p.click('.charla [data-c="saltar"]');await esperar(200);return p},
- 'guardado: la partida se recupera al recargar':async b=>{const p=await abrir(b);await partida(p);await p.evaluate(()=>{P.rec.cr=777;guardar()});await p.reload();await p.waitForSelector('[data-a="cont"]');
+ 'guardado: la partida se recupera al recargar':async b=>{const p=await abrirWeb(b);await partida(p);await p.evaluate(()=>{P.rec.cr=777;guardar()});await p.reload();await p.waitForSelector('[data-a="cont"]');
   await p.click('[data-a="cont"]');await esperar(400);afirmar(await p.evaluate(()=>P&&P.rec.cr===777),'no se recuperó la partida');return p},
  'combate de abordaje: se gana y salen los resultados':async b=>{const p=await abrir(b);await partida(p);await p.evaluate(()=>{window.__sinTerreno=0});await combatir(p,"combateDe('mercante',1)");afirmar(await ganar(p)==='resultado','el abordaje no terminó');return p},
  'combate espacial: se gana y la nave gira':async b=>{const p=await abrir(b);await partida(p);await combatir(p,"combateDe('pecio',1)");
@@ -473,7 +476,7 @@ const PRUEBAS={
   afirmar(r.fac==='prueba','cfg.interior no cambia el interior');
   afirmar(r.sinErrorEstilo99===true,'un estilo de espacio sin definir rompe: '+r.sinErrorEstilo99);
   await p.evaluate(()=>{C=null});return p},
- 'campaña del Enjambre: la cara del Zumbido se elige y la marea infesta y se limpia':async b=>{const p=await abrir(b);
+ 'campaña del Enjambre: la cara del Zumbido se elige y la marea infesta y se limpia':async b=>{const p=await abrirWeb(b);
   await p.evaluate(()=>{LEG.ganadas={ojorojo:1};LEG.prologo=1;OPC.consejos=false;OPC.dialogos=false;guardarLegado();irNueva(0)});await esperar(300);
   await p.click('[data-a="cara"][data-v="1"]');await esperar(200);const cara=!(await p.isDisabled('[data-a="sig"]'));
   await p.evaluate(()=>{selCap='varo';selNave='mula';zarparCon({})});await esperar(500);await sinConsejos(p);await p.evaluate(()=>cerrarModales());
@@ -499,7 +502,7 @@ const PRUEBAS={
   const antes=await p.evaluate(()=>{guardar();return P.mapa.nodos.filter(n=>n.infestado).length});await p.reload();await p.waitForSelector('[data-a="cont"]');await p.click('[data-a="cont"]');await esperar(400);
   r.trasRecargar=await p.evaluate(()=>P.mapa.nodos.filter(n=>n.infestado).length);
   afirmar(r.trasRecargar===antes&&antes>0,'los destinos infestados no sobreviven a recargar');return p},
- 'campaña del Enjambre: colonias que se defienden, se pierden y se entregan':async b=>{const p=await abrir(b);
+ 'campaña del Enjambre: colonias que se defienden, se pierden y se entregan':async b=>{const p=await abrirWeb(b);
   await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'enjambre'});prepararPartida();irMapa()});await sinConsejos(p);
   let r=await p.evaluate(()=>{const L=P.mapa.nodos.filter(n=>n.tipo==='colonia');return{colonias:L.length,columnasDistintas:new Set(L.map(n=>n.col)).size===L.length,antes:colonos(),m0:P.amenaza}});
   /* defender una colonia: combate con la lanzadera y su cuenta atrás */
@@ -589,7 +592,7 @@ const PRUEBAS={
   afirmar(r.armasEnTienda,'las armas del Enjambre no salen en la campaña (o salen fuera de ella)');
   afirmar(r.escenas.every(Boolean),'faltan escenas del sector 1');
   afirmar(est==='resultado','el sector 1 no termina');return p},
- 'campaña del Enjambre: oscuridad en las galerías y rutas ocultas':async b=>{const p=await abrir(b);
+ 'campaña del Enjambre: oscuridad en las galerías y rutas ocultas':async b=>{const p=await abrirWeb(b);
   await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'enjambre'});prepararPartida();P.sector=2;P.mapa=generarSector(2);P.nodo=P.mapa.inicio;ICONOS_MAPA=null;irMapa()});await sinConsejos(p);
   let r=await p.evaluate(()=>{const M=P.mapa,ocultas=M.enl.filter(l=>l[4]&&l[4].oculta),lejos=ocultas.filter(l=>l[0]!==P.nodo&&l[1]!==P.nodo&&!rutaOk(l));
    const camino=()=>{const vis=new Set([M.inicio]),q=[M.inicio];while(q.length){const a=q.shift();if(a===M.jefe)return true;for(const l of M.enl)if(l[0]===a&&(!l[4]||!l[4].oculta)&&!vis.has(l[1])){vis.add(l[1]);q.push(l[1])}}return false};
@@ -635,7 +638,7 @@ const PRUEBAS={
   afirmar(r.fasesGusano.join()==='1,2,3','el Gusano no pasa por sus fases: '+r.fasesGusano.join());
   afirmar(r.co2Dobla&&r.co3Larva,'la sinergia Colmena no hace lo suyo: '+JSON.stringify(r));
   afirmar(est==='resultado','el sector 2 no termina');return p},
- 'campaña del Enjambre: el latido abre y cierra rutas':async b=>{const p=await abrir(b);
+ 'campaña del Enjambre: el latido abre y cierra rutas':async b=>{const p=await abrirWeb(b);
   await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'enjambre'});prepararPartida();P.sector=3;P.mapa=generarSector(3);P.nodo=P.mapa.inicio;ICONOS_MAPA=null;irMapa()});await sinConsejos(p);
   const r=await p.evaluate(()=>{const M=P.mapa,cerradas=()=>M.enl.filter(l=>l[4]&&l[4].cerrada),v={siempreHaySalida:true,caminoAlJefe:true};
    const salta=()=>{const vs=vecinos(P.nodo);if(!vs.length){v.siempreHaySalida=false;return}saltar(vs.sort(()=>Math.random()-.5)[0]);P.pendiente=null;if(P.nodo!==M.jefe){if(!vecinos(P.nodo).length)v.siempreHaySalida=false;if(!llegaAlJefe(M,P.nodo))v.caminoAlJefe=false}};
@@ -693,7 +696,7 @@ const PRUEBAS={
   afirmar(r.lineaEco,'el final no cambia al llevar el fragmento del Eco');
   afirmar(r.semillaBloqueada&&r.semillaTrasGanar&&r.estilo==='enjambre','la Semilla no respeta su requisito: '+JSON.stringify(r));
   afirmar(r.semillaCura===2,'la Semilla no se regenera al saltar: '+JSON.stringify(r));return p},
- 'campaña del Velo: la cara del Reflejo, la niebla y el saqueo':async b=>{const p=await abrir(b);
+ 'campaña del Velo: la cara del Reflejo, la niebla y el saqueo':async b=>{const p=await abrirWeb(b);
   await p.evaluate(()=>{LEG.ganadas={ojorojo:1};LEG.prologo=1;OPC.consejos=false;OPC.dialogos=false;guardarLegado();irNueva(0)});await esperar(300);
   await p.click('[data-a="cara"][data-v="2"]');await esperar(200);const cara=!(await p.isDisabled('[data-a="sig"]'));
   await p.evaluate(()=>{selCap='varo';selNave='mula';zarparCon({})});await esperar(500);await sinConsejos(p);await p.evaluate(()=>cerrarModales());
@@ -730,7 +733,7 @@ const PRUEBAS={
   afirmar(!c.antes&&c.res==='ok','los espejos no superan la prueba al alinearlos: '+JSON.stringify(c));
   afirmar(d.res==='ok','el orden correcto no supera la prueba');
   afirmar(e.curan,'romper un cristal fuera de orden no los cura a todos: '+JSON.stringify(e));return p},
- 'campaña del Velo: memoria, verdad y resonancia':async b=>{const p=await abrir(b);
+ 'campaña del Velo: memoria, verdad y resonancia':async b=>{const p=await abrirWeb(b);
   await p.evaluate(()=>{OPC.consejos=false;OPC.dialogos=false;LEG.prologo=1;nuevaPartida('varo','mula',{campana:'velo'});prepararPartida();irMapa()});await sinConsejos(p);
   /* memoria: repetir la secuencia supera; equivocarse falla */
   const mem=async(bien)=>{await p.evaluate(()=>{window.MR=null;pruebaMemoria(4,ok=>{window.MR=ok;cerrarModales()})});await esperar(3300);
@@ -906,7 +909,7 @@ const PRUEBAS={
   afirmar(r.finalGuardado==='calido','el final no se guarda en el legado: '+JSON.stringify(r));
   afirmar(r.fragmentos.includes('reflejo')&&r.trofeos>=7,'no se gana el fragmento del Reflejo (o el trofeo del final cálido): '+JSON.stringify(r));
   afirmar(r.prismaBloqueada&&r.prismaTrasGanar&&r.prismaDevuelve&&r.blindaje===0,'la Prisma no respeta su requisito o su rasgo: '+JSON.stringify(r));return p},
- 'campaña del Arca: la cara dorada, la llave, las puertas y los controles':async b=>{const p=await abrir(b);
+ 'campaña del Arca: la cara dorada, la llave, las puertas y los controles':async b=>{const p=await abrirWeb(b);
   /* con dos fragmentos la cara dorada sigue sellada; con los tres, se enciende y lleva al Arca */
   await p.evaluate(()=>{LEG.ganadas={ojorojo:1};LEG.fragmentos=['eco','zumbido'];LEG.prologo=1;OPC.consejos=false;OPC.dialogos=false;guardarLegado();irNueva(0)});await esperar(300);
   await p.click('[data-a="cara"][data-v="4"]');await esperar(200);const selladaCon2=await p.isDisabled('[data-a="sig"]');
@@ -1644,7 +1647,7 @@ const PRUEBAS={
   /* el texto grande que se publica es el que sale de los estilos de ahora */
   afirmar(fs.readFileSync(path.join(RAIZJ,'css','texto-grande.css'),'utf8')===require('../herramientas/texto-grande.js')(),'css/texto-grande.css no está al día: node herramientas/texto-grande.js');return p},
 
- 'prólogo: la primera partida entra directa, y el botón de saltar sale ya jugando':async b=>{const p=await abrir(b);
+ 'prólogo: la primera partida entra directa, y el botón de saltar sale ya jugando':async b=>{const p=await abrirWeb(b);
   /* el reto del día, cerrado hasta pasar por aquí: no lleva a la tabla, dice por qué y ofrece empezar */
   const cerr=()=>p.evaluate(()=>{const q=document.querySelector('#inicio [data-a="reto"]');return q.classList.contains('cerr')+' '+q.textContent});afirmar(await cerr()==='true Reto del díaAntes, el tutorial','a quien no ha jugado se le ofrece el reto: '+await cerr());
   await p.click('[data-a="reto"]');afirmar(await p.isVisible('.capa [data-a="tuto"]')&&!await p.$('.reto'),'el reto cerrado no explica por qué');await p.click('[data-a="luego"]');afirmar(!await p.$('.capa'),'«Ahora no» no cierra el aviso');
@@ -1809,7 +1812,7 @@ const PRUEBAS={
   afirmar(/jefe del sector/.test(v),'en la carta no se explica nada');return p},
 
  /* ---------- los cuatro recursos ---------- */
- 'recursos: una partida y un legado de cuando había siete se convierten sin perder nada, y se avisa':async b=>{const p=await abrir(b);await partida(p);
+ 'recursos: una partida y un legado de cuando había siete se convierten sin perder nada, y se avisa':async b=>{const p=await abrirWeb(b);await partida(p);
   await p.evaluate(()=>{guardar();const q=JSON.parse(localStorage.cv_partida_v1);q.rec={cr:100,chatarra:40,piezas:10,mineral:20,combustible:5,raciones:7,artefactos:2};q.contratos=[{tipo:'escolta',n:'Escolta',cr:105,piezas:5,fac:'mercantes',uid:1},{tipo:'entrega',n:'Entrega de mineral',d:'Trae mineral',cant:12,cr:70,piezas:4,fac:'mercantes',uid:2}];localStorage.cv_partida_v1=JSON.stringify(q);
    const l=JSON.parse(localStorage.cv_legado_v1);l.caido={sector:2,cap:'Varo',cr:50,chatarra:10,piezas:4};l.sellos={piezas:20,cr:80};l.consejos=['mapa','estacion'];l.fichas={};localStorage.cv_legado_v1=JSON.stringify(l);const o=JSON.parse(localStorage.cv_opciones_v1||'{}');o.consejos=true;o.dialogos=false;localStorage.cv_opciones_v1=JSON.stringify(o)});
   await p.reload();await p.waitForFunction(()=>typeof irTitulo==='function'&&document.querySelector('[data-a="cont"]'));
@@ -1916,8 +1919,7 @@ const PRUEBAS={
  'idioma: el del navegador la primera vez, se cambia en Opciones y la partida sigue donde estaba':async b=>{
   const primera=async(locale,url='')=>{const c=await b.newContext({viewport:{width:900,height:560},locale}),p=await c.newPage();await p.addInitScript(()=>Object.defineProperty(navigator,'webdriver',{get:()=>false}));await p.goto(URL_JUEGO+'?sinIntro'+url);await p.waitForFunction(()=>window.RESTO_LISTO);const r=await p.evaluate(()=>IDIOMA+document.documentElement.lang+/idioma=/.test(location.href));await c.close();return r};
   const L=await Promise.all([primera('es-MX'),primera('ca-ES'),primera('en-GB'),primera('de-DE'),primera('es-ES','&idioma=en')]);afirmar(L.join()==='esesfalse,esesfalse,enenfalse,enenfalse,enenfalse','idioma de entrada: '+L);
-  /* servido como en la web: abriendo el archivo suelto, con el equipo cargado, el navegador a veces recarga sin leer lo guardado (5 de cada 100; en la web, 0 de 148) */
-  const sv=await servir(),p=await abrir(b,undefined,sv.url),cie=p.cerrar;p.cerrar=async()=>{await cie();sv.cierra()};await p.evaluate(()=>{OPC.consejos=false;LEG.prologo=1;LEG.consejos=['mapa','recursos'];nuevaPartida('nera','ballena',{});prepararPartida();P.rec.cr=777;guardar();irMapa();irTitulo();irOpciones(irTitulo)});
+  const p=await abrirWeb(b);await p.evaluate(()=>{OPC.consejos=false;LEG.prologo=1;LEG.consejos=['mapa','recursos'];nuevaPartida('nera','ballena',{});prepararPartida();P.rec.cr=777;guardar();irMapa();irTitulo();irOpciones(irTitulo)});
   const foto=()=>p.evaluate(()=>{const q=leer(K_PARTIDA,null);return JSON.stringify([q.cap.id,q.rec,q.nodo,q.trip.map(t=>t.id),q.mapa.nodos.map(n=>n.tipo)])}),antes=await foto();
   await Promise.all([p.waitForNavigation(),p.click('.idi [data-v="en"]')]);await p.waitForFunction(()=>window.RESTO_LISTO&&document.querySelector('[data-a="cont"]'));
   afirmar(await p.evaluate(()=>IDIOMA==='en'&&/Continue/.test(document.querySelector('[data-a="cont"]').textContent)&&/Leviathan/.test(document.title)),'no se pasa al inglés');afirmar(await foto()===antes,'la partida cambia al cambiar de idioma');
@@ -1950,7 +1952,7 @@ const PRUEBAS={
   const pide=await p.evaluate(()=>{const o=cargarVoz,L=new Set();cargarVoz=n=>{L.add(n);return Promise.resolve(null)};OPC.sonido=.5;OPC.voz=1;try{for(const c of Object.keys(CAPITANES))for(const a of['rook','ondo','ixa','brask'])for(const d of['rook','ondo','ixa','brask'])if(a!==d){nuevaPartida(c,'mula',{});P.trip=[];nuevoTrip(P,a);nuevoTrip(P,d);prepararPartida();PROLOGO_J.cargaVocesJ()}}finally{cargarVoz=o}return[...L]});
   const faltan=pide.filter(n=>!hay.includes(n)),/* jaleo: el fondo de la primera viñeta */sobran=hay.filter(n=>!pide.includes(n)&&n!=='jaleo');afirmar(pide.length>60&&!faltan.length&&!sobran.length,'piden '+pide.length+' · faltan: '+faltan.join(', ')+' · sobran: '+sobran.join(', '));return p},
 
- 'sombreros: tres para todos y uno a medida de cada capitán, se compran, se ponen y se quitan':async b=>{const p=await abrir(b);
+ 'sombreros: tres para todos y uno a medida de cada capitán, se compran, se ponen y se quitan':async b=>{const p=await abrirWeb(b);
   const r=await p.evaluate(()=>{const e=[],M=Object.entries(SOMBREROS).filter(([,o])=>o.cap),G=Object.entries(SOMBREROS).filter(([k,o])=>!o.cap&&k!=='base'),huella=(id,s)=>JSON.stringify(capArte2(id,0,'base',s));
    if(G.length<3||new Set(M.map(([,o])=>o.cap)).size!==Object.keys(CAPITANES).length)e.push('faltan sombreros: '+G.length+' y '+M.length);
    for(const[k,o]of Object.entries(SOMBREROS)){if(k!=='base'&&!(o.coste>0&&o.n&&o.d))e.push(k+' sin precio o sin texto');if(!o.P)continue;
