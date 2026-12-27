@@ -192,8 +192,6 @@ body.txt-grande #ui .nv-datos{font-size:calc(max(.85cqw,9.5px)*var(--g1,1.22))}
 body.txt-grande #ui .nv-bola{font-size:calc(max(1.25cqw,10.5px)*var(--g1,1.22))}
 body.txt-grande #ui .nv-sin{font-size:calc(max(.85cqw,9.5px)*var(--g1,1.22))}
 body.txt-grande #ui .nv-rep{font-size:calc(max(.9cqw,10px)*var(--g1,1.22))}
-body.txt-grande .rc-nota,body.txt-grande .rc-todo{font-size:calc(max(1cqw,12px)*var(--g1,1.22))}
-body.txt-grande .rc-todo{font-size:calc(max(.9cqw,11px)*var(--g1,1.22))}
 @container (max-width:900px){
 body.txt-grande #ui .nv-caps b{font-size:calc(12px*var(--g1,1.22))}
 }

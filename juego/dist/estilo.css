@@ -745,21 +745,6 @@ body.txt-grande .np .pie .tecla .k2{display:none}
 #ui .nv-diver::after{content:"";position:absolute;left:50%;top:-.2cqw;bottom:-.2cqw;width:1px;background:#4a5260}
 #ui .nv-diver i{position:absolute;top:0;bottom:0}
 #ui #ui .tecla .nv-pend{margin-left:.4cqw;color:var(--ok)}
-.rc-modal{width:min(62cqw,100%)}
-.rc-top{align-items:center;gap:1.2cqw}
-.rc-top select{font:inherit;background:var(--n1);color:#e8eef2;border:1px solid var(--n3);padding:.2cqw .4cqw}
-.rc-lista{display:flex;flex-direction:column;gap:.7cqw;max-height:58cqh;overflow:auto;padding-right:.4cqw}
-.rc-fila{display:flex;flex-direction:column;gap:.3cqw;border-top:1px solid var(--n3);padding-top:.6cqw}
-.rc-cab{display:flex;align-items:center;justify-content:space-between;gap:1cqw}
-.rc-nota,.rc-todo{width:100%;box-sizing:border-box;background:var(--n1);color:#e8eef2;border:1px solid var(--n3);font:max(1cqw,12px)/1.35 "IBM Plex Sans Condensed",sans-serif;padding:.4cqw .6cqw;resize:vertical}
-.rc-todo{font-family:monospace;font-size:max(.9cqw,11px)}
-@media (max-height:520px){
-.rc-modal{width:min(94cqw,100%)}
-.rc-lista{max-height:none;flex:1 1 auto;min-height:0}
-.rc{display:flex;flex-direction:column;gap:6px;max-height:calc(92cqh - 3cqw)}
-.rc h3{margin:0}
-.rc-nota{min-height:40px}
-}
 @container (max-width:900px){
 #ui .nv-dos{grid-template-columns:23cqw minmax(0,1fr)}
 #ui .nv-lado{padding:.8cqw;gap:.6cqw;overflow:auto}
@@ -1077,7 +1062,7 @@ body.calma .hud .peligro .yo{animation:none}
 .ini-nube{margin-left:auto;text-align:right;display:grid;line-height:1.25}.ini-nube .estado-cuenta{color:#fff;font-weight:600}.ini-nube .cuenta-txt{font-size:max(1cqw,9px)}
 #ui #inicio button.ini-cuenta{background:none;border:0;border-bottom:max(.25cqw,2px) solid var(--c);border-radius:0;box-shadow:none;color:#fff;font:400 max(1.9cqw,13.5px)/1 "Jersey 10",sans-serif;padding:.3cqw 0;text-transform:none;letter-spacing:0;align-self:center}#ui #inicio button.ini-cuenta:hover,#ui #inicio button.ini-cuenta:focus-visible{background:#fff;color:#000;border-color:#fff}
 .ini-ver{position:absolute;left:4cqw;bottom:.7cqw;font-size:max(.85cqw,8.5px);line-height:1.2;color:#857d9c;display:flex;gap:1.6cqw}
-#ui #inicio button.ini-rev{background:none;border:0;box-shadow:none;border-radius:0;color:#857d9c;font:inherit;padding:0;min-height:0;text-decoration:underline;text-transform:none;letter-spacing:0}#ui #inicio button.ini-rev:hover{color:#fff}
+#ui #inicio button.ini-idi{background:none;border:0;box-shadow:none;border-radius:0;color:#857d9c;font:inherit;padding:0;min-height:0;text-decoration:underline;text-transform:none;letter-spacing:0}#ui #inicio button.ini-idi:hover{color:#fff}
 @container (max-width:900px){.ini-nube{display:none}.ini-rango{margin-right:auto}.ini-menu{grid-template-columns:auto auto;row-gap:.2cqw}#ui #inicio button.ini-op{min-height:32px}#ui #inicio button.ini-op.on{grid-column:1/3}}
 .barra-rec{z-index:2}
 .persec{position:absolute;left:1.8cqw;top:6.6cqw;display:grid;grid-template-columns:auto auto;align-items:center;justify-content:start;gap:.7cqw 1cqw;pointer-events:none!important;color:#fff;text-shadow:0 0 .4cqw #000,0 0 .4cqw #000}
@@ -1257,7 +1242,7 @@ body.tactil #ui .hud .hab>span:last-child{max-width:13cqw;white-space:normal;tex
 body.tactil #ui .hud .hab.pulso{right:15.5cqw;bottom:1.3cqw;width:9cqw}body.tactil #ui .hud .hab.pulso .rel{width:8cqw;height:8cqw}
 body.tactil #ui #inicio button.ini-op{min-height:max(4.1cqw,32px)}body.tactil #ui .reto button.rt-dia{min-height:max(2.6cqw,32px)}
 @container (min-width:900.1px){.ini-menu:has(>:nth-child(7)){top:20.6cqw}#ui #inicio .ini-menu:has(>:nth-child(7)) button.ini-op:not(.on){font-size:2.75cqw;padding-top:.2cqw;padding-bottom:.4cqw;min-height:3.5cqw}}
-#ui #inicio button.ini-rev{padding:0 .4cqw;line-height:1.3;font-size:inherit!important}@media (pointer:coarse){.ini-ver{align-items:flex-end}#ui #inicio button.ini-rev{min-height:30px;margin:0;display:flex;align-items:flex-end}}
+#ui #inicio button.ini-idi{padding:0 .4cqw;line-height:1.3;font-size:inherit!important}@media (pointer:coarse){.ini-ver{align-items:flex-end}#ui #inicio button.ini-idi{min-height:30px;margin:0;display:flex;align-items:flex-end}}
 #ui .item>button{padding-left:1.1cqw;padding-right:1.1cqw}@container (max-width:900px){#ui .vista.est .item{gap:.6cqw}#ui .vista.est .cuerpo{padding-right:1.2cqw}}
 .banda{background:#050409}.banda [data-b]{font:400 clamp(11px,calc(var(--bw)*.16),15px)/1 "Jersey 10",sans-serif;color:#fff}
 .bn-pausa{background:#1b1626;clip-path:polygon(14% 0,100% 0,86% 100%,0 100%);width:54px}.bn-pausa i{background:#fff;height:17px}
@@ -1546,8 +1531,6 @@ body.txt-grande #ui .nv-datos{font-size:calc(max(.85cqw,9.5px)*var(--g1,1.22))}
 body.txt-grande #ui .nv-bola{font-size:calc(max(1.25cqw,10.5px)*var(--g1,1.22))}
 body.txt-grande #ui .nv-sin{font-size:calc(max(.85cqw,9.5px)*var(--g1,1.22))}
 body.txt-grande #ui .nv-rep{font-size:calc(max(.9cqw,10px)*var(--g1,1.22))}
-body.txt-grande .rc-nota,body.txt-grande .rc-todo{font-size:calc(max(1cqw,12px)*var(--g1,1.22))}
-body.txt-grande .rc-todo{font-size:calc(max(.9cqw,11px)*var(--g1,1.22))}
 @container (max-width:900px){
 body.txt-grande #ui .nv-caps b{font-size:calc(12px*var(--g1,1.22))}
 }

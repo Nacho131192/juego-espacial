@@ -20,12 +20,16 @@ const PARTE=(process.argv.find(x=>x.startsWith('--parte='))||'').slice(8).split(
 let ULTIMA=null;/* última página abierta: si una prueba falla, se guarda su captura en pruebas/fallos/ */
 const esperar=ms=>new Promise(r=>setTimeout(r,ms));
 function afirmar(cond,msg){if(!cond)throw new Error(msg)}
-async function abrir(b,ctxOpc={viewport:{width:1280,height:720}}){const ctx=await b.newContext(ctxOpc),p=await ctx.newPage(),errores=[];
+/* el juego servido como en la web, para lo que abriendo el archivo suelto no va igual (instalarse, recargar con la partida guardada) */
+async function servir(){const fs=require('fs'),RAIZJ=path.join(__dirname,'..','juego'),TIPO={html:'text/html',js:'text/javascript',css:'text/css',png:'image/png',webp:'image/webp',woff2:'font/woff2',mp3:'audio/mpeg',webmanifest:'application/manifest+json'};
+ const sv=require('http').createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]);if(f==='/juego/')f='/juego/index.html';const a=path.join(RAIZJ,f.replace(/^\/juego\//,''));fs.readFile(a,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':TIPO[a.split('.').pop()]||'application/octet-stream'});r.end(d)})});await new Promise(k=>sv.listen(0,'127.0.0.1',k));
+ return{url:`http://127.0.0.1:${sv.address().port}/juego/`,cierra:()=>sv.close()}}
+async function abrir(b,ctxOpc={viewport:{width:1280,height:720}},url=URL_JUEGO){const ctx=await b.newContext(ctxOpc),p=await ctx.newPage(),errores=[];
  p.on('pageerror',e=>errores.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::ERR|^Access to font at 'file:/.test(m.text()))errores.push(m.text())});
  /* lo que se carga después de la portada (dist/luego.js) también tiene que estar, al abrir y al recargar */
  for(const k of['goto','reload']){const f=p[k].bind(p);p[k]=async(...a)=>{const r=await f(...a);await p.waitForFunction(()=>window.RESTO_LISTO);return r}}
  /* cada prueba abre un contexto aislado del navegador: el almacenamiento ya empieza vacío */
- await p.goto(URL_JUEGO);await p.waitForFunction(()=>typeof irTitulo==='function'&&document.querySelector('[data-a="nueva"]'));await esperar(300);
+ await p.goto(url);await p.waitForFunction(()=>typeof irTitulo==='function'&&document.querySelector('[data-a="nueva"]'));await esperar(300);
  /* si el capitán sube de nivel a mitad de un bucle de pasoCombate, el combate se queda en pausa con el menú de mejoras
     y el bucle no avanza (así fallaban a veces las pruebas): se elige la primera mejora con un clic, como haría el jugador */
  /* sin objetivos ni terreno al azar, para que las pruebas de enemigos no dependan de dónde caiga una caja: las pruebas que los miran los piden */
@@ -1624,9 +1628,8 @@ const PRUEBAS={
    nuevaPartida('varo','mula',{dif:'marinero'});prepararPartida();irMapa();menuPausa();const q=document.querySelector('[data-a=difi]');if(!q)mal.push('el menú no deja bajar la dificultad');else{q.click();if(!document.querySelector('.btn-dif[data-v=capitan]').disabled)mal.push('deja subir la dificultad');document.querySelector('.btn-dif[data-v=grumete]').click();if(P.dif!=='grumete')mal.push('no baja la dificultad')}
    return mal});afirmar(!r.length,r.join(' | '));return p},
 
- 'aplicación: se instala y arranca sin conexión':async b=>{const fs=require('fs'),http=require('http'),RAIZJ=path.join(__dirname,'..','juego'),TIPO={html:'text/html',js:'text/javascript',css:'text/css',png:'image/png',webp:'image/webp',woff2:'font/woff2',mp3:'audio/mpeg',webmanifest:'application/manifest+json'};
-  const sv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]);if(f==='/juego/')f='/juego/index.html';const a=path.join(RAIZJ,f.replace(/^\/juego\//,''));fs.readFile(a,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':TIPO[a.split('.').pop()]||'application/octet-stream'});r.end(d)})});await new Promise(k=>sv.listen(0,'127.0.0.1',k));
-  const ctx=await b.newContext({viewport:{width:1280,height:720}}),p=await ctx.newPage(),errores=[];p.on('pageerror',e=>errores.push(e.message));p.errores=errores;p.cerrar=async()=>{await ctx.close();sv.close()};ULTIMA=p;const url=`http://127.0.0.1:${sv.address().port}/juego/`;
+ 'aplicación: se instala y arranca sin conexión':async b=>{const fs=require('fs'),RAIZJ=path.join(__dirname,'..','juego'),sv=await servir();
+  const ctx=await b.newContext({viewport:{width:1280,height:720}}),p=await ctx.newPage(),errores=[];p.on('pageerror',e=>errores.push(e.message));p.errores=errores;p.cerrar=async()=>{await ctx.close();sv.cierra()};ULTIMA=p;const url=sv.url;
   await p.goto(url);await p.waitForFunction(()=>typeof escena!=='undefined'&&!!document.querySelector('[data-a="nueva"]'),null,{timeout:30000});
   await p.evaluate(()=>navigator.serviceWorker.ready);const g=await p.evaluate(async()=>{const k=(await caches.keys()).find(q=>q==='leviatan-'+VERSION+'-es'),c=k&&await caches.open(k),u=c?(await c.keys()).map(q=>q.url):[];const m=await(await fetch('manifest.webmanifest')).json(),ic=await Promise.all(m.icons.map(i=>fetch(i.src).then(r=>r.ok)));return{k,n:u.length,js:document.querySelectorAll('script[src]').length,fu:u.filter(q=>/woff2/.test(q)).length,ic:ic.every(Boolean),ori:m.orientation}});
   afirmar(g.k&&g.n>g.js&&g.fu>=3&&g.ic&&g.ori==='landscape','lo guardado no está completo: '+JSON.stringify(g));
@@ -1909,7 +1912,8 @@ const PRUEBAS={
  'idioma: el del navegador la primera vez, se cambia en Opciones y la partida sigue donde estaba':async b=>{
   const primera=async(locale,url='')=>{const c=await b.newContext({viewport:{width:900,height:560},locale}),p=await c.newPage();await p.addInitScript(()=>Object.defineProperty(navigator,'webdriver',{get:()=>false}));await p.goto(URL_JUEGO+'?sinIntro'+url);await p.waitForFunction(()=>window.RESTO_LISTO);const r=await p.evaluate(()=>IDIOMA+document.documentElement.lang+/idioma=/.test(location.href));await c.close();return r};
   const L=await Promise.all([primera('es-MX'),primera('ca-ES'),primera('en-GB'),primera('de-DE'),primera('es-ES','&idioma=en')]);afirmar(L.join()==='esesfalse,esesfalse,enenfalse,enenfalse,enenfalse','idioma de entrada: '+L);
-  const p=await abrir(b);await p.evaluate(()=>{OPC.consejos=false;LEG.prologo=1;LEG.consejos=['mapa','recursos'];nuevaPartida('nera','ballena',{});prepararPartida();P.rec.cr=777;guardar();irMapa();irTitulo();irOpciones(irTitulo)});
+  /* servido como en la web: abriendo el archivo suelto, con el equipo cargado, el navegador a veces recarga sin leer lo guardado (5 de cada 100; en la web, 0 de 148) */
+  const sv=await servir(),p=await abrir(b,undefined,sv.url),cie=p.cerrar;p.cerrar=async()=>{await cie();sv.cierra()};await p.evaluate(()=>{OPC.consejos=false;LEG.prologo=1;LEG.consejos=['mapa','recursos'];nuevaPartida('nera','ballena',{});prepararPartida();P.rec.cr=777;guardar();irMapa();irTitulo();irOpciones(irTitulo)});
   const foto=()=>p.evaluate(()=>{const q=leer(K_PARTIDA,null);return JSON.stringify([q.cap.id,q.rec,q.nodo,q.trip.map(t=>t.id),q.mapa.nodos.map(n=>n.tipo)])}),antes=await foto();
   await Promise.all([p.waitForNavigation(),p.click('.idi [data-v="en"]')]);await p.waitForFunction(()=>window.RESTO_LISTO&&document.querySelector('[data-a="cont"]'));
   afirmar(await p.evaluate(()=>IDIOMA==='en'&&/Continue/.test(document.querySelector('[data-a="cont"]').textContent)&&/Leviathan/.test(document.title)),'no se pasa al inglés');afirmar(await foto()===antes,'la partida cambia al cambiar de idioma');

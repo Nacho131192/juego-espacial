@@ -4,7 +4,7 @@
    Uso: node herramientas/idiomas/revisa.js        (lo mira también la prueba «inglés: textos») */
 const fs=require('fs'),path=require('path'),X=require('./traduce.js'),J=require('../juntar.js'),JS=path.join(__dirname,'../../juego/js');
 /* de uso interno: no los ve quien juega. En los de las campañas solo hay textos que describen cada dibujo */
-const INTERNOS=new Set(['modopruebas','revision-cine','carta-campanas','escenarios-campanas','escenarios-jefes']);
+const INTERNOS=new Set(['modopruebas','carta-campanas','escenarios-campanas','escenarios-jefes']);
 /* ¿es un texto para leer, o el nombre de algo dentro del código? */
 const leible=t=>{if(/^\d+px |^[\w-]+$/.test(t)&&!/^[A-ZÁÉÍÓÚÑ]/.test(t)&&!/[áéíóúñ]/.test(t))return false;const s=t.replace(/<[^>]*>/g,' ').replace(/\{\d+\}/g,' ');
  return/[áéíóúñ¿¡«»]/i.test(s)&&!/^[a-záéíóúñ]+$/.test(s.trim())||/(?:^|[\s(«¡¿])[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,}/.test(s)&&!/[={};]/.test(s)||/(?:^| )(?:de|la|el|los|las|un|una|y|a|en|con|por|que|no|se|al|del|para|sin|tu|te|es|más|tus|su|sus|o|ya|si) /.test(' '+s+' ')&&/[a-z]{3}/.test(s)&&!/[={};]/.test(s)||/^[A-ZÁÉÍÓÚÑ .·:0-9!¡?¿%×+-]{4,}$/.test(s.trim())&&/[A-ZÁÉÍÓÚÑ]{3}/.test(s)};

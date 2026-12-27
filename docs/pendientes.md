@@ -37,7 +37,7 @@ Doce vídeos (máster de 1:25, teaser, vertical, bucle, seis anuncios, sin texto
 ## Hecho: el sonido entero, rehecho (0.65.0)
 Las cinco fases de [plan-sonido.md](plan-sonido.md): mezcla, avisos y armas, música de combate y jefes, ambientes y cómic, y menús. **Queda** lo que solo puede decir un oído, y el que lo ha hecho no oye:
 - escucharlo con altavoces, auriculares y móvil (`herramientas/sonido/escucha.html` lo tiene todo suelto) y decir qué arma, tema o ambiente no convence;
-- **las cinemáticas, con partitura viñeta a viñeta** (0.75.0 el prólogo y «Sellar»; 0.76.0 todas, y la música ya no se calla nunca). **Queda** que Nacho las oiga. Al darles el visto bueno se quita «Revisar cinemáticas» de la portada (ya lo ha pedido; se deja mientras se escuchan). Detalle en [plan-sonido.md](plan-sonido.md);
+- **las cinemáticas, con partitura viñeta a viñeta** (0.75.0 el prólogo y «Sellar»; 0.76.0 todas, y la música ya no se calla nunca). **Queda** que Nacho diga si alguna melodía no le convence. Detalle en [plan-sonido.md](plan-sonido.md);
 - las 149 voces de las películas (`audio/voces/cine2`, 13 MB) se borraron en la 0.68.0: el juego no las usaba. Siguen en el historial de git (última versión con ellas: 0.67.0).
 
 ## Hecho: el juego entero en cómic (0.63.0)
@@ -47,7 +47,7 @@ Las ramas y evoluciones están en las 28 armas desde la 0.61.0, y las 16 habilid
 
 ## Para cuando estén todas las campañas (ya están las cuatro)
 1. ~~**Cinemáticas** acordes con la historia y con cada campaña.~~ Hechas las 20 piezas del guion (A1 a F5) y los dos tramos jugables del prólogo (J1 y J2), versiones 0.28.0 a 0.37.0, con voces, y repasadas con los dibujos nuevos en la 0.53.1. Detalle en [seguir-cinematicas.md](seguir-cinematicas.md). **Queda:**
-   - que Nacho las vea, las juegue y las oiga enteras y diga qué cambia (nadie ha oído las voces dentro de las películas); para eso está el menú provisional **«Revisar cinemáticas»** de la pantalla de inicio (abajo a la izquierda, versión 0.54.1): cada película con su botón para verla y un cuadro de notas, y «Ver todas las notas» las junta para copiarlas. Quitarlo al acabar la revisión (`juego/js/revision-cine.js`, su `<script>` en `index.html`, el botón en `irTitulo` y sus estilos en `consola.css`);
+   - que Nacho las vea, las juegue y las oiga enteras y diga qué cambia (nadie ha oído las voces dentro de las películas); el menú provisional «Revisar cinemáticas» de la portada se quitó en la 0.76.1. Para ver una suelta: `herramientas/cinematicas/a1.html`, o en vídeo con `herramientas/sonido/grabar-cine.js`;
    - validar el guion del prólogo (J1, A2, J2, A3) y cerrar las decisiones abiertas de la [biblia](guion/00-biblia.md) y las cinco de J1 y J2;
    - medir en un móvil lo que tarda en prepararse cada película (unos 6 s en el ordenador) y, si hace falta, guardar los decorados ya pintados;
    - detalles de A1: el guardia no bosteza ni se rasca, la frase lenta de Vantor y la de Hessel, muy baja, y probarla con el resto de capitanes y naves.

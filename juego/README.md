@@ -77,7 +77,6 @@ Abre `index.html` en el navegador. No necesita instalar nada ni servidor.
 | `js/comic-guion.js` | El guion gráfico de las cinemáticas, a mano: páginas, encuadres, frases y quién habla |
 | `js/comic.js` | El lector de cómic: pinta las viñetas, coloca los bocadillos y pasa las páginas |
 | `js/principal.js` | Arranque, bucle y controles |
-| `js/revision-cine.js` | PROVISIONAL: menú «Revisar cinemáticas» de la pantalla de inicio, para ver cada película y apuntar notas (se quita al acabar la revisión) |
 | `audio/cine-sonido/` | Ambientes y efectos de las películas, hechos con chirp (`herramientas/sonido-cine/`) |
 | `img/` | Láminas de estaciones y eventos. Las genera `herramientas/laminas/genera.js` con los decorados de las películas |
 

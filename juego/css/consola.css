@@ -539,24 +539,6 @@ body.txt-grande .np .pie .tecla .k2{display:none}
 #ui .nv-diver i{position:absolute;top:0;bottom:0}
 #ui #ui .tecla .nv-pend{margin-left:.4cqw;color:var(--ok)}
 
-/* menú provisional para revisar las cinemáticas (js/revision-cine.js) */
-.rc-modal{width:min(62cqw,100%)}
-.rc-top{align-items:center;gap:1.2cqw}
-.rc-top select{font:inherit;background:var(--n1);color:#e8eef2;border:1px solid var(--n3);padding:.2cqw .4cqw}
-.rc-lista{display:flex;flex-direction:column;gap:.7cqw;max-height:58cqh;overflow:auto;padding-right:.4cqw}
-.rc-fila{display:flex;flex-direction:column;gap:.3cqw;border-top:1px solid var(--n3);padding-top:.6cqw}
-.rc-cab{display:flex;align-items:center;justify-content:space-between;gap:1cqw}
-.rc-nota,.rc-todo{width:100%;box-sizing:border-box;background:var(--n1);color:#e8eef2;border:1px solid var(--n3);font:max(1cqw,12px)/1.35 "IBM Plex Sans Condensed",sans-serif;padding:.4cqw .6cqw;resize:vertical}
-.rc-todo{font-family:monospace;font-size:max(.9cqw,11px)}
-/* en el móvil (pantalla baja): el botón, del tamaño del dedo, bajo el subtítulo; y el panel, casi a pantalla entera */
-@media (max-height:520px){
- .rc-modal{width:min(94cqw,100%)}
- .rc-lista{max-height:none;flex:1 1 auto;min-height:0}
- .rc{display:flex;flex-direction:column;gap:6px;max-height:calc(92cqh - 3cqw)}
- .rc h3{margin:0}
- .rc-nota{min-height:40px}
-}
-
 /* pantalla estrecha: la columna de «Tu nave» pone sus cifras en renglones, para que no se corten */
 @container (max-width:900px){
  #ui .nv-dos{grid-template-columns:23cqw minmax(0,1fr)}
