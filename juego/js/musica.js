@@ -39,7 +39,7 @@ function leerMelodia(txt){const out=[];let st=0;for(const bar of txt.split('|'))
 /* el número del final es el estilo de música (los de las campañas nuevas pasan de 9); sin melodía propia, usa la de un estilo de siempre */
 const melo=(k,s)=>MELOS[k+s]||MELOS[k+((s-1)%7+1)];
 function temaDe(id){const n=+((id.match(/\d+$/)||['1'])[0]),s=SECT_MUS[n-1]?n:1,B=SECT_MUS[s-1];
- if(/^(combate|jefe|final)/.test(id))return piezaDe(id,s,B);if(TEMAS_CINE[id])return temaCine(id);if(id!=='prologo'&&id!=='arca')return viajeDe(id,s,B);
+ if(/^(combate|jefe|final)/.test(id))return piezaDe(id,s,B);if(ESCENAS_CINE[id])return{id,tipo:'escena',...ESCENAS_CINE[id]};if(TEMAS_CINE[id])return temaCine(id);if(id!=='prologo'&&id!=='arca')return viajeDe(id,s,B);
  const base=id==='prologo'?{raiz:38,modo:'frigio',prog:[0,1,0,5],bpm:98,mel:MELOS.prologo}
   /* el tema del Arca (cinemática E1): re dórico, solemne y sin amenaza */
   :{calma:1,raiz:38,modo:'dorico',prog:[0,3,5,4],bpm:66,mel:MELOS.arca};
@@ -325,6 +325,8 @@ function tocarViaje(M,p,t0,ch){const d16=60/M.bpm/4,st=ch.st,O=M.O,s=p%M.L,q=M.p
    voz: quién lleva la melodía · pulso: qué late debajo cuando sube la tensión
    ===================================================================================== */
 Object.assign(ESCALAS,{lidio:[0,2,4,6,7,9,11],jonico:[0,2,4,5,7,9,11]});
+/* las secciones de las películas con partitura propia, viñeta a viñeta: las escribe cine-musica.js */
+const ESCENAS_CINE={};
 const TEMAS_CINE={
  cine_a2:{n:'La salida',raiz:38,modo:'dorico',prog:[0,3,6,0],bpm:100,voz:'metal',pulso:'guerra',m:'0:4 4:8 5:4|4:4 2:4 0:8|3:4 7:8 8:4|7:12 .:4|6:4 8:4 10:8|9:4 8:4 6:8|7:8 4:4 2:4|0:12 .:4'},
  cine_a3:{n:'Tres luces',raiz:45,modo:'eolico',prog:[0,5,2,6],bpm:84,voz:'cristal',pulso:'latido',m:'4:8 2:4 0:4|1:8 2:8|5:8 4:4 2:4|4:16|4:8 6:4 7:4|6:8 4:8|8:8 7:4 6:4|4:16'},
@@ -365,7 +367,7 @@ function tocarPeli(M,p,t,ch){if(p%16===0)MUS.int=MUS.intObj;const s=p%M.L,i=s%16
 const claseMus=id=>!id?'':/^(combate|jefe|final)/.test(id)?'pelea':/^(cine_|prologo|arca)/.test(id)?'peli':id.startsWith('mapa')?'mapa':'titulo';
 /* cómo sale lo de antes y cómo entra lo nuevo, en segundos: a la pelea se entra de golpe, con un redoble; después de una pelea se deja sitio al remate */
 function fundido(de,a){if(a==='pelea')return de==='pelea'?{sale:.12,espera:0,entra:.02}:{sale:.07,espera:0,entra:.02};if(de==='pelea')return{sale:.16,espera:1.9,entra:2.2};if(a==='peli'||de==='peli')return{sale:.5,espera:.25,entra:1.6};return{sale:.35,espera:0,entra:1.2}}
-function ponMusica(id,forzar){MUS.deseado=id;if(!AC||!BUS||(MUS.id===id&&!forzar))return;const de=claseMus(MUS.id);MUS.id=id;const t=AC.currentTime,X=fundido(de,claseMus(id));
+function ponMusica(id,forzar){MUS.deseado=id;if(!AC||!BUS||(MUS.id===id&&!forzar))return;const de=claseMus(MUS.id);MUS.id=id;const t=AC.currentTime,X=MUS.fund||fundido(de,claseMus(id));MUS.fund=null;
  if(MUS.canal){const F=MUS.canal.fades;for(const f of F){f.gain.cancelScheduledValues(t);f.gain.setTargetAtTime(0,t,X.sale)}setTimeout(()=>{for(const f of F)try{f.disconnect()}catch(e){}},4000)}
  MUS.canal=null;MUS.tema=null;if(!id)return;const M=temaDe(id),t1=t+X.espera,niv=NIVEL_MUS[id]??NIVEL_MUS[M.tipo]??1;
  /* canal del tema: seco (con el nodo de bombeo), envío a reverberación y a eco, los tres con fundido */
@@ -373,13 +375,15 @@ function ponMusica(id,forzar){MUS.deseado=id;if(!AC||!BUS||(MUS.id===id&&!forzar
  const[seco,f1]=mk(BUS.mus,1),[rev,f2]=mk(BUS.rev,.3),[eco,f3]=mk(BUS.eco,.28),duck=AC.createGain();duck.connect(seco);
  const dt=60/M.bpm*.75;BUS.eco.delayTime.setTargetAtTime(dt,t,.1);BUS.ecoR.delayTime.setTargetAtTime(dt,t,.1);
  MUS.canal={seco,rev,eco,duck,fades:[f1,f2,f3]};if(M.pieza)montaPistas(MUS.canal);
- MUS.tema=M;MUS.paso=M.entrada||0;MUS.sig=t1+(M.entrada?.05:.15);MUS.int=MUS.intObj;MUS.trans=MUS.transObj=0;MUS.salto=0}
+ MUS.tema=M;MUS.paso=M.entrada||0;MUS.sig=t1+(M.f?.02:M.entrada?.05:.15);MUS.int=MUS.intObj;MUS.trans=MUS.transObj=0;MUS.salto=0}
 /* las seis pistas de una pieza: entrada → volumen de la pista → conjunto, con su parte de sala y de eco */
 function montaPistas(ch){const G=(v,...d)=>{const g=AC.createGain();g.gain.value=v;for(const x of d)g.connect(x);return g};ch.todo=G(1,ch.seco);ch.duck.disconnect();ch.duck.connect(ch.todo);ch.niv={};ch.st={};ch.obj={};
  const REV={rit:.05,per:.25,baj:0,arm:.55,mel:.6,ten:.5},ECO={per:.2,arm:.2,mel:.5};for(const k of PISTAS){const n=ch.niv[k]=G(0,k==='baj'||k==='arm'||k==='ten'?ch.duck:ch.todo);if(REV[k])n.connect(G(REV[k],ch.rev));if(ECO[k])n.connect(G(ECO[k],ch.eco));ch.st[k]=G(1,n);ch.obj[k]=-1}
  ch.st.rit0=ch.st.arm0=ch.todo;ch.revR=G(.5,ch.rev);
  const di=AC.createWaveShaper(),lp=AC.createBiquadFilter(),hp=AC.createBiquadFilter();di.curve=curva(5,.08);lp.type='lowpass';lp.frequency.value=3300;hp.type='highpass';hp.frequency.value=130;const dg=G(.34,ch.niv.arm);di.connect(lp);lp.connect(hp);hp.connect(dg);ch.st.dist=di}
-const tocar=(M,p,t,ch)=>(M.viaje?tocarViaje:M.pieza?tocarPieza:M.tipo==='peli'?tocarPeli:tocarCine)(M,p,t,ch);
+/* una sección de película cambia de intensidad a cada pulso, no a cada compás: tiene que casar con la viñeta */
+const tocarEscena=(M,p,t,ch)=>{if(p%4===0)MUS.int=MUS.intObj;M.f(M,p,t,ch,60/M.bpm/4,MUS.int)};
+const tocar=(M,p,t,ch)=>(M.f?tocarEscena:M.viaje?tocarViaje:M.pieza?tocarPieza:M.tipo==='peli'?tocarPeli:tocarCine)(M,p,t,ch);
 function planificar(hasta){const M=MUS.tema;if(!AC||!M||volMus()<=0)return;if(MUS.sig<AC.currentTime-.1)MUS.sig=AC.currentTime+.05;
  const d16=60/M.bpm/4;while(MUS.sig<hasta){try{tocar(M,MUS.paso,MUS.sig,MUS.canal)}catch(e){if(!MUS.err){MUS.err=e.message;console.error('música',M.id,e)}}MUS.sig+=d16;MUS.paso++}}
 setInterval(()=>{if(AC&&AC.state==='running')planificar(AC.currentTime+.3)},70);
@@ -401,7 +405,7 @@ function estadoMusica(){let int=1,trans=0,peligro=false,corte=20000;
  else if(escena==='mapa'&&P)int=P.amenaza>=70?2:1;
  return{int,trans,peligro,corte}}
 function musicaSegunEscena(){const id=temaActual();if(id!==MUS.deseado)ponMusica(id);try{ambienteSegunEscena()}catch(e){}
- const e=MUS.forzado?{int:MUS.intForzado??1,trans:0,peligro:false,corte:20000}:estadoMusica();if(e.int===3&&MUS.intObj<3)MUS.salto=1;MUS.intObj=e.int;MUS.transObj=e.trans;MUS.peligro=e.peligro;
+ const e=MUS.forzado?{int:MUS.intForzado??1,trans:0,peligro:false,corte:MUS.corteForzado||20000}:estadoMusica();if(e.int===3&&MUS.intObj<3)MUS.salto=1;MUS.intObj=e.int;MUS.transObj=e.trans;MUS.peligro=e.peligro;
  if(BUS){cedeMusica();avisaEstados();if(e.corte!==MUS.corte){MUS.corte=e.corte;BUS.musF.frequency.setTargetAtTime(e.corte,AC.currentTime,.25)}}}
 /* sonidos que dependen de cómo estás: poca vida (un latido cada segundo) y habilidad o escudo recién cargados */
 const EST={hab:1,esc:1,lat:0,C:null};

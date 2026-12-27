@@ -37,6 +37,7 @@ Doce vídeos (máster de 1:25, teaser, vertical, bucle, seis anuncios, sin texto
 ## Hecho: el sonido entero, rehecho (0.65.0)
 Las cinco fases de [plan-sonido.md](plan-sonido.md): mezcla, avisos y armas, música de combate y jefes, ambientes y cómic, y menús. **Queda** lo que solo puede decir un oído, y el que lo ha hecho no oye:
 - escucharlo con altavoces, auriculares y móvil (`herramientas/sonido/escucha.html` lo tiene todo suelto) y decir qué arma, tema o ambiente no convence;
+- **las cinemáticas, con partitura viñeta a viñeta** (0.75.0): hechas el prólogo (A1) y «Sellar» (E4, con el epílogo). Si a Nacho le convencen, faltan las otras: A2, A3, B1 a D3, E1 a E3 y F4. Al acabar se quita «Revisar cinemáticas» de la portada (ya lo ha pedido; se deja mientras se escuchan). Detalle en [plan-sonido.md](plan-sonido.md);
 - las 149 voces de las películas (`audio/voces/cine2`, 13 MB) se borraron en la 0.68.0: el juego no las usaba. Siguen en el historial de git (última versión con ellas: 0.67.0).
 
 ## Hecho: el juego entero en cómic (0.63.0)
