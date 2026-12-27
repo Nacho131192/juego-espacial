@@ -1,5 +1,5 @@
 /* Generado por herramientas/juntar.js a partir de juego/js y juego/css. No se edita a mano. */
-const VERSION='0.77.1';
+const VERSION='0.77.2';
 const IDIOMA='en',LOCAL='en-US';
 ;
 const OUT='#0f0e16';
@@ -1199,7 +1199,7 @@ function limpiarEscenarios(){for(const k in FONDOS)if(/^(esc|esp|pla|pj|nue)\|/.
 ;
 const CAPITANES={
 varo:{n:'Captain Varo',d:'The usual. Balanced, with a plasma pistol.',map:{},vida:32,vel:84,arma:'pistola',coste:0,bonus:{},hab:'embestida'},
-nera:{n:'Nera the Red',fem:1,d:'Born to board: +15% damage, takes 1 less damage and starts with a saber.',map:{'#a8323e':'#2a2a34','#8f2a36':'#1a1a24','#2b3a7a':'#a8283e','#1a2350':'#7a1a2a','#6b3d2a':'#c8324e'},vida:32,vel:88,arma:'sable',coste:0,bonus:{dano:.15,armadura:1},hab:'torbellino'},
+nera:{n:'Nera the Red',fem:1,d:'Born to board: +20% damage, takes 1 less damage and starts with a saber.',map:{'#a8323e':'#2a2a34','#8f2a36':'#1a1a24','#2b3a7a':'#a8283e','#1a2350':'#7a1a2a','#6b3d2a':'#c8324e'},vida:36,vel:88,arma:'sable',coste:0,bonus:{dano:.2,armadura:1},hab:'torbellino'},
 ilse:{n:'Ilse the Smuggler',fem:1,d:'Fast and well connected: +20% credits, +60 starting credits and a shotgun.',map:{'#a8323e':'#2a7a7a','#8f2a36':'#1f5a5a','#2b3a7a':'#1a3a3a','#6b3d2a':'#e8d8a8'},vida:28,vel:96,arma:'escopeta',coste:30,bonus:{suerte:.2,cr:60},hab:'humo'},
 marrow:{n:'Doc Marrow',d:'Old Armada surgeon: regenerates health and heals the crew between jumps.',map:{'#a8323e':'#dfe4f3','#8f2a36':'#a8b0cc','#2b3a7a':'#3a8a5a','#1a2350':'#1f5a3a','#6b3d2a':'#a8a8b4'},vida:30,vel:82,arma:'rifle',coste:80,bonus:{regen:.15,curaSalto:1},hab:'inyeccion'}
 };
