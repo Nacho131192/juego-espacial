@@ -37,7 +37,7 @@ const enPagina=async([idea,nom,L,A,TIT])=>{
   /* 1 · el ojo mira a los dos capitanes */
   ojo(){const[cx,cy,R0]=hor?[L*.725,A*.46,A*.45]:L===A?[L*.5,A*.42,L*.44]:[L*.5,A*.38,L*.5];cielo('#000',90);ojo(cx,cy,R0,{pupila:1.1});
    const k=hor?17.5:L===A?11.8:14.2,n=cap('varo',{tr:-4,hom:-26,cod:-14,mun:-4,del:-14,pa:-12,pb:14},k),m=cap('nera',{tr:6,hom:-58,cod:-14,mun:30,del:26,pa:-22,pb:20},k*.94);
-   if(hor){pon(m,L*.85,A*.68);pon(n,L*.61,A*.67);titulo(L*.03,A*.52,A*.32)}else if(L===A){pon(m,L*.74,A*.56);pon(n,L*.29,A*.56);titulo(L*.5,A*.935,L*.29,{al:'center'})}else{pon(m,L*.72,A*.57);pon(n,L*.29,A*.57);titulo(L*.5,A*.92,L*.32,{al:'center'})}},
+   if(hor){pon(m,L*.842,A*.68);pon(n,L*.618,A*.67);titulo(L*.028,A*.6,A*.332)}else if(L===A){pon(m,L*.74,A*.56);pon(n,L*.29,A*.56);titulo(L*.5,A*.935,L*.29,{al:'center'})}else{pon(m,L*.69,A*.57);pon(n,L*.275,A*.57);titulo(L*.5,A*.92,L*.32,{al:'center'})}},
   /* 2 · al abordaje: el capitán, en primer plano, y la refriega detrás */
   abordaje(){const cx=hor?L*.68:L*.5,cy=hor?A*.5:A*.42;rayos(cx,cy,26,'#ff5a1f','#ff7d2e',.1);trama(0,0,L,A,26*u,'#d23c1c',(x,y)=>(Math.hypot((x-cx)/L,(y-cy)/A)-.32)*2.2);estrella(cx,cy,(hor?A:L)*.72,13,[[1.07,N],[1,'#ffd91a'],[.72,'#fff6c8']],.4);
    const k=hor?23.5:L===A?17:21,a=cap('varo',{tr:8,cab:-2,hom:-12,cod:-6,mun:-2,del:-30,pa:-28,pb:26,dx:1},k,{filo:9}),b=cap('nera',POSES.tajo1,k*.66),z=ene('pir',{tr:-16,cab:-14,hom:-70,cod:-24,mun:10,del:-40,pa:-16,pb:8},k*.62),br=ene('bruto',{tr:10,hom:-90,cod:-16,mun:40,del:30,pa:-16,pb:18},k*.5);

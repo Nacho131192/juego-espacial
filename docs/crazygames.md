@@ -11,7 +11,7 @@ node herramientas/crazygames/montar.js          la carpeta y el zip, en entrega/
 node herramientas/crazygames/portadas.js entrega/portadas
 ```
 
-Los vídeos: `node herramientas/trailer/rodar.js TOMAS --lista herramientas/crazygames/tomas.js --idioma en` y luego `python3 herramientas/crazygames/videos.py TOMAS entrega/portadas abordaje entrega/muestra`. El primer cuadro es la portada elegida: si cambia la portada, hay que volver a montarlos (no a rodarlos).
+Los vídeos: `node herramientas/trailer/rodar.js TOMAS --lista herramientas/crazygames/tomas.js --idioma en` y luego `python3 herramientas/crazygames/videos.py TOMAS entrega/portadas ojo entrega/muestra`. La portada es la idea «ojo» (elegida por Nacho el 28-12-2026 entre tres) y es también el primer cuadro del vídeo: si cambia, hay que volver a montarlos (no a rodarlos).
 
 `montar.js` se niega a entregar si pesa más de 20 MB, si hay más de 1.500 archivos, si queda una dirección de fuera o una ruta absoluta.
 
@@ -79,5 +79,4 @@ El lanzamiento básico dura al menos 7 días y 500 partidas (21 como mucho). Lo 
 ## Queda por hacer
 
 - que alguien con el inglés de lengua materna lo lea;
-- probarlo en un móvil y en un portátil modesto de verdad (ellos lo quitan de los Chromebook de 4 GB si no va fluido);
-- elegir la portada.
+- probarlo en un móvil y en un portátil modesto de verdad (ellos lo quitan de los Chromebook de 4 GB si no va fluido).
