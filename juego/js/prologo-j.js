@@ -214,7 +214,7 @@ const J1={modo:'A',guion:'j1',fondoPJ:'bodegaG',salas:['bodegaG','muelle'],olead
 function pirata(L,k='pir'){const e=spawnEn(k,L[0]+(Math.random()-.5)*10,L[1]+(Math.random()-.5)*10);sfx('puerta',e.x);return e}
 function iniJ1(){const pj=C.pj=nuevoPJ('j1'),p=C.pl;C.limite=null;C.meta=null;C.rotulo='';C.cuenta='';
  C.al=pj.tr.map((c,i)=>({c,k:'c_'+c.id,rol:c.rol,x:p.x+(i?24:-24),y:p.y+20,tx:p.x+(i?40:-40),ty:p.y-6,cd:0,ang:0,face:i?-1:1,hp:1,max:1,ko:0,inv:0,guion:1,mv:0,vel:104,cob:-1}));
- pj.T1=C.al[0];pj.T2=C.al[1];fondo(C.fondoK);pj.rot={a:'Puerto Garfio',b:'Bodega de carga',t:0};pj.intro=1;pj.ab=0;pj.esc=0;sfx('golpePro');sfx('puerta')}
+ pj.T1=C.al[0];pj.T2=C.al[1];fondo(C.fondoK);pj.rot=/* sin la cinemática delante, el rótulo dice qué pasa */PORTAL?{a:'Puerto Garfio · Bodega de carga',b:'Le has robado el mapa al rey pirata',t:0,alto:1}:{a:'Puerto Garfio',b:'Bodega de carga',t:0};pj.intro=1;pj.ab=0;pj.esc=0;sfx('golpePro');sfx('puerta')}
 function entraMuelle(){const pj=C.pj,p=C.pl;fondo(C.fondoK);pj.boc=null;sfx('nota');pj.paso=6;pj.t=0;pj.ini=1;C.puerta=null;p.x=74;p.y=180;p.face=1;pj.px=p.x;pj.py=p.y;
  pj.T1.x=52;pj.T1.y=160;pj.T2.x=54;pj.T2.y=202;for(const a of C.al){a.tx=a.x;a.ty=a.y;a.cob=-1}
  C.limite=limMuelle;pj.rot={a:'Puerto Garfio',b:'Muelle 3 · tu carguero',t:0};pj.cuenta=25;pj.cont=0;pj.osp=0;pj.bruto=null}
@@ -392,7 +392,7 @@ function megafonia(g){const M=C.pj.meg;if(!M)return;const S=TACTIL?1.2:1,F='13px
  for(let i=0;i<n*2;i++){const a=i/(n*2)*6.2832,q=i&1?0:7+h2r(i,tb+3)*6,c=Math.cos(a),s=Math.sin(a),e=1/Math.max(Math.abs(c)/(w/2),Math.abs(s)/(h/2));P.push(w/2+c*(e+q),h/2+s*(e+q*.8))}
  figT(g,P);g.lineJoin='miter';g.lineWidth=5;g.strokeStyle='#050409';g.stroke();g.fillStyle='#ffffff';g.fill();nombreT(g,'Ojo Rojo, por megafonía',10,-6,acentoDe()[0],'#ffffff');g.fillStyle='#050409';g.font=F;g.textAlign='center';M.lin.forEach((l,i)=>g.fillText(l,w/2,19+i*12));g.textAlign='left';g.restore();g.globalAlpha=1}
 /* rótulo del lugar, abajo a la izquierda, sobre su losa */
-function rotuloLugar(g){const r=C.pj.rot;if(!r||r.t>4.2)return;const k=facil(Math.min(r.t/.35,(4.2-r.t)/.35)),y=C.ship?62:H-118,A=acentoDe();g.save();g.font='30px "Jersey 10"';const w=g.measureText(r.b).width+46;g.translate(-(1-k)*(w+20),0);figT(g,[-6,y,w+12,y-4,w-2,y+42,-6,y+48]);g.lineWidth=5;g.strokeStyle='#050409';g.stroke();losaT(g,[-6,y,w+12,y-4,w-2,y+42,-6,y+48],A);g.fillStyle='#050409';g.font='11px "Jersey 10"';g.textAlign='left';g.fillText(r.a,14,y+12);tituloT(g,r.b,13,y+36,30,{giro:-.03});g.restore()}
+function rotuloLugar(g){const r=C.pj.rot;if(!r||r.t>4.2)return;const k=facil(Math.min(r.t/.35,(4.2-r.t)/.35)),y=C.ship?62:r.alto?112:H-118,A=acentoDe();g.save();g.font='30px "Jersey 10"';const w=g.measureText(r.b).width+46;g.translate(-(1-k)*(w+20),0);figT(g,[-6,y,w+12,y-4,w-2,y+42,-6,y+48]);g.lineWidth=5;g.strokeStyle='#050409';g.stroke();losaT(g,[-6,y,w+12,y-4,w-2,y+42,-6,y+48],A);g.fillStyle='#050409';g.font='11px "Jersey 10"';g.textAlign='left';g.fillText(r.a,14,y+12);tituloT(g,r.b,13,y+36,30,{giro:-.03});g.restore()}
 /* luces de alarma que giran */
 function alarmas(g,pts,L=190){const A=acentoDe();g.save();pts.forEach(([X,Y],i)=>{const a=C.t*2.6+i*1.7;g.globalAlpha=OPC.calma?.12:.2;g.fillStyle=A[0];g.beginPath();g.moveTo(X,Y);g.lineTo(X+Math.cos(a-.24)*L,Y+Math.sin(a-.24)*L);g.lineTo(X+Math.cos(a+.24)*L,Y+Math.sin(a+.24)*L);g.fill();g.globalAlpha=1;g.fillStyle='#050409';g.fillRect(X-3,Y-3,6,6);g.fillStyle=(C.t*5.2+i|0)%2&&!OPC.calma?'#ffffff':A[0];g.fillRect(X-2,Y-2,4,4)});g.restore()}
 function flecha(g,X,Y,dir){/* dir 0: hacia arriba · 1: hacia la derecha */g.save();g.translate(X|0,Y|0);if(dir)g.rotate(Math.PI/2);for(let i=0;i<9;i++){g.fillStyle=OUT;g.fillRect(-i-1,i-1,2*i+3,3)}for(let i=0;i<9;i++){g.fillStyle=i<2?'#ffffff':'#5cff9a';g.fillRect(-i,i,2*i+1,1)}
@@ -465,14 +465,15 @@ GANCHOS.push({
    La huida entera
    ===================================================================================== */
 function jugar(cfg,cb){cerrarModales();escena='combate';iniciarCombate({...cfg},cb)}
-/* prologoJugable(fin): J1 → A2 (primera parte) → J2 → A2 (segunda parte) → fin(). «Saltar tutorial» (en la imagen y en la pausa) lleva a lo que quede de A2 */
-window.prologoJugable=function(fin){cargaVocesJ();let entero=1;
+/* prologoJugable(fin): J1 → A2 (primera parte) → J2 → A2 (segunda parte) → fin(). «Saltar tutorial» (en la imagen y en la pausa) lleva a lo que quede de A2.
+   antes(cb), si viene, es lo que se cuenta entre J1 y A2 */
+window.prologoJugable=function(fin,antes){cargaVocesJ();let entero=1;
  const cierra=()=>{MUS.forzado=null;if(P){P.cap.vida=statsCap(P).vidaMax;P.nave.casco=cascoMax(P);P.trip.forEach(c=>c.ko=0)}
   /* quien ha jugado la huida, o al menos su parte a pie, ya sabe moverse, coger el botín y usar la habilidad: la guía solo le cuenta lo demás (guia.js) */
   if(entero){LEG.huida=1;guardarLegado()}fin()};
  const j2=()=>jugar(J2,()=>cinematica('a2b',cierra,cierra));
  MUS.forzado='prologo';MUS.intForzado=3;
- jugar(J1,r=>{MUS.forzado=null;if(r.cfg.saltado){entero=0;cinematica('a2',cierra,cierra);return}cinematica('a2a',j2,j2)})};
+ jugar(J1,r=>{MUS.forzado=null;if(r.cfg.saltado){entero=0;cinematica('a2',cierra,cierra);return}const sigue=()=>cinematica('a2a',j2,j2);antes?antes(sigue):sigue()})};
 /* para la página de pruebas y las pruebas automáticas */
 window.PROLOGO_J={J1,J2,jugar,LIN,MEG,PJG,archVoz,dosTripulantes,cargaVocesJ};
 })();

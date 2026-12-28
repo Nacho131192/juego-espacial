@@ -1,6 +1,8 @@
 /* Generado por herramientas/juntar.js a partir de juego/js y juego/css. No se edita a mano. */
-const VERSION='0.78.0';
+const VERSION='0.79.0';
 const IDIOMA='en',LOCAL='en-US';
+
+const PORTAL=window.EN_PORTAL||'';
 ;
 const OUT='#0f0e16';
 const hex=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
@@ -1640,8 +1642,8 @@ const ARMA_TIPOS={};
 ;
 const NUBE={url:'https://lucacqqxvkioobypyjge.supabase.co',clave:'sb_publishable_04HC_5dzlGgmyEqDYSFgvA_rwRa6pZe'};
 const K_SES='cv_sesion_v1',K_MARCA='cv_marca_v1';
-let SES=leer(K_SES,null),NUBE_EST=SES?'pendiente':'',NUBE_HORA=null,_subirT=null,_subiendo=null;
-async function rpc(fn,args,keepalive){
+let SES=PORTAL?null:leer(K_SES,null),NUBE_EST=SES?'pendiente':'',NUBE_HORA=null,_subirT=null,_subiendo=null;
+async function rpc(fn,args,keepalive){if(PORTAL)throw new Error('red');
 let r;try{r=await fetch(NUBE.url+'/rest/v1/rpc/'+fn,{method:'POST',keepalive:!!keepalive,headers:{apikey:NUBE.clave,'Content-Type':'application/json'},body:JSON.stringify(args)})}
 catch(e){throw new Error('red')}
 const t=await r.text();let d=null;try{d=t?JSON.parse(t):null}catch(e){}
@@ -2718,7 +2720,7 @@ const pistasMapa=()=>{const M=P.mapa,cur=M.nodos[P.nodo];return M.nodos.filter(n
 function dibujaRutasPista(g){const M=P.mapa;for(const l of M.enl){if(!vecinos(P.nodo).includes(l[0])||!rutaOk(l)||l[3])continue;const[ax,ay]=mapaPos(M.nodos[l[0]]),[bx,by]=mapaPos(M.nodos[l[1]]);rutaT(g,ax,ay,bx,by,{an:1.2,col:l[2]?'#6b549a':'#6a6284',guion:[1.5,5],m0:22,m1:14})}}
 function dibujaPistas(g,t){for(const n of pistasMapa()){const mk=ganchoSec('marcaNodo',n),k=mk&&mk.oculto?'nada':catNodo(n.tipo),[c,s]=COL_CAT[k],[x,y]=mapaPos(n);
 g.fillStyle='#050409';g.beginPath();g.arc(x,y,12.5,0,6.284);g.fill();g.strokeStyle='#6a6284';g.lineWidth=1.2;g.setLineDash([3,2.4]);g.beginPath();g.arc(x,y,10.5,0,6.284);g.stroke();g.setLineDash([]);g.drawImage(sprGlifo(k,c,s),x-4.5,y-4.5);
-letraT(g,{combate:'Combat',tienda:'Shop',suceso:'Event',elite:'Lieutenant',nada:'¿?'}[k],x,y+20.5,9,'#a49cba')}}
+letraT(g,{combate:'Combat',tienda:'Shop',suceso:'Event',elite:'Lieutenant',nada:'?'}[k],x,y+20.5,9,'#a49cba')}}
 const mulBot=(c,v)=>{c.mult=(c.mult||1)*v};
 const CONDICIONES={
 oscuras:{n:'In the dark',col:'#8ab4ff',modos:'AC',d:'No light: you only see what your lantern reveals.',p:'+50% loot',ap:c=>{c.oscuridad=1;mulBot(c,1.5)}},
@@ -2822,7 +2824,7 @@ if(mk&&mk.icono&&MARCAS_MAPA[mk.icono])MARCAS_MAPA[mk.icono](g,x,y,r,t);
 if(!(mk&&mk.oculto))dibujaCond(g,n,x,y,r,t);
 if(apagado&&n.hecho){g.lineWidth=4.4;g.strokeStyle='#050409';g.lineJoin='miter';for(const[an,c]of[[5,'#050409'],[2.2,'#6ce39a']]){g.lineWidth=an;g.strokeStyle=c;g.beginPath();g.moveTo(x-5,y+1);g.lineTo(x-1,y+5);g.lineTo(x+7,y-5);g.stroke()}}
 if(n.objetivo&&!n.hecho){const fx=x+6,fy=y-r-11+(calma?0:Math.sin(t*3)*1.5);g.fillStyle='#050409';g.fillRect(fx-1.6,fy-1.6,4,17);g.beginPath();g.moveTo(fx,fy-2);g.lineTo(fx+17,fy+3.5);g.lineTo(fx,fy+10);g.fill();g.fillStyle='#ffffff';g.fillRect(fx,fy,1.4,14);g.fillStyle='#ffd91a';g.beginPath();g.moveTo(fx+1.4,fy);g.lineTo(fx+13,fy+3.7);g.lineTo(fx+1.4,fy+7.6);g.fill()}
-if(alc||grande&&!n.hecho){const nom=mk&&mk.oculto?'¿?':nombreDestino(n);if(sel)tiraT(g,nom,x,y+r+16);else{g.font='11px "Jersey 10"';letraT(g,nom,Math.max(g.measureText(nom).width/2+3,x),y+r+14,11,alc?'#ffffff':a)}}}
+if(alc||grande&&!n.hecho){const nom=mk&&mk.oculto?'?':nombreDestino(n);if(sel)tiraT(g,nom,x,y+r+16);else{g.font='11px "Jersey 10"';letraT(g,nom,Math.max(g.measureText(nom).width/2+3,x),y+r+14,11,alc?'#ffffff':a)}}}
 const J=M.nodos[M.jefe];if(J&&!conocido(J)){const[jx,jy]=mapaPos(J),q=calma?0:Math.sin(t*1.6)*2;pinchosT(g,jx,jy,17+q,18,11,a2,calma?0:t*.12);g.fillStyle=a2;g.beginPath();g.arc(jx,jy,18.5+q,0,6.284);g.fill();g.fillStyle='#050409';g.beginPath();g.arc(jx,jy,15+q,0,6.284);g.fill();letraT(g,'?',jx,jy+9,27,a);letraT(g,secDe(P.sector).n==='Kessa Belt'?'Red Eye?':'Sector boss?',jx,jy+43,12,a)}
 const me=spr.ship[0],q=.5/ESC_NAVE,mw=me.width*q,mh=me.height*q,my=cy-mw/2-(cur.tipo==='jefe'||cur.tipo==='elite'?34:26)+(calma?0:Math.sin(t*2)*1.4),f=filoT(me,'#ffffff',4),m=M_FILO*q;g.save();g.translate(Math.max(mh/2+6,cx),Math.max(46,my));g.rotate(Math.PI/2);g.drawImage(f,-mw/2-m,-mh/2-m,mw+2*m,mh+2*m);g.restore();
 ganchoSec('dibujaMapaExtra',g,t)}
@@ -3440,7 +3442,7 @@ if(victoria&&C.cfg.premio)for(const k in C.cfg.premio)C.botin[k]=(C.botin[k]||0)
 const r={victoria,botin:C.botin,kills:C.kills,cfg:C.cfg,heridos:[],subidas:[],cazasPerdidos:0,mision:C.mis&&C.mis.est==='hecha'?{n:OBJETIVOS[C.mis.k].n,premio:C.mis.premio}:null,cuotas:C.cuotas||0};
 if(victoria){for(const d of C.dr)recoger(d);C.dr=[];if(C.cfg.botin==='cristal'&&!C.cfg.jefe&&!C.cfg.guion)C.botin.artefactos++}
 if(C.ship){P.nave.casco=Math.max(0,Math.round(C.pl.hp))}else{P.cap.vida=Math.max(0,Math.round(C.pl.hp))}
-if(victoria){if(C.d.id==='fortuna')r.botin.cr=Math.round(r.botin.cr*.85);
+if(victoria){if(C.d.id==='fortuna')r.botin.cr=Math.round(r.botin.cr*(PORTAL&&Math.random()<.5?1.3:.85));
 if(C.cfg.jefe&&ENEM[C.cfg.jefe])r.trofeos=ganaTrofeos(ENEM[C.cfg.jefe].lug?1:3);
 dar(P,{cr:r.botin.cr,repuestos:r.botin.repuestos,artefactos:r.botin.artefactos});
 P.stats.combates++;P.stats.kills+=C.kills;if(C.cfg.jefe)P.stats.jefes++;
@@ -4334,8 +4336,9 @@ let escena='titulo',ACC={},alEsc=null,IMGS=[];
 const im=(c,w)=>{if(w)c.style.width=w+'cqw';IMGS.push(c);return`<i data-im="${IMGS.length-1}"></i>`};
 const ponerImgs=el=>{el.querySelectorAll('[data-im]').forEach(n=>n.replaceWith(IMGS[+n.dataset.im]));ponerTags(el)};
 function ponerTags(el){for(const e of el.querySelectorAll('.tag:not(.et):not(.tx)')){e.classList.add('tx');const w=document.createTreeWalker(e,4);let n,pri=1;while(n=w.nextNode())if(n.data.trim()){const t=deCaja(n.data);n.data=pri||!/^[A-ZÁÉÍÓÚÑ]{2}/.test(n.data.trim())?t:t.replace(/^(\s*)(.)/,(q,a,b)=>a+b.toLowerCase());pri=0}}}
-function render(html,acc={},esc=null){if(typeof CONSJ!=='undefined'&&CONSJ&&CONSJ.esc!==escena)cerrarConsejo();acento();UI.innerHTML=html;ponerImgs(UI);IMGS=[];ACC=acc;alEsc=esc}
-function modal(html,acc={},clase='modal panel'){if(typeof CONSJ!=='undefined'&&CONSJ&&!CONSJ.guia)cerrarConsejo();const d=document.createElement('div');d.className='capa';d.innerHTML=`<div class="${clase}">${html}</div>`;ponerImgs(d);IMGS=[];UI.appendChild(d);if(!/subida|pausa/.test(clase))sfx('abre');Object.assign(ACC,acc);const f=d.querySelector('button:not([disabled])');f&&f.focus();return d}
+const sinEsc=h=>PORTAL?h.replace(/<span class="k2">Esc<\/span>/g,''):h;
+function render(html,acc={},esc=null){if(typeof CONSJ!=='undefined'&&CONSJ&&CONSJ.esc!==escena)cerrarConsejo();acento();UI.innerHTML=sinEsc(html);ponerImgs(UI);IMGS=[];ACC=acc;alEsc=esc}
+function modal(html,acc={},clase='modal panel'){if(typeof CONSJ!=='undefined'&&CONSJ&&!CONSJ.guia)cerrarConsejo();const d=document.createElement('div');d.className='capa';d.innerHTML=`<div class="${clase}">${sinEsc(html)}</div>`;ponerImgs(d);IMGS=[];UI.appendChild(d);if(!/subida|pausa/.test(clase))sfx('abre');Object.assign(ACC,acc);const f=d.querySelector('button:not([disabled])');f&&f.focus();return d}
 const cerrarModales=()=>UI.querySelectorAll('.capa').forEach(c=>c.remove());
 
 const SON_BOTON={volver:'cierra',atras:'cierra',no:'cierra',no2:'cierra',cerrar:'cierra',salir:'cierra',tab:'pestana',selN:'estante',nave:'estante',cap:'estante',cara:'cartaGira',rel:'estante',poner:'estante',zarpar:'ruta',luchar:'ruta',ir:'ruta',sig:'pagina',pasar:'pagina',m:'cartaElige',seguir:null,otra:null,post:null,saltar:null};
@@ -4359,7 +4362,7 @@ const op=(a,t,on,em='',cls='')=>`<button class="ini-op${on?' on':''}${cls?' '+cl
 render(`<div id="inicio" class="k"><h1 class="jt"><small>The Leviathan’s</small><b>Shadow</b></h1>
   <nav class="ini-menu">${hp?op('cont','Continue',1,sec?`Sector ${ROMANOS[gp.sector]} · ${sec.n}`:''):''}${op('nueva','New game',!hp)}${typeof irReto==='function'?op('reto','Daily challenge',0,retoLema(),retoCerrado()?'cerr':''):''}${op('legado','Legacy')}${op('bitacora','Logbook')}${op('ayuda','How to play')}${op('opc','Options')}</nav>
   <div class="ini-pie"><span class="ini-caras" title="Campaigns won">${CAMPS_TINTA.map(c=>`<i${G[c]?` style="background:${ACENTOS[c][0]}"`:''}></i>`).join('')}</span>${G.arca?`<span class="carta-dorada">The whole key, ${(LEG.finales||{}).arca==='cruzar'?'you went through the door':'you sealed the door'}</span>`:''}${cif(LEG.renombre,'renown')}${cif(LEG.rec.partidas,LEG.rec.partidas===1?'run':'runs')}${cif(LEG.rec.victorias,LEG.rec.victorias===1?'win':'wins')}<span class="ini-rango">${RANGOS[rangoAct()].n}</span>
-   <span class="ini-nube"><span class="estado-cuenta">${SES?SES.usuario:'Not logged in'}</span><span class="cuenta-txt" id="nubeEst">${textoNube()}</span></span><button class="ini-cuenta solo-tactil" data-a="full">Full screen</button><button class="ini-cuenta" data-a="cuenta">${SES?'Account':'Log in or sign up'}</button></div>
+   ${PORTAL?'':`<span class="ini-nube"><span class="estado-cuenta">${SES?SES.usuario:'Not logged in'}</span><span class="cuenta-txt" id="nubeEst">${textoNube()}</span></span><button class="ini-cuenta solo-tactil" data-a="full">Full screen</button><button class="ini-cuenta" data-a="cuenta">${SES?'Account':'Log in or sign up'}</button>`}</div>
   <span class="ini-ver">Version ${VERSION}<button class="ini-idi" data-a="idi" data-v="${OTRO_IDIOMA}" lang="${OTRO_IDIOMA}">${IDIOMAS_J[OTRO_IDIOMA]}</button></span></div>`,
 {cont:()=>{cargar();cambiaHabGen();prepararPartida();continuarPartida()},nueva:()=>{if(hayPartida()){modal(`<h3>Start from scratch?</h3><p class="dim">You have a run in progress. If you start another one, it will be lost.</p><div class="fila"><button class="mal" data-a="si">Yes, start another</button><button class="sec" data-a="no">Cancel</button></div>`,{si:()=>{borrarPartida();irNueva()},no:cerrarModales})}else irNueva()},
 reto:()=>retoCerrado()?avisaRetoCerrado():irReto(),legado:irLegado,bitacora:()=>irBitacora(),ayuda:irAyuda,opc:()=>irOpciones(irTitulo),full:pantallaCompleta,cuenta:irCuenta,idi:v=>ponIdioma(v)})}
@@ -4510,7 +4513,7 @@ render(`<div class="hud${conPosturas()?' con-post':''}${nave?' en-nave':''}">
   <div class="tc" id="hcen"><div id="htim"></div><div id="hola"></div><div id="hcuo" class="cuota" style="display:none"><i></i><span></span></div><div id="hobj"></div></div>
   <div class="tr" id="hbot"></div><div class="jefe" id="hjefe" style="display:none"><span id="hjn"></span>${enNum('hjb','j','Boss health')}</div>
   <button class="hab" data-a="hab" id="hhab"><span class="rel">${im(icono(icoHab(C.pl.habK)))}</span><b>${etiquetaCtl('hab')}</b><span>${HAB[C.pl.habK].n}</span></button>${typeof hayPulso==='function'&&hayPulso()?'<button class="hab pulso" data-a="pulso" id="hpul"><span class="rel"></span><b>'+etiquetaCtl('pulso')+'</b><span>Pulse</span></button>':''}${conPosturas()?htmlPosturas():''}
-  <div class="br">${guia?`<span class="solo-pc">${PAD.on?'Stick: move':(['arr','izq','aba','der'].map(a=>nomTecla(teclaDe(a))).join('').toUpperCase().slice(0,12)+' or arrow keys: move')}${conPosturas()?' · '+etiquetaCtl('post')+': stance':''} · ${PAD.on?'Start':'Esc'}: pause</span>`:''}${LEG.dedo||C.cfg.guion||OPC.consejos!==false?'':`<span class="solo-tactil">${enBandas()?`Drag the circle on the ${OPC.zurdo?'right':'left'} to move`:'Drag your finger across the screen to move'}</span>`}</div><div class="banner" id="hban" style="display:none"></div>
+  <div class="br">${guia?`<span class="solo-pc">${PAD.on?'Stick: move':(['arr','izq','aba','der'].map(a=>nomTecla(teclaDe(a))).join('').toUpperCase().slice(0,12)+' or arrow keys: move')}${conPosturas()?' · '+etiquetaCtl('post')+': stance':''} · ${PAD.on?'Start':PORTAL?nomTecla(teclaDe('pausa')):'Esc'}: pause</span>`:''}${LEG.dedo||C.cfg.guion||OPC.consejos!==false?'':`<span class="solo-tactil">${enBandas()?`Drag the circle on the ${OPC.zurdo?'right':'left'} to move`:'Drag your finger across the screen to move'}</span>`}</div><div class="banner" id="hban" style="display:none"></div>
   <div class="ayuda fosforo" id="hayu" style="display:none"></div><button class="pausa sec" data-a="pausa">Paused</button>${C.cfg.guion?'<button class="salta-pj" id="hsalta" data-a="saltapj" style="display:none">Skip tutorial</button>':''}</div>`,{saltapj:saltaPrologo,pausa:pausaCombate,hab:pedirHabilidad,post:v=>ponPostura(v),pulso:()=>typeof lanzarPulso==='function'&&lanzarPulso()},pausaCombate);setTimeout(()=>typeof GUIA!=='undefined'&&GUIA.enCombate(),450)}
 if(!document.getElementById('hbot'))return;
 const el=id=>document.getElementById(id),pon=(e,v)=>{if(e&&e.textContent!==v)e.textContent=v},set=(id,v)=>pon(el(id),v),w=(id,v)=>{const e=el(id);if(e)e.style.width=Math.max(0,Math.min(100,v*100))+'%'};
@@ -4575,7 +4578,7 @@ render(`<div class="capa resultados k${r.huida?' huida':''}"><div class="res-cab
    <div class="botin chapa rem"><span class="lbl">${lst.length?'Loot loaded into the hold':'No loot'}</span>
     <div class="botin-rej">${lst.map(k=>`<div class="etq"><i style="background:${RCOL[k]}"></i><span class="jt" style="color:${RCOL[k]}">+${b[k]}</span><span class="lbl">${nomRec(k,b[k])}</span></div>`).join('')}</div>
     ${r.trofeos?`<div class="etq"><i style="background:var(--oro)"></i><span class="jt" style="color:var(--oro)">+${r.trofeos}</span><span class="lbl">${r.trofeos===1?'trophy':'trophies'} · ${trofeos()} in total</span></div>`:''}
-    ${naveEs('fortuna')&&!r.huida&&b.cr>0?`<div class="pris"><button class="sec" data-a="apuesta">Double or nothing: bet the ${b.cr} CR of loot</button></div>`:''}
+    ${naveEs('fortuna')&&!PORTAL&&!r.huida&&b.cr>0?`<div class="pris"><button class="sec" data-a="apuesta">Double or nothing: bet the ${b.cr} CR of loot</button></div>`:''}
     ${r.mision?`<div class="etq"><i style="background:#6ce39a"></i><span class="lbl" style="color:#5cff9a">Objective complete · ${r.mision.n}</span></div>`:''}
     ${pris?`<div class="pris">${pris}</div>`:''}</div>
    <div class="bisel"><div class="crt"><span class="lbl">${ship?'Squadron and crew':'Crew'}</span>${filas.join('')||'<span class="tenue">Nothing new.</span>'}</div></div>
@@ -4782,10 +4785,10 @@ const html=`<div class="cab-opc"><h3>Options</h3></div>
     ${sw('dialogos','Story scenes','Dialogue and comic panels during the voyage.',OPC.dialogos!==false)}
     ${sw('grande','Large text','Bigger lettering in menus, alerts and combat.',!!OPC.grande)}${sw('calma','Fewer flashes','No white flashes or flickering.',!!OPC.calma)}
     ${TACTIL?sw('bandas','Controls on the sides','On the black bars, if your phone is wide.',OPC.bandas!==false)+sw('zurdo','Left-handed','Stick on the right and buttons on the left.',!!OPC.zurdo):''}${IMPACTO.puedeVibrar()?sw('vibra','Vibration','When you take damage, in explosions and with your ability.',OPC.vibra!==false):''}</div></div>
-  <div class="opc-pie"><button class="btnf on" data-a="ctl">Controls</button>${typeof INSTALA!=='undefined'&&INSTALA.puede()?'<button class="btnf" data-a="inst">Install the game</button>':''}<button class="sec" data-a="rep">Replay the tutorial</button><button class="sec" data-a="full">Full screen</button><button class="mal" data-a="borrar">Erase all progress</button><button class="tecla on" data-a="ok" style="margin-left:auto"><span class="led on"></span>Done<span class="k2">Esc</span></button></div>${esc0==='combate'?'':htmlIdioma()}`;
+  <div class="opc-pie"><button class="btnf on" data-a="ctl">Controls</button>${typeof INSTALA!=='undefined'&&INSTALA.puede()?'<button class="btnf" data-a="inst">Install the game</button>':''}<button class="sec" data-a="rep">Replay the tutorial</button>${PORTAL?'':'<button class="sec" data-a="full">Full screen</button>'}<button class="mal" data-a="borrar">Erase all progress</button><button class="tecla on" data-a="ok" style="margin-left:auto"><span class="led on"></span>Done<span class="k2">Esc</span></button></div>${esc0==='combate'?'':htmlIdioma()}`;
 const acc={salida:(v,b)=>{const K=Object.keys(SALIDAS);OPC.salida=K[(K.indexOf(OPC.salida||'auto')+1)%K.length];guardarOpc();b.textContent=SALIDAS[OPC.salida];audio();perfilSalida();sfx('explosion')},t:(v,b)=>{OPC[v]=b.getAttribute('aria-checked')!=='true';guardarOpc();const on=!!OPC[v];b.classList.toggle('on',on);b.setAttribute('aria-checked',on);b.innerHTML=`<span class="led${on?' on':''}"></span>${on?'Yes':'No'}`;aplicaOpc()},ctl:()=>irControles(),inst:(v,b)=>INSTALA.pide(b),idi:v=>ponIdioma(v),full:pantallaCompleta,
 rep:(v,b)=>{LEG.consejos=[];LEG.repite=1;LEG.prologo=0;LEG.huida=0;LEG.dedo=0;LEG.toque=0;OPC.consejos=true;guardarOpc();guardarLegado();b.textContent='Done: you’ll see the explanations and the prologue again';b.disabled=true},
-borrar:()=>{modal(`<h3>Erase everything?</h3><p class="dim">Your current run, renown and unlocks on this device will be lost, and you’ll be logged out. The cloud copy is not erased.</p><div class="fila"><button class="mal" data-a="si">Erase</button><button class="sec" data-a="no2">Cancel</button></div>`,{si:()=>{[K_PARTIDA,K_LEGADO,K_MARCA,K_SES].forEach(k=>localStorage.removeItem(k));location.reload()},no2:()=>{UI.querySelector('.capa:last-child').remove()}})},
+borrar:()=>{modal(`<h3>Erase everything?</h3><p class="dim">${PORTAL?'You’ll lose your current run, your renown and everything you’ve unlocked.':'Your current run, renown and unlocks on this device will be lost, and you’ll be logged out. The cloud copy is not erased.'}</p><div class="fila"><button class="mal" data-a="si">Erase</button><button class="sec" data-a="no2">Cancel</button></div>`,{si:()=>{[K_PARTIDA,K_LEGADO,K_MARCA,K_SES].forEach(k=>localStorage.removeItem(k));location.reload()},no2:()=>{UI.querySelector('.capa:last-child').remove()}})},
 ok:()=>{cerrarModales();if(volver===irTitulo)irTitulo();else if(esc0==='mapa')irMapa();else volver&&volver()}};
 const d=modal(html,acc,'modal panel k opciones');for(const id of['vol','volm','vola',...(VOZ_DIR?['volz']:[])]){const r=d.querySelector('#'+id);r.addEventListener('input',()=>{d.querySelector('#'+id+'n').textContent=Math.round(r.value*100)})}d.querySelector('#vol').addEventListener('input',e=>{OPC.sonido=+e.target.value;guardarOpc();audio();volumenes();sfx('compra')});d.querySelector('#volm').addEventListener('input',e=>{OPC.musica=+e.target.value;guardarOpc();audio();volumenes()});d.querySelector('#vola').addEventListener('input',e=>{OPC.ambiente=+e.target.value;guardarOpc();audio();volAmbiente()});VOZ_DIR&&d.querySelector('#volz').addEventListener('input',e=>{OPC.voces=+e.target.value;guardarOpc();audio();clearTimeout(tVoz);tVoz=setTimeout(pruebaVoz,250)});alEsc=acc.ok}
 function aplicaOpc(){const b=document.body.classList;b.toggle('txt-grande',!!OPC.grande);b.toggle('calma',!!OPC.calma);mideBandas()}
@@ -5027,7 +5030,7 @@ const ops=[{t:'Rest at the tavern (30 CR): heals the captain and wounds, and +mo
 {t:'Bribe the lookouts '+pers().de+' (40 CR): −30% pursuit',ok:P.rec.cr>=40&&!usado.includes(1),ef:()=>{usado.push(1);dar(P,{cr:-40});P.amenaza=Math.max(0,P.amenaza-30);guardar();LLEGADAS.refugio(n,'')}},
 {t:'Recruit a buccaneer (50 CR)',ok:P.rec.cr>=50&&P.trip.length<capTrip(P)&&!usado.includes(2),ef:()=>{usado.push(2);dar(P,{cr:-50});const c=nuevoTrip(P,null,55);toast(c.n+' joins you.');guardar();LLEGADAS.refugio(n,'')}},
 {t:'Set sail',ef:()=>{cambiaRep(P,'piratas',2);return'The Brotherhood sees you off with a toast.'}}];
-cerrarModales();nodoOpciones(n,av+(done.length?`<div class="panel" style="padding:.6cqw">${done.map(t=>`<span class="nota vd">${t}</span>`).join('<br>')}</div>`:''),'HAVEN','#ff9a3c','Pirate haven','A hollow asteroid full of taverns, gambling and people who don’t ask questions. Here, pirate reputation is worth more than money.',ops,rICN(ICN.refugio))},
+cerrarModales();nodoOpciones(n,av+(done.length?`<div class="panel" style="padding:.6cqw">${done.map(t=>`<span class="nota vd">${t}</span>`).join('<br>')}</div>`:''),'HAVEN','#ff9a3c','Pirate haven','A hollow asteroid full of taverns, '+(PORTAL?'peddlers':'gambling')+' and people who don’t ask questions. Here, pirate reputation is worth more than money.',ops,rICN(ICN.refugio))},
 negro:(n,av)=>{n.hecho=1;P.pendiente=null;guardar();irNegro(n)},
 astillero:(n,av)=>{n.hecho=1;P.pendiente=null;guardar();irAstillero(n)},
 patrulla:(n,av)=>{const s=P.sector,img=raster(36,34,CAZA_A());
@@ -5137,7 +5140,10 @@ caja.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)ret
 CONSJ={fin,esc:escena,id};alEsc=fin}
 
 function empezarPrologo(seguir){cerrarModales();PROLOGO_J.cargaVocesJ();
-cinematicaPrologo(()=>prologoJugable(()=>{LEG.prologo=1;guardarLegado();guardar();const ci=campActual().cineInicio;if(seguir&&ci&&ci!=='a2'){seguir();return}irMapa();toast('The game saves automatically on every jump.')}))}
+const jugado=()=>{LEG.prologo=1;guardarLegado();guardar();const ci=campActual().cineInicio;if(seguir&&ci&&ci!=='a2'){seguir();return}irMapa();toast('The game saves automatically on every jump.')};
+if(PORTAL)prologoJugable(jugado,cinematicaPrologo);else cinematicaPrologo(()=>prologoJugable(jugado))}
+const nuncaJugo=()=>!LEG.prologo&&!LEG.repite&&!LEG.rec.partidas;
+function empiezaYa(){selCap='varo';selNave='mula';zarparCon({})}
 {const _e=irEstacion,_n=irNave;
 irEstacion=function(...a){_e(...a);setTimeout(()=>{if(escena!=='estacion'||!UI.querySelector('[data-v=ctr]'))return;const V=LEG.consejos||[];if(!V.includes('estacion'))consejos('estacion');else if(P.rec.artefactos)consejos('artefactos')},350)};
 irNave=function(...a){_n(...a);setTimeout(()=>escena==='nave'&&consejos('nave2'),350)}}
@@ -8173,9 +8179,9 @@ nebciega:{n:'Blind nebula',t:'DANGER',col:'#5cd48a',d:'Nobody can see a thing in
 leviatan:{n:'Echo of the Leviathan',t:'LEGEND',col:'#c8a860',d:'The Void Chart vibrates as you get closer.'}});
 const DESTINOS_NUEVOS=['arena','faro','contrab','nebciega','leviatan'];
 Object.assign(LLEGADAS,{
-arena:(n,av)=>{const premio=70+40*P.sector;nodoOpciones(n,av,'BETS','#e0a040','Dueling arena','The stands roar. The master of ceremonies offers '+premio+' CR to anyone who can last two rounds, or lets you bet on one of his fighters.',[
+arena:(n,av)=>{const premio=70+40*P.sector;nodoOpciones(n,av,TIPOS.arena.t,'#e0a040','Dueling arena','The stands roar. The master of ceremonies offers '+premio+' CR to anyone who can last two rounds'+(PORTAL?'.':', or lets you bet on one of his fighters.'),[
 {t:'Fight in the arena (prize: '+premio+' CR)',ef:()=>({combate:combateDe('base',P.sector,{titulo:'Dueling arena',oleadas:2,prisioneros:0}),txt:'Into the arena!',txtFin:'The stands chant your name. You collect '+premio+' CR.',trasGanar:()=>dar(P,{cr:premio})})},
-{t:'Bet 40 CR on a fighter',ok:P.rec.cr>=40,ef:()=>{dar(P,{cr:-40});if(Math.random()<.5){dar(P,{cr:90});return'Your fighter wins by a hair. You collect 90 CR.'}return'Your fighter bites the dust. You lose the bet.'}},
+...PORTAL?[]:[{t:'Bet 40 CR on a fighter',ok:P.rec.cr>=40,ef:()=>{dar(P,{cr:-40});if(Math.random()<.5){dar(P,{cr:90});return'Your fighter wins by a hair. You collect 90 CR.'}return'Your fighter bites the dust. You lose the bet.'}}],
 {t:'Continue the voyage',ef:()=>'You leave before anyone challenges you.'}],rICN(ICN.arena))},
 faro:(n,av)=>nodoOpciones(n,av,'RUIN','#6cc8dc','Abandoned lighthouse','The lamp keeps turning, though nobody has watched over it for years. In the control room there’s a diary and plenty of spare parts.',[
 {t:'Redirect the lighthouse signal (−24 parts): '+minus(pers().n)+' loses your trail',ok:P.rec.repuestos>=24,ef:()=>{dar(P,{repuestos:-24});P.amenaza=Math.max(0,P.amenaza-30);return'The lighthouse broadcasts your signature in the opposite direction. Pursuit drops by 30%.'}},
@@ -8514,8 +8520,8 @@ F?['r',11.2,20.4,11.2,1.7,K_CUERO,{m:'cuero',g:'cint',rr:.3}]:['r',9.8,20.5,14.2
 pxl(12.6,14,12.4,20,A,.05),pxl(F?21.4:21.8,14.4,F?21.2:22.2,20,A,.05),pxl(F?11:11.2,24,F?10.2:10.4,29,A,.05),pxl(23,24,F?24.6:23.9,29,A,.05),pxl(12.6,23,12.2,27,A,.95),
 pxl(13.6+d,11.7,14.6+d,19.3,K_ORO,.7),pxl(20.3+e,11.7,19.5+e,19.3,K_ORO,.7),pxl(10.5,25.5,9.8,28.4,A2,.1),pxl(24.4,26,24.8,28.6,A2,.1),
 ...[0,1,2].map(i=>pxr(17+m,17.34+i*1,.33,.33,K_ORO,1)),pxl(17.5+m,16.4,17.5+m,20.2,K_PANT,.05),pxl(15.9+d,11.9,17+m,15.4,'#a8a290',.5),
-pxl(13.5,12.2,20.9,20.2,K_CUERO,.7),pxr(16.34,15.34,1,1,K_ORO,.9),pxl(F?11.5:10.2,20.7,F?22.2:23.6,20.7,K_CUERO,.55),pxr(16.34+m,20.84,1.4,1.2,'#3a2410',.1),pxr(22,22.34,.66,.66,K_ORO,1),pxl(21,22,23.5,22,K_CUERO,.05),
-pxl(22.2,14,23.6,17.6,A2,.1),pxl(24,18.4,27,21.6,A2,.95),pxl(26.7,20.4,28.1,19.5,K_ORO,.75)];
+pxl(13.5,12.2,20.9,20.2,K_CUERO,.7),pxr(16.34,15.34,1,1,K_ORO,.9),pxl(F?11.5:10.2,20.7,F?22.2:23.6,20.7,K_CUERO,.55),pxr(16.34+m,20.84,1.4,1.2,'#3a2410',.1),pxr(22,22.34,.66,.66,K_ORO,1),pxl(21,22,23.5,22,K_CUERO,.05)];
+const manga=[pxl(22.2,14,23.6,17.6,A2,.1),pxl(24,18.4,27,21.6,A2,.95),pxl(26.7,20.4,28.1,19.5,K_ORO,.75)];
 const sable=[
 ['l',9.6,25.8,5.2,33,1.4,'#241c2c',{g:'vaina'}],['e',4.9,33.4,.9,.9,K_ORO,{g:'cont'}],
 ['l',8.2,24.8,11.6,26.4,1.1,K_ORO,{g:'guarda',s:.3}],['e',11.5,23.9,.75,.75,K_ORO,{g:'pomo',s:.3}],
@@ -8557,7 +8563,7 @@ const gorra=o.sinGorra?[]:[
 ['e',18.5,1.8,1.1,.95,K_ORO,{g:'emb'}],
 pxl(13.8,3.3,21.3,3.3,K_ORO,.8),pxl(14.6,1.4,17.5,.4,K_GORRA,1),pxl(20.2,1.7,20.7,3.6,K_GORRA,.02),pxl(16.6,4.7,23.2,4.8,'#4a5488',.9),
 pxr(18.1,1.5,.8,.7,'#f0f0f0',1),pxr(18.27,1.6,.33,.33,K_NEG,0),pxr(18.7,1.6,.33,.33,K_NEG,0)];
-return[...nomb('piernas',piernas),...nomb('brazoAtras',brazoAtras),...nomb('pistola',pistola),...nomb('manoAtras',manoAtras),...nomb('cuerpo',cuerpo),...nomb('sable',T(o.arma==='sable'?sable.filter(q=>!['guarda','pomo'].includes((q[q.length-1]||{}).g)):sable,F?1.6:1,F?.3:0)),
+return[...nomb('piernas',piernas),...nomb('brazoAtras',brazoAtras),...nomb('pistola',pistola),...nomb('manoAtras',manoAtras),...nomb('cuerpo',cuerpo),...nomb('brazoAtras',manga),...nomb('sable',T(o.arma==='sable'?sable.filter(q=>!['guarda','pomo'].includes((q[q.length-1]||{}).g)):sable,F?1.6:1,F?.3:0)),
 ...nomb('hombreras',hombreras),...nomb('brazoDelante',T(brazoDelante,F?1.6:1,F?.3:0)),...nomb('hombreras',T(flecos,F?.6:0,F?.3:0)),...nomb('pelo',melena),...nomb('cabeza',cabeza),...nomb('cejas',cejas),...nomb('barba',barba),...nomb('pelo',pelo),...nomb('gorra',gorra)]}
 const _G2={glow:1};
 const CAP2X={
@@ -9533,7 +9539,7 @@ if(MODO_PRUEBAS)addEventListener('load',()=>{const b=document.createElement('but
 b.style.cssText='position:fixed;left:6px;bottom:6px;z-index:999;width:28px;height:28px;padding:0;font-size:13px;opacity:.55;background:#3a0d12;color:#ffb0b0;border:1px solid #ff4d6d;box-shadow:none';
 b.addEventListener('click',e=>{e.stopPropagation();if(!UI.querySelector('.capa'))panelPruebas()});document.body.appendChild(b)});
 ;
-const VOZ_DIR={es:'audio/voces/prologo/'}[IDIOMA]||'';
+const VOZ_DIR=PORTAL?'':{es:'audio/voces/prologo/'}[IDIOMA]||'';
 function cargarVoz(nombre){if(!VOZ_DIR)return Promise.resolve({dur:0,play:()=>()=>{}});const url=VOZ_DIR+nombre+'.mp3',vol=volVoz;
 const porElemento=()=>new Promise(res=>{const a=new Audio(url);a.preload='auto';let hecho=0;const fin=d=>{if(hecho)return;hecho=1;res({dur:d,play:(v=1)=>{a.currentTime=0;a.volume=Math.min(1,vol()*v);a.play().catch(()=>{});return()=>a.pause()}})};
 a.addEventListener('loadedmetadata',()=>fin(isFinite(a.duration)?a.duration:2.5));a.addEventListener('error',()=>fin(0));setTimeout(()=>fin(isFinite(a.duration)&&a.duration?a.duration:2.5),3500)});
@@ -9631,16 +9637,16 @@ f.save();f.translate(W/2,286);f.rotate(-.045);const e=1+(conf||OPC.calma?0:Math.
 const pq=(s,x,al,c='#857d9c')=>{f.font='11px "Jersey 10"';f.textAlign=al;f.fillStyle=c;f.fillText(s,x,H-14)};pq('Best with sound',W/2,'center','#b3acc6');pq('© 2026 Meteor Wake Studio',W-18,'right');if(typeof VERSION!=='undefined')pq('Version '+VERSION,18,'left');
 if(!listo){const n=Math.floor(t*4)%5;for(let i=0;i<4;i++){const x=W/2-29+i*16;figT(f,[x+3,318,x+12,318,x+9,324,x,324]);f.fillStyle=i<n?'#ffffff':'#2b2438';f.fill()}}
 if(conf)tapaT(f,(kc-.25)/.3)}
-function introJuego(cb){const escPrev=escena;escena='intro';
+function introJuego(cb,sinPeli){const escPrev=escena;escena='intro';
 const cv=lienzo();cv.className='cine-trans intro-juego';cv.style.background='#000';JUEGO.appendChild(cv);TITULO.empezar();
 const P0=window.PUERTA0;let estado='puerta',listo=false,pide=!!(P0&&P0.pide),buf=null,src=null,gn=null,t0=0,tP=0,vivo=true;
 const reloj=()=>AC&&AC.state==='running'&&src?AC.currentTime-t0:(performance.now()-tP)/1000;
 if(pide)audio();
-Promise.all([preparar(),suenaIntro().then(b=>{buf=b}).catch(e=>console.error('intro: sonido',e))])
+Promise.all(sinPeli?[RESTO]:[preparar(),suenaIntro().then(b=>{buf=b}).catch(e=>console.error('intro: sonido',e))])
 .then(()=>{listo=true;performance.mark('intro lista');if(pide)confirma()}).catch(e=>{console.error('intro',e);cerrar()});
 const suena=desde=>{if(!AC||!buf)return;try{const s=AC.createBufferSource(),g=AC.createGain(),lim=AC.createDynamicsCompressor();lim.threshold.value=-6;lim.ratio.value=12;lim.attack.value=.002;lim.release.value=.15;
 g.gain.value=.72*Math.min(1,(OPC.sonido??.6)/.6);s.buffer=buf;s.connect(g);g.connect(lim);lim.connect(AC.destination);s.start(0,desde);src=s;gn=g;t0=AC.currentTime-desde}catch(e){console.error('intro: audio',e)}};
-const empieza=()=>{if(estado==='juega'||!vivo)return;estado='juega';tP=performance.now();suena(0)};
+const empieza=()=>{if(estado==='juega'||!vivo)return;if(sinPeli){cerrar();return}estado='juega';tP=performance.now();suena(0)};
 let tConf=0;const confirma=()=>{if(estado!=='puerta'||!vivo)return;estado='confirma';tConf=performance.now();if(typeof sfx==='function')try{sfx('click')}catch(e){}};
 const toque=e=>{if(e&&e.type==='keydown'&&!['Escape',' ','Enter'].includes(e.key))return;if(e){e.preventDefault();e.stopPropagation()}audio();
 if(estado==='puerta'){pide=true;if(listo)confirma()}else if(estado==='juega')cerrar()};
@@ -9959,6 +9965,26 @@ if(UI.querySelector('.capa,#ficha-aviso')||PRES_J||document.querySelector('.cine
 const id=c.guiaId;c.guiaId=null;if(!empieza(id))c.guia=null};va(480)}
 return{empieza,paso,frena,acaba,corta,avanza,enCombate,tiene:id=>!!GUIAS[id],guion:id=>GUIAS[id](),get activa(){return G?G.id:null},get paso_(){return G?G.i:-1},get pasos(){return G?G.L.map(s=>s.n):[]},get lee(){return!!G&&!!G.L[G.i].b},el:D,cinta}})();
 ;
+if(PORTAL){(()=>{
+const suc=id=>EVENTOS.find(e=>e.id===id),pon=(id,k,o)=>Object.assign(suc(id).op[k],o);
+pon('artilleros',0,{t:'Accept the challenge (prize: 60 credits)',si:null,ef:P=>Math.random()<.65?(dar(P,{cr:60}),moral(P,8),'Your gunner wins! +60 credits.'):(moral(P,-6),'So close. The crew heads back grumbling.')});
+pon('artilleros',1,{t:'Turn it down'});
+suc('taberna').d='A dive carved into the rock. Music, stories and songs from other worlds.';
+pon('taberna',0,{t:'Arm-wrestle the biggest one there (prize: 40 credits)',si:null,ef:P=>{if(Math.random()<.48){dar(P,{cr:40});return'You win! The whole place chants your name. +40 credits.'}P.cap.vida=Math.max(1,P.cap.vida-4);return'You lose, and your arm won’t let you forget it: −4 health.'}});
+Object.assign(suc('nv_fortuna'),{t:'The Fortune’s fair',d:'A fairground ship ablaze with lights opens its doors to you. The owner gives away the blueprints of her ship to whoever wins her shooting contest… and she cheats.'});
+pon('nv_fortuna',0,{t:'Enter the contest (50 credits)',ef:P=>{dar(P,{cr:-50});return Math.random()<.5?'Every single target! '+rebajaNave('fortuna'):'The targets move on their own. You win nothing.'}});
+pon('nv_fortuna',2,{t:'Leave without entering'});ESCENA_EV.nv_fortuna='cantina';
+ESCENAS.nave_fortuna.splice(0,2,{q:'duena',t:'You’re taking her, yes. But the fair always comes back, darling. Always.'},{q:'voz',t:'The wheel on the hull keeps turning. Nobody knows who’s moving it.'});
+{const f=SHIPS.find(s=>s.id==='fortuna');f.cls='Fairground ship';f.d='A Ferris wheel with engines. Luck travels on board… most of the time.';f.rasgo={v:'Half the time, credit loot goes up by 30%.',c:'The other half, it drops by 15%.'}}
+{const A=ARCOS.okoro,E=suc('arco_okoro'),[a,b]=A.ev.op;A.n='The unfinished race';
+A.cap[1].lin[1].t='I taught her every shortcut. And then she used them against me: she took my routes and my dock.';
+A.cap[2].lin[0].t='Mother. One race, you and me, like in the old days. Your routes against mine.';
+E.t=A.ev.t='The unfinished race';E.d=A.ev.d='The owner of the Fortune is waiting for you at the starting line. Mother Okoro puts on her finest necklace.';
+E.op[0].t=a.t='Run the race (50 credits on engines)';a.ef=P=>{dar(P,{cr:-50});if(Math.random()<.5){dar(P,{cr:150});return'Okoro crosses the finish line with a smile. The owner keeps hers: she knows there’ll be a rematch. (+150 credits)'}return'The owner wins. Okoro laughs for the first time in years. “You finally learned.”'};
+E.op[1].t=b.t='Leave her wondering';b.r='Okoro cuts the engines a hair short of the line: she was about to win. “Let her wonder.” The crew adores her.'}
+Object.assign(TIPOS.arena,{t:'FIGHTS',d:'Prize fights for anyone who can last two rounds.'});
+})()}
+;
 const RETO=(()=>{
 const DIA1='2026-12-26',MADRID=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const partes=t=>{const o={};for(const p of MADRID.formatToParts(t))o[p.type]=p.value;return o};
@@ -10043,7 +10069,7 @@ envuelve('verCapitulo',(o,cb=()=>{})=>cb());
 envuelve('ganaTrofeos',()=>0);
 for(const k of['comprobarLogros','darLogro','comprobarRango','avanzaLev'])envuelve(k,()=>{});
 {const o=irTitulo;irTitulo=(...a)=>{sale();if(RETO.alEntrar&&SES){RETO.alEntrar=0;cerrarModales();return irReto()}RETO.alEntrar=0;return o(...a)}}
-return{hoy,queda,numero,diaAntes,fecha,retoDe,puntosReto,PUNTOS,reloj,zarpa,sigue,aMedias,jugado,tabla,pideIntento,pendientes,manda,conSemilla,azarDe,DIA1,entra,sale,cuentas,pantallaFinal:()=>{},alCambiar:()=>{},olvida(){TABLAS={}},visto:d=>apunta(d,{visto:1}),alEntrar:0}})();
+return{hoy,queda,numero,diaAntes,fecha,retoDe,puntosReto,PUNTOS,reloj,zarpa,sigue,aMedias,jugado,tabla,pideIntento,pendientes,manda,conSemilla,azarDe,DIA1,entra,sale,cuentas,pantallaFinal:()=>{},alCambiar:()=>{},olvida(){TABLAS={}},visto:d=>apunta(d,{visto:1}),mios:()=>Object.keys(R).filter(d=>R[d].mejor!=null||R[d].p!=null).sort().reverse(),alEntrar:0}})();
 ;
 let retoVer='hoy';
 const milR=n=>Math.round(n).toLocaleString(LOCAL).replace('-','−'),nomJefeR=Q=>{const s=CAMP_DATOS[Q.campana].sectores[0];return s.combJefe(1,s).titulo};
@@ -10054,9 +10080,9 @@ const faltaR=()=>{const s=RETO.queda(),h=s/3600|0,m=s%3600/60|0;return h?`${h} h
 function retoAMedias(){const q=RETO.aMedias();if(!q)return null;const h=RETO.hoy(),d=q.dia.d;if(d===h||d===RETO.diaAntes(h)&&86400-RETO.queda()<6*3600)return q;try{localStorage.removeItem(K_DIA)}catch(e){}return null}
 
 const retoCerrado=()=>!LEG.prologo&&!LEG.repite&&!(LEG.rec&&LEG.rec.partidas)&&!retoAMedias();
-function avisaRetoCerrado(){const hp=hayPartida();modal(`<span class="tag au">DAILY CHALLENGE</span><h3>First, the tutorial</h3><p class="dim">Only one attempt a day counts for the leaderboard, so you’d better know how to play first. The tutorial comes up when you start your first run: it takes about three minutes and, once you’re in, you can skip it.</p>
+function avisaRetoCerrado(){const hp=hayPartida();modal(`<span class="tag au">DAILY CHALLENGE</span><h3>First, the tutorial</h3><p class="dim">${PORTAL?'The challenge is unforgiving, so you’d better know how to play first.':'Only one attempt a day counts for the leaderboard, so you’d better know how to play first.'} The tutorial comes up when you start your first run: it takes about three minutes and, once you’re in, you can skip it.</p>
   <div class="fila"><button data-a="tuto">${hp?'Continue my run':'Start a run'}</button><button class="sec" data-a="luego">Not now</button></div>`,{tuto:()=>{cerrarModales();if(hp&&ACC.cont)ACC.cont();else irNueva()},luego:cerrarModales})}
-function retoLema(){if(retoCerrado())return'Tutorial first';const d=RETO.hoy(),A=RETO.jugado(d),Q=RETO.retoDe(d);return retoAMedias()?'Halfway':A.p!=null?milR(A.p)+' points'+(A.n?' · rank '+A.n:''):`No. ${Q.n} · ${CAPITANES[Q.cap].n}`}
+function retoLema(){if(retoCerrado())return'Tutorial first';const d=RETO.hoy(),A=RETO.jugado(d),Q=RETO.retoDe(d);return retoAMedias()?'Halfway':PORTAL&&A.mejor?milR(A.mejor)+' puntos':A.p!=null?milR(A.p)+' points'+(A.n?' · rank '+A.n:''):`No. ${Q.n} · ${CAPITANES[Q.cap].n}`}
 let retoDatos={};
 function htmlTablaR(d){const D=retoDatos[d],yo=SES&&SES.usuario;if(!D)return'<p class="rt-vacia">Loading the leaderboard…</p>';if(D.error)return`<p class="rt-vacia">Can’t connect to the leaderboard.</p><button class="btnf" data-a="reintenta">Try again</button>`;
 if(!D.tabla.length)return`<p class="rt-vacia">${d===RETO.hoy()?'Nobody has finished today’s yet.<br>First place is up for grabs.':'Nobody finished that day.'}</p>`;
@@ -10064,23 +10090,24 @@ const fila=f=>`<li class="${f.u===yo?'yo':''}${f.n<4?' podio':''}"><b class="rt-
 const dentro=D.tabla.some(f=>f.u===yo),mia=!dentro&&D.yo&&D.yo.acabado?`<li class="rt-salto"></li>${fila({n:D.yo.n,u:yo,p:D.yo.p,s:D.yo.s,j:D.yo.j})}`:'';
 return`<ol class="rt-lista" tabindex="0">${D.tabla.map(fila).join('')}${mia}</ol>`}
 const cabTablaR=()=>{const h=RETO.hoy(),d=retoVer==='hoy'?h:RETO.diaAntes(h),D=retoDatos[d],n=D&&D.total;return`<div class="rt-cab"><button class="rt-dia${retoVer==='hoy'?' on':''}" data-a="dia" data-v="hoy">Today</button>${RETO.numero(h)>1?`<button class="rt-dia${retoVer==='ayer'?' on':''}" data-a="dia" data-v="ayer">Yesterday</button>`:''}<span class="lbl">${n?n+(n===1?' has finished':' have finished'):''}</span></div>`};
-const bloqueTablaR=()=>{const h=RETO.hoy(),d=retoVer==='hoy'?h:RETO.diaAntes(h);return`<div class="rt" id="rt">${cabTablaR()}${htmlTablaR(d)}</div>`};
-async function traeTablaR(){const h=RETO.hoy(),d=retoVer==='hoy'?h:RETO.diaAntes(h);try{const r=await RETO.tabla(d);retoDatos[d]=r;if(r.hoy!==h){irReto();return}}catch(e){retoDatos[d]={error:1}}pintaTablaR()}
+const bloqueMiasR=()=>{const L=RETO.mios();return`<div class="rt" id="rt">${L.length?`<ol class="rt-lista" tabindex="0">${L.map(d=>{const A=RETO.jugado(d),Q=RETO.retoDe(d);return`<li${d===RETO.hoy()?' class="yo"':''}><b class="rt-n">${Q.n}</b><span class="rt-u">${nomJefeR(Q)}</span><span class="rt-j">${RETO.fecha(d)}</span><b class="rt-p">${milR(A.mejor??A.p)}</b></li>`}).join('')}</ol>`:'<p class="rt-vacia">You don’t have any yet.<br>Your best score of each day is kept here.</p>'}</div>`};
+const bloqueTablaR=()=>{if(PORTAL)return bloqueMiasR();const h=RETO.hoy(),d=retoVer==='hoy'?h:RETO.diaAntes(h);return`<div class="rt" id="rt">${cabTablaR()}${htmlTablaR(d)}</div>`};
+async function traeTablaR(){if(PORTAL)return;const h=RETO.hoy(),d=retoVer==='hoy'?h:RETO.diaAntes(h);try{const r=await RETO.tabla(d);retoDatos[d]=r;if(r.hoy!==h){irReto();return}}catch(e){retoDatos[d]={error:1}}pintaTablaR()}
 function pintaTablaR(){const q=document.getElementById('rt'),m=document.getElementById('rdr');if(!q)return;if(m&&retoVer==='hoy')m.innerHTML=htmlMarcaR(RETO.hoy());const t=q.querySelector('.rt-lista'),y=t?t.scrollTop:0;q.outerHTML=bloqueTablaR();const n=document.querySelector('#rt .rt-lista'),yo=n&&n.querySelector('.yo');if(n)n.scrollTop=y||(yo&&yo.offsetTop-n.offsetTop>n.clientHeight-30?yo.offsetTop-n.offsetTop-n.clientHeight/2:0)}
-const htmlMarcaR=d=>{const D=retoDatos[d],q=D&&D.tabla&&D.tabla[0];return q?`<span>Today’s best score</span><b>${milR(q.p)}</b>`:`<span class="sin">${D&&D.tabla?'No score to beat yet':'Today’s best score'}</span>`};
+const htmlMarcaR=d=>{if(PORTAL){const m=RETO.jugado(d).mejor;return m?`<span>Your best score today</span><b>${milR(m)}</b>`:'<span class="sin">No score yet</span>'}const D=retoDatos[d],q=D&&D.tabla&&D.tabla[0];return q?`<span>Today’s best score</span><b>${milR(q.p)}</b>`:`<span class="sin">${D&&D.tabla?'No score to beat yet':'Today’s best score'}</span>`};
 function irReto(){CAMP_FIJA=null;RETO.sale();escena='titulo';C=null;const d=RETO.hoy(),Q=RETO.retoDe(d),A=RETO.jugado(d),M=retoAMedias(),cap=CAPITANES[Q.cap],nave=SHIPS.find(s=>s.id===Q.nave),sec=CAMP_DATOS[Q.campana].sectores[0],jefe=nomJefeR(Q),hecho=A.p!=null,gastado=A.ini||A.visto;
 CAMP_FIJA=Q.campana;
 const fCap=im(copiaT(filoT(retratoCap(Q.cap,180),'#ffffff',5))),fJefe=im(copiaT(filoT(recortaR(spr[sec.jefe][0]),'#050409',2)));
 const cond=Q.cond?RETOS[Q.cond]:null;
-const [acc,txt]=M?['seguir',M.dia.d===d?'Continue the challenge':'Continue yesterday’s']:!gastado?['jugar','Play my attempt']:['practicar','Practice'];
-const nota=M?(M.dia.puntua?'Your attempt is halfway through.':'You have a practice run halfway through.'):hecho&&A.env===1?`Your attempt: <b>${milR(A.p)} points</b>${A.n?`, rank ${A.n} of ${A.t}`:''}.`
+const [acc,txt]=M?['seguir',M.dia.d===d?'Continue the challenge':'Continue yesterday’s']:PORTAL?['practicar',A.mejor?'Try again':'Play the challenge']:!gastado?['jugar','Play my attempt']:['practicar','Practice'];
+const nota=PORTAL?(M?'You’re halfway through it.':'Play it as many times as you like: your best score is kept.'):M?(M.dia.puntua?'Your attempt is halfway through.':'You have a practice run halfway through.'):hecho&&A.env===1?`Your attempt: <b>${milR(A.p)} points</b>${A.n?`, rank ${A.n} of ${A.t}`:''}.`
 :hecho&&A.env===0?`Your attempt: <b>${milR(A.p)} points</b>. It’ll be sent to the leaderboard as soon as you’re online.`
 :hecho&&A.env?`Your attempt: <b>${milR(A.p)} points</b>. It didn’t make the leaderboard: ${A.env==='tarde'?'it arrived after six in the morning':'the server didn’t accept the numbers'}.`
 :A.otro?'You used today’s attempt on another device. You can practice here.':A.visto?`You played today’s without an account${A.mejor?`: <b>${milR(A.mejor)} points</b>`:''}. Tomorrow you can get on the leaderboard.`:SES?`One attempt, straight to the leaderboard, as <b>${SES.usuario}</b>. After that you can practice.`:'One attempt, straight to the leaderboard. You need an account to appear on it.';
-const pie=`<div class="rd-pie"><button class="tecla" data-a="volver">Back<span class="k2">Esc</span></button><p class="rd-nota">${nota}</p>${hecho?'<button class="tecla" data-a="copia">Copy result</button>':''}<button class="tecla on" data-a="${acc}">${txt}<span class="k2">Enter</span></button></div>`;
-render(`<div class="reto k"><div class="rd-cartel"><span class="rd-num">Daily challenge no. ${Q.n} · ${RETO.fecha(d)}</span><h2>Wanted</h2><div class="rd-foto">${fJefe}</div><h3>${jefe}</h3><p>Last seen ${conPrep('en',sec.n)}. You only have one attempt.</p><div class="rd-recomp" id="rdr">${htmlMarcaR(d)}</div></div>
+const pie=`<div class="rd-pie"><button class="tecla" data-a="volver">Back<span class="k2">Esc</span></button><p class="rd-nota">${nota}</p>${hecho||PORTAL&&A.mejor?'<button class="tecla" data-a="copia">Copy result</button>':''}<button class="tecla on" data-a="${acc}">${txt}<span class="k2">Enter</span></button></div>`;
+render(`<div class="reto k"><div class="rd-cartel"><span class="rd-num">Daily challenge no. ${Q.n} · ${RETO.fecha(d)}</span><h2>Wanted</h2><div class="rd-foto">${fJefe}</div><h3>${jefe}</h3><p>Last seen ${conPrep('en',sec.n)}. ${PORTAL?'Tomorrow it’ll be someone else.':'You only have one attempt.'}</p><div class="rd-recomp" id="rdr">${htmlMarcaR(d)}</div></div>
   <div class="rd-lado"><div class="rd-quien"><div class="rd-mini">${fCap}</div><div><span class="lbl">${cap.fem?'Hunter':'Hunter'} of the day</span><b>${cap.n}</b><span class="tenue"><em>Ship:</em> ${nave.n}.${nave.rasgo?` <i>${nave.rasgo.v}</i>`:''}</span>${cond?`<span class="tenue"><em>Condition:</em> ${cond.n.toLowerCase()}. ${cond.d}</span>`:''}</div></div>
-   <div class="rd-tit"><h3>Hunters</h3><span class="rd-queda">Changes in <b id="rdq">${faltaR()}</b></span></div>${bloqueTablaR()}</div>${pie}</div>`,{volver:irTitulo,dia:v=>{retoVer=v;pintaTablaR();traeTablaR()},reintenta:()=>{delete retoDatos[d];pintaTablaR();traeTablaR()},copia:()=>copiaReto(d),
+   <div class="rd-tit"><h3>${PORTAL?'Your scores':'Hunters'}</h3><span class="rd-queda">Changes in <b id="rdq">${faltaR()}</b></span></div>${bloqueTablaR()}</div>${pie}</div>`,{volver:irTitulo,dia:v=>{retoVer=v;pintaTablaR();traeTablaR()},reintenta:()=>{delete retoDatos[d];pintaTablaR();traeTablaR()},copia:()=>copiaReto(d),
 seguir:()=>RETO.sigue(),practicar:()=>RETO.zarpa(d,0),jugar:(v,b)=>juegaReto(d,b)},irTitulo);
 const on=UI.querySelector('.tecla.on');on&&on.focus({preventScroll:true});clearInterval(irReto.t);irReto.t=setInterval(()=>{const q=document.getElementById('rdq');if(!q){clearInterval(irReto.t);return}if(RETO.hoy()!==d){irReto();return}q.textContent=faltaR()},20000);
 traeTablaR();RETO.pendientes()}
@@ -10090,28 +10117,29 @@ async function juegaReto(d,b){if(!SES){sinTablaR(d,'Want to be on the leaderboar
 if(b){b.disabled=true;b.textContent='Connecting…'}
 try{const r=await RETO.pideIntento(d);if(r.ok){RETO.zarpa(d,1);return}toast('You already used today’s attempt on another device. You can practice.');irReto()}
 catch(e){if(e.message==='sesion'){cerrarSesionLocal(TXT_ERR.sesion);irReto();return}if(e.message==='otro_dia'){retoDatos={};RETO.olvida();irReto();return}irReto();sinTablaR(d,'Can’t connect to the leaderboard','Your attempt can’t be recorded while you’re offline. You can wait, or play it without counting for today’s leaderboard.')}}
-function copiaReto(d){const A=RETO.jugado(d),Q=RETO.retoDe(d),q=A.q||{},url=/^http/.test(location.protocol)?location.origin+location.pathname:'';const t=`The Leviathan’s Shadow · Daily challenge no. ${Q.n}
+function copiaReto(d){const A=RETO.jugado(d),Q=RETO.retoDe(d),q=A.q||{},url=!PORTAL&&/^http/.test(location.protocol)?location.origin+location.pathname:'';const t=`The Leviathan’s Shadow · Daily challenge no. ${Q.n}
 ${CAPITANES[Q.cap].n} vs. ${conArt(nomJefeR(Q))}
 ${milR(A.p??A.mejor)} points${A.n?`, rank ${A.n} of ${A.t}`:''}${q.s?` · ${q.j?'boss beaten':'I fell before the boss'} · ${RETO.reloj(q.s)}`:''}${url?'\n'+url:''}`;
 const ok=()=>toast('Result copied: paste it wherever you like.'),mal=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let v=0;try{v=document.execCommand('copy')}catch(e){}a.remove();v?ok():toast('This browser won’t let you copy.')};
 try{navigator.clipboard.writeText(t).then(ok,mal)}catch(e){mal()}return t}
 RETO.pantallaFinal=f=>{const{Q,q,p,victoria}=f;escena='titulo';CAMP_FIJA=Q.campana;RETO.fin=f;
-render(`<div class="capa fin k reto-fin ${victoria?'victoria':'derrota'}"><div class="res-cab"><span class="lbl">Daily challenge no. ${Q.n} · ${f.puntua?'your attempt':'practice'}</span><h1 class="jt">${victoria?'Challenge<br>beaten!':'You made it<br>this far'}</h1><div class="res-fig">${im(copiaT(filoT(big(f.ret,200),'#ffffff',5)))}</div></div>
+render(`<div class="capa fin k reto-fin ${victoria?'victoria':'derrota'}"><div class="res-cab"><span class="lbl">Daily challenge no. ${Q.n} ${PORTAL?'':f.puntua?' · your attempt':' · practice'}</span><h1 class="jt">${victoria?'Challenge<br>beaten!':'You made it<br>this far'}</h1><div class="res-fig">${im(copiaT(filoT(big(f.ret,200),'#ffffff',5)))}</div></div>
   <div class="rf-cuerpo"><div class="rf-cuentas">${RETO.PUNTOS.filter(l=>l[1](q)||/Fights won|Boss/.test(l[0])).map((l,i)=>`<div style="--i:${i}"><span>${l[0]}</span><i>${l[2](q)}</i><b>${milR(l[1](q))}</b></div>`).join('')}</div>
    <div class="rf-total"><span class="lbl">Points</span><b class="cuenta" data-n="${p}" data-i="2">0</b><p id="rfp"></p>${f.ren?`<span class="nota au">+${f.ren} renown</span>`:''}</div></div>
-  <div class="fila fin-pie"><button class="tecla" data-a="tit">Back to title</button><button class="tecla" data-a="copia">Copy result</button><button class="tecla on continuar" data-a="tabla">See the leaderboard</button></div></div>`,{tit:irTitulo,copia:()=>copiaReto(f.d),tabla:irReto},irReto);puestoR();animarCuentas()};
+  <div class="fila fin-pie"><button class="tecla" data-a="tit">Back to title</button><button class="tecla" data-a="copia">Copy result</button><button class="tecla on continuar" data-a="tabla">${PORTAL?'Your scores':'See the leaderboard'}</button></div></div>`,{tit:irTitulo,copia:()=>copiaReto(f.d),tabla:irReto},irReto);puestoR();animarCuentas()};
 function puestoR(){const e=document.getElementById('rfp'),f=RETO.fin;if(!e||!f)return;const A=RETO.jugado(f.d);
+if(PORTAL){e.innerHTML=f.p>=A.mejor?'It’s your best score today.':`Your best score today is ${milR(A.mejor)}.`;return}
 e.innerHTML=!f.puntua?(SES||!A.visto?`Practice: it doesn’t count for the leaderboard.${A.p!=null?` Your attempt scored ${milR(A.p)}.`:''}`:'Without an account it doesn’t count for the leaderboard. There’s another one tomorrow.'):A.env===1?`Rank <b>${A.n}</b> of ${A.t}`:A.env===0?(navigator.onLine===false?'Offline: it’ll be sent when you’re back online.':'Sending to the leaderboard…'):'It didn’t make the leaderboard.'}
 RETO.alCambiar=()=>{retoDatos={};puestoR();if(document.querySelector('.reto .rd-pie'))irReto()};
 ;
 const INSTALA={ev:null,
 esApp:()=>matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone===true,
 esIos:()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),
-puede:()=>!INSTALA.esApp()&&(!!INSTALA.ev||INSTALA.esIos()),
+puede:()=>!PORTAL&&!INSTALA.esApp()&&(!!INSTALA.ev||INSTALA.esIos()),
 pide(b){if(INSTALA.ev){INSTALA.ev.prompt();INSTALA.ev.userChoice.then(r=>{if(r.outcome==='accepted'&&b){b.textContent='Installed';b.disabled=true}});INSTALA.ev=null;return}
 toast('In Safari: the Share button, then “Add to Home Screen”.')}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALA.ev=e});
-if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)&&!window.SIN_INTRO&&!/[?&]sinApp/.test(location.search))addEventListener('load',()=>navigator.serviceWorker.register('sw.js?l='+IDIOMA,{updateViaCache:'none'}).catch(()=>{}));
+if(!PORTAL&&'serviceWorker'in navigator&&/^https?:$/.test(location.protocol)&&!window.SIN_INTRO&&!/[?&]sinApp/.test(location.search))addEventListener('load',()=>navigator.serviceWorker.register('sw.js?l='+IDIOMA,{updateViaCache:'none'}).catch(()=>{}));
 
 const IDIOMAS_J={es:'Español',en:'English'},OTRO_IDIOMA=IDIOMA==='es'?'en':'es';
 const htmlIdioma=()=>`<div class="idi" role="group" aria-label="Language">${Object.entries(IDIOMAS_J).map(([k,n])=>`<button class="btnf${k===IDIOMA?' on':''}" data-a="idi" data-v="${k}" lang="${k}" aria-pressed="${k===IDIOMA}">${n}</button>`).join('')}</div>`;
@@ -10153,11 +10181,12 @@ LZ.addEventListener('pointermove',e=>{if(JOY&&e.pointerId===JOY.id){joyMueve(e);
 if(escena==='mapa'&&P&&e.pointerType!=='touch'){const n=nodoEn(x,y),h=n&&vecinos(P.nodo).includes(n.id)?n.id:null;if(h!==mapaHover){mapaHover=h;LZ.style.cursor=h!=null?'pointer':''}}});
 const soltarP=e=>{if(JOY&&e.pointerId===JOY.id)joyQuita(e);else PUNT=null};LZ.addEventListener('pointerup',soltarP);LZ.addEventListener('pointercancel',soltarP);
 addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&TACTIL&&!matchMedia('(pointer:coarse)').matches)ponTactil(false)});
+addEventListener('pointerdown',()=>{if(!document.hasFocus())window.focus()},true);
 document.addEventListener('pointerdown',()=>audio(),{once:true});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#juego'))e.preventDefault()});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 const GIRAR=document.getElementById('girar');let girarVisto=false;
-function revisaOrientacion(){const v=TACTIL&&innerHeight>innerWidth&&(!girarVisto||innerWidth<560);GIRAR.classList.toggle('on',v);GIRAR.classList.toggle('fijo',innerWidth<560);
+function revisaOrientacion(){if(PORTAL)return;const v=TACTIL&&innerHeight>innerWidth&&(!girarVisto||innerWidth<560);GIRAR.classList.toggle('on',v);GIRAR.classList.toggle('fijo',innerWidth<560);
 if(v&&escena==='combate'&&C&&C.estado==='jugando')pausaCombate()}
 GIRAR.querySelector('.sec').addEventListener('click',()=>{girarVisto=true;revisaOrientacion()});
 {const b=GIRAR.querySelector('.poner'),d=document.documentElement;if(screen.orientation&&screen.orientation.lock&&(d.requestFullscreen||d.webkitRequestFullscreen))b.addEventListener('click',()=>{if(!document.fullscreenElement)pantallaCompleta();else screen.orientation.lock('landscape').catch(()=>{})});else b.remove()}
@@ -10184,7 +10213,7 @@ var RESTO_LISTO=!document.getElementById('luego');
 var RESTO=RESTO_LISTO?Promise.resolve():new Promise(ok=>{const u=document.getElementById('luego').getAttribute('href');let n=0;const pide=()=>{const s=document.createElement('script');s.src=u;s.onload=()=>{RESTO_LISTO=true;ok()};s.onerror=()=>{s.remove();if(++n===2)toast('No connection: part of the game still has to load.');setTimeout(pide,Math.min(8000,1000*n))};document.head.append(s)};pide()});
 function arrancar(){aplicaOpc();crearProps();registrarBase();
 const conIntro=window.introJuego&&!window.SIN_INTRO&&!navigator.webdriver&&!/[?&]sinIntro/.test(location.search);
-const ok=()=>{if(!conIntro&&window.PUERTA0)PUERTA0.quita();if(conIntro)introJuego(irTitulo);else irTitulo();revisaOrientacion();
+const ok=()=>{if(!conIntro&&window.PUERTA0)PUERTA0.quita();if(conIntro)PORTAL&&nuncaJugo()?introJuego(empiezaYa,1):introJuego(irTitulo);else irTitulo();revisaOrientacion();
 nubeAlArrancar().then(c=>{if(c){toast('Your most recent progress has been loaded from the cloud.');if(escena==='titulo'&&!UI.querySelector('.capa'))irTitulo()}});requestAnimationFrame(bucle)};
 (document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(ok)}
 arrancar();

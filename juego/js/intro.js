@@ -128,17 +128,18 @@ function pintaPuerta(t,{listo,pide,kc}){f.setTransform(R,0,0,R,0,0);f.globalAlph
  if(!listo){const n=Math.floor(t*4)%5;for(let i=0;i<4;i++){const x=W/2-29+i*16;figT(f,[x+3,318,x+12,318,x+9,324,x,324]);f.fillStyle=i<n?'#ffffff':'#2b2438';f.fill()}}
  if(conf)tapaT(f,(kc-.25)/.3)}
 
-function introJuego(cb){const escPrev=escena;escena='intro';
+/* sinPeli: tras el toque se pasa a cb sin poner la película (en un portal, quien llega de nuevas va derecho a jugar). Entonces lo que hay que esperar es el resto del código */
+function introJuego(cb,sinPeli){const escPrev=escena;escena='intro';
  const cv=lienzo();cv.className='cine-trans intro-juego';cv.style.background='#000';JUEGO.appendChild(cv);TITULO.empezar();
  const P0=window.PUERTA0;let estado='puerta',listo=false,pide=!!(P0&&P0.pide),buf=null,src=null,gn=null,t0=0,tP=0,vivo=true;
  const reloj=()=>AC&&AC.state==='running'&&src?AC.currentTime-t0:(performance.now()-tP)/1000;
  /* prepararlo no necesita el permiso del navegador; lo que llega después de la portada (RESTO) sigue cargando mientras tanto */
  if(pide)audio();
- Promise.all([preparar(),suenaIntro().then(b=>{buf=b}).catch(e=>console.error('intro: sonido',e))])
+ Promise.all(sinPeli?[RESTO]:[preparar(),suenaIntro().then(b=>{buf=b}).catch(e=>console.error('intro: sonido',e))])
   .then(()=>{listo=true;performance.mark('intro lista');if(pide)confirma()}).catch(e=>{console.error('intro',e);cerrar()});
  const suena=desde=>{if(!AC||!buf)return;try{const s=AC.createBufferSource(),g=AC.createGain(),lim=AC.createDynamicsCompressor();lim.threshold.value=-6;lim.ratio.value=12;lim.attack.value=.002;lim.release.value=.15;
    g.gain.value=.72*Math.min(1,(OPC.sonido??.6)/.6);s.buffer=buf;s.connect(g);g.connect(lim);lim.connect(AC.destination);s.start(0,desde);src=s;gn=g;t0=AC.currentTime-desde}catch(e){console.error('intro: audio',e)}};
- const empieza=()=>{if(estado==='juega'||!vivo)return;estado='juega';tP=performance.now();suena(0)};
+ const empieza=()=>{if(estado==='juega'||!vivo)return;if(sinPeli){cerrar();return}estado='juega';tP=performance.now();suena(0)};
  let tConf=0;const confirma=()=>{if(estado!=='puerta'||!vivo)return;estado='confirma';tConf=performance.now();if(typeof sfx==='function')try{sfx('click')}catch(e){}};
  const toque=e=>{if(e&&e.type==='keydown'&&!['Escape',' ','Enter'].includes(e.key))return;if(e){e.preventDefault();e.stopPropagation()}audio();
   if(estado==='puerta'){pide=true;if(listo)confirma()}else if(estado==='juega')cerrar()};

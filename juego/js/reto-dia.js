@@ -135,4 +135,4 @@ for(const k of['comprobarLogros','darLogro','comprobarRango','avanzaLev'])envuel
 /* cualquier vuelta al título devuelve el legado del jugador */
 {const o=irTitulo;irTitulo=(...a)=>{sale();if(RETO.alEntrar&&SES){RETO.alEntrar=0;cerrarModales();return irReto()}RETO.alEntrar=0;return o(...a)}}
 
-return{hoy,queda,numero,diaAntes,fecha,retoDe,puntosReto,PUNTOS,reloj,zarpa,sigue,aMedias,jugado,tabla,pideIntento,pendientes,manda,conSemilla,azarDe,DIA1,entra,sale,cuentas,pantallaFinal:()=>{},alCambiar:()=>{},olvida(){TABLAS={}},visto:d=>apunta(d,{visto:1}),alEntrar:0}})();
+return{hoy,queda,numero,diaAntes,fecha,retoDe,puntosReto,PUNTOS,reloj,zarpa,sigue,aMedias,jugado,tabla,pideIntento,pendientes,manda,conSemilla,azarDe,DIA1,entra,sale,cuentas,pantallaFinal:()=>{},alCambiar:()=>{},olvida(){TABLAS={}},visto:d=>apunta(d,{visto:1}),/* los días con marca propia, del último al primero */mios:()=>Object.keys(R).filter(d=>R[d].mejor!=null||R[d].p!=null).sort().reverse(),alEntrar:0}})();

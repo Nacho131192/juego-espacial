@@ -36,9 +36,9 @@ const DESTINOS_NUEVOS=['arena','faro','contrab','nebciega','leviatan'];
 
 /* ---------- llegadas a los destinos nuevos ---------- */
 Object.assign(LLEGADAS,{
- arena:(n,av)=>{const premio=70+40*P.sector;nodoOpciones(n,av,'APUESTAS','#e0a040','Arena de duelos','La grada ruge. El maestro de ceremonias ofrece '+premio+' CR a quien aguante dos asaltos, o te deja apostar por uno de sus luchadores.',[
+ arena:(n,av)=>{const premio=70+40*P.sector;nodoOpciones(n,av,TIPOS.arena.t,'#e0a040','Arena de duelos','La grada ruge. El maestro de ceremonias ofrece '+premio+' CR a quien aguante dos asaltos'+(PORTAL?'.':', o te deja apostar por uno de sus luchadores.'),[
   {t:'Pelear en la arena (premio: '+premio+' CR)',ef:()=>({combate:combateDe('base',P.sector,{titulo:'Arena de duelos',oleadas:2,prisioneros:0}),txt:'¡A la arena!',txtFin:'La grada corea tu nombre. Cobras '+premio+' CR.',trasGanar:()=>dar(P,{cr:premio})})},
-  {t:'Apostar 40 CR por un luchador',ok:P.rec.cr>=40,ef:()=>{dar(P,{cr:-40});if(Math.random()<.5){dar(P,{cr:90});return'Tu luchador gana por los pelos. Cobras 90 CR.'}return'Tu luchador muerde el polvo. Pierdes la apuesta.'}},
+  /* en un portal, sin apuestas (portal.js) */...PORTAL?[]:[{t:'Apostar 40 CR por un luchador',ok:P.rec.cr>=40,ef:()=>{dar(P,{cr:-40});if(Math.random()<.5){dar(P,{cr:90});return'Tu luchador gana por los pelos. Cobras 90 CR.'}return'Tu luchador muerde el polvo. Pierdes la apuesta.'}}],
   {t:'Seguir el viaje',ef:()=>'Te marchas antes de que alguien te desafíe.'}],rICN(ICN.arena))},
  faro:(n,av)=>nodoOpciones(n,av,'RUINA','#6cc8dc','Faro abandonado','La lámpara sigue girando, aunque nadie la vigila desde hace años. En la sala de control hay un diario y repuestos de sobra.',[
   {t:'Desviar la señal del faro (−24 repuestos): '+minus(pers().n)+' pierde tu rastro',ok:P.rec.repuestos>=24,ef:()=>{dar(P,{repuestos:-24});P.amenaza=Math.max(0,P.amenaza-30);return'El faro emite tu firma en dirección contraria. La persecución baja un 30%.'}},

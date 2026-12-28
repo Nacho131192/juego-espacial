@@ -161,7 +161,7 @@ const LLEGADAS={
    {t:'Sobornar a los vigías '+pers().de+' (40 CR): −30% persecución',ok:P.rec.cr>=40&&!usado.includes(1),ef:()=>{usado.push(1);dar(P,{cr:-40});P.amenaza=Math.max(0,P.amenaza-30);guardar();LLEGADAS.refugio(n,'')}},
    {t:'Reclutar a un bucanero (50 CR)',ok:P.rec.cr>=50&&P.trip.length<capTrip(P)&&!usado.includes(2),ef:()=>{usado.push(2);dar(P,{cr:-50});const c=nuevoTrip(P,null,55);toast(c.n+' se une a ti.');guardar();LLEGADAS.refugio(n,'')}},
    {t:'Zarpar',ef:()=>{cambiaRep(P,'piratas',2);return'La Hermandad te despide con un brindis.'}}];
-  cerrarModales();nodoOpciones(n,av+(done.length?`<div class="panel" style="padding:.6cqw">${done.map(t=>`<span class="nota vd">${t}</span>`).join('<br>')}</div>`:''),'REFUGIO','#ff9a3c','Refugio pirata','Un asteroide hueco lleno de tabernas, apuestas y gente que no hace preguntas. Aquí la reputación pirata vale más que el dinero.',ops,rICN(ICN.refugio))},
+  cerrarModales();nodoOpciones(n,av+(done.length?`<div class="panel" style="padding:.6cqw">${done.map(t=>`<span class="nota vd">${t}</span>`).join('<br>')}</div>`:''),'REFUGIO','#ff9a3c','Refugio pirata','Un asteroide hueco lleno de tabernas, '+(PORTAL?'buhoneros':'apuestas')+' y gente que no hace preguntas. Aquí la reputación pirata vale más que el dinero.',ops,rICN(ICN.refugio))},
  negro:(n,av)=>{n.hecho=1;P.pendiente=null;guardar();irNegro(n)},
  astillero:(n,av)=>{n.hecho=1;P.pendiente=null;guardar();irAstillero(n)},
  patrulla:(n,av)=>{const s=P.sector,img=raster(36,34,CAZA_A());
@@ -286,7 +286,12 @@ function consejos(id,intento=0){if(OPC.consejos===false||!P)return;LEG.consejos=
    cuando ya se está jugando (saltaPrologo, en pantallas.js). «seguir» es el arranque normal de la partida: solo hace falta si su campaña tiene
    otra cinemática de apertura; la de siempre (A2) ya va dentro del prólogo */
 function empezarPrologo(seguir){cerrarModales();/* las voces de los avisos se van cargando mientras se ve la cinemática */PROLOGO_J.cargaVocesJ();
- cinematicaPrologo(()=>prologoJugable(()=>{LEG.prologo=1;guardarLegado();guardar();const ci=campActual().cineInicio;if(seguir&&ci&&ci!=='a2'){seguir();return}irMapa();toast('Partida guardada automáticamente en cada salto.')}))}
+ const jugado=()=>{LEG.prologo=1;guardarLegado();guardar();const ci=campActual().cineInicio;if(seguir&&ci&&ci!=='a2'){seguir();return}irMapa();toast('Partida guardada automáticamente en cada salto.')};
+ /* en un portal se empieza jugando, y la cinemática se cuenta después de la primera parte, como algo que pasó antes */
+ if(PORTAL)prologoJugable(jugado,cinematicaPrologo);else cinematicaPrologo(()=>prologoJugable(jugado))}
+/* quien llega de nuevas a un portal: del primer toque, al muelle, con el capitán y el carguero de siempre */
+const nuncaJugo=()=>!LEG.prologo&&!LEG.repite&&!LEG.rec.partidas;
+function empiezaYa(){selCap='varo';selNave='mula';zarparCon({})}
 /* consejos al entrar por primera vez en la estación y en la nave */
 {const _e=irEstacion,_n=irNave;
  irEstacion=function(...a){_e(...a);setTimeout(()=>{if(escena!=='estacion'||!UI.querySelector('[data-v=ctr]'))return;const V=LEG.consejos||[];if(!V.includes('estacion'))consejos('estacion');else if(P.rec.artefactos)consejos('artefactos')},350)};

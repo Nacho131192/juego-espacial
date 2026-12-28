@@ -13,5 +13,11 @@
   "{0} deserta en una cápsula de escape.": "{0} deserts in an escape pod.",
   "Piratas atraídos por el carguero que escoltas.": "Pirates drawn by the freighter you’re escorting.",
   "Una patrulla de la Armada te intercepta.": "An Armada patrol intercepts you."
- }
+ },
+ "parches": [
+  [
+   "mk.oculto?'¿?'",
+   "mk.oculto?'?'"
+  ]
+ ]
 }

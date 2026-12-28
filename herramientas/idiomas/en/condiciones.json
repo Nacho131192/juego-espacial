@@ -31,6 +31,10 @@
   [
    "{cr:'créditos',repuestos:'repuestos'}",
    "{cr:'credits',repuestos:'parts'}"
+  ],
+  [
+   "nada:'¿?'",
+   "nada:'?'"
   ]
  ]
 }

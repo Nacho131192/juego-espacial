@@ -15,7 +15,6 @@
   "Eco del Leviatán": "Echo of the Leviathan",
   "LEYENDA": "LEGEND",
   "La Carta del Vacío vibra al acercarse.": "The Void Chart vibrates as you get closer.",
-  "La grada ruge. El maestro de ceremonias ofrece {0} CR a quien aguante dos asaltos, o te deja apostar por uno de sus luchadores.": "The stands roar. The master of ceremonies offers {0} CR to anyone who can last two rounds, or lets you bet on one of his fighters.",
   "Pelear en la arena (premio: {0} CR)": "Fight in the arena (prize: {0} CR)",
   "¡A la arena!": "Into the arena!",
   "La grada corea tu nombre. Cobras {0} CR.": "The stands chant your name. You collect {0} CR.",
@@ -110,6 +109,8 @@
   "Válvula abierta": "Open valve",
   "Suelta vapor en las cuatro direcciones y borra las balas enemigas que alcanza.": "Releases steam in all four directions and wipes out the enemy bullets it reaches.",
   "Te llevas {0}. {1}": "You get {0}. {1}",
-  "El despertar": "The awakening"
+  "El despertar": "The awakening",
+  "La grada ruge. El maestro de ceremonias ofrece {0} CR a quien aguante dos asaltos{1}": "The stands roar. The master of ceremonies offers {0} CR to anyone who can last two rounds{1}",
+  ", o te deja apostar por uno de sus luchadores.": ", or lets you bet on one of his fighters."
  }
 }

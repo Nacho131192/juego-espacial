@@ -3,7 +3,7 @@
    (generadas una vez y guardadas en audio/voces/prologo), música propia y efectos.
    Aquí quedan la entrada y la carga de voces. Tocar pasa al plano siguiente; «Saltar ▸» la termina. */
 /* cada idioma, sus voces. Un idioma sin voces lo cuenta todo con los bocadillos */
-const VOZ_DIR={es:'audio/voces/prologo/'}[IDIOMA]||'';
+const VOZ_DIR=/* en un portal, sin voces: no se puede demostrar que se puedan usar para ganar dinero (docs/trailer.md) */PORTAL?'':{es:'audio/voces/prologo/'}[IDIOMA]||'';
 
 /* ---------- voces: se cargan antes de empezar; si no se puede usar WebAudio (p. ej. abriendo el archivo en local), con <audio> ---------- */
 function cargarVoz(nombre){if(!VOZ_DIR)return Promise.resolve({dur:0,play:()=>()=>{}});const url=VOZ_DIR+nombre+'.mp3',vol=volVoz;

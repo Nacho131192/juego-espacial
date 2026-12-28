@@ -37,13 +37,15 @@ LZ.addEventListener('pointermove',e=>{if(JOY&&e.pointerId===JOY.id){joyMueve(e);
  if(escena==='mapa'&&P&&e.pointerType!=='touch'){const n=nodoEn(x,y),h=n&&vecinos(P.nodo).includes(n.id)?n.id:null;if(h!==mapaHover){mapaHover=h;LZ.style.cursor=h!=null?'pointer':''}}});
 const soltarP=e=>{if(JOY&&e.pointerId===JOY.id)joyQuita(e);else PUNT=null};LZ.addEventListener('pointerup',soltarP);LZ.addEventListener('pointercancel',soltarP);
 addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&TACTIL&&!matchMedia('(pointer:coarse)').matches)ponTactil(false)});
+/* dentro del marco de otra página, un toque no siempre nos da el teclado: se pide */
+addEventListener('pointerdown',()=>{if(!document.hasFocus())window.focus()},true);
 document.addEventListener('pointerdown',()=>audio(),{once:true});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#juego'))e.preventDefault()});
 /* sin zoom por doble toque ni gestos de pellizco */
 document.addEventListener('gesturestart',e=>e.preventDefault());
 /* aviso de girar el móvil */
 const GIRAR=document.getElementById('girar');let girarVisto=false;
-function revisaOrientacion(){const v=TACTIL&&innerHeight>innerWidth&&(!girarVisto||innerWidth<560);GIRAR.classList.toggle('on',v);/* en un teléfono, en vertical no caben los botones: ahí el aviso no se puede saltar (en una tableta, sí) */GIRAR.classList.toggle('fijo',innerWidth<560);
+function revisaOrientacion(){/* los portales tienen su propio aviso */if(PORTAL)return;const v=TACTIL&&innerHeight>innerWidth&&(!girarVisto||innerWidth<560);GIRAR.classList.toggle('on',v);/* en un teléfono, en vertical no caben los botones: ahí el aviso no se puede saltar (en una tableta, sí) */GIRAR.classList.toggle('fijo',innerWidth<560);
  if(v&&escena==='combate'&&C&&C.estado==='jugando')pausaCombate()}
 GIRAR.querySelector('.sec').addEventListener('click',()=>{girarVisto=true;revisaOrientacion()});
 /* donde el navegador deja fijar la orientación (Android), un botón gira la pantalla aunque el móvil la tenga bloqueada */
@@ -77,7 +79,7 @@ var RESTO=RESTO_LISTO?Promise.resolve():new Promise(ok=>{const u=document.getEle
 function arrancar(){aplicaOpc();crearProps();registrarBase();
  /* la intro (intro.js) sale siempre al abrir el juego; no en las páginas de herramientas (SIN_INTRO) ni en las pruebas automáticas */
  const conIntro=window.introJuego&&!window.SIN_INTRO&&!navigator.webdriver&&!/[?&]sinIntro/.test(location.search);
- const ok=()=>{if(!conIntro&&window.PUERTA0)PUERTA0.quita();if(conIntro)introJuego(irTitulo);else irTitulo();revisaOrientacion();
+ const ok=()=>{if(!conIntro&&window.PUERTA0)PUERTA0.quita();if(conIntro)PORTAL&&nuncaJugo()?introJuego(empiezaYa,1):introJuego(irTitulo);else irTitulo();revisaOrientacion();
   nubeAlArrancar().then(c=>{if(c){toast('Cargado tu progreso más reciente de la nube.');if(escena==='titulo'&&!UI.querySelector('.capa'))irTitulo()}});requestAnimationFrame(bucle)};
  (document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(ok)}
 arrancar();

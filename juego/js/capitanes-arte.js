@@ -93,8 +93,9 @@ function CAPT2(f,o={}){const a=f,b=1-f,sw=f?.7:-.3,A=K_ABR,A2=K_ABR2,bz=o.brazo,
   pxl(12.6,14,12.4,20,A,.05),pxl(F?21.4:21.8,14.4,F?21.2:22.2,20,A,.05),pxl(F?11:11.2,24,F?10.2:10.4,29,A,.05),pxl(23,24,F?24.6:23.9,29,A,.05),pxl(12.6,23,12.2,27,A,.95),
   pxl(13.6+d,11.7,14.6+d,19.3,K_ORO,.7),pxl(20.3+e,11.7,19.5+e,19.3,K_ORO,.7),pxl(10.5,25.5,9.8,28.4,A2,.1),pxl(24.4,26,24.8,28.6,A2,.1),
   ...[0,1,2].map(i=>pxr(17+m,17.34+i*1,.33,.33,K_ORO,1)),pxl(17.5+m,16.4,17.5+m,20.2,K_PANT,.05),pxl(15.9+d,11.9,17+m,15.4,'#a8a290',.5),
-  pxl(13.5,12.2,20.9,20.2,K_CUERO,.7),pxr(16.34,15.34,1,1,K_ORO,.9),pxl(F?11.5:10.2,20.7,F?22.2:23.6,20.7,K_CUERO,.55),pxr(16.34+m,20.84,1.4,1.2,'#3a2410',.1),pxr(22,22.34,.66,.66,K_ORO,1),pxl(21,22,23.5,22,K_CUERO,.05),
-  pxl(22.2,14,23.6,17.6,A2,.1),pxl(24,18.4,27,21.6,A2,.95),pxl(26.7,20.4,28.1,19.5,K_ORO,.75)];
+  pxl(13.5,12.2,20.9,20.2,K_CUERO,.7),pxr(16.34,15.34,1,1,K_ORO,.9),pxl(F?11.5:10.2,20.7,F?22.2:23.6,20.7,K_CUERO,.55),pxr(16.34+m,20.84,1.4,1.2,'#3a2410',.1),pxr(22,22.34,.66,.66,K_ORO,1),pxl(21,22,23.5,22,K_CUERO,.05)];
+ /* los pliegues y el puño de la manga: van por encima del cuerpo, pero son del brazo y se mueven con él */
+ const manga=[pxl(22.2,14,23.6,17.6,A2,.1),pxl(24,18.4,27,21.6,A2,.95),pxl(26.7,20.4,28.1,19.5,K_ORO,.75)];
  const sable=[
   ['l',9.6,25.8,5.2,33,1.4,'#241c2c',{g:'vaina'}],['e',4.9,33.4,.9,.9,K_ORO,{g:'cont'}],
   ['l',8.2,24.8,11.6,26.4,1.1,K_ORO,{g:'guarda',s:.3}],['e',11.5,23.9,.75,.75,K_ORO,{g:'pomo',s:.3}],
@@ -140,7 +141,7 @@ function CAPT2(f,o={}){const a=f,b=1-f,sw=f?.7:-.3,A=K_ABR,A2=K_ABR2,bz=o.brazo,
   ['e',18.5,1.8,1.1,.95,K_ORO,{g:'emb'}],
   pxl(13.8,3.3,21.3,3.3,K_ORO,.8),pxl(14.6,1.4,17.5,.4,K_GORRA,1),pxl(20.2,1.7,20.7,3.6,K_GORRA,.02),pxl(16.6,4.7,23.2,4.8,'#4a5488',.9),
   pxr(18.1,1.5,.8,.7,'#f0f0f0',1),pxr(18.27,1.6,.33,.33,K_NEG,0),pxr(18.7,1.6,.33,.33,K_NEG,0)];
- return[...nomb('piernas',piernas),...nomb('brazoAtras',brazoAtras),...nomb('pistola',pistola),...nomb('manoAtras',manoAtras),...nomb('cuerpo',cuerpo),...nomb('sable',T(o.arma==='sable'?sable.filter(q=>!['guarda','pomo'].includes((q[q.length-1]||{}).g)):sable,F?1.6:1,F?.3:0)),
+ return[...nomb('piernas',piernas),...nomb('brazoAtras',brazoAtras),...nomb('pistola',pistola),...nomb('manoAtras',manoAtras),...nomb('cuerpo',cuerpo),...nomb('brazoAtras',manga),...nomb('sable',T(o.arma==='sable'?sable.filter(q=>!['guarda','pomo'].includes((q[q.length-1]||{}).g)):sable,F?1.6:1,F?.3:0)),
   ...nomb('hombreras',hombreras),...nomb('brazoDelante',T(brazoDelante,F?1.6:1,F?.3:0)),...nomb('hombreras',T(flecos,F?.6:0,F?.3:0)),...nomb('pelo',melena),...nomb('cabeza',cabeza),...nomb('cejas',cejas),...nomb('barba',barba),...nomb('pelo',pelo),...nomb('gorra',gorra)]}
 
 /* lo propio de cada capitán en el dibujo nuevo: opciones del base y piezas añadidas (en las mismas coordenadas que el base) */

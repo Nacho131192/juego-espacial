@@ -3104,7 +3104,7 @@ const s=raster(Math.ceil(fw*e),Math.ceil(fh*e),SCN(fn(),e)),f=filoT(s,'#ffffff',
 ;
 const CMC_GUION={
 A1:[
-[[[.95,[1]],[1.5,[1]]],{p:'P01',losa:1,tit:['Escape from Port Grapple','Prologue'],ta:.94,tp:[.5,.62]},{p:'P02',t:3.5,f:[.5,.5],z:1.04,v:['0'],n:.1}],
+[[[.95,[1]],[1.5,[1]]],{p:'P01',losa:1,tit:['Escape from Port Grapple',PORTAL?'A few hours earlier':'Prologue'],ta:.94,tp:[.5,.62]},{p:'P02',t:3.5,f:[.5,.5],z:1.04,v:['0'],n:.1}],
 [[[1.15,[1]],[1,[.9,1.1]]],{p:'P03',t:3,f:[.5,.42],z:1.3,v:['0'],m:[.497,.3,.045],n:.1},{p:'P03',t:9.2,f:[.2,.45],z:2,v:['1'],m:[.08,.36,.04],n:.1},{p:'P04',t:2.2,f:[.45,.5],z:1.12,v:['0:0'],n:.08,luz:1.25}],
 [[[1,[.75,1.25]],[1,[1]]],{p:'P05',t:.8,f:[.1,.52],z:2.1,v:['P04.0:1'],b:'a',luz:1.35,n:.12},{p:'P05',t:4,f:[.53,.6],z:1.6,v:['0'],m:[.742,.52,.03],ev:[[.335,.62,.03]],luz:1.35,n:.12},{p:'P06',t:1.9,f:[.5,.55],z:1.08,rot:['Click!',.84,.24,.8],n:.1}],
 [[[1,[1.25,.75]],[1,[.8,1.2]]],{p:'P07',t:6.4,f:[.68,.6],z:1.6,luz:1.3,n:.1},{p:'P08',t:2,f:[.5,.42],z:1.05,v:['0'],b:'b',l:'c'},{p:'P09',t:1.3,f:[.5,.5],z:1.12,v:['0'],m:[.525,.53,.09]},{p:'P10',t:1.2,f:[.42,.45],z:1.3,n:.12}],
@@ -6064,7 +6064,7 @@ const J1={modo:'A',guion:'j1',fondoPJ:'bodegaG',salas:['bodegaG','muelle'],olead
 function pirata(L,k='pir'){const e=spawnEn(k,L[0]+(Math.random()-.5)*10,L[1]+(Math.random()-.5)*10);sfx('puerta',e.x);return e}
 function iniJ1(){const pj=C.pj=nuevoPJ('j1'),p=C.pl;C.limite=null;C.meta=null;C.rotulo='';C.cuenta='';
 C.al=pj.tr.map((c,i)=>({c,k:'c_'+c.id,rol:c.rol,x:p.x+(i?24:-24),y:p.y+20,tx:p.x+(i?40:-40),ty:p.y-6,cd:0,ang:0,face:i?-1:1,hp:1,max:1,ko:0,inv:0,guion:1,mv:0,vel:104,cob:-1}));
-pj.T1=C.al[0];pj.T2=C.al[1];fondo(C.fondoK);pj.rot={a:'Port Grapple',b:'Cargo hold',t:0};pj.intro=1;pj.ab=0;pj.esc=0;sfx('golpePro');sfx('puerta')}
+pj.T1=C.al[0];pj.T2=C.al[1];fondo(C.fondoK);pj.rot=PORTAL?{a:'Port Grapple · Cargo hold',b:'You’ve stolen the pirate king’s map',t:0,alto:1}:{a:'Port Grapple',b:'Cargo hold',t:0};pj.intro=1;pj.ab=0;pj.esc=0;sfx('golpePro');sfx('puerta')}
 function entraMuelle(){const pj=C.pj,p=C.pl;fondo(C.fondoK);pj.boc=null;sfx('nota');pj.paso=6;pj.t=0;pj.ini=1;C.puerta=null;p.x=74;p.y=180;p.face=1;pj.px=p.x;pj.py=p.y;
 pj.T1.x=52;pj.T1.y=160;pj.T2.x=54;pj.T2.y=202;for(const a of C.al){a.tx=a.x;a.ty=a.y;a.cob=-1}
 C.limite=limMuelle;pj.rot={a:'Port Grapple',b:'Dock 3 · your freighter',t:0};pj.cuenta=25;pj.cont=0;pj.osp=0;pj.bruto=null}
@@ -6199,7 +6199,7 @@ function megafonia(g){const M=C.pj.meg;if(!M)return;const S=TACTIL?1.2:1,F='13px
 const h=17+M.lin.length*12,k=Math.min(1,M.t/.12,(M.dur-M.t)/.2);if(k<=0)return;g.save();g.translate(((W-w*S)/2|0),46);g.scale(S,S);g.globalAlpha=k;const tb=OPC.calma?0:(C.t*9|0)%3,P=[],n=22;
 for(let i=0;i<n*2;i++){const a=i/(n*2)*6.2832,q=i&1?0:7+h2r(i,tb+3)*6,c=Math.cos(a),s=Math.sin(a),e=1/Math.max(Math.abs(c)/(w/2),Math.abs(s)/(h/2));P.push(w/2+c*(e+q),h/2+s*(e+q*.8))}
 figT(g,P);g.lineJoin='miter';g.lineWidth=5;g.strokeStyle='#050409';g.stroke();g.fillStyle='#ffffff';g.fill();nombreT(g,'Red Eye, over the loudspeaker',10,-6,acentoDe()[0],'#ffffff');g.fillStyle='#050409';g.font=F;g.textAlign='center';M.lin.forEach((l,i)=>g.fillText(l,w/2,19+i*12));g.textAlign='left';g.restore();g.globalAlpha=1}
-function rotuloLugar(g){const r=C.pj.rot;if(!r||r.t>4.2)return;const k=facil(Math.min(r.t/.35,(4.2-r.t)/.35)),y=C.ship?62:H-118,A=acentoDe();g.save();g.font='30px "Jersey 10"';const w=g.measureText(r.b).width+46;g.translate(-(1-k)*(w+20),0);figT(g,[-6,y,w+12,y-4,w-2,y+42,-6,y+48]);g.lineWidth=5;g.strokeStyle='#050409';g.stroke();losaT(g,[-6,y,w+12,y-4,w-2,y+42,-6,y+48],A);g.fillStyle='#050409';g.font='11px "Jersey 10"';g.textAlign='left';g.fillText(r.a,14,y+12);tituloT(g,r.b,13,y+36,30,{giro:-.03});g.restore()}
+function rotuloLugar(g){const r=C.pj.rot;if(!r||r.t>4.2)return;const k=facil(Math.min(r.t/.35,(4.2-r.t)/.35)),y=C.ship?62:r.alto?112:H-118,A=acentoDe();g.save();g.font='30px "Jersey 10"';const w=g.measureText(r.b).width+46;g.translate(-(1-k)*(w+20),0);figT(g,[-6,y,w+12,y-4,w-2,y+42,-6,y+48]);g.lineWidth=5;g.strokeStyle='#050409';g.stroke();losaT(g,[-6,y,w+12,y-4,w-2,y+42,-6,y+48],A);g.fillStyle='#050409';g.font='11px "Jersey 10"';g.textAlign='left';g.fillText(r.a,14,y+12);tituloT(g,r.b,13,y+36,30,{giro:-.03});g.restore()}
 function alarmas(g,pts,L=190){const A=acentoDe();g.save();pts.forEach(([X,Y],i)=>{const a=C.t*2.6+i*1.7;g.globalAlpha=OPC.calma?.12:.2;g.fillStyle=A[0];g.beginPath();g.moveTo(X,Y);g.lineTo(X+Math.cos(a-.24)*L,Y+Math.sin(a-.24)*L);g.lineTo(X+Math.cos(a+.24)*L,Y+Math.sin(a+.24)*L);g.fill();g.globalAlpha=1;g.fillStyle='#050409';g.fillRect(X-3,Y-3,6,6);g.fillStyle=(C.t*5.2+i|0)%2&&!OPC.calma?'#ffffff':A[0];g.fillRect(X-2,Y-2,4,4)});g.restore()}
 function flecha(g,X,Y,dir){g.save();g.translate(X|0,Y|0);if(dir)g.rotate(Math.PI/2);for(let i=0;i<9;i++){g.fillStyle=OUT;g.fillRect(-i-1,i-1,2*i+3,3)}for(let i=0;i<9;i++){g.fillStyle=i<2?'#ffffff':'#5cff9a';g.fillRect(-i,i,2*i+1,1)}
 g.fillStyle=OUT;g.fillRect(-4,8,9,11);g.fillStyle='#5cff9a';g.fillRect(-3,9,7,9);g.restore()}
@@ -6251,12 +6251,13 @@ const q=pj.T2,L=LIN.nivel,[d,para]=tocaVoz(archVoz('nivel',q.c,pj.fem));if(pj.vo
 const m=UI.querySelector('.capa:last-child .modal');if(m){const e=document.createElement('p');e.className='grito-pj';e.innerHTML=`<b>${q.c.n.split(' ')[0].toUpperCase()}</b> ${L.t}`;m.insertBefore(e,m.querySelector('.grid'))}}}
 
 function jugar(cfg,cb){cerrarModales();escena='combate';iniciarCombate({...cfg},cb)}
-window.prologoJugable=function(fin){cargaVocesJ();let entero=1;
+
+window.prologoJugable=function(fin,antes){cargaVocesJ();let entero=1;
 const cierra=()=>{MUS.forzado=null;if(P){P.cap.vida=statsCap(P).vidaMax;P.nave.casco=cascoMax(P);P.trip.forEach(c=>c.ko=0)}
 if(entero){LEG.huida=1;guardarLegado()}fin()};
 const j2=()=>jugar(J2,()=>cinematica('a2b',cierra,cierra));
 MUS.forzado='prologo';MUS.intForzado=3;
-jugar(J1,r=>{MUS.forzado=null;if(r.cfg.saltado){entero=0;cinematica('a2',cierra,cierra);return}cinematica('a2a',j2,j2)})};
+jugar(J1,r=>{MUS.forzado=null;if(r.cfg.saltado){entero=0;cinematica('a2',cierra,cierra);return}const sigue=()=>cinematica('a2a',j2,j2);antes?antes(sigue):sigue()})};
 window.PROLOGO_J={J1,J2,jugar,LIN,MEG,PJG,archVoz,dosTripulantes,cargaVocesJ};
 })();
 ;

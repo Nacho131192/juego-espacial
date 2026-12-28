@@ -57,6 +57,9 @@ Las ramas y evoluciones están en las 28 armas desde la 0.61.0, y las 16 habilid
 3. **Revisión paso a paso** de todo. ~~El punto que había apuntado (que el jefe no saliera en la carta como un personaje flotando)~~ se resolvió en las versiones 0.42 a 0.44: ahora se ve su lugar. **Queda** la revisión en sí, que no se ha empezado.
 
 ## Hecho desde que se apuntó la lista
+- **La versión para CrazyGames** (0.79.0). Sale del mismo código con `node herramientas/crazygames/montar.js`: sin cuentas, voces ni apuestas, de un toque a jugar y con la letra al tamaño que piden. Todo, en [crazygames.md](crazygames.md). Falta que Nacho cree la cuenta, elija portada y lo suba.
+- **El teclado, dentro del marco de otra web** (0.79.0). El primer toque no le daba el teclado al juego y nadie podía moverse con las teclas.
+- **La manga del capitán** (0.79.0). El pliegue y el puño dorado se quedaban flotando al levantar el arma: estaban apuntados al cuerpo y no al brazo.
 - **El paso, rehecho** (0.78.0). El capitán movía las piernas ocho veces más deprisa hacia la derecha que hacia la izquierda, los pies iban al revés y cojeaba. Ahora el paso avanza con lo que se anda (`js/andar.js`) y hay dos maneras: corre quien va deprisa (el capitán y los suyos cuando lo siguen) y anda quien va despacio. Nacho eligió la «C, carrera» entre tres. Quien dispara a alguien de detrás se queda mirándolo y camina de espaldas (`encara`, en `combate.js`).
 - **Los aliados, arriba** (0.78.0). Sus caras estaban abajo a la izquierda, donde se apoya el dedo que mueve. Ahora van debajo del capitán; los cazas, en los duelos de naves, igual.
 - **Pasar de largo cuesta más** (0.78.0): 15 % de persecución en vez de 12. Y el lugarteniente se evitaba gratis por un descuido: ahora cuesta lo que ya estaba previsto, 20 % y 10 de moral.

@@ -401,7 +401,7 @@ function terminar(victoria){if(!C||C.estado==='fin')return;C.estado='fin';
  const r={victoria,botin:C.botin,kills:C.kills,cfg:C.cfg,heridos:[],subidas:[],cazasPerdidos:0,mision:C.mis&&C.mis.est==='hecha'?{n:OBJETIVOS[C.mis.k].n,premio:C.mis.premio}:null,cuotas:C.cuotas||0};
  if(victoria){for(const d of C.dr)recoger(d);C.dr=[];/* en los planetas siempre hay un artefacto */if(C.cfg.botin==='cristal'&&!C.cfg.jefe&&!C.cfg.guion)C.botin.artefactos++}
  if(C.ship){P.nave.casco=Math.max(0,Math.round(C.pl.hp))}else{P.cap.vida=Math.max(0,Math.round(C.pl.hp))}
- if(victoria){if(C.d.id==='fortuna')r.botin.cr=Math.round(r.botin.cr*.85);
+ if(victoria){if(C.d.id==='fortuna')r.botin.cr=Math.round(r.botin.cr*(PORTAL&&Math.random()<.5?1.3:.85));
   if(C.cfg.jefe&&ENEM[C.cfg.jefe])r.trofeos=ganaTrofeos(ENEM[C.cfg.jefe].lug?1:3);
   dar(P,{cr:r.botin.cr,repuestos:r.botin.repuestos,artefactos:r.botin.artefactos});
   P.stats.combates++;P.stats.kills+=C.kills;if(C.cfg.jefe)P.stats.jefes++;

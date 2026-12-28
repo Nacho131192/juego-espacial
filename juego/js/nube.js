@@ -5,9 +5,9 @@
    funciones cv_* y cada una comprueba el token de sesión del jugador. */
 const NUBE={url:'https://lucacqqxvkioobypyjge.supabase.co',clave:'sb_publishable_04HC_5dzlGgmyEqDYSFgvA_rwRa6pZe'};
 const K_SES='cv_sesion_v1',K_MARCA='cv_marca_v1';
-let SES=leer(K_SES,null),NUBE_EST=SES?'pendiente':'',NUBE_HORA=null,_subirT=null,_subiendo=null;
+let SES=/* en un portal no hay cuentas propias ni se llama a ningún servidor */PORTAL?null:leer(K_SES,null),NUBE_EST=SES?'pendiente':'',NUBE_HORA=null,_subirT=null,_subiendo=null;
 
-async function rpc(fn,args,keepalive){
+async function rpc(fn,args,keepalive){if(PORTAL)throw new Error('red');
  let r;try{r=await fetch(NUBE.url+'/rest/v1/rpc/'+fn,{method:'POST',keepalive:!!keepalive,headers:{apikey:NUBE.clave,'Content-Type':'application/json'},body:JSON.stringify(args)})}
  catch(e){throw new Error('red')}
  const t=await r.text();let d=null;try{d=t?JSON.parse(t):null}catch(e){}

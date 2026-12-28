@@ -120,7 +120,6 @@
   "Zarpar": "Set sail",
   "La Hermandad te despide con un brindis.": "The Brotherhood sees you off with a toast.",
   "REFUGIO": "HAVEN",
-  "Un asteroide hueco lleno de tabernas, apuestas y gente que no hace preguntas. Aquí la reputación pirata vale más que el dinero.": "A hollow asteroid full of taverns, gambling and people who don’t ask questions. Here, pirate reputation is worth more than money.",
   "AMISTOSA": "FRIENDLY",
   "Patrulla de la Armada": "Armada patrol",
   "El oficial de guardia te reconoce: has hecho buenos servicios a la Armada.": "The officer on duty recognizes you: you’ve done the Armada good service.",
@@ -275,6 +274,9 @@
   "El segundo fragmento": "The second fragment",
   "El motor tose": "The engine coughs",
   "No apostar": "Don’t bet",
-  "{0} cae herido, pero vivo.": "{0} goes down wounded, but alive."
+  "{0} cae herido, pero vivo.": "{0} goes down wounded, but alive.",
+  "Un asteroide hueco lleno de tabernas, {0} y gente que no hace preguntas. Aquí la reputación pirata vale más que el dinero.": "A hollow asteroid full of taverns, {0} and people who don’t ask questions. Here, pirate reputation is worth more than money.",
+  "buhoneros": "peddlers",
+  "apuestas": "gambling"
  }
 }

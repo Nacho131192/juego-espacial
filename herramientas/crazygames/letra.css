@@ -1,0 +1,7 @@
+/* Lo que se añade a la hoja de estilos en la versión de CrazyGames (montar.js): la letra mínima y lo que hay que recolocar por ella */
+@container (min-width:780px){#juego>*{--lm:11px;--lj:13px}
+/* botones y rótulos que no dicen su letra en la regla */
+#ui :is(.caps .casilla>span,.nv-tpie button,.nv-peq,.nv-acc button){--lm:12.5px}
+#ui .nv-ext .nv-up{font-size:12px}
+/* los nombres largos de los cazas, que no caben a más */
+.hud .mio span.lg{--lj:11px}}
