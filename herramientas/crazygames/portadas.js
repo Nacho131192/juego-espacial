@@ -1,5 +1,5 @@
 /* La Sombra del Leviatán: las portadas para CrazyGames, dibujadas con los mismos vectores del juego pero en grande.
-   Uso: node herramientas/crazygames/portadas.js carpeta [idea,idea…]     ideas: ojo, abordaje, huida
+   Uso: node herramientas/crazygames/portadas.js carpeta [idea,idea…]     ideas: ojo, abordaje, huida, duelo, fauces, tripulacion, tinta, salto, coloso
    Lo que piden: los tres tamaños de abajo, sin bordes ni más texto que el título. Va en inglés, que es el idioma del portal */
 const path=require('path'),fs=require('fs');const{chromium}=require('playwright');const SAL=path.resolve(process.argv[2]||'portadas'),IDEAS=(process.argv[3]||'ojo,abordaje,huida').split(',');
 const FORMATOS={horizontal:[1920,1080],vertical:[800,1200],cuadrada:[800,800]};
@@ -32,6 +32,14 @@ const enPagina=async([idea,nom,L,A,TIT])=>{
  const titulo=(x,y,t2,o={})=>{const t1=t2*.36;g.save();g.translate(x,y);g.rotate(o.giro??-.045);g.transform(1,0,-.1,1,0,0);g.textBaseline='alphabetic';const al=o.al||'left';g.textAlign=al;const linea=(t,px,yy,col,gr)=>{g.font=`${px}px "Jersey 10"`;if('letterSpacing'in g)g.letterSpacing=-.01*px+'px';g.lineWidth=gr;g.strokeStyle=N;g.strokeText(t,0,yy+px*.05);g.strokeText(t,0,yy);g.fillStyle=col;g.fillText(t,0,yy)};
   linea(TIT[1],t2,0,'#ffffff',t2*.15);linea(TIT[0],t1,-t2*.64,o.col||'#2fd6ff',t1*.3);g.restore()};
  const estela=(x,y,l,a,gi=0)=>{g.save();g.translate(x,y);g.rotate(gi);for(const[k,co]of[[0,'#000000'],[1,'#ff7a1e'],[2,'#ffd91a'],[3,'#ffffff']]){const w=k?a*(1.3-k*.32):a*1.3,le=k?l*(1.3-k*.3):l*1.08;g.fillStyle=co;g.beginPath();g.moveTo(4,-w);g.quadraticCurveTo(-le*.5,-w*1.1,-le,0);g.quadraticCurveTo(-le*.5,w*1.1,4,w);g.fill()}g.restore()};
+ /* cambia los colores de un dibujo punto a punto. f(r,g,b,luz) da el color nuevo o nada para dejarlo */
+ const tinte=(s,f)=>{const q=document.createElement('canvas');q.width=s.width;q.height=s.height;const x=q.getContext('2d');x.drawImage(s,0,0);const im=x.getImageData(0,0,q.width,q.height),d=im.data,M=new Map();for(let i=0;i<d.length;i+=4){if(d[i+3]<20)continue;const k=d[i]<<16|d[i+1]<<8|d[i+2];let c=M.get(k);if(c===undefined){c=f(d[i],d[i+1],d[i+2],(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255);c=c?hex(c):null;M.set(k,c)}if(c){d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2]}}x.putImageData(im,0,0);return q};
+ const pal=(L,l)=>L[Math.max(0,Math.min(L.length-1,l*L.length|0))];
+ const recorte=(pts,f)=>{g.save();g.beginPath();pts.forEach(([x,y])=>g.lineTo(x,y));g.closePath();g.clip();f();g.restore()};
+ /* un tajo de sable: una media luna afilada */
+ const tajo=(x,y,r,a0,a1,gr,cols)=>{for(const[k,co]of cols){g.fillStyle=co;g.beginPath();for(let i=0;i<=40;i++){const a=a0+(a1-a0)*i/40;g.lineTo(x+Math.cos(a)*(r+gr*.12*k),y+Math.sin(a)*(r+gr*.12*k))}for(let i=40;i>=0;i--){const q=i/40,a=a0+(a1-a0)*q,w=Math.sin(q*3.1416)**.8*gr*k;g.lineTo(x+Math.cos(a)*(r-w),y+Math.sin(a)*(r-w))}g.fill()}};
+ /* salpicadura de tinta */
+ const salpica=(x,y,r,n,col)=>{g.fillStyle=col;for(let i=0;i<n;i++){const a=rnd()*6.2832,d=r*(.3+rnd()*rnd()*1.6),t=r*(.02+rnd()*rnd()*.12)*(1.6-d/r*.7);if(t<1)continue;g.beginPath();g.ellipse(x+Math.cos(a)*d,y+Math.sin(a)*d,t*(1+rnd()),t,a,0,7);g.fill()}};
  const laser=(x0,y0,x1,y1,col,w)=>{for(const[c2,k]of[[N,2.2],[col,1.4],['#ffffff',.6]]){g.strokeStyle=c2;g.lineWidth=w*k;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()}};
  const I={
   /* 1 · el ojo mira a los dos capitanes */
@@ -49,7 +57,50 @@ const enPagina=async([idea,nom,L,A,TIT])=>{
    const cz=(px,py,kk,ga,q0='caza')=>{const[w,h,fn]=REG_ARTE[q0],q=figura(fn(0),w,h,kk,0),r=document.createElement('canvas');r.width=q.height;r.height=q.width;const X=r.getContext('2d');X.translate(0,q.width);X.rotate(-Math.PI/2);X.drawImage(q,0,0);const f=filoGordo(r,5);estela(px-f.width*.3,py,f.width*.9,f.height*.09,ga);pon(f,px,py,{gira:ga})};
    for(const[a,b,c2,d]of hor?[[.13,.9,.6,.83],[.2,.67,.62,.6]]:[[.02,.72,.5,.6],[.05,.4,.5,.4]])laser(L*a,A*b,L*c2,A*d,'#ff3b30',7*u);pon(s,x,y,{gira:gi});
    if(hor){cz(L*.115,A*.87,k*.62,-.16);cz(L*.33,A*.74,k*.46,-.2,'caza2')}else{cz(L*.13,A*(L===A?.66:.66),k*.55,-.2)}
-   titulo(hor?L*.03:L*.5,hor?A*.5:A*(L===A?.94:.925),hor?A*.345:L*(L===A?.29:.32),{al:hor?'left':'center'})}};
+   titulo(hor?L*.03:L*.5,hor?A*.5:A*(L===A?.94:.925),hor?A*.345:L*(L===A?.29:.32),{al:hor?'left':'center'})},
+  /* 4 · cara a cara: el capitán y Ojo Rojo, partidos por un rayo */
+  duelo(){const v=!hor&&L!==A,x0=L*.565,x1=L*.435,zz=[[x0,-20],[L*.49,A*.27],[L*.545,A*.3],[L*.455,A*.56],[L*.51,A*.6],[x1,A+20]];
+   recorte([[0,0],...zz,[0,A]],()=>{rayos(L*.2,A*.4,22,'#4a0812','#7d1020',.1);trama(0,0,L,A,24*u,'#17040a',(x,y)=>(Math.hypot((x-L*.24)/L,(y-A*.42)/A)-.22)*2.6);const k=hor?23:v?15:14,s=ene('ojo',{tr:4,hom:-30,cod:-10,mun:-20,del:-10},k);pon(s,L*(hor?.265:v?.235:.25),A*(hor?.83:v?.6:.72),{})});
+   recorte([...zz,[L,A],[L,0]],()=>{rayos(L*.8,A*.4,22,'#0a3560','#126aa8',.3);trama(0,0,L,A,24*u,'#7fe6ff',(x,y)=>(.3-Math.hypot((x-L*.78)/L,(y-A*.38)/A))*2.2);const k=hor?44:v?28:26,s=cap('varo',{tr:-2,cab:-3,hom:-34,cod:-20,mun:4,del:-10},k,{filo:9});pon(s,L*(hor?.775:v?.77:.77),A*(hor?.86:v?.61:.74),{vuelta:1})});
+   for(const[w,c2]of[[62,N],[36,'#ffd91a'],[15,'#ffffff']]){g.strokeStyle=c2;g.lineWidth=w*u;g.lineJoin='miter';g.beginPath();zz.forEach(([x,y])=>g.lineTo(x,y));g.stroke()}g.lineJoin='round';
+   titulo(L*.5,A*(hor?.93:v?.93:.94),hor?A*.3:L*(v?.33:.29),{al:'center',col:'#ffd91a'})},
+  /* 5 · las fauces: la nave sale de la boca del leviatán */
+  fauces(){const v=!hor&&L!==A;g.fillStyle='#04121f';g.fillRect(0,0,L,A);const cx=hor?L*.6:L*.5,cy=A*(hor?.47:v?.4:.42);rayos(cx,cy,30,'#06283f','#0b4d74',.2);trama(0,0,L,A,26*u,'#2fd6ff',(x,y)=>(.34-Math.hypot((x-cx)/(L*(hor?.9:1.1)),(y-cy)/A))*2.4);
+   const diente=(x,y,w,h,s2,inc)=>{const P=[[x-w/2,y],[x-w*.36+inc*.2,y+s2*h*.45],[x+inc,y+s2*h],[x+w*.36+inc*.2,y+s2*h*.45],[x+w/2,y]];g.beginPath();P.forEach(([a,b])=>g.lineTo(a,b));g.closePath();g.fillStyle='#efe6cf';g.fill();g.save();g.clip();g.fillStyle='#b9a99a';g.beginPath();g.moveTo(x+w*.08,y);g.lineTo(x+inc,y+s2*h);g.lineTo(x+w,y+s2*h*.5);g.lineTo(x+w,y);g.fill();trama(x-w/2,Math.min(y,y+s2*h*.36),w,h*.36,15*u,'#6d4a5c',(a,b)=>1-Math.abs(b-y)/(h*.34));g.restore();g.strokeStyle=N;g.lineWidth=11*u;g.stroke()};
+   const n=hor?11:v?7:7,arco=(q,s2)=>s2>0?A*(.02+(hor?.2:.12)*Math.pow(Math.abs(q-.5)*2,1.7)):A*(1.0-(hor?.16:.08)*Math.pow(Math.abs(q-.5)*2,1.7));
+   for(const s2 of[1,-1]){for(let i=0;i<n;i++){const q=(i+.5)/n,w=L/n*1.12,h=A*(hor?.24:v?.13:.19)*(.8+h2r(i,s2+4)*.42)*(1.12-Math.abs(q-.5)*.5);diente(q*L,arco(q,s2)-s2*26*u,w,h+26*u,s2,(q-.5)*-w*.7)}
+    const borde=d=>{for(let i=0;i<=n*8;i++){const q=i/n/8;/* la encía abraza cada diente */g.lineTo(q*L,arco(q,s2)+s2*(d+Math.abs(Math.sin(q*n*3.1416))*-15*u+12*u))}};
+    g.fillStyle='#2a0d20';g.beginPath();g.moveTo(-30,s2>0?-30:A+30);borde(0);g.lineTo(L+30,s2>0?-30:A+30);g.fill();g.strokeStyle='#7a2c56';g.lineWidth=20*u;g.beginPath();borde(-12*u);g.stroke();g.strokeStyle=N;g.lineWidth=9*u;g.beginPath();borde(0);g.stroke();
+    trama(0,s2>0?0:A-A*.2,L,A*.2,22*u,'#12040e',(x,y)=>s2*(arco(x/L,s2)-y)/(90*u)-.35)}
+   const k=hor?6.6:v?5.6:4.9,s=nave('bandera',k),gi=-.28,x=hor?L*.735:L*.55,y=hor?A*.47:v?A*.385:A*.4,en=(dx,dy)=>[x+Math.cos(gi)*dx-Math.sin(gi)*dy,y+Math.sin(gi)*dx+Math.cos(gi)*dy];for(const d of[-1,1])estela(...en(-s.width*.3,d*s.height*.115),s.width*.5,s.height*.08,gi);pon(s,x,y,{gira:gi});
+   titulo(hor?L*.05:L*.5,hor?A*.66:v?A*.8:A*.86,hor?A*.3:L*(v?.31:.27),{al:hor?'left':'center'})},
+  /* 6 · la tripulación: los ocho capitanes */
+  tripulacion(){const v=!hor&&L!==A,cx=hor?L*.5:L*.5,cy=A*(hor?.4:.42);rayos(cx,cy,28,'#2a0f5e','#4b1f96',.1);trama(0,0,L,A,26*u,'#ff3d81',(x,y)=>(Math.hypot((x-cx)/L,(y-cy)/A)-.3)*2);trama(0,0,L,A,20*u,'#7fe6ff',(x,y)=>(.2-Math.hypot((x-cx)/L,(y-cy*.8)/A))*2.6);
+   const k=hor?19.5:v?12.5:10.5,Q=hor?[['vantor',.085,.44,.74,{hom:-14,del:-10}],['hessel',.915,.44,.76,{hom:-50,cod:-20,del:-24},1],['okoro',.225,.38,.8,{hom:-24,cod:-10}],['marrow',.785,.38,.8,{hom:-30,cod:-16,del:-12},1],['zhe',.37,.42,.84,{hom:-40,cod:-14,del:20}],['ilse',.655,.42,.86,{hom:-22,cod:-14},1],['nera',.27,.62,1,{tr:4,hom:-64,cod:-14,mun:26,del:26,pa:-18,pb:16}],['varo',.5,.56,1.12,{tr:-3,hom:-28,cod:-16,del:-16,pa:-12,pb:14}]]
+     :[['vantor',.14,v?.2:.22,.8,{hom:-14}],['hessel',.86,v?.2:.22,.8,{hom:-50,cod:-20,del:-24},1],['okoro',.38,v?.16:.19,.84,{hom:-24,cod:-10}],['marrow',.63,v?.16:.19,.84,{hom:-30,cod:-16},1],['zhe',.17,v?.4:.44,.98,{hom:-40,cod:-14,del:20}],['ilse',.83,v?.4:.44,.98,{hom:-22,cod:-14},1],['nera',.34,v?.47:.5,1.06,{tr:4,hom:-64,cod:-14,mun:26,del:26,pa:-18,pb:16}],['varo',.6,v?.49:.52,1.16,{tr:-3,hom:-28,cod:-16,del:-16,pa:-12,pb:14}]];
+   for(const[id,x,y,e,po,vu]of Q)pon(cap(id,po,k*e,{filo:6}),L*x,A*y,{vuelta:vu});titulo(L*.5,A*(hor?.945:v?.92:.94),hor?A*.31:L*(v?.33:.29),{al:'center'})},
+  /* 7 · tinta y rojo: papel, tinta y un solo color */
+  tinta(){const v=!hor&&L!==A,RJ='#e3202c';g.fillStyle='#f5f0e3';g.fillRect(0,0,L,A);const cx=hor?L*.665:L*.48,cy=A*(hor?.47:v?.36:.4),r=hor?A*.42:L*(v?.44:.4);trama(0,0,L,A,20*u,'#cfc6b2',(x,y)=>(Math.hypot((x-cx)/L,(y-cy)/A)-.38)*1.7);
+   g.fillStyle=RJ;g.beginPath();g.arc(cx,cy,r,0,7);g.fill();trama(cx-r,cy-r,r*2,r*2,24*u,'#a30f1a',(x,y)=>{const d=Math.hypot(x-cx,y-cy)/r;return d<1?(y-cy)/r*1.2-.1:0});
+   salpica(cx-r*.75,cy+r*.75,r*.7,60,N);salpica(cx+r*.9,cy-r*.6,r*.45,40,N);
+   const k=hor?21.5:v?19:15.5,gris=q=>tinte(q,(a,b,c2,l)=>{const m=Math.max(a,b,c2),d=m-Math.min(a,b,c2);if(d/Math.max(1,m)>.55&&a===m&&b<a*.42&&c2<a*.62)return pal(['#6e0a12','#b0141f',RJ,'#ff6a5e'],l*1.7);return pal([N,'#1d1a24','#3a3542','#6f6876','#b9b1a8','#efe9dc','#fbf8ef'],l*1.5)});
+   tajo(cx+r*.1,cy+r*.1,r*1.16,-2.2,.5,r*.34,[[1,N]]);tajo(cx+r*.1,cy+r*.1,r*1.06,-1.75,.36,r*.1,[[1,'#fbf8ef']]);pon(gris(cap('nera',{...POSES.tajo1,pa:-34,pb:34},k,{filo:8})),cx-r*.1,cy+r*.16,{gira:-.05});
+   const t2=hor?A*.35:L*(v?.33:.29);g.save();titulo(hor?L*.028:L*.5,hor?A*.58:A*(v?.925:.94),t2,{al:hor?'left':'center',col:'#ff5148'});g.restore()},
+  /* 8 · el salto: Nera cae sobre ellos con la luna detrás */
+  salto(){const v=!hor&&L!==A,mx=L*(hor?.7:.56),my=A*(hor?.36:v?.3:.34),r=hor?A*.4:L*(v?.46:.4);g.fillStyle='#1a0a3a';g.fillRect(0,0,L,A);rayos(L*(hor?.62:.5),A*1.05,26,'#1d0b45','#351578',.1);cielo2();g.fillStyle='#ffd91a';g.beginPath();g.arc(mx,my,r,0,7);g.fill();trama(mx-r,my-r,r*2,r*2,24*u,'#ff8a1e',(x,y)=>{const d=Math.hypot(x-mx,y-my)/r;return d<1?((x-mx)*.5+(y-my))/r*.9+.05:0});g.strokeStyle=N;g.lineWidth=12*u;g.beginPath();g.arc(mx,my,r,0,7);g.stroke();
+   const k=hor?18.5:v?17:13.5,z=(id,x,y,e,vu,po)=>pon(ene(id,po||{tr:-18,cab:-18,hom:-60,cod:-30,mun:10,del:-50,pa:-18,pb:6},k*e,{filo:6}),L*x,A*y,{vuelta:vu});
+   g.fillStyle='#0c0520';g.beginPath();g.moveTo(-9,A*(hor?.92:v?.72:.78));for(let i=0;i<=16;i++)g.lineTo(L*i/16,A*((hor?.9:v?.72:.78)+(i%2?.018:-.008)));g.lineTo(L+9,A+9);g.lineTo(-9,A+9);g.fill();
+   if(hor){z('pir',.94,.78,.62,1);z('tir',.5,.84,.56,0)}else{z('pir',.86,v?.62:.66,.62,1);z('tir',.12,v?.63:.67,.6,0)}
+   const nx=L*(hor?.69:.52),ny=A*(hor?.42:v?.33:.37);tajo(nx+r*.16,ny+r*.12,r*1.02,-2.3,.3,r*.3,[[1,N]]);tajo(nx+r*.16,ny+r*.12,r*.985,-2.15,.18,r*.22,[[1,'#ffffff']]);tajo(nx+r*.16,ny+r*.12,r*.975,-1.9,0,r*.1,[[1,'#7fe6ff']]);pon(cap('nera',{tr:18,cab:4,hom:-96,cod:-14,mun:60,del:40,pa:-58,pb:42},k,{filo:9}),nx,ny,{gira:.08});
+   titulo(hor?L*.028:L*.5,hor?A*.5:A*(v?.925:.94),hor?A*.345:L*(v?.33:.29),{al:hor?'left':'center',col:'#ffd91a'});function cielo2(){for(let i=0;i<70;i++){const x=rnd()*L,y=rnd()*A*.8,t=(1.5+rnd()*3)*u;g.fillStyle=rnd()>.6?'#c9a2ff':'#ffffff';g.fillRect(x,y,t,t)}}},
+  /* 9 · el coloso: Ojo Rojo llena la noche, y el capitán le planta cara */
+  coloso(){const v=!hor&&L!==A;cielo('#050208',100);const ox=L*(hor?.7:.52),oy=A*(hor?.8:v?.56:.68),k=hor?20:v?17:13.5;trama(0,0,L,A,26*u,'#5a0a16',(x,y)=>(.42-Math.hypot((x-ox)/(L*1.1),(y-oy*.75)/A))*1.9);
+   const po={tr:6,cab:4,hom:-20,del:-6},f=ene('ojo',po,k,{filo:0}),lu=poseaT(REG_ARTE.ojo[2](0),po).filter(q=>(q[q.length-1]||{}).glow).map(cajaT)[0];
+   const s=tinte(f,(a,b,c2,l)=>pal(['#080206','#26070f','#4c0c19','#7a1222','#b01a2c'],l*1.7));const bo=filoGordo(s,0);const x0=ox-f.width/2,y0=oy-f.height/2;const q=silueta(s,'#ff2d3a');for(const[a,b]of[[-3,-3],[3,-3],[0,-4]])g.drawImage(q,x0+a*u*1.6,y0+b*u*1.6);g.drawImage(bo,x0,y0);
+   /* el ojo de verdad, donde lo lleva el dibujo */const ex=x0+((lu[0]+lu[2])/2+14)*k,ey=y0+((lu[1]+lu[3])/2+14)*k,re=k*1.9;for(const[rr,co]of[[2.7,'#ff2d3a']])trama(ex-re*rr,ey-re*rr,re*rr*2,re*rr*2,20*u,co,(x,y)=>(1-Math.hypot(x-ex,y-ey)/(re*rr))*1.1);estrella(ex,ey,re*1.35,8,[[1.25,N],[1,'#ff2d3a'],[.62,'#ffd0a0'],[.36,'#ffffff']],.5);
+   const sy2=A*(hor?.9:v?.73:.78);g.fillStyle='#000';g.beginPath();g.moveTo(-9,sy2+A*.05);for(let i=0;i<=22;i++)g.lineTo(L*i/22,sy2+A*(.012*Math.sin(i*1.7)+.02*Math.abs(i/22-(hor?.35:.5))));g.lineTo(L+9,A+9);g.lineTo(-9,A+9);g.fill();g.strokeStyle='#ff2d3a';g.lineWidth=4*u;g.beginPath();for(let i=0;i<=22;i++)g.lineTo(L*i/22,sy2+A*(.012*Math.sin(i*1.7)+.02*Math.abs(i/22-(hor?.35:.5))));g.stroke();
+   const k2=hor?8.2:v?9:7;pon(cap('varo',{tr:-3,cab:-10,hom:-34,cod:-10,mun:-6,del:-16,pa:-12,pb:14},k2,{filo:5}),L*(hor?.44:.3),sy2-k2*15.5,{});
+   titulo(hor?L*.028:L*.5,hor?A*.5:A*(v?.925:.945),hor?A*.33:L*(v?.33:.29),{al:hor?'left':'center',col:'#ff5148'})}};
  I[idea]();return c.toDataURL('image/png')};
 (async()=>{fs.mkdirSync(SAL,{recursive:true});const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file://'+path.resolve(__dirname,'../../juego/index.html').replace(/\\/g,'/'));await p.waitForFunction(()=>window.RESTO_LISTO&&document.querySelector('[data-a="nueva"]'));
  for(const i of IDEAS)for(const[n,[l,a]]of Object.entries(FORMATOS)){const t=Date.now();try{const d=await p.evaluate(enPagina,[i,n,l,a,['The Leviathan’s','Shadow']]);fs.writeFileSync(path.join(SAL,i+'-'+n+'.png'),Buffer.from(d.split(',')[1],'base64'));console.log(i,n,Date.now()-t,'ms')}catch(e){console.log(i,n,'FALLO',e.message.slice(0,300))}}
